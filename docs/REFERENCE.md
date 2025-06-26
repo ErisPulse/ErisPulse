@@ -11,6 +11,12 @@
 - 预注册核心错误类型
 - 提供SDK初始化入口
 - 集成各核心模块
+- 支持项目内模块加载（优先于SDK模块）
+
+## 模块加载机制
+- **SDK 内置模块**：位于 `src/ErisPulse/modules/`，会被写入数据库并支持状态管理。
+- **项目自定义模块**：位于项目根目录下的 `modules/`，仅运行时加载，不会写入数据库。
+- **冲突处理**：若同一模块存在于多个路径，选择权重更高的路径（项目模块 > SDK 模块）。
 
 ## API 文档
 ### 核心对象：
@@ -21,13 +27,13 @@
     - CaughtExternalError: 外部捕获异常
     - InitError: 初始化错误
     - MissingDependencyError: 缺少依赖错误  
-    - InvalidDependencyError: 无效依赖错误
+    - InvalidDependencyError: 依赖无效错误
     - CycleDependencyError: 循环依赖错误
     - ModuleLoadError: 模块加载错误
 
 ### 示例用法：
 
-```
+```python
 from ErisPulse import sdk
 
 # 初始化SDK
@@ -1712,6 +1718,8 @@ async def async_task():
 3. 异步执行支持
 4. 自动重试机制
 5. 可视化工具
+6. 版本管理和比较
+
 
 ## API 文档
 
@@ -1880,6 +1888,67 @@ def process_with_retry(data: dict) -> bool:
     return process_data(data)
 ```
 
+### 版本管理工具
+#### parse_dependency_with_version(dependency_str: str) -> tuple
+解析带有版本要求的依赖字符串。
+- 参数:
+  - dependency_str: 依赖字符串，如 "ModuleA==1.0.0", "ModuleB>=2.0.0"
+- 返回:
+  - tuple: (模块名, 操作符, 版本号) 或 (模块名, None, None)
+- 示例:
+```python
+# 解析带版本要求的依赖
+module_name, operator, version = sdk.util.parse_dependency_with_version("ModuleA==1.0.0")
+print(f"模块: {module_name}, 操作符: {operator}, 版本: {version}")
+# 输出: 模块: ModuleA, 操作符: ==, 版本: 1.0.0
+
+# 解析不带版本要求的依赖
+module_name, operator, version = sdk.util.parse_dependency_with_version("ModuleB")
+print(f"模块: {module_name}, 操作符: {operator}, 版本: {version}")
+# 输出: 模块: ModuleB, 操作符: None, 版本: None
+```
+
+#### compare_versions(version1: str, version2: str) -> int
+比较两个版本号。
+- 参数:
+  - version1: 第一个版本号字符串，如 "1.0.0"
+  - version2: 第二个版本号字符串，如 "2.0.0"
+- 返回:
+  - int: 如果 version1 < version2 返回 -1，如果 version1 == version2 返回 0，如果 version1 > version2 返回 1
+- 示例:
+```python
+# 比较版本号
+result = sdk.util.compare_versions("1.0.0", "2.0.0")
+print(f"比较结果: {result}")  # 输出: 比较结果: -1
+
+result = sdk.util.compare_versions("2.0.0", "2.0.0")
+print(f"比较结果: {result}")  # 输出: 比较结果: 0
+
+result = sdk.util.compare_versions("2.1.0", "2.0.5")
+print(f"比较结果: {result}")  # 输出: 比较结果: 1
+```
+
+#### check_version_requirement(current_version: str, operator: str, required_version: str) -> bool
+检查当前版本是否满足版本要求。
+- 参数:
+  - current_version: 当前版本号字符串，如 "1.0.0"
+  - operator: 操作符，如 "==", ">=", "<="
+  - required_version: 要求的版本号字符串，如 "2.0.0"
+- 返回:
+  - bool: 如果满足要求返回 True，否则返回 False
+- 示例:
+```python
+# 检查版本要求
+result = sdk.util.check_version_requirement("1.0.0", "==", "1.0.0")
+print(f"版本匹配: {result}")  # 输出: 版本匹配: True
+
+result = sdk.util.check_version_requirement("1.5.0", ">=", "1.0.0")
+print(f"版本匹配: {result}")  # 输出: 版本匹配: True
+
+result = sdk.util.check_version_requirement("2.0.0", "<", "1.0.0")
+print(f"版本匹配: {result}")  # 输出: 版本匹配: False
+```
+
 ## 最佳实践
 1. 依赖管理
 ```python
@@ -1939,6 +2008,47 @@ def safe_operation():
         raise
 ```
 
+4. 版本管理
+```python
+# 在模块中定义依赖
+moduleInfo = {
+    "meta": {
+        "name": "AdvancedFeatures",
+        "version": "1.2.0"
+    },
+    "dependencies": {
+        "requires": [
+            "CoreModule>=1.0.0",
+            "DatabaseModule==2.1.0"
+        ],
+        "optional": [
+            "VisualizationModule>=1.5.0",
+            ["CacheModule>2.0.0", "FastCacheModule>=1.0.0"]
+        ]
+    }
+}
+
+# 手动检查版本兼容性
+def check_plugin_compatibility(plugin_info):
+    required_version = "2.0.0"
+    plugin_version = plugin_info.get("version", "0.0.0")
+    
+    if sdk.util.check_version_requirement(plugin_version, ">=", required_version):
+        sdk.logger.info(f"插件 '{plugin_info['name']}' 版本兼容")
+        return True
+    else:
+        sdk.logger.warning(f"插件 '{plugin_info['name']}' 版本 {plugin_version} 不兼容，需要 >={required_version}")
+        return False
+        
+# 解析带版本要求的依赖字符串
+def process_dependency(dependency_str):
+    module_name, operator, version = sdk.util.parse_dependency_with_version(dependency_str)
+    if operator and version:
+        return f"需要模块 {module_name} {operator}{version}"
+    else:
+        return f"需要模块 {module_name}，无版本要求"
+```
+
 ## 注意事项
 1. 缓存使用
    - 注意内存占用，避免缓存过大数据
@@ -1959,4 +2069,11 @@ def safe_operation():
    - 保持依赖关系清晰简单
    - 避免循环依赖
    - 定期检查和更新依赖关系
+
+5. 版本管理
+   - 遵循语义化版本规范（主版本.次版本.修订版本）
+   - 明确指定版本要求，避免使用过于宽松的版本约束
+   - 在主版本更新时，注意可能的不兼容变更
+   - 测试不同版本依赖组合的兼容性
+   - 为模块提供明确的版本号和更新日志
 
