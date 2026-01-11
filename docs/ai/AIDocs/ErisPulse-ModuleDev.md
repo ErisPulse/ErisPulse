@@ -1,6 +1,6 @@
 # ErisPulse 模块开发文档
 
-**生成时间**: 2025-12-25 17:19:18
+**生成时间**: 2026-01-06 21:40:35
 
 本文件由多个开发文档合并而成，用于辅助开发者理解 ErisPulse 的相关功能。
 
@@ -93,6 +93,7 @@
   - [云湖平台特性](platform-features/yunhu.md) - 云湖适配器特有功能说明
   - [Telegram平台特性](platform-features/telegram.md) - Telegram适配器特有功能说明
   - [OneBot11平台特性](platform-features/onebot11.md) - OneBot11适配器特有功能说明
+  - [OneBot12平台特性](platform-features/onebot12.md) - OneBot12适配器特有功能说明
   - [邮件平台特性](platform-features/email.md) - 邮件适配器特有功能说明
 
 ### API 参考
@@ -2451,6 +2452,7 @@ ErisPulse 采用 OneBot12 作为核心事件标准，并在此基础上进行了
 - [云湖平台特性](yunhu.md)
 - [Telegram平台特性](telegram.md)
 - [OneBot11平台特性](onebot11.md)
+- [OneBot12平台特性](onebot12.md)]
 - [邮件平台特性](email.md)
 
 ---
