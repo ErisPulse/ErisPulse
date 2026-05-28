@@ -85,7 +85,6 @@
 ### 支持的适配器
 
 <div align="center">
-</div>
 
 欢迎您贡献适配器！
 
@@ -104,6 +103,8 @@
 | [花枫咖啡馆](https://github.com/ErisPulse/ErisPulse-Ideaura/) | Allons! \(・ω・) / |
 
 查看 [适配器详情介绍](docs/zh-CN/platform-guide/README.md)
+
+</div>
 
 ---
 
