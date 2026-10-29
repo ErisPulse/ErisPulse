@@ -488,7 +488,7 @@
     "Модули экосистемы": {
       "description": "Сторонние модули, поддерживаемые сообществом",
       "icon": "fa-cubes",
-      "count": 6,
+      "count": 7,
       "documents": [
         {
           "title": "Экологические модули",
@@ -521,7 +521,13 @@
           "icon": "fa-image"
         },
         {
-          "title": "ErisPulse-QvQChat — Универсальный агент",
+          "title": "ErisPulse-ApiMCP 控制机器人的人工智能客户端",
+          "path": "ecosystem/apimcp.md",
+          "level": 1,
+          "icon": "fa-cubes"
+        },
+        {
+          "title": "ErisPulse-QvQChat — универсальный агент",
           "path": "ecosystem/qvqchat.md",
           "level": 1,
           "icon": "fa-cubes"
