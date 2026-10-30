@@ -471,7 +471,7 @@
           "icon": "fa-fire"
         },
         {
-          "title": "起動プロセスと手動制御",
+          "title": "起動フローと手動制御",
           "path": "advanced/startup.md",
           "level": 1,
           "icon": "fa-fire"
@@ -488,7 +488,7 @@
     "エコシステムモジュール": {
       "description": "コミュニティが保守するサードパーティモジュール",
       "icon": "fa-cubes",
-      "count": 6,
+      "count": 7,
       "documents": [
         {
           "title": "エコシステムモジュール",
@@ -519,6 +519,12 @@
           "path": "ecosystem/takumi.md",
           "level": 1,
           "icon": "fa-image"
+        },
+        {
+          "title": "ErisPulse-ApiMCP で AI クライアントからボットを操作する",
+          "path": "ecosystem/apimcp.md",
+          "level": 1,
+          "icon": "fa-cubes"
         },
         {
           "title": "ErisPulse-QvQChat 通用インテリジェントエージェント",

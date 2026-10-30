@@ -488,7 +488,7 @@
     "生态模块": {
       "description": "社区维护的第三方扩展模块",
       "icon": "fa-cubes",
-      "count": 6,
+      "count": 7,
       "documents": [
         {
           "title": "生态模块",
@@ -519,6 +519,12 @@
           "path": "ecosystem/takumi.md",
           "level": 1,
           "icon": "fa-image"
+        },
+        {
+          "title": "ErisPulse-ApiMCP 用 AI 客户端操控机器人",
+          "path": "ecosystem/apimcp.md",
+          "level": 1,
+          "icon": "fa-cubes"
         },
         {
           "title": "ErisPulse-QvQChat 通用智能体",
