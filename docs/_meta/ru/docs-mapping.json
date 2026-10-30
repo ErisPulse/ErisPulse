@@ -119,7 +119,7 @@
     "Руководство разработчика": {
       "description": "Руководство по разработке модулей и адаптеров",
       "icon": "fa-code",
-      "count": 13,
+      "count": 14,
       "documents": [
         {
           "title": "Руководство для разработчиков",
@@ -142,6 +142,12 @@
         {
           "title": "Слой моделей данных (ORM)",
           "path": "developer-guide/orm.md",
+          "level": 1,
+          "icon": "fa-code"
+        },
+        {
+          "title": "Конфигурация и метаданные пользовательского интерфейса",
+          "path": "developer-guide/configuration.md",
           "level": 1,
           "icon": "fa-code"
         }
@@ -218,10 +224,10 @@
     "Руководство по платформам": {
       "description": "Возможности платформ и документация адаптеров",
       "icon": "fa-plug",
-      "count": 18,
+      "count": 19,
       "documents": [
         {
-          "title": "Документация по функциям платформы ErisPulse",
+          "title": "Документация функций платформы ErisPulse",
           "path": "platform-guide/README.md",
           "level": 1,
           "icon": "fa-server"
@@ -325,6 +331,12 @@
         {
           "title": "Документация по функциям платформы Terminal",
           "path": "platform-guide/terminal.md",
+          "level": 1,
+          "icon": "fa-plug"
+        },
+        {
+          "title": "Документация по возможностям платформы WeCom (WeChat Work)",
+          "path": "platform-guide/wecom.md",
           "level": 1,
           "icon": "fa-plug"
         }
