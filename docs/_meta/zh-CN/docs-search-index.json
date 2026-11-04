@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 1807,
+  "total_keywords": 1838,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -69,13 +69,13 @@
     "1. 严格遵循 OneBot12 标准": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3369,
+        "line": 3402,
         "level": 3,
         "title": "1. 严格遵循 OneBot12 标准"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 227,
+        "line": 260,
         "level": 3,
         "title": "1. 严格遵循 OneBot12 标准"
       }
@@ -97,7 +97,7 @@
     "1. 使用 Event 包装类": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1406,
+        "line": 1407,
         "level": 3,
         "title": "1. 使用 Event 包装类"
       },
@@ -111,13 +111,13 @@
     "1. 使用 Mixin 类批量注册（推荐）": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3711,
+        "line": 3744,
         "level": 3,
         "title": "1. 使用 Mixin 类批量注册（推荐）"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 569,
+        "line": 602,
         "level": 3,
         "title": "1. 使用 Mixin 类批量注册（推荐）"
       }
@@ -125,7 +125,7 @@
     "1. 使用事务": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1552,
+        "line": 1553,
         "level": 3,
         "title": "1. 使用事务"
       },
@@ -139,7 +139,7 @@
     "1. 使用异步库": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1334,
+        "line": 1335,
         "level": 3,
         "title": "1. 使用异步库"
       },
@@ -153,7 +153,7 @@
     "1. 使用缓存": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1619,
+        "line": 1620,
         "level": 3,
         "title": "1. 使用缓存"
       },
@@ -175,19 +175,19 @@
     "1. 分类异常处理": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3599,
+        "line": 3632,
         "level": 3,
         "title": "1. 分类异常处理"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1511,
+        "line": 1512,
         "level": 3,
         "title": "1. 分类异常处理"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 457,
+        "line": 490,
         "level": 3,
         "title": "1. 分类异常处理"
       },
@@ -223,7 +223,7 @@
     "1. 单一职责原则": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1244,
+        "line": 1245,
         "level": 3,
         "title": "1. 单一职责原则"
       },
@@ -237,19 +237,19 @@
     "1. 单元测试": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3653,
+        "line": 3686,
         "level": 3,
         "title": "1. 单元测试"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1702,
+        "line": 1703,
         "level": 3,
         "title": "1. 单元测试"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 511,
+        "line": 544,
         "level": 3,
         "title": "1. 单元测试"
       },
@@ -279,7 +279,7 @@
     "1. 合理使用日志级别": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1585,
+        "line": 1586,
         "level": 3,
         "title": "1. 合理使用日志级别"
       },
@@ -301,13 +301,13 @@
     "1. 声明式配置（推荐）": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3537,
+        "line": 3570,
         "level": 3,
         "title": "1. 声明式配置（推荐）"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 395,
+        "line": 428,
         "level": 3,
         "title": "1. 声明式配置（推荐）"
       }
@@ -343,13 +343,13 @@
     "1. 必须返回 Task 对象": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3425,
+        "line": 3458,
         "level": 3,
         "title": "1. 必须返回 Task 对象"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 283,
+        "line": 316,
         "level": 3,
         "title": "1. 必须返回 Task 对象"
       }
@@ -371,7 +371,7 @@
     "1. 敏感数据保护": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1656,
+        "line": 1657,
         "level": 3,
         "title": "1. 敏感数据保护"
       },
@@ -399,13 +399,13 @@
     "1. 标准化响应格式": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3486,
+        "line": 3519,
         "level": 3,
         "title": "1. 标准化响应格式"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 344,
+        "line": 377,
         "level": 3,
         "title": "1. 标准化响应格式"
       }
@@ -469,13 +469,13 @@
     "1. 版本管理": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1731,
+        "line": 1756,
         "level": 3,
         "title": "1. 版本管理"
       },
       {
         "document": "developer-guide/modules/best-practices.md",
-        "line": 498,
+        "line": 522,
         "level": 3,
         "title": "1. 版本管理"
       }
@@ -491,13 +491,13 @@
     "1. 维护平台特性文档": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3763,
+        "line": 3796,
         "level": 3,
         "title": "1. 维护平台特性文档"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 621,
+        "line": 654,
         "level": 3,
         "title": "1. 维护平台特性文档"
       }
@@ -793,13 +793,13 @@
     "2. README 头部": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1745,
+        "line": 1770,
         "level": 3,
         "title": "2. README 头部"
       },
       {
         "document": "developer-guide/modules/best-practices.md",
-        "line": 512,
+        "line": 536,
         "level": 3,
         "title": "2. README 头部"
       }
@@ -857,13 +857,13 @@
     "2. 使用装饰器注册单个方法": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3737,
+        "line": 3770,
         "level": 3,
         "title": "2. 使用装饰器注册单个方法"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 595,
+        "line": 628,
         "level": 3,
         "title": "2. 使用装饰器注册单个方法"
       }
@@ -937,7 +937,7 @@
     "2. 合理使用懒加载": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1422,
+        "line": 1423,
         "level": 3,
         "title": "2. 合理使用懒加载"
       },
@@ -973,7 +973,7 @@
     "2. 批量操作": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1568,
+        "line": 1569,
         "level": 3,
         "title": "2. 批量操作"
       },
@@ -1003,7 +1003,7 @@
     "2. 日志记录": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3632,
+        "line": 3665,
         "level": 3,
         "title": "2. 日志记录"
       },
@@ -1015,7 +1015,7 @@
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 490,
+        "line": 523,
         "level": 3,
         "title": "2. 日志记录"
       },
@@ -1029,13 +1029,13 @@
     "2. 时间戳标准化": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3391,
+        "line": 3424,
         "level": 3,
         "title": "2. 时间戳标准化"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 249,
+        "line": 282,
         "level": 3,
         "title": "2. 时间戳标准化"
       }
@@ -1057,13 +1057,13 @@
     "2. 更新版本信息": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3784,
+        "line": 3817,
         "level": 3,
         "title": "2. 更新版本信息"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 642,
+        "line": 675,
         "level": 3,
         "title": "2. 更新版本信息"
       }
@@ -1127,7 +1127,7 @@
     "2. 模块命名规范": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1264,
+        "line": 1265,
         "level": 3,
         "title": "2. 模块命名规范"
       },
@@ -1141,7 +1141,7 @@
     "2. 正确的异步操作": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1370,
+        "line": 1371,
         "level": 3,
         "title": "2. 正确的异步操作"
       },
@@ -1155,7 +1155,7 @@
     "2. 结构化日志": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1607,
+        "line": 1608,
         "level": 3,
         "title": "2. 结构化日志"
       },
@@ -1191,13 +1191,13 @@
     "2. 账户选择机制": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3577,
+        "line": 3610,
         "level": 3,
         "title": "2. 账户选择机制"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 435,
+        "line": 468,
         "level": 3,
         "title": "2. 账户选择机制"
       }
@@ -1205,7 +1205,7 @@
     "2. 超时处理": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1534,
+        "line": 1535,
         "level": 3,
         "title": "2. 超时处理"
       },
@@ -1219,7 +1219,7 @@
     "2. 输入验证": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1682,
+        "line": 1683,
         "level": 3,
         "title": "2. 输入验证"
       },
@@ -1247,7 +1247,7 @@
     "2. 避免阻塞操作": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1640,
+        "line": 1641,
         "level": 3,
         "title": "2. 避免阻塞操作"
       },
@@ -1261,13 +1261,13 @@
     "2. 链式修饰方法返回 self": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3445,
+        "line": 3478,
         "level": 3,
         "title": "2. 链式修饰方法返回 self"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 303,
+        "line": 336,
         "level": 3,
         "title": "2. 链式修饰方法返回 self"
       }
@@ -1275,13 +1275,13 @@
     "2. 错误码规范": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3513,
+        "line": 3546,
         "level": 3,
         "title": "2. 错误码规范"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 371,
+        "line": 404,
         "level": 3,
         "title": "2. 错误码规范"
       }
@@ -1289,19 +1289,19 @@
     "2. 集成测试": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3677,
+        "line": 3710,
         "level": 3,
         "title": "2. 集成测试"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1715,
+        "line": 1716,
         "level": 3,
         "title": "2. 集成测试"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 535,
+        "line": 568,
         "level": 3,
         "title": "2. 集成测试"
       },
@@ -1617,13 +1617,13 @@
     "3. 事件 ID 生成": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3407,
+        "line": 3440,
         "level": 3,
         "title": "3. 事件 ID 生成"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 265,
+        "line": 298,
         "level": 3,
         "title": "3. 事件 ID 生成"
       }
@@ -1631,7 +1631,7 @@
     "3. 事件处理器注册": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1457,
+        "line": 1458,
         "level": 3,
         "title": "3. 事件处理器注册"
       },
@@ -1795,13 +1795,13 @@
     "3. 支持平台特有方法": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3459,
+        "line": 3492,
         "level": 3,
         "title": "3. 支持平台特有方法"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 317,
+        "line": 350,
         "level": 3,
         "title": "3. 支持平台特有方法"
       }
@@ -1859,7 +1859,7 @@
     "3. 清晰的配置管理": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1271,
+        "line": 1272,
         "level": 3,
         "title": "3. 清晰的配置管理"
       },
@@ -1903,7 +1903,7 @@
     "3. 资源管理": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1392,
+        "line": 1393,
         "level": 3,
         "title": "3. 资源管理"
       },
@@ -1931,13 +1931,13 @@
     "3. 适配器关闭时清理": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3747,
+        "line": 3780,
         "level": 3,
         "title": "3. 适配器关闭时清理"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 605,
+        "line": 638,
         "level": 3,
         "title": "3. 适配器关闭时清理"
       }
@@ -2638,6 +2638,20 @@
         "line": 104,
         "level": 3,
         "title": "5. Bot 状态查询"
+      }
+    ],
+    "5. HTTP 路由生命周期": [
+      {
+        "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
+        "line": 3367,
+        "level": 3,
+        "title": "5. HTTP 路由生命周期"
+      },
+      {
+        "document": "developer-guide/adapters/best-practices.md",
+        "line": 225,
+        "level": 3,
+        "title": "5. HTTP 路由生命周期"
       }
     ],
     "5. supervisord": [
@@ -3913,7 +3927,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2209,
+        "line": 2234,
         "level": 3,
         "title": "@conv.branch(name) 装饰器"
       }
@@ -3929,7 +3943,7 @@
     "@消息相关": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 925,
+        "line": 926,
         "level": 4,
         "title": "@消息相关"
       },
@@ -4003,13 +4017,13 @@
     "API 响应": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3484,
+        "line": 3517,
         "level": 2,
         "title": "API 响应"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 342,
+        "line": 375,
         "level": 2,
         "title": "API 响应"
       },
@@ -4271,7 +4285,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 199,
+        "line": 200,
         "level": 3,
         "title": "BaseModule 基类"
       },
@@ -4280,6 +4294,14 @@
         "line": 112,
         "level": 3,
         "title": "BaseModule 基类"
+      }
+    ],
+    "Bilibili 平台特性文档": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 1,
+        "level": 1,
+        "title": "Bilibili 平台特性文档"
       }
     ],
     "Bot 指令消息段 (ideaura_command)": [
@@ -4515,7 +4537,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2004,
+        "line": 2029,
         "level": 1,
         "title": "Conversation 多轮对话"
       }
@@ -4543,7 +4565,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 136,
+        "line": 137,
         "level": 2,
         "title": "Core.py - 基础模块"
       },
@@ -4679,7 +4701,7 @@
     "ErisPulse PlatformFeatures 文档": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3807,
+        "line": 3840,
         "level": 1,
         "title": "ErisPulse PlatformFeatures 文档"
       },
@@ -5049,7 +5071,7 @@
     "Event 包装类": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 731,
+        "line": 732,
         "level": 2,
         "title": "Event 包装类"
       },
@@ -5063,7 +5085,7 @@
     "Event 包装类详解": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 735,
+        "line": 736,
         "level": 1,
         "title": "Event 包装类详解"
       },
@@ -5236,6 +5258,20 @@
         "line": 1105,
         "level": 3,
         "title": "HTTP 路由"
+      }
+    ],
+    "HTTP 路由生命周期": [
+      {
+        "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
+        "line": 1730,
+        "level": 2,
+        "title": "HTTP 路由生命周期"
+      },
+      {
+        "document": "developer-guide/modules/best-practices.md",
+        "line": 496,
+        "level": 2,
+        "title": "HTTP 路由生命周期"
       }
     ],
     "HTTPStatusError": [
@@ -5450,6 +5486,14 @@
         "title": "Meta 元事件模块"
       }
     ],
+    "Minecraft 平台特性文档": [
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 1,
+        "level": 1,
+        "title": "Minecraft 平台特性文档"
+      }
+    ],
     "Module 模块": [
       {
         "document": "api-reference/core-modules.md",
@@ -5507,7 +5551,7 @@
     "ORM 数据模型": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1796,
+        "line": 1821,
         "level": 2,
         "title": "ORM 数据模型"
       }
@@ -5576,6 +5620,14 @@
         "line": 158,
         "level": 4,
         "title": "OneBot12 标准事件"
+      }
+    ],
+    "OneBot12 标准段发送": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 72,
+        "level": 3,
+        "title": "OneBot12 标准段发送"
       }
     ],
     "OneBot12平台特性文档": [
@@ -5859,13 +5911,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 277,
+        "line": 278,
         "level": 3,
         "title": "SDK 对象"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 457,
+        "line": 458,
         "level": 2,
         "title": "SDK 对象"
       },
@@ -5938,6 +5990,14 @@
         "title": "Sandbox 平台特性文档"
       }
     ],
+    "Schema 输出": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 164,
+        "level": 2,
+        "title": "Schema 输出"
+      }
+    ],
     "Send 修饰器（各适配器 Send 类实现）": [
       {
         "document": "ai-support/skills/erispulse-adapter-standards/SKILL.md",
@@ -5993,19 +6053,19 @@
     "Send 链式调用": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3849,
+        "line": 3885,
         "level": 3,
         "title": "Send 链式调用"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 899,
+        "line": 902,
         "level": 3,
         "title": "Send 链式调用"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 43,
+        "line": 46,
         "level": 3,
         "title": "Send 链式调用"
       }
@@ -6013,13 +6073,13 @@
     "SendDSL 实现": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3421,
+        "line": 3454,
         "level": 2,
         "title": "SendDSL 实现"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 279,
+        "line": 312,
         "level": 2,
         "title": "SendDSL 实现"
       }
@@ -6204,6 +6264,14 @@
         "line": 505,
         "level": 2,
         "title": "Transcript 会话收件箱"
+      }
+    ],
+    "UI 元数据（`metadata[\"ui\"]` 子表）": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 44,
+        "level": 2,
+        "title": "UI 元数据（`metadata[\"ui\"]` 子表）"
       }
     ],
     "Using 方法": [
@@ -7115,7 +7183,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 130,
+        "line": 131,
         "level": 2,
         "title": "__init__.py"
       },
@@ -7151,7 +7219,7 @@
     "`hasattr` 和 `dir` 支持": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1195,
+        "line": 1196,
         "level": 3,
         "title": "`hasattr` 和 `dir` 支持"
       },
@@ -7285,7 +7353,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2094,
+        "line": 2119,
         "level": 3,
         "title": "choose(prompt, options, **kwargs)"
       }
@@ -7307,7 +7375,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2128,
+        "line": 2153,
         "level": 3,
         "title": "collect(fields, **kwargs)"
       }
@@ -7335,7 +7403,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2076,
+        "line": 2101,
         "level": 3,
         "title": "confirm(prompt=None, **kwargs)"
       }
@@ -7349,7 +7417,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2261,
+        "line": 2286,
         "level": 3,
         "title": "conv.context"
       }
@@ -7363,7 +7431,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2250,
+        "line": 2275,
         "level": 3,
         "title": "conv.start(name=None)"
       }
@@ -7493,7 +7561,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2600,
+        "line": 2625,
         "level": 3,
         "title": "escalate：到点必达的升级"
       }
@@ -7605,7 +7673,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2176,
+        "line": 2201,
         "level": 3,
         "title": "is_active"
       }
@@ -7671,7 +7739,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 255,
+        "line": 256,
         "level": 4,
         "title": "meta 字段的 i18n 支持"
       },
@@ -7699,7 +7767,7 @@
     "on_before_unload 方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 369,
+        "line": 370,
         "level": 3,
         "title": "on_before_unload 方法"
       },
@@ -7713,7 +7781,7 @@
     "on_load 方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 339,
+        "line": 340,
         "level": 3,
         "title": "on_load 方法"
       },
@@ -7727,7 +7795,7 @@
     "on_unload 方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 354,
+        "line": 355,
         "level": 3,
         "title": "on_unload 方法"
       },
@@ -7789,7 +7857,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 110,
+        "line": 111,
         "level": 2,
         "title": "pyproject.toml 配置"
       },
@@ -7809,7 +7877,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2580,
+        "line": 2605,
         "level": 3,
         "title": "remind：没回复就提醒"
       }
@@ -7851,7 +7919,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2277,
+        "line": 2302,
         "level": 3,
         "title": "save() / resume() / clear_saved()"
       }
@@ -7865,7 +7933,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2045,
+        "line": 2070,
         "level": 3,
         "title": "say(content, **kwargs)"
       }
@@ -7957,7 +8025,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2168,
+        "line": 2193,
         "level": 3,
         "title": "stop()"
       }
@@ -8171,9 +8239,17 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2059,
+        "line": 2084,
         "level": 3,
         "title": "wait(prompt=None, timeout=None)"
+      }
+    ],
+    "widget 名录": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 88,
+        "level": 2,
+        "title": "widget 名录"
       }
     ],
     "ws_connect 参数": [
@@ -8359,7 +8435,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2259,
+        "line": 2284,
         "level": 2,
         "title": "上下文与持久化"
       }
@@ -8546,6 +8622,18 @@
     ],
     "不支持的标准动作": [
       {
+        "document": "platform-guide/bilibili.md",
+        "line": 130,
+        "level": 3,
+        "title": "不支持的标准动作"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 153,
+        "level": 3,
+        "title": "不支持的标准动作"
+      },
+      {
         "document": "platform-guide/yunhu.md",
         "line": 310,
         "level": 3,
@@ -8591,7 +8679,7 @@
     "不需要表结构、只存几个键值": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1996,
+        "line": 2021,
         "level": 3,
         "title": "不需要表结构、只存几个键值"
       },
@@ -8663,7 +8751,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2736,
+        "line": 2761,
         "level": 2,
         "title": "与其他系统的关系"
       }
@@ -8685,7 +8773,7 @@
     "与声明式配置类的关系": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1877,
+        "line": 1902,
         "level": 2,
         "title": "与声明式配置类的关系"
       },
@@ -8699,7 +8787,7 @@
     "两种声明何时用哪个": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1881,
+        "line": 1906,
         "level": 3,
         "title": "两种声明何时用哪个"
       },
@@ -8825,7 +8913,7 @@
     "为 event 参数添加类型注解": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 743,
+        "line": 744,
         "level": 2,
         "title": "为 event 参数添加类型注解"
       },
@@ -8961,7 +9049,7 @@
     "事件基础信息": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 889,
+        "line": 890,
         "level": 4,
         "title": "事件基础信息"
       },
@@ -8981,13 +9069,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 649,
+        "line": 650,
         "level": 2,
         "title": "事件处理"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1404,
+        "line": 1405,
         "level": 2,
         "title": "事件处理"
       },
@@ -9021,7 +9109,7 @@
     "事件处理器注册": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 651,
+        "line": 652,
         "level": 3,
         "title": "事件处理器注册"
       },
@@ -9035,7 +9123,7 @@
     "事件处理器生命周期": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 667,
+        "line": 668,
         "level": 3,
         "title": "事件处理器生命周期"
       },
@@ -9124,6 +9212,20 @@
         "title": "事件处理链路详解"
       }
     ],
+    "事件字段示例": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 178,
+        "level": 3,
+        "title": "事件字段示例"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 198,
+        "level": 3,
+        "title": "事件字段示例"
+      }
+    ],
     "事件工厂": [
       {
         "document": "developer-guide/testing.md",
@@ -9210,6 +9312,20 @@
         "title": "事件数据访问"
       }
     ],
+    "事件映射": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 170,
+        "level": 3,
+        "title": "事件映射"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 190,
+        "level": 3,
+        "title": "事件映射"
+      }
+    ],
     "事件流程": [
       {
         "document": "ai-support/skills/erispulse-getting-started/SKILL.md",
@@ -9233,13 +9349,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3977,
+        "line": 4013,
         "level": 3,
         "title": "事件监听"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 1027,
+        "line": 1030,
         "level": 3,
         "title": "事件监听"
       },
@@ -9251,7 +9367,7 @@
       },
       {
         "document": "platform-guide/README.md",
-        "line": 171,
+        "line": 174,
         "level": 3,
         "title": "事件监听"
       }
@@ -9280,6 +9396,12 @@
       {
         "document": "getting-started/basic-concepts.md",
         "line": 172,
+        "level": 2,
+        "title": "事件类型"
+      },
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 166,
         "level": 2,
         "title": "事件类型"
       },
@@ -9322,6 +9444,14 @@
         "line": 8,
         "level": 2,
         "title": "事件类型概览"
+      }
+    ],
+    "事件类型（enable_log_tail = true）": [
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 186,
+        "level": 2,
+        "title": "事件类型（enable_log_tail = true）"
       }
     ],
     "事件系统": [
@@ -9368,10 +9498,18 @@
         "title": "事件订阅"
       }
     ],
+    "事件说明": [
+      {
+        "document": "platform-guide/wecom.md",
+        "line": 110,
+        "level": 2,
+        "title": "事件说明"
+      }
+    ],
     "事件转换": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3367,
+        "line": 3400,
         "level": 2,
         "title": "事件转换"
       },
@@ -9383,7 +9521,7 @@
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 225,
+        "line": 258,
         "level": 2,
         "title": "事件转换"
       },
@@ -9475,7 +9613,7 @@
     "事务": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1867,
+        "line": 1892,
         "level": 2,
         "title": "事务"
       },
@@ -9497,7 +9635,7 @@
     "事务使用": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 639,
+        "line": 640,
         "level": 3,
         "title": "事务使用"
       },
@@ -9577,7 +9715,7 @@
     "交互会话": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2426,
+        "line": 2451,
         "level": 2,
         "title": "交互会话"
       }
@@ -9591,7 +9729,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2430,
+        "line": 2455,
         "level": 1,
         "title": "交互会话系统"
       }
@@ -9599,7 +9737,7 @@
     "交互会话进阶": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 828,
+        "line": 829,
         "level": 2,
         "title": "交互会话进阶"
       },
@@ -9667,7 +9805,7 @@
     "交互方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1003,
+        "line": 1004,
         "level": 4,
         "title": "交互方法"
       },
@@ -9681,7 +9819,7 @@
     "交互方法示例": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1042,
+        "line": 1043,
         "level": 4,
         "title": "交互方法示例"
       },
@@ -9774,6 +9912,14 @@
         "title": "代码质量"
       }
     ],
+    "企业微信（WeCom）平台特性文档": [
+      {
+        "document": "platform-guide/wecom.md",
+        "line": 1,
+        "level": 1,
+        "title": "企业微信（WeCom）平台特性文档"
+      }
+    ],
     "优先级": [
       {
         "document": "advanced/lifecycle.md",
@@ -9827,7 +9973,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2659,
+        "line": 2684,
         "level": 2,
         "title": "会话互斥：acquire / hold / get_owner_of"
       }
@@ -9841,7 +9987,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2575,
+        "line": 2600,
         "level": 2,
         "title": "会话定时器：remind / escalate"
       }
@@ -9883,7 +10029,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2692,
+        "line": 2717,
         "level": 2,
         "title": "会话收件箱：event.history"
       }
@@ -9891,7 +10037,7 @@
     "会话标识": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 902,
+        "line": 903,
         "level": 4,
         "title": "会话标识"
       },
@@ -10338,6 +10484,14 @@
         "title": "修饰方法"
       }
     ],
+    "值形态（`value_type`，用于 `multiselect`）": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 78,
+        "level": 3,
+        "title": "值形态（`value_type`，用于 `multiselect`）"
+      }
+    ],
     "健康检查": [
       {
         "document": "advanced/router.md",
@@ -10433,7 +10587,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2472,
+        "line": 2497,
         "level": 3,
         "title": "全参数一览"
       }
@@ -10513,7 +10667,7 @@
     "关系映射（relationship）": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1938,
+        "line": 1963,
         "level": 2,
         "title": "关系映射（relationship）"
       },
@@ -10597,7 +10751,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2366,
+        "line": 2391,
         "level": 2,
         "title": "典型流程模式"
       }
@@ -10608,6 +10762,14 @@
         "line": 139,
         "level": 3,
         "title": "兼容性"
+      }
+    ],
+    "兼容性契约（消费方必须遵守）": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 107,
+        "level": 2,
+        "title": "兼容性契约（消费方必须遵守）"
       }
     ],
     "内容列表": [
@@ -10773,7 +10935,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 297,
+        "line": 298,
         "level": 3,
         "title": "写完之后"
       },
@@ -10895,7 +11057,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2207,
+        "line": 2232,
         "level": 2,
         "title": "分支与跳转"
       }
@@ -10945,7 +11107,7 @@
     "列出支持的发送方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 482,
+        "line": 483,
         "level": 3,
         "title": "列出支持的发送方法"
       },
@@ -10993,7 +11155,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2012,
+        "line": 2037,
         "level": 2,
         "title": "创建对话"
       }
@@ -11255,7 +11417,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 315,
+        "line": 316,
         "level": 3,
         "title": "加载策略"
       },
@@ -11405,7 +11567,7 @@
     "卸载与彻底卸载（purge）": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 388,
+        "line": 389,
         "level": 3,
         "title": "卸载与彻底卸载（purge）"
       },
@@ -11463,7 +11625,7 @@
     "原始数据": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1159,
+        "line": 1160,
         "level": 3,
         "title": "原始数据"
       },
@@ -11513,19 +11675,19 @@
     "参与贡献": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 4099,
+        "line": 4135,
         "level": 2,
         "title": "参与贡献"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 1149,
+        "line": 1152,
         "level": 2,
         "title": "参与贡献"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 293,
+        "line": 296,
         "level": 2,
         "title": "参与贡献"
       }
@@ -11565,7 +11727,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2551,
+        "line": 2576,
         "level": 3,
         "title": "参数说明"
       },
@@ -11587,19 +11749,19 @@
     "参考链接": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 4087,
+        "line": 4123,
         "level": 2,
         "title": "参考链接"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 1137,
+        "line": 1140,
         "level": 2,
         "title": "参考链接"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 281,
+        "line": 284,
         "level": 2,
         "title": "参考链接"
       }
@@ -11643,13 +11805,13 @@
     "反向转换与消息构建": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3697,
+        "line": 3730,
         "level": 2,
         "title": "反向转换与消息构建"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 555,
+        "line": 588,
         "level": 2,
         "title": "反向转换与消息构建"
       }
@@ -11673,7 +11835,7 @@
     "发布你的模块": [
       {
         "document": "developer-guide/README.md",
-        "line": 82,
+        "line": 86,
         "level": 2,
         "title": "发布你的模块"
       }
@@ -11705,7 +11867,7 @@
     "发布指南": [
       {
         "document": "developer-guide/README.md",
-        "line": 30,
+        "line": 34,
         "level": 3,
         "title": "发布指南"
       }
@@ -11896,6 +12058,12 @@
         "title": "发送方法返回值"
       },
       {
+        "document": "platform-guide/minecraft.md",
+        "line": 172,
+        "level": 2,
+        "title": "发送方法返回值"
+      },
+      {
         "document": "platform-guide/onebot11.md",
         "line": 471,
         "level": 2,
@@ -11945,7 +12113,7 @@
     "发送者信息": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 914,
+        "line": 915,
         "level": 4,
         "title": "发送者信息"
       },
@@ -11987,19 +12155,19 @@
     "发送规则装饰器": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3909,
+        "line": 3945,
         "level": 4,
         "title": "发送规则装饰器"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 959,
+        "line": 962,
         "level": 4,
         "title": "发送规则装饰器"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 103,
+        "line": 106,
         "level": 4,
         "title": "发送规则装饰器"
       }
@@ -12329,7 +12497,7 @@
     "命令信息": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1150,
+        "line": 1151,
         "level": 3,
         "title": "命令信息"
       },
@@ -12349,7 +12517,7 @@
     "命令信息获取": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 863,
+        "line": 864,
         "level": 2,
         "title": "命令信息获取"
       },
@@ -12405,7 +12573,7 @@
     "命令基础": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1152,
+        "line": 1153,
         "level": 4,
         "title": "命令基础"
       },
@@ -12581,13 +12749,13 @@
     "回到学习路径": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1786,
+        "line": 1811,
         "level": 3,
         "title": "回到学习路径"
       },
       {
         "document": "developer-guide/modules/best-practices.md",
-        "line": 555,
+        "line": 579,
         "level": 3,
         "title": "回到学习路径"
       }
@@ -12595,13 +12763,13 @@
     "回复功能": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 806,
+        "line": 807,
         "level": 2,
         "title": "回复功能"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 960,
+        "line": 961,
         "level": 3,
         "title": "回复功能"
       },
@@ -12627,7 +12795,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2517,
+        "line": 2542,
         "level": 3,
         "title": "回复命中的完整判定链"
       }
@@ -12640,16 +12808,24 @@
         "title": "回复邮件事件（email_reply）"
       }
     ],
+    "回环去重": [
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 229,
+        "level": 3,
+        "title": "回环去重"
+      }
+    ],
     "回看前置知识": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3793,
+        "line": 3826,
         "level": 3,
         "title": "回看前置知识"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 653,
+        "line": 686,
         "level": 3,
         "title": "回看前置知识"
       }
@@ -12905,7 +13081,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 626,
+        "line": 627,
         "level": 3,
         "title": "基本使用"
       },
@@ -12936,6 +13112,12 @@
     ],
     "基本信息": [
       {
+        "document": "platform-guide/bilibili.md",
+        "line": 12,
+        "level": 2,
+        "title": "基本信息"
+      },
+      {
         "document": "platform-guide/discord.md",
         "line": 13,
         "level": 2,
@@ -12961,6 +13143,12 @@
       },
       {
         "document": "platform-guide/matrix.md",
+        "line": 12,
+        "level": 2,
+        "title": "基本信息"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
         "line": 12,
         "level": 2,
         "title": "基本信息"
@@ -13010,6 +13198,12 @@
       {
         "document": "platform-guide/wechatmp.md",
         "line": 3,
+        "level": 2,
+        "title": "基本信息"
+      },
+      {
+        "document": "platform-guide/wecom.md",
+        "line": 12,
         "level": 2,
         "title": "基本信息"
       },
@@ -13164,10 +13358,18 @@
         "title": "基本调用方式"
       }
     ],
+    "基础元数据（metadata 顶层键）": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 36,
+        "level": 2,
+        "title": "基础元数据（metadata 顶层键）"
+      }
+    ],
     "基础判断": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 931,
+        "line": 932,
         "level": 4,
         "title": "基础判断"
       },
@@ -13188,6 +13390,18 @@
       {
         "document": "getting-started/basic-concepts.md",
         "line": 294,
+        "level": 3,
+        "title": "基础发送"
+      },
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 51,
+        "level": 3,
+        "title": "基础发送"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 59,
         "level": 3,
         "title": "基础发送"
       },
@@ -13221,7 +13435,7 @@
     "基础回复": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 962,
+        "line": 963,
         "level": 4,
         "title": "基础回复"
       },
@@ -13327,7 +13541,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2530,
+        "line": 2555,
         "level": 2,
         "title": "声明式多轮：`.got()` 链（2.11+）"
       }
@@ -13341,13 +13555,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 566,
+        "line": 567,
         "level": 3,
         "title": "声明式翻译键（v2.7.0+）"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1301,
+        "line": 1302,
         "level": 3,
         "title": "声明式翻译键（v2.7.0+）"
       },
@@ -13379,7 +13593,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 508,
+        "line": 509,
         "level": 3,
         "title": "声明式配置（推荐）"
       },
@@ -13413,7 +13627,7 @@
     "声明模型": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1808,
+        "line": 1833,
         "level": 2,
         "title": "声明模型"
       },
@@ -13422,6 +13636,14 @@
         "line": 9,
         "level": 2,
         "title": "声明模型"
+      }
+    ],
+    "声明结构": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 7,
+        "level": 2,
+        "title": "声明结构"
       }
     ],
     "处理交互事件": [
@@ -13555,7 +13777,7 @@
     "外键（关系映射基础）": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1924,
+        "line": 1949,
         "level": 2,
         "title": "外键（关系映射基础）"
       },
@@ -13624,12 +13846,28 @@
         "title": "多平台适配"
       }
     ],
+    "多服务器发送": [
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 79,
+        "level": 3,
+        "title": "多服务器发送"
+      }
+    ],
     "多语言覆盖": [
       {
         "document": "advanced/i18n.md",
         "line": 565,
         "level": 3,
         "title": "多语言覆盖"
+      }
+    ],
+    "多账户发送": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 82,
+        "level": 3,
+        "title": "多账户发送"
       }
     ],
     "多账户发送语法": [
@@ -13669,13 +13907,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3535,
+        "line": 3568,
         "level": 2,
         "title": "多账户支持"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 393,
+        "line": 426,
         "level": 2,
         "title": "多账户支持"
       },
@@ -13735,7 +13973,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2616,
+        "line": 2641,
         "level": 2,
         "title": "多路等待：expect + select"
       }
@@ -13743,7 +13981,7 @@
     "多轮对话": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2000,
+        "line": 2025,
         "level": 2,
         "title": "多轮对话"
       }
@@ -14009,7 +14247,7 @@
     "字段参数": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1825,
+        "line": 1850,
         "level": 2,
         "title": "字段参数"
       },
@@ -14053,13 +14291,13 @@
     "存储系统": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 624,
+        "line": 625,
         "level": 2,
         "title": "存储系统"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1550,
+        "line": 1551,
         "level": 2,
         "title": "存储系统"
       },
@@ -14143,7 +14381,7 @@
     "安全性": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1654,
+        "line": 1655,
         "level": 2,
         "title": "安全性"
       },
@@ -14374,6 +14612,12 @@
       {
         "document": "developer-guide/adapters/send-dsl.md",
         "line": 691,
+        "level": 2,
+        "title": "完整示例"
+      },
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 114,
         "level": 2,
         "title": "完整示例"
       },
@@ -14647,7 +14891,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 673,
+        "line": 674,
         "level": 3,
         "title": "工作原理"
       },
@@ -14727,7 +14971,7 @@
     "工具模块：托管别人东西时要接住\"卸载通知\"": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1473,
+        "line": 1474,
         "level": 2,
         "title": "工具模块：托管别人东西时要接住\"卸载通知\""
       },
@@ -15007,13 +15251,13 @@
     "平台事件方法扩展": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3707,
+        "line": 3740,
         "level": 2,
         "title": "平台事件方法扩展"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 565,
+        "line": 598,
         "level": 2,
         "title": "平台事件方法扩展"
       }
@@ -15041,6 +15285,12 @@
       }
     ],
     "平台扩展动作": [
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 132,
+        "level": 3,
+        "title": "平台扩展动作"
+      },
       {
         "document": "platform-guide/yunhu.md",
         "line": 317,
@@ -15085,7 +15335,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1164,
+        "line": 1165,
         "level": 3,
         "title": "平台扩展方法"
       },
@@ -15127,7 +15377,7 @@
     "平台接入指南索引": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3803,
+        "line": 3836,
         "level": 2,
         "title": "平台接入指南索引"
       }
@@ -15143,7 +15393,7 @@
     "平台特定功能": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3822,
+        "line": 3855,
         "level": 2,
         "title": "平台特定功能"
       },
@@ -15241,7 +15491,7 @@
     "平台能力查询": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 976,
+        "line": 977,
         "level": 4,
         "title": "平台能力查询"
       },
@@ -15325,7 +15575,7 @@
     "建表与 CRUD": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1841,
+        "line": 1866,
         "level": 2,
         "title": "建表与 CRUD"
       },
@@ -15339,7 +15589,7 @@
     "开发准备": [
       {
         "document": "developer-guide/README.md",
-        "line": 34,
+        "line": 38,
         "level": 2,
         "title": "开发准备"
       }
@@ -15347,7 +15597,7 @@
     "开发工具": [
       {
         "document": "developer-guide/README.md",
-        "line": 54,
+        "line": 58,
         "level": 2,
         "title": "开发工具"
       }
@@ -15377,7 +15627,7 @@
     "开发模式": [
       {
         "document": "developer-guide/README.md",
-        "line": 63,
+        "line": 67,
         "level": 3,
         "title": "开发模式"
       }
@@ -15393,7 +15643,7 @@
     "开发类型选择": [
       {
         "document": "developer-guide/README.md",
-        "line": 43,
+        "line": 47,
         "level": 2,
         "title": "开发类型选择"
       }
@@ -15489,7 +15739,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 696,
+        "line": 697,
         "level": 3,
         "title": "异常捕获"
       },
@@ -15539,19 +15789,19 @@
     "异步发送与结果处理": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3894,
+        "line": 3930,
         "level": 4,
         "title": "异步发送与结果处理"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 944,
+        "line": 947,
         "level": 4,
         "title": "异步发送与结果处理"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 88,
+        "line": 91,
         "level": 4,
         "title": "异步发送与结果处理"
       }
@@ -15595,7 +15845,7 @@
     "异步编程": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1332,
+        "line": 1333,
         "level": 2,
         "title": "异步编程"
       },
@@ -15615,7 +15865,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2368,
+        "line": 2393,
         "level": 3,
         "title": "引导式注册"
       }
@@ -15715,7 +15965,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2399,
+        "line": 2424,
         "level": 3,
         "title": "循环对话"
       }
@@ -15955,7 +16205,7 @@
     "性能优化": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1617,
+        "line": 1618,
         "level": 2,
         "title": "性能优化"
       },
@@ -15997,7 +16247,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2342,
+        "line": 2367,
         "level": 3,
         "title": "恢复即接管"
       }
@@ -16083,7 +16333,7 @@
     "懒加载机制": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 671,
+        "line": 672,
         "level": 2,
         "title": "懒加载机制"
       },
@@ -16195,7 +16445,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2355,
+        "line": 2380,
         "level": 3,
         "title": "手动恢复（不用自动机制时）"
       }
@@ -16225,7 +16475,7 @@
     "手动读取配置（已废弃）": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 607,
+        "line": 608,
         "level": 3,
         "title": "手动读取配置（已废弃）"
       },
@@ -16299,6 +16549,12 @@
       }
     ],
     "扩展字段说明": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 197,
+        "level": 3,
+        "title": "扩展字段说明"
+      },
       {
         "document": "platform-guide/email.md",
         "line": 210,
@@ -16387,13 +16643,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3944,
+        "line": 3980,
         "level": 4,
         "title": "批量构建模式（Build）"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 994,
+        "line": 997,
         "level": 4,
         "title": "批量构建模式（Build）"
       },
@@ -16405,7 +16661,7 @@
       },
       {
         "document": "platform-guide/README.md",
-        "line": 138,
+        "line": 141,
         "level": 4,
         "title": "批量构建模式（Build）"
       }
@@ -16523,13 +16779,13 @@
     "按场景深入": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1791,
+        "line": 1816,
         "level": 3,
         "title": "按场景深入"
       },
       {
         "document": "developer-guide/modules/best-practices.md",
-        "line": 560,
+        "line": 584,
         "level": 3,
         "title": "按场景深入"
       }
@@ -16708,6 +16964,20 @@
         "title": "搜索功能"
       }
     ],
+    "支持与不支持的消息段": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 88,
+        "level": 3,
+        "title": "支持与不支持的消息段"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 85,
+        "level": 3,
+        "title": "支持与不支持的消息段"
+      }
+    ],
     "支持平台": [
       {
         "document": "ecosystem/app.md",
@@ -16749,6 +17019,18 @@
       }
     ],
     "支持的标准动作": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 120,
+        "level": 3,
+        "title": "支持的标准动作"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 123,
+        "level": 3,
+        "title": "支持的标准动作"
+      },
       {
         "document": "platform-guide/yunhu.md",
         "line": 297,
@@ -16895,7 +17177,7 @@
     "数据模型层（ORM）": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1800,
+        "line": 1825,
         "level": 1,
         "title": "数据模型层（ORM）"
       },
@@ -16938,6 +17220,12 @@
     ],
     "文档信息": [
       {
+        "document": "platform-guide/bilibili.md",
+        "line": 7,
+        "level": 2,
+        "title": "文档信息"
+      },
+      {
         "document": "platform-guide/discord.md",
         "line": 7,
         "level": 2,
@@ -16963,6 +17251,12 @@
       },
       {
         "document": "platform-guide/matrix.md",
+        "line": 7,
+        "level": 2,
+        "title": "文档信息"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
         "line": 7,
         "level": 2,
         "title": "文档信息"
@@ -17005,6 +17299,12 @@
       },
       {
         "document": "platform-guide/terminal.md",
+        "line": 7,
+        "level": 2,
+        "title": "文档信息"
+      },
+      {
+        "document": "platform-guide/wecom.md",
         "line": 7,
         "level": 2,
         "title": "文档信息"
@@ -17057,13 +17357,13 @@
     "文档维护": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3761,
+        "line": 3794,
         "level": 2,
         "title": "文档维护"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 619,
+        "line": 652,
         "level": 2,
         "title": "文档维护"
       }
@@ -17257,7 +17557,7 @@
     "方法速查表": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 885,
+        "line": 886,
         "level": 2,
         "title": "方法速查表"
       },
@@ -17331,13 +17631,13 @@
     "日志记录": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 711,
+        "line": 712,
         "level": 3,
         "title": "日志记录"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1583,
+        "line": 1584,
         "level": 2,
         "title": "日志记录"
       },
@@ -17498,6 +17798,14 @@
         "title": "最小可用模块"
       }
     ],
+    "服务器前置配置": [
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 23,
+        "level": 2,
+        "title": "服务器前置配置"
+      }
+    ],
     "服务器配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
@@ -17587,7 +17895,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 179,
+        "line": 180,
         "level": 3,
         "title": "本地测试"
       },
@@ -17601,7 +17909,7 @@
     "机器人信息": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 896,
+        "line": 897,
         "level": 4,
         "title": "机器人信息"
       },
@@ -17632,6 +17940,14 @@
         "line": 286,
         "level": 2,
         "title": "权限控制"
+      }
+    ],
+    "条件显隐/禁用（字段联动）": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 60,
+        "level": 3,
+        "title": "条件显隐/禁用（字段联动）"
       }
     ],
     "条件监听": [
@@ -17725,7 +18041,7 @@
     "查询已注册方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1186,
+        "line": 1187,
         "level": 3,
         "title": "查询已注册方法"
       },
@@ -17768,12 +18084,34 @@
         "title": "查询方法"
       }
     ],
+    "标准 API 动作": [
+      {
+        "document": "platform-guide/wecom.md",
+        "line": 88,
+        "level": 2,
+        "title": "标准 API 动作"
+      }
+    ],
     "标准 API 动作（ApiDSL）": [
       {
         "document": "platform-guide/yunhu.md",
         "line": 270,
         "level": 2,
         "title": "标准 API 动作（ApiDSL）"
+      }
+    ],
+    "标准 API 动作（Api）": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 97,
+        "level": 2,
+        "title": "标准 API 动作（Api）"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 101,
+        "level": 2,
+        "title": "标准 API 动作（Api）"
       }
     ],
     "标准 OB12 映射": [
@@ -17861,19 +18199,19 @@
     "标准事件格式": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 4034,
+        "line": 4070,
         "level": 3,
         "title": "标准事件格式"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 1084,
+        "line": 1087,
         "level": 3,
         "title": "标准事件格式"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 228,
+        "line": 231,
         "level": 3,
         "title": "标准事件格式"
       }
@@ -17925,19 +18263,19 @@
     "标准响应格式": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 4055,
+        "line": 4091,
         "level": 3,
         "title": "标准响应格式"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 1105,
+        "line": 1108,
         "level": 3,
         "title": "标准响应格式"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 249,
+        "line": 252,
         "level": 3,
         "title": "标准响应格式"
       }
@@ -17953,19 +18291,19 @@
     "标准格式": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 4029,
+        "line": 4065,
         "level": 2,
         "title": "标准格式"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 1079,
+        "line": 1082,
         "level": 2,
         "title": "标准格式"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 223,
+        "line": 226,
         "level": 2,
         "title": "标准格式"
       }
@@ -18003,7 +18341,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2043,
+        "line": 2068,
         "level": 2,
         "title": "核心 API"
       }
@@ -18059,7 +18397,7 @@
     "核心字段方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 767,
+        "line": 768,
         "level": 2,
         "title": "核心字段方法"
       },
@@ -18123,7 +18461,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 887,
+        "line": 888,
         "level": 3,
         "title": "核心方法"
       },
@@ -18143,7 +18481,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 197,
+        "line": 198,
         "level": 2,
         "title": "核心概念"
       },
@@ -18193,7 +18531,7 @@
     "核心特性": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 760,
+        "line": 761,
         "level": 2,
         "title": "核心特性"
       },
@@ -18339,7 +18677,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2309,
+        "line": 2334,
         "level": 3,
         "title": "检查点 TTL"
       }
@@ -18433,7 +18771,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 211,
+        "line": 212,
         "level": 3,
         "title": "模块介绍 meta"
       },
@@ -18541,13 +18879,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 84,
+        "line": 85,
         "level": 2,
         "title": "模块开发入门"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 88,
+        "line": 89,
         "level": 1,
         "title": "模块开发入门"
       },
@@ -18569,7 +18907,7 @@
     "模块开发最佳实践": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1234,
+        "line": 1235,
         "level": 1,
         "title": "模块开发最佳实践"
       },
@@ -18605,7 +18943,7 @@
     "模块最佳实践": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1230,
+        "line": 1231,
         "level": 2,
         "title": "模块最佳实践"
       }
@@ -18613,13 +18951,13 @@
     "模块核心概念": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 301,
+        "line": 302,
         "level": 2,
         "title": "模块核心概念"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 305,
+        "line": 306,
         "level": 1,
         "title": "模块核心概念"
       },
@@ -18669,7 +19007,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 313,
+        "line": 314,
         "level": 2,
         "title": "模块生命周期"
       },
@@ -18709,7 +19047,7 @@
     "模块设计": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1242,
+        "line": 1243,
         "level": 2,
         "title": "模块设计"
       },
@@ -18777,7 +19115,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 470,
+        "line": 471,
         "level": 3,
         "title": "模块间通信"
       },
@@ -18982,14 +19320,32 @@
         "title": "注意事项"
       },
       {
+        "document": "platform-guide/bilibili.md",
+        "line": 203,
+        "level": 2,
+        "title": "注意事项"
+      },
+      {
         "document": "platform-guide/ideaura.md",
         "line": 504,
         "level": 2,
         "title": "注意事项"
       },
       {
+        "document": "platform-guide/minecraft.md",
+        "line": 233,
+        "level": 2,
+        "title": "注意事项"
+      },
+      {
         "document": "platform-guide/webhook.md",
         "line": 227,
+        "level": 2,
+        "title": "注意事项"
+      },
+      {
+        "document": "platform-guide/wecom.md",
+        "line": 116,
         "level": 2,
         "title": "注意事项"
       }
@@ -19039,7 +19395,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2185,
+        "line": 2210,
         "level": 2,
         "title": "活跃状态管理"
       }
@@ -19047,19 +19403,19 @@
     "测试": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3651,
+        "line": 3684,
         "level": 2,
         "title": "测试"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1700,
+        "line": 1701,
         "level": 2,
         "title": "测试"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 509,
+        "line": 542,
         "level": 2,
         "title": "测试"
       },
@@ -19087,7 +19443,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 189,
+        "line": 190,
         "level": 3,
         "title": "测试命令"
       },
@@ -19115,7 +19471,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 177,
+        "line": 178,
         "level": 2,
         "title": "测试模块"
       },
@@ -19191,13 +19547,13 @@
     "消息事件方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 780,
+        "line": 781,
         "level": 2,
         "title": "消息事件方法"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 906,
+        "line": 907,
         "level": 3,
         "title": "消息事件方法"
       },
@@ -19245,7 +19601,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2711,
+        "line": 2736,
         "level": 2,
         "title": "消息事务：message_tx"
       }
@@ -19253,7 +19609,7 @@
     "消息内容": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 908,
+        "line": 909,
         "level": 4,
         "title": "消息内容"
       },
@@ -19278,8 +19634,26 @@
         "title": "消息发送"
       },
       {
+        "document": "platform-guide/bilibili.md",
+        "line": 47,
+        "level": 2,
+        "title": "消息发送"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 55,
+        "level": 2,
+        "title": "消息发送"
+      },
+      {
         "document": "platform-guide/qqbot.md",
         "line": 59,
+        "level": 2,
+        "title": "消息发送"
+      },
+      {
+        "document": "platform-guide/wecom.md",
+        "line": 51,
         "level": 2,
         "title": "消息发送"
       }
@@ -19287,19 +19661,19 @@
     "消息发送失败": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 4072,
+        "line": 4108,
         "level": 4,
         "title": "消息发送失败"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 1122,
+        "line": 1125,
         "level": 4,
         "title": "消息发送失败"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 266,
+        "line": 269,
         "level": 4,
         "title": "消息发送失败"
       }
@@ -19307,19 +19681,19 @@
     "消息发送成功": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 4056,
+        "line": 4092,
         "level": 4,
         "title": "消息发送成功"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 1106,
+        "line": 1109,
         "level": 4,
         "title": "消息发送成功"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 250,
+        "line": 253,
         "level": 4,
         "title": "消息发送成功"
       }
@@ -19497,13 +19871,13 @@
     "消息类型判断": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 793,
+        "line": 794,
         "level": 2,
         "title": "消息类型判断"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 929,
+        "line": 930,
         "level": 3,
         "title": "消息类型判断"
       },
@@ -19619,7 +19993,7 @@
     "深入与排查": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 726,
+        "line": 727,
         "level": 3,
         "title": "深入与排查"
       },
@@ -19633,7 +20007,7 @@
     "深入交互能力": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1226,
+        "line": 1227,
         "level": 3,
         "title": "深入交互能力"
       },
@@ -20001,7 +20375,7 @@
     "生命周期全景": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 415,
+        "line": 416,
         "level": 3,
         "title": "生命周期全景"
       },
@@ -20286,6 +20660,14 @@
         "title": "目录结构"
       }
     ],
+    "目标类型": [
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 94,
+        "level": 3,
+        "title": "目标类型"
+      }
+    ],
     "相关文档": [
       {
         "document": "advanced/connections.md",
@@ -20421,13 +20803,13 @@
       },
       {
         "document": "developer-guide/README.md",
-        "line": 86,
+        "line": 90,
         "level": 2,
         "title": "相关文档"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 651,
+        "line": 684,
         "level": 2,
         "title": "相关文档"
       },
@@ -20451,7 +20833,7 @@
       },
       {
         "document": "developer-guide/modules/best-practices.md",
-        "line": 553,
+        "line": 577,
         "level": 2,
         "title": "相关文档"
       },
@@ -20551,7 +20933,7 @@
     "立即加载": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 681,
+        "line": 682,
         "level": 3,
         "title": "立即加载"
       },
@@ -20629,7 +21011,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2493,
+        "line": 2518,
         "level": 3,
         "title": "等待与命令的边界（命令穿透）"
       }
@@ -20657,7 +21039,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2500,
+        "line": 2525,
         "level": 3,
         "title": "等待会在什么时候被取消"
       }
@@ -20673,7 +21055,7 @@
     "等待回复功能": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 991,
+        "line": 992,
         "level": 3,
         "title": "等待回复功能"
       },
@@ -20693,7 +21075,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2454,
+        "line": 2479,
         "level": 2,
         "title": "等待回复：wait_reply"
       }
@@ -21035,13 +21417,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 292,
+        "line": 293,
         "level": 3,
         "title": "继续学习路径"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 722,
+        "line": 723,
         "level": 3,
         "title": "继续学习路径"
       },
@@ -21061,7 +21443,7 @@
     "继续模块开发路径": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1221,
+        "line": 1222,
         "level": 3,
         "title": "继续模块开发路径"
       },
@@ -21179,7 +21561,7 @@
     "群组/频道信息": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 919,
+        "line": 920,
         "level": 4,
         "title": "群组/频道信息"
       },
@@ -21281,7 +21663,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2300,
+        "line": 2325,
         "level": 3,
         "title": "自动存档"
       }
@@ -21309,7 +21691,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2298,
+        "line": 2323,
         "level": 2,
         "title": "自动检查点与重启恢复"
       }
@@ -21325,7 +21707,7 @@
     "自动迁移（阶段二）": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1901,
+        "line": 1926,
         "level": 2,
         "title": "自动迁移（阶段二）"
       },
@@ -21437,7 +21819,7 @@
     "获取方法详细信息": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 490,
+        "line": 491,
         "level": 3,
         "title": "获取方法详细信息"
       },
@@ -21669,7 +22051,7 @@
     "访问核心模块": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 459,
+        "line": 460,
         "level": 3,
         "title": "访问核心模块"
       },
@@ -21729,7 +22111,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2563,
+        "line": 2588,
         "level": 3,
         "title": "语义与边界"
       }
@@ -21803,7 +22185,7 @@
     "请求事件方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 950,
+        "line": 951,
         "level": 3,
         "title": "请求事件方法"
       },
@@ -21831,7 +22213,7 @@
     "请求信息": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 952,
+        "line": 953,
         "level": 4,
         "title": "请求信息"
       },
@@ -21937,7 +22319,7 @@
     "请求类型判断": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 955,
+        "line": 956,
         "level": 4,
         "title": "请求类型判断"
       },
@@ -21965,7 +22347,7 @@
     "调试技巧": [
       {
         "document": "developer-guide/README.md",
-        "line": 71,
+        "line": 75,
         "level": 3,
         "title": "调试技巧"
       }
@@ -22141,7 +22523,7 @@
     "跨平台扩展（通配符）": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1202,
+        "line": 1203,
         "level": 3,
         "title": "跨平台扩展（通配符）"
       },
@@ -22275,7 +22657,7 @@
     "转发功能": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 980,
+        "line": 981,
         "level": 4,
         "title": "转发功能"
       },
@@ -22363,7 +22745,7 @@
     "边界与注意事项": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1893,
+        "line": 1918,
         "level": 2,
         "title": "边界与注意事项"
       },
@@ -22514,6 +22896,14 @@
         "line": 338,
         "level": 3,
         "title": "返回值处理示例"
+      }
+    ],
+    "返回值格式": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 150,
+        "level": 2,
+        "title": "返回值格式"
       }
     ],
     "返回值结构": [
@@ -22805,7 +23195,7 @@
     "适配器发送方法查询": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 478,
+        "line": 479,
         "level": 2,
         "title": "适配器发送方法查询"
       },
@@ -22827,13 +23217,13 @@
     "适配器完善之后": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3799,
+        "line": 3832,
         "level": 3,
         "title": "适配器完善之后"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 659,
+        "line": 692,
         "level": 3,
         "title": "适配器完善之后"
       }
@@ -23086,6 +23476,20 @@
         "title": "通用 request"
       }
     ],
+    "通用动作入口": [
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 138,
+        "level": 3,
+        "title": "通用动作入口"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 160,
+        "level": 3,
+        "title": "通用动作入口"
+      }
+    ],
     "通用参数": [
       {
         "document": "ecosystem/takumi.md",
@@ -23111,21 +23515,37 @@
     "通用接口": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3847,
+        "line": 3883,
         "level": 2,
         "title": "通用接口"
       },
       {
         "document": "ai-support/skills/erispulse-ecosystem/SKILL.md",
-        "line": 897,
+        "line": 900,
         "level": 2,
         "title": "通用接口"
       },
       {
         "document": "platform-guide/README.md",
-        "line": 41,
+        "line": 44,
         "level": 2,
         "title": "通用接口"
+      }
+    ],
+    "通用规范": [
+      {
+        "document": "developer-guide/README.md",
+        "line": 30,
+        "level": 3,
+        "title": "通用规范"
+      }
+    ],
+    "通用键": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 48,
+        "level": 3,
+        "title": "通用键"
       }
     ],
     "通知事件": [
@@ -23169,13 +23589,13 @@
     "通知事件方法": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 875,
+        "line": 876,
         "level": 2,
         "title": "通知事件方法"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 937,
+        "line": 938,
         "level": 3,
         "title": "通知事件方法"
       },
@@ -23209,7 +23629,7 @@
     "通知操作者": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 939,
+        "line": 940,
         "level": 4,
         "title": "通知操作者"
       },
@@ -23223,7 +23643,7 @@
     "通知类型判断": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 943,
+        "line": 944,
         "level": 4,
         "title": "通知类型判断"
       },
@@ -23401,13 +23821,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1729,
+        "line": 1754,
         "level": 2,
         "title": "部署"
       },
       {
         "document": "developer-guide/modules/best-practices.md",
-        "line": 496,
+        "line": 520,
         "level": 2,
         "title": "部署"
       }
@@ -23488,6 +23908,14 @@
         "line": 359,
         "level": 2,
         "title": "配置"
+      }
+    ],
+    "配置与 UI 元数据": [
+      {
+        "document": "developer-guide/configuration.md",
+        "line": 1,
+        "level": 1,
+        "title": "配置与 UI 元数据"
       }
     ],
     "配置加载错误处理": [
@@ -23697,7 +24125,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 506,
+        "line": 507,
         "level": 2,
         "title": "配置管理"
       },
@@ -23752,6 +24180,12 @@
     ],
     "配置说明": [
       {
+        "document": "platform-guide/bilibili.md",
+        "line": 22,
+        "level": 2,
+        "title": "配置说明"
+      },
+      {
         "document": "platform-guide/discord.md",
         "line": 23,
         "level": 2,
@@ -23782,6 +24216,12 @@
         "title": "配置说明"
       },
       {
+        "document": "platform-guide/minecraft.md",
+        "line": 33,
+        "level": 2,
+        "title": "配置说明"
+      },
+      {
         "document": "platform-guide/qqbot.md",
         "line": 22,
         "level": 2,
@@ -23790,6 +24230,12 @@
       {
         "document": "platform-guide/terminal.md",
         "line": 20,
+        "level": 2,
+        "title": "配置说明"
+      },
+      {
+        "document": "platform-guide/wecom.md",
+        "line": 23,
         "level": 2,
         "title": "配置说明"
       },
@@ -23891,7 +24337,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2321,
+        "line": 2346,
         "level": 3,
         "title": "重启自动恢复"
       }
@@ -23956,6 +24402,18 @@
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 734,
+        "level": 3,
+        "title": "链式修饰方法"
+      },
+      {
+        "document": "platform-guide/bilibili.md",
+        "line": 65,
+        "level": 3,
+        "title": "链式修饰方法"
+      },
+      {
+        "document": "platform-guide/minecraft.md",
+        "line": 72,
         "level": 3,
         "title": "链式修饰方法"
       },
@@ -24143,7 +24601,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 2725,
+        "line": 2750,
         "level": 2,
         "title": "链路追踪：trace-id"
       }
@@ -24157,25 +24615,25 @@
       },
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
-        "line": 3597,
+        "line": 3630,
         "level": 2,
         "title": "错误处理"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 694,
+        "line": 695,
         "level": 2,
         "title": "错误处理"
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1509,
+        "line": 1510,
         "level": 2,
         "title": "错误处理"
       },
       {
         "document": "developer-guide/adapters/best-practices.md",
-        "line": 455,
+        "line": 488,
         "level": 2,
         "title": "错误处理"
       },
@@ -24269,7 +24727,7 @@
     "需要换数据库或部署到云数据库": [
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 1992,
+        "line": 2017,
         "level": 3,
         "title": "需要换数据库或部署到云数据库"
       },
@@ -24305,7 +24763,7 @@
     "项目模板": [
       {
         "document": "developer-guide/README.md",
-        "line": 56,
+        "line": 60,
         "level": 3,
         "title": "项目模板"
       }
@@ -24339,7 +24797,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-module-dev/SKILL.md",
-        "line": 96,
+        "line": 97,
         "level": 2,
         "title": "项目结构"
       },
