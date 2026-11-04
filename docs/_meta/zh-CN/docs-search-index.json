@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 1838,
+  "total_keywords": 1847,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -561,7 +561,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 423,
+        "line": 424,
         "level": 3,
         "title": "1. 配置层级与覆盖"
       }
@@ -1119,7 +1119,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 430,
+        "line": 431,
         "level": 3,
         "title": "2. 模块/命令没反应"
       }
@@ -1665,7 +1665,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 445,
+        "line": 446,
         "level": 3,
         "title": "3. 出站动作被拒时排查"
       }
@@ -2295,7 +2295,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 456,
+        "line": 457,
         "level": 3,
         "title": "4. 会话标识跨平台隔离"
       }
@@ -4279,7 +4279,7 @@
     "BaseModule 基类": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 434,
+        "line": 857,
         "level": 3,
         "title": "BaseModule 基类"
       },
@@ -4409,7 +4409,7 @@
     "CLI 参考": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 812,
+        "line": 819,
         "level": 2,
         "title": "CLI 参考"
       }
@@ -4417,7 +4417,7 @@
     "CLI 命令参考": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 816,
+        "line": 823,
         "level": 1,
         "title": "CLI 命令参考"
       },
@@ -4472,7 +4472,7 @@
     ],
     "ClientWebSocket 属性": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 358,
         "level": 3,
         "title": "ClientWebSocket 属性"
@@ -4559,7 +4559,7 @@
     "Core.py - 基础模块": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 371,
+        "line": 794,
         "level": 2,
         "title": "Core.py - 基础模块"
       },
@@ -4587,7 +4587,7 @@
     "Dashboard 管理面板": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1881,
+        "line": 1888,
         "level": 2,
         "title": "Dashboard 管理面板"
       },
@@ -4615,7 +4615,7 @@
     "Debian/Ubuntu 虚拟环境创建失败": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1766,
+        "line": 1773,
         "level": 3,
         "title": "Debian/Ubuntu 虚拟环境创建失败"
       },
@@ -4651,7 +4651,7 @@
     "Docker 方式": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2086,
+        "line": 2093,
         "level": 3,
         "title": "Docker 方式"
       },
@@ -4665,7 +4665,7 @@
     "Docker 部署（推荐）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1789,
+        "line": 1796,
         "level": 2,
         "title": "Docker 部署（推荐）"
       },
@@ -5134,7 +5134,7 @@
     ],
     "GET": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 96,
         "level": 3,
         "title": "GET"
@@ -5173,19 +5173,13 @@
     "HTTP 客户端": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 330,
+        "line": 331,
         "level": 3,
         "title": "HTTP 客户端"
       },
       {
-        "document": "ai-support/skills/erispulse-communication/SKILL.md",
-        "line": 557,
-        "level": 2,
-        "title": "HTTP 客户端"
-      },
-      {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1165,
+        "line": 1246,
         "level": 3,
         "title": "HTTP 客户端"
       }
@@ -5206,7 +5200,7 @@
     ],
     "HTTP 请求": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 24,
         "level": 3,
         "title": "HTTP 请求"
@@ -5220,7 +5214,7 @@
     ],
     "HTTP 请求事件": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 249,
         "level": 3,
         "title": "HTTP 请求事件"
@@ -5234,7 +5228,7 @@
     ],
     "HTTP 请求参数": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 181,
         "level": 3,
         "title": "HTTP 请求参数"
@@ -5249,13 +5243,13 @@
     "HTTP 路由": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 270,
+        "line": 271,
         "level": 3,
         "title": "HTTP 路由"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1105,
+        "line": 1186,
         "level": 3,
         "title": "HTTP 路由"
       }
@@ -5276,7 +5270,7 @@
     ],
     "HTTPStatusError": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 457,
         "level": 3,
         "title": "HTTPStatusError"
@@ -5290,7 +5284,7 @@
     ],
     "HttpResponse": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 71,
         "level": 2,
         "title": "HttpResponse"
@@ -5381,7 +5375,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 56,
+        "line": 67,
         "level": 3,
         "title": "LazyModule 类"
       }
@@ -5419,7 +5413,7 @@
     "MCP 服务器": [
       {
         "document": "ai-support/README.md",
-        "line": 85,
+        "line": 101,
         "level": 2,
         "title": "MCP 服务器"
       }
@@ -5696,7 +5690,7 @@
     ],
     "POST": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 108,
         "level": 3,
         "title": "POST"
@@ -5710,7 +5704,7 @@
     ],
     "PUT / DELETE / PATCH": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 157,
         "level": 3,
         "title": "PUT / DELETE / PATCH"
@@ -5905,7 +5899,7 @@
     "SDK 对象": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 512,
+        "line": 935,
         "level": 3,
         "title": "SDK 对象"
       },
@@ -6187,7 +6181,7 @@
     "Supervisor": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2028,
+        "line": 2035,
         "level": 3,
         "title": "Supervisor"
       },
@@ -6290,7 +6284,7 @@
     ],
     "WSMessage": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 349,
         "level": 3,
         "title": "WSMessage"
@@ -6319,13 +6313,13 @@
     "WebSocket": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 287,
+        "line": 288,
         "level": 3,
         "title": "WebSocket"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1122,
+        "line": 1203,
         "level": 3,
         "title": "WebSocket"
       }
@@ -6340,7 +6334,7 @@
     ],
     "WebSocket 客户端": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 282,
         "level": 2,
         "title": "WebSocket 客户端"
@@ -6418,7 +6412,7 @@
     ],
     "WebSocket 连接": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 42,
         "level": 3,
         "title": "WebSocket 连接"
@@ -6444,7 +6438,7 @@
     ],
     "WebSocket 连接事件": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 261,
         "level": 3,
         "title": "WebSocket 连接事件"
@@ -6505,7 +6499,7 @@
     "Windows PowerShell 执行策略": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1758,
+        "line": 1765,
         "level": 3,
         "title": "Windows PowerShell 执行策略"
       },
@@ -7177,7 +7171,7 @@
     "__init__.py": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 365,
+        "line": 788,
         "level": 2,
         "title": "__init__.py"
       },
@@ -7383,7 +7377,7 @@
     "config": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1062,
+        "line": 1069,
         "level": 3,
         "title": "config"
       },
@@ -7461,7 +7455,7 @@
     "create": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1272,
+        "line": 1279,
         "level": 3,
         "title": "create"
       },
@@ -7505,7 +7499,7 @@
     "docker-compose.yml": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1824,
+        "line": 1831,
         "level": 3,
         "title": "docker-compose.yml"
       },
@@ -7533,7 +7527,7 @@
     "doctor": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1418,
+        "line": 1425,
         "level": 3,
         "title": "doctor"
       },
@@ -7625,7 +7619,7 @@
     "i18n": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1329,
+        "line": 1336,
         "level": 3,
         "title": "i18n"
       },
@@ -7639,7 +7633,7 @@
     "init": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1218,
+        "line": 1225,
         "level": 3,
         "title": "init"
       },
@@ -7653,7 +7647,7 @@
     "install": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 842,
+        "line": 849,
         "level": 3,
         "title": "install"
       },
@@ -7689,7 +7683,7 @@
     "list": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 999,
+        "line": 1006,
         "level": 3,
         "title": "list"
       },
@@ -7703,7 +7697,7 @@
     "list-remote": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1028,
+        "line": 1035,
         "level": 3,
         "title": "list-remote"
       },
@@ -7733,7 +7727,7 @@
     "meta 字段的 i18n 支持": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 490,
+        "line": 913,
         "level": 4,
         "title": "meta 字段的 i18n 支持"
       },
@@ -7814,8 +7808,14 @@
         "title": "owner 上下文机制"
       },
       {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 361,
+        "level": 2,
+        "title": "owner 上下文机制"
+      },
+      {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 530,
+        "line": 531,
         "level": 2,
         "title": "owner 上下文机制"
       }
@@ -7823,7 +7823,7 @@
     "pip 方式": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2096,
+        "line": 2103,
         "level": 3,
         "title": "pip 方式"
       },
@@ -7851,7 +7851,7 @@
     "pyproject.toml 配置": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 345,
+        "line": 768,
         "level": 2,
         "title": "pyproject.toml 配置"
       },
@@ -7885,7 +7885,7 @@
     "restart": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1190,
+        "line": 1197,
         "level": 3,
         "title": "restart"
       },
@@ -7899,7 +7899,7 @@
     "run": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1122,
+        "line": 1129,
         "level": 3,
         "title": "run"
       },
@@ -7949,7 +7949,7 @@
     "self-update": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 954,
+        "line": 961,
         "level": 3,
         "title": "self-update"
       },
@@ -8005,7 +8005,7 @@
     "stop": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1162,
+        "line": 1169,
         "level": 3,
         "title": "stop"
       },
@@ -8033,7 +8033,7 @@
     "systemd (Linux)": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1996,
+        "line": 2003,
         "level": 3,
         "title": "systemd (Linux)"
       },
@@ -8061,7 +8061,7 @@
     "types": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1366,
+        "line": 1373,
         "level": 3,
         "title": "types"
       },
@@ -8075,7 +8075,7 @@
     "uninstall": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 903,
+        "line": 910,
         "level": 3,
         "title": "uninstall"
       },
@@ -8089,7 +8089,7 @@
     "upgrade": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 926,
+        "line": 933,
         "level": 3,
         "title": "upgrade"
       },
@@ -8117,7 +8117,7 @@
     "uv tool 分离部署（CLI 与项目环境隔离）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2043,
+        "line": 2050,
         "level": 3,
         "title": "uv tool 分离部署（CLI 与项目环境隔离）"
       },
@@ -8131,7 +8131,7 @@
     "uv tool 方式": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2103,
+        "line": 2110,
         "level": 3,
         "title": "uv tool 方式"
       },
@@ -8254,7 +8254,7 @@
     ],
     "ws_connect 参数": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 194,
         "level": 3,
         "title": "ws_connect 参数"
@@ -8281,13 +8281,13 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 160,
+        "line": 161,
         "level": 2,
         "title": "① 模块维度"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 302,
+        "line": 303,
         "level": 3,
         "title": "① 模块维度"
       }
@@ -8301,7 +8301,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 326,
+        "line": 327,
         "level": 3,
         "title": "② 身份维度"
       }
@@ -8315,7 +8315,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 207,
+        "line": 208,
         "level": 2,
         "title": "② 身份维度（事件准入）"
       }
@@ -8329,7 +8329,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 339,
+        "line": 340,
         "level": 3,
         "title": "③ 出站维度"
       }
@@ -8343,7 +8343,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 226,
+        "line": 227,
         "level": 2,
         "title": "③ 出站维度（限制模块发起出站调用）"
       }
@@ -8379,7 +8379,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 939,
+        "line": 1019,
         "level": 3,
         "title": "一次性注册（once）"
       }
@@ -8412,6 +8412,26 @@
         "title": "三、我要深入理解原理"
       }
     ],
+    "三层资源治理": [
+      {
+        "document": "advanced/ownership.md",
+        "line": 189,
+        "level": 3,
+        "title": "三层资源治理"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 522,
+        "level": 3,
+        "title": "三层资源治理"
+      },
+      {
+        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
+        "line": 692,
+        "level": 3,
+        "title": "三层资源治理"
+      }
+    ],
     "三种模式怎么选": [
       {
         "document": "ai-support/skills/erispulse-adapter-dev/SKILL.md",
@@ -8442,7 +8462,7 @@
     ],
     "上下文管理": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 273,
         "level": 2,
         "title": "上下文管理"
@@ -8457,7 +8477,7 @@
     "下一步": [
       {
         "document": "ai-support/README.md",
-        "line": 159,
+        "line": 175,
         "level": 2,
         "title": "下一步"
       },
@@ -8595,7 +8615,7 @@
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 744,
+        "line": 751,
         "level": 2,
         "title": "下一步"
       },
@@ -8701,13 +8721,13 @@
     "与 CLI 的联动": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 574,
+        "line": 581,
         "level": 4,
         "title": "与 CLI 的联动"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 506,
+        "line": 513,
         "level": 4,
         "title": "与 CLI 的联动"
       }
@@ -8815,13 +8835,13 @@
     "严格模式": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 545,
+        "line": 552,
         "level": 3,
         "title": "严格模式"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 477,
+        "line": 484,
         "level": 3,
         "title": "严格模式"
       }
@@ -8957,13 +8977,13 @@
     "主动 GC 配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 530,
+        "line": 537,
         "level": 3,
         "title": "主动 GC 配置"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 462,
+        "line": 469,
         "level": 3,
         "title": "主动 GC 配置"
       }
@@ -9171,7 +9191,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 859,
+        "line": 939,
         "level": 2,
         "title": "事件处理机制"
       }
@@ -9248,6 +9268,26 @@
         "title": "事件幂等去重"
       }
     ],
+    "事件循环边界": [
+      {
+        "document": "advanced/ownership.md",
+        "line": 197,
+        "level": 3,
+        "title": "事件循环边界"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 530,
+        "level": 3,
+        "title": "事件循环边界"
+      },
+      {
+        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
+        "line": 700,
+        "level": 3,
+        "title": "事件循环边界"
+      }
+    ],
     "事件扩展方法": [
       {
         "document": "platform-guide/onebot11.md",
@@ -9279,13 +9319,13 @@
     "事件接收与处理": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 215,
+        "line": 216,
         "level": 3,
         "title": "事件接收与处理"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1050,
+        "line": 1131,
         "level": 3,
         "title": "事件接收与处理"
       }
@@ -9563,13 +9603,13 @@
     "事件配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 627,
+        "line": 634,
         "level": 2,
         "title": "事件配置"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 559,
+        "line": 566,
         "level": 2,
         "title": "事件配置"
       }
@@ -9591,7 +9631,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 70,
+        "line": 81,
         "level": 2,
         "title": "事件驱动懒激活（activate_on）"
       }
@@ -9779,7 +9819,7 @@
     "交互式安装": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1459,
+        "line": 1466,
         "level": 2,
         "title": "交互式安装"
       },
@@ -9929,7 +9969,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 882,
+        "line": 962,
         "level": 3,
         "title": "优先级"
       }
@@ -9995,13 +10035,13 @@
     "会话收件箱配置（transcript）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 656,
+        "line": 663,
         "level": 2,
         "title": "会话收件箱配置（transcript）"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 588,
+        "line": 595,
         "level": 2,
         "title": "会话收件箱配置（transcript）"
       }
@@ -10072,7 +10112,7 @@
     ],
     "低级方法": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 326,
         "level": 4,
         "title": "低级方法"
@@ -10123,7 +10163,7 @@
     "作用域": [
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 48,
+        "line": 49,
         "level": 2,
         "title": "作用域"
       }
@@ -10145,13 +10185,13 @@
     "作用域配置（scope）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 715,
+        "line": 722,
         "level": 2,
         "title": "作用域配置（scope）"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 647,
+        "line": 654,
         "level": 2,
         "title": "作用域配置（scope）"
       }
@@ -10165,7 +10205,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 52,
+        "line": 53,
         "level": 1,
         "title": "作用域（scope）"
       }
@@ -10253,7 +10293,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 225,
+        "line": 236,
         "level": 2,
         "title": "使用懒加载模块"
       }
@@ -10437,7 +10477,7 @@
     "信息查询命令": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 991,
+        "line": 998,
         "level": 2,
         "title": "信息查询命令"
       },
@@ -10507,7 +10547,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1920,
+        "line": 1927,
         "level": 2,
         "title": "健康检查"
       },
@@ -10601,7 +10641,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 109,
+        "line": 110,
         "level": 2,
         "title": "全局兜底：`default_allow`"
       }
@@ -10609,7 +10649,7 @@
     "全局参数": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1401,
+        "line": 1408,
         "level": 2,
         "title": "全局参数"
       },
@@ -10629,7 +10669,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 198,
+        "line": 209,
         "level": 3,
         "title": "全局配置"
       }
@@ -10694,7 +10734,7 @@
     ],
     "关闭连接": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 385,
         "level": 3,
         "title": "关闭连接"
@@ -10915,13 +10955,19 @@
     "内部实现：归属如何工作": [
       {
         "document": "advanced/ownership.md",
-        "line": 174,
+        "line": 253,
+        "level": 2,
+        "title": "内部实现：归属如何工作"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 586,
         "level": 2,
         "title": "内部实现：归属如何工作"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 676,
+        "line": 756,
         "level": 2,
         "title": "内部实现：归属如何工作"
       }
@@ -10929,7 +10975,7 @@
     "写完之后": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 532,
+        "line": 955,
         "level": 3,
         "title": "写完之后"
       },
@@ -11006,7 +11052,7 @@
     ],
     "出站连接自动入池（2.10+）": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 53,
         "level": 4,
         "title": "出站连接自动入池（2.10+）"
@@ -11079,7 +11125,7 @@
     "切换语言": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1549,
+        "line": 1556,
         "level": 3,
         "title": "切换语言"
       },
@@ -11121,7 +11167,7 @@
     "列出组件": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1487,
+        "line": 1494,
         "level": 3,
         "title": "列出组件"
       },
@@ -11177,7 +11223,7 @@
     "创建脚手架": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1582,
+        "line": 1589,
         "level": 3,
         "title": "创建脚手架"
       },
@@ -11191,7 +11237,7 @@
     "创建虚拟环境": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1642,
+        "line": 1649,
         "level": 4,
         "title": "创建虚拟环境"
       },
@@ -11233,7 +11279,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 60,
+        "line": 71,
         "level": 3,
         "title": "初始化过程"
       },
@@ -11255,7 +11301,7 @@
     "初始化项目": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1572,
+        "line": 1579,
         "level": 3,
         "title": "初始化项目"
       },
@@ -11303,7 +11349,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 254,
+        "line": 255,
         "level": 3,
         "title": "判定语义"
       }
@@ -11311,13 +11357,13 @@
     "判定链与运行时增删": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 407,
+        "line": 414,
         "level": 3,
         "title": "判定链与运行时增删"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 339,
+        "line": 346,
         "level": 3,
         "title": "判定链与运行时增删"
       }
@@ -11331,7 +11377,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 289,
+        "line": 290,
         "level": 3,
         "title": "判定（三问）"
       }
@@ -11361,7 +11407,7 @@
     "功能概览": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1885,
+        "line": 1892,
         "level": 3,
         "title": "功能概览"
       },
@@ -11461,7 +11507,7 @@
     "包管理命令": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 827,
+        "line": 834,
         "level": 2,
         "title": "包管理命令"
       },
@@ -11481,7 +11527,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 94,
+        "line": 95,
         "level": 2,
         "title": "匹配条目语法（全系统统一）"
       }
@@ -11489,7 +11535,7 @@
     "升级组件": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1526,
+        "line": 1533,
         "level": 3,
         "title": "升级组件"
       },
@@ -11545,7 +11591,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 124,
+        "line": 135,
         "level": 3,
         "title": "占位命令 help 回退链"
       }
@@ -11558,8 +11604,14 @@
         "title": "卸载/禁用清理序列"
       },
       {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 422,
+        "level": 2,
+        "title": "卸载/禁用清理序列"
+      },
+      {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 591,
+        "line": 592,
         "level": 2,
         "title": "卸载/禁用清理序列"
       }
@@ -11603,7 +11655,7 @@
     "卸载组件": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1503,
+        "line": 1510,
         "level": 3,
         "title": "卸载组件"
       },
@@ -11702,7 +11754,7 @@
     ],
     "参数说明": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 179,
         "level": 2,
         "title": "参数说明"
@@ -11777,7 +11829,7 @@
     "反向代理": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1942,
+        "line": 1949,
         "level": 2,
         "title": "反向代理"
       },
@@ -12189,13 +12241,19 @@
     "取消时序（模块卸载）": [
       {
         "document": "advanced/ownership.md",
-        "line": 209,
+        "line": 288,
+        "level": 3,
+        "title": "取消时序（模块卸载）"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 621,
         "level": 3,
         "title": "取消时序（模块卸载）"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 711,
+        "line": 791,
         "level": 3,
         "title": "取消时序（模块卸载）"
       }
@@ -12203,13 +12261,19 @@
     "取消链（任务登记表）": [
       {
         "document": "advanced/ownership.md",
-        "line": 196,
+        "line": 275,
+        "level": 3,
+        "title": "取消链（任务登记表）"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 608,
         "level": 3,
         "title": "取消链（任务登记表）"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 698,
+        "line": 778,
         "level": 3,
         "title": "取消链（任务登记表）"
       }
@@ -12331,7 +12395,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 273,
+        "line": 284,
         "level": 3,
         "title": "同步初始化"
       }
@@ -12347,13 +12411,13 @@
     "后台任务归属与自动取消": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 437,
+        "line": 438,
         "level": 2,
         "title": "后台任务归属与自动取消"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1272,
+        "line": 1353,
         "level": 2,
         "title": "后台任务归属与自动取消"
       }
@@ -12447,7 +12511,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 108,
+        "line": 119,
         "level": 3,
         "title": "命令 dict 声明参数"
       }
@@ -12629,13 +12693,13 @@
     "命令系统": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 255,
+        "line": 256,
         "level": 3,
         "title": "命令系统"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1090,
+        "line": 1171,
         "level": 3,
         "title": "命令系统"
       }
@@ -12685,13 +12749,13 @@
     "命令配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 629,
+        "line": 636,
         "level": 3,
         "title": "命令配置"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 561,
+        "line": 568,
         "level": 3,
         "title": "命令配置"
       }
@@ -12885,7 +12949,7 @@
     "国内镜像加速": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1808,
+        "line": 1815,
         "level": 3,
         "title": "国内镜像加速"
       },
@@ -12899,13 +12963,13 @@
     "国际化": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 340,
+        "line": 341,
         "level": 3,
         "title": "国际化"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1175,
+        "line": 1256,
         "level": 3,
         "title": "国际化"
       }
@@ -12921,13 +12985,13 @@
     "国际化配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 675,
+        "line": 682,
         "level": 2,
         "title": "国际化配置"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 607,
+        "line": 614,
         "level": 2,
         "title": "国际化配置"
       }
@@ -13075,7 +13139,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 227,
+        "line": 238,
         "level": 3,
         "title": "基本使用"
       },
@@ -13288,7 +13352,7 @@
     ],
     "基本用法": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 286,
         "level": 3,
         "title": "基本用法"
@@ -13619,7 +13683,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 158,
+        "line": 169,
         "level": 3,
         "title": "声明方式"
       }
@@ -13755,7 +13819,7 @@
     "备份": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2128,
+        "line": 2135,
         "level": 3,
         "title": "备份"
       },
@@ -13821,7 +13885,7 @@
     "多实例部署": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2076,
+        "line": 2083,
         "level": 2,
         "title": "多实例部署"
       },
@@ -14011,7 +14075,7 @@
     "大纲示例": [
       {
         "document": "ai-support/README.md",
-        "line": 72,
+        "line": 88,
         "level": 3,
         "title": "大纲示例"
       }
@@ -14317,13 +14381,13 @@
     "存储连接状态": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 308,
+        "line": 309,
         "level": 3,
         "title": "存储连接状态"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1143,
+        "line": 1224,
         "level": 3,
         "title": "存储连接状态"
       }
@@ -14331,13 +14395,13 @@
     "存储配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 578,
+        "line": 585,
         "level": 2,
         "title": "存储配置"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 510,
+        "line": 517,
         "level": 2,
         "title": "存储配置"
       }
@@ -14367,7 +14431,7 @@
     "安全建议": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2067,
+        "line": 2074,
         "level": 2,
         "title": "安全建议"
       },
@@ -14408,8 +14472,14 @@
     ],
     "安装": [
       {
+        "document": "ai-support/skills/README.md",
+        "line": 19,
+        "level": 2,
+        "title": "安装"
+      },
+      {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1601,
+        "line": 1608,
         "level": 2,
         "title": "安装"
       }
@@ -14417,7 +14487,7 @@
     "安装 ErisPulse": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1665,
+        "line": 1672,
         "level": 4,
         "title": "安装 ErisPulse"
       },
@@ -14445,7 +14515,7 @@
     "安装 uv": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1632,
+        "line": 1639,
         "level": 4,
         "title": "安装 uv"
       },
@@ -14467,7 +14537,7 @@
     "安装参考": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1605,
+        "line": 1612,
         "level": 1,
         "title": "安装参考"
       },
@@ -14481,7 +14551,7 @@
     "安装失败": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1736,
+        "line": 1743,
         "level": 3,
         "title": "安装失败"
       },
@@ -14495,7 +14565,7 @@
     "安装方式": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1616,
+        "line": 1623,
         "level": 2,
         "title": "安装方式"
       },
@@ -14525,7 +14595,7 @@
     "安装模块": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1474,
+        "line": 1481,
         "level": 3,
         "title": "安装模块"
       },
@@ -14551,13 +14621,13 @@
     "完整 API 参考": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 372,
+        "line": 373,
         "level": 2,
         "title": "完整 API 参考"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1207,
+        "line": 1288,
         "level": 2,
         "title": "完整 API 参考"
       }
@@ -14687,7 +14757,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 912,
+        "line": 992,
         "level": 3,
         "title": "定向传播（emit to=）"
       }
@@ -14885,7 +14955,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 54,
+        "line": 65,
         "level": 2,
         "title": "工作原理"
       },
@@ -14935,13 +15005,13 @@
     "工具": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 400,
+        "line": 401,
         "level": 3,
         "title": "工具"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1235,
+        "line": 1316,
         "level": 3,
         "title": "工具"
       }
@@ -14957,13 +15027,19 @@
     "工具模块指南：托管其它模块的句柄": [
       {
         "document": "advanced/ownership.md",
-        "line": 281,
+        "line": 360,
+        "level": 2,
+        "title": "工具模块指南：托管其它模块的句柄"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 693,
         "level": 2,
         "title": "工具模块指南：托管其它模块的句柄"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 783,
+        "line": 863,
         "level": 2,
         "title": "工具模块指南：托管其它模块的句柄"
       }
@@ -15149,7 +15225,7 @@
     "常见用法": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1472,
+        "line": 1479,
         "level": 2,
         "title": "常见用法"
       },
@@ -15171,13 +15247,13 @@
     "常见问题": [
       {
         "document": "ai-support/README.md",
-        "line": 151,
+        "line": 167,
         "level": 2,
         "title": "常见问题"
       },
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1734,
+        "line": 1741,
         "level": 2,
         "title": "常见问题"
       },
@@ -15215,7 +15291,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 421,
+        "line": 422,
         "level": 2,
         "title": "常见问题与注意事项"
       }
@@ -15658,7 +15734,7 @@
     ],
     "异常体系": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 391,
         "level": 2,
         "title": "异常体系"
@@ -15698,7 +15774,7 @@
     ],
     "异常层级": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 397,
         "level": 3,
         "title": "异常层级"
@@ -15726,7 +15802,7 @@
     ],
     "异常捕获": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 409,
         "level": 3,
         "title": "异常捕获"
@@ -15767,7 +15843,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 261,
+        "line": 272,
         "level": 3,
         "title": "异步初始化"
       }
@@ -15873,13 +15949,19 @@
     "归因链（contextvar 传播）": [
       {
         "document": "advanced/ownership.md",
-        "line": 180,
+        "line": 259,
+        "level": 3,
+        "title": "归因链（contextvar 传播）"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 592,
         "level": 3,
         "title": "归因链（contextvar 传播）"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 682,
+        "line": 762,
         "level": 3,
         "title": "归因链（contextvar 传播）"
       }
@@ -15887,9 +15969,17 @@
     "归属权": [
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 499,
+        "line": 500,
         "level": 2,
         "title": "归属权"
+      }
+    ],
+    "归属权与热重载边界": [
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 330,
+        "level": 2,
+        "title": "归属权与热重载边界"
       }
     ],
     "归属权统一门面（ownership）": [
@@ -15900,8 +15990,14 @@
         "title": "归属权统一门面（ownership）"
       },
       {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 450,
+        "level": 2,
+        "title": "归属权统一门面（ownership）"
+      },
+      {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 619,
+        "line": 620,
         "level": 2,
         "title": "归属权统一门面（ownership）"
       }
@@ -15914,8 +16010,14 @@
         "title": "归属权（owner）系统"
       },
       {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 334,
+        "level": 1,
+        "title": "归属权（owner）系统"
+      },
+      {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 503,
+        "line": 504,
         "level": 1,
         "title": "归属权（owner）系统"
       }
@@ -15928,8 +16030,14 @@
         "title": "归属资源全景"
       },
       {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 386,
+        "level": 2,
+        "title": "归属资源全景"
+      },
+      {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 555,
+        "line": 556,
         "level": 2,
         "title": "归属资源全景"
       }
@@ -16121,7 +16229,7 @@
     "快速启动": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1793,
+        "line": 1800,
         "level": 3,
         "title": "快速启动"
       },
@@ -16134,7 +16242,7 @@
     ],
     "快速开始": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 22,
         "level": 2,
         "title": "快速开始"
@@ -16297,7 +16405,7 @@
     "懒加载与休眠": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 33,
+        "line": 44,
         "level": 2,
         "title": "懒加载与休眠"
       }
@@ -16325,7 +16433,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 148,
+        "line": 159,
         "level": 2,
         "title": "懒加载休眠（dormant_after）"
       }
@@ -16353,7 +16461,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 37,
+        "line": 48,
         "level": 1,
         "title": "懒加载模块系统"
       }
@@ -16503,7 +16611,7 @@
     "手动部署（pip）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1974,
+        "line": 1981,
         "level": 2,
         "title": "手动部署（pip）"
       },
@@ -16682,6 +16790,22 @@
         "title": "技术标准"
       }
     ],
+    "技能包与物料文档的区别": [
+      {
+        "document": "ai-support/README.md",
+        "line": 66,
+        "level": 3,
+        "title": "技能包与物料文档的区别"
+      }
+    ],
+    "技能清单": [
+      {
+        "document": "ai-support/skills/README.md",
+        "line": 1,
+        "level": 1,
+        "title": "技能清单"
+      }
+    ],
     "抽象类型": [
       {
         "document": "advanced/router.md",
@@ -16713,7 +16837,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 461,
+        "line": 462,
         "level": 2,
         "title": "拓扑树 API"
       }
@@ -16727,7 +16851,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 382,
+        "line": 383,
         "level": 2,
         "title": "拦截可观测：`scope.blocked` 事件"
       }
@@ -16853,20 +16977,46 @@
     "排查思路": [
       {
         "document": "advanced/ownership.md",
-        "line": 220,
+        "line": 299,
+        "level": 3,
+        "title": "排查思路"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 632,
         "level": 3,
         "title": "排查思路"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 722,
+        "line": 802,
         "level": 3,
         "title": "排查思路"
       }
     ],
+    "排查清单": [
+      {
+        "document": "advanced/ownership.md",
+        "line": 231,
+        "level": 3,
+        "title": "排查清单"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 564,
+        "level": 3,
+        "title": "排查清单"
+      },
+      {
+        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
+        "line": 734,
+        "level": 3,
+        "title": "排查清单"
+      }
+    ],
     "接收消息": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 298,
         "level": 3,
         "title": "接收消息"
@@ -16887,7 +17037,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 298,
+        "line": 309,
         "level": 3,
         "title": "推荐使用懒加载的场景（lazy_load=True）"
       }
@@ -16895,13 +17045,19 @@
     "推荐写法": [
       {
         "document": "advanced/ownership.md",
-        "line": 229,
+        "line": 308,
+        "level": 3,
+        "title": "推荐写法"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 641,
         "level": 3,
         "title": "推荐写法"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 731,
+        "line": 811,
         "level": 3,
         "title": "推荐写法"
       }
@@ -16937,7 +17093,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 303,
+        "line": 314,
         "level": 3,
         "title": "推荐禁用懒加载的场景（lazy_load=False）"
       }
@@ -17151,7 +17307,7 @@
     "数据持久化": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1868,
+        "line": 1875,
         "level": 3,
         "title": "数据持久化"
       },
@@ -17433,7 +17589,7 @@
     "方式一：使用 pip 安装": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1618,
+        "line": 1625,
         "level": 3,
         "title": "方式一：使用 pip 安装"
       },
@@ -17447,7 +17603,7 @@
     "方式一：本地进程（推荐）": [
       {
         "document": "ai-support/README.md",
-        "line": 100,
+        "line": 116,
         "level": 3,
         "title": "方式一：本地进程（推荐）"
       }
@@ -17455,7 +17611,7 @@
     "方式三：使用 uv tool 安装（全局 CLI，推荐）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1672,
+        "line": 1679,
         "level": 3,
         "title": "方式三：使用 uv tool 安装（全局 CLI，推荐）"
       },
@@ -17483,7 +17639,7 @@
     "方式二：使用 uv 安装（推荐）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1628,
+        "line": 1635,
         "level": 3,
         "title": "方式二：使用 uv 安装（推荐）"
       },
@@ -17497,7 +17653,7 @@
     "方式二：官方在线端点": [
       {
         "document": "ai-support/README.md",
-        "line": 139,
+        "line": 155,
         "level": 3,
         "title": "方式二：官方在线端点"
       }
@@ -17505,7 +17661,7 @@
     "方式四：使用 ErisPulse-App 客户端（免终端）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1697,
+        "line": 1704,
         "level": 3,
         "title": "方式四：使用 ErisPulse-App 客户端（免终端）"
       },
@@ -17657,13 +17813,13 @@
     "日志配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 455,
+        "line": 462,
         "level": 2,
         "title": "日志配置"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 387,
+        "line": 394,
         "level": 2,
         "title": "日志配置"
       }
@@ -17687,7 +17843,7 @@
     "更新与维护": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2084,
+        "line": 2091,
         "level": 2,
         "title": "更新与维护"
       },
@@ -17724,7 +17880,7 @@
     ],
     "最佳实践": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 494,
         "level": 2,
         "title": "最佳实践"
@@ -17767,7 +17923,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 282,
+        "line": 293,
         "level": 2,
         "title": "最佳实践"
       },
@@ -17889,7 +18045,7 @@
     "本地测试": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 414,
+        "line": 837,
         "level": 3,
         "title": "本地测试"
       },
@@ -18185,13 +18341,13 @@
     "标准事件定义": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 346,
+        "line": 347,
         "level": 2,
         "title": "标准事件定义"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1181,
+        "line": 1262,
         "level": 2,
         "title": "标准事件定义"
       }
@@ -18355,7 +18511,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 991,
+        "line": 1071,
         "level": 3,
         "title": "核心初始化"
       }
@@ -18475,7 +18631,7 @@
     "核心概念": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 432,
+        "line": 855,
         "level": 2,
         "title": "核心概念"
       },
@@ -18629,13 +18785,13 @@
     "框架配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 505,
+        "line": 512,
         "level": 2,
         "title": "框架配置"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 437,
+        "line": 444,
         "level": 2,
         "title": "框架配置"
       }
@@ -18643,7 +18799,7 @@
     "检查安装": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1711,
+        "line": 1718,
         "level": 3,
         "title": "检查安装"
       },
@@ -18692,14 +18848,14 @@
     ],
     "概述": [
       {
-        "document": "advanced/connections.md",
-        "line": 20,
+        "document": "advanced/client.md",
+        "line": 9,
         "level": 2,
         "title": "概述"
       },
       {
-        "document": "advanced/http-client.md",
-        "line": 9,
+        "document": "advanced/connections.md",
+        "line": 20,
         "level": 2,
         "title": "概述"
       },
@@ -18735,7 +18891,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 45,
+        "line": 56,
         "level": 2,
         "title": "概述"
       }
@@ -18751,13 +18907,13 @@
     "模块中使用示例": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 410,
+        "line": 411,
         "level": 2,
         "title": "模块中使用示例"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1245,
+        "line": 1326,
         "level": 2,
         "title": "模块中使用示例"
       }
@@ -18765,7 +18921,7 @@
     "模块介绍 meta": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 446,
+        "line": 869,
         "level": 3,
         "title": "模块介绍 meta"
       },
@@ -18785,15 +18941,41 @@
     "模块作者指南": [
       {
         "document": "advanced/ownership.md",
-        "line": 227,
+        "line": 306,
+        "level": 2,
+        "title": "模块作者指南"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 639,
         "level": 2,
         "title": "模块作者指南"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 729,
+        "line": 809,
         "level": 2,
         "title": "模块作者指南"
+      }
+    ],
+    "模块侧守则": [
+      {
+        "document": "advanced/ownership.md",
+        "line": 214,
+        "level": 3,
+        "title": "模块侧守则"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 547,
+        "level": 3,
+        "title": "模块侧守则"
+      },
+      {
+        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
+        "line": 717,
+        "level": 3,
+        "title": "模块侧守则"
       }
     ],
     "模块加载": [
@@ -18851,7 +19033,7 @@
     "模块安装失败": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1751,
+        "line": 1758,
         "level": 3,
         "title": "模块安装失败"
       },
@@ -18873,7 +19055,7 @@
     "模块开发入门": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 323,
+        "line": 746,
         "level": 1,
         "title": "模块开发入门"
       },
@@ -18899,7 +19081,7 @@
     "模块开发入门（加载策略）": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 319,
+        "line": 742,
         "level": 2,
         "title": "模块开发入门（加载策略）"
       }
@@ -19013,7 +19195,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1023,
+        "line": 1103,
         "level": 3,
         "title": "模块生命周期"
       },
@@ -19039,7 +19221,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 207,
+        "line": 218,
         "level": 3,
         "title": "模块级别控制"
       }
@@ -19061,13 +19243,13 @@
     "模块配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 686,
+        "line": 693,
         "level": 2,
         "title": "模块配置"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 618,
+        "line": 625,
         "level": 2,
         "title": "模块配置"
       }
@@ -19171,13 +19353,13 @@
     "注册与取消": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 374,
+        "line": 375,
         "level": 3,
         "title": "注册与取消"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1209,
+        "line": 1290,
         "level": 3,
         "title": "注册与取消"
       }
@@ -19221,7 +19403,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 861,
+        "line": 941,
         "level": 3,
         "title": "注册处理器"
       }
@@ -19243,13 +19425,19 @@
     "注册时机 → 归属结果对照表": [
       {
         "document": "advanced/ownership.md",
-        "line": 265,
+        "line": 344,
+        "level": 3,
+        "title": "注册时机 → 归属结果对照表"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 677,
         "level": 3,
         "title": "注册时机 → 归属结果对照表"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 767,
+        "line": 847,
         "level": 3,
         "title": "注册时机 → 归属结果对照表"
       }
@@ -19279,13 +19467,13 @@
       },
       {
         "document": "advanced/lifecycle.md",
-        "line": 468,
+        "line": 469,
         "level": 2,
         "title": "注意事项"
       },
       {
         "document": "advanced/ownership.md",
-        "line": 251,
+        "line": 330,
         "level": 3,
         "title": "注意事项"
       },
@@ -19297,19 +19485,25 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 312,
+        "line": 323,
         "level": 2,
         "title": "注意事项"
       },
       {
-        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 753,
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 663,
         "level": 3,
         "title": "注意事项"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1303,
+        "line": 833,
+        "level": 3,
+        "title": "注意事项"
+      },
+      {
+        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
+        "line": 1384,
         "level": 2,
         "title": "注意事项"
       },
@@ -19437,7 +19631,7 @@
     "测试命令": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 424,
+        "line": 847,
         "level": 3,
         "title": "测试命令"
       },
@@ -19465,7 +19659,7 @@
     "测试模块": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 412,
+        "line": 835,
         "level": 2,
         "title": "测试模块"
       },
@@ -19623,13 +19817,13 @@
     "消息发送": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 240,
+        "line": 241,
         "level": 3,
         "title": "消息发送"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1075,
+        "line": 1156,
         "level": 3,
         "title": "消息发送"
       },
@@ -19979,13 +20173,13 @@
     "消息配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 645,
+        "line": 652,
         "level": 3,
         "title": "消息配置"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 577,
+        "line": 584,
         "level": 3,
         "title": "消息配置"
       }
@@ -20081,7 +20275,7 @@
     "激活虚拟环境": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1655,
+        "line": 1662,
         "level": 4,
         "title": "激活虚拟环境"
       },
@@ -20101,7 +20295,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 896,
+        "line": 976,
         "level": 3,
         "title": "点式结构事件"
       }
@@ -20128,10 +20322,36 @@
         "title": "热重载失败回滚"
       },
       {
-        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 648,
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 479,
         "level": 2,
         "title": "热重载失败回滚"
+      },
+      {
+        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
+        "line": 649,
+        "level": 2,
+        "title": "热重载失败回滚"
+      }
+    ],
+    "热重载边界": [
+      {
+        "document": "advanced/ownership.md",
+        "line": 166,
+        "level": 2,
+        "title": "热重载边界"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 499,
+        "level": 2,
+        "title": "热重载边界"
+      },
+      {
+        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
+        "line": 669,
+        "level": 2,
+        "title": "热重载边界"
       }
     ],
     "版本更新说明": [
@@ -20257,7 +20477,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 173,
+        "line": 184,
         "level": 3,
         "title": "状态接续"
       }
@@ -20273,7 +20493,7 @@
     "环境变量": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1856,
+        "line": 1863,
         "level": 3,
         "title": "环境变量"
       },
@@ -20301,7 +20521,7 @@
     "环境诊断": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1416,
+        "line": 1423,
         "level": 2,
         "title": "环境诊断"
       },
@@ -20315,7 +20535,7 @@
     "生产环境配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1978,
+        "line": 1985,
         "level": 3,
         "title": "生产环境配置"
       },
@@ -20329,22 +20549,22 @@
     "生命周期": [
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 832,
+        "line": 912,
         "level": 2,
         "title": "生命周期"
       }
     ],
     "生命周期事件": [
       {
-        "document": "advanced/connections.md",
-        "line": 122,
-        "level": 3,
+        "document": "advanced/client.md",
+        "line": 247,
+        "level": 2,
         "title": "生命周期事件"
       },
       {
-        "document": "advanced/http-client.md",
-        "line": 247,
-        "level": 2,
+        "document": "advanced/connections.md",
+        "line": 122,
+        "level": 3,
         "title": "生命周期事件"
       },
       {
@@ -20395,14 +20615,14 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 836,
+        "line": 916,
         "level": 1,
         "title": "生命周期管理"
       }
     ],
     "生命周期钩子": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 367,
         "level": 3,
         "title": "生命周期钩子"
@@ -20453,7 +20673,7 @@
     "生成类型存根": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1562,
+        "line": 1569,
         "level": 3,
         "title": "生成类型存根"
       },
@@ -20475,13 +20695,13 @@
     "用户优先：主人生效范围由用户最终决定": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 449,
+        "line": 456,
         "level": 3,
         "title": "用户优先：主人生效范围由用户最终决定"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 381,
+        "line": 388,
         "level": 3,
         "title": "用户优先：主人生效范围由用户最终决定"
       }
@@ -20633,7 +20853,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 953,
+        "line": 1033,
         "level": 3,
         "title": "监听者查询（has_handlers）"
       }
@@ -20670,6 +20890,12 @@
     ],
     "相关文档": [
       {
+        "document": "advanced/client.md",
+        "line": 504,
+        "level": 2,
+        "title": "相关文档"
+      },
+      {
         "document": "advanced/connections.md",
         "line": 225,
         "level": 2,
@@ -20684,12 +20910,6 @@
       {
         "document": "advanced/errors.md",
         "line": 209,
-        "level": 2,
-        "title": "相关文档"
-      },
-      {
-        "document": "advanced/http-client.md",
-        "line": 504,
         "level": 2,
         "title": "相关文档"
       },
@@ -20713,7 +20933,7 @@
       },
       {
         "document": "advanced/lifecycle.md",
-        "line": 478,
+        "line": 479,
         "level": 2,
         "title": "相关文档"
       },
@@ -20731,7 +20951,7 @@
       },
       {
         "document": "advanced/ownership.md",
-        "line": 330,
+        "line": 409,
         "level": 2,
         "title": "相关文档"
       },
@@ -21229,7 +21449,7 @@
     "类型存根命令": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1360,
+        "line": 1367,
         "level": 2,
         "title": "类型存根命令"
       },
@@ -21257,7 +21477,7 @@
     "系统要求": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1610,
+        "line": 1617,
         "level": 2,
         "title": "系统要求"
       },
@@ -21319,7 +21539,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 191,
+        "line": 192,
         "level": 3,
         "title": "绑定继承（merge）"
       }
@@ -21341,20 +21561,20 @@
     "统一事件覆写配置（event.overrides）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 765,
+        "line": 772,
         "level": 2,
         "title": "统一事件覆写配置（event.overrides）"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 697,
+        "line": 704,
         "level": 2,
         "title": "统一事件覆写配置（event.overrides）"
       }
     ],
     "统一捕获": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 444,
         "level": 3,
         "title": "统一捕获"
@@ -21375,7 +21595,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 239,
+        "line": 250,
         "level": 3,
         "title": "统一的模块获取入口"
       }
@@ -21411,7 +21631,7 @@
     "继续学习路径": [
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 527,
+        "line": 950,
         "level": 3,
         "title": "继续学习路径"
       },
@@ -21489,16 +21709,22 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 407,
+        "line": 408,
         "level": 2,
         "title": "缓存与热更新"
       }
     ],
     "网络客户端": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 1,
         "level": 1,
+        "title": "网络客户端"
+      },
+      {
+        "document": "ai-support/skills/erispulse-communication/SKILL.md",
+        "line": 557,
+        "level": 2,
         "title": "网络客户端"
       },
       {
@@ -21632,6 +21858,26 @@
         "title": "翻译键命名"
       }
     ],
+    "能力边界": [
+      {
+        "document": "advanced/ownership.md",
+        "line": 172,
+        "level": 3,
+        "title": "能力边界"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 505,
+        "level": 3,
+        "title": "能力边界"
+      },
+      {
+        "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
+        "line": 675,
+        "level": 3,
+        "title": "能力边界"
+      }
+    ],
     "能力速览": [
       {
         "document": "api-reference/event-system.md",
@@ -21753,20 +21999,20 @@
     "自定义身份源（provider）": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 421,
+        "line": 428,
         "level": 3,
         "title": "自定义身份源（provider）"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 353,
+        "line": 360,
         "level": 3,
         "title": "自定义身份源（provider）"
       }
     ],
     "自定义默认头": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 222,
         "level": 2,
         "title": "自定义默认头"
@@ -21792,6 +22038,14 @@
         "line": 1,
         "level": 1,
         "title": "花枫咖啡馆（RockyChat）平台特性文档"
+      }
+    ],
+    "获取与部署": [
+      {
+        "document": "ai-support/README.md",
+        "line": 76,
+        "level": 3,
+        "title": "获取与部署"
       }
     ],
     "获取单条记录": [
@@ -21935,7 +22189,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 235,
+        "line": 236,
         "level": 3,
         "title": "规则形态（内联表）"
       }
@@ -21979,13 +22233,13 @@
     "触发": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 382,
+        "line": 383,
         "level": 3,
         "title": "触发"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1217,
+        "line": 1298,
         "level": 3,
         "title": "触发"
       }
@@ -21999,7 +22253,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 134,
+        "line": 145,
         "level": 3,
         "title": "触发语义"
       }
@@ -22037,13 +22291,19 @@
     "设计边界：哪些资源不随卸载清理": [
       {
         "document": "advanced/ownership.md",
-        "line": 159,
+        "line": 238,
+        "level": 2,
+        "title": "设计边界：哪些资源不随卸载清理"
+      },
+      {
+        "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
+        "line": 571,
         "level": 2,
         "title": "设计边界：哪些资源不随卸载清理"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 661,
+        "line": 741,
         "level": 2,
         "title": "设计边界：哪些资源不随卸载清理"
       }
@@ -22065,7 +22325,7 @@
     "诊断命令": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 836,
+        "line": 843,
         "level": 2,
         "title": "诊断命令"
       },
@@ -22105,7 +22365,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 187,
+        "line": 198,
         "level": 3,
         "title": "语义与边界"
       },
@@ -22119,7 +22379,7 @@
     "语言命令": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1323,
+        "line": 1330,
         "level": 2,
         "title": "语言命令"
       },
@@ -22304,7 +22564,7 @@
     ],
     "请求方法": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 94,
         "level": 2,
         "title": "请求方法"
@@ -22332,7 +22592,7 @@
     ],
     "请求统计": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 234,
         "level": 2,
         "title": "请求统计"
@@ -22355,13 +22615,13 @@
     "豁免清单": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 562,
+        "line": 569,
         "level": 4,
         "title": "豁免清单"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 494,
+        "line": 501,
         "level": 4,
         "title": "豁免清单"
       }
@@ -22486,7 +22746,7 @@
     ],
     "超时与重试": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 202,
         "level": 2,
         "title": "超时与重试"
@@ -22759,7 +23019,7 @@
     "运行控制命令": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1109,
+        "line": 1116,
         "level": 2,
         "title": "运行控制命令"
       },
@@ -22779,7 +23039,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 278,
+        "line": 279,
         "level": 2,
         "title": "运行时 API"
       }
@@ -22787,7 +23047,7 @@
     "运行时热重载服务器配置": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 2113,
+        "line": 2120,
         "level": 3,
         "title": "运行时热重载服务器配置"
       },
@@ -22839,7 +23099,7 @@
     "运行测试": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1718,
+        "line": 1725,
         "level": 3,
         "title": "运行测试"
       },
@@ -22853,7 +23113,7 @@
     "运行项目": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1539,
+        "line": 1546,
         "level": 3,
         "title": "运行项目"
       },
@@ -22967,7 +23227,7 @@
     "进程监督与硬重启": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1909,
+        "line": 1916,
         "level": 2,
         "title": "进程监督与硬重启"
       },
@@ -23158,7 +23418,7 @@
     ],
     "适配器中使用": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 469,
         "level": 2,
         "title": "适配器中使用"
@@ -23371,13 +23631,13 @@
     "适配器生命周期": [
       {
         "document": "advanced/lifecycle.md",
-        "line": 202,
+        "line": 203,
         "level": 3,
         "title": "适配器生命周期"
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1037,
+        "line": 1118,
         "level": 3,
         "title": "适配器生命周期"
       }
@@ -23457,14 +23717,14 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 353,
+        "line": 354,
         "level": 3,
         "title": "通用"
       }
     ],
     "通用 request": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 167,
         "level": 3,
         "title": "通用 request"
@@ -23671,7 +23931,7 @@
     "通过 Dashboard 安装模块": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1900,
+        "line": 1907,
         "level": 3,
         "title": "通过 Dashboard 安装模块"
       },
@@ -23723,7 +23983,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 902,
+        "line": 982,
         "level": 3,
         "title": "通配符"
       }
@@ -23815,7 +24075,7 @@
     "部署": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1778,
+        "line": 1785,
         "level": 2,
         "title": "部署"
       },
@@ -23835,7 +24095,7 @@
     "部署指南": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1782,
+        "line": 1789,
         "level": 1,
         "title": "部署指南"
       },
@@ -23844,14 +24104,6 @@
         "line": 1,
         "level": 1,
         "title": "部署指南"
-      }
-    ],
-    "部署方式": [
-      {
-        "document": "ai-support/README.md",
-        "line": 66,
-        "level": 3,
-        "title": "部署方式"
       }
     ],
     "配合 Event 回复": [
@@ -23941,7 +24193,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 1008,
+        "line": 1088,
         "level": 3,
         "title": "配置变更"
       }
@@ -23949,7 +24201,7 @@
     "配置命令": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1056,
+        "line": 1063,
         "level": 2,
         "title": "配置命令"
       },
@@ -23985,7 +24237,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 196,
+        "line": 207,
         "level": 2,
         "title": "配置懒加载"
       }
@@ -24005,7 +24257,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 125,
+        "line": 126,
         "level": 2,
         "title": "配置文件"
       },
@@ -24053,7 +24305,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 415,
+        "line": 416,
         "level": 2,
         "title": "配置格式校验"
       }
@@ -24159,7 +24411,7 @@
     "配置组件": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1513,
+        "line": 1520,
         "level": 3,
         "title": "配置组件"
       },
@@ -24301,7 +24553,7 @@
     "配置错误": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1744,
+        "line": 1751,
         "level": 3,
         "title": "配置错误"
       },
@@ -24367,7 +24619,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 965,
+        "line": 1045,
         "level": 2,
         "title": "钩子断点一览"
       }
@@ -24749,7 +25001,7 @@
     "项目初始化与模块安装": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1693,
+        "line": 1700,
         "level": 2,
         "title": "项目初始化与模块安装"
       },
@@ -24771,7 +25023,7 @@
     "项目管理命令": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1211,
+        "line": 1218,
         "level": 2,
         "title": "项目管理命令"
       },
@@ -24791,7 +25043,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-hot-reload/SKILL.md",
-        "line": 331,
+        "line": 754,
         "level": 2,
         "title": "项目结构"
       },
@@ -24839,7 +25091,7 @@
     "验证安装": [
       {
         "document": "ai-support/skills/erispulse-config-cli/SKILL.md",
-        "line": 1709,
+        "line": 1716,
         "level": 2,
         "title": "验证安装"
       },
@@ -24874,7 +25126,7 @@
     ],
     "高级方法 (推荐)": [
       {
-        "document": "advanced/http-client.md",
+        "document": "advanced/client.md",
         "line": 300,
         "level": 4,
         "title": "高级方法 (推荐)"
@@ -24909,7 +25161,7 @@
       },
       {
         "document": "ai-support/skills/erispulse-scope-ownership/SKILL.md",
-        "line": 365,
+        "line": 366,
         "level": 3,
         "title": "高级：字典式点分路径兜底"
       }
