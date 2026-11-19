@@ -224,7 +224,7 @@
     "プラットフォームガイド": {
       "description": "各プラットフォームの機能とアダプターの説明",
       "icon": "fa-plug",
-      "count": 22,
+      "count": 23,
       "documents": [
         {
           "title": "ErisPulse PlatformFeatures ドキュメント",
@@ -349,6 +349,12 @@
         {
           "title": "Terminal プラットフォーム機能ドキュメント",
           "path": "platform-guide/terminal.md",
+          "level": 1,
+          "icon": "fa-plug"
+        },
+        {
+          "title": "WeChat ClawBot（WechatClaw）アダプター - プラットフォーム機能ドキュメント",
+          "path": "platform-guide/wechatclaw.md",
           "level": 1,
           "icon": "fa-plug"
         },
