@@ -989,19 +989,16 @@ class PackageManager:
         """
         从远程包列表中获取指定包的详细信息
 
-        :param package_name: [str] 包名
+        :param package_name: [str] 模块名或 PyPI 包名
         :return: [Optional[Dict[str, Any]]] 包信息字典，未找到时返回 None
         """
         normalized_name = self._normalize_name(package_name)
         remote_packages = await self.get_remote_packages()
 
-        for name, info in remote_packages["modules"].items():
-            if self._normalize_name(name) == normalized_name:
-                return info
-
-        for name, info in remote_packages["adapters"].items():
-            if self._normalize_name(name) == normalized_name:
-                return info
+        for group in ("modules", "adapters"):
+            for name, info in remote_packages[group].items():
+                if self._normalize_name(name) == normalized_name or self._normalize_name(info["package"]) == normalized_name:
+                    return info
 
         return None
 
