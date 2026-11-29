@@ -589,7 +589,7 @@ uv 创建的 venv 默认不含 pip（uv 自身可装包）。当 uv 不可用或
 
 从远程包列表中获取指定包的详细信息
 
-- **package_name** (`str`): 包名
+- **package_name** (`str`): 模块名或 PyPI 包名
 
 **返回值** (`Optional[Dict[str, Any`): ]] 包信息字典，未找到时返回 None
 
