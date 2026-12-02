@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2079,
+  "total_keywords": 2080,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -8399,7 +8399,7 @@
     "Fixed Bugs": [
       {
         "document": "bug-tracker.md",
-        "line": 116,
+        "line": 114,
         "level": 2,
         "title": "Fixed Bugs"
       }
@@ -18027,7 +18027,7 @@
     "[BUG-001] Event handlers registered multiple times causing events to be processed multiple times": [
       {
         "document": "bug-tracker.md",
-        "line": 118,
+        "line": 116,
         "level": 3,
         "title": "[BUG-001] Event handlers registered multiple times causing events to be processed multiple times"
       }
@@ -18035,7 +18035,7 @@
     "[BUG-002] Init command adapter configuration path type error": [
       {
         "document": "bug-tracker.md",
-        "line": 138,
+        "line": 136,
         "level": 3,
         "title": "[BUG-002] Init command adapter configuration path type error"
       }
@@ -18043,7 +18043,7 @@
     "[BUG-003] Command events fail after restart": [
       {
         "document": "bug-tracker.md",
-        "line": 162,
+        "line": 160,
         "level": 3,
         "title": "[BUG-003] Command events fail after restart"
       }
@@ -18051,7 +18051,7 @@
     "[BUG-004] Lifecycle event handlers not cleaned up": [
       {
         "document": "bug-tracker.md",
-        "line": 182,
+        "line": 180,
         "level": 3,
         "title": "[BUG-004] Lifecycle event handlers not cleaned up"
       }
@@ -18059,7 +18059,7 @@
     "[BUG-005] Event.is_friend_add/is_friend_delete detail_type inconsistent with OB12 standard": [
       {
         "document": "bug-tracker.md",
-        "line": 202,
+        "line": 200,
         "level": 3,
         "title": "[BUG-005] Event.is_friend_add/is_friend_delete detail_type inconsistent with OB12 standard"
       }
@@ -18067,7 +18067,7 @@
     "[BUG-006] adapter.clear() not cleaning _started_instances causing incorrect state after restart": [
       {
         "document": "bug-tracker.md",
-        "line": 222,
+        "line": 220,
         "level": 3,
         "title": "[BUG-006] adapter.clear() not cleaning _started_instances causing incorrect state after restart"
       }
@@ -18075,7 +18075,7 @@
     "[BUG-007] command.wait_reply() using deprecated asyncio.get_event_loop()": [
       {
         "document": "bug-tracker.md",
-        "line": 242,
+        "line": 240,
         "level": 3,
         "title": "[BUG-007] command.wait_reply() using deprecated asyncio.get_event_loop()"
       }
@@ -18083,7 +18083,7 @@
     "[BUG-008] Bot offline event submitted repeatedly during shutdown": [
       {
         "document": "bug-tracker.md",
-        "line": 262,
+        "line": 260,
         "level": 3,
         "title": "[BUG-008] Bot offline event submitted repeatedly during shutdown"
       }
@@ -18091,7 +18091,7 @@
     "[BUG-009] LazyModule synchronous access to BaseModule causing incomplete initialization": [
       {
         "document": "bug-tracker.md",
-        "line": 282,
+        "line": 280,
         "level": 3,
         "title": "[BUG-009] LazyModule synchronous access to BaseModule causing incomplete initialization"
       }
@@ -18099,7 +18099,7 @@
     "[BUG-010] Multi-threaded configuration system writing causing data loss": [
       {
         "document": "bug-tracker.md",
-        "line": 302,
+        "line": 300,
         "level": 3,
         "title": "[BUG-010] Multi-threaded configuration system writing causing data loss"
       }
@@ -18107,7 +18107,7 @@
     "[BUG-011] Windows Ctrl+C unable to stop program": [
       {
         "document": "bug-tracker.md",
-        "line": 325,
+        "line": 323,
         "level": 3,
         "title": "[BUG-011] Windows Ctrl+C unable to stop program"
       }
@@ -18115,7 +18115,7 @@
     "[BUG-012] Hot restart failing to load updated module code": [
       {
         "document": "bug-tracker.md",
-        "line": 349,
+        "line": 347,
         "level": 3,
         "title": "[BUG-012] Hot restart failing to load updated module code"
       }
@@ -18123,7 +18123,7 @@
     "[BUG-013] Module loading strategy sort logic error": [
       {
         "document": "bug-tracker.md",
-        "line": 369,
+        "line": 367,
         "level": 3,
         "title": "[BUG-013] Module loading strategy sort logic error"
       }
@@ -18131,7 +18131,7 @@
     "[BUG-014] Adapter middleware returning None causing event data loss": [
       {
         "document": "bug-tracker.md",
-        "line": 389,
+        "line": 387,
         "level": 3,
         "title": "[BUG-014] Adapter middleware returning None causing event data loss"
       }
@@ -18139,7 +18139,7 @@
     "[BUG-015] Configuration file path dependent on working directory": [
       {
         "document": "bug-tracker.md",
-        "line": 409,
+        "line": 407,
         "level": 3,
         "title": "[BUG-015] Configuration file path dependent on working directory"
       }
@@ -18147,7 +18147,7 @@
     "[BUG-016] BaseStorage confusing storing value None with key not existing": [
       {
         "document": "bug-tracker.md",
-        "line": 429,
+        "line": 427,
         "level": 3,
         "title": "[BUG-016] BaseStorage confusing storing value None with key not existing"
       }
@@ -18155,7 +18155,7 @@
     "[BUG-017] WebSocket route auto_accept flag lost after service restart": [
       {
         "document": "bug-tracker.md",
-        "line": 449,
+        "line": 447,
         "level": 3,
         "title": "[BUG-017] WebSocket route auto_accept flag lost after service restart"
       }
@@ -18163,7 +18163,7 @@
     "[BUG-018] HTTP/WS client concurrent calls causing crash and connection leaks": [
       {
         "document": "bug-tracker.md",
-        "line": 469,
+        "line": 467,
         "level": 3,
         "title": "[BUG-018] HTTP/WS client concurrent calls causing crash and connection leaks"
       }
@@ -18171,7 +18171,7 @@
     "[BUG-019] Adapter hot reload causing route conflicts and reload failure": [
       {
         "document": "bug-tracker.md",
-        "line": 497,
+        "line": 495,
         "level": 3,
         "title": "[BUG-019] Adapter hot reload causing route conflicts and reload failure"
       }
@@ -18179,7 +18179,7 @@
     "[BUG-020] Subprocess mode `ep run <script>` cannot find subpackages in script directory": [
       {
         "document": "bug-tracker.md",
-        "line": 521,
+        "line": 519,
         "level": 3,
         "title": "[BUG-020] Subprocess mode `ep run <script>` cannot find subpackages in script directory"
       }
@@ -18187,7 +18187,7 @@
     "[BUG-021] SQL query builder rejecting valid wildcards and list expressions": [
       {
         "document": "bug-tracker.md",
-        "line": 541,
+        "line": 539,
         "level": 3,
         "title": "[BUG-021] SQL query builder rejecting valid wildcards and list expressions"
       }
@@ -18195,7 +18195,7 @@
     "[BUG-022] _resolve_account() account resolution regression (_accounts_data not filled)": [
       {
         "document": "bug-tracker.md",
-        "line": 570,
+        "line": 568,
         "level": 3,
         "title": "[BUG-022] _resolve_account() account resolution regression (_accounts_data not filled)"
       }
@@ -18203,7 +18203,7 @@
     "[BUG-023] Adapter cache not refreshed after account configuration modification causing account resolution failure": [
       {
         "document": "bug-tracker.md",
-        "line": 609,
+        "line": 607,
         "level": 3,
         "title": "[BUG-023] Adapter cache not refreshed after account configuration modification causing account resolution failure"
       }
@@ -18211,7 +18211,7 @@
     "[BUG-024] storage.set() writing large numeric ID keys triggers OOM Kill": [
       {
         "document": "bug-tracker.md",
-        "line": 629,
+        "line": 627,
         "level": 3,
         "title": "[BUG-024] storage.set() writing large numeric ID keys triggers OOM Kill"
       }
@@ -18219,7 +18219,7 @@
     "[BUG-025] on_config_update callback not core-routed": [
       {
         "document": "bug-tracker.md",
-        "line": 675,
+        "line": 673,
         "level": 3,
         "title": "[BUG-025] on_config_update callback not core-routed"
       }
@@ -18227,7 +18227,7 @@
     "[BUG-026] notice/request event reply target inference error": [
       {
         "document": "bug-tracker.md",
-        "line": 705,
+        "line": 703,
         "level": 3,
         "title": "[BUG-026] notice/request event reply target inference error"
       }
@@ -18235,7 +18235,7 @@
     "[BUG-027] Route rate limiting cleanup task uses fixed window causing long window rate limit rules to fail": [
       {
         "document": "bug-tracker.md",
-        "line": 736,
+        "line": 734,
         "level": 3,
         "title": "[BUG-027] Route rate limiting cleanup task uses fixed window causing long window rate limit rules to fail"
       }
@@ -18243,7 +18243,7 @@
     "[BUG-029] Configuration listener task broadcasts incomplete TOML and silently swallows exceptions": [
       {
         "document": "bug-tracker.md",
-        "line": 768,
+        "line": 766,
         "level": 3,
         "title": "[BUG-029] Configuration listener task broadcasts incomplete TOML and silently swallows exceptions"
       }
@@ -18251,7 +18251,7 @@
     "[BUG-030] Configuration watcher race condition causing setConfig delayed write silently loses data": [
       {
         "document": "bug-tracker.md",
-        "line": 804,
+        "line": 802,
         "level": 3,
         "title": "[BUG-030] Configuration watcher race condition causing setConfig delayed write silently loses data"
       }
@@ -18259,7 +18259,7 @@
     "[BUG-032] Configuration delay write period \"write-then-read\" reads old values": [
       {
         "document": "bug-tracker.md",
-        "line": 840,
+        "line": 838,
         "level": 3,
         "title": "[BUG-032] Configuration delay write period \"write-then-read\" reads old values"
       }
@@ -18267,169 +18267,177 @@
     "[BUG-033] wait_reply suspended replies starved by high-priority processors": [
       {
         "document": "bug-tracker.md",
-        "line": 862,
+        "line": 860,
         "level": 3,
         "title": "[BUG-033] wait_reply suspended replies starved by high-priority processors"
       }
     ],
-    "[BUG-034] Runtime bindings with persist=False silently overwritten by subsequent configuration writes": [
+    "[BUG-034] Runtime bindings with persist=False overwritten silently by subsequent configuration writes": [
       {
         "document": "bug-tracker.md",
-        "line": 882,
+        "line": 880,
         "level": 3,
-        "title": "[BUG-034] Runtime bindings with persist=False silently overwritten by subsequent configuration writes"
+        "title": "[BUG-034] Runtime bindings with persist=False overwritten silently by subsequent configuration writes"
       }
     ],
-    "[BUG-035] Configuration panel select options and dictionary fields rendered as [object Object]": [
+    "[BUG-035] Configuration panel select options and dict fields render as [object Object]": [
       {
         "document": "bug-tracker.md",
-        "line": 905,
+        "line": 900,
         "level": 3,
-        "title": "[BUG-035] Configuration panel select options and dictionary fields rendered as [object Object]"
+        "title": "[BUG-035] Configuration panel select options and dict fields render as [object Object]"
       }
     ],
-    "[BUG-036] Occasional configuration write failures (ENOENT) when multiple instances share a configuration directory": [
+    "[BUG-036] Configuration write failures (ENOENT) when multiple instances share configuration directory": [
       {
         "document": "bug-tracker.md",
-        "line": 923,
+        "line": 918,
         "level": 3,
-        "title": "[BUG-036] Occasional configuration write failures (ENOENT) when multiple instances share a configuration directory"
+        "title": "[BUG-036] Configuration write failures (ENOENT) when multiple instances share configuration directory"
       }
     ],
-    "[BUG-037] Commands with space-separated names are never triggered after registration": [
+    "[BUG-037] Commands with space-separated names registered as subcommands never trigger": [
       {
         "document": "bug-tracker.md",
-        "line": 950,
+        "line": 944,
         "level": 3,
-        "title": "[BUG-037] Commands with space-separated names are never triggered after registration"
+        "title": "[BUG-037] Commands with space-separated names registered as subcommands never trigger"
       }
     ],
-    "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload": [
+    "[BUG-038] Runtime bindings with persist=False are written to disk with persistent writes, reviving after module unload": [
       {
         "document": "bug-tracker.md",
-        "line": 975,
+        "line": 968,
         "level": 3,
-        "title": "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload"
+        "title": "[BUG-038] Runtime bindings with persist=False are written to disk with persistent writes, reviving after module unload"
       }
     ],
-    "[BUG-039] Inconsistent read/write when whole-section write and dot-separated write coexist (dot-separated overwrite lost)": [
+    "[BUG-039] Inconsistent read/write when whole-section write and dotted write coexist (dotted overwrite lost)": [
       {
         "document": "bug-tracker.md",
-        "line": 1001,
+        "line": 992,
         "level": 3,
-        "title": "[BUG-039] Inconsistent read/write when whole-section write and dot-separated write coexist (dot-separated overwrite lost)"
+        "title": "[BUG-039] Inconsistent read/write when whole-section write and dotted write coexist (dotted overwrite lost)"
       }
     ],
-    "[BUG-040] Silent loss of trailing parameters in command when message is split into segments": [
+    "[BUG-040] Command tail parameters silently lost when message is split into segments": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1014,
+        "level": 3,
+        "title": "[BUG-040] Command tail parameters silently lost when message is split into segments"
+      }
+    ],
+    "[BUG-041] Rejected commands rerun the entire alt_message chain: double reply and permission function side effects triggered twice": [
       {
         "document": "bug-tracker.md",
         "line": 1026,
         "level": 3,
-        "title": "[BUG-040] Silent loss of trailing parameters in command when message is split into segments"
+        "title": "[BUG-041] Rejected commands rerun the entire alt_message chain: double reply and permission function side effects triggered twice"
       }
     ],
-    "[BUG-041] Rejected commands rerun entire alt_message chain: duplicate replies and permission function side effects triggered twice": [
+    "[BUG-042] wait_reply registered in command handler is immediately consumed by the same trigger message": [
       {
         "document": "bug-tracker.md",
-        "line": 1040,
+        "line": 1038,
         "level": 3,
-        "title": "[BUG-041] Rejected commands rerun entire alt_message chain: duplicate replies and permission function side effects triggered twice"
+        "title": "[BUG-042] wait_reply registered in command handler is immediately consumed by the same trigger message"
       }
     ],
-    "[BUG-042] wait_reply registered in command handler is immediately consumed by the same triggering message": [
+    "[BUG-043] Multiple wait paths with the same key in select() silently cancel the earlier one": [
       {
         "document": "bug-tracker.md",
-        "line": 1054,
+        "line": 1050,
         "level": 3,
-        "title": "[BUG-042] wait_reply registered in command handler is immediately consumed by the same triggering message"
+        "title": "[BUG-043] Multiple wait paths with the same key in select() silently cancel the earlier one"
       }
     ],
-    "[BUG-043] Multiple wait paths for select() with the same key silently cancel the prior path": [
+    "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, and the entire framework mention detection does not recognize it": [
       {
         "document": "bug-tracker.md",
-        "line": 1068,
+        "line": 1062,
         "level": 3,
-        "title": "[BUG-043] Multiple wait paths for select() with the same key silently cancel the prior path"
-      }
-    ],
-    "[BUG-044] BaseConverter.at() produces legacy \"at\" segment for OB11, and the entire framework mention detection does not recognize it": [
-      {
-        "document": "bug-tracker.md",
-        "line": 1082,
-        "level": 3,
-        "title": "[BUG-044] BaseConverter.at() produces legacy \"at\" segment for OB11, and the entire framework mention detection does not recognize it"
+        "title": "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, and the entire framework mention detection does not recognize it"
       }
     ],
     "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing": [
       {
         "document": "bug-tracker.md",
-        "line": 1096,
+        "line": 1074,
         "level": 3,
         "title": "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing"
       }
     ],
-    "[BUG-046] Declaration configuration template's nested sub-table header drifts to top-level table": [
+    "[BUG-046] Declaration-style configuration template's nested sub-table headers drift to top-level table": [
       {
         "document": "bug-tracker.md",
-        "line": 1110,
+        "line": 1086,
         "level": 3,
-        "title": "[BUG-046] Declaration configuration template's nested sub-table header drifts to top-level table"
+        "title": "[BUG-046] Declaration-style configuration template's nested sub-table headers drift to top-level table"
       }
     ],
-    "[BUG-047] Full enumeration of service directory skips lazy-loaded modules": [
+    "[BUG-047] Service directory full enumeration skips lazy-loaded modules": [
       {
         "document": "bug-tracker.md",
-        "line": 1124,
+        "line": 1100,
         "level": 3,
-        "title": "[BUG-047] Full enumeration of service directory skips lazy-loaded modules"
+        "title": "[BUG-047] Service directory full enumeration skips lazy-loaded modules"
       }
     ],
     "[BUG-048] Session inbox query API loses message attribution (sender and event metadata)": [
       {
         "document": "bug-tracker.md",
-        "line": 1138,
+        "line": 1112,
         "level": 3,
         "title": "[BUG-048] Session inbox query API loses message attribution (sender and event metadata)"
       }
     ],
-    "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution": [
+    "[BUG-049] Inbound bot self-message echoes are recorded as user, polluting inbox attribution": [
       {
         "document": "bug-tracker.md",
-        "line": 1153,
+        "line": 1125,
         "level": 3,
-        "title": "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution"
+        "title": "[BUG-049] Inbound bot self-message echoes are recorded as user, polluting inbox attribution"
       }
     ],
     "[BUG-050] Container execution of `epsdk restart` directly exits container": [
       {
         "document": "bug-tracker.md",
-        "line": 1168,
+        "line": 1138,
         "level": 3,
         "title": "[BUG-050] Container execution of `epsdk restart` directly exits container"
       }
     ],
-    "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures @mention messages, causing random message loss in multi-account deployment": [
+    "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment": [
       {
         "document": "bug-tracker.md",
-        "line": 1182,
+        "line": 1150,
         "level": 3,
-        "title": "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures @mention messages, causing random message loss in multi-account deployment"
+        "title": "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment"
       }
     ],
-    "[BUG-052] Concurrent storage first fetch deadlock freezes event loop, web site hangs and continuously reports \"database is locked\"": [
+    "[BUG-052] Storage concurrent first access deadlock freezes event loop, web site hangs and continues with \"database is locked\"": [
       {
         "document": "bug-tracker.md",
-        "line": 1196,
+        "line": 1162,
         "level": 3,
-        "title": "[BUG-052] Concurrent storage first fetch deadlock freezes event loop, web site hangs and continuously reports \"database is locked\""
+        "title": "[BUG-052] Storage concurrent first access deadlock freezes event loop, web site hangs and continues with \"database is locked\""
       }
     ],
-    "[BUG-053] Process hangs when storage connection is not closed (aiosqlite 0.22 connection threads are no longer daemon threads)": [
+    "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)": [
       {
         "document": "bug-tracker.md",
-        "line": 1212,
+        "line": 1176,
         "level": 3,
-        "title": "[BUG-053] Process hangs when storage connection is not closed (aiosqlite 0.22 connection threads are no longer daemon threads)"
+        "title": "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)"
+      }
+    ],
+    "[BUG-054] Zombie child processes left by long-running deployment components continuously occupy process table": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1189,
+        "level": 3,
+        "title": "[BUG-054] Zombie child processes left by long-running deployment components continuously occupy process table"
       }
     ],
     "__init__.py": [

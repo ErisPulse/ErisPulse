@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2019,
+  "total_keywords": 2020,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -4778,6 +4778,14 @@
         "line": 1183,
         "level": 3,
         "title": "[BUG-053] 存储连接未关闭时进程退出挂死（aiosqlite 0.22 连接线程不再是 daemon 线程）"
+      }
+    ],
+    "[BUG-054] 长驻部署下进程内生态组件遗留的僵尸子进程持续占用进程表": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1196,
+        "level": 3,
+        "title": "[BUG-054] 长驻部署下进程内生态组件遗留的僵尸子进程持续占用进程表"
       }
     ],
     "__init__.py": [
