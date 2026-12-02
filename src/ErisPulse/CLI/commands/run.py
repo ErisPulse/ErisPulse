@@ -48,6 +48,7 @@ from ..constants import (
 )
 from ..i18n import i18n
 from ..utils import runtime_state
+from ..utils.child_reaper import ChildZombieReaper
 from ..utils.package_manager import (
     PythonSource,
     resolve_target_python,
@@ -403,6 +404,10 @@ class RunCommand(Command):
         last_crash_code: int | None = None
         crash_hint_shown = False
         process = None
+        reaper = ChildZombieReaper(
+            skip_pid=lambda: process.pid if process is not None else None
+        )
+        reaper.start()
         try:
             while True:
                 # 注入监督者标记：子进程据此判断"有父进程会在退出码 42 时重新拉起我"，
@@ -458,6 +463,7 @@ class RunCommand(Command):
         except KeyboardInterrupt:
             pass
         finally:
+            reaper.stop()
             # 运行器退出（Ctrl+C 等）前必须终止子进程，否则孤儿进程会继续持有
             # 端口等资源，导致下次启动时端口被占用（如监听 8000 的残留进程）。
             if process is not None and process.poll() is None:
@@ -624,6 +630,15 @@ class RunCommand(Command):
         observer.schedule(_ScriptReloadHandler(), watch_dir, recursive=True)
         observer.start()
 
+        reaper = ChildZombieReaper(
+            skip_pid=lambda: (
+                reload_state["process"].pid
+                if reload_state["process"] is not None
+                else None
+            )
+        )
+        reaper.start()
+
         console.print(
             Panel(
                 i18n.t("cli.run.reload_mode_panel", watch_dir=watch_dir, ignored="-"),
@@ -683,6 +698,7 @@ class RunCommand(Command):
         except KeyboardInterrupt:
             pass
         finally:
+            reaper.stop()
             proc = reload_state["process"]
             if proc is not None and proc.poll() is None:
                 proc.terminate()

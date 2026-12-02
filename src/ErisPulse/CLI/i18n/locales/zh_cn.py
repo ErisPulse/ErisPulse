@@ -428,6 +428,7 @@ TRANSLATIONS = {
     "cli.run.file_changed_restart": "检测到文件变更 ([cmd]{file}[/])，正在重启...",
     "cli.run.process_crashed": "进程异常退出（退出码 {code}），修复后保存文件将自动重启",
     "cli.run.process_exited": "子进程已退出，本次运行结束",
+    "cli.run.zombie_reaped": "已回收 {count} 个退出的子进程（pid: {pids}）",
     "cli.run.subprocess_crashed_retry": "子进程异常终止，将在 {seconds} 秒后自动重试...",
     "cli.run.persistent_crash_hint": "已连续 {count} 次以相同退出码（{code}）崩溃——疑似持续性故障，退避重试无意义。可运行 epsdk doctor 检查环境；在 config.toml 设置 ErisPulse.logger.log_dir = \"logs\" 保留崩溃现场日志；配合 --verbose 查看完整堆栈",
     "cli.run.terminating_child": "正在终止机器人子进程，释放端口等资源...",
