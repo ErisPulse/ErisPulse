@@ -19,10 +19,10 @@
 
 ## 统计信息
 
-- **模块总数**: 147
-- **类总数**: 208（包括 5 个嵌套类）
+- **模块总数**: 148
+- **类总数**: 209（包括 5 个嵌套类）
 - **函数总数**: 450
-- **方法总数**: 1858
+- **方法总数**: 1864
 
 ---
 
@@ -187,6 +187,11 @@
 ### [ErisPulse.CLI.utils.__init__](ErisPulse/CLI/utils/__init__.md)
 
 模块文档
+
+
+### [ErisPulse.CLI.utils.child_reaper](ErisPulse/CLI/utils/child_reaper.md)
+
+1 个类 | 6 个方法
 
 
 ### [ErisPulse.CLI.utils.config_wizard](ErisPulse/CLI/utils/config_wizard.md)
