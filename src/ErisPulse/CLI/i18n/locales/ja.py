@@ -428,6 +428,7 @@ TRANSLATIONS = {
     "cli.run.file_changed_restart": "ファイル変更を検出 ([cmd]{file}[/])、再起動中...",
     "cli.run.process_crashed": "プロセスが異常終了しました（終了コード {code}）。修正して保存すると自動再起動",
     "cli.run.process_exited": "サブプロセスが終了しました。実行を終了します",
+    "cli.run.zombie_reaped": "終了した子プロセスを回収しました（{count} 件、pid: {pids}）",
     "cli.run.subprocess_crashed_retry": "サブプロセスが異常終了しました。{seconds} 秒後に自動再試行します...",
     "cli.run.persistent_crash_hint": "同じ終了コード（{code}）で {count} 回連続クラッシュ——恒久的な障害の可能性が高く、再試行は無意味です。epsdk doctor で環境を確認するか、config.toml に ErisPulse.logger.log_dir = \"logs\" を設定してクラッシュ時のログを残し、--verbose で完全なスタックトレースを確認してください",
     "cli.run.terminating_child": "ポートなどのリソースを解放するため、ボットの子プロセスを終了しています...",

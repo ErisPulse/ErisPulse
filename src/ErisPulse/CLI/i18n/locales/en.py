@@ -428,6 +428,7 @@ TRANSLATIONS = {
     "cli.run.file_changed_restart": "File change detected ([cmd]{file}[/]), restarting...",
     "cli.run.process_crashed": "Process crashed (exit code {code}), fix and save to restart",
     "cli.run.process_exited": "Child process exited; run finished",
+    "cli.run.zombie_reaped": "Reaped {count} exited child process(es) (pid: {pids})",
     "cli.run.subprocess_crashed_retry": "Subprocess crashed, will auto-retry in {seconds}s...",
     "cli.run.persistent_crash_hint": "Crashed {count} consecutive times with the same exit code ({code}) — likely a persistent failure; retrying is futile. Run epsdk doctor to check the environment; set ErisPulse.logger.log_dir = \"logs\" in config.toml to keep crash logs; use --verbose for full stack traces",
     "cli.run.terminating_child": "Terminating the bot subprocess to release ports and resources...",
