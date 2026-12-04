@@ -36,6 +36,7 @@ from ..constants import (
     DEFAULT_COMMAND_BLOCK,
     DEFAULT_COMMAND_CASE_SENSITIVE,
     DEFAULT_COMMAND_DISPATCHER_PRIORITY,
+    DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS,
     DEFAULT_COMMAND_MUST_AT_BOT,
     DEFAULT_COMMAND_PREFIX,
     DEFAULT_SEND_METHOD,
@@ -145,7 +146,7 @@ class CommandHandler:
         从配置读取命令解析相关参数
 
         支持配置热更新：``config.updated`` 事件触发后再次调用即可刷新
-        前缀 / 大小写 / 空格前缀 / 是否须 @机器人 等解析参数。
+        前缀 / 大小写 / 空格前缀 / 点名归属等解析参数。
         """
         command_config = get_event_config().get("command", {})
         # prefix 支持字符串（单个）或列表（多个），保持原始类型以向后兼容
@@ -155,6 +156,10 @@ class CommandHandler:
         self.case_sensitive = command_config.get("case_sensitive", DEFAULT_COMMAND_CASE_SENSITIVE)
         self.allow_space_prefix = command_config.get("allow_space_prefix", DEFAULT_COMMAND_ALLOW_SPACE_PREFIX)
         self.must_at_bot = command_config.get("must_at_bot", DEFAULT_COMMAND_MUST_AT_BOT)
+        # 消息点名了其它账户时是否不匹配命令
+        self.ignore_other_mentions = command_config.get(
+            "ignore_other_mentions", DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS
+        )
         # 命令命中后是否阻断向低优先级处理器传播（认领不受此开关影响）
         self.block = command_config.get("block", DEFAULT_COMMAND_BLOCK)
 
@@ -983,40 +988,34 @@ class CommandHandler:
                 )
                 return self._STATE_UNMATCHED
 
-            # 检查是否必须@机器人
-            if self.must_at_bot:
+            # 点名归属：must_at_bot 要求点名本账户；ignore_other_mentions 在点名了
+            # 其它账户时不匹配（两个开关共用同一点名集合与本账户身份）
+            if self.must_at_bot or self.ignore_other_mentions:
                 detail_type = infer_receive_type(event)
                 # 一对一场景（private或user）不需要检查@
                 if detail_type not in (DETAIL_TYPE_PRIVATE, DETAIL_TYPE_USER):
-                    message_segments = event.get("message") or []
-                    self_id = event.get_self_account_id() or event.get("self", {}).get("user_id")
-
-                    has_mention = False
-                    if isinstance(message_segments, list):
-                        for segment in message_segments:
-                            if not isinstance(segment, dict):
-                                continue
-                            data = segment.get("data")
-                            segment_user_id = data.get("user_id") if isinstance(data, dict) else None
-                            # user_id 两侧 str() 归一：适配器透传平台原生 int 时不失配
-                            if (
-                                segment.get("type") == "mention"
-                                and segment_user_id is not None
-                                and self_id is not None
-                                and str(segment_user_id) == str(self_id)
-                            ):
-                                has_mention = True
-                                break
-
-                    if not has_mention:
+                    has_mention, mentioned_self = self._mention_state(event)
+                    if not mentioned_self and (has_mention or self.must_at_bot):
+                        reason_key = (
+                            "core.command.other_mention_rejected"
+                            if has_mention
+                            else "core.command.must_at_bot_failed"
+                        )
+                        trace_step(
+                            "command_match",
+                            "rejected",
+                            "core.trace.mention_other_account"
+                            if has_mention
+                            else "core.trace.must_at_bot_failed",
+                        )
                         logger.trace(
                             i18n.t(
-                                "core.command.must_at_bot_failed",
+                                reason_key,
                                 platform=event.get("platform", UNKNOWN_PLATFORM),
                                 user_id=event.get("user_id", ""),
                             )
                         )
-                        # 文本是命令形态但未@机器人：判定为拒绝（alt_message
+                        # 文本是命令形态但点名归属不满足：判定为拒绝（alt_message
                         # 走同样的段判定，重试不可能改变结果）
                         return self._STATE_REJECTED
 
@@ -1063,6 +1062,34 @@ class CommandHandler:
         # 命令处理器内新注册的 wait_reply 不应被本条触发消息消费
         trace_step("dispatch", "passed", "core.trace.passed_to_message")
         return
+
+    def _mention_state(self, event: "Event") -> tuple[bool, bool]:
+        """
+        {!--< internal-use >!--}
+        判定消息的点名归属
+
+        点名集合只含带 ``user_id`` 的 mention 段（@全体成员 等广播形态不计入）；
+        本账户身份取 ``self.user_id`` 与 ``self.account_id`` 两个口径，比较前
+        统一转为 str。
+
+        :param event: 消息事件数据
+        :return: ``(是否存在点名, 点名是否命中本账户)``
+        {!--< /internal-use >!--}
+        """
+        from ..scope import scope
+
+        mention_ids = scope.mention_ids_from_event(event)
+        if not mention_ids:
+            return False, False
+        self_info = event.get("self") or {}
+        if not isinstance(self_info, dict):
+            return True, False
+        self_ids = {
+            str(value)
+            for value in (self_info.get("user_id"), self_info.get("account_id"))
+            if value is not None and value != ""
+        }
+        return True, any(target in self_ids for target in mention_ids)
 
     def _is_command_text(self, text: str) -> bool:
         """
