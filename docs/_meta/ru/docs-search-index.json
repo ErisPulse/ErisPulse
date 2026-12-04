@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2139,
+  "total_keywords": 2138,
   "keywords": {
     "0 Успех (OK)": [
       {
@@ -141,7 +141,7 @@
     "1. Обработка исключений": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1043,
+        "line": 1046,
         "level": 3,
         "title": "1. Обработка исключений"
       }
@@ -504,6 +504,14 @@
         "title": "2. Внутренний класс Send (в большинстве случаев не нужно переопределять)"
       }
     ],
+    "2. Запись в лог": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1064,
+        "level": 3,
+        "title": "2. Запись в лог"
+      }
+    ],
     "2. Избегайте блокирующих операций": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -530,12 +538,6 @@
       {
         "document": "developer-guide/adapters/best-practices.md",
         "line": 524,
-        "level": 3,
-        "title": "2. Логирование"
-      },
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1061,
         "level": 3,
         "title": "2. Логирование"
       }
@@ -1255,7 +1257,7 @@
     "3. Условная обработка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1077,
+        "line": 1080,
         "level": 3,
         "title": "3. Условная обработка"
       }
@@ -2589,7 +2591,7 @@
     "API чтения и удаления конфигурации": [
       {
         "document": "user-guide/configuration.md",
-        "line": 191,
+        "line": 190,
         "level": 2,
         "title": "API чтения и удаления конфигурации"
       }
@@ -2874,14 +2876,6 @@
         "title": "HTTPStatusError"
       }
     ],
-    "Hot-configuration Reload": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 117,
-        "level": 2,
-        "title": "Hot-configuration Reload"
-      }
-    ],
     "HttpResponse": [
       {
         "document": "advanced/client.md",
@@ -2904,14 +2898,6 @@
         "line": 752,
         "level": 3,
         "title": "ID бота в событиях"
-      }
-    ],
-    "Internal Breakdown of Hot Reload Chain": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 143,
-        "level": 3,
-        "title": "Internal Breakdown of Hot Reload Chain"
       }
     ],
     "Logger (Логирование)": [
@@ -3777,7 +3763,7 @@
     "delConfig: удаление ключа конфигурации": [
       {
         "document": "user-guide/configuration.md",
-        "line": 204,
+        "line": 203,
         "level": 3,
         "title": "delConfig: удаление ключа конфигурации"
       }
@@ -3833,7 +3819,7 @@
     "getAllConfig: полный снимок конфигурации": [
       {
         "document": "user-guide/configuration.md",
-        "line": 193,
+        "line": 192,
         "level": 3,
         "title": "getAllConfig: полный снимок конфигурации"
       }
@@ -4280,14 +4266,6 @@
         "title": "Активная отправка мета-событий"
       }
     ],
-    "Аргументы команд": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 127,
-        "level": 3,
-        "title": "Аргументы команд"
-      }
-    ],
     "Архитектура": [
       {
         "document": "advanced/sql-builder.md",
@@ -4450,6 +4428,14 @@
         "line": 13,
         "level": 2,
         "title": "Базовая информация"
+      }
+    ],
+    "Базовая команда": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 98,
+        "level": 3,
+        "title": "Базовая команда"
       }
     ],
     "Базовая отправка": [
@@ -4764,6 +4750,14 @@
         "title": "Введение в разработку модулей"
       }
     ],
+    "Веб-сервер и настройки маршрутизации": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 573,
+        "level": 2,
+        "title": "Веб-сервер и настройки маршрутизации"
+      }
+    ],
     "Верифицированный сервисный аккаунт и пассивный ответ (verified)": [
       {
         "document": "platform-guide/wechatmp.md",
@@ -4799,7 +4793,7 @@
     "Взаимодействие с CLI": [
       {
         "document": "user-guide/configuration.md",
-        "line": 523,
+        "line": 516,
         "level": 4,
         "title": "Взаимодействие с CLI"
       }
@@ -4855,7 +4849,7 @@
     "Внедрение зависимостей (Depends)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 252,
+        "line": 254,
         "level": 3,
         "title": "Внедрение зависимостей (Depends)"
       }
@@ -4866,6 +4860,14 @@
         "line": 167,
         "level": 2,
         "title": "Внешние ключи (основа связей между моделями)"
+      }
+    ],
+    "Внутреннее разбиение цепочки горячей перезагрузки": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 142,
+        "level": 3,
+        "title": "Внутреннее разбиение цепочки горячей перезагрузки"
       }
     ],
     "Внутренняя проверка параметров фреймворка (ValueError)": [
@@ -5055,7 +5057,7 @@
     "Встроенные слова подтверждения": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 957,
+        "line": 960,
         "level": 3,
         "title": "Встроенные слова подтверждения"
       }
@@ -5111,7 +5113,7 @@
     "Выбор меню (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 853,
+        "line": 856,
         "level": 3,
         "title": "Выбор меню (choose)"
       }
@@ -5330,6 +5332,12 @@
         "line": 648,
         "level": 4,
         "title": "Горячая перезагрузка конфигурации"
+      },
+      {
+        "document": "user-guide/configuration.md",
+        "line": 116,
+        "level": 2,
+        "title": "Горячая перезагрузка конфигурации"
       }
     ],
     "Горячая перезагрузка конфигурации (on_config_update)": [
@@ -5431,7 +5439,7 @@
     "Группы команд": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 288,
+        "line": 290,
         "level": 3,
         "title": "Группы команд"
       }
@@ -5493,7 +5501,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1094,
+        "line": 1097,
         "level": 2,
         "title": "Далее"
       },
@@ -5523,7 +5531,7 @@
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 767,
+        "line": 762,
         "level": 2,
         "title": "Далее"
       },
@@ -5674,14 +5682,6 @@
         "title": "Декларативное расширение событий (v2.7.0+)"
       }
     ],
-    "Декларативные аргументы и опции (args= / options=)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 143,
-        "level": 3,
-        "title": "Декларативные аргументы и опции (args= / options=)"
-      }
-    ],
     "Декларативные ключи перевода (v2.7.0+)": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -5830,20 +5830,20 @@
         "title": "Добавление аннотаций типа для параметра event"
       }
     ],
-    "Добавление в друзья": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 628,
-        "level": 3,
-        "title": "Добавление в друзья"
-      }
-    ],
     "Добавление верхнеуровневого message_id в события сообщений": [
       {
         "document": "platform-guide/minecraft.md",
         "line": 64,
         "level": 3,
         "title": "Добавление верхнеуровневого message_id в события сообщений"
+      }
+    ],
+    "Добавление друга": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 631,
+        "level": 3,
+        "title": "Добавление друга"
       }
     ],
     "Добавление промежуточного обработчика": [
@@ -6143,7 +6143,7 @@
     "Доступ к данным события": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 964,
+        "line": 967,
         "level": 2,
         "title": "Доступ к данным события"
       }
@@ -6220,12 +6220,12 @@
         "title": "Другое"
       }
     ],
-    "Единая конфигурация перезаписи событий (event.overrides)": [
+    "Единая конфигурация переопределения событий (event.overrides)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 724,
+        "line": 720,
         "level": 2,
-        "title": "Единая конфигурация перезаписи событий (event.overrides)"
+        "title": "Единая конфигурация переопределения событий (event.overrides)"
       }
     ],
     "Единая поверхность принадлежности (ownership)": [
@@ -6416,20 +6416,20 @@
         "title": "Запрос методов отправки адаптера"
       }
     ],
-    "Запрос на группу": [
+    "Запрос на добавление друга": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 678,
+        "line": 665,
         "level": 3,
-        "title": "Запрос на группу"
+        "title": "Запрос на добавление друга"
       }
     ],
-    "Запрос на добавление в друзья": [
+    "Запрос на приглашение в группу": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 662,
+        "line": 681,
         "level": 3,
-        "title": "Запрос на добавление в друзья"
+        "title": "Запрос на приглашение в группу"
       }
     ],
     "Запрос состояния бота": [
@@ -6441,7 +6441,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 716,
+        "line": 719,
         "level": 3,
         "title": "Запрос состояния бота"
       }
@@ -6783,7 +6783,7 @@
     "Интерактивная обработка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 738,
+        "line": 741,
         "level": 2,
         "title": "Интерактивная обработка"
       }
@@ -7145,7 +7145,7 @@
     "Использование метода reply для отправки ответа": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 740,
+        "line": 743,
         "level": 3,
         "title": "Использование метода reply для отправки ответа"
       }
@@ -7716,12 +7716,12 @@
         "title": "Конфигурация аккаунтов"
       }
     ],
-    "Конфигурация веб-сервера и маршрутизации": [
+    "Конфигурация активного GC": [
       {
         "document": "user-guide/configuration.md",
-        "line": 580,
-        "level": 2,
-        "title": "Конфигурация веб-сервера и маршрутизации"
+        "line": 472,
+        "level": 3,
+        "title": "Конфигурация активного GC"
       }
     ],
     "Конфигурация во время выполнения": [
@@ -7732,28 +7732,12 @@
         "title": "Конфигурация во время выполнения"
       }
     ],
-    "Конфигурация входящего ящика сессии (transcript)": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 619,
-        "level": 2,
-        "title": "Конфигурация входящего ящика сессии (transcript)"
-      }
-    ],
     "Конфигурация для производственной среды": [
       {
         "document": "user-guide/deployment.md",
         "line": 206,
         "level": 3,
         "title": "Конфигурация для производственной среды"
-      }
-    ],
-    "Конфигурация журнала": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 382,
-        "level": 2,
-        "title": "Конфигурация журнала"
       }
     ],
     "Конфигурация и метаданные пользовательского интерфейса": [
@@ -7772,22 +7756,6 @@
         "title": "Конфигурация и развертывание"
       }
     ],
-    "Конфигурация интерактивного диалога": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 584,
-        "level": 2,
-        "title": "Конфигурация интерактивного диалога"
-      }
-    ],
-    "Конфигурация команд": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 590,
-        "level": 3,
-        "title": "Конфигурация команд"
-      }
-    ],
     "Конфигурация компонентов": [
       {
         "document": "user-guide/cli-reference.md",
@@ -7804,18 +7772,18 @@
         "title": "Конфигурация ленивой загрузки"
       }
     ],
-    "Конфигурация локализации": [
+    "Конфигурация логов": [
       {
         "document": "user-guide/configuration.md",
-        "line": 638,
+        "line": 375,
         "level": 2,
-        "title": "Конфигурация локализации"
+        "title": "Конфигурация логов"
       }
     ],
     "Конфигурация модуля": [
       {
         "document": "user-guide/configuration.md",
-        "line": 649,
+        "line": 645,
         "level": 2,
         "title": "Конфигурация модуля"
       }
@@ -7843,7 +7811,7 @@
     "Конфигурация области (scope)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 678,
+        "line": 674,
         "level": 2,
         "title": "Конфигурация области (scope)"
       }
@@ -7886,34 +7854,18 @@
         "title": "Конфигурация сервера"
       }
     ],
-    "Конфигурация системы владельцев (master)": [
+    "Конфигурация системы владельцев": [
       {
         "document": "user-guide/configuration.md",
         "line": 301,
         "level": 2,
-        "title": "Конфигурация системы владельцев (master)"
-      }
-    ],
-    "Конфигурация событий": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 588,
-        "level": 2,
-        "title": "Конфигурация событий"
-      }
-    ],
-    "Конфигурация сообщений": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 606,
-        "level": 3,
-        "title": "Конфигурация сообщений"
+        "title": "Конфигурация системы владельцев"
       }
     ],
     "Конфигурация фреймворка": [
       {
         "document": "user-guide/configuration.md",
-        "line": 443,
+        "line": 436,
         "level": 2,
         "title": "Конфигурация фреймворка"
       }
@@ -7921,7 +7873,7 @@
     "Конфигурация хранилища": [
       {
         "document": "user-guide/configuration.md",
-        "line": 527,
+        "line": 520,
         "level": 2,
         "title": "Конфигурация хранилища"
       }
@@ -7940,6 +7892,14 @@
         "line": 421,
         "level": 2,
         "title": "Конфиденциальное шифрование (E2EE)"
+      }
+    ],
+    "Конфиденциальные настройки не попадают в репозиторий": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 25,
+        "level": 3,
+        "title": "Конфиденциальные настройки не попадают в репозиторий"
       }
     ],
     "Корневая страница": [
@@ -8057,7 +8017,7 @@
     "Лучшие практики обработки событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1041,
+        "line": 1044,
         "level": 2,
         "title": "Лучшие практики обработки событий"
       }
@@ -8590,14 +8550,6 @@
         "title": "Механизм распределения событий"
       }
     ],
-    "Мидлвары: изменение или отклонение до распределения": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 452,
-        "level": 2,
-        "title": "Мидлвары: изменение или отклонение до распределения"
-      }
-    ],
     "Минимально рабочий модуль": [
       {
         "document": "getting-started/basic-concepts.md",
@@ -8617,7 +8569,7 @@
     "Многошаговый диалог (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 930,
+        "line": 933,
         "level": 3,
         "title": "Многошаговый диалог (conversation)"
       }
@@ -8902,12 +8854,12 @@
         "title": "Настройка CORS"
       }
     ],
-    "Настройка блокировки для команд и ответов": [
+    "Настройка block для команд и ответов": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 610,
+        "line": 613,
         "level": 3,
-        "title": "Настройка блокировки для команд и ответов"
+        "title": "Настройка block для команд и ответов"
       }
     ],
     "Настройка прокси": [
@@ -8918,12 +8870,52 @@
         "title": "Настройка прокси"
       }
     ],
-    "Настройки активного сборщика мусора": [
+    "Настройки взаимодействия сессий": [
       {
         "document": "user-guide/configuration.md",
-        "line": 479,
+        "line": 577,
+        "level": 2,
+        "title": "Настройки взаимодействия сессий"
+      }
+    ],
+    "Настройки команд": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 583,
         "level": 3,
-        "title": "Настройки активного сборщика мусора"
+        "title": "Настройки команд"
+      }
+    ],
+    "Настройки локализации": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 634,
+        "level": 2,
+        "title": "Настройки локализации"
+      }
+    ],
+    "Настройки событий": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 581,
+        "level": 2,
+        "title": "Настройки событий"
+      }
+    ],
+    "Настройки сообщений": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 602,
+        "level": 3,
+        "title": "Настройки сообщений"
+      }
+    ],
+    "Настройки ящика сообщений сессии (transcript)": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 615,
+        "level": 2,
+        "title": "Настройки ящика сообщений сессии (transcript)"
       }
     ],
     "Нативный Renderer": [
@@ -9224,6 +9216,14 @@
         "title": "Область просмотра и форматы вывода"
       }
     ],
+    "Область фильтрации: почему мой модуль не получил сообщение": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 488,
+        "level": 2,
+        "title": "Область фильтрации: почему мой модуль не получил сообщение"
+      }
+    ],
     "Обнаружение маршрутов": [
       {
         "document": "developer-guide/adapters/getting-started.md",
@@ -9382,6 +9382,14 @@
         "title": "Обработка групповых сообщений (детектирование упоминания)"
       }
     ],
+    "Обработка запросов": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 663,
+        "level": 2,
+        "title": "Обработка запросов"
+      }
+    ],
     "Обработка запросов и событий (начиная с 0.3.3)": [
       {
         "document": "platform-guide/snowluma.md",
@@ -9446,6 +9454,14 @@
         "title": "Обработка кнопочных взаимодействий"
       }
     ],
+    "Обработка команд": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 96,
+        "level": 2,
+        "title": "Обработка команд"
+      }
+    ],
     "Обработка личных сообщений": [
       {
         "document": "platform-guide/discord.md",
@@ -9471,7 +9487,7 @@
     "Обработка мета-событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 689,
+        "line": 692,
         "level": 2,
         "title": "Обработка мета-событий"
       }
@@ -9576,6 +9592,14 @@
         "title": "Обработка редактирования сообщений"
       }
     ],
+    "Обработка с помощью подстановочных знаков и регулярных выражений": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 71,
+        "level": 3,
+        "title": "Обработка с помощью подстановочных знаков и регулярных выражений"
+      }
+    ],
     "Обработка событий": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -9604,14 +9628,6 @@
         "title": "Обработка событий взаимодействия"
       }
     ],
-    "Обработка событий запросов": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 660,
-        "level": 2,
-        "title": "Обработка событий запросов"
-      }
-    ],
     "Обработка событий запросов (заглушка запросов)": [
       {
         "document": "platform-guide/sandbox.md",
@@ -9628,28 +9644,12 @@
         "title": "Обработка событий запросов (начиная с 4.3.1)"
       }
     ],
-    "Обработка событий команд": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 96,
-        "level": 2,
-        "title": "Обработка событий команд"
-      }
-    ],
     "Обработка событий сообщений": [
       {
         "document": "getting-started/event-handling.md",
         "line": 23,
         "level": 2,
         "title": "Обработка событий сообщений"
-      }
-    ],
-    "Обработка событий уведомлений": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 626,
-        "level": 2,
-        "title": "Обработка событий уведомлений"
       }
     ],
     "Обработка события быстрого меню": [
@@ -9682,6 +9682,14 @@
         "line": 429,
         "level": 3,
         "title": "Обработка сообщений канала"
+      }
+    ],
+    "Обработка уведомлений": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 629,
+        "level": 2,
+        "title": "Обработка уведомлений"
       }
     ],
     "Обработка уведомлений (реакции и т.д.)": [
@@ -9890,6 +9898,14 @@
         "title": "Объявление моделей"
       }
     ],
+    "Объявление параметров и опций (args= / options=)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 143,
+        "level": 3,
+        "title": "Объявление параметров и опций (args= / options=)"
+      }
+    ],
     "Объяснение расширенных полей": [
       {
         "document": "platform-guide/snowluma.md",
@@ -9940,12 +9956,12 @@
         "title": "Ограничение скорости"
       }
     ],
-    "Ограничение скорости обработчиков (throttle=) и дебаунсинг (debounce=)": [
+    "Ограничение частоты обработчиков (throttle=) и дебаунс (debounce=)": [
       {
         "document": "getting-started/event-handling.md",
         "line": 230,
         "level": 3,
-        "title": "Ограничение скорости обработчиков (throttle=) и дебаунсинг (debounce=)"
+        "title": "Ограничение частоты обработчиков (throttle=) и дебаунс (debounce=)"
       }
     ],
     "Ограничения возможностей": [
@@ -10023,9 +10039,25 @@
     "Ожидание ответа пользователя": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 768,
+        "line": 771,
         "level": 3,
         "title": "Ожидание ответа пользователя"
+      }
+    ],
+    "Ожидание ответа с обратным вызовом": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 818,
+        "level": 3,
+        "title": "Ожидание ответа с обратным вызовом"
+      }
+    ],
+    "Ожидание ответа с проверкой": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 791,
+        "level": 3,
+        "title": "Ожидание ответа с проверкой"
       }
     ],
     "Ожидание ответа: wait_reply": [
@@ -10039,25 +10071,9 @@
     "Ожидание произвольного события (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 909,
+        "line": 912,
         "level": 3,
         "title": "Ожидание произвольного события (wait_for)"
-      }
-    ],
-    "Ожидание с обратным вызовом": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 815,
-        "level": 3,
-        "title": "Ожидание с обратным вызовом"
-      }
-    ],
-    "Ожидание с проверкой": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 788,
-        "level": 3,
-        "title": "Ожидание с проверкой"
       }
     ],
     "Операции запросов": [
@@ -10206,14 +10222,6 @@
         "line": 601,
         "level": 3,
         "title": "Описание конфигурации"
-      }
-    ],
-    "Описание конфигурационного файла": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 1,
-        "level": 1,
-        "title": "Описание конфигурационного файла"
       }
     ],
     "Описание конфигурационных параметров": [
@@ -10582,14 +10590,6 @@
         "line": 17,
         "level": 2,
         "title": "Основные возможности"
-      }
-    ],
-    "Основные команды": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 98,
-        "level": 3,
-        "title": "Основные команды"
       }
     ],
     "Основные компоненты": [
@@ -11232,6 +11232,38 @@
         "title": "Отправка сырых сообщений"
       }
     ],
+    "Отслеживание всех сообщений": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 27,
+        "level": 3,
+        "title": "Отслеживание всех сообщений"
+      }
+    ],
+    "Отслеживание групповых сообщений": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 49,
+        "level": 3,
+        "title": "Отслеживание групповых сообщений"
+      }
+    ],
+    "Отслеживание личных сообщений": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 39,
+        "level": 3,
+        "title": "Отслеживание личных сообщений"
+      }
+    ],
+    "Отслеживание сообщений с упоминанием": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 60,
+        "level": 3,
+        "title": "Отслеживание сообщений с упоминанием"
+      }
+    ],
     "Официальные онлайн-сервисы": [
       {
         "document": "ecosystem/README.md",
@@ -11299,7 +11331,7 @@
     "Параллельная обработка событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 409,
+        "line": 413,
         "level": 3,
         "title": "Параллельная обработка событий"
       }
@@ -11358,6 +11390,14 @@
         "line": 67,
         "level": 2,
         "title": "Параметры командной строки"
+      }
+    ],
+    "Параметры команды": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 127,
+        "level": 3,
+        "title": "Параметры команды"
       }
     ],
     "Параметры команды в формате dict": [
@@ -11424,12 +11464,20 @@
         "title": "Параметры события"
       }
     ],
-    "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа событий": [
+    "Перезапись события: изменение поведения любого типа события без изменения кода модуля": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 514,
+        "line": 518,
         "level": 2,
-        "title": "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа событий"
+        "title": "Перезапись события: изменение поведения любого типа события без изменения кода модуля"
+      }
+    ],
+    "Перезапись через переменные окружения": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 63,
+        "level": 2,
+        "title": "Перезапись через переменные окружения"
       }
     ],
     "Перезапуск": [
@@ -11454,14 +11502,6 @@
         "line": 75,
         "level": 3,
         "title": "Переменные окружения"
-      }
-    ],
-    "Переменные окружения для переопределения": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 63,
-        "level": 2,
-        "title": "Переменные окружения для переопределения"
       }
     ],
     "Перенос старой конфигурации": [
@@ -11528,20 +11568,20 @@
         "title": "Письмо с вложениями"
       }
     ],
-    "Платформенно-специфические методы": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1012,
-        "level": 3,
-        "title": "Платформенно-специфические методы"
-      }
-    ],
     "Платформенно-специфические функции": [
       {
         "document": "platform-guide/README.md",
         "line": 16,
         "level": 2,
         "title": "Платформенно-специфические функции"
+      }
+    ],
+    "Платформенно-специфичные методы": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1015,
+        "level": 3,
+        "title": "Платформенно-специфичные методы"
       }
     ],
     "Платформенно-специфичные ответы": [
@@ -11981,7 +12021,7 @@
     "Подкоманды": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 302,
+        "line": 304,
         "level": 3,
         "title": "Подкоманды"
       }
@@ -12058,6 +12098,14 @@
         "title": "Подробности метода `t()`"
       }
     ],
+    "Подсказки по нескольким экземплярам и файлу блокировки": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 21,
+        "level": 3,
+        "title": "Подсказки по нескольким экземплярам и файлу блокировки"
+      }
+    ],
     "Подстановочные знаки": [
       {
         "document": "advanced/lifecycle.md",
@@ -12085,7 +12133,7 @@
     "Подтверждение диалога (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 836,
+        "line": 839,
         "level": 3,
         "title": "Подтверждение диалога (confirm)"
       }
@@ -12205,7 +12253,7 @@
     "Полный пример конфигурации": [
       {
         "document": "user-guide/configuration.md",
-        "line": 217,
+        "line": 216,
         "level": 2,
         "title": "Полный пример конфигурации"
       }
@@ -12306,12 +12354,12 @@
         "title": "Получение экземпляра адаптера"
       }
     ],
-    "Пользовательские источники идентификации (provider)": [
+    "Пользовательские источники идентификации (провайдеры)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 348,
+        "line": 346,
         "level": 3,
-        "title": "Пользовательские источники идентификации (provider)"
+        "title": "Пользовательские источники идентификации (провайдеры)"
       }
     ],
     "Пользовательские меню / Панели команд (ново в v5)": [
@@ -12545,7 +12593,7 @@
     "Права доступа и управление доступом команд": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 348,
+        "line": 350,
         "level": 3,
         "title": "Права доступа и управление доступом команд"
       }
@@ -12622,14 +12670,6 @@
         "title": "Пределы дизайна: какие ресурсы не очищаются при отключении"
       }
     ],
-    "Предупреждение о нескольких экземплярах и файле блокировки": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 21,
-        "level": 3,
-        "title": "Предупреждение о нескольких экземплярах и файле блокировки"
-      }
-    ],
     "Преимущества соблюдения стандартов": [
       {
         "document": "standards/README.md",
@@ -12690,6 +12730,14 @@
         "line": 71,
         "level": 3,
         "title": "Привязка модуля"
+      }
+    ],
+    "Привязка переменных окружения для конфигурации модуля (2.9.0+)": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 88,
+        "level": 3,
+        "title": "Привязка переменных окружения для конфигурации модуля (2.9.0+)"
       }
     ],
     "Приглашения в комнаты": [
@@ -13225,17 +13273,17 @@
     "Приоритет команд": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 396,
+        "line": 400,
         "level": 3,
         "title": "Приоритет команд"
       }
     ],
-    "Приоритет пользователя: область действия владельцев в конечном итоге определяет пользователь": [
+    "Приоритет пользователя: область действия владельца определяется пользователем": [
       {
         "document": "user-guide/configuration.md",
-        "line": 376,
+        "line": 371,
         "level": 3,
-        "title": "Приоритет пользователя: область действия владельцев в конечном итоге определяет пользователь"
+        "title": "Приоритет пользователя: область действия владельца определяется пользователем"
       }
     ],
     "Приоритет разрешения аккаунтов": [
@@ -13466,20 +13514,20 @@
         "title": "Промежуточные обработчики маршрутов"
       }
     ],
+    "Промежуточные обработчики: изменение или отклонение до диспетчеризации": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 456,
+        "level": 2,
+        "title": "Промежуточные обработчики: изменение или отклонение до диспетчеризации"
+      }
+    ],
     "Промоут и откат": [
       {
         "document": "advanced/shadow.md",
         "line": 69,
         "level": 2,
         "title": "Промоут и откат"
-      }
-    ],
-    "Прослушивание с подстановочными знаками и регулярными выражениями": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 71,
-        "level": 3,
-        "title": "Прослушивание с подстановочными знаками и регулярными выражениями"
       }
     ],
     "Просмотр доступных модулей": [
@@ -13656,12 +13704,12 @@
         "title": "Прямой вызов адаптера (Request DSL)"
       }
     ],
-    "Псевдонимы команд": [
+    "Псевдонимы команды": [
       {
         "document": "getting-started/event-handling.md",
         "line": 114,
         "level": 3,
-        "title": "Псевдонимы команд"
+        "title": "Псевдонимы команды"
       }
     ],
     "Публикация": [
@@ -13686,14 +13734,6 @@
         "line": 1,
         "level": 1,
         "title": "Пул соединений и широковещательная рассылка"
-      }
-    ],
-    "Путь к конфигурационному файлу": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 10,
-        "level": 2,
-        "title": "Путь к конфигурационному файлу"
       }
     ],
     "Путь обучения": [
@@ -13814,6 +13854,14 @@
         "line": 291,
         "level": 3,
         "title": "Расписания / Темы / Аудио"
+      }
+    ],
+    "Расположение конфигурационного файла": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 10,
+        "level": 2,
+        "title": "Расположение конфигурационного файла"
       }
     ],
     "Распространение приложений через Docker-образы": [
@@ -14592,12 +14640,12 @@
         "title": "Самостоятельная проверка и сравнение с базовым тестом"
       }
     ],
-    "Сбор анкеты (collect)": [
+    "Сбор формы (collect)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 889,
+        "line": 892,
         "level": 3,
-        "title": "Сбор анкеты (collect)"
+        "title": "Сбор формы (collect)"
       }
     ],
     "Сброс построителя": [
@@ -14872,14 +14920,6 @@
         "line": 182,
         "level": 2,
         "title": "Связи между моделями (relationship)"
-      }
-    ],
-    "Связывание переменных окружения с конфигурацией модуля (с версии 2.9.0+)": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 89,
-        "level": 3,
-        "title": "Связывание переменных окружения с конфигурацией модуля (с версии 2.9.0+)"
       }
     ],
     "Связь с декларативными классами конфигурации": [
@@ -15392,44 +15432,20 @@
         "title": "Слушатели событий"
       }
     ],
-    "Слушать @упоминания": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 60,
-        "level": 3,
-        "title": "Слушать @упоминания"
-      }
-    ],
-    "Слушать все сообщения": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 27,
-        "level": 3,
-        "title": "Слушать все сообщения"
-      }
-    ],
-    "Слушать групповые сообщения": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 49,
-        "level": 3,
-        "title": "Слушать групповые сообщения"
-      }
-    ],
-    "Слушать личные сообщения": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 39,
-        "level": 3,
-        "title": "Слушать личные сообщения"
-      }
-    ],
     "Смена языка": [
       {
         "document": "user-guide/cli-reference.md",
         "line": 722,
         "level": 3,
         "title": "Смена языка"
+      }
+    ],
+    "Событие heartbeat": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 710,
+        "level": 3,
+        "title": "Событие heartbeat"
       }
     ],
     "Событие встроенного запроса": [
@@ -15539,7 +15555,7 @@
     "Событие подключения": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 691,
+        "line": 694,
         "level": 3,
         "title": "Событие подключения"
       }
@@ -15558,14 +15574,6 @@
         "line": 211,
         "level": 3,
         "title": "Событие редактирования сообщения"
-      }
-    ],
-    "Событие сердцебиения": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 707,
-        "level": 3,
-        "title": "Событие сердцебиения"
       }
     ],
     "Событийная ленивая активация (activate_on)": [
@@ -16100,12 +16108,12 @@
         "title": "Сохранение данных"
       }
     ],
-    "Сохранение комментариев и минимизация записи на диск": [
+    "Сохранение комментариев и минимизация записи": [
       {
         "document": "user-guide/configuration.md",
         "line": 52,
         "level": 2,
-        "title": "Сохранение комментариев и минимизация записи на диск"
+        "title": "Сохранение комментариев и минимизация записи"
       }
     ],
     "Сохранение контекста запроса (начиная с 5.3.2)": [
@@ -16347,7 +16355,7 @@
     "Список исключений": [
       {
         "document": "user-guide/configuration.md",
-        "line": 511,
+        "line": 504,
         "level": 4,
         "title": "Список исключений"
       }
@@ -17225,7 +17233,7 @@
     "Строгий режим": [
       {
         "document": "user-guide/configuration.md",
-        "line": 494,
+        "line": 487,
         "level": 3,
         "title": "Строгий режим"
       }
@@ -17733,7 +17741,7 @@
     "Увеличение участников группы": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 640,
+        "line": 643,
         "level": 3,
         "title": "Увеличение участников группы"
       }
@@ -17835,7 +17843,7 @@
     "Уменьшение участников группы": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 650,
+        "line": 653,
         "level": 3,
         "title": "Уменьшение участников группы"
       }
@@ -18045,7 +18053,7 @@
     "Управление цепочкой: присвоение и блокировка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 575,
+        "line": 578,
         "level": 2,
         "title": "Управление цепочкой: присвоение и блокировка"
       }
@@ -18222,6 +18230,12 @@
         "line": 70,
         "level": 2,
         "title": "Файл конфигурации"
+      },
+      {
+        "document": "user-guide/configuration.md",
+        "line": 1,
+        "level": 1,
+        "title": "Файл конфигурации"
       }
     ],
     "Файл конфигурации аккаунта": [
@@ -18238,14 +18252,6 @@
         "line": 190,
         "level": 3,
         "title": "Файлы группы / История сообщений / Статус прочтения"
-      }
-    ],
-    "Фильтрация области: почему мой модуль не получил сообщение": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 484,
-        "level": 2,
-        "title": "Фильтрация области: почему мой модуль не получил сообщение"
       }
     ],
     "Фильтрация по ключевым словам": [
@@ -18516,12 +18522,12 @@
         "title": "Цепочка отмены (таблица задач)"
       }
     ],
-    "Цепочка принятия решений при диспетчеризации команд: почему команда не сработала": [
+    "Цепочка принятия решения по диспетчеризации команд: почему команда не сработала": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 476,
+        "line": 480,
         "level": 2,
-        "title": "Цепочка принятия решений при диспетчеризации команд: почему команда не сработала"
+        "title": "Цепочка принятия решения по диспетчеризации команд: почему команда не сработала"
       }
     ],
     "Цепочка присвоения (contextvar передача)": [
@@ -18532,12 +18538,12 @@
         "title": "Цепочка присвоения (contextvar передача)"
       }
     ],
-    "Цепочка проверки и добавление/удаление во время выполнения": [
+    "Цепочка проверки и удаление во время выполнения": [
       {
         "document": "user-guide/configuration.md",
-        "line": 334,
+        "line": 332,
         "level": 3,
-        "title": "Цепочка проверки и добавление/удаление во время выполнения"
+        "title": "Цепочка проверки и удаление во время выполнения"
       }
     ],
     "Цепочка разрешения аккаунта": [
@@ -18655,7 +18661,7 @@
     "Часто используемые методы объекта Event": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 966,
+        "line": 969,
         "level": 3,
         "title": "Часто используемые методы объекта Event"
       }
@@ -18766,14 +18772,6 @@
         "line": 10,
         "level": 3,
         "title": "Что такое адаптер"
-      }
-    ],
-    "Чувствительная конфигурация не попадает в репозиторий": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 25,
-        "level": 3,
-        "title": "Чувствительная конфигурация не попадает в репозиторий"
       }
     ],
     "Шаблон записи": [

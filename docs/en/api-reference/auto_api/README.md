@@ -22,7 +22,7 @@
 - **模块总数**: 148
 - **类总数**: 209（包括 5 个嵌套类）
 - **函数总数**: 450
-- **方法总数**: 1864
+- **方法总数**: 1865
 
 ---
 
@@ -331,7 +331,7 @@
 
 ### [ErisPulse.Core.Event.command](ErisPulse/Core/Event/command.md)
 
-1 个类 | 38 个方法
+1 个类 | 39 个方法
 
 
 ### [ErisPulse.Core.Event.command_args](ErisPulse/Core/Event/command_args.md)

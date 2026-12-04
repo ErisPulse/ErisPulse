@@ -272,14 +272,6 @@
         "title": "1. 版本管理"
       }
     ],
-    "1. 異常處理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1093,
-        "level": 3,
-        "title": "1. 異常處理"
-      }
-    ],
     "1. 發現層：Finder": [
       {
         "document": "advanced/startup.md",
@@ -350,6 +342,14 @@
         "line": 372,
         "level": 3,
         "title": "1. 配置層級與覆蓋"
+      }
+    ],
+    "1. 錯誤處理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1093,
+        "level": 3,
+        "title": "1. 錯誤處理"
       }
     ],
     "1.1 接收類型 && 發送類型": [
@@ -4233,7 +4233,7 @@
     "Web 服務與路由配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 596,
+        "line": 597,
         "level": 2,
         "title": "Web 服務與路由配置"
       }
@@ -5881,7 +5881,7 @@
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 791,
+        "line": 795,
         "level": 2,
         "title": "下一步"
       },
@@ -6040,18 +6040,18 @@
         "title": "中間件：分發前改寫或否決"
       }
     ],
-    "主人系統設定": [
+    "主人系統配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 316,
+        "line": 317,
         "level": 2,
-        "title": "主人系統設定"
+        "title": "主人系統配置"
       }
     ],
     "主動 GC 配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 495,
+        "line": 496,
         "level": 3,
         "title": "主動 GC 配置"
       }
@@ -6559,7 +6559,7 @@
     "事件配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 604,
+        "line": 605,
         "level": 2,
         "title": "事件配置"
       }
@@ -6721,7 +6721,7 @@
     "互動會話配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 600,
+        "line": 601,
         "level": 2,
         "title": "互動會話配置"
       }
@@ -6839,7 +6839,7 @@
     "伺服器配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 286,
+        "line": 287,
         "level": 2,
         "title": "伺服器配置"
       }
@@ -6887,7 +6887,7 @@
     "作用域配置（scope）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 694,
+        "line": 698,
         "level": 2,
         "title": "作用域配置（scope）"
       }
@@ -7052,14 +7052,6 @@
         "line": 83,
         "level": 3,
         "title": "使用者 API 範例"
-      }
-    ],
-    "使用者優先：主人生效範圍由使用者最終決定": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 391,
-        "level": 3,
-        "title": "使用者優先：主人生效範圍由使用者最終決定"
       }
     ],
     "使用者數據存儲": [
@@ -7328,14 +7320,6 @@
         "line": 22,
         "level": 2,
         "title": "儲存與資料庫"
-      }
-    ],
-    "儲存配置": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 543,
-        "level": 2,
-        "title": "儲存配置"
       }
     ],
     "元事件": [
@@ -7782,12 +7766,12 @@
         "title": "判定語義"
       }
     ],
-    "判定鏈與執行時增刪": [
+    "判定鏈與運行時增刪": [
       {
         "document": "user-guide/configuration.md",
-        "line": 349,
+        "line": 350,
         "level": 3,
-        "title": "判定鏈與執行時增刪"
+        "title": "判定鏈與運行時增刪"
       }
     ],
     "判定（三問）": [
@@ -8439,7 +8423,7 @@
     "命令配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 606,
+        "line": 607,
         "level": 3,
         "title": "命令配置"
       }
@@ -8519,7 +8503,7 @@
     "嚴格模式": [
       {
         "document": "user-guide/configuration.md",
-        "line": 510,
+        "line": 511,
         "level": 3,
         "title": "嚴格模式"
       }
@@ -8725,7 +8709,7 @@
     "國際化配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 654,
+        "line": 658,
         "level": 2,
         "title": "國際化配置"
       }
@@ -9690,6 +9674,14 @@
         "title": "存儲連接狀態"
       }
     ],
+    "存儲配置": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 544,
+        "level": 2,
+        "title": "存儲配置"
+      }
+    ],
     "學習路徑": [
       {
         "document": "getting-started/README.md",
@@ -9884,12 +9876,12 @@
         "title": "完整郵件事件"
       }
     ],
-    "完整配置示例": [
+    "完整配置範例": [
       {
         "document": "user-guide/configuration.md",
         "line": 232,
         "level": 2,
-        "title": "完整配置示例"
+        "title": "完整配置範例"
       }
     ],
     "官方客戶端（獨立程式）": [
@@ -12419,7 +12411,7 @@
     "日誌配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 397,
+        "line": 398,
         "level": 2,
         "title": "日誌配置"
       }
@@ -12534,12 +12526,12 @@
         "title": "會話帳戶綁定（精確歸屬聲明）"
       }
     ],
-    "會話收件匣配置（transcript）": [
+    "會話收件箱配置（transcript）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 635,
+        "line": 639,
         "level": 2,
-        "title": "會話收件匣配置（transcript）"
+        "title": "會話收件箱配置（transcript）"
       }
     ],
     "會話收件箱（Transcript）": [
@@ -12949,7 +12941,7 @@
     "框架配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 459,
+        "line": 460,
         "level": 2,
         "title": "框架配置"
       }
@@ -13581,7 +13573,7 @@
     "模組配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 665,
+        "line": 669,
         "level": 2,
         "title": "模組配置"
       }
@@ -13922,6 +13914,14 @@
         "title": "消息事件方法"
       }
     ],
+    "消息事件處理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 23,
+        "level": 2,
+        "title": "消息事件處理"
+      }
+    ],
     "消息事件补齐 message_id": [
       {
         "document": "platform-guide/terminal.md",
@@ -14052,6 +14052,14 @@
         "line": 395,
         "level": 3,
         "title": "消息相關"
+      }
+    ],
+    "消息配置": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 626,
+        "level": 3,
+        "title": "消息配置"
       }
     ],
     "消息類型判斷": [
@@ -14556,6 +14564,14 @@
         "line": 1,
         "level": 1,
         "title": "用戶使用指南"
+      }
+    ],
+    "用戶優先：主人生效範圍由用戶最終決定": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 392,
+        "level": 3,
+        "title": "用戶優先：主人生效範圍由用戶最終決定"
       }
     ],
     "申請流程": [
@@ -15571,7 +15587,7 @@
     "統一事件覆寫配置（event.overrides）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 744,
+        "line": 748,
         "level": 2,
         "title": "統一事件覆寫配置（event.overrides）"
       }
@@ -15972,6 +15988,14 @@
         "title": "自定義儲存後端"
       }
     ],
+    "自定義身份源（provider）": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 364,
+        "level": 3,
+        "title": "自定義身份源（provider）"
+      }
+    ],
     "自訂 SQL 後端": [
       {
         "document": "advanced/storage-backends.md",
@@ -15994,14 +16018,6 @@
         "line": 138,
         "level": 2,
         "title": "自訂消息段"
-      }
-    ],
-    "自訂身分來源（provider）": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 363,
-        "level": 3,
-        "title": "自訂身分來源（provider）"
       }
     ],
     "自訂選單 / 指令面板（v5 新增）": [
@@ -16039,7 +16055,7 @@
     "與 CLI 的聯動": [
       {
         "document": "user-guide/configuration.md",
-        "line": 539,
+        "line": 540,
         "level": 4,
         "title": "與 CLI 的聯動"
       }
@@ -16122,14 +16138,6 @@
         "line": 1,
         "level": 1,
         "title": "花楓咖啡館（RockyChat）平台特性文件"
-      }
-    ],
-    "萬用字元與正規表示式監聽": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 71,
-        "level": 3,
-        "title": "萬用字元與正規表示式監聽"
       }
     ],
     "處理A2UI按鈕事件": [
@@ -16410,14 +16418,6 @@
         "title": "訊息事件範例"
       }
     ],
-    "訊息事件處理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 23,
-        "level": 2,
-        "title": "訊息事件處理"
-      }
-    ],
     "訊息事件補頂層 message_id": [
       {
         "document": "platform-guide/minecraft.md",
@@ -16604,14 +16604,6 @@
         "line": 147,
         "level": 2,
         "title": "訊息過濾"
-      }
-    ],
-    "訊息配置": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 622,
-        "level": 3,
-        "title": "訊息配置"
       }
     ],
     "記憶體持續上漲怎麼辦？": [
@@ -17085,7 +17077,7 @@
     "豁免清單": [
       {
         "document": "user-guide/configuration.md",
-        "line": 527,
+        "line": 528,
         "level": 4,
         "title": "豁免清單"
       }
@@ -17592,6 +17584,14 @@
         "line": 66,
         "level": 3,
         "title": "通配符"
+      }
+    ],
+    "通配符與正規表示式監聽": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 71,
+        "level": 3,
+        "title": "通配符與正規表示式監聽"
       }
     ],
     "速率限制": [

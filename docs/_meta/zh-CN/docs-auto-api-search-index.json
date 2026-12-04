@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2573,
+  "total_keywords": 2574,
   "keywords": {
     "ErisPulse API 文档": [
       {
@@ -4191,7 +4191,7 @@
     "`_clear_commands()`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 480,
+        "line": 496,
         "level": 5,
         "title": "`_clear_commands()`"
       }
@@ -4551,7 +4551,7 @@
     "`_context_from_event(event: Any) -> dict[str, str | None]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 569,
+        "line": 585,
         "level": 5,
         "title": "`_context_from_event(event: Any) -> dict[str, str | None]`"
       }
@@ -4583,7 +4583,7 @@
     "`_cooldown_scope_key(kind: str, event: 'Event') -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 429,
+        "line": 445,
         "level": 5,
         "title": "`_cooldown_scope_key(kind: str, event: 'Event') -> str`（staticmethod）"
       }
@@ -4971,7 +4971,7 @@
     "`_effective_info(name: str, info: dict) -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 589,
+        "line": 605,
         "level": 5,
         "title": "`_effective_info(name: str, info: dict) -> dict`"
       }
@@ -6243,7 +6243,7 @@
     "`_is_command_text(text: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 330,
+        "line": 346,
         "level": 5,
         "title": "`_is_command_text(text: str) -> bool`"
       }
@@ -6876,6 +6876,14 @@
         "title": "`_mention_exempt(data: dict[str, Any]) -> bool`（staticmethod）"
       }
     ],
+    "`_mention_state(event: 'Event') -> tuple[bool, bool]`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
+        "line": 330,
+        "level": 5,
+        "title": "`_mention_state(event: 'Event') -> tuple[bool, bool]`"
+      }
+    ],
     "`_merge_context(params: dict) -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/api_dsl.md",
@@ -7237,7 +7245,7 @@
     "`_owner_blocked(info: dict, ctx: dict[str, str | None]) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 631,
+        "line": 647,
         "level": 5,
         "title": "`_owner_blocked(info: dict, ctx: dict[str, str | None]) -> bool`"
       }
@@ -7853,7 +7861,7 @@
     "`_register_dispatcher() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 472,
+        "line": 488,
         "level": 5,
         "title": "`_register_dispatcher() -> None`"
       }
@@ -8279,7 +8287,7 @@
     "`_resolve_query_context(event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, str | None] | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 577,
+        "line": 593,
         "level": 5,
         "title": "`_resolve_query_context(event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, str | None] | None`"
       }
@@ -9351,7 +9359,7 @@
     "`_usage_line(cmd_name: str, effective: dict, display_prefix: str | None = None) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 442,
+        "line": 458,
         "level": 5,
         "title": "`_usage_line(cmd_name: str, effective: dict, display_prefix: str | None = None) -> str`"
       }
@@ -10069,7 +10077,7 @@
     "`async _check_pending_reply(event: 'Event')`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 366,
+        "line": 382,
         "level": 5,
         "title": "`async _check_pending_reply(event: 'Event')`"
       }
@@ -10955,7 +10963,7 @@
     "`async _send_args_error(event: dict[str, Any], text: str)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 416,
+        "line": 432,
         "level": 5,
         "title": "`async _send_args_error(event: dict[str, Any], text: str)`"
       }
@@ -10963,7 +10971,7 @@
     "`async _send_command_error(event: dict[str, Any], error: str)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 403,
+        "line": 419,
         "level": 5,
         "title": "`async _send_command_error(event: dict[str, Any], error: str)`"
       }
@@ -10971,7 +10979,7 @@
     "`async _send_event_text(event: dict[str, Any], text: str, *, error_log_key: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 379,
+        "line": 395,
         "level": 5,
         "title": "`async _send_event_text(event: dict[str, Any], text: str, *, error_log_key: str) -> None`"
       }
@@ -10979,7 +10987,7 @@
     "`async _send_permission_denied(event: dict[str, Any])`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 391,
+        "line": 407,
         "level": 5,
         "title": "`async _send_permission_denied(event: dict[str, Any])`"
       }
@@ -11003,7 +11011,7 @@
     "`async _try_execute_command(event: 'Event', original_text: str, prefix: str) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 348,
+        "line": 364,
         "level": 5,
         "title": "`async _try_execute_command(event: 'Event', original_text: str, prefix: str) -> str`"
       }
@@ -13191,7 +13199,7 @@
     "`bind_message_handler(handler: BaseEventHandler) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 459,
+        "line": 475,
         "level": 5,
         "title": "`bind_message_handler(handler: BaseEventHandler) -> None`"
       }
@@ -16603,7 +16611,7 @@
     "`get_command(name: str, *, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 490,
+        "line": 506,
         "level": 5,
         "title": "`get_command(name: str, *, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict | None`"
       }
@@ -16643,7 +16651,7 @@
     "`get_commands(*, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, dict]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 515,
+        "line": 531,
         "level": 5,
         "title": "`get_commands(*, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, dict]`"
       }
@@ -16819,7 +16827,7 @@
     "`get_group_commands(group: str, *, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 533,
+        "line": 549,
         "level": 5,
         "title": "`get_group_commands(group: str, *, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> list[str]`"
       }
@@ -17521,7 +17529,7 @@
     "`get_visible_commands(*, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, dict]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 550,
+        "line": 566,
         "level": 5,
         "title": "`get_visible_commands(*, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, dict]`"
       }
@@ -17727,7 +17735,7 @@
     "`help(command_name: str | None = None, show_hidden: bool = False, event: Any = None) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 602,
+        "line": 618,
         "level": 5,
         "title": "`help(command_name: str | None = None, show_hidden: bool = False, event: Any = None) -> str`"
       }
