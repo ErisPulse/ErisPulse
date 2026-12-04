@@ -4227,7 +4227,7 @@
     "Web 服务与路由配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 597,
+        "line": 598,
         "level": 2,
         "title": "Web 服务与路由配置"
       }
@@ -5851,7 +5851,7 @@
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 792,
+        "line": 796,
         "level": 2,
         "title": "下一步"
       },
@@ -5959,7 +5959,7 @@
     "与 CLI 的联动": [
       {
         "document": "user-guide/configuration.md",
-        "line": 540,
+        "line": 541,
         "level": 4,
         "title": "与 CLI 的联动"
       }
@@ -6039,7 +6039,7 @@
     "严格模式": [
       {
         "document": "user-guide/configuration.md",
-        "line": 511,
+        "line": 512,
         "level": 3,
         "title": "严格模式"
       }
@@ -6125,7 +6125,7 @@
     "主人系统配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 317,
+        "line": 318,
         "level": 2,
         "title": "主人系统配置"
       }
@@ -6133,7 +6133,7 @@
     "主动 GC 配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 496,
+        "line": 497,
         "level": 3,
         "title": "主动 GC 配置"
       }
@@ -6679,7 +6679,7 @@
     "事件配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 605,
+        "line": 606,
         "level": 2,
         "title": "事件配置"
       }
@@ -6799,7 +6799,7 @@
     "交互会话配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 601,
+        "line": 602,
         "level": 2,
         "title": "交互会话配置"
       }
@@ -6973,7 +6973,7 @@
     "会话收件箱配置（transcript）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 636,
+        "line": 640,
         "level": 2,
         "title": "会话收件箱配置（transcript）"
       }
@@ -7069,7 +7069,7 @@
     "作用域配置（scope）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 695,
+        "line": 699,
         "level": 2,
         "title": "作用域配置（scope）"
       }
@@ -7925,7 +7925,7 @@
     "判定链与运行时增删": [
       {
         "document": "user-guide/configuration.md",
-        "line": 350,
+        "line": 351,
         "level": 3,
         "title": "判定链与运行时增删"
       }
@@ -8957,7 +8957,7 @@
     "命令配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 607,
+        "line": 608,
         "level": 3,
         "title": "命令配置"
       }
@@ -9139,7 +9139,7 @@
     "国际化配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 655,
+        "line": 659,
         "level": 2,
         "title": "国际化配置"
       }
@@ -10279,7 +10279,7 @@
     "存储配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 544,
+        "line": 545,
         "level": 2,
         "title": "存储配置"
       }
@@ -12955,7 +12955,7 @@
     "日志配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 398,
+        "line": 399,
         "level": 2,
         "title": "日志配置"
       }
@@ -13081,7 +13081,7 @@
     "服务器配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 287,
+        "line": 288,
         "level": 2,
         "title": "服务器配置"
       }
@@ -13877,7 +13877,7 @@
     "框架配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 460,
+        "line": 461,
         "level": 2,
         "title": "框架配置"
       }
@@ -14163,7 +14163,7 @@
     "模块配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 666,
+        "line": 670,
         "level": 2,
         "title": "模块配置"
       }
@@ -14863,7 +14863,7 @@
     "消息配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 623,
+        "line": 627,
         "level": 3,
         "title": "消息配置"
       }
@@ -15247,7 +15247,7 @@
     "用户优先：主人生效范围由用户最终决定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 392,
+        "line": 393,
         "level": 3,
         "title": "用户优先：主人生效范围由用户最终决定"
       }
@@ -15945,7 +15945,7 @@
     "统一事件覆写配置（event.overrides）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 745,
+        "line": 749,
         "level": 2,
         "title": "统一事件覆写配置（event.overrides）"
       }
@@ -16283,7 +16283,7 @@
     "自定义身份源（provider）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 364,
+        "line": 365,
         "level": 3,
         "title": "自定义身份源（provider）"
       }
@@ -16809,7 +16809,7 @@
     "豁免清单": [
       {
         "document": "user-guide/configuration.md",
-        "line": 528,
+        "line": 529,
         "level": 4,
         "title": "豁免清单"
       }
