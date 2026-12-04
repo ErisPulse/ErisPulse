@@ -177,6 +177,66 @@ def _protect_repo_config() -> Generator[None, None, None]:
         pass
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _contain_automatic_config_events():
+    """
+    测试会话内抑制自动来源的配置变更事件广播
+
+    问题背景：每个 ``ConfigManager`` 实例带一条配置文件监视线程，而 ``lifecycle``
+    是进程级单例。测试会创建多个实例并写同一个配置文件——任一实例的监视线程 /
+    写盘线程看到「非自身写入」的 mtime 变化，就在自己的线程里向全局 lifecycle
+    广播 ``config.updated`` / ``config.set``（最多 ``CONFIG_WATCH_INTERVAL_SECS``
+    之后）。``config.updated`` 与 ``config.set`` 的订阅方（overrides / scope /
+    命令解析参数等）会据此重建运行时状态，广播落进当时恰好在跑的无关用例
+    （如刚注册、尚未落盘的 ACL 规则被冲掉），受害用例随线程时钟漂移。
+
+    此 fixture 包裹 ``ConfigManager._emit_config_updated``（``config.updated``
+    的唯一自动来源）与 ``LifecycleManager.emit_sync``：自动广播默认丢弃；主线程
+    上由用例自身 ``setConfig`` 触发的 ``config.set`` 与直接调用
+    ``lifecycle.emit_sync`` 的模拟不受影响。需要验证自动广播的用例请求
+    :func:`automatic_config_events` 放行。
+
+    {!--< internal-use >!--}
+    """
+    import importlib
+    import threading
+
+    config_module = importlib.import_module("ErisPulse.Core.config")
+    lifecycle_module = importlib.import_module("ErisPulse.Core.lifecycle")
+    config_manager_cls = config_module.ConfigManager
+    lifecycle_cls = lifecycle_module.LifecycleManager
+    original_emit_updated = config_manager_cls._emit_config_updated
+    original_emit_sync = lifecycle_cls.emit_sync
+    allowed = threading.Event()
+
+    def _emit_config_updated(self, old_config):
+        if not allowed.is_set():
+            return None
+        return original_emit_updated(self, old_config)
+
+    def _emit_sync(self, event, data=None, *, to=None):
+        offthread = threading.current_thread() is not threading.main_thread()
+        if event == "config.set" and offthread and not allowed.is_set():
+            return None
+        return original_emit_sync(self, event, data, to=to)
+
+    config_manager_cls._emit_config_updated = _emit_config_updated
+    lifecycle_cls.emit_sync = _emit_sync
+    try:
+        yield allowed
+    finally:
+        config_manager_cls._emit_config_updated = original_emit_updated
+        lifecycle_cls.emit_sync = original_emit_sync
+
+
+@pytest.fixture
+def automatic_config_events(_contain_automatic_config_events) -> Generator[None, None, None]:
+    """用例期间放行配置管理器的自动广播（``config.updated`` 与其它线程的 ``config.set``）"""
+    _contain_automatic_config_events.set()
+    yield
+    _contain_automatic_config_events.clear()
+
+
 @pytest.fixture(scope="function", autouse=True)
 def _isolate_i18n_state() -> Generator[None, None, None]:
     """
@@ -237,6 +297,56 @@ def _isolate_i18n_state() -> Generator[None, None, None]:
                     state_path.unlink()
             except (FileNotFoundError, json.JSONDecodeError, OSError):
                 pass
+    except Exception:
+        pass
+
+
+@pytest.fixture(scope="function", autouse=True)
+def _isolate_scope_state() -> Generator[None, None, None]:
+    """
+    隔离 scope 单例的绑定状态，避免测试间互相污染
+
+    问题背景：``scope`` 是进程级单例，绑定树 ``_data`` 决定事件准入（不通过的
+    事件在分发入口静默丢弃）与模块过滤；``persist=False`` 的写入另记入运行时
+    覆盖层，并在其后的任意配置树重建时重放。用例写入绑定而未还原时，同进程内
+    后续用例的事件会被丢弃——CI 以 xdist 分发用例，同一 worker 的下一个用例
+    常来自其它文件，「同文件下一个用例的 setup 会重置」不再成立。
+
+    此 fixture 在每个用例前后快照/还原绑定树、持久化镜像、默认放行开关与运行时
+    覆盖层，并失效判定缓存。
+
+    {!--< internal-use >!--}
+    """
+    import copy
+
+    try:
+        from ErisPulse.Core.scope import scope as _scope
+
+        snapshot = {
+            "_data": copy.deepcopy(_scope._data),
+            "_persisted_tree": copy.deepcopy(_scope._persisted_tree),
+            # 删除标记按身份判定，不能深拷贝
+            "_runtime_overrides": {
+                path: value if value is _scope._RUNTIME_DELETED else copy.deepcopy(value)
+                for path, value in _scope._runtime_overrides.items()
+            },
+            "_runtime_owners": dict(_scope._runtime_owners),
+            "_default_allow": _scope._default_allow,
+        }
+    except Exception:
+        yield
+        return
+    yield
+    try:
+        from ErisPulse.Core.scope import scope as _scope
+
+        # 配置树重建会重新绑定这些容器：在当前对象上原地还原
+        for name in ("_data", "_persisted_tree", "_runtime_overrides", "_runtime_owners"):
+            container = getattr(_scope, name)
+            container.clear()
+            container.update(snapshot[name])
+        _scope._default_allow = snapshot["_default_allow"]
+        _scope._invalidate_cache()
     except Exception:
         pass
 
