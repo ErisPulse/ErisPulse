@@ -1068,17 +1068,15 @@ class CommandHandler:
         {!--< internal-use >!--}
         判定消息的点名归属
 
-        点名集合只含带 ``user_id`` 的 mention 段（@全体成员 等广播形态不计入）；
-        本账户身份取 ``self.user_id`` 与 ``self.account_id`` 两个口径，比较前
-        统一转为 str。
+        点名集合取 :meth:`Event.get_mentions`（只含带 ``user_id`` 的 mention 段，
+        @全体成员 等广播形态不计入）；本账户身份取 ``self.user_id`` 与
+        ``self.account_id`` 两个口径，比较前统一转为 str。
 
         :param event: 消息事件数据
         :return: ``(是否存在点名, 点名是否命中本账户)``
         {!--< /internal-use >!--}
         """
-        from ..scope import scope
-
-        mention_ids = scope.mention_ids_from_event(event)
+        mention_ids = event.get_mentions()
         if not mention_ids:
             return False, False
         self_info = event.get("self") or {}
