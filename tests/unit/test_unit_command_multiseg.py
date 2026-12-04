@@ -9,10 +9,12 @@ overrides 空文本语义、会话键 detail_type 区分。
 """
 
 import asyncio
+import importlib
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from ErisPulse.Core.constants import DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS
 from ErisPulse.Core.Event import overrides as overrides_mod
 from ErisPulse.Core.Event.command import command as command_handler
 from ErisPulse.Core.Event.interaction import interaction
@@ -449,24 +451,36 @@ async def test_ignore_other_mentions_records_dispatch_trace():
 
 
 def test_ignore_other_mentions_read_from_config():
-    """配置读取：缺省取常量默认值（关闭），配置项覆盖，刷新后还原"""
-    from ErisPulse.Core.constants import DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS
+    """配置读取：缺省取常量默认值（关闭），配置项覆盖；用例结束后还原解析参数"""
+    # ErisPulse.Core.Event.command 属性是导出的单例而非模块：按模块对象打补丁
+    command_module = importlib.import_module("ErisPulse.Core.Event.command")
+    parse_attrs = (
+        "prefix",
+        "_prefixes",
+        "case_sensitive",
+        "allow_space_prefix",
+        "must_at_bot",
+        "ignore_other_mentions",
+        "block",
+    )
+    saved = {key: getattr(command_handler, key) for key in parse_attrs}
+    try:
+        assert DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS is False
 
-    assert DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS is False
+        with patch.object(command_module, "get_event_config", return_value={"command": {}}):
+            command_handler._refresh_command_config()
+            assert command_handler.ignore_other_mentions is False
 
-    with patch("ErisPulse.Core.Event.command.get_event_config", return_value={"command": {}}):
-        command_handler._refresh_command_config()
-        assert command_handler.ignore_other_mentions is False
-
-    with patch(
-        "ErisPulse.Core.Event.command.get_event_config",
-        return_value={"command": {"ignore_other_mentions": True}},
-    ):
-        command_handler._refresh_command_config()
-        assert command_handler.ignore_other_mentions is True
-
-    command_handler._refresh_command_config()
-    assert command_handler.ignore_other_mentions is DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS
+        with patch.object(
+            command_module,
+            "get_event_config",
+            return_value={"command": {"ignore_other_mentions": True}},
+        ):
+            command_handler._refresh_command_config()
+            assert command_handler.ignore_other_mentions is True
+    finally:
+        for key, value in saved.items():
+            setattr(command_handler, key, value)
 
 
 def test_get_text_segment_fallback():
