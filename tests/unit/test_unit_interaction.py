@@ -23,16 +23,20 @@ from ErisPulse.Core.scope import scope as scope_manager
 
 @pytest.fixture(autouse=True)
 def clean_interaction():
+    # scope 为全局单例：setup 与 teardown 对称重置，避免本文件的绑定泄漏到同进程的其它用例
+    def _reset_scope() -> None:
+        scope_manager._data["identity"] = {"adapters": {}, "bots": {}, "sessions": {}, "users": {}}
+        scope_manager._data["platforms"] = {}
+        scope_manager._data["bots"] = {}
+        scope_manager._data["sessions"] = {}
+        scope_manager._data["actions"] = {}
+        scope_manager._invalidate_cache()
+
     interaction.clear()
-    scope_manager._data["identity"] = {"adapters": {}, "bots": {}, "sessions": {}, "users": {}}
-    scope_manager._data["platforms"] = {}
-    scope_manager._data["bots"] = {}
-    scope_manager._data["sessions"] = {}
-    scope_manager._data["actions"] = {}
-    scope_manager._invalidate_cache()
+    _reset_scope()
     yield
     interaction.clear()
-    scope_manager._invalidate_cache()
+    _reset_scope()
 
 
 def _evt(user_id="u1", platform="onebot11", group_id=None, **extra):
