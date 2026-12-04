@@ -134,7 +134,7 @@ MYMODULE_API_KEY=sk-xxx docker compose up -d
 | 组件 | 支持热更新的配置 | 行为 |
 |------|----------------|------|
 | **日志 Logger** | `logger.level` / `log_files` / `log_dir`（含分段参数）/ `memory_limit` / `total_memory_limit` / `format` / `exclude_levels` | 自动重新应用（带变更检测） |
-| **命令系统 CommandHandler** | `event.command.prefix` / `case_sensitive` / `allow_space_prefix` / `must_at_bot` | 下一条消息即生效 |
+| **命令系统 CommandHandler** | `event.command.prefix` / `case_sensitive` / `allow_space_prefix` / `must_at_bot` / `ignore_other_mentions` | 下一条消息即生效 |
 | **适配器并发** | `framework.handler_max_concurrency` | 失效缓存信号量，按新值重建 |
 | **主动 GC** | `framework.proactive_gc_*` | 配置变更即时重启 GC 任务，支持运行时调整/禁用/重新启用 |
 | **事件去重/跨账户** | `framework.event_dedupe` / `cross_account_policy` | 惰性缓存失效，下一次事件按新值重读 |
@@ -193,7 +193,7 @@ flowchart TD
 |------|------|------|
 | Logger | `config.set` + `config.updated` | 级别/文件/目录分段/内存上限/格式/屏蔽等级重新应用（带变更检测，无变化不动） |
 | Scope | `config.updated` | 作用域绑定缓存重建 |
-| 命令系统 | `config.updated` | 前缀/大小写/空格前缀/must_at_bot 解析参数刷新，下一条消息生效 |
+| 命令系统 | `config.updated` | 前缀/大小写/空格前缀/点名归属（`must_at_bot`、`ignore_other_mentions`）解析参数刷新，下一条消息生效 |
 | 适配器并发 | `config.set` + `config.updated` | `handler_max_concurrency` 失效重建信号量 |
 | 主动 GC | `config.set` + `config.updated` | `proactive_gc_*` 即时重启 GC 后台任务 |
 | 适配器 | 路由到 `on_config_update` | 各适配器 `on_config_update(old, new)` 回调 |
@@ -276,6 +276,7 @@ prefix = "/"
 case_sensitive = true
 allow_space_prefix = false
 must_at_bot = false
+ignore_other_mentions = false
 
 [ErisPulse.event.message]
 ignore_self = true
@@ -611,6 +612,8 @@ Web 服务器与路由（`[ErisPulse.server]` / `[ErisPulse.router]`）的完整
 prefix = "/"
 case_sensitive = true
 allow_space_prefix = false
+must_at_bot = false
+ignore_other_mentions = false
 ```
 
 | 配置项 | 类型 | 默认值 | 说明 |
@@ -619,6 +622,7 @@ allow_space_prefix = false
 | case_sensitive | boolean | true | 是否区分大小写（`/Help` 与 `/help` 是否为不同命令） |
 | allow_space_prefix | boolean | false | 是否允许空格作为前缀 |
 | must_at_bot | boolean | false | 是否必须@机器人才能触发命令（私聊不受限制） |
+| ignore_other_mentions | boolean | false | 消息点名了其它账户时是否不匹配命令。判定本账户取 `self.user_id` 与 `self.account_id` 两个口径；点名集合只含带 `user_id` 的 mention 段（`@全体成员` 等广播式 @ 不计入），未点名、点名本账户的消息照常匹配；私聊不受限制 |
 
 ### 消息配置
 

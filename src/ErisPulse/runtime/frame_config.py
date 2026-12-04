@@ -14,6 +14,7 @@ from ..Core.constants import (
     DEFAULT_COMMAND_ALLOW_SPACE_PREFIX,
     DEFAULT_COMMAND_BLOCK,
     DEFAULT_COMMAND_CASE_SENSITIVE,
+    DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS,
     DEFAULT_COMMAND_MUST_AT_BOT,
     DEFAULT_COMMAND_PREFIX,
     DEFAULT_I18N_LANGUAGE,
@@ -157,6 +158,8 @@ DEFAULT_ERISPULSE_CONFIG = {
             "case_sensitive": DEFAULT_COMMAND_CASE_SENSITIVE,
             "allow_space_prefix": DEFAULT_COMMAND_ALLOW_SPACE_PREFIX,
             "must_at_bot": DEFAULT_COMMAND_MUST_AT_BOT,
+            # 消息点名了其它账户时是否不匹配命令
+            "ignore_other_mentions": DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS,
             # 命令命中后是否阻断向低优先级处理器传播（认领不受影响）
             "block": DEFAULT_COMMAND_BLOCK,
         },

@@ -106,7 +106,18 @@
 - @wsu2059q
   - `运行时` 热重载自动监控统一入口 `sdk.enable_hot_reload()` / `sdk.disable_hot_reload()`：一个开关覆盖两个监控面（本地插件 `plugins/` 目录 + 已加载模块/适配器的来源发行版——组件注册名在框架内互斥，监控按组件维度统一）；来源包文件变化（pip 升级 / 修改包文件）即定向重载对应组件（复用既有快照回滚与依赖级联）；`framework.auto_reload` 配置节（enabled / interval / allow / deny ACL 双名单，deny 优先，glob 支持）驱动 `init` 自动启用，显式参数覆盖配置
   - `运行时` 热重载监控器收敛公共基类 `runtime/hot_reload.py`（生命周期状态机 / 主循环解析 / 跨线程调度 / 监控范围 ACL，plugin 与 package 监控器对齐继承）；既有 `sdk.enable_plugin_hot_reload()` 保留（仅插件目录面）
+  - `命令` 新增 `event.command.ignore_other_mentions`（默认关闭）：群消息点名了其它账户时不匹配命令，多实例同群部署时 `@实例A /命令` 不再被其它实例响应；未点名、点名本账户、广播式 @ 照常匹配，私聊不受影响
   - `文档` 新增 `docs/zh-CN/ecosystem/workbench.md`：ErisPulse 工作台（账号、模块管理、托管域名、访问令牌与 OAuth 应用接入）使用指南，并同步 AI 提示词 / 技能生成清单
+
+### 修复
+
+- @wsu2059q
+  - `命令` `must_at_bot` 的点名判定改为本账户双身份口径（`self.user_id` / `self.account_id`，与跨账户点名豁免一致）：两者并存时按 `user_id` 点名本账户即可触发
+
+### 优化
+
+- @wsu2059q
+  - `命令` 点名归属拒绝写入分发决策链，`trace` 可解释此类命令为何未触发
 ---
 
 ## [2.12.1] - 2026/11/26

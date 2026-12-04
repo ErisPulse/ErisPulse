@@ -312,6 +312,163 @@ async def test_must_at_bot_int_str_normalized():
         current_owner.reset(token)
 
 
+async def _dispatch_mentioned_command(
+    *,
+    name="kick",
+    mentions=(),
+    bot_id="10001",
+    group_id="g1",
+    self_extra=None,
+    **flags,
+):
+    """按给定点名段与账户身份分发一条命令，返回命令是否执行；flags 临时覆盖命令解析开关"""
+    received = []
+    saved = {key: getattr(command_handler, key) for key in flags}
+    for key, value in flags.items():
+        setattr(command_handler, key, value)
+    token = current_owner.set("MentionMod")
+    try:
+
+        @command_handler(name)
+        async def _cmd(event):
+            received.append(True)
+
+        segments = [_seg_mention(user_id) for user_id in mentions]
+        segments.append(_seg_text(f" /{name} x"))
+        event = _evt(segments=segments, alt_message="", bot_id=bot_id, group_id=group_id)
+        if self_extra:
+            event["self"].update(self_extra)
+        await command_handler._handle_message(event)
+        # 命令若以任务形式分发，让出事件循环若干次等待其落定
+        for _ in range(5):
+            await asyncio.sleep(0)
+        return bool(received)
+    finally:
+        for key, value in saved.items():
+            setattr(command_handler, key, value)
+        current_owner.reset(token)
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_off_keeps_legacy_behavior():
+    """开关关闭：点名其它账户的命令消息照常匹配（兼容既有行为）"""
+    executed = await _dispatch_mentioned_command(mentions=["20002"], ignore_other_mentions=False)
+    assert executed is True
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_rejects_other_mention():
+    """开关开启：点名了其它账户的命令消息不匹配"""
+    executed = await _dispatch_mentioned_command(mentions=["20002"], ignore_other_mentions=True)
+    assert executed is False
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_allows_self_mention():
+    """开关开启：点名本账户照常匹配"""
+    executed = await _dispatch_mentioned_command(mentions=["10001"], ignore_other_mentions=True)
+    assert executed is True
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_allows_self_among_others():
+    """开关开启：同时点名了本账户与其它账户时照常匹配"""
+    executed = await _dispatch_mentioned_command(
+        mentions=["20002", "10001"], ignore_other_mentions=True
+    )
+    assert executed is True
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_allows_no_mention():
+    """开关开启：未点名的命令消息照常匹配"""
+    executed = await _dispatch_mentioned_command(ignore_other_mentions=True)
+    assert executed is True
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_allows_broadcast_mention():
+    """开关开启：@全体成员 等 mention 段无 user_id，不计入点名"""
+    executed = await _dispatch_mentioned_command(mentions=[None], ignore_other_mentions=True)
+    assert executed is True
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_not_applied_in_private():
+    """开关开启：私聊不做点名归属判定"""
+    executed = await _dispatch_mentioned_command(
+        mentions=["20002"], ignore_other_mentions=True, group_id=None
+    )
+    assert executed is True
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_int_self_id_normalized():
+    """开关开启：mention user_id 为平台原生 int、self.user_id 为 str 时仍识别为本账户"""
+    executed = await _dispatch_mentioned_command(mentions=[10001], ignore_other_mentions=True)
+    assert executed is True
+
+
+@pytest.mark.asyncio
+async def test_must_at_bot_rejects_other_mention():
+    """must_at_bot：点名了其它账户的命令消息不匹配"""
+    executed = await _dispatch_mentioned_command(mentions=["20002"], must_at_bot=True)
+    assert executed is False
+
+
+@pytest.mark.asyncio
+async def test_must_at_bot_rejects_without_mention():
+    """must_at_bot：未点名的命令消息不匹配"""
+    executed = await _dispatch_mentioned_command(must_at_bot=True)
+    assert executed is False
+
+
+@pytest.mark.asyncio
+async def test_must_at_bot_allows_mention_by_user_id_with_account_id():
+    """must_at_bot：self.account_id 与 self.user_id 并存时，按 user_id 点名本账户仍命中"""
+    executed = await _dispatch_mentioned_command(
+        mentions=["10001"], must_at_bot=True, self_extra={"account_id": "acct_a"}
+    )
+    assert executed is True
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_records_dispatch_trace():
+    """开关开启：点名其它账户的拒绝写入分发决策链（可被 trace.explain 解释）"""
+    from ErisPulse.Core.Event.trace import final_verdict, start_dispatch_trace
+
+    with start_dispatch_trace() as records:
+        executed = await _dispatch_mentioned_command(mentions=["20002"], ignore_other_mentions=True)
+
+    assert executed is False
+    assert [
+        (record["stage"], record["verdict"], record["message_key"])
+        for record in records
+    ] == [("command_match", "rejected", "core.trace.mention_other_account")]
+    assert final_verdict(records) == "rejected"
+
+
+def test_ignore_other_mentions_read_from_config():
+    """配置读取：缺省取常量默认值（关闭），配置项覆盖，刷新后还原"""
+    from ErisPulse.Core.constants import DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS
+
+    assert DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS is False
+
+    with patch("ErisPulse.Core.Event.command.get_event_config", return_value={"command": {}}):
+        command_handler._refresh_command_config()
+        assert command_handler.ignore_other_mentions is False
+
+    with patch(
+        "ErisPulse.Core.Event.command.get_event_config",
+        return_value={"command": {"ignore_other_mentions": True}},
+    ):
+        command_handler._refresh_command_config()
+        assert command_handler.ignore_other_mentions is True
+
+    command_handler._refresh_command_config()
+    assert command_handler.ignore_other_mentions is DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS
+
+
 def test_get_text_segment_fallback():
     """无 alt_message 时 get_text 回退为 text 段拼接（2.10.1 修复）"""
     from ErisPulse.Core.Event.wrapper import Event
