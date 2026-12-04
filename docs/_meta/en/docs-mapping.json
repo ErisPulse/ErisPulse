@@ -128,7 +128,7 @@
           "icon": "fa-download"
         },
         {
-          "title": "Configuration File Reference",
+          "title": "Configuration File Guide",
           "path": "user-guide/configuration.md",
           "level": 1,
           "icon": "fa-sliders"

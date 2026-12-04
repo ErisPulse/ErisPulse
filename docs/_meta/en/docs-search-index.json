@@ -2880,6 +2880,14 @@
         "title": "Activate the Virtual Environment"
       }
     ],
+    "Active GC Configuration": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 472,
+        "level": 3,
+        "title": "Active GC Configuration"
+      }
+    ],
     "Active State Management": [
       {
         "document": "advanced/conversation.md",
@@ -4308,14 +4316,6 @@
         "title": "CLI Command Reference"
       }
     ],
-    "CLI Integration": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 539,
-        "level": 4,
-        "title": "CLI Integration"
-      }
-    ],
     "CORS Configuration": [
       {
         "document": "advanced/router.md",
@@ -4795,7 +4795,7 @@
     "Command Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 606,
+        "line": 583,
         "level": 3,
         "title": "Command Configuration"
       }
@@ -4918,12 +4918,12 @@
         "title": "Command dict Declaration Parameters"
       }
     ],
-    "Comment Preservation and Minimal Disk Writes": [
+    "Comment Preservation and Minimal Disk Write": [
       {
         "document": "user-guide/configuration.md",
         "line": 52,
         "level": 2,
-        "title": "Comment Preservation and Minimal Disk Writes"
+        "title": "Comment Preservation and Minimal Disk Write"
       }
     ],
     "Common CSS Class Names": [
@@ -5079,7 +5079,7 @@
     "Complete Configuration Example": [
       {
         "document": "user-guide/configuration.md",
-        "line": 232,
+        "line": 217,
         "level": 2,
         "title": "Complete Configuration Example"
       }
@@ -5398,20 +5398,20 @@
         "title": "Configuration File"
       }
     ],
+    "Configuration File Guide": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 1,
+        "level": 1,
+        "title": "Configuration File Guide"
+      }
+    ],
     "Configuration File Location": [
       {
         "document": "user-guide/configuration.md",
         "line": 10,
         "level": 2,
         "title": "Configuration File Location"
-      }
-    ],
-    "Configuration File Reference": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 1,
-        "level": 1,
-        "title": "Configuration File Reference"
       }
     ],
     "Configuration Format Validation": [
@@ -5433,7 +5433,7 @@
     "Configuration Hot Reload": [
       {
         "document": "user-guide/configuration.md",
-        "line": 130,
+        "line": 117,
         "level": 2,
         "title": "Configuration Hot Reload"
       }
@@ -5522,12 +5522,12 @@
         "title": "Configuration Options"
       }
     ],
-    "Configuration Read and Delete APIs": [
+    "Configuration Reading and Deletion API": [
       {
         "document": "user-guide/configuration.md",
-        "line": 204,
+        "line": 191,
         "level": 2,
-        "title": "Configuration Read and Delete APIs"
+        "title": "Configuration Reading and Deletion API"
       }
     ],
     "Configuration Reference": [
@@ -6158,12 +6158,12 @@
         "title": "Custom Fonts"
       }
     ],
-    "Custom Identity Sources (provider)": [
+    "Custom Identity Source (Provider)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 363,
+        "line": 347,
         "level": 3,
-        "title": "Custom Identity Sources (provider)"
+        "title": "Custom Identity Source (Provider)"
       }
     ],
     "Custom Menu / Command Panel (new in v5)": [
@@ -6258,6 +6258,14 @@
         "line": 221,
         "level": 3,
         "title": "Decision (Three Questions)"
+      }
+    ],
+    "Decision Chain and Runtime Add/Delete": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 333,
+        "level": 3,
+        "title": "Decision Chain and Runtime Add/Delete"
       }
     ],
     "Decision Semantics": [
@@ -6498,14 +6506,6 @@
         "line": 83,
         "level": 3,
         "title": "Detailed Initialization Stages"
-      }
-    ],
-    "Determination Chain and Runtime Add/Remove": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 349,
-        "level": 3,
-        "title": "Determination Chain and Runtime Add/Remove"
       }
     ],
     "Developer Guide": [
@@ -7094,20 +7094,12 @@
         "title": "Environment Diagnostics"
       }
     ],
-    "Environment Variable Binding for Module Configuration (2.9.0+)": [
+    "Environment Variable Override": [
       {
         "document": "user-guide/configuration.md",
-        "line": 99,
-        "level": 3,
-        "title": "Environment Variable Binding for Module Configuration (2.9.0+)"
-      }
-    ],
-    "Environment Variable Overrides": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 74,
+        "line": 63,
         "level": 2,
-        "title": "Environment Variable Overrides"
+        "title": "Environment Variable Override"
       }
     ],
     "Environment Variables": [
@@ -7499,7 +7491,7 @@
     "Event Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 604,
+        "line": 581,
         "level": 2,
         "title": "Event Configuration"
       }
@@ -8118,6 +8110,14 @@
         "title": "Exception Hierarchy and Catching Guide"
       }
     ],
+    "Exception List": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 504,
+        "level": 4,
+        "title": "Exception List"
+      }
+    ],
     "Exception Overview": [
       {
         "document": "advanced/errors.md",
@@ -8132,14 +8132,6 @@
         "line": 237,
         "level": 3,
         "title": "Execute Logic After Successful Send"
-      }
-    ],
-    "Exemption List": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 527,
-        "level": 4,
-        "title": "Exemption List"
       }
     ],
     "Exit Code 42 Contract": [
@@ -8575,7 +8567,7 @@
     "Framework Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 459,
+        "line": 436,
         "level": 2,
         "title": "Framework Configuration"
       }
@@ -9372,14 +9364,6 @@
         "title": "Hosted Domains"
       }
     ],
-    "Hot Reload Pipeline Internal Breakdown": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 156,
-        "level": 3,
-        "title": "Hot Reload Pipeline Internal Breakdown"
-      }
-    ],
     "Hot Reload Server Configuration at Runtime": [
       {
         "document": "user-guide/deployment.md",
@@ -9806,6 +9790,14 @@
         "title": "Integration and Binding"
       }
     ],
+    "Integration with CLI": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 516,
+        "level": 4,
+        "title": "Integration with CLI"
+      }
+    ],
     "Intended Audience": [
       {
         "document": "advanced/README.md",
@@ -9831,7 +9823,7 @@
     "Interaction Session Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 600,
+        "line": 577,
         "level": 2,
         "title": "Interaction Session Configuration"
       }
@@ -9922,6 +9914,14 @@
         "title": "Interface"
       }
     ],
+    "Internal Breakdown of Hot Reload Chain": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 143,
+        "level": 3,
+        "title": "Internal Breakdown of Hot Reload Chain"
+      }
+    ],
     "Internal Breakdown of the Send Chain": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
@@ -9957,7 +9957,7 @@
     "Internationalization Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 654,
+        "line": 634,
         "level": 2,
         "title": "Internationalization Configuration"
       }
@@ -10368,14 +10368,6 @@
         "title": "Logger (Logging)"
       }
     ],
-    "Logger Configuration": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 397,
-        "level": 2,
-        "title": "Logger Configuration"
-      }
-    ],
     "Logger Module": [
       {
         "document": "api-reference/core-modules.md",
@@ -10396,6 +10388,14 @@
         "line": 438,
         "level": 3,
         "title": "Logging"
+      }
+    ],
+    "Logging Configuration": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 375,
+        "level": 2,
+        "title": "Logging Configuration"
       }
     ],
     "Logic Executed After a Successful Send (Hook)": [
@@ -10595,7 +10595,7 @@
     "Master System Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 316,
+        "line": 302,
         "level": 2,
         "title": "Master System Configuration"
       }
@@ -10745,7 +10745,7 @@
     "Message Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 622,
+        "line": 602,
         "level": 3,
         "title": "Message Configuration"
       }
@@ -11469,9 +11469,17 @@
     "Module Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 665,
+        "line": 645,
         "level": 2,
         "title": "Module Configuration"
+      }
+    ],
+    "Module Configuration Environment Variable Binding (2.9.0+)": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 89,
+        "level": 3,
+        "title": "Module Configuration Environment Variable Binding (2.9.0+)"
       }
     ],
     "Module Core Concepts": [
@@ -11752,12 +11760,12 @@
         "title": "Multi-Instance Deployment"
       }
     ],
-    "Multi-Instance Warning and Lock File": [
+    "Multi-Instance Notes and Lock Files": [
       {
         "document": "user-guide/configuration.md",
         "line": 21,
         "level": 3,
-        "title": "Multi-Instance Warning and Lock File"
+        "title": "Multi-Instance Notes and Lock Files"
       }
     ],
     "Multi-Platform Adaptation": [
@@ -12071,7 +12079,7 @@
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 791,
+        "line": 762,
         "level": 2,
         "title": "Next Steps"
       },
@@ -13218,14 +13226,6 @@
         "line": 203,
         "level": 3,
         "title": "Private Message Sending"
-      }
-    ],
-    "Proactive GC Configuration": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 495,
-        "level": 3,
-        "title": "Proactive GC Configuration"
       }
     ],
     "Process Exit": [
@@ -14917,7 +14917,7 @@
     "Scope Configuration (scope)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 694,
+        "line": 674,
         "level": 2,
         "title": "Scope Configuration (scope)"
       }
@@ -15344,18 +15344,18 @@
         "title": "Sending to Different Targets"
       }
     ],
-    "Sensitive Configuration Stays Out of Version Control": [
+    "Sensitive Configuration Not in Database": [
       {
         "document": "user-guide/configuration.md",
         "line": 25,
         "level": 3,
-        "title": "Sensitive Configuration Stays Out of Version Control"
+        "title": "Sensitive Configuration Not in Database"
       }
     ],
     "Server Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 286,
+        "line": 272,
         "level": 2,
         "title": "Server Configuration"
       }
@@ -15427,7 +15427,7 @@
     "Session Inbox Configuration (transcript)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 635,
+        "line": 615,
         "level": 2,
         "title": "Session Inbox Configuration (transcript)"
       }
@@ -16139,7 +16139,7 @@
     "Storage Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 543,
+        "line": 520,
         "level": 2,
         "title": "Storage Configuration"
       }
@@ -16217,7 +16217,7 @@
     "Strict Mode": [
       {
         "document": "user-guide/configuration.md",
-        "line": 510,
+        "line": 487,
         "level": 3,
         "title": "Strict Mode"
       }
@@ -17027,7 +17027,7 @@
     "Unified Event Override Configuration (event.overrides)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 744,
+        "line": 720,
         "level": 2,
         "title": "Unified Event Override Configuration (event.overrides)"
       }
@@ -17340,12 +17340,12 @@
         "title": "User Guide"
       }
     ],
-    "User Priority: The Master Scope Is Ultimately Decided by the User": [
+    "User Priority: Master Effect Range Decided by User": [
       {
         "document": "user-guide/configuration.md",
-        "line": 391,
+        "line": 371,
         "level": 3,
-        "title": "User Priority: The Master Scope Is Ultimately Decided by the User"
+        "title": "User Priority: Master Effect Range Decided by User"
       }
     ],
     "User Status Change Event": [
@@ -17696,12 +17696,12 @@
         "title": "WeChat MP Adapter - Platform Features Documentation"
       }
     ],
-    "Web Service and Router Configuration": [
+    "Web Service and Routing Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 596,
+        "line": 573,
         "level": 2,
-        "title": "Web Service and Router Configuration"
+        "title": "Web Service and Routing Configuration"
       }
     ],
     "WebHook Connection": [
@@ -18646,12 +18646,12 @@
         "title": "create"
       }
     ],
-    "delConfig: Delete a Configuration Key": [
+    "delConfig: Delete Configuration Key": [
       {
         "document": "user-guide/configuration.md",
-        "line": 218,
+        "line": 204,
         "level": 3,
-        "title": "delConfig: Delete a Configuration Key"
+        "title": "delConfig: Delete Configuration Key"
       }
     ],
     "delete_message Capability Fallback Semantics Corrected": [
@@ -18737,7 +18737,7 @@
     "getAllConfig: Full Configuration Snapshot": [
       {
         "document": "user-guide/configuration.md",
-        "line": 206,
+        "line": 193,
         "level": 3,
         "title": "getAllConfig: Full Configuration Snapshot"
       }
