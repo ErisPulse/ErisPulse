@@ -21,8 +21,8 @@
 
 - **模块总数**: 148
 - **类总数**: 209（包括 5 个嵌套类）
-- **函数总数**: 450
-- **方法总数**: 1865
+- **函数总数**: 451
+- **方法总数**: 1869
 
 ---
 
@@ -406,7 +406,7 @@
 
 ### [ErisPulse.Core.Event.wrapper](ErisPulse/Core/Event/wrapper.md)
 
-3 个类 | 79 个方法 | 15 个函数
+3 个类 | 79 个方法 | 16 个函数
 
 
 ### [ErisPulse.Core.__init__](ErisPulse/Core/__init__.md)
@@ -526,7 +526,7 @@
 
 ### [ErisPulse.Core.shadow](ErisPulse/Core/shadow.md)
 
-3 个类 | 26 个方法 | 1 个函数
+3 个类 | 27 个方法 | 1 个函数
 
 
 ### [ErisPulse.Core.storage.__init__](ErisPulse/Core/storage/__init__.md)
@@ -616,7 +616,7 @@
 
 ### [ErisPulse.loaders.plugin_folder](ErisPulse/loaders/plugin_folder.md)
 
-1 个类 | 13 个方法
+1 个类 | 16 个方法
 
 
 ### [ErisPulse.loaders.strategy](ErisPulse/loaders/strategy.md)

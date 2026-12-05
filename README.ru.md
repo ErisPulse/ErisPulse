@@ -4,9 +4,9 @@
 
 # ErisPulse
 
-**Пишите один раз — разворачивайте на QQ / Telegram / Kook / Yunhu / WeChat Official Account / OneBot12 / ... и множестве других платформ.**
+**Написан один раз, развернут на QQ / Telegram / Kook / Yunhu / WeChat Official Account / OneBot12 / ... на нескольких платформах.**
 
-Событийно-ориентированный модульный асинхронный фреймворк для ботов на основе стандартного интерфейса OneBot12. Бизнес-код пишется один раз, адаптеры скрывают различия между платформами; система плагинов, горячая перезагрузка и полный набор инструментов разработчика — всё из коробки.
+Робот-фреймворк с асинхронной модульной архитектурой, основанной на интерфейсе стандарта OneBot12. Бизнес-логика кода пишется один раз, адаптеры скрывают различия между платформами; система плагинов, горячая перезагрузка и полный инструментарий разработчика доступны сразу после установки.
 
 <p>
   <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/pypi/v/ErisPulse?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
@@ -21,8 +21,8 @@
   <a href="https://socket.dev/pypi/package/erispulse"><img src="https://img.shields.io/badge/Socket-Secure-2ea043?style=for-the-badge&logo=socket&logoColor=white" alt="Socket"></a>
   <a href="https://www.erisdev.com"><img src="https://img.shields.io/badge/Документация-erisdev.com-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="Документация"></a>
   <a href="https://deepwiki.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/DeepWiki-ErisPulse-8A2BE2?style=for-the-badge&logo=readthedocs&logoColor=white" alt="DeepWiki"></a>
-  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/Маркет_модулей-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="Маркет модулей"></a>
-  <a href="https://github.com/ErisPulse/ErisPulse/discussions"><img src="https://img.shields.io/badge/GitHub-Discussions-181717?style=for-the-badge&logo=github" alt="Обсуждения"></a>
+  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/Рынок%20модулей-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="Рынок модулей"></a>
+  <a href="https://github.com/ErisPulse/ErisPulse/discussions"><img src="https://img.shields.io/badge/GitHub-Обсуждения-181717?style=for-the-badge&logo=github" alt="Обсуждения"></a>
 </p>
 
 <br clear="both">
@@ -31,7 +31,7 @@
 
 <div align="center">
 
-### Ключевые возможности
+### Основные особенности
 
 </div>
 
@@ -40,31 +40,31 @@
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="Событийно-ориентированная архитектура" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="Архитектура на основе событий" /></td><td width="12"></td><td><img src=".github/assets/eris/event.gif" width="64" alt="" /></td></tr></table>
 
-### Событийно-ориентированная архитектура
+### Архитектура на основе событий
 
-Единая модель событий на базе OneBot12 — один handler подходит ко всем адаптерам
+Единая модель событий на базе OneBot12, один обработчик подходит для всех адаптеров
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="Кроссплатформенная совместимость" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="Кроссплатформенная совместимость" /></td><td width="12"></td><td><img src=".github/assets/eris/cross-platform.gif" width="64" alt="" /></td></tr></table>
 
 ### Кроссплатформенная совместимость
 
-15+ платформ — QQ / Telegram / Kook / Yunhu и другие — без единого изменения бизнес-кода
+Более 15 платформ, включая QQ / Telegram / Kook / Yunhu, бизнес-код не требует изменений
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_modular.png" width="50" alt="Модульная архитектура" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_modular.png" width="50" alt="Модульная архитектура" /></td><td width="12"></td><td><img src=".github/assets/eris/modular.gif" width="64" alt="" /></td></tr></table>
 
 ### Модульная архитектура
 
-Горячая замена плагинов без перезапуска, scope управляется по платформе / боту / сессии
+Плагины можно подключать и отключать без перезапуска, управление областью видимости на уровне платформы / бота / сессии
 
 </td>
 </tr>
@@ -72,37 +72,38 @@
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_hot_reload.png" width="50" alt="Горячая перезагрузка" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_hot_reload.png" width="50" alt="Горячая перезагрузка" /></td><td width="12"></td><td><img src=".github/assets/eris/hot-reload.gif" width="64" alt="" /></td></tr></table>
 
 ### Горячая перезагрузка
 
-Изменения применяются сразу при сохранении — hot reload лёгкий и незаметный
+Сохранение кода — и он сразу применяется, горячая перезагрузка без задержек
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI-помощник" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="Помощь ИИ" /></td><td width="12"></td><td><img src=".github/assets/eris/ai-assist.gif" width="64" alt="" /></td></tr></table>
 
-### AI-помощник
+### Помощь ИИ
 
-Опишите требования на естественном языке — получите готовый к использованию модуль
+Описание требований на естественном языке, генерация готовых модулей
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_lightweight.png" width="50" alt="Простота и элегантность" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_lightweight.png" width="50" alt="Лёгкость и элегантность" /></td><td width="12"></td><td><img src=".github/assets/eris/lightweight.gif" width="64" alt="" /></td></tr></table>
 
-### Простота и элегантность
+### Лёгкость и элегантность
 
-Цепочки API: @ пользователя, ответ, повтор, массовая отправка — всё одной строкой
+Цепочечный API: @ пользователя, ответ, повтор, массовая отправка — всё одной строкой
 
 </td>
 </tr>
 </table>
 
 ---
+
 
 ## Как это работает
 

@@ -101,6 +101,38 @@ project/
 ---
 
 
+##### `_load_shadow_plugin(owner: str, path: Path) -> Any`
+
+**内部方法**
+以别名键导入影子源的包目录，构造 moduleInfo
+
+影子源常与已安装包同名（上传同名 whl 的灰度流程）。:meth:`_import_plugin`
+的包目录分支经 ``import_module(插件名)`` 导入，同名时 ``sys.modules``
+命中已安装的旧版。本方法以 ``SHADOW_MODULE_PREFIX + owner`` 为模块键、
+按 ``__init__.py`` 的显式路径构造包规格，包内子模块经该规格的
+``__path__`` 解析到影子目录。
+
+- **owner**: 影子 owner 名
+- **path**: 影子源的包目录（含 ``__init__.py``）
+
+**返回值**: 模块对象（带 moduleInfo）；加载失败返回 None
+
+---
+
+
+##### `_guarded_load(name: str, loader: 'Callable[[], Any]') -> Any`
+
+**内部方法**
+执行插件装载并统一处理装载期异常（普通插件与影子源共用）
+
+- **name**: 插件名或影子 owner 名（用于日志）
+- **loader**: 无参可调用，返回带 moduleInfo 的模块对象或 None
+
+**返回值** (`loader`): 的返回值；装载抛出 SystemExit / Exception 时返回 None
+
+---
+
+
 ##### `_import_plugin(name: str, path: Path) -> Any`
 
 **内部方法**
@@ -111,6 +143,22 @@ project/
   复用（discover 全量扫描不重执行无关插件的模块级代码）
 - 包目录：将插件目录加入 sys.path 首位后 import_module
   （路径优先级保证本地包覆盖同名安装包；import 机制天然带缓存）
+
+---
+
+
+##### `_build_plugin_info(name: str, path: Path, module_obj: Any, module_key: str) -> Any`
+
+**内部方法**
+识别模块类并构造 moduleInfo（普通插件与影子源共用）
+
+- **name**: 注册名（插件名或影子 owner 名）
+- **path**: 源路径（.py 文件或包目录）
+- **module_obj**: 已导入的模块对象
+- **module_key**: 模块对象在 ``sys.modules`` 中的键（写入 ``top_level``，
+
+    purge 卸载据此清理）
+**返回值**: 模块对象（带 moduleInfo）；无可识别的模块类时返回 None
 
 ---
 

@@ -571,8 +571,9 @@ await sdk.module.shadow_promote_persist("roll", whl_path=info["whl_path"])
 - **source**: 新版代码路径（目录含 ``__init__.py`` 或单 ``.py`` 文件；
 
                建议放在 plugins 目录之外）
-- **owner**: 影子 owner 名（默认取路径名）
+- **owner**: 影子 owner 名（默认取路径名；路径名为空、非法或与
 
+              ``module_name`` 相同时回退 ``f"{module_name}_shadow"``）
 **返回值**: 影子 owner 名
 
 **示例**:

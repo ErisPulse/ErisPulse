@@ -521,7 +521,7 @@
           "icon": "fa-fire"
         },
         {
-          "title": "シャドウモジュールとカナリア昇格",
+          "title": "シャドウモジュールとグレーディングからの本番移行",
           "path": "advanced/shadow.md",
           "level": 1,
           "icon": "fa-eye"
