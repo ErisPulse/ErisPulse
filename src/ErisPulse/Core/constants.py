@@ -1179,6 +1179,13 @@ SHADOW_OVERLAY_MAX_ENTRIES: Final[int] = 1024
 # 使用位置: Core/shadow.py -> ShadowLedger.record。
 SHADOW_LEDGER_MAX_PER_OWNER: Final[int] = 500
 
+# 影子源包的 sys.modules 键前缀：影子以 ``前缀 + owner`` 为模块键导入，
+# 与同名的已安装包（键为包名）互不覆盖。
+# 使用位置: loaders/plugin_folder.py -> _load_shadow_plugin。
+# 修改影响: 前缀变更后，进程内已装载的影子其模块键不再被 purge 清理命中
+# （purge 按 top_level 精确匹配），仅在升级重启前存在残留。
+SHADOW_MODULE_PREFIX: Final[str] = "_eris_shadow_"
+
 # 会话收件箱单条文本的最大保留字符数（超出截断）。
 # 使用位置: Core/transcript.py -> append。
 TRANSCRIPT_TEXT_MAX_CHARS: Final[int] = 2000
@@ -1186,6 +1193,15 @@ TRANSCRIPT_TEXT_MAX_CHARS: Final[int] = 2000
 # 会话收件箱保留策略的触发间隔（每 N 行追加执行一次裁剪）。
 # 使用位置: Core/transcript.py -> _flush_async。
 TRANSCRIPT_RETENTION_INTERVAL: Final[int] = 32
+
+# 会话收件箱后台刷盘任务的归属 owner 名。
+# 使用位置: Core/transcript.py -> _ensure_flusher（刷盘任务的归属）。
+TRANSCRIPT_OWNER: Final[str] = "transcript"
+
+# 框架自有 owner：不对应任何模块 / 适配器、由框架内部服务使用的 owner 名。
+# 使用位置: Core/ownership.py -> orphans（这些 owner 名下的资源不算泄漏）。
+# 修改影响: 从此集合移除某名字后，该名字名下仍在册的资源会被孤儿扫描报为泄漏。
+FRAMEWORK_OWNERS: Final[frozenset[str]] = frozenset({TRANSCRIPT_OWNER})
 
 # 内存快照标签缓存上限（防动态 label 无界增长）。
 # 使用位置: runtime/memory.py -> snapshot。
@@ -1855,8 +1871,11 @@ __all__ = [
     "DEFAULT_MEMORY_TRACING",
     "SHADOW_OVERLAY_MAX_ENTRIES",
     "SHADOW_LEDGER_MAX_PER_OWNER",
+    "SHADOW_MODULE_PREFIX",
     "TRANSCRIPT_TEXT_MAX_CHARS",
     "TRANSCRIPT_RETENTION_INTERVAL",
+    "TRANSCRIPT_OWNER",
+    "FRAMEWORK_OWNERS",
     "MEMORY_SNAPSHOT_LABELS_MAX",
     "MEMORY_SNAPSHOT_TOP_SITES",
     "STATUS_FAILED",

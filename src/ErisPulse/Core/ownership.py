@@ -29,6 +29,7 @@ ErisPulse 归属权统一门面
 import asyncio
 from typing import Any
 
+from .constants import FRAMEWORK_OWNERS
 from .i18n import i18n
 from .logger import logger
 
@@ -726,6 +727,7 @@ class OwnershipManager:
             registered |= set((getattr(adapter_service, "_adapters", {}) or {}).keys())
         except Exception:
             pass
+        registered |= FRAMEWORK_OWNERS
 
         # 嵌套关系闭包：已注册 owner 名下的嵌套子（含多级）视为受管，
         # 不算孤儿；父已消失的残留关系仍会暴露

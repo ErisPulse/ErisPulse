@@ -1385,7 +1385,8 @@ class ModuleManager(ManagerBase):
         :param module_name: 被 shadow 的已加载模块名
         :param source: 新版代码路径（目录含 ``__init__.py`` 或单 ``.py`` 文件；
                        建议放在 plugins 目录之外）
-        :param owner: 影子 owner 名（默认取路径名）
+        :param owner: 影子 owner 名（默认取路径名；路径名为空、非法或与
+                      ``module_name`` 相同时回退 ``f"{module_name}_shadow"``）
         :return: 影子 owner 名
 
         :example:

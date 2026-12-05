@@ -32,6 +32,7 @@ import importlib
 import importlib.util
 import inspect
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,7 @@ from ..Core.constants import (
     ADAPTER_SOURCE_PLUGIN_FOLDER,
     DEFAULT_PLUGINS_DIR_NAME,
     MODULE_SOURCE_PLUGIN_FOLDER,
+    SHADOW_MODULE_PREFIX,
 )
 from ..Core.i18n import i18n
 from ..Core.logger import logger
@@ -172,80 +174,61 @@ class PluginFolderLoader:
         :param path: 插件路径（.py 文件或包目录）
         :return: 模块对象（带 moduleInfo）；加载失败返回 None
         """
-        try:
-            module_obj = self._import_plugin(name, path)
-            module_class = self._find_module_class(module_obj)
-            if module_class is None:
-                if self._find_adapter_class(module_obj) is not None:
-                    # 适配器插件：由适配器加载器经 discover_adapters() 消费，
-                    # 模块加载侧静默跳过（误报警告会干扰用户）
-                    logger.trace(
-                        i18n.t("loader.plugin.adapter_skip", name=name)
-                    )
-                else:
-                    logger.warning(
-                        i18n.t("loader.plugin.no_module_class", name=name)
-                    )
-                return None
+        return self._guarded_load(
+            name,
+            lambda: self._build_plugin_info(name, path, self._import_plugin(name, path), name),
+        )
 
-            from .strategy import ModuleLoadStrategy
+    def _load_shadow_plugin(self, owner: str, path: Path) -> Any:
+        """
+        {!--< internal-use >!--}
+        以别名键导入影子源的包目录，构造 moduleInfo
 
-            strategy = self._get_load_strategy(module_class)
-            if isinstance(strategy, ModuleLoadStrategy) and hasattr(strategy, "_data"):
-                lazy_load = strategy._data.get("lazy_load", True)
-                priority = strategy._data.get("priority", 0)
-                depends = strategy._data.get("depends", None) or []
-            elif isinstance(strategy, dict):
-                lazy_load = strategy.get("lazy_load", True)
-                priority = strategy.get("priority", 0)
-                depends = strategy.get("depends", None) or []
-            else:
-                lazy_load = True
-                priority = 0
-                depends = []
+        影子源常与已安装包同名（上传同名 whl 的灰度流程）。:meth:`_import_plugin`
+        的包目录分支经 ``import_module(插件名)`` 导入，同名时 ``sys.modules``
+        命中已安装的旧版。本方法以 ``SHADOW_MODULE_PREFIX + owner`` 为模块键、
+        按 ``__init__.py`` 的显式路径构造包规格，包内子模块经该规格的
+        ``__path__`` 解析到影子目录。
 
-            from ..Core.Bases.module import BaseModule
-            from .bases.loader import check_component_sdk_version, resolve_min_sdk_version
+        :param owner: 影子 owner 名
+        :param path: 影子源的包目录（含 ``__init__.py``）
+        :return: 模块对象（带 moduleInfo）；加载失败返回 None
+        """
+        alias = SHADOW_MODULE_PREFIX + owner
 
-            is_base_module = inspect.isclass(module_class) and issubclass(
-                module_class, BaseModule
+        def _import() -> Any:
+            init_file = path / "__init__.py"
+            if not init_file.is_file():
+                raise ImportError(i18n.t("loader.plugin.shadow_not_package", path=path))
+            spec = importlib.util.spec_from_file_location(
+                alias, init_file, submodule_search_locations=[str(path.resolve())]
             )
-
-            # 运行时最低 SDK 版本检查：不满足时明确报错并跳过（声明缺失则放行）
-            declared_sdk = resolve_min_sdk_version(module_class, name=name)
-            if declared_sdk and not check_component_sdk_version(
-                name,
-                "module",
-                module_class,
-                strict_recorder=self._strict_recorder,
-                invalid_key="loader.plugin.sdk_version_invalid",
-                unsupported_key="loader.plugin.sdk_version_unsupported",
-            ):
-                return None
-
-            module_info = {
-                "meta": {
-                    "name": name,
-                    "version": getattr(module_obj, "__version__", "1.0.0"),
-                    "description": getattr(module_obj, "__description__", ""),
-                    "author": getattr(module_obj, "__author__", ""),
-                    "license": getattr(module_obj, "__license__", ""),
-                    "package": None,  # 本地插件非安装包
-                    "min_sdk_version": str(declared_sdk) if declared_sdk else None,
-                    "lazy_load": lazy_load,
-                    "priority": priority,
-                    "depends": list(depends),
-                    "is_base_module": is_base_module,
-                    "top_level": [name],
-                    "source": MODULE_SOURCE_PLUGIN_FOLDER,
-                },
-                "module_class": module_class,
-                "strategy": strategy,
-            }
-
-            module_obj.moduleInfo = module_info
-            self._loaded_paths[name] = path
+            if spec is None or spec.loader is None:
+                raise ImportError(i18n.t("loader.plugin.file_unloadable", path=init_file))
+            module_obj = importlib.util.module_from_spec(spec)
+            sys.modules[alias] = module_obj
+            try:
+                spec.loader.exec_module(module_obj)
+            except BaseException:
+                sys.modules.pop(alias, None)
+                raise
             return module_obj
+
+        return self._guarded_load(
+            owner, lambda: self._build_plugin_info(owner, path, _import(), alias)
+        )
+
+    def _guarded_load(self, name: str, loader: "Callable[[], Any]") -> Any:
+        """
+        {!--< internal-use >!--}
+        执行插件装载并统一处理装载期异常（普通插件与影子源共用）
+
+        :param name: 插件名或影子 owner 名（用于日志）
+        :param loader: 无参可调用，返回带 moduleInfo 的模块对象或 None
+        :return: loader 的返回值；装载抛出 SystemExit / Exception 时返回 None
+        """
+        try:
+            return loader()
         except SystemExit as e:
             logger.error(
                 i18n.t("loader.plugin.systemexit", name=name, code=e.code)
@@ -304,6 +287,93 @@ class PluginFolderLoader:
         if base_str not in sys.path:
             sys.path.insert(0, base_str)
         return importlib.import_module(name)
+
+    def _build_plugin_info(
+        self, name: str, path: Path, module_obj: Any, module_key: str
+    ) -> Any:
+        """
+        {!--< internal-use >!--}
+        识别模块类并构造 moduleInfo（普通插件与影子源共用）
+
+        :param name: 注册名（插件名或影子 owner 名）
+        :param path: 源路径（.py 文件或包目录）
+        :param module_obj: 已导入的模块对象
+        :param module_key: 模块对象在 ``sys.modules`` 中的键（写入 ``top_level``，
+            purge 卸载据此清理）
+        :return: 模块对象（带 moduleInfo）；无可识别的模块类时返回 None
+        """
+        module_class = self._find_module_class(module_obj)
+        if module_class is None:
+            if self._find_adapter_class(module_obj) is not None:
+                # 适配器插件：由适配器加载器经 discover_adapters() 消费，
+                # 模块加载侧静默跳过（误报警告会干扰用户）
+                logger.trace(
+                    i18n.t("loader.plugin.adapter_skip", name=name)
+                )
+            else:
+                logger.warning(
+                    i18n.t("loader.plugin.no_module_class", name=name)
+                )
+            return None
+
+        from .strategy import ModuleLoadStrategy
+
+        strategy = self._get_load_strategy(module_class)
+        if isinstance(strategy, ModuleLoadStrategy) and hasattr(strategy, "_data"):
+            lazy_load = strategy._data.get("lazy_load", True)
+            priority = strategy._data.get("priority", 0)
+            depends = strategy._data.get("depends", None) or []
+        elif isinstance(strategy, dict):
+            lazy_load = strategy.get("lazy_load", True)
+            priority = strategy.get("priority", 0)
+            depends = strategy.get("depends", None) or []
+        else:
+            lazy_load = True
+            priority = 0
+            depends = []
+
+        from ..Core.Bases.module import BaseModule
+        from .bases.loader import check_component_sdk_version, resolve_min_sdk_version
+
+        is_base_module = inspect.isclass(module_class) and issubclass(
+            module_class, BaseModule
+        )
+
+        # 运行时最低 SDK 版本检查：不满足时明确报错并跳过（声明缺失则放行）
+        declared_sdk = resolve_min_sdk_version(module_class, name=name)
+        if declared_sdk and not check_component_sdk_version(
+            name,
+            "module",
+            module_class,
+            strict_recorder=self._strict_recorder,
+            invalid_key="loader.plugin.sdk_version_invalid",
+            unsupported_key="loader.plugin.sdk_version_unsupported",
+        ):
+            return None
+
+        module_info = {
+            "meta": {
+                "name": name,
+                "version": getattr(module_obj, "__version__", "1.0.0"),
+                "description": getattr(module_obj, "__description__", ""),
+                "author": getattr(module_obj, "__author__", ""),
+                "license": getattr(module_obj, "__license__", ""),
+                "package": None,  # 本地插件非安装包
+                "min_sdk_version": str(declared_sdk) if declared_sdk else None,
+                "lazy_load": lazy_load,
+                "priority": priority,
+                "depends": list(depends),
+                "is_base_module": is_base_module,
+                "top_level": [module_key],
+                "source": MODULE_SOURCE_PLUGIN_FOLDER,
+            },
+            "module_class": module_class,
+            "strategy": strategy,
+        }
+
+        module_obj.moduleInfo = module_info
+        self._loaded_paths[name] = path
+        return module_obj
 
     @staticmethod
     def _find_module_class(module_obj: Any) -> type | None:
