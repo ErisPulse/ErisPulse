@@ -843,3 +843,69 @@ class TestDirectedEmit:
         """submit_event 空字符串 to 同样抛 ValueError"""
         with pytest.raises(ValueError):
             await manager.submit_event("some.event", to="")
+
+
+# ==================== 同步分发链上的异步依赖 ====================
+
+
+class TestSyncDispatchWithAsyncDepends:
+    """emit_sync 上声明了协程依赖的处理器整体调度到事件循环执行"""
+
+    @pytest.fixture
+    def manager(self):
+        manager = LifecycleManager()
+        manager._hooks.clear()
+        manager._timers.clear()
+        return manager
+
+    @pytest.mark.asyncio
+    async def test_sync_handler_with_async_dep_is_scheduled(self, manager):
+        """同步处理器 + 协程依赖：处理器执行且拿到已解析的依赖值"""
+        from ErisPulse.Core import Depends
+
+        seen = []
+
+        async def get_value(data):
+            return 42
+
+        def handler(data, value=Depends(get_value)):
+            seen.append(value)
+
+        manager.on("sync.dep")(handler)
+        manager.emit_sync("sync.dep", {"k": 1})
+        await asyncio.sleep(0.05)
+
+        assert seen == [42]
+
+    @pytest.mark.asyncio
+    async def test_async_handler_with_async_dep_is_scheduled(self, manager):
+        """协程处理器 + 协程依赖：处理器执行且拿到已解析的依赖值"""
+        from ErisPulse.Core import Depends
+
+        seen = []
+
+        async def get_value(data):
+            return "resolved"
+
+        async def handler(data, value=Depends(get_value)):
+            seen.append(value)
+
+        manager.on("async.dep")(handler)
+        manager.emit_sync("async.dep", {"k": 1})
+        await asyncio.sleep(0.05)
+
+        assert seen == ["resolved"]
+
+    @pytest.mark.asyncio
+    async def test_handler_own_type_error_is_logged_not_swallowed(self, manager):
+        """处理器自身抛出的 TypeError 按处理器错误留痕，不与异步依赖混淆"""
+        def bad_handler(data):
+            raise TypeError("user bug")
+
+        manager.on("bad.evt")(bad_handler)
+        with patch.object(logger_module, "logger") as fake_logger:
+            manager.emit_sync("bad.evt", {"k": 1})
+
+        assert fake_logger.error.called
+        logged = fake_logger.error.call_args[0][0]
+        assert "user bug" in logged
