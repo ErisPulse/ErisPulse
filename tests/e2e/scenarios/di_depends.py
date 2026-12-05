@@ -48,7 +48,9 @@ async def scenario(ctx) -> None:
     hits_before = mod().hits.get("di_boom", 0)
     await ctx.push("/di_boom")
     await ctx.wait_sends(before + 1)
-    ctx.check("依赖抛异常时命令回复错误", ctx.texts()[-1] == "命令执行出错: dep exploded", ctx.texts()[before:])
+    reply = ctx.texts()[-1]
+    # 回复文案随框架当前语言变化，只断言其中携带依赖抛出的异常文本
+    ctx.check("依赖抛异常时命令回复错误", "dep exploded" in reply, ctx.texts()[before:])
     ctx.check("依赖抛异常时处理器体不执行", mod().hits.get("di_boom", 0) == hits_before, mod().hits.get("di_boom"))
 
     # 生命周期钩子注入
@@ -62,12 +64,15 @@ async def scenario(ctx) -> None:
     sdk.lifecycle.emit_sync("e2e.di_plain_sync_hook", {"k": 1})
     ctx.check("同步生命周期分发 + 同步依赖：注入生效", mod().results.get("plain_sync_hook") == "sync", mod().results)
 
-    # 同步分发链上的 Depends.module（依赖函数为协程函数）
+    # 同步分发链上的 Depends.module（依赖函数为协程函数）：处理器整体调度到事件循环执行
     mod().hits.pop("sync_hook", None)
     mod().results.pop("sync_hook", None)
+    sdk.lifecycle.emit_sync("e2e.di_plain_sync_hook", {"k": 1})
     sdk.lifecycle.emit_sync("e2e.di_sync_hook", {"k": 1})
+    await ctx.wait_for(lambda: mod().hits.get("sync_hook", 0) >= 1, timeout=3.0)
     ctx.check(
-        "同步生命周期分发 + Depends.module：钩子应执行",
+        "同步生命周期分发 + Depends.module：钩子被调度执行",
         mod().hits.get("sync_hook") == 1,
         {"hits": mod().hits.get("sync_hook"), "results": mod().results.get("sync_hook")},
     )
+    ctx.check("调度执行时依赖已解析", mod().results.get("sync_hook") == 2, mod().results.get("sync_hook"))

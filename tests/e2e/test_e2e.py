@@ -22,7 +22,6 @@ pytestmark = pytest.mark.e2e
 
 # 场景名 → docs/zh-CN/bug-tracker.md 的条目
 KNOWN_FAILURES: dict[str, str] = {
-    "di_depends": "BUG-060",
     "ownership_init_entry": "BUG-059",
 }
 
