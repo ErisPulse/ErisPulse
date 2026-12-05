@@ -278,7 +278,8 @@ sdk.module.shadow_ingest_whl("roll", data=whl_bytes, filename="roll-2.0-py3-none
 
 ##### `bind(real_name: str, shadow_owner: str) -> None`
 
-登记 绑定关系（影子启动成功后调用；同时向归属权登记影子状态）
+登记 绑定关系（影子启动成功后调用；影子 owner 标记在 :meth:`start`
+装载前已登记）
 
 - **real_name**: 原模块名
 - **shadow_owner**: 影子 owner 名
@@ -331,16 +332,16 @@ source 为新版代码的**目录或单 .py 文件路径**（推荐放在 plugin
 - **source**: 新版代码路径（目录含 ``__init__.py`` 或单 ``.py`` 文件）
 - **manager**: 模块管理器实例
 - **sdk** (`SDK`): 实例
-- **owner**: 影子 owner 名（默认取路径名，非法时回退
+- **owner**: 影子 owner 名（默认取路径名；路径名为空、非法或与原模块名
 
-              ``f"{real_name}_shadow"``）
+              相同时回退 ``f"{real_name}_shadow"``）
 - **loader**: 模块加载器实例（None 时自动取 ``sdk._module_loader``）
 
 **返回值**: 影子 owner 名
 
 **异常**: `ShadowStateError` - 原模块未加载 / 影子已存在
 
-**异常**: `ShadowSourceError` - 源路径无效 / 加载器缺失 / 影子装载失败
+**异常**: `ShadowSourceError` - 源路径无效 / 加载器缺失 / owner 与原模块同名 / 影子装载失败
 
 **示例**:
 
@@ -348,6 +349,22 @@ source 为新版代码的**目录或单 .py 文件路径**（推荐放在 plugin
 await sdk.module.shadow_start("roll", source="downloads/roll_v2")
 'roll_shadow'
 ```
+
+---
+
+
+##### `async _retire_shadow(shadow_owner: str, manager: Any, *, purge: bool) -> None`
+
+**内部方法**
+退场影子实例：标准卸载管线（``on_unload`` + 归属资源回收），随后删除注册存根；
+影子 owner 的影子标记在调用期间保持有效——卸载产生的生命周期事件按静默
+规则不广播
+
+- **shadow_owner**: 影子 owner 名
+- **manager**: 模块管理器实例
+- **purge**: 是否一并清理 ``sys.modules``（转正路径须为 False：新版类随后
+
+    以真名注册加载，其模块对象须保持在册）
 
 ---
 

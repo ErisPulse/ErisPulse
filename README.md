@@ -6,7 +6,7 @@
 
 **Write once, deploy to QQ / Telegram / Kook / Yunhu / WeChat Official Account / OneBot12 / ... multiple platforms.**
 
-A modular, asynchronous robot framework based on the OneBot12 standard interface and event-driven architecture. Business code is written once, and adapters handle platform differences; the plugin system, hot reload, and complete developer toolchain are ready to use out of the box.
+A modular, asynchronous bot framework based on the OneBot12 standard interface, event-driven. Business code is written once, adapters handle platform differences; the plugin system, hot reload, and complete developer toolchain are ready to use out of the box.
 
 <p>
   <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/pypi/v/ErisPulse?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
@@ -40,31 +40,31 @@ A modular, asynchronous robot framework based on the OneBot12 standard interface
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="Event-Driven Architecture" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="Event-Driven Architecture" /></td><td width="12"></td><td><img src=".github/assets/eris/event.gif" width="64" alt="" /></td></tr></table>
 
 ### Event-Driven Architecture
 
-Unified event model based on OneBot12, a single handler adapts to all adapters
+Based on the unified event model of OneBot12, a single handler adapts to all adapters
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="Cross-Platform Compatibility" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="Cross-Platform Compatibility" /></td><td width="12"></td><td><img src=".github/assets/eris/cross-platform.gif" width="64" alt="" /></td></tr></table>
 
 ### Cross-Platform Compatibility
 
-Over 15 platforms including QQ / Telegram / Kook / Yunhu, business code requires zero changes
+QQ / Telegram / Kook / Yunhu and over 15 other platforms, business code requires zero changes
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_modular.png" width="50" alt="Modular Design" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_modular.png" width="50" alt="Modular Design" /></td><td width="12"></td><td><img src=".github/assets/eris/modular.gif" width="64" alt="" /></td></tr></table>
 
 ### Modular Design
 
-Plugins can be hot-plugged without restarting, scopes are managed by platform / Bot / session
+Plugins can be hot-plugged without restart, scopes are managed by platform / Bot / session
 
 </td>
 </tr>
@@ -72,7 +72,7 @@ Plugins can be hot-plugged without restarting, scopes are managed by platform / 
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_hot_reload.png" width="50" alt="Hot Reload" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_hot_reload.png" width="50" alt="Hot Reload" /></td><td width="12"></td><td><img src=".github/assets/eris/hot-reload.gif" width="64" alt="" /></td></tr></table>
 
 ### Hot Reload
 
@@ -82,7 +82,7 @@ Save and apply changes instantly, hot reload is lightweight and seamless
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI Assistance" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI Assistance" /></td><td width="12"></td><td><img src=".github/assets/eris/ai-assist.gif" width="64" alt="" /></td></tr></table>
 
 ### AI Assistance
 
@@ -92,17 +92,18 @@ Describe requirements in natural language, directly generate usable modules
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_lightweight.png" width="50" alt="Clean and Elegant" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_lightweight.png" width="50" alt="Simple and Elegant" /></td><td width="12"></td><td><img src=".github/assets/eris/lightweight.gif" width="64" alt="" /></td></tr></table>
 
-### Clean and Elegant
+### Simple and Elegant
 
-Chainable API: @ user, reply, retry, batch send, all in one line
+Chained API: @ user, reply, retry, batch send all completed in one line
 
 </td>
 </tr>
 </table>
 
 ---
+
 
 ## How It Works
 

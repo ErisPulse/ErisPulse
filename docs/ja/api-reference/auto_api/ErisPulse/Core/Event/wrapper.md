@@ -28,6 +28,22 @@ ErisPulse 事件包装类
 ---
 
 
+### `_shadow_registration_blocked(what: str) -> bool`
+
+**内部方法**
+当前注册上下文是否属于影子 owner：影子的平台事件方法注入不生效
+
+影子模块的 ``on_load`` 内调用 :func:`register_event_method` /
+:func:`register_event_mixin` 时，方法不进入平台注册表（否则真实事件上
+会出现来自未转正代码的方法），仅记 trace 日志。
+
+- **what**: 被拒绝的注入描述（方法名或 mixin 类名），用于日志
+
+**返回值**: 当前上下文为影子 owner 时 True
+
+---
+
+
 ### `register_event_mixin(platform: str, mixin_cls: type) -> int`
 
 注册一个类的所有公开方法到指定平台
