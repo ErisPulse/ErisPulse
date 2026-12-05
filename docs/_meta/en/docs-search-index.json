@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2080,
+  "total_keywords": 2087,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -8383,7 +8383,7 @@
     "Five Isolation Gates": [
       {
         "document": "advanced/shadow.md",
-        "line": 50,
+        "line": 48,
         "level": 2,
         "title": "Five Isolation Gates"
       }
@@ -9340,12 +9340,12 @@
         "title": "Home Page Entry"
       }
     ],
-    "Honest Boundaries (What Cannot Be Intercepted)": [
+    "Honest Boundaries (Unpreventable)": [
       {
         "document": "advanced/shadow.md",
-        "line": 62,
+        "line": 60,
         "level": 2,
-        "title": "Honest Boundaries (What Cannot Be Intercepted)"
+        "title": "Honest Boundaries (Unpreventable)"
       }
     ],
     "Hook Breakpoints Overview": [
@@ -13301,7 +13301,7 @@
     "Promotion and Rollback": [
       {
         "document": "advanced/shadow.md",
-        "line": 73,
+        "line": 68,
         "level": 2,
         "title": "Promotion and Rollback"
       }
@@ -13551,7 +13551,7 @@
       },
       {
         "document": "advanced/shadow.md",
-        "line": 23,
+        "line": 21,
         "level": 2,
         "title": "Quick Start"
       },
@@ -13900,12 +13900,6 @@
         "title": "Related Documentation"
       },
       {
-        "document": "advanced/shadow.md",
-        "line": 96,
-        "level": 2,
-        "title": "Related Documentation"
-      },
-      {
         "document": "advanced/sql-builder.md",
         "line": 435,
         "level": 2,
@@ -14012,6 +14006,12 @@
       {
         "document": "advanced/lazy-loading.md",
         "line": 283,
+        "level": 2,
+        "title": "Related Documents"
+      },
+      {
+        "document": "advanced/shadow.md",
+        "line": 88,
         "level": 2,
         "title": "Related Documents"
       },
@@ -15480,12 +15480,12 @@
         "title": "Severity Classification"
       }
     ],
-    "Shadow Modules and Gray-Scale Promotion": [
+    "Shadow Modules and Gray Promotion": [
       {
         "document": "advanced/shadow.md",
         "line": 1,
         "level": 1,
-        "title": "Shadow Modules and Gray-Scale Promotion"
+        "title": "Shadow Modules and Gray Promotion"
       }
     ],
     "Shadow Series — `Core/shadow.py` (shadow modules)": [
@@ -16819,7 +16819,7 @@
     "Three Hard Boundaries": [
       {
         "document": "advanced/shadow.md",
-        "line": 79,
+        "line": 74,
         "level": 2,
         "title": "Three Hard Boundaries"
       }
@@ -18272,172 +18272,228 @@
         "title": "[BUG-033] wait_reply suspended replies starved by high-priority processors"
       }
     ],
-    "[BUG-034] Runtime bindings with persist=False overwritten silently by subsequent configuration writes": [
+    "[BUG-034] Scope persist=False runtime bindings silently overwritten by arbitrary subsequent config writes": [
       {
         "document": "bug-tracker.md",
         "line": 880,
         "level": 3,
-        "title": "[BUG-034] Runtime bindings with persist=False overwritten silently by subsequent configuration writes"
+        "title": "[BUG-034] Scope persist=False runtime bindings silently overwritten by arbitrary subsequent config writes"
       }
     ],
-    "[BUG-035] Configuration panel select options and dict fields render as [object Object]": [
+    "[BUG-035] Configuration panel select options and dictionary fields render as [object Object]": [
       {
         "document": "bug-tracker.md",
-        "line": 900,
+        "line": 903,
         "level": 3,
-        "title": "[BUG-035] Configuration panel select options and dict fields render as [object Object]"
+        "title": "[BUG-035] Configuration panel select options and dictionary fields render as [object Object]"
       }
     ],
-    "[BUG-036] Configuration write failures (ENOENT) when multiple instances share configuration directory": [
+    "[BUG-036] Configuration write failures when multiple instances share configuration directory (ENOENT)": [
       {
         "document": "bug-tracker.md",
-        "line": 918,
+        "line": 921,
         "level": 3,
-        "title": "[BUG-036] Configuration write failures (ENOENT) when multiple instances share configuration directory"
+        "title": "[BUG-036] Configuration write failures when multiple instances share configuration directory (ENOENT)"
       }
     ],
-    "[BUG-037] Commands with space-separated names registered as subcommands never trigger": [
+    "[BUG-037] Commands with space-separated names registered as subcommands are never triggered": [
       {
         "document": "bug-tracker.md",
         "line": 944,
         "level": 3,
-        "title": "[BUG-037] Commands with space-separated names registered as subcommands never trigger"
+        "title": "[BUG-037] Commands with space-separated names registered as subcommands are never triggered"
       }
     ],
-    "[BUG-038] Runtime bindings with persist=False are written to disk with persistent writes, reviving after module unload": [
+    "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload": [
       {
         "document": "bug-tracker.md",
-        "line": 968,
+        "line": 966,
         "level": 3,
-        "title": "[BUG-038] Runtime bindings with persist=False are written to disk with persistent writes, reviving after module unload"
+        "title": "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload"
       }
     ],
-    "[BUG-039] Inconsistent read/write when whole-section write and dotted write coexist (dotted overwrite lost)": [
+    "[BUG-039] Inconsistent read/write when whole section write and dot-write coexist (dot-write overwrite lost)": [
       {
         "document": "bug-tracker.md",
-        "line": 992,
+        "line": 989,
         "level": 3,
-        "title": "[BUG-039] Inconsistent read/write when whole-section write and dotted write coexist (dotted overwrite lost)"
+        "title": "[BUG-039] Inconsistent read/write when whole section write and dot-write coexist (dot-write overwrite lost)"
       }
     ],
-    "[BUG-040] Command tail parameters silently lost when message is split into segments": [
+    "[BUG-040] Command tail parameters are silently lost when platform segments messages": [
       {
         "document": "bug-tracker.md",
-        "line": 1014,
+        "line": 1011,
         "level": 3,
-        "title": "[BUG-040] Command tail parameters silently lost when message is split into segments"
+        "title": "[BUG-040] Command tail parameters are silently lost when platform segments messages"
       }
     ],
-    "[BUG-041] Rejected commands rerun the entire alt_message chain: double reply and permission function side effects triggered twice": [
+    "[BUG-041] Rejected commands rerun via alt_message chain: duplicate replies and permission function side effects triggered twice": [
       {
         "document": "bug-tracker.md",
-        "line": 1026,
+        "line": 1025,
         "level": 3,
-        "title": "[BUG-041] Rejected commands rerun the entire alt_message chain: double reply and permission function side effects triggered twice"
+        "title": "[BUG-041] Rejected commands rerun via alt_message chain: duplicate replies and permission function side effects triggered twice"
       }
     ],
-    "[BUG-042] wait_reply registered in command handler is immediately consumed by the same trigger message": [
+    "[BUG-042] wait_reply registered within command handler is immediately consumed by the same trigger message": [
       {
         "document": "bug-tracker.md",
-        "line": 1038,
+        "line": 1039,
         "level": 3,
-        "title": "[BUG-042] wait_reply registered in command handler is immediately consumed by the same trigger message"
+        "title": "[BUG-042] wait_reply registered within command handler is immediately consumed by the same trigger message"
       }
     ],
-    "[BUG-043] Multiple wait paths with the same key in select() silently cancel the earlier one": [
+    "[BUG-043] Multiple wait paths for the same key in select() silently cancel the earlier one": [
       {
         "document": "bug-tracker.md",
-        "line": 1050,
+        "line": 1053,
         "level": 3,
-        "title": "[BUG-043] Multiple wait paths with the same key in select() silently cancel the earlier one"
+        "title": "[BUG-043] Multiple wait paths for the same key in select() silently cancel the earlier one"
       }
     ],
-    "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, and the entire framework mention detection does not recognize it": [
+    "[BUG-044] BaseConverter.at() produces OB11 \"at\" segment, all framework mention detection does not recognize": [
       {
         "document": "bug-tracker.md",
-        "line": 1062,
+        "line": 1067,
         "level": 3,
-        "title": "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, and the entire framework mention detection does not recognize it"
+        "title": "[BUG-044] BaseConverter.at() produces OB11 \"at\" segment, all framework mention detection does not recognize"
       }
     ],
-    "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing": [
+    "[BUG-045] Interaction primitives permanently timeout and command penetration fail when adapter has no alt_message": [
       {
         "document": "bug-tracker.md",
-        "line": 1074,
+        "line": 1081,
         "level": 3,
-        "title": "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing"
+        "title": "[BUG-045] Interaction primitives permanently timeout and command penetration fail when adapter has no alt_message"
       }
     ],
-    "[BUG-046] Declaration-style configuration template's nested sub-table headers drift to top-level table": [
+    "[BUG-046] Nested sub-table headers drift to top level in declarative configuration templates": [
       {
         "document": "bug-tracker.md",
-        "line": 1086,
+        "line": 1095,
         "level": 3,
-        "title": "[BUG-046] Declaration-style configuration template's nested sub-table headers drift to top-level table"
+        "title": "[BUG-046] Nested sub-table headers drift to top level in declarative configuration templates"
       }
     ],
     "[BUG-047] Service directory full enumeration skips lazy-loaded modules": [
       {
         "document": "bug-tracker.md",
-        "line": 1100,
+        "line": 1109,
         "level": 3,
         "title": "[BUG-047] Service directory full enumeration skips lazy-loaded modules"
       }
     ],
-    "[BUG-048] Session inbox query API loses message attribution (sender and event metadata)": [
+    "[BUG-048] Inbox query API loses message attribution (sender and event metadata)": [
       {
         "document": "bug-tracker.md",
-        "line": 1112,
+        "line": 1123,
         "level": 3,
-        "title": "[BUG-048] Session inbox query API loses message attribution (sender and event metadata)"
+        "title": "[BUG-048] Inbox query API loses message attribution (sender and event metadata)"
       }
     ],
-    "[BUG-049] Inbound bot self-message echoes are recorded as user, polluting inbox attribution": [
-      {
-        "document": "bug-tracker.md",
-        "line": 1125,
-        "level": 3,
-        "title": "[BUG-049] Inbound bot self-message echoes are recorded as user, polluting inbox attribution"
-      }
-    ],
-    "[BUG-050] Container execution of `epsdk restart` directly exits container": [
+    "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution": [
       {
         "document": "bug-tracker.md",
         "line": 1138,
         "level": 3,
-        "title": "[BUG-050] Container execution of `epsdk restart` directly exits container"
+        "title": "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution"
       }
     ],
-    "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment": [
+    "[BUG-050] Container execution of epsdk restart exits container directly": [
       {
         "document": "bug-tracker.md",
-        "line": 1150,
+        "line": 1153,
         "level": 3,
-        "title": "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment"
+        "title": "[BUG-050] Container execution of epsdk restart exits container directly"
       }
     ],
-    "[BUG-052] Storage concurrent first access deadlock freezes event loop, web site hangs and continues with \"database is locked\"": [
+    "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mention messages, multi-account deployment causes random message loss": [
       {
         "document": "bug-tracker.md",
-        "line": 1162,
+        "line": 1167,
         "level": 3,
-        "title": "[BUG-052] Storage concurrent first access deadlock freezes event loop, web site hangs and continues with \"database is locked\""
+        "title": "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mention messages, multi-account deployment causes random message loss"
+      }
+    ],
+    "[BUG-052] Storage concurrent first acquire deadlock freezes event loop, web site hangs and continues database is locked": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1181,
+        "level": 3,
+        "title": "[BUG-052] Storage concurrent first acquire deadlock freezes event loop, web site hangs and continues database is locked"
       }
     ],
     "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)": [
       {
         "document": "bug-tracker.md",
-        "line": 1176,
+        "line": 1197,
         "level": 3,
         "title": "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)"
       }
     ],
-    "[BUG-054] Zombie child processes left by long-running deployment components continuously occupy process table": [
+    "[BUG-054] Zombie child processes left by long-running deployment's in-process ecosystem components continuously occupy process table": [
       {
         "document": "bug-tracker.md",
-        "line": 1189,
+        "line": 1212,
         "level": 3,
-        "title": "[BUG-054] Zombie child processes left by long-running deployment components continuously occupy process table"
+        "title": "[BUG-054] Zombie child processes left by long-running deployment's in-process ecosystem components continuously occupy process table"
+      }
+    ],
+    "[BUG-055] Shadow module loading phase without shadow mark: gray-scale phase overwrites online same-name command, route mounted by real": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1227,
+        "level": 3,
+        "title": "[BUG-055] Shadow module loading phase without shadow mark: gray-scale phase overwrites online same-name command, route mounted by real"
+      }
+    ],
+    "[BUG-056] Uploading and installing a whl with the same name as an installed package silently loads the old version during gray-scale, false positive turn": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1242,
+        "level": 3,
+        "title": "[BUG-056] Uploading and installing a whl with the same name as an installed package silently loads the old version during gray-scale, false positive turn"
+      }
+    ],
+    "[BUG-057] Any module unload results in orphan owner(s) audit for transcript": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1258,
+        "level": 3,
+        "title": "[BUG-057] Any module unload results in orphan owner(s) audit for transcript"
+      }
+    ],
+    "[BUG-058] User-level identity configuration examples in scope documentation silently fail": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1273,
+        "level": 3,
+        "title": "[BUG-058] User-level identity configuration examples in scope documentation silently fail"
+      }
+    ],
+    "[BUG-059] Projects started with `await sdk.init()` are not registered in the main event loop: naked tasks have no owner, background thread initiated tasks do not execute": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1288,
+        "level": 3,
+        "title": "[BUG-059] Projects started with `await sdk.init()` are not registered in the main event loop: naked tasks have no owner, background thread initiated tasks do not execute"
+      }
+    ],
+    "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1306,
+        "level": 3,
+        "title": "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute"
+      }
+    ],
+    "[BUG-061] User code errors are diagnosed as framework internal errors": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1321,
+        "level": 3,
+        "title": "[BUG-061] User code errors are diagnosed as framework internal errors"
       }
     ],
     "__init__.py": [

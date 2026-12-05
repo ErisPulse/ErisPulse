@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2020,
+  "total_keywords": 2027,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -4788,6 +4788,62 @@
         "title": "[BUG-054] 长驻部署下进程内生态组件遗留的僵尸子进程持续占用进程表"
       }
     ],
+    "[BUG-055] 影子模块装载期未带影子标记：灰度期顶掉线上同名命令、路由被真实挂载": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1211,
+        "level": 3,
+        "title": "[BUG-055] 影子模块装载期未带影子标记：灰度期顶掉线上同名命令、路由被真实挂载"
+      }
+    ],
+    "[BUG-056] 上传与已安装包同名的 whl 灰度时静默装载旧版，转正假成功": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1226,
+        "level": 3,
+        "title": "[BUG-056] 上传与已安装包同名的 whl 灰度时静默装载旧版，转正假成功"
+      }
+    ],
+    "[BUG-057] 任意模块卸载后归属审计恒报 transcript 孤儿": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1242,
+        "level": 3,
+        "title": "[BUG-057] 任意模块卸载后归属审计恒报 transcript 孤儿"
+      }
+    ],
+    "[BUG-058] 作用域文档的用户级身份配置示例静默失效": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1257,
+        "level": 3,
+        "title": "[BUG-058] 作用域文档的用户级身份配置示例静默失效"
+      }
+    ],
+    "[BUG-059] `await sdk.init()` 启动的项目未登记主事件循环：裸任务无归属、后台线程发起的任务不执行": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1272,
+        "level": 3,
+        "title": "[BUG-059] `await sdk.init()` 启动的项目未登记主事件循环：裸任务无归属、后台线程发起的任务不执行"
+      }
+    ],
+    "[BUG-060] 同步生命周期分发上带 `Depends.module` 的钩子不执行": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1291,
+        "level": 3,
+        "title": "[BUG-060] 同步生命周期分发上带 `Depends.module` 的钩子不执行"
+      }
+    ],
+    "[BUG-061] 用户代码错误被诊断提示归因为框架内部错误": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1306,
+        "level": 3,
+        "title": "[BUG-061] 用户代码错误被诊断提示归因为框架内部错误"
+      }
+    ],
     "__init__.py": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -5667,7 +5723,7 @@
     "三条硬边界": [
       {
         "document": "advanced/shadow.md",
-        "line": 92,
+        "line": 100,
         "level": 2,
         "title": "三条硬边界"
       }
@@ -6793,7 +6849,7 @@
     "五道隔离闸": [
       {
         "document": "advanced/shadow.md",
-        "line": 57,
+        "line": 60,
         "level": 2,
         "title": "五道隔离闸"
       }
@@ -11621,7 +11677,7 @@
     "快速上手": [
       {
         "document": "advanced/shadow.md",
-        "line": 29,
+        "line": 32,
         "level": 2,
         "title": "快速上手"
       },
@@ -15585,7 +15641,7 @@
       },
       {
         "document": "advanced/shadow.md",
-        "line": 110,
+        "line": 118,
         "level": 2,
         "title": "相关文档"
       },
@@ -16643,7 +16699,7 @@
     "诚实边界（拦不住的）": [
       {
         "document": "advanced/shadow.md",
-        "line": 69,
+        "line": 72,
         "level": 2,
         "title": "诚实边界（拦不住的）"
       }
@@ -17231,7 +17287,7 @@
     "转正与回滚": [
       {
         "document": "advanced/shadow.md",
-        "line": 80,
+        "line": 87,
         "level": 2,
         "title": "转正与回滚"
       }

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2102,
+  "total_keywords": 2109,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -4716,12 +4716,12 @@
         "title": "[BUG-044] BaseConverter.at() 產出 OB11 遺留 \"at\" 段，全框架 mention 判定不識別"
       }
     ],
-    "[BUG-045] 無 alt_message 的适配器上交互原語永久超時、命令穿透失效": [
+    "[BUG-045] 無 alt_message 的適配器上交互原語永久超時、命令穿透失效": [
       {
         "document": "bug-tracker.md",
         "line": 1077,
         "level": 3,
-        "title": "[BUG-045] 無 alt_message 的适配器上交互原語永久超時、命令穿透失效"
+        "title": "[BUG-045] 無 alt_message 的適配器上交互原語永久超時、命令穿透失效"
       }
     ],
     "[BUG-046] 聲明式配置模板的嵌套子表頭漂移為頂層表": [
@@ -4788,12 +4788,68 @@
         "title": "[BUG-053] 存儲連接未關閉時進程退出掛死（aiosqlite 0.22 連接線程不再是 daemon 線程）"
       }
     ],
-    "[BUG-054] 长驻部署下进程内生态组件遗留的僵尸子进程持续占用进程表": [
+    "[BUG-054] 長駐部署下進程內生態組件遺留的僵尸子進程持續占用進程表": [
       {
         "document": "bug-tracker.md",
         "line": 1192,
         "level": 3,
-        "title": "[BUG-054] 长驻部署下进程内生态组件遗留的僵尸子进程持续占用进程表"
+        "title": "[BUG-054] 長駐部署下進程內生態組件遺留的僵尸子進程持續占用進程表"
+      }
+    ],
+    "[BUG-055] 影子模組裝載期未帶影子標記：灰度期頂掉線上同名命令、路由被真實掛載": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1207,
+        "level": 3,
+        "title": "[BUG-055] 影子模組裝載期未帶影子標記：灰度期頂掉線上同名命令、路由被真實掛載"
+      }
+    ],
+    "[BUG-056] 上传與已安装包同名的 whl 灰度时静默装载旧版，转正假成功": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1222,
+        "level": 3,
+        "title": "[BUG-056] 上传與已安装包同名的 whl 灰度时静默装载旧版，转正假成功"
+      }
+    ],
+    "[BUG-057] 任意模組卸載后歸屬審計恒報 transcript 孤兒": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1238,
+        "level": 3,
+        "title": "[BUG-057] 任意模組卸載后歸屬審計恒報 transcript 孤兒"
+      }
+    ],
+    "[BUG-058] 作用域文檔的用戶級身份配置示例靜默失效": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1253,
+        "level": 3,
+        "title": "[BUG-058] 作用域文檔的用戶級身份配置示例靜默失效"
+      }
+    ],
+    "[BUG-059] `await sdk.init()` 啟動的項目未登記主事件循環：裸任務無歸屬、後台線程發起的任務不執行": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1268,
+        "level": 3,
+        "title": "[BUG-059] `await sdk.init()` 啟動的項目未登記主事件循環：裸任務無歸屬、後台線程發起的任務不執行"
+      }
+    ],
+    "[BUG-060] 同步生命週期分發上帶 `Depends.module` 的鉤子不執行": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1287,
+        "level": 3,
+        "title": "[BUG-060] 同步生命週期分發上帶 `Depends.module` 的鉤子不執行"
+      }
+    ],
+    "[BUG-061] 用戶代碼錯誤被診斷提示歸因為框架內部錯誤": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1302,
+        "level": 3,
+        "title": "[BUG-061] 用戶代碼錯誤被診斷提示歸因為框架內部錯誤"
       }
     ],
     "__init__.py": [
@@ -5679,7 +5735,7 @@
     "三條硬邊界": [
       {
         "document": "advanced/shadow.md",
-        "line": 85,
+        "line": 99,
         "level": 2,
         "title": "三條硬邊界"
       }
@@ -6737,7 +6793,7 @@
     "五道隔離閘": [
       {
         "document": "advanced/shadow.md",
-        "line": 56,
+        "line": 59,
         "level": 2,
         "title": "五道隔離閘"
       }
@@ -11021,7 +11077,7 @@
     "快速上手": [
       {
         "document": "advanced/shadow.md",
-        "line": 28,
+        "line": 31,
         "level": 2,
         "title": "快速上手"
       },
@@ -15147,7 +15203,7 @@
       },
       {
         "document": "advanced/shadow.md",
-        "line": 103,
+        "line": 117,
         "level": 2,
         "title": "相關文件"
       },
@@ -16834,12 +16890,12 @@
         "title": "語言檢測機制"
       }
     ],
-    "誠實邊界（無法攔阻的）": [
+    "誠實邊界（攔不住的）": [
       {
         "document": "advanced/shadow.md",
-        "line": 68,
+        "line": 71,
         "level": 2,
-        "title": "誠實邊界（無法攔阻的）"
+        "title": "誠實邊界（攔不住的）"
       }
     ],
     "調優要點": [
@@ -17305,7 +17361,7 @@
     "轉正與回滾": [
       {
         "document": "advanced/shadow.md",
-        "line": 79,
+        "line": 86,
         "level": 2,
         "title": "轉正與回滾"
       }

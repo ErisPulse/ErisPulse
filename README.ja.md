@@ -4,9 +4,9 @@
 
 # ErisPulse
 
-**一度書くだけで、QQ / Telegram / Kook / 雲湖 / 微信公式アカウント / OneBot12 / ... など、複数プラットフォームにデプロイ可能。**
+**1 回のコード記述で、QQ / Telegram / Kook / 云湖 / 微信公众号 / OneBot12 / ... といった複数プラットフォームにデプロイ。**
 
-OneBot12 標準インターフェースを基盤とした、イベント駆動型のモジュール化された非同期ロボットフレームワーク。業務コードは一度だけ記述し、アダプタが各プラットフォームの差異を隠蔽する。プラグインシステム、ホットリロード、そして完全な開発者ツールチェーンがすぐに使える。
+OneBot12 標準インターフェースを基にした、イベント駆動型のモジュール化された非同期ロボットフレームワークです。ビジネスロジックは 1 回だけ記述し、アダプタが各プラットフォームの差異を隠蔽します。プラグインシステム、ホットリロード、および完全な開発者ツールチェーンがすぐに使用可能です。
 
 <p>
   <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/pypi/v/ErisPulse?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
@@ -19,10 +19,10 @@ OneBot12 標準インターフェースを基盤とした、イベント駆動�
   <a href="https://github.com/ErisPulse/ErisPulse/stargazers"><img src="https://img.shields.io/github/stars/ErisPulse/ErisPulse?style=for-the-badge&logo=github&color=yellow" alt="Stars"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=for-the-badge" alt="Ruff"></a>
   <a href="https://socket.dev/pypi/package/erispulse"><img src="https://img.shields.io/badge/Socket-Secure-2ea043?style=for-the-badge&logo=socket&logoColor=white" alt="Socket"></a>
-  <a href="https://www.erisdev.com"><img src="https://img.shields.io/badge/ドキュメント-erisdev.com-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ドキュメント"></a>
+  <a href="https://www.erisdev.com"><img src="https://img.shields.io/badge/文档-erisdev.com-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="文档"></a>
   <a href="https://deepwiki.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/DeepWiki-ErisPulse-8A2BE2?style=for-the-badge&logo=readthedocs&logoColor=white" alt="DeepWiki"></a>
-  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/モジュール市場-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="モジュール市場"></a>
-  <a href="https://github.com/ErisPulse/ErisPulse/discussions"><img src="https://img.shields.io/badge/GitHub-ディスカッション-181717?style=for-the-badge&logo=github" alt="ディスカッション"></a>
+  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/模块市场-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="模块市场"></a>
+  <a href="https://github.com/ErisPulse/ErisPulse/discussions"><img src="https://img.shields.io/badge/GitHub-Discussions-181717?style=for-the-badge&logo=github" alt="讨论"></a>
 </p>
 
 <br clear="both">
@@ -40,31 +40,31 @@ OneBot12 標準インターフェースを基盤とした、イベント駆動�
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="イベント駆動アーキテクチャ" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="イベント駆動アーキテクチャ" /></td><td width="12"></td><td><img src=".github/assets/eris/event.gif" width="64" alt="" /></td></tr></table>
 
 ### イベント駆動アーキテクチャ
 
-OneBot12 の統一イベントモデルに基づき、一つのハンドラで全てのアダプタに対応可能
+OneBot12 の統一イベントモデルに基づき、1 つのハンドラで全てのアダプタに対応
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="クロスプラットフォーム互換性" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="クロスプラットフォーム互換性" /></td><td width="12"></td><td><img src=".github/assets/eris/cross-platform.gif" width="64" alt="" /></td></tr></table>
 
 ### クロスプラットフォーム互換性
 
-QQ / Telegram / Kook / 雲湖 など 15 以上のプラットフォームに対応し、業務コードを変更せずに利用可能
+QQ / Telegram / Kook / 云湖 など 15 以上のプラットフォームに対応し、ビジネスロジックは変更なし
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_modular.png" width="50" alt="モジュール化設計" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_modular.png" width="50" alt="モジュール化設計" /></td><td width="12"></td><td><img src=".github/assets/eris/modular.gif" width="64" alt="" /></td></tr></table>
 
 ### モジュール化設計
 
-プラグインをホットプラグイン可能で、再起動なし。作用域はプラットフォーム / Bot / 会話ごとに管理可能
+プラグインのホットプラグインが可能で、再起動不要。作用域はプラットフォーム / Bot / 会話ごとに管理
 
 </td>
 </tr>
@@ -72,31 +72,31 @@ QQ / Telegram / Kook / 雲湖 など 15 以上のプラットフォームに対�
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_hot_reload.png" width="50" alt="ホットリロード" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_hot_reload.png" width="50" alt="ホットリロード" /></td><td width="12"></td><td><img src=".github/assets/eris/hot-reload.gif" width="64" alt="" /></td></tr></table>
 
 ### ホットリロード
 
-保存即有効、軽量で感覚的なホットリロード
+保存すると即座に有効化され、軽量で無感覚なホットリロード
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI支援" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI アシスタント" /></td><td width="12"></td><td><img src=".github/assets/eris/ai-assist.gif" width="64" alt="" /></td></tr></table>
 
-### AI支援
+### AI アシスタント
 
-自然言語で要件を記述し、直接利用可能なモジュールを生成可能
+自然言語で要件を記述し、直接使用可能なモジュールを生成
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_lightweight.png" width="50" alt="簡潔でエレガント" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_lightweight.png" width="50" alt="簡潔でエレガント" /></td><td width="12"></td><td><img src=".github/assets/eris/lightweight.gif" width="64" alt="" /></td></tr></table>
 
 ### 簡潔でエレガント
 
-チェーン式 API：@ユーザー、返信、再試行、一括送信を一行で完了可能
+チェーン式 API：@ユーザー、返信、再試行、一括送信を 1 行で完了
 
 </td>
 </tr>

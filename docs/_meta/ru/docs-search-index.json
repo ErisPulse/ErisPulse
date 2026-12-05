@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2138,
+  "total_keywords": 2145,
   "keywords": {
     "0 Успех (OK)": [
       {
@@ -3227,7 +3227,7 @@
     "[BUG-001] Повторная регистрация обработчиков событий приводит к многократной обработке событий": [
       {
         "document": "bug-tracker.md",
-        "line": 117,
+        "line": 116,
         "level": 3,
         "title": "[BUG-001] Повторная регистрация обработчиков событий приводит к многократной обработке событий"
       }
@@ -3235,7 +3235,7 @@
     "[BUG-002] Ошибка типа пути конфигурации адаптера в команде Init": [
       {
         "document": "bug-tracker.md",
-        "line": 137,
+        "line": 136,
         "level": 3,
         "title": "[BUG-002] Ошибка типа пути конфигурации адаптера в команде Init"
       }
@@ -3243,7 +3243,7 @@
     "[BUG-003] Командные события перестают работать после перезапуска": [
       {
         "document": "bug-tracker.md",
-        "line": 161,
+        "line": 160,
         "level": 3,
         "title": "[BUG-003] Командные события перестают работать после перезапуска"
       }
@@ -3251,7 +3251,7 @@
     "[BUG-004] Обработчики событий жизненного цикла не очищаются": [
       {
         "document": "bug-tracker.md",
-        "line": 181,
+        "line": 180,
         "level": 3,
         "title": "[BUG-004] Обработчики событий жизненного цикла не очищаются"
       }
@@ -3259,7 +3259,7 @@
     "[BUG-005] detail_type у Event.is_friend_add/is_friend_delete не соответствует стандарту OB12": [
       {
         "document": "bug-tracker.md",
-        "line": 201,
+        "line": 200,
         "level": 3,
         "title": "[BUG-005] detail_type у Event.is_friend_add/is_friend_delete не соответствует стандарту OB12"
       }
@@ -3267,7 +3267,7 @@
     "[BUG-006] adapter.clear() не очищает _started_instances, что приводит к некорректному состоянию после перезапуска": [
       {
         "document": "bug-tracker.md",
-        "line": 221,
+        "line": 220,
         "level": 3,
         "title": "[BUG-006] adapter.clear() не очищает _started_instances, что приводит к некорректному состоянию после перезапуска"
       }
@@ -3275,7 +3275,7 @@
     "[BUG-007] command.wait_reply() использует устаревший asyncio.get_event_loop()": [
       {
         "document": "bug-tracker.md",
-        "line": 241,
+        "line": 240,
         "level": 3,
         "title": "[BUG-007] command.wait_reply() использует устаревший asyncio.get_event_loop()"
       }
@@ -3283,7 +3283,7 @@
     "[BUG-008] События отключения ботов дублируются в процессе shutdown": [
       {
         "document": "bug-tracker.md",
-        "line": 261,
+        "line": 260,
         "level": 3,
         "title": "[BUG-008] События отключения ботов дублируются в процессе shutdown"
       }
@@ -3291,7 +3291,7 @@
     "[BUG-009] Синхронный доступ LazyModule к BaseModule приводит к незавершённой инициализации": [
       {
         "document": "bug-tracker.md",
-        "line": 281,
+        "line": 280,
         "level": 3,
         "title": "[BUG-009] Синхронный доступ LazyModule к BaseModule приводит к незавершённой инициализации"
       }
@@ -3299,7 +3299,7 @@
     "[BUG-010] Многопоточная запись в системе конфигурации приводит к потере данных": [
       {
         "document": "bug-tracker.md",
-        "line": 301,
+        "line": 300,
         "level": 3,
         "title": "[BUG-010] Многопоточная запись в системе конфигурации приводит к потере данных"
       }
@@ -3307,7 +3307,7 @@
     "[BUG-011] CTRL+C не останавливает программу в Windows": [
       {
         "document": "bug-tracker.md",
-        "line": 324,
+        "line": 323,
         "level": 3,
         "title": "[BUG-011] CTRL+C не останавливает программу в Windows"
       }
@@ -3315,7 +3315,7 @@
     "[BUG-012] Код Python обновлённых модулей не вступает в силу после горячего перезапуска": [
       {
         "document": "bug-tracker.md",
-        "line": 348,
+        "line": 347,
         "level": 3,
         "title": "[BUG-012] Код Python обновлённых модулей не вступает в силу после горячего перезапуска"
       }
@@ -3323,7 +3323,7 @@
     "[BUG-013] Ошибка логики сортировки в стратегии загрузки модулей": [
       {
         "document": "bug-tracker.md",
-        "line": 368,
+        "line": 367,
         "level": 3,
         "title": "[BUG-013] Ошибка логики сортировки в стратегии загрузки модулей"
       }
@@ -3331,7 +3331,7 @@
     "[BUG-014] Возврат None в middleware адаптера приводит к потере данных события": [
       {
         "document": "bug-tracker.md",
-        "line": 388,
+        "line": 387,
         "level": 3,
         "title": "[BUG-014] Возврат None в middleware адаптера приводит к потере данных события"
       }
@@ -3339,7 +3339,7 @@
     "[BUG-015] Путь к файлу конфигурации зависит от рабочего каталога": [
       {
         "document": "bug-tracker.md",
-        "line": 408,
+        "line": 407,
         "level": 3,
         "title": "[BUG-015] Путь к файлу конфигурации зависит от рабочего каталога"
       }
@@ -3347,7 +3347,7 @@
     "[BUG-016] BaseStorage путает сохранённое значение None с отсутствием ключа": [
       {
         "document": "bug-tracker.md",
-        "line": 428,
+        "line": 427,
         "level": 3,
         "title": "[BUG-016] BaseStorage путает сохранённое значение None с отсутствием ключа"
       }
@@ -3355,7 +3355,7 @@
     "[BUG-017] Флаг auto_accept WebSocket-маршрутов теряется после перезапуска службы": [
       {
         "document": "bug-tracker.md",
-        "line": 448,
+        "line": 447,
         "level": 3,
         "title": "[BUG-017] Флаг auto_accept WebSocket-маршрутов теряется после перезапуска службы"
       }
@@ -3363,7 +3363,7 @@
     "[BUG-018] Конкурентные вызовы HTTP/WS-клиента приводят к падениям и утечкам соединений": [
       {
         "document": "bug-tracker.md",
-        "line": 468,
+        "line": 467,
         "level": 3,
         "title": "[BUG-018] Конкурентные вызовы HTTP/WS-клиента приводят к падениям и утечкам соединений"
       }
@@ -3371,7 +3371,7 @@
     "[BUG-019] Конфликт маршрутов при горячей перезагрузке адаптера приводит к неудаче перезагрузки": [
       {
         "document": "bug-tracker.md",
-        "line": 496,
+        "line": 495,
         "level": 3,
         "title": "[BUG-019] Конфликт маршрутов при горячей перезагрузке адаптера приводит к неудаче перезагрузки"
       }
@@ -3379,7 +3379,7 @@
     "[BUG-020] В режиме подпроцессов `ep run <script>` не находит подпакеты в каталоге скрипта": [
       {
         "document": "bug-tracker.md",
-        "line": 520,
+        "line": 519,
         "level": 3,
         "title": "[BUG-020] В режиме подпроцессов `ep run <script>` не находит подпакеты в каталоге скрипта"
       }
@@ -3387,7 +3387,7 @@
     "[BUG-021] Конструктор SQL-запросов отклоняет корректные подстановочные знаки и выражения столбцов": [
       {
         "document": "bug-tracker.md",
-        "line": 540,
+        "line": 539,
         "level": 3,
         "title": "[BUG-021] Конструктор SQL-запросов отклоняет корректные подстановочные знаки и выражения столбцов"
       }
@@ -3395,7 +3395,7 @@
     "[BUG-022] _resolve_account() — регрессия разрешения аккаунтов (_accounts_data не заполняется)": [
       {
         "document": "bug-tracker.md",
-        "line": 570,
+        "line": 569,
         "level": 3,
         "title": "[BUG-022] _resolve_account() — регрессия разрешения аккаунтов (_accounts_data не заполняется)"
       }
@@ -3403,7 +3403,7 @@
     "[BUG-023] Кэш адаптера не обновляется после изменения конфигурации аккаунтов, что приводит к неудаче разрешения аккаунтов": [
       {
         "document": "bug-tracker.md",
-        "line": 609,
+        "line": 608,
         "level": 3,
         "title": "[BUG-023] Кэш адаптера не обновляется после изменения конфигурации аккаунтов, что приводит к неудаче разрешения аккаунтов"
       }
@@ -3411,7 +3411,7 @@
     "[BUG-024] storage.set() при записи ключей с большими числовыми ID вызывает OOM Kill": [
       {
         "document": "bug-tracker.md",
-        "line": 629,
+        "line": 628,
         "level": 3,
         "title": "[BUG-024] storage.set() при записи ключей с большими числовыми ID вызывает OOM Kill"
       }
@@ -3419,7 +3419,7 @@
     "[BUG-025] Колбэк on_config_update не маршрутизируется ядром": [
       {
         "document": "bug-tracker.md",
-        "line": 675,
+        "line": 674,
         "level": 3,
         "title": "[BUG-025] Колбэк on_config_update не маршрутизируется ядром"
       }
@@ -3427,7 +3427,7 @@
     "[BUG-026] Ошибка определения цели reply для событий notice/request": [
       {
         "document": "bug-tracker.md",
-        "line": 705,
+        "line": 704,
         "level": 3,
         "title": "[BUG-026] Ошибка определения цели reply для событий notice/request"
       }
@@ -3435,7 +3435,7 @@
     "[BUG-027] Задача очистки rate limit маршрутов использует фиксированное окно, из-за чего правила с длинными окнами не работают": [
       {
         "document": "bug-tracker.md",
-        "line": 736,
+        "line": 735,
         "level": 3,
         "title": "[BUG-027] Задача очистки rate limit маршрутов использует фиксированное окно, из-за чего правила с длинными окнами не работают"
       }
@@ -3443,7 +3443,7 @@
     "[BUG-029] Задача отслеживания конфигурации транслирует недозаписанный TOML и молча глотает исключения": [
       {
         "document": "bug-tracker.md",
-        "line": 768,
+        "line": 767,
         "level": 3,
         "title": "[BUG-029] Задача отслеживания конфигурации транслирует недозаписанный TOML и молча глотает исключения"
       }
@@ -3451,7 +3451,7 @@
     "[BUG-030] Состояние гонки в конфигурационном watcher приводит к молчаливой потере данных при отложенной записи setConfig": [
       {
         "document": "bug-tracker.md",
-        "line": 804,
+        "line": 803,
         "level": 3,
         "title": "[BUG-030] Состояние гонки в конфигурационном watcher приводит к молчаливой потере данных при отложенной записи setConfig"
       }
@@ -3459,7 +3459,7 @@
     "[BUG-032] Во время отложенного сброса конфигурации «чтение сразу после записи» получает старое значение": [
       {
         "document": "bug-tracker.md",
-        "line": 840,
+        "line": 839,
         "level": 3,
         "title": "[BUG-032] Во время отложенного сброса конфигурации «чтение сразу после записи» получает старое значение"
       }
@@ -3467,177 +3467,233 @@
     "[BUG-033] Ответы, ожидающие в wait_reply, голодают из-за обработчиков с высоким приоритетом": [
       {
         "document": "bug-tracker.md",
-        "line": 862,
+        "line": 861,
         "level": 3,
         "title": "[BUG-033] Ответы, ожидающие в wait_reply, голодают из-за обработчиков с высоким приоритетом"
       }
     ],
-    "[BUG-034] Связь persist=False в области действия была тихо перезаписана произвольными последующими конфигурационными записями": [
+    "[BUG-034] Scope persist=False runtime bindings silently overwritten by arbitrary subsequent config writes": [
       {
         "document": "bug-tracker.md",
-        "line": 885,
+        "line": 884,
         "level": 3,
-        "title": "[BUG-034] Связь persist=False в области действия была тихо перезаписана произвольными последующими конфигурационными записями"
+        "title": "[BUG-034] Scope persist=False runtime bindings silently overwritten by arbitrary subsequent config writes"
       }
     ],
-    "[BUG-035] Элементы select в панели конфигурации отображаются как [object Object]": [
+    "[BUG-035] Configuration panel select options and dict fields render as [object Object]": [
       {
         "document": "bug-tracker.md",
-        "line": 905,
+        "line": 904,
         "level": 3,
-        "title": "[BUG-035] Элементы select в панели конфигурации отображаются как [object Object]"
+        "title": "[BUG-035] Configuration panel select options and dict fields render as [object Object]"
       }
     ],
-    "[BUG-036] Запись конфигурации в общую директорию с несколькими экземплярами иногда терпит неудачу (ENOENT)": [
+    "[BUG-036] Configuration write failures when multiple instances share a config directory (ENOENT)": [
       {
         "document": "bug-tracker.md",
-        "line": 923,
+        "line": 922,
         "level": 3,
-        "title": "[BUG-036] Запись конфигурации в общую директорию с несколькими экземплярами иногда терпит неудачу (ENOENT)"
+        "title": "[BUG-036] Configuration write failures when multiple instances share a config directory (ENOENT)"
       }
     ],
-    "[BUG-037] Имена команд с пробелами после регистрации никогда не могут быть вызваны": [
+    "[BUG-037] Command names with spaces cannot be triggered after registration": [
       {
         "document": "bug-tracker.md",
-        "line": 949,
+        "line": 948,
         "level": 3,
-        "title": "[BUG-037] Имена команд с пробелами после регистрации никогда не могут быть вызваны"
+        "title": "[BUG-037] Command names with spaces cannot be triggered after registration"
       }
     ],
-    "[BUG-038] Запись persist=False была сохранена в диск вместе с произвольной записью persist=True, модуль после выгрузки восстанавливается с диска": [
+    "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload": [
       {
         "document": "bug-tracker.md",
-        "line": 973,
+        "line": 972,
         "level": 3,
-        "title": "[BUG-038] Запись persist=False была сохранена в диск вместе с произвольной записью persist=True, модуль после выгрузки восстанавливается с диска"
+        "title": "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload"
       }
     ],
-    "[BUG-039] Чтение и запись несовместимы при одновременном использовании полной записи и точечной записи (потеря точечной записи)": [
+    "[BUG-039] Inconsistent read/write when whole-section write and dot-separated write coexist (dot-separated overwrite lost)": [
       {
         "document": "bug-tracker.md",
-        "line": 997,
+        "line": 996,
         "level": 3,
-        "title": "[BUG-039] Чтение и запись несовместимы при одновременном использовании полной записи и точечной записи (потеря точечной записи)"
+        "title": "[BUG-039] Inconsistent read/write when whole-section write and dot-separated write coexist (dot-separated overwrite lost)"
       }
     ],
-    "[BUG-040] Командный текст в конце сообщения с разделением на сегменты теряется": [
+    "[BUG-040] Silent loss of trailing parameters in command names split across message segments": [
       {
         "document": "bug-tracker.md",
-        "line": 1019,
+        "line": 1018,
         "level": 3,
-        "title": "[BUG-040] Командный текст в конце сообщения с разделением на сегменты теряется"
+        "title": "[BUG-040] Silent loss of trailing parameters in command names split across message segments"
       }
     ],
-    "[BUG-041] Отклоненные команды перезапускаются цепочкой alt_message: двойной ответ и двойное выполнение побочных эффектов функций прав доступа": [
+    "[BUG-041] Rejected commands rerun via alt_message: double reply and permission function side effects triggered": [
       {
         "document": "bug-tracker.md",
-        "line": 1031,
+        "line": 1030,
         "level": 3,
-        "title": "[BUG-041] Отклоненные команды перезапускаются цепочкой alt_message: двойной ответ и двойное выполнение побочных эффектов функций прав доступа"
+        "title": "[BUG-041] Rejected commands rerun via alt_message: double reply and permission function side effects triggered"
       }
     ],
-    "[BUG-042] wait_reply, зарегистрированный внутри обработчика команды, немедленно потребляется той же самой командой": [
+    "[BUG-042] wait_reply registered within command handler is immediately consumed by the same trigger message": [
       {
         "document": "bug-tracker.md",
-        "line": 1043,
+        "line": 1042,
         "level": 3,
-        "title": "[BUG-042] wait_reply, зарегистрированный внутри обработчика команды, немедленно потребляется той же самой командой"
+        "title": "[BUG-042] wait_reply registered within command handler is immediately consumed by the same trigger message"
       }
     ],
-    "[BUG-043] select() с одинаковыми ключами, но разными путями, тихо отменяет предыдущий": [
+    "[BUG-043] Multiple wait paths for the same key in select() silently cancel the previous one": [
       {
         "document": "bug-tracker.md",
-        "line": 1055,
+        "line": 1054,
         "level": 3,
-        "title": "[BUG-043] select() с одинаковыми ключами, но разными путями, тихо отменяет предыдущий"
+        "title": "[BUG-043] Multiple wait paths for the same key in select() silently cancel the previous one"
       }
     ],
-    "[BUG-044] BaseConverter.at() генерирует устаревший \"at\" сегмент OB11, фреймворк не распознает упоминания": [
+    "[BUG-044] BaseConverter.at() produces legacy \"at\" segment for OB11, making mention detection in the full framework unrecognizable": [
       {
         "document": "bug-tracker.md",
-        "line": 1067,
+        "line": 1066,
         "level": 3,
-        "title": "[BUG-044] BaseConverter.at() генерирует устаревший \"at\" сегмент OB11, фреймворк не распознает упоминания"
+        "title": "[BUG-044] BaseConverter.at() produces legacy \"at\" segment for OB11, making mention detection in the full framework unrecognizable"
       }
     ],
-    "[BUG-045] В адаптерах без alt_message интерактивные примитивы вечно ждут, команды не проходят": [
+    "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing": [
       {
         "document": "bug-tracker.md",
-        "line": 1079,
+        "line": 1078,
         "level": 3,
-        "title": "[BUG-045] В адаптерах без alt_message интерактивные примитивы вечно ждут, команды не проходят"
+        "title": "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing"
       }
     ],
-    "[BUG-046] Вложенные подзаголовки в шаблоне конфигурации смещаются в верхний уровень": [
+    "[BUG-046] Nested sub-table headers drift to top level in declarative configuration templates": [
       {
         "document": "bug-tracker.md",
-        "line": 1091,
+        "line": 1090,
         "level": 3,
-        "title": "[BUG-046] Вложенные подзаголовки в шаблоне конфигурации смещаются в верхний уровень"
+        "title": "[BUG-046] Nested sub-table headers drift to top level in declarative configuration templates"
       }
     ],
-    "[BUG-047] Сервисный каталог в полном перечислении пропускает ленивые модули": [
+    "[BUG-047] Service directory enumeration misses lazy-loaded modules": [
       {
         "document": "bug-tracker.md",
-        "line": 1105,
+        "line": 1104,
         "level": 3,
-        "title": "[BUG-047] Сервисный каталог в полном перечислении пропускает ленивые модули"
+        "title": "[BUG-047] Service directory enumeration misses lazy-loaded modules"
       }
     ],
-    "[BUG-048] Интерфейс API для получения сообщений из почтового ящика теряет информацию о отправителе (sender) и метаданных события": [
+    "[BUG-048] Message inbox query API loses message attribution (sender and event metadata)": [
       {
         "document": "bug-tracker.md",
-        "line": 1117,
+        "line": 1116,
         "level": 3,
-        "title": "[BUG-048] Интерфейс API для получения сообщений из почтового ящика теряет информацию о отправителе (sender) и метаданных события"
+        "title": "[BUG-048] Message inbox query API loses message attribution (sender and event metadata)"
       }
     ],
-    "[BUG-049] Автоматические сообщения бота, отправленные платформой, записываются как user, загрязняя атрибуцию почтового ящика": [
+    "[BUG-049] Self-message echo from bot is recorded as user, polluting inbox attribution": [
       {
         "document": "bug-tracker.md",
-        "line": 1130,
+        "line": 1129,
         "level": 3,
-        "title": "[BUG-049] Автоматические сообщения бота, отправленные платформой, записываются как user, загрязняя атрибуцию почтового ящика"
+        "title": "[BUG-049] Self-message echo from bot is recorded as user, polluting inbox attribution"
       }
     ],
-    "[BUG-050] Выполнение `epsdk restart` в контейнере приводит к выходу из контейнера": [
+    "[BUG-050] Container execution of epsdk restart directly exits container": [
       {
         "document": "bug-tracker.md",
-        "line": 1143,
+        "line": 1142,
         "level": 3,
-        "title": "[BUG-050] Выполнение `epsdk restart` в контейнере приводит к выходу из контейнера"
+        "title": "[BUG-050] Container execution of epsdk restart directly exits container"
       }
     ],
-    "[BUG-051] Дублирование приема (drop) между аккаунтами случайно удаляет упоминания, сообщения теряются в многоконтейнерных развертываниях": [
+    "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mention messages, causing random message loss in multi-account deployment": [
       {
         "document": "bug-tracker.md",
-        "line": 1155,
+        "line": 1154,
         "level": 3,
-        "title": "[BUG-051] Дублирование приема (drop) между аккаунтами случайно удаляет упоминания, сообщения теряются в многоконтейнерных развертываниях"
+        "title": "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mention messages, causing random message loss in multi-account deployment"
       }
     ],
-    "[BUG-052] Первичный доступ к хранилищу вызывает взаимную блокировку и остановку цикла событий, веб-сайт висит и постоянно database is locked": [
+    "[BUG-052] Concurrent storage access first acquisition deadlocks and freezes the event loop, causing the entire web site to hang and continuously report \"database is locked\"": [
       {
         "document": "bug-tracker.md",
-        "line": 1167,
+        "line": 1166,
         "level": 3,
-        "title": "[BUG-052] Первичный доступ к хранилищу вызывает взаимную блокировку и остановку цикла событий, веб-сайт висит и постоянно database is locked"
+        "title": "[BUG-052] Concurrent storage access first acquisition deadlocks and freezes the event loop, causing the entire web site to hang and continuously report \"database is locked\""
       }
     ],
-    "[BUG-053] Сохранение соединения не закрыто, процесс зависает (aiosqlite 0.22 соединение поток не является daemon потоком)": [
+    "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection threads are no longer daemon threads)": [
       {
         "document": "bug-tracker.md",
-        "line": 1181,
+        "line": 1180,
         "level": 3,
-        "title": "[BUG-053] Сохранение соединения не закрыто, процесс зависает (aiosqlite 0.22 соединение поток не является daemon потоком)"
+        "title": "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection threads are no longer daemon threads)"
       }
     ],
-    "[BUG-054] В долгосрочных развертываниях процессы экосистемы оставляют зомби-потоки, постоянно занимающие таблицу процессов": [
+    "[BUG-054] Zombie child processes left behind by long-running deployment's in-process ecosystem components continuously occupy process table": [
       {
         "document": "bug-tracker.md",
-        "line": 1194,
+        "line": 1193,
         "level": 3,
-        "title": "[BUG-054] В долгосрочных развертываниях процессы экосистемы оставляют зомби-потоки, постоянно занимающие таблицу процессов"
+        "title": "[BUG-054] Zombie child processes left behind by long-running deployment's in-process ecosystem components continuously occupy process table"
+      }
+    ],
+    "[BUG-055] Shadow module loading phase without shadow tag: gray-scale phase overwrites online same-name commands, routes are mounted by real": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1208,
+        "level": 3,
+        "title": "[BUG-055] Shadow module loading phase without shadow tag: gray-scale phase overwrites online same-name commands, routes are mounted by real"
+      }
+    ],
+    "[BUG-056] Uploading a whl with the same name as an installed package during gray-scale silently loads the old version, fake successful promotion": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1223,
+        "level": 3,
+        "title": "[BUG-056] Uploading a whl with the same name as an installed package during gray-scale silently loads the old version, fake successful promotion"
+      }
+    ],
+    "[BUG-057] After any module is unloaded, orphan owner audit always reports transcript orphan": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1239,
+        "level": 3,
+        "title": "[BUG-057] After any module is unloaded, orphan owner audit always reports transcript orphan"
+      }
+    ],
+    "[BUG-058] User-level identity configuration examples in scope documentation silently fail": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1254,
+        "level": 3,
+        "title": "[BUG-058] User-level identity configuration examples in scope documentation silently fail"
+      }
+    ],
+    "[BUG-059] `await sdk.init()` started projects are not registered with the main event loop: bare tasks have no owner, background thread initiated tasks do not execute": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1269,
+        "level": 3,
+        "title": "[BUG-059] `await sdk.init()` started projects are not registered with the main event loop: bare tasks have no owner, background thread initiated tasks do not execute"
+      }
+    ],
+    "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1288,
+        "level": 3,
+        "title": "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute"
+      }
+    ],
+    "[BUG-061] User code errors are diagnosed as framework internal errors": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1303,
+        "level": 3,
+        "title": "[BUG-061] User code errors are diagnosed as framework internal errors"
       }
     ],
     "__init__.py": [
@@ -4601,7 +4657,7 @@
       },
       {
         "document": "advanced/shadow.md",
-        "line": 19,
+        "line": 21,
         "level": 2,
         "title": "Быстрый старт"
       },
@@ -7265,7 +7321,7 @@
     "Исправленные ошибки": [
       {
         "document": "bug-tracker.md",
-        "line": 115,
+        "line": 114,
         "level": 2,
         "title": "Исправленные ошибки"
       }
@@ -13525,7 +13581,7 @@
     "Промоут и откат": [
       {
         "document": "advanced/shadow.md",
-        "line": 69,
+        "line": 75,
         "level": 2,
         "title": "Промоут и откат"
       }
@@ -13747,7 +13803,7 @@
     "Пять изолирующих барьеров": [
       {
         "document": "advanced/shadow.md",
-        "line": 46,
+        "line": 48,
         "level": 2,
         "title": "Пять изолирующих барьеров"
       }
@@ -14789,7 +14845,7 @@
       },
       {
         "document": "advanced/shadow.md",
-        "line": 90,
+        "line": 95,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -17400,12 +17456,12 @@
         "title": "Тело запроса (Body)"
       }
     ],
-    "Теневые модули и постепенный переход": [
+    "Теневые модули и постепенный запуск": [
       {
         "document": "advanced/shadow.md",
         "line": 1,
         "level": 1,
-        "title": "Теневые модули и постепенный переход"
+        "title": "Теневые модули и постепенный запуск"
       }
     ],
     "Тестирование": [
@@ -17725,7 +17781,7 @@
     "Три жёстких границы": [
       {
         "document": "advanced/shadow.md",
-        "line": 76,
+        "line": 81,
         "level": 2,
         "title": "Три жёстких границы"
       }
@@ -18706,12 +18762,12 @@
         "title": "Через файл конфигурации"
       }
     ],
-    "Честные границы (не остановить)": [
+    "Честный барьер (не остановить)": [
       {
         "document": "advanced/shadow.md",
-        "line": 58,
+        "line": 60,
         "level": 2,
-        "title": "Честные границы (не остановить)"
+        "title": "Честный барьер (не остановить)"
       }
     ],
     "Четыре обязательных статьи уровня L2": [
