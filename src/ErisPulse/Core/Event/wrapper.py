@@ -126,6 +126,30 @@ def _record_event_method_owner(platform: str, name: str) -> None:
         _event_method_owners.setdefault(owner, set()).add((platform, name))
 
 
+def _shadow_registration_blocked(what: str) -> bool:
+    """
+    {!--< internal-use >!--}
+    当前注册上下文是否属于影子 owner：影子的平台事件方法注入不生效
+
+    影子模块的 ``on_load`` 内调用 :func:`register_event_method` /
+    :func:`register_event_mixin` 时，方法不进入平台注册表（否则真实事件上
+    会出现来自未转正代码的方法），仅记 trace 日志。
+
+    :param what: 被拒绝的注入描述（方法名或 mixin 类名），用于日志
+    :return: 当前上下文为影子 owner 时 True
+    """
+    try:
+        from ...runtime.context import current_owner
+        from ..ownership import ownership
+
+        if ownership.is_shadow(current_owner.get()):
+            logger.trace(f"shadow event method injection skipped (not registered): {what}")
+            return True
+    except Exception:
+        return False
+    return False
+
+
 def register_event_mixin(platform: str, mixin_cls: type) -> int:
     """
     注册一个类的所有公开方法到指定平台
@@ -149,6 +173,8 @@ def register_event_mixin(platform: str, mixin_cls: type) -> int:
     >>> register_event_mixin("email", EmailEventMixin)
     2
     """
+    if _shadow_registration_blocked(f"mixin {mixin_cls.__name__!r} -> {platform!r}"):
+        return 0
     if platform not in _platform_event_methods:
         _platform_event_methods[platform] = {}
 
@@ -196,6 +222,8 @@ def register_event_method(platform: str):
     """
 
     def decorator(func: Callable) -> Callable:
+        if _shadow_registration_blocked(f"method {func.__name__!r} -> {platform!r}"):
+            return func
         if platform not in _platform_event_methods:
             _platform_event_methods[platform] = {}
 

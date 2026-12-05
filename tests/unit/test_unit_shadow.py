@@ -14,6 +14,7 @@ import types
 import pytest
 
 from ErisPulse.Core.Bases import BaseAdapter
+from ErisPulse.Core.Bases.errors import ShadowSourceError
 from ErisPulse.Core.Bases.module import BaseModule
 from ErisPulse.Core.Event import message
 from ErisPulse.Core.Event.command import command as command_handler
@@ -491,6 +492,19 @@ class TestPromote:
         assert isinstance(manager._modules["Roll"], _V1)
         assert sdk is not None
 
+    def test_promote_unloads_shadow_instance(self):
+        from ErisPulse.loaders.module import ModuleLoader
+
+        manager = self._fresh_manager()
+        self._setup_shadow(manager, _V2Ok)
+        shadow_manager._overlays["Roll_shadow"] = object()
+
+        asyncio.run(shadow_manager.promote("Roll", manager, types.SimpleNamespace(), ModuleLoader()))
+
+        # 影子实例退场：不再处于加载状态、注册存根删除
+        assert "Roll_shadow" not in manager._loaded_modules
+        assert "Roll_shadow" not in manager._modules
+
 
 def patch_getConfig():
     """命令分发路径的 prefix 配置 patch（与治理测试同款）"""
@@ -499,6 +513,150 @@ def patch_getConfig():
 
     config_module = importlib.import_module("ErisPulse.Core.config")
     return patch.object(config_module.config, "getConfig", return_value="/")
+
+
+# ==================== 真实启动路径：隔离闸在装载期生效 ====================
+
+# 影子源包：on_load 内注册命令、消息处理器、平台事件方法与生命周期钩子——
+# 全部应在影子标记生效的上下文里执行
+_SHADOW_PKG_INIT = '''\
+from ErisPulse import BaseModule, Event, command, message
+from ErisPulse import register_event_method
+
+TAG = "{tag}"
+
+
+class Main(BaseModule):
+    async def on_load(self, ctx=None):
+        @command("dup", help="同名命令")
+        async def dup(event: Event):
+            await event.reply("shadow")
+
+        @message.on_message(pattern="hi*", priority=100)
+        async def hi(event: Event):
+            event["_seen_by"] = "shadow"
+            event.mark_processed()
+
+        @register_event_method("onebot11")
+        def shadow_only(self):
+            return "shadow"
+
+        self.loaded = "{tag}"
+        return True
+
+    async def on_unload(self, ctx=None):
+        self.unloaded = True
+'''
+
+
+class TestStartViaRealLoader:
+    """shadow_manager.start 走真实装载器：影子标记先于 on_load，别名键导入"""
+
+    @staticmethod
+    def _write_pkg(path, tag):
+        path.mkdir(parents=True)
+        (path / "__init__.py").write_text(_SHADOW_PKG_INIT.format(tag=tag), encoding="utf-8")
+
+    def _manager_with_v1(self):
+        manager = ModuleManager()
+        manager._modules.clear()
+        manager._module_classes.clear()
+        manager._loaded_modules.clear()
+        manager._module_info.clear()
+        manager._module_services.clear()
+        manager.register("Roll", _V1)
+        assert asyncio.run(manager.load("Roll")) is True
+        return manager
+
+    def _start(self, manager, src, owner=None):
+        from ErisPulse.loaders.module import ModuleLoader
+
+        return asyncio.run(
+            shadow_manager.start(
+                "Roll",
+                str(src),
+                manager=manager,
+                sdk=types.SimpleNamespace(),
+                owner=owner,
+                loader=ModuleLoader(),
+            )
+        )
+
+    def test_shadow_flag_precedes_on_load_registrations(self, tmp_path):
+        """影子标记先于装载：命令进影子目录、事件方法注入被拒、钩子不外泄"""
+        from ErisPulse.Core.Event import get_platform_event_methods
+        from ErisPulse.Core.Event.command import command as command_handler
+
+        manager = self._manager_with_v1()
+        src = tmp_path / "roll_v2"
+        self._write_pkg(src, "v2")
+
+        owner = self._start(manager, src)
+
+        assert owner == "roll_v2"
+        assert "dup" in command_handler._shadow_catalog
+        assert command_handler._shadow_catalog["dup"]["owner"] == "roll_v2"
+        assert "shadow_only" not in get_platform_event_methods("onebot11")
+
+    def test_same_name_source_falls_back_owner_and_uses_alias_key(self, tmp_path):
+        """源目录与模块同名：owner 回退 <模块名>_shadow，模块键带影子前缀"""
+        import sys
+
+        from ErisPulse.Core.constants import SHADOW_MODULE_PREFIX
+
+        manager = self._manager_with_v1()
+        # 与被灰度模块同名（上传同名 whl 时源目录即包名）
+        self._write_pkg(tmp_path / "Roll", "v2")
+
+        owner = self._start(manager, tmp_path / "Roll")
+
+        assert owner == "Roll_shadow"
+        assert SHADOW_MODULE_PREFIX + "Roll_shadow" in sys.modules
+        v1_cls, shadow_cls = manager._modules["Roll"], manager._modules["Roll_shadow"]
+        assert type(shadow_cls) is not type(v1_cls)
+        assert type(shadow_cls).__module__ == SHADOW_MODULE_PREFIX + "Roll_shadow"
+
+        asyncio.run(shadow_manager.dismiss("Roll", manager))
+        assert SHADOW_MODULE_PREFIX + "Roll_shadow" not in sys.modules
+
+    def test_explicit_same_name_owner_rejected(self, tmp_path):
+        """显式传入与原模块同名的 owner：拒绝并清理影子标记"""
+        manager = self._manager_with_v1()
+        self._write_pkg(tmp_path / "anything", "v2")
+
+        with pytest.raises(ShadowSourceError, match="must differ"):
+            self._start(manager, tmp_path / "anything", owner="Roll")
+        assert ownership.is_shadow("Roll") is False
+        assert shadow_manager.bindings() == {}
+
+    def test_package_source_without_init_is_rejected(self, tmp_path):
+        """包目录缺 __init__.py：装载失败，影子标记回滚"""
+        manager = self._manager_with_v1()
+        (tmp_path / "noinit").mkdir()
+        (tmp_path / "noinit" / "Core.py").write_text("x = 1\n", encoding="utf-8")
+
+        with pytest.raises(ShadowSourceError):
+            self._start(manager, tmp_path / "noinit")
+        assert shadow_manager.bindings() == {}
+        assert ownership.is_shadow("noinit") is False
+
+    def test_dismiss_runs_on_unload_and_purges_alias(self, tmp_path):
+        """放弃影子：走标准卸载（on_unload 执行）、别名模块键被清理"""
+        import sys
+
+        from ErisPulse.Core.constants import SHADOW_MODULE_PREFIX
+
+        manager = self._manager_with_v1()
+        src = tmp_path / "roll_v2"
+        self._write_pkg(src, "v2")
+        self._start(manager, src)
+        shadow = manager._modules["roll_v2"]
+
+        assert asyncio.run(shadow_manager.dismiss("Roll", manager)) is True
+
+        assert getattr(shadow, "unloaded", False) is True
+        assert "roll_v2" not in manager._loaded_modules
+        assert SHADOW_MODULE_PREFIX + "roll_v2" not in sys.modules
 
 
 # ==================== 异常层级 ====================
