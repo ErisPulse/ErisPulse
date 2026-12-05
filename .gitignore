@@ -2,6 +2,7 @@
 devs/videos
 main.py
 plugins/
+!tests/e2e/plugins/
 venvs
 config.full.example
 config.toml
@@ -251,3 +252,7 @@ docs/*/ai-support/skills*.zip
 # Cloudflare wrangler 本地状态
 .wrangler/
 .mimosa/
+
+# 端到端测试的 wheel 构建产物（由 build_scripts/make_wheels.py 按需生成）
+tests/e2e/installed_sources/site-packages/
+tests/e2e/installed_sources/dist/
