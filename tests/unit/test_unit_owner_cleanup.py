@@ -14,6 +14,7 @@ from ErisPulse.Core.adapter import AdapterManager
 from ErisPulse.Core.Event import overrides, session_type
 from ErisPulse.Core.Event.wrapper import register_event_mixin, unregister_platform_event_methods
 from ErisPulse.Core.router import RouterManager
+from ErisPulse.runtime import resource_track
 from ErisPulse.runtime.context import owner_scope
 
 
@@ -334,3 +335,40 @@ class TestReclaimFailureLogging:
             assert "alpha" not in (overrides_module.command.get("log_test_owner") or {})
         finally:
             overrides_module.clear()
+
+
+class _Releasable:
+    """合作式登记资源的最小实现（ownership.track 契约：须提供 release()）"""
+
+    def release(self):
+        return None
+
+
+@pytest.mark.unit
+class TestOrphanScanFrameworkOwners:
+    """孤儿扫描：框架自有 owner（FRAMEWORK_OWNERS）名下资源不算泄漏"""
+
+    def test_framework_owner_with_resources_is_not_orphan(self):
+        from ErisPulse.Core.constants import FRAMEWORK_OWNERS
+        from ErisPulse.Core.ownership import ownership
+
+        with owner_scope("transcript"):
+            resource_track.track(_Releasable())
+        try:
+            assert "transcript" in FRAMEWORK_OWNERS
+            owners = [item["owner"] for item in ownership.orphans()]
+            assert "transcript" not in owners
+        finally:
+            asyncio.run(resource_track.release_owner_tracked("transcript"))
+
+    def test_unregistered_owner_with_resources_is_orphan(self):
+        from ErisPulse.Core.ownership import ownership
+
+        ghost = "ghost_owner_for_orphan_test"
+        with owner_scope(ghost):
+            resource_track.track(_Releasable())
+        try:
+            owners = [item["owner"] for item in ownership.orphans()]
+            assert ghost in owners
+        finally:
+            asyncio.run(resource_track.release_owner_tracked(ghost))

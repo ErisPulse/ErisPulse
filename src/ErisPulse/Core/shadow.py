@@ -45,6 +45,7 @@ from .constants import (
 )
 from .i18n import i18n
 from .logger import logger
+from .ownership import ownership
 
 __all__ = [
     "ShadowLedger",
@@ -429,15 +430,13 @@ class ShadowManager:
 
     def bind(self, real_name: str, shadow_owner: str) -> None:
         """
-        登记 绑定关系（影子启动成功后调用；同时向归属权登记影子状态）
+        登记 绑定关系（影子启动成功后调用；影子 owner 标记在 :meth:`start`
+        装载前已登记）
 
         :param real_name: 原模块名
         :param shadow_owner: 影子 owner 名
         """
         self._shadows[real_name] = {"shadow_owner": shadow_owner}
-        from .ownership import ownership
-
-        ownership.register_shadow(shadow_owner)
 
     def unbind(self, shadow_owner: str) -> "str | None":
         """
@@ -446,8 +445,6 @@ class ShadowManager:
         :param shadow_owner: 影子 owner 名
         :return: 对应原模块名（未绑定为 None）
         """
-        from .ownership import ownership
-
         ownership.unregister_shadow(shadow_owner)
         real = self.real_name_of(shadow_owner)
         if real is not None:
@@ -482,8 +479,10 @@ class ShadowManager:
         if sdk is None:
             return
         try:
-            if owner[:1].isalpha() and owner.isidentifier() and hasattr(sdk, owner):
-                delattr(sdk, owner)
+            if owner[:1].isalpha() and owner.isidentifier():
+                # 只认实例字典里的直接属性：sdk.__getattr__ 对缺失属性会记录
+                # 错误日志，hasattr 会触发该日志
+                vars(sdk).pop(owner, None)
         except Exception:
             pass
 
@@ -509,12 +508,12 @@ class ShadowManager:
         :param source: 新版代码路径（目录含 ``__init__.py`` 或单 ``.py`` 文件）
         :param manager: 模块管理器实例
         :param sdk: SDK 实例
-        :param owner: 影子 owner 名（默认取路径名，非法时回退
-                      ``f"{real_name}_shadow"``）
+        :param owner: 影子 owner 名（默认取路径名；路径名为空、非法或与原模块名
+                      相同时回退 ``f"{real_name}_shadow"``）
         :param loader: 模块加载器实例（None 时自动取 ``sdk._module_loader``）
         :return: 影子 owner 名
         :raises ShadowStateError: 原模块未加载 / 影子已存在
-        :raises ShadowSourceError: 源路径无效 / 加载器缺失 / 影子装载失败
+        :raises ShadowSourceError: 源路径无效 / 加载器缺失 / owner 与原模块同名 / 影子装载失败
 
         :example:
         >>> await sdk.module.shadow_start("roll", source="downloads/roll_v2")
@@ -529,10 +528,23 @@ class ShadowManager:
         if not src.exists():
             raise ShadowSourceError(f"shadow source path not found: {src}")
 
+        explicit_owner = bool(owner)
         owner = owner or src.stem.strip() or f"{real_name}_shadow"
         owner = "".join(ch if (ch.isalnum() or ch == "_") else "_" for ch in owner)
         if not owner or not owner[0].isalpha():
             owner = f"{real_name}_shadow"
+        if owner == real_name:
+            # 源目录名与模块名相同是常态（上传同名 whl 时源目录即包名）；
+            # 显式传入的同名 owner 属调用方错误
+            if explicit_owner:
+                raise ShadowSourceError(
+                    f"shadow owner '{owner}' must differ from the shadowed module name"
+                )
+            owner = f"{real_name}_shadow"
+
+        # 影子标记须先于装载：命令分流 / 路由屏蔽 / 生命周期静默在注册时刻
+        # 判定 is_shadow
+        ownership.register_shadow(owner)
 
         # 从源路径导入新版代码（复用插件加载器的导入与类识别机制；
         # 建议源放在 plugins 目录之外——plugins 内的同名/同代码文件会被
@@ -541,10 +553,17 @@ class ShadowManager:
             loader = getattr(sdk, "_module_loader", None)
         plugin_loader = getattr(loader, "_plugin_loader", None) if loader else None
         if plugin_loader is None:
+            ownership.unregister_shadow(owner)
             raise ShadowSourceError("plugin loader unavailable; cannot import shadow source")
 
-        module_obj = plugin_loader._load_plugin(owner, src)
+        # 包目录经别名键导入（源常与已安装包同名，直接按名导入会命中
+        # sys.modules 中的旧版）；单 .py 文件本身按显式路径导入
+        if src.is_dir():
+            module_obj = plugin_loader._load_shadow_plugin(owner, src)
+        else:
+            module_obj = plugin_loader._load_plugin(owner, src)
         if module_obj is None:
+            ownership.unregister_shadow(owner)
             raise ShadowSourceError(f"shadow source '{src}' contains no loadable module class")
         v_info = module_obj.moduleInfo
         v_class = v_info["module_class"]
@@ -558,6 +577,7 @@ class ShadowManager:
                 manager.unregister(owner)
             except Exception:
                 pass
+            ownership.unregister_shadow(owner)
             raise
 
         instance = manager.get(owner)
@@ -582,6 +602,32 @@ class ShadowManager:
         self.bind(real_name, owner)
         logger.info(i18n.t("core.shadow.started", owner=owner, real_name=real_name))
         return owner
+
+    async def _retire_shadow(self, shadow_owner: str, manager: Any, *, purge: bool) -> None:
+        """
+        {!--< internal-use >!--}
+        退场影子实例：标准卸载管线（``on_unload`` + 归属资源回收），随后删除注册存根；
+        影子 owner 的影子标记在调用期间保持有效——卸载产生的生命周期事件按静默
+        规则不广播
+
+        :param shadow_owner: 影子 owner 名
+        :param manager: 模块管理器实例
+        :param purge: 是否一并清理 ``sys.modules``（转正路径须为 False：新版类随后
+            以真名注册加载，其模块对象须保持在册）
+        """
+        try:
+            if not await manager.unload(shadow_owner, purge=purge):
+                raise RuntimeError("unload returned False")
+            if not purge:
+                manager.unregister(shadow_owner)
+            return
+        except Exception as e:
+            logger.warning(i18n.t("core.shadow.retire_unload_failed", owner=shadow_owner, error=e))
+        await ownership.reclaim(shadow_owner)
+        try:
+            manager.unregister(shadow_owner)
+        except Exception:
+            pass
 
     # ---- 转正 / 放弃 / 对比 ----
 
@@ -639,6 +685,11 @@ class ShadowManager:
         v2_meta["source"] = "shadow_promoted"
         v2_info["meta"] = v2_meta
 
+        # 影子实例先退场：新版以真名加载前释放影子占用的事件处理器与运行态，
+        # 避免新旧两个实例同时对真实事件作出响应
+        await self._retire_shadow(shadow_owner, manager, purge=False)
+        self.unbind(shadow_owner)
+
         try:
             manager.register(real_name, v2_class, v2_info)
             if not await manager.load(real_name):
@@ -653,18 +704,6 @@ class ShadowManager:
             await loader._restore_failed_dependents(dep_snapshots, manager, sdk)
             return False
 
-        # 转正成功：回收影子资源（旧事件处理器/账本随之失效）并解除绑定
-        try:
-            from .ownership import ownership as ownership_service
-
-            await ownership_service.reclaim(shadow_owner)
-        except Exception:
-            pass
-        try:
-            manager.unregister(shadow_owner)
-        except Exception:
-            pass
-        self.unbind(shadow_owner)
         self._cleanup_sdk_attr(sdk, shadow_owner)
         logger.info(i18n.t("core.shadow.promoted", real_name=real_name, owner=shadow_owner))
         return True
@@ -684,13 +723,8 @@ class ShadowManager:
         if not info:
             return False
         shadow_owner = info["shadow_owner"]
-        from .ownership import ownership as ownership_service
 
-        await ownership_service.reclaim(shadow_owner)
-        try:
-            manager.unregister(shadow_owner)
-        except Exception:
-            pass
+        await self._retire_shadow(shadow_owner, manager, purge=True)
         self.unbind(shadow_owner)
         try:
             from .Event import command as command_service
