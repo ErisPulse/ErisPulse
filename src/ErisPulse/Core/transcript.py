@@ -56,6 +56,7 @@ from .constants import (
     TRANSCRIPT_FLUSH_INTERVAL_SECS,
     TRANSCRIPT_FLUSH_MAX_BATCH,
     TRANSCRIPT_OUTBOUND_META_KEYS,
+    TRANSCRIPT_OWNER,
     TRANSCRIPT_RETENTION_INTERVAL,
     TRANSCRIPT_TABLE,
     TRANSCRIPT_TEXT_MAX_CHARS,
@@ -483,7 +484,7 @@ class TranscriptManager:
         try:
             from ..runtime.tasks import spawn_background
 
-            spawn_background(self._flush_loop(), owner="transcript")
+            spawn_background(self._flush_loop(), owner=TRANSCRIPT_OWNER)
         except Exception:
             with self._buffer_lock:
                 self._flusher_started = False
