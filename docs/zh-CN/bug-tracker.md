@@ -1259,10 +1259,10 @@ _apply_rate_limit 解析 window=3600（100/hour）
 **问题**: 按 `advanced/scope.md` 配置示例的写法在 `config.toml` 里拉黑用户——`[ErisPulse.scope.identity.users.<平台>]` 节下直接写 `deny = ["u_bad", "spam_*"]`——启动后**不生效且无任何告警**，被「拉黑」的用户照常触发命令与处理器。
 **原因**: 实现的身份绑定解析（`ScopeManager._is_identity_binding`）只识别「用户 ID 作表名 + 布尔值」的形态（`[ErisPulse.scope.identity.users.<平台>."u_bad"]` / `deny = true`）；对列表值返回 `None`。按示例写法，`allow` / `deny` 两个键被当成用户 ID、值是列表而非布尔，整段规则被跳过。同一示例的会话级（`scope.md:91-92`）用的是正确形态，文档自相矛盾。面板走运行时 API `set_identity`，产出正确形态，不受影响。
 **影响版本**: 文档自引入该示例起
-**修复版本**: 待修复
-**修复内容**: 待定：修正文档示例；实现侧对「平台节下出现 `allow` / `deny` 列表」的形态给出告警。
-**发现日期**: 2026/12/05
-**回归测试**: tests/e2e/scenarios/scope_rules.py（正确形态的行为基线）
+**修复版本**: 2.13.0
+**修复内容**: 修正 `scope.md` 的两处示例（配置文件一节、身份维度一节的「例外放行」示例）为「身份 ID 作表名 + 布尔值」；实现侧在装配配置树时检测身份维度平台节之下直接出现 `allow` / `deny` 键的形态，告警并给出正确层级的示例。解析行为不变：错位写法的规则仍不生效。
+**修复日期**: 2026/12/05
+**回归测试**: tests/unit/test_unit_scope.py::TestIdentityBindingLayoutWarning；tests/e2e/scenarios/scope_rules.py（正确形态的行为基线）
 
 **严重性**: 🟡 中等（按文档配置的访问控制不生效，且无任何提示；不影响未使用该功能的部署）
 **类型**: 配置系统 / 事件系统
