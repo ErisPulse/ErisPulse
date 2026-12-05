@@ -1293,10 +1293,10 @@ _apply_rate_limit 解析 window=3600（100/hour）
 **问题**: 模块用 `@sdk.lifecycle.on(...)` 注册的同步钩子若声明了 `Depends.module(...)` 依赖，事件经同步链路（`lifecycle.emit_sync`，如配置监视线程广播的 `config.updated`）触发时**钩子整体不执行**，仅留一条错误日志。文档写明依赖注入覆盖生命周期钩子，未提此限制。异步链路（`lifecycle.emit`）与同步依赖均正常。
 **原因**: `Depends.module` 生成的依赖函数恒为协程函数；同步分发链 `call_with_depends_sync` 只支持同步依赖，遇到协程依赖抛 `TypeError`，分发器捕获后跳过该处理器。
 **影响版本**: `Depends.module` 引入起
-**修复版本**: 待修复
-**修复内容**: 待定：同步链上对异步依赖调度到事件循环执行，或注册期拒绝该组合并在文档写明。
-**发现日期**: 2026/12/05
-**回归测试**: tests/e2e/scenarios/di_depends.py
+**修复版本**: 2.13.0
+**修复内容**: 同步分发链上，声明了协程依赖的处理器（无论其自身同步或异步）整体调度到事件循环执行，依赖在调度后解析；处理器自身抛出的异常仍按处理器错误留痕。同步入口 `sdk.module.disable()` 调用的 `on_unload` 保持内联执行，不支持异步依赖。
+**修复日期**: 2026/12/05
+**回归测试**: tests/unit/test_unit_lifecycle.py::TestSyncDispatchWithAsyncDepends；tests/e2e/scenarios/di_depends.py
 
 **严重性**: 🟢 轻微（冷门组合；异步链路与同步依赖不受影响）
 **类型**: 事件系统
