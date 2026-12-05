@@ -489,7 +489,7 @@
           "icon": "fa-fire"
         },
         {
-          "title": "Теневые модули и постепенный переход",
+          "title": "Теневые модули и постепенный запуск",
           "path": "advanced/shadow.md",
           "level": 1,
           "icon": "fa-eye"

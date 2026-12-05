@@ -90,27 +90,26 @@
 ## Статистический обзор
 
 | Уровень серьезности | Количество |
-|---------------------|------------|
-| 🔴 Критический | 17 |
-| 🟡 Средний | 28 |
-| 🟢 Легкий | 5 |
-| **Всего** | **50** |
+|--------------------|------------|
+| 🔴 Критический     | 19         |
+| 🟡 Средний        | 32         |
+| 🟢 Незначительный  | 8          |
+| **Всего**         | **59**     |
 
-| Тип | Количество |
-|-----|------------|
-| Система событий | 13 |
-| Система конфигурации | 14 |
-| Адаптеры | 6 |
-| CLI | 5 |
-| Хранилище | 4 |
-| Система загрузки | 4 |
-| Маршрутизация | 2 |
-| Клиент | 1 |
-| Время выполнения | 1 |
+| Тип                | Количество |
+|--------------------|------------|
+| Система событий    | 13         |
+| Система конфигурации| 13         |
+| Адаптеры           | 9          |
+| Система загрузки   | 7          |
+| CLI                | 5          |
+| Хранилище          | 5          |
+| Рантайм            | 4          |
+| Маршрутизация      | 2          |
+| Клиент            | 1          |
 
-> Примечание: Один баг может относиться к нескольким типам, таблица приведена по основному типу.  
-> Примечание: Номера BUG-028 / BUG-031 отсутствуют (были отменены при регистрации, для сохранения стабильности существующих номеров не возвращаются и не перенумеровываются).  
----
+> Примечание: Один баг может относиться к нескольким типам, в таблице указан первый тип, по которому отмечен каждый баг. Статистика охватывает все записи (включая исторические).
+> Примечание: Номера багов BUG-028 / BUG-031 отсутствуют (были отменены при регистрации, для сохранения стабильности существующих номеров не переиспользуются).
 
 ## Исправленные ошибки
 
@@ -882,324 +881,434 @@ _apply_rate_limit разбирает window=3600 (100/hour)
 
 ---
 
-### [BUG-034] Связь persist=False в области действия была тихо перезаписана произвольными последующими конфигурационными записями
+### [BUG-034] Scope persist=False runtime bindings silently overwritten by arbitrary subsequent config writes
 
-**Проблема**: `scope.set_module(..., persist=False)` и другие записи во время выполнения изменяют только `_data` в памяти; но scope подписывается на события `config.set` / `config.updated`, и любая запись конфигурации (например, при загрузке модуля) вызывает повторное построение дерева конфигурации из файла конфигурации, при этом все предыдущие связанные во время выполнения записи тихо теряются (возвращаются к значению по умолчанию), и нет никаких предупреждающих сообщений. Сценарии, зависящие от связей во время выполнения (например, переключатели "только во время выполнения" в Dashboard, динамическое отключение модуля во время выполнения) возвращаются к предыдущему поведению после записи конфигурации в независимом модуле.
+**Problem**: `scope.set_module(..., persist=False)` and similar runtime writes only modify memory `self._data`; however, scope subscribes to `config.set` / `config.updated` events, and any code writing configuration (e.g., a module loading and writing its default configuration) triggers scope to rebuild the configuration tree from the config file, silently discarding all previous runtime bindings (reverting to default allow), with no log warning. Scenarios depending on runtime bindings (e.g., Dashboard "runtime-only" switches, module runtime dynamic disable) revert behavior after unrelated module config writes.
 
-**Причина**: Корневая цепочка: `scope.set/delete(persist=False)` изменяет только `_data` в памяти (в `Core/scope.py`) → любая `setConfig` вызывает событие `config.set` → `_on_config_updated` безусловно вызывает `_load_config()` → `_apply_tree()` заменяет `self._data = {...}` полностью → связанные во время выполнения записи, не содержащиеся в файле конфигурации, теряются.
+**Cause**: Root chain: `scope.set/delete(persist=False)` only writes memory (`Core/scope.py`) → Any `setConfig` triggers `config.set` event → `_on_config_updated` unconditionally `_load_config()` → `_apply_tree()` replaces `self._data = {...}` as a whole → Runtime bindings not in the config file are discarded.
 
-**Версии, затронутые**: 2.8.0-dev.1 - 2.8.0-dev.2
-**Версия, в которой исправлено**: 2.8.0-dev.2
-**Содержание исправления**: Введена временная перекрывающая оболочка `_runtime_overrides` (с токеном удаления): записи и удаления `persist=False` записываются в оболочку, `apply_tree()` восстанавливает постоянный слой, затем воспроизводит записи в порядке их ввода, обеспечивая сохранение правил во время выполнения после любой записи конфигурации; записи и удаления `persist=True` очищают соответствующие записи перекрытия (приоритет пользовательского постоянного поведения); `config.set` фильтруется по ключу события, `config.updated` сравнивает новые и старые узлы scope, и перестраивается только при фактическом изменении scope (включая избегание очистки LRU-кэша из-за нерелевантных записей); добавлен `unregister_by_owner()` для очистки по умолчанию при выгрузке модуля. Аналогичная проблема с `persist=False` в `Core.Event.overrides` была исправлена с помощью архитектуры перекрытия.
-**Дата исправления**: 2026/09/09
+**Affected Versions**: 2.8.0-dev.1 - 2.8.0-dev.2  
+**Fixed Versions**: 2.8.0-dev.2  
+**Fix Content**: Introduce a runtime override layer `_runtime_overrides` (with delete sentinel): `persist=False` writes/Deletes are recorded in the override layer, and `_apply_tree()` rebuilds the persistent layer and replays in write order, keeping runtime rules effective after any config write; `persist=True` writes/Deletes clear corresponding override records (user persistence semantics take precedence); `config.set` is filtered by event key, `config.updated` compares new and old scope nodes, and rebuilds only when scope actually changes (with LRU cache invalidation avoidance for irrelevant writes); `unregister_by_owner()` is added for cleanup by module unload caller. `Core.Event.overrides` has a similar issue with persist=False runtime overrides, which is also fixed with the override layer architecture.
+**Fix Date**: 2026/09/09
 
-**Шаги воспроизведения**: ① `scope.set_module("testplat", blocked=["TestB"], persist=False)` → возвращает False; ② произвольный модуль выполняет `config.setConfig("HelpModule", {...})` → вызывает перестройку scope; ③ `scope.is_allowed("testplat", None, "TestB")` возвращает True (ожидается False).
-**Связано**: Issue #432
-**Тесты**: `tests/unit/test_unit_scope.py::TestRuntimeOverrideSurvival` (сохранение при нерелевантных записях/воспроизведение дерева/токен удаления/очистка при persist=True/точечное отключение/очистка по owner)
+**Reproduction Steps**: ① `scope.set_module("testplat", blocked=["TestB"], persist=False)` → returns False; ② Any module executes `config.setConfig("HelpModule", {...})` → triggers scope rebuild; ③ `scope.is_allowed("testplat", None, "TestB")` returns True (expected to still be False).  
+**Related**: Issue #432  
+**Regression Test**: `tests/unit/test_unit_scope.py::TestRuntimeOverrideSurvival` (survival of irrelevant writes, replay after tree rebuild, delete sentinel, persistent clear, precise invalidation, owner cleanup)
 
-**Серьезность**: 🟡 Средняя
-**Тип**: Система конфигурации / во время выполнения
-
----
-
-### [BUG-035] Элементы select в панели конфигурации отображаются как [object Object]
-
-**Проблема**: В веб-интерфейсе конфигурации элементы select отображаются как `[object Object]` (например, динамически генерируемые стили цветовой схемы); необъявленные поля типа dict (например, `stalker_mode`, `knowledge_base` и другие вложенные секции конфигурации) отображаются в текстовом поле как `[object Object]`, что делает невозможным их просмотр и редактирование.
-
-**Причина**: Две независимые ошибки: ① анализатор i18n фреймворка `_resolve_i18n_text` восстанавливает только словари с ключом `i18n`, и если метка опции — это словарь только с `default` (без ключа i18n, динамический текст), он возвращается без изменений, и фронтенд `esc(label)` приводит к строке `[object Object]`; ② раздел рендеринга Dashboard только для массивов делает JSON textarea, значения dict попадают в текстовое поле и приводятся к `String()`. Кроме того, если модуль неправильно объявляет `_schema_meta` как обычное поле dataclass (без аннотации `ClassVar`), оно попадает в schema и усугубляет путаницу.
-
-**Версии, затронутые**: 2.7.0 - 2.8.0-dev.2
-**Версия, в которой исправлено**: 2.8.0-dev.2
-**Содержание исправления**: ① `_resolve_i18n_text` поддерживает словари только с `default`, восстанавливая их в текст; ② в схеме/шаблоне/значениях по умолчанию/заполнении/валидации фреймворка всегда исключаются поля с подчеркиванием; ③ рендеринг Dashboard для опций select label объекта, `default` имеет приоритет, поля dict/table рендерятся как JSON textarea (сохранение по `tp=object` JSON.parse для обратного чтения, полный обмен).
-**Дата исправления**: 2026/09/09
-
-**Тесты**: `tests/unit/test_unit_config.py::TestResolveI18nDefaultOnlyDict`, `TestSchemaUnderscoreFieldExclusion`
-
-**Серьезность**: 🟡 Средняя
-**Тип**: Система конфигурации
+**Severity**: 🟡 Medium  
+**Type**: Configuration System / Runtime
 
 ---
 
-### [BUG-036] Запись конфигурации в общую директорию с несколькими экземплярами иногда терпит неудачу (ENOENT)
+### [BUG-035] Configuration panel select options and dict fields render as [object Object]
 
-**Проблема**: В сценарии развертывания Docker (несколько контейнеров, монтирующих одну и ту же директорию конфигурации на хосте), логи периодически содержат две последовательные записи `Failed to write configuration file ... [Errno 2] No such file or directory: '...config.toml.tmp' -> '...config.toml'`. Эта запись конфигурации отбрасывается (старая конфигурация сохраняется, без потерь), функциональность не нарушается, но повторяющиеся предупреждения мешают отладке, и записываемые конфигурационные параметры должны ждать следующей записи, чтобы сохраниться на диск.
+**Problem**: In the WebUI configuration panel, select field options dropdown displays `[object Object]` (e.g., dynamically generated color style options); dict fields without declared control types (e.g., `stalker_mode`, `knowledge_base`, etc., nested configuration sections) display `[object Object]` in text boxes, making them impossible to view or edit normally.
 
-**Причина**: Корневая цепочка: `_flush_config` / `setConfigTemplate` используют **фиксированное имя** временного файла `config.toml.tmp` для хранения новой информации, `write()` без `fsync` сразу переименовывает → два экземпляра ErisPulse, разделяющие одну и ту же директорию конфигурации, могут `open("w")` контейнера B **обрезать** временный файл, который контейнер A пытается записать → при переименовании A целевой файл уже был взят или содержимое обрезано B, возникает ошибка ENOENT (как в логах пользователя). В отчетированных случаях отображается только предупреждение о неудачной записи (старая конфигурация сохраняется); если последовательность более экстремальна, `rename` может вывести пустой или полуобрезанный `config.toml` (потенциальный риск, не наблюдался в реальных условиях). В одиночном экземпляре ext4 с задержкой выделения также существует "окно сбоя", когда метаданные `rename` появляются до записи блоков данных (SIGKILL / отключение питания). `_file_lock` является `threading.RLock` внутри процесса, не ограничивает перекрестные процессы/контейнеры.
+**Cause**: Two independent defects: ① The framework i18n parser `_resolve_i18n_text` only restores dictionaries with an `i18n` key; when option labels are dictionaries with only a `default` key (dynamic text without an i18n key), they are passed through as-is, and the frontend `esc(label)` string coercion results in `[object Object]`; ② The Dashboard rendering branch only treats array types as JSON textarea, and dict values fall into the plain text input branch and are `String()` coerced. Additionally, if a module mistakenly declares `_schema_meta` as a regular dataclass field (missing `ClassVar` annotation), it enters the schema as a configuration field, exacerbating confusion.
 
-**Версии, затронутые**: 2.2.0-dev.0 - 2.8.0
+**Affected Versions**: 2.7.0 - 2.8.0-dev.2  
+**Fixed Versions**: 2.8.0-dev.2  
+**Fix Content**: ① `_resolve_i18n_text` supports dictionaries with only a `default` key, restoring them to text; ② Schema/template/default value/populate/validation in the framework consistently excludes fields with leading underscores (harmless misdeclaration); ③ Dashboard renders select option label objects as fallback (prioritizing `default`), and dict/table fields are rendered as JSON textarea (saving path as `tp=object`, parsed back with JSON.parse for complete round-trip).
+**Fix Date**: 2026/09/09
 
-**Версия, в которой исправлено**: 2.8.1
+**Regression Test**: `tests/unit/test_unit_config.py::TestResolveI18nDefaultOnlyDict`, `TestSchemaUnderscoreFieldExclusion`
 
-**Содержание исправления**: Запись конфигурации объединяется в `_atomic_write_text()`: `mkstemp` создает уникальный временный файл в одной директории (устраняет конфликт фиксированных имен, в многоконтейнерном случае сводится к last-writer-wins, больше нет ENOENT) → после записи `flush + fsync` для принудительной записи данных (устраняет "окно", когда `rename` выполнен, но данные не записаны) → `os.replace` атомарно заменяет цель (атомарно на POSIX/Windows, на диске всегда либо целые старые данные, либо целые новые); дополнительно `fsync` каталога на POSIX. Три точки записи `_flush_config`, `setConfigTemplate`, миграция конфигурации в корень полностью переключены; логика очистки ошибочных путей перестроена с уникальным именем временного файла. Добавлена **детекция многоконтейнерного режима**: при запуске advisory lock (`flock` на POSIX / `msvcrt.locking` на Windows) уникально удерживает файл блокировки `.erispulse_config.lock` в директории конфигурации, если занят, выводит i18n-предупреждение (не блокирует запуск), блокировка автоматически освобождается ОС при завершении процесса, нет "призрачных" блокировок.
-
-**Дата исправления**: 2026/09/13
-
-**Шаги воспроизведения**: ① два контейнера, монтирующие одну и ту же директорию хоста `config/`, запущены одновременно ErisPulse; ② любой экземпляр вызывает запись конфигурации (например, регистрация модуля с конфигурацией по умолчанию); ③ в логах появляется предупреждение о неудачной записи с ошибкой ENOENT, эта запись отбрасывается (старая конфигурация сохраняется).
-
-**Связано**: Отчет пользователя (1Panel ×2 контейнера)
-
-**Тесты**: `tests/unit/test_unit_config_atomic_write.py` (полная запись содержимого/отсутствие временных файлов/сохранение оригинала при записи/двойная атомарная запись файлов/создание файла блокировки/многоконтейнерное предупреждение/атомарная миграция)
-
-**Серьезность**: 🟢 Легкая
-
-**Тип**: Система конфигурации
+**Severity**: 🟡 Medium  
+**Type**: Configuration System
 
 ---
 
-### [BUG-037] Имена команд с пробелами после регистрации никогда не могут быть вызваны
+### [BUG-036] Configuration write failures when multiple instances share a config directory (ENOENT)
 
-**Проблема**: Регистрация подкоманды с именем, разделенным пробелами (например, `@command("admin add")`), после чего команда может быть зарегистрирована и отображена в списке помощи, но при отправке пользователем `/admin add` бот никогда не отвечает — ввод распознается как токен `admin` с параметром `["add"]`; если токен `admin` также не зарегистрирован, ответа не будет. Только при использовании точечного именования (например, `admin.reload`, как единый токен) можно избежать проблемы.
+**Problem**: In Docker deployment scenarios (multiple containers mounted to the same host config directory), logs occasionally show two consecutive lines of `Failed to write configuration file ... [Errno 2] No such file or directory: '...config.toml.tmp' -> '...config.toml'`. This configuration write is discarded (old configuration is fully preserved, no configuration loss is observed), functionality is unaffected, but repeated alerts interfere with troubleshooting, and the configuration items to be written must wait for the next write to be written to disk.
 
-**Причина**: Корневая цепочка: `CommandHandler.__call__` сохраняет любое имя команды (включая формат с пробелами) в плоский `self.commands` → при распределении `_try_execute_command` только первый токен сообщения сопоставляется (`cmd_name = parts[0]`) → имя команды с несколькими токенами как ключ в словаре никогда не найдется. Пространства имен при регистрации и сопоставлении не согласованы, и нет никаких предупреждений при регистрации (тихая ошибка).
+**Cause**: Root cause chain: `_flush_config` / `setConfigTemplate` uses a **fixed-name** temporary file `config.toml.tmp` to carry new content, and after `write()` does not `fsync` before `rename()`. When two ErisPulse instances share the same configuration directory, B instance `open("w")` may **truncate** the temporary file that A instance is writing → A rename fails because the target has been taken or truncated by B, reporting ENOENT (i.e., the two error lines in the user logs). In reported cases, only write failure alerts are shown (old configuration is preserved); if the timing is more extreme, rename may output an empty/half-truncated `config.toml` (potential risk, not yet seen in real environments). In single-instance scenarios, ext4 delayed allocation also has a "rename metadata before data block is written" crash window (SIGKILL / power loss). `_file_lock` is a process-level `threading.RLock`, which has no constraint on cross-process/cross-container writes.
 
-**Версии, затронутые**: С момента введения системы команд - 2.8.0
+**Affected Versions**: 2.2.0-dev.0 - 2.8.0
 
-**Версия, в которой исправлено**: 2.8.1
+**Fixed Versions**: 2.8.1
 
-**Содержание исправления**: Сопоставление изменено на **максимальное префиксное сопоставление**: от самого длинного кандидата (`" ".join(parts[:n])`, n ограничено максимальным числом токенов зарегистрированных имен/别名 `_max_name_tokens`) постепенно уменьшается, при совпадении выполняется с оставшимися токенами как параметрами, нижестоящие области действия/ACL/перезапись/master/цепочка прав доступа естественно применяются к полному имени команды. Сопутствующая семантика: при наличии родительской и дочерней команды не зарегистрированная подкоманда вводится в родительскую команду (историческое поведение не меняется); если подкоманда не объявляет `permission`, она наследует ближайшую родительскую команду с объявленным правом доступа (защита родительской команды защищает все ее подкоманды); при регистрации только однотокеновой команды сопоставление происходит в первом этапе, расходы на распределение остаются такими же, как и раньше. `unregister` / `unregister_by_owner` / полная очистка также поддерживают кэш числа токенов.
+**Fix Content**: Configuration writes are unified to `_atomic_write_text()`: generate a unique temporary file per process using `mkstemp` in the same directory (eliminating fixed-name contention, multiple instances degrade to last-writer-wins, no more ENOENT) → After writing, `flush + fsync` forces data to disk (eliminating the "rename is effective, data is not written" window) → `os.replace` atomically replaces the target (atomic on POSIX/Windows, either complete old content or complete new content on disk at any moment); fsync the configuration directory on POSIX. Three write points: `_flush_config`, `setConfigTemplate`, root directory configuration migration are all switched; exception path cleanup logic is refactored with the unique temporary file name. Added **multi-instance detection**: On startup, an advisory lock (POSIX `flock` / Windows `msvcrt.locking`) exclusively holds the configuration directory lock file `.erispulse_config.lock`, outputs an i18n warning if occupied (does not block startup), and the lock is automatically released by the OS when the process exits, with no ghost locks.
 
-**Дата исправления**: 2026/09/13
+**Fix Date**: 2026/09/13
 
-**Шаги воспроизведения**: ① в модуле `@command("admin add")` регистрируется; ② отправляется `/admin add x`; ③ до исправления нет ответа (или принимается `/admin` с параметром `["add"]`), после исправления `admin add` вызывается, и `get_command_args()` возвращает `["x"]`.
+**Reproduction Steps**: ① Two containers mount the same host `config/` directory and run ErisPulse simultaneously; ② Trigger a configuration write (e.g., module registering default configuration) on any instance; ③ Observe the log showing ENOENT write failure alerts, and this write is discarded (old configuration is preserved).
 
-**Тесты**: `tests/unit/test_unit_command_subcommand.py` (максимальное префиксное сопоставление/только подкоманда вызывается/трехуровневая вложенность/чувствительность к регистру в двух режимах/одиночные и множественные токены/события с полным именем/жизненный цикл с полным именем/наследование прав доступа/ACL glob с полным именем/master/откат при отмене и пересчет кэша)
+**Related**: User report (1Panel container ×2)
 
-**Серьезность**: 🟡 Средняя
+**Regression Test**: `tests/unit/test_unit_config_atomic_write.py` (complete content write / no temporary file residue / write failure preserves original file / double instance concurrent write always produces valid file / lock file creation / multi-instance warning / atomic migration write)
 
-**Тип**: Система событий
+**Severity**: 🟢 Minor
 
----
-
-### [BUG-038] Запись persist=False была сохранена в диск вместе с произвольной записью persist=True, модуль после выгрузки восстанавливается с диска
-
-**Проблема**: Запись persist=False (документация обещает, что она не сохраняется на диск, теряется при перезапуске, очищается при выгрузке модуля) будет сохранена в пользовательский `config.toml` вместе с любой произвольной записью persist=True (значение по умолчанию, например, `set_module` модуля / сохранение конфигурации в веб-интерфейсе); после того как модуль выгружает и удаляет эту запись, при следующем перезагрузке конфигурации эта запись все еще восстанавливается с диска и продолжает действовать, и даже после перезапуска процесса она по-прежнему существует — в противоречие с семантикой "запись persist=False не сохраняется на диск", и это крайне трудно отследить.
-
-**Причина**: Корневая цепочка: `ScopeManager.set()` сначала записывает значение в дерево конфигурации в памяти `_data` (записи persist=False также записываются напрямую в `_data`) → ветвь persist записывает **всё дерево `_data`** в виде снимка для дифференциальной записи в `update_erispulse_config` → в снимке смешиваются значения persist=False. `delete(persist=True)` аналогично: передает живую ссылку на `_data` родительского узла в очередь задержки, и в период задержки записи, изменения других ключей в этом узле могут быть записаны на диск, и живая ссылка существует в очереди задержки, создавая окно перекрестного загрязнения.
-
-**Версии, затронутые**: 2.8.0-dev.2 - 2.9.0-dev.0
-
-**Версия, в которой исправлено**: 2.9.0-dev.2
-
-**Содержание исправления**: Введено базовое дерево persist `_persisted_tree` (обновляется с дерева, загруженного с диска и проверенного) как зеркало диска: `set(persist=True)` применяет изменения только к базовому дереву и отправляет дифференциальную запись, записи persist=False никогда не попадают в постоянное содержимое; "запись и немедленное чтение" восстанавливается напрямую из окончательного состояния памяти, без повторного построения дерева, чтобы не загрязнять базовое дерево. `delete(persist=True)` аналогично: применяет удаление к базовому дереву и передает глубокую копию поддерева базового дерева в слой постоянного хранения; `set_action` полностью заменяет семантику, сначала удаляя по правилу, затем записывая, старые ключи правил не остаются в постоянном содержимом.
-
-**Дата исправления**: 2026/09/27
-
-**Шаги воспроизведения**: ① в модуле выполняется `scope.set("bots.p.debug_mode", {"blocked": ["X"]}, persist=False)`; ② вызывается произвольная запись persist=True (например, другой модуль вызывает `set_module`); ③ открывается `config/config.toml`, видно, что `debug_mode` была записана (до исправления); ④ после выгрузки модуля (запись persist=False удалена) вызывается перезагрузка конфигурации, `scope.get("bots.p.debug_mode")` по-прежнему возвращает привязанное значение.
-
-**Тесты**: `tests/unit/test_unit_scope.py::TestPersistBaseline` (запись persist=False не сохраняется при нерелевантной записи persist=True / после выгрузки и перезагрузки конфигурации не восстанавливается / удаление передает поддерево базового дерева без родительских ключей persist=False / set_action заменяет без остаточных ключей / конфигурация cache_size применяется)
-
-**Серьезность**: 🔴 Серьезная
-
-**Тип**: Система конфигурации
+**Type**: Configuration System
 
 ---
 
-### [BUG-039] Чтение и запись несовместимы при одновременном использовании полной записи и точечной записи (потеря точечной записи)
+### [BUG-037] Command names with spaces cannot be triggered after registration
 
-**Проблема**: В окне задержки записи, когда одновременно используются полная запись (`setConfig("Mod", {...})`, например, `BaseModule.cfg` сохраняется) и точечная запись (`setConfig("Mod.key", v)`, например, конфигурация горячей замены / инструмент тестирования перезаписывает) есть два варианта: вариант A (чтение) — `getConfig("Mod")` возвращает старый снимок полной записи, не видя более поздней точечной перезаписи (точечный путь чтения работает нормально); вариант B (запись, более серьезный) — точечная запись происходит до полной записи (инструмент тестирования вставляет перезапись → модуль `self.cfg = ...` сохраняет) → flush применяет измененные ключи в порядке вставки, полная запись заменяет весь раздел, **точечная перезапись теряется на диске навсегда**. Комбинация "горячая замена конфигурации + сохранение модуля во время выполнения" в продакшене может вызвать это, и это не связано с тестовой средой (обнаружено в тестах ErisPulse-DailyCard).
+**Problem**: After registering subcommands with multi-token command names separated by spaces (e.g., `@command("admin add")`), the command can be registered normally and appears in the help list, but when the user sends `/admin add`, the bot never responds— the input is matched as `admin` + parameter `["add"]` by the parent token command; if the parent token is also unregistered, there is no response at all. Only when using dot-separated naming (e.g., `admin.reload`, treated as a single token) can this be avoided.
 
-**Причина**: `getConfig` первый этап (точное совпадение `_dirty_keys`) возвращает `return self._dirty_keys[key]`, полностью обходя четвертый этап `_dirty_overlay` потомков; `_flush_config` применяет измененные ключи в порядке вставки `_dirty_keys`, полная запись оказывается после точечной записи, и точечное значение удаляется. Кроме того: первый этап возвращает ссылку на объект в очереди, изменение возвращенного словаря напрямую изменяет состояние на диске.
+**Cause**: Root cause chain: `CommandHandler.__call__` stores any command name (including space-separated forms) as-is in the flat `self.commands` dictionary → During dispatch, `_try_execute_command` only matches the first token of the message (`cmd_name = parts[0]`) → Multi-token command names as dictionary keys are never found. The registration and matching phases have inconsistent assumptions about the command name space, and there is no registration-time warning (silent failure).
 
-**Версии, затронутые**: 2.6.0 - 2.9.0-dev.2
+**Affected Versions**: From the introduction of the command system to 2.8.0
 
-**Версия, в которой исправлено**: 2.9.0-dev.2
+**Fixed Versions**: 2.8.1
 
-**Содержание исправления**: В окне изменения объединяется семантика **специфичности приоритета** — точечные (более конкретные) значения приоритетнее, чем полные (более общие) значения, чтение и запись применяются одинаково: ① `getConfig` точное совпадение ожидаемого ключа, затем добавляет `_dirty_overlay` потомков (не словарь возвращается с поддеревом, с 3+4 краями сопоставления); ② `_flush_config` измененные ключи применяются в порядке глубины пути (родительские сначала, потомки потом, стабильная сортировка сохраняет порядок вставки). Стоимость: в одном окне изменения (около 5 секунд) полная запись не может заменить еще висящие точечные записи — после исправления чтение-изменение-запись естественно включает точечные значения, фактический охват крайне мал. ③ `getConfig` с изменяемыми значениями (точное совпадение / поддерево предка / объединение) возвращает `copy.deepcopy` для изоляции копии, не утечка внутренней ссылки очереди изменений; без очередного пути чтения и чистого кэш-чтения поведение не меняется.
+**Fix Content**: The matching layer is changed to **longest prefix matching**: Try from the longest candidate (`" ".join(parts[:n])`, with an upper limit of the maximum token count of registered command names/aliases cached as `_max_name_tokens`) and degrade step by step, executing with the remaining tokens upon match, and downstream scope/ACL/overriding/master/permission chains naturally apply to the full command name. Accompanying semantics: When parent and child commands coexist, unregistered child command inputs fall back to the parent command (unchanged historical behavior); when a child command does not declare `permission`, it inherits the nearest ancestor command's declared permission (protecting the parent command protects all its child commands); only when registering single-token commands is the first match achieved, and the dispatch overhead is consistent with the original. `unregister` / `unregister_by_owner` / full cleanup synchronously maintain the token count cache.
 
-**Дата исправления**: 2026/09/28
+**Fix Date**: 2026/09/13
 
-**Шаги воспроизведения**: ① `setConfig("FB.y", 1)`; ② `setConfig("FB", {"z": 2})`; ③ `force_save()` — до исправления на диске остался `[FB] z = 2` (y потеряно), после исправления `{"y": 1, "z": 2}`; вариант A: после шагов ① ② без сохранения `getConfig("FB")` — до исправления не содержит `y`, после исправления видно.
+**Reproduction Steps**: ① Register `@command("admin add")` in a module; ② Send `/admin add x`; ③ Before the fix, there is no response (or it is caught by the simultaneously registered `/admin` as a parameter), and after the fix, `admin add` is triggered and `get_command_args()` is `["x"]`.
 
-**Тесты**: `tests/unit/test_unit_config.py::TestSectionAndDottedDirtyConsistency` (вариант A два порядка вставки / вариант B сохранение и независимость от порядка / три уровня смешаны / изоляция копирования / изоляция поддерева предка)
+**Regression Test**: `tests/unit/test_unit_command_subcommand.py` (longest prefix match / only subcommand triggers / three-level nesting / case-sensitive two modes / single and multi-token alias / event payload full name / lifecycle hook full name / permission inheritance six cases / ACL glob full name / master / unregistration fallback and cache recalculation)
 
-**Серьезность**: 🟡 Средняя
+**Severity**: 🟡 Medium
 
-**Тип**: Система конфигурации
-
-### [BUG-040] Командный текст в конце сообщения с разделением на сегменты теряется
-
-**Проблема**: Платформа разбивает одно сообщение на несколько текстовых сегментов (например, между `/kick` и параметрами есть упоминание пользователя, или ввод с клавиатуры разделяется) при распределении команд берется только первый текстовый сегмент для сопоставления — `/艾特 @xxx 123` анализируется как команда `艾特` без параметров, объявленная с `args=` команда получает сообщение "отсутствуют параметры", и никаких следов нет.
-**Причина**: В `command.py` цикл извлечения текста останавливается на первом сегменте `type=="text"` и `break`, остальные сегменты (включая все не текстовые) отбрасываются.
-**Версии, затронутые**: 2.6.0 (введение распределения команд) - 2.10.0
-**Версия, в которой исправлено**: 2.10.1-dev.0
-**Содержание исправления**: Командный текст теперь собирается из всех текстовых сегментов по порядку; упоминания/изображения больше не мешают анализу команды; одновременно исправлены ошибки в обработке нестандартных сегментов (`message` как None/строка/не dict сегмент не вызывает сбой распределителя).
-**Тесты**: tests/unit/test_unit_command_multiseg.py
-
-**Серьезность**: 🟡 Средняя
-**Тип**: Система событий
-
-### [BUG-041] Отклоненные команды перезапускаются цепочкой alt_message: двойной ответ и двойное выполнение побочных эффектов функций прав доступа
-
-**Проблема**: Когда `alt_message` адаптера отличается от текста сегмента сообщения (например, alt содержит текст с @), сопоставление команды, отклоненной scope/ACL/master/permission, приводит к тому, что распределитель перезапускает цепочку с `alt_message` — пользователь получает два ответа "недостаточно прав", пользовательская функция прав доступа (часто с побочными эффектами, такими как проверка базы данных/подсчет) вызывается дважды.
-**Причина**: Путь отклонения `return False` и "не найдена команда" используют один и тот же возврат, распределитель считает, что можно попробовать `alt` в качестве резервной; событие было признано до отклонения, перезапуск только добавляет выполнение ответа и проверку прав.
-**Версии, затронутые**: 2.9.0 (формирование цепочки управления/прав) - 2.10.0
-**Версия, в которой исправлено**: 2.10.1-dev.0
-**Содержание исправления**: Обработка текста изменена на трёхсоставное соглашение (unmatched/consumed/rejected) — после сопоставления зарегистрированной команды (независимо от отклонения) больше не используется alt возврат; только если не найдена ни одна команда, сохраняется alt резерв.
-**Тесты**: tests/unit/test_unit_command_multiseg.py::test_denied_command_not_rerun_via_alt
-
-**Серьезность**: 🟡 Средняя
-**Тип**: Система событий
-
-### [BUG-042] wait_reply, зарегистрированный внутри обработчика команды, немедленно потребляется той же самой командой
-
-**Проблема**: При вызове `wait_reply` / регистрации ожидания взаимодействия внутри тела команды ожидание немедленно потребляется той же самой командой — первый шаг интерактивного потока пропускается, "ответ пользователя" на самом деле является текстом команды (неправильный ответ/загрязнение данных).
-**Причина**: `_handle_message` вызывает `interaction.resolve` в начале и в конце метода, второй вызов в конце метода может сопоставить ожидание, зарегистрированное во время выполнения команды; при отключении cmdpass отсутствие alt приводит к пустой строке, что усугубляет проблему.
-**Версии, затронутые**: 2.8.0 (введение системы сессий взаимодействия) - 2.10.0
-**Версия, в которой исправлено**: 2.10.1-dev.0
-**Содержание исправления**: Цепочка распределения сводится к одному `interaction.resolve` (в начале метода), удаляется второй вызов в конце; ожидание потребляется только следующим сообщением.
-**Тесты**: tests/unit/test_unit_command_multiseg.py::test_wait_reply_not_consumed_by_command_trigger
-
-**Серьезность**: 🟡 Средняя
-**Тип**: Система событий
-
-### [BUG-043] select() с одинаковыми ключами, но разными путями, тихо отменяет предыдущий
-
-**Проблема**: Если `event.select()` несколько ожиданий приводят к одному ключу сессии (один и тот же пользователь, разные шаблоны, несколько ожиданий сессии и т.д.), последующее ожидание отменяет предыдущее как "конфликт", `select` немедленно выбрасывает `InteractionCancelled`, а не возвращает `(None, None)` по документации.
-**Причина**: Каждый путь вызывает `interaction.register` независимо, их взаимоисключающая семантика отменяет предыдущие ожидания с тем же ключом, отправляя `REASON_CONFLICT`; комментарий утверждает, что "несколько путей для одного пользователя независимы и не конфликтуют", но копии изменяют только `user_id`, ключи для одного пользователя полностью совпадают.
-**Версии, затронутые**: 2.9.0 (введение select) - 2.10.0
-**Версия, в которой исправлено**: 2.10.1-dev.0
-**Содержание исправления**: select изменен на агрегацию ожиданий — все ожидания объединяются в один элемент с пользовательским matcher (по ключу набора регистрируются, общая одна будущая), при сопоставлении возвращается соответствующий индекс; несколько путей с одним ключом естественно сосуществуют.
-**Тесты**: tests/unit/test_unit_command_multiseg.py::test_select_same_user_multi_branch
-
-**Серьезность**: 🟡 Средняя
-**Тип**: Система событий
-
-### [BUG-044] BaseConverter.at() генерирует устаревший "at" сегмент OB11, фреймворк не распознает упоминания
-
-**Проблема**: Когда адаптер использует `BaseConverter.at()` для сборки входящего события, `must_at_bot` / `has_mention()` / `on_at_message` полностью не видят — команды @бота в группе тихо не работают.
-**Причина**: `at()` генерирует `{"type": "at"}` (формат OB11), а вся логика определения и построения упоминаний фреймворка (MessageBuilder/декораторы отправки) использует OB12 `"mention"`, двойной формат без предупреждений.
-**Версии, затронутые**: Версия введения не раньше 2.5.0 - 2.10.0
-**Версия, в которой исправлено**: 2.10.1-dev.0
-**Содержание исправления**: `at()` теперь генерирует `{"type": "mention", "data": {"user_id": ...}}` (имя метода сохранено как псевдоним, добавлен `mention` как псевдоним).
-**Тесты**: tests/unit/test_unit_command_multiseg.py::test_converter_at_produces_mention
-
-**Серьезность**: 🟡 Средняя
-**Тип**: Адаптер
-
-### [BUG-045] В адаптерах без alt_message интерактивные примитивы вечно ждут, команды не проходят
-
-**Проблема**: Когда адаптер заполняет только `message` сегмент, а не `alt_message`, `confirm` / `choose` / `collect` ждут ответа пользователя (например, "да") бесконечно; зарегистрированные команды во время ожидания никогда не выполняются; `Event.get_text()` возвращает пустую строку, что делает примеры шаблонов тихо не работать.
-**Причина**: Все эти пути напрямую берут строку `alt_message`, без возврата на текстовый сегмент — в рамках соглашения фреймворка "alt_message является необязательным полем адаптера", только заполнение сегмента является легальным форматом.
-**Версии, затронутые**: Версии введения интерактивных примитивов - 2.10.0
-**Версия, в которой исправлено**: 2.10.1-dev.0
-**Содержание исправления**: Единый подход `alt_message` с приоритетом + возврат текстового сегмента для `extract_text` (пять точек получения/проверки значений, `cmdpass` проверка, `Event.get_text()/get_message_text()`) — все интерактивные примитивы.
-**Тесты**: tests/unit/test_unit_command_multiseg.py
-
-**Серьезность**: 🟡 Средняя
-**Тип**: Система событий
-
-### [BUG-046] Вложенные подзаголовки в шаблоне конфигурации смещаются в верхний уровень
-
-**Проблема**: При генерации шаблона конфигурации с вложенными dataclass (ConfigClass с вложенным dataclass полем) первый раз в файле конфигурации подзаголовок `[Nested]` оказывается в верхнем уровне, а не внутри секции компонента — адаптер не может прочитать `cfg.嵌套字段` и получить значение; `config.full.example` также имеет ошибочное положение.
-**Причина**: Генератор шаблонов отображает относительные заголовки для вложенных dataclass (например, `[Nested]`), но семантика заголовков TOML — это абсолютный путь от корня; `setConfigTemplate` старая реализация помещает разобранный объект таблицы в компонент, `full.example` просто текстово собирает, обе стороны не переназначают относительные заголовки на путь компонента.
-**Версии, затронутые**: 2.10.0 - 2.10.1 (внедрение вложенных dataclass шаблонов с этим релизом)
-**Версия, в которой исправлено**: 2.10.2
-**Содержание исправления**: `setConfigTemplate` точно переназначает заголовки таблицы по пути подтаблицы из шаблона (например, `[Nested]` → `[组件名.Nested]`); `config.full.example` генерация изменена на передачу `_prefix` для прямого вывода абсолютных заголовков.
-**Тесты**: tests/unit/test_unit_config.py::TestTomlclassEngineMigration::test_template_write_idempotent_and_nested_anchored
-
-**Серьезность**: 🟡 Средняя
-**Тип**: Система конфигурации / Адаптер
+**Type**: Event System
 
 ---
 
-### [BUG-047] Сервисный каталог в полном перечислении пропускает ленивые модули
+### [BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload
 
-**Проблема**: `sdk.module.services()` полный каталог пропускает неинициализированные (ленивые) модули — модуль объявляет `meta.services`, но не появляется в каталоге; модуль, запрашивающий `services("Name")` и топология `get_topology()` не затронуты.
-**Причина**: Ветвь полного перечисления `ModuleManager.services()` безусловно пропускает модули без кэша контракта (не загруженные) **после** анализа контракта — намерение пропустить "модули без объявленных сервисов", на самом деле пропускаются все не загруженные модули; загруженные модули, записанные в кэш контракта во время загрузки, не затронуты.
-**Версии, затронутые**: 2.9.0 - 2.10.1 (модульный RPC и каталог сервисов с 2.9.0)
-**Версия, в которой исправлено**: 2.10.2
-**Содержание исправления**: Удалено безусловное пропускание, теперь только пустой результат пропускает; не загруженные модули анализируются на месте `get_meta().services` (как `module.call()` белый список), объявленные сервисы включаются в каталог.
-**Тесты**: tests/unit/test_unit_module_rpc.py::TestServicesDirectory::test_lazy_declared_module_in_full_directory
+**Problem**: Runtime bindings written with `scope.set(path, value, persist=False)` (documented as not writing to disk, invalidating on process restart, clearing on module unload) are written to disk along with any unrelated `persist=True` write (default, e.g., module `set_module` / WebUI save configuration) and are written to the user `config.toml` as a differential write; after the module is unloaded and the runtime binding is cleared, the binding is revived from disk and continues to function on the next configuration reload, and remains present after process restart—contrary to the "runtime bindings do not write to disk" semantic contract, and extremely difficult to diagnose.
 
-**Серьезность**: 🟡 Средняя
-**Тип**: Система загрузки
+**Cause**: Root cause chain: `ScopeManager.set()` first writes the value to the in-memory configuration tree `_data` (runtime bindings are also directly written to `_data`); the persistence branch makes a deep copy snapshot of the entire `_data` and submits it to `update_erispulse_config` for differential writing to disk → The snapshot includes the values of the `persist=False` bindings. `delete(persist=True)` is the same source: the live reference (parent node) of `_data` is handed over to the delayed write dirty queue, and during the period when the dirty queue persists, runtime modifications to sibling keys of the node are written to disk, and the live reference exists in the dirty queue, causing a cross-write contamination window.
 
-### [BUG-048] Интерфейс API для получения сообщений из почтового ящика теряет информацию о отправителе (sender) и метаданных события
+**Affected Versions**: 2.8.0-dev.2 - 2.9.0-dev.0
 
-**Проблема**: Все интерфейсы получения сообщений из почтового ящика (`get()` / `get_by_trace()` / `event.history()`) возвращают записи только с `role/text/ts/event_id` — столбец `sender`, существующий в хранилище, теряется при получении, в истории чатов сообщения разных участников в API-слое не различимы (AI ошибочно считает, что участник B — это предыдущий участник A); входящие записи также не архивируют метаданные события в момент отправки, при повторном запросе получается "текущее имя", а не "имя в то время".
-**Причина**: При добавлении `sender` в 2.8.0 комментарий уже писал, что он используется для "восстановления источника сообщения при воспроизведении", но реализация Select и возврат не включали его (ошибка реализации); архивирование метаданных никогда не проектировалось — `append()` не имеет канала для метаданных, структура таблицы не имеет соответствующих столбцов.
-**Версии, затронутые**: 2.8.0 - 2.11.0 (столбец `sender` с 2.8.0)
-**Версия, в которой исправлено**: 2.11.1-dev.0
-**Содержание исправления**: Добавлен столбец `meta` (белый список: входящее nickname/self_id/sub_type/message_id, отправка в исходящем контексте и module; старая таблица автоматически мигрируется, если backend не поддерживает ALTER, silently возвращается `{}`); `append()` добавляет параметр `meta`, проходящий через буфер памяти и массовую запись; `get` / `recent` / `get_by_trace` / `event.history` возвращают `sender` + `meta` (при повреждении JSON возвращается `{}`).
-**Связано**: #467 (вместе с #468 / #469 / #470)
-**Тесты**: tests/unit/test_unit_transcript_attribution.py::TestSenderMetaReadback / TestMetaMigration
+**Fixed Versions**: 2.9.0-dev.2
 
-**Серьезность**: 🟡 Средняя
-**Тип**: Почтовый ящик / Система хранения
+**Fix Content**: Introduce a persistent baseline `_persisted_tree` (a mirror of the disk truth refreshed from the disk-loaded and validated tree during configuration tree rebuild): `set(persist=True)` only applies this change to the baseline and submits the differential, never including runtime bindings in the persistent content; "write and read immediately" is changed to restore directly from the memory final state snapshot, instead of rebuilding via `_apply_tree` to avoid polluting the baseline. `delete(persist=True)` is the same口径: apply the deletion to the baseline and hand the deep copy of the baseline subtree to the persistence layer; `set_action` overall replacement semantics first delete according to the same口径 then write, old rule keys do not remain in the persistent content.
 
-### [BUG-049] Автоматические сообщения бота, отправленные платформой, записываются как user, загрязняя атрибуцию почтового ящика
+**Fix Date**: 2026/09/27
 
-**Проблема**: В платформах/протоколах, включающих автоматическое сообщение бота (OneBot v11 `report-self-message`, Telegram outgoing и т.д.), когда бот сам отправляет сообщение, оно поступает как событие сообщения, и почтовый ящик записывает `role="user"` — автоматические сообщения бота и реальные пользовательские вводы не различимы, модули обрабатывают сообщения бота как вводы пользователя (AI отвечает на "сказанное пользователем"), статистика `role` искажена.
-**Причина**: Точка автоматической записи входящих событий (`Core/adapter.py`) безусловно записывает `role="user"` для всех `event_type == "message"`, не потребляя поле `self`, в то время как последующая логика автоматического обнаружения бота уже потребляет это же поле (доступно на момент записи, но запись его не использует).
-**Версии, затронутые**: 2.8.0 - 2.11.0 (автоматическая запись почтового ящика с 2.8.0)
-**Версия, в которой исправлено**: 2.11.1-dev.0
-**Содержание исправления**: Перед записью определяется эхо бота по `self.user_id == user_id`, и в соответствии с новой конфигурацией `ErisPulse.transcript.self_echo` три режима обработки: `"bot"` (по умолчанию) записывает `role="bot"` + `sender=self_id` + `meta.self_echo=true`; `"skip"` не записывает; `"user"` сохраняет старое поведение. Платформы без эхо (`self` отсутствует или не совпадает) возвращаются к каждому полю без изменений.
-**Связано**: #470 (зависит от #467, столбец `meta` несет метку `self_echo`)
-**Тесты**: tests/unit/test_unit_transcript_attribution.py::TestSelfEcho
+**Reproduction Steps**: ① The module executes `scope.set("bots.p.debug_mode", {"blocked": ["X"]}, persist=False)`; ② Trigger any persistent write (e.g., another module calls `set_module`); ③ Open `config/config.toml`, and `debug_mode` is written (before the fix); ④ After unloading the module (the runtime binding is unregistered), trigger a configuration reload, and `scope.get("bots.p.debug_mode")` still returns the bound value.
 
-**Серьезность**: 🟡 Средняя
-**Тип**: Адаптер / Почтовый ящик
+**Regression Test**: `tests/unit/test_unit_scope.py::TestPersistBaseline` (runtime bindings do not write to disk with unrelated persistent writes / do not revive after unload and configuration reload / delete submits baseline subtree without runtime sibling keys / set_action replacement leaves no residual keys / cache_size configuration takes effect)
 
-### [BUG-050] Выполнение `epsdk restart` в контейнере приводит к выходу из контейнера
+**Severity**: 🔴 Severe
 
-**Проблема**: Когда фреймворк работает как основной процесс в контейнере (официальный образ `CMD ["epsdk", "run"]` или прямой скрипт), после установки компонента с помощью `ep i <package>` и выполнения `epsdk restart` по инструкции контейнер немедленно завершается и больше не запускается — установленный новый компонент не активируется, сервисы прерываются.
-**Причина**: Реализация `epsdk restart` — это "остановка работающего экземпляра + перезапуск с теми же параметрами" — перезапуск контролируется процессом CLI. В контексте контейнера целевой экземпляр — это PID 1 (основной процесс контейнера), `SIGINT`/`SIGTERM` приводит к выходу, и весь namespace PID уничтожается, CLI и подлежащий перезапуску подпроцесс уничтожаются, перезапуск никогда не происходит.
-**Версии, затронутые**: 2.11.0 - 2.11.2 (контроль экземпляров runtime.json с 2.11.0; более ранние версии не имеют команды restart)
-**Версия, в которой исправлено**: 2.12.0-dev.0
-**Содержание исправления**: `epsdk restart` при обнаружении состояния файла `pid == 1` (признак основного процесса контейнера) не останавливает и перезапускает, а отправляет процессу фреймворка `SIGUSR1`, фреймворк внутри процесса выполняет горячий перезапуск компонентов (`sdk.restart()`: горячая перезагрузка модулей и адаптеров, entry-point нового адаптера сразу активируется); `sdk.run()` регистрирует обработчик `SIGUSR1` для канала. Перезапуск всего процесса передается стратегии перезапуска контейнера (`docker restart` / политика перезапуска).
-**Тесты**: tests/unit/test_unit_cli_runtime.py::TestRestartContainerHot
+**Type**: Configuration System
 
-**Серьезность**: 🔴 Серьезная (перезапуск в контейнере приводит к прерыванию сервиса)
-**Тип**: CLI / Развертывание
+---
 
-### [BUG-051] Дублирование приема (drop) между аккаунтами случайно удаляет упоминания, сообщения теряются в многоконтейнерных развертываниях
+### [BUG-039] Inconsistent read/write when whole-section write and dot-separated write coexist (dot-separated overwrite lost)
 
-**Проблема**: После включения `ErisPulse.framework.cross_account_policy = "drop"` в многоконтейнерных развертываниях, когда пользователь упоминает определенный аккаунт в группе, этот аккаунт часто не получает событие (событие не появляется в потоке событий фреймворка), сбойный. Реальные тесты показали, что из 22 сообщений в одной группе только 3 доходят до упомянутого аккаунта, модули, активируемые упоминаниями, случайно теряют слух, и下游-модули не выдают никаких ошибок.
-**Причина**: Ключ для дедупликации в `_cross_receipt_check` — это четырехэлементный кортеж (одна и та же платформа + один и тот же сеанс + один и тот же отправитель + один и тот же `alt_message`), не включая учетную запись и упоминание. Когда одно и то же сообщение поступает от нескольких учетных записей, подключенных к разным экземплярам, инициатор получает событие, а последующие, по правилу drop, отбрасываются на входе распределения — упомянутый аккаунт часто является "последним", событие поглощается, и下游 не уведомляется.
-**Версии, затронутые**: 2.12.0 (cross_account_policy с 2.12.0)
-**Версия, в которой исправлено**: 2.12.1-dev.0
-**Содержание исправления**: Упомянутый аккаунт, совпадающий с собственным идентификатором (`self.user_id` / `self.account_id`), не участвует в кросс-аккаунтной ассоциации (отметка / drop исключены) — упомянутый аккаунт обязательно получает собственное событие, остальные аккаунты по-прежнему дедуплицируются (модули, активируемые упоминаниями, естественно, реагируют только один раз с помощью фильтрации `on_at_message`). Также исправлено: `cross_account_policy` не применяется горячо (ленивый кэш сбрасывается при `config.set` / `config.updated`); отсутствует ключ перевода `core.adapter.event_duplicated` (trace выводит ключ без изменений).
-**Тесты**: tests/unit/test_unit_adapter.py::TestCrossAccountReceipt (test_drop_preserves_mentioned_account_copy и 6 других новых тестов)
+**Problem**: During the delayed flush window, when whole-section write (`setConfig("Mod", {...})`, e.g., `BaseModule.cfg` written back) and dot-separated write (`setConfig("Mod.key", v)`, e.g., configuration hot update/test tool overwrite) coexist in two variants: Variant A (read path) — `getConfig("Mod")` returns the old whole-section pending write snapshot, not seeing the later dot-separated overwrite (dot-separated read path is normal); Variant B (write path, heavier) — dot-separated write before whole-section write (common test tool injection overwrite → module `self.cfg = ...` write-back sequence) → flush applies dirty keys in insertion order, and whole-section write replaces the section as a whole, **dot-separated overwrite is permanently lost on disk**. Production environment "configuration hot update + module runtime write-back" combination can trigger this, unrelated to test environment (ErisPulse-DailyCard test feedback exposed).
 
-**Серьезность**: 🟢 Легкая (drop — это явно включенная нестандартная конфигурация, влияет только на сообщения, активируемые упоминаниями)
-**Тип**: Адаптер
+**Cause**: `getConfig` first segment (precise hit `_dirty_keys`) returns `return self._dirty_keys[key]` early, completely bypassing the fourth segment `_dirty_overlay` descendant overlay; `_flush_config` applies dirty keys in `_dirty_keys` insertion order, and if whole-section write happens after dot-separated write, the dot-separated value is replaced. Additionally: The first segment returns the dirty queue **original object reference**, and callers modifying the returned dict in place directly change the pending write state.
 
-### [BUG-052] Первичный доступ к хранилищу вызывает взаимную блокировку и остановку цикла событий, веб-сайт висит и постоянно database is locked
+**Affected Versions**: 2.6.0 - 2.9.0-dev.2
 
-**Проблема**: В определенном окне (холодный старт первых параллельных / после автоматического восстановления соединения) происходит постоянная ошибка: все корутины в этом цикле событий замораживаются — веб (включая страницы ошибок 404 и т.д.) не реагирует, таймеры останавливаются; другие циклы / потоки записи в хранилище каждая ждут `busy_timeout` (по умолчанию 5с) и сообщают `Ошибка при установке хранилища xxx: database is locked` (все стили хранилища kv / ORM / transcript), до перезапуска процесса. Если в этот момент в цикле есть открытая транзакция, ее `BEGIN IMMEDIATE` никогда не выполняется, блокировка записи удерживается бесконечно — это максимальный источник удержания блокировки `database is locked` в рамках фреймворка.
-**Причина**: Структура конкурентного подключения в `SQLStorageBase._get_loop_resource` имеет двойной дефект: если ≥2 корутины одновременно впервые используют в одном цикле, они создают подключение, проигравший ждет в критической секции `threading.Lock` для уничтожения лишнего подключения; другие корутины, ожидающие этот блок, выполняют **синхронный блокирующий получение**, что напрямую замораживает цикл событий, а обратный вызов уничтожения зависит от планирования этого цикла — владелец блока ждет цикл, цикл заморожен блокировкой, классический взаимный тупик.
-**Версии, затронутые**: 2.10.0 (внедрение быстрого отказа при разрыве соединения привело к этой структуре конкурентного подключения) - 2.12.1-dev.1
-**Версия, в которой исправлено**: 2.12.1-dev.1
-**Содержание исправления**: Конкурентное подключение изменено на **串行化 с помощью asyncio.Lock** для каждого цикла событий (корутины уступают, а не замораживают цикл; проигравший получает блокировку и повторно проверяет ресурс, если найдено, повторно использует — повторное создание подключения больше не производится); критическая секция таблицы ресурсов содержит только синхронные операции со словарем, уничтожение всегда выполняется вне блокировки.
-**Дата исправления**: 2026/11/23
-**Шаги воспроизведения**: Полный каскадный сценарий воспроизведения (поэтапно A1-A3/B) и независимое воспроизведение в WSL (locked на 5.01s точно выбрасывается) были покрыты в проверке исправления.
-**Тесты**: tests/unit/test_unit_storage.py::TestConcurrentFirstAcquire (первичный доступ в 15с завершается + ровно один ресурс на цикл)
+**Fixed Versions**: 2.9.0-dev.2
 
-**Серьезность**: 🔴 Серьезная (замораживание цикла + потеря записи, все стили хранилища kv/ORM/transcript используют базовый слой)
-**Тип**: Хранилище
+**Fix Content**: During the dirty window, unify to **specificity priority** semantics—dot-separated (more specific) pending values take precedence over whole-section (wider) pending values, with read and write paths being the same: ① `getConfig` precisely hits pending keys and then overlays `_dirty_overlay` descendant pending values (non-dict values return overlay subtree, same as ③+④ scalar edge cases); ② `_flush_config` applies dirty keys in path depth order (parent/ancestor first, descendant/child last, stable sort maintains write order within same depth). Cost: During the same dirty window (about 5 seconds), whole-section write-back cannot overwrite still-pending dot-separated writes—after read-path fix, read-modify-write naturally carries dot-separated values, actual impact is minimal. ③ For `getConfig` involving pending values (precise hit / ancestor subtree / merged overlay), return `copy.deepcopy` isolated copy, no longer leaking dirty queue internal references; fast path and pure cache read behavior unchanged.
 
-### [BUG-053] Сохранение соединения не закрыто, процесс зависает (aiosqlite 0.22 соединение поток не является daemon потоком)
+**Fix Date**: 2026/09/28
 
-**Проблема**: Процесс, который завершается без явного закрытия хранилища (или вызова `sdk.uninit()`), — независимый скрипт, прерывание после Ctrl+C, тестовый процесс — после выполнения бизнес-кода не завершается, бесконечно останавливается на этапе выхода интерпретатора; воспроизводится на Windows и Linux.
-**Причина**: CPython завершается сначала `threading._shutdown()` (join всех не daemon потоков), затем `atexit`回调. С 0.22 aiosqlite соединение рабочего потока больше не имеет `daemon=True`, а回调 закрытия хранилища и очистки почтового ящика зарегистрированы в `atexit`: соединение ждет закрытия, закрытие ждет завершения join, взаимно.
-**Версии, затронутые**: Все версии, зависящие от aiosqlite ≥ 0.22 (`aiosqlite>=0.20.0` без верхнего предела, по умолчанию SQLite backend обязательно)
-**Версия, в которой исправлено**: 2.12.1-dev.1
-**Содержание исправления**: В слое хранилища добавлены回调ы выхода, выполняемые до завершения потоков (через `threading._register_atexit`): очистка почтового ящика, завершение работы с хранилищем → остановка всех работающих потоков соединения (без цикла событий) → остановка моста. Семантика ожидания синхронного моста также закрыта: по истечении таймаута операции записи не отменяются (продолжаются в фоне, после этого ошибка), завершение транзакции обязательно, транзакция не открывается по таймауту — ранее ожидающие записи будут отменены и потеряны, завершение транзакции отменено, соединение и блокировка записи никогда не будут освобождены.
-**Дата исправления**: 2026/11/25
-**Тесты**: tests/unit/test_unit_storage.py::TestStorageExitHooks (порядок回调 / шаг не блокирует / канал регистрации / SQLite соединение не через цикл событий останавливается), ::TestSyncBridgeTimeoutSemantics (запись не теряется / оставляется запись об ошибке / открытие по таймауту выбрасывает StorageOperationError / завершение обязательно)
+**Reproduction Steps**: ① `setConfig("FB.y", 1)`; ② `setConfig("FB", {"z": 2})`; ③ `force_save()`—before fix, disk only has `[FB] z = 2` (y lost), after fix `{"y": 1, "z": 2}`; Variant A: After steps ①②, do not save, directly `getConfig("FB")`—before fix, does not contain `y`, after fix is visible.
 
-**Серьезность**: 🔴 Серьезная (по умолчанию SQLite backend обязательно, процесс не может нормально завершиться)
-**Тип**: Хранилище
+**Regression Test**: `tests/unit/test_unit_config.py::TestSectionAndDottedDirtyConsistency` (Variant A two insertion orders / Variant B save is order-independent / three-level mixed survival / isolated copy / ancestor subtree isolation)
 
-### [BUG-054] В долгосрочных развертываниях процессы экосистемы оставляют зомби-потоки, постоянно занимающие таблицу процессов
+**Severity**: 🟡 Medium
 
-**Проблема**: В долгосрочно работающих экземплярах `epsdk run` (особенно в Docker-контейнерах) процесс постоянно накапливает зомби-потоки (`<defunct>`) — в производственном экземпляре за 8 дней накопилось 10 (python / git / grep / head), а также постоянно работающие дочерние процессы трубки логов, прикрепленные к имени процесса-надзирателя; зомби сами по себе не потребляют ресурсов, но постоянный рост утечек таблицы процессов pid.
-**Причина**: Экосистемные модули (панель управления пакетами, просмотр логов и т.д.) в процессе фреймворка непосредственно запускают дочерние процессы и не сами их очищают; после завершения дочерние процессы становятся зомби, а процесс-надзиратель `epsdk run` только очищает свои запущенные рабочие процессы, а не зомби, оставленные компонентами внутри процесса.
-**Версии, затронутые**: Все версии долгосрочных развертываний (структура надзора с ранних версий)
-**Версия, в которой исправлено**: 2.12.2
-**Содержание исправления**: Добавлен `CLI/utils/child_reaper.py` (守护ный поток `ChildZombieReaper`): `epsdk run` в двух циклах надзора периодически сканирует собственные зомби-потомки в `/proc` и точно очищает их по pid; пропускает `wait()` для рабочих процессов фреймворка, чтобы сохранить контракт выходного кода жесткого перезапуска; не использует `waitpid(-1)`, чтобы не влиять на `Popen.wait()` и мониторинг подпроцессов asyncio. Интервал сканирования константа `CHILD_REAP_SCAN_INTERVAL_SECS`; пустая операция в непозитивных или без `/proc` средах.
-**Дата исправления**: 2026/12/02
-**Тесты**: tests/unit/test_unit_child_reaper.py (очистка / skip_pid сохраняет выходной код / пустое сканирование / жизненный цикл)
+**Type**: Configuration System
 
-**Серьезность**: 🟢 Легкая (в долгосрочных развертываниях pid медленно накапливаются, перезапуск экземпляра очищает)
-**Тип**: CLI / Runtime
+### [BUG-040] Silent loss of trailing parameters in command names split across message segments
+
+**Problem**: When the platform splits a message into multiple text segments (e.g., `/kick` and parameters are separated by mention segments, or input method segmentation), the command dispatcher only takes the first text segment for matching—`/艾特 @xxx 123` is parsed as an unparameterized `艾特`, commands declared with `args=` directly report "missing parameters", and there is no trace left.
+**Cause**: In `command.py`, the text extraction loop breaks after getting the first `type=="text"` segment, and the remaining segments (including all non-text segments) are discarded.
+**Affected Versions**: 2.6.0 (command dispatch introduced) - 2.10.0
+**Fixed Versions**: 2.10.1-dev.0
+**Fix Content**: Command text is changed to collect all text segments in order and concatenate with spaces; mention/image layers no longer cause the entire command to fail parsing; simultaneously, incomplete segment tolerance is added (if `message` is None/string/non-dict segment, the dispatcher is not broken).
+**Regression Test**: tests/unit/test_unit_command_multiseg.py
+
+**Severity**: 🟡 Medium
+**Type**: Event System
+
+### [BUG-041] Rejected commands rerun via alt_message: double reply and permission function side effects triggered
+
+**Problem**: When the adapter's `alt_message` is inconsistent with the message segment text (e.g., alt contains @text prefix), if a command is rejected by scope/ACL/master/permission, the dispatcher reruns the entire chain using alt_message—users receive two "permission denied" replies, and custom permission functions (often with database queries/counting side effects) are called twice.
+**Cause**: The rejection path `return False` and "no command matched" share the same return value, so the dispatcher considers it possible to try the alt fallback; however, the event was already claimed before rejection, and the rerun only adds extra reply and permission checks.
+**Affected Versions**: 2.9.0 (governance/permission chain formed) - 2.10.0
+**Fixed Versions**: 2.10.1-dev.0
+**Fix Content**: Text processing is changed to a three-state contract (unmatched/consumed/rejected)—after a registered command is matched (regardless of rejection), alt fallback is no longer attempted; only when no command is matched is the alt fallback maintained.
+**Regression Test**: tests/unit/test_unit_command_multiseg.py::test_denied_command_not_rerun_via_alt
+
+**Severity**: 🟡 Medium
+**Type**: Event System
+
+### [BUG-042] wait_reply registered within command handler is immediately consumed by the same trigger message
+
+**Problem**: When `wait_reply`/registering interaction wait is called within the command execution body, the wait is immediately consumed by the same command message— the first question in the interaction flow is skipped, and the "user reply" is actually the command text itself (misleading/incorrect data).
+**Cause**: `_handle_message` calls `interaction.resolve` once at the beginning and once at the end of the method; the second resolve at the end matches waits registered during command execution; when cmdpass is closed, the alt missing scenario is determined as an empty string and allowed, exacerbating the issue.
+**Affected Versions**: 2.8.0 (interactive session system introduced) - 2.10.0
+**Fixed Versions**: 2.10.1-dev.0
+**Fix Content**: The dispatch chain is converged to a single `interaction.resolve` (at the method beginning), and the second call at the end is deleted; waits are unified to be consumed by the next message.
+**Regression Test**: tests/unit/test_unit_command_multiseg.py::test_wait_reply_not_consumed_by_command_trigger
+
+**Severity**: 🟡 Medium
+**Type**: Event System
+
+### [BUG-043] Multiple wait paths for the same key in select() silently cancel the previous one
+
+**Problem**: When `event.select()` multiple expectations derive the same session key (same user different pattern, multiple session expectations, etc.), the latter registration cancels the former with "conflict", and select immediately throws `InteractionCancelled` instead of the documented timeout return `(None, None)`.
+**Cause**: Each path independently calls `interaction.register`, and its mutual exclusion semantics send `REASON_CONFLICT` to cancel the old wait for the same key; the comment claims "multiple paths for the same user are independent events and do not conflict" is incorrect—the副本 only changes user_id, and multiple paths for the same user have identical keys.
+**Affected Versions**: 2.9.0 (select introduced) - 2.10.0
+**Fixed Versions**: 2.10.1-dev.0
+**Fix Content**: Select is changed to aggregate waits— all expectations are merged into a single entry with a custom matcher (register by key set, share the same future), and any path match returns the corresponding index; multiple paths for the same key naturally coexist.
+**Regression Test**: tests/unit/test_unit_command_multiseg.py::test_select_same_user_multi_branch
+
+**Severity**: 🟡 Medium
+**Type**: Event System
+
+### [BUG-044] BaseConverter.at() produces legacy "at" segment for OB11, making mention detection in the full framework unrecognizable
+
+**Problem**: When the adapter uses `BaseConverter.at()` to assemble incoming events, `must_at_bot` / `has_mention()` / `on_at_message` all fail— @bot commands silently fail in groups.
+**Cause**: `at()` produces `{"type": "at"}` (OB11 form), while all framework mention detection and construction sides (MessageBuilder/send modifiers) are for OB12's `"mention"`, with two parallel tracks and no warnings.
+**Affected Versions**: Not earlier than 2.5.0 - 2.10.0
+**Fixed Versions**: 2.10.1-dev.0
+**Fix Content**: `at()` is changed to produce `{"type": "mention", "data": {"user_id": ...}}` (method name preserved as alias, new `mention` alias added).
+**Regression Test**: tests/unit/test_unit_command_multiseg.py::test_converter_at_produces_mention
+
+**Severity**: 🟡 Medium
+**Type**: Adapter
+
+### [BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing
+
+**Problem**: When the adapter only fills the message segment and does not fill `alt_message`, `confirm` / `choose` / `collect` wait indefinitely for the user's plain text reply (e.g., "yes"); registered commands during the waiting period can never penetrate and execute; `Event.get_text()` returns an empty string, causing scaffolding examples to silently fail.
+**Cause**: All these paths directly take the `alt_message` string, with no fallback to message segments— the framework's "alt_message is an optional field for adapters" contract means that only segment filling is a valid form.
+**Affected Versions**: From the introduction of each interaction primitive to 2.10.0
+**Fixed Versions**: 2.10.1-dev.0
+**Fix Content**: Unify to `alt_message` priority + text segment fallback `extract_text`口径 (five places for interaction primitives to take and validate values, cmdpass judgment, `Event.get_text()/get_message_text()`).
+**Regression Test**: tests/unit/test_unit_command_multiseg.py
+
+**Severity**: 🟡 Medium
+**Type**: Event System
+
+### [BUG-046] Nested sub-table headers drift to top level in declarative configuration templates
+
+**Problem**: When declaring configuration with nested dataclass (ConfigClass containing dataclass fields), the first time a configuration template is generated, the sub-table header `[Nested]` falls to the top level instead of inside the component section— adapters reading `cfg.嵌套字段` cannot get values; `config.full.example` also has misplaced headers.
+**Cause**: The template generator renders relative table headers (e.g., `[Nested]`) for nested dataclass, while TOML table header semantics are absolute paths from the root; `setConfigTemplate` old implementation moves the parsed table object into the component section, and `full.example` directly拼装 text, both paths fail to re-anchor relative table headers under the component path.
+**Affected Versions**: 2.10.0 - 2.10.1 (nested dataclass template rendering introduced with this version)
+**Fixed Versions**: 2.10.2
+**Fix Content**: `setConfigTemplate` precisely re-anchors table headers (e.g., `[Nested]` → `[组件名.Nested]`) based on the template's parsed sub-table path; `config.full.example` generation side changes to pass `_prefix` to directly produce absolute table headers.
+**Regression Test**: tests/unit/test_unit_config.py::TestTomlclassEngineMigration::test_template_write_idempotent_and_nested_anchored
+
+**Severity**: 🟡 Medium
+**Type**: Configuration System / Adapter
+
+---
+
+### [BUG-047] Service directory enumeration misses lazy-loaded modules
+
+**Problem**: `sdk.module.services()` full directory enumeration skips un-instantiated (lazy-loaded) modules— even if the module declares `meta.services`, it does not appear in the directory; single-module precise queries `services("Name")` and topology `get_topology()` are unaffected.
+**Cause**: `ModuleManager.services()` full enumeration branch unconditionally `continue` after on-the-spot parsing of the contract for modules with no contract cache (not loaded), which was intended to skip modules that do not declare services, but actually skips all un-loaded modules; loaded modules are unaffected because their contract cache is written at load time.
+**Affected Versions**: 2.9.0 - 2.10.1 (module RPC and service directory introduced with 2.9.0)
+**Fixed Versions**: 2.10.2
+**Fix Content**: Remove the unconditional skip, unify to "skip only if the parse result is empty"; un-loaded modules parse `get_meta().services` on-the-spot (same口径 as `module.call()` whitelist), and modules that declare services are included in the directory as usual.
+**Regression Test**: tests/unit/test_unit_module_rpc.py::TestServicesDirectory::test_lazy_declared_module_in_full_directory
+
+**Severity**: 🟡 Medium
+**Type**: Loading System
+
+### [BUG-048] Message inbox query API loses message attribution (sender and event metadata)
+
+**Problem**: All inbox query interfaces (`get()` / `get_by_trace()` / `event.history()`) return records with only `role/text/ts/event_id`— the `sender` column present in the storage layer is discarded by the query layer, making messages from different members in group chat indistinguishable in the API (AI mistakenly identifies member B as the previous dialog partner A); incoming records also do not archive event metadata at the moment of the event, so the nickname at the time of the event is not retrieved, only the current nickname is received during post-event review.
+**Cause**: When `sender` column was added in 2.8.0, the comment explicitly stated it was used for "replaying message sources," but the Select and return construction did not include it (implementation oversight); metadata archiving was never designed— `append()` has no meta channel, and the table structure has no corresponding column.
+**Affected Versions**: 2.8.0 - 2.11.0 (sender column introduced with 2.8.0)
+**Fixed Versions**: 2.11.1-dev.0
+**Fix Content**: Add a `meta` column (whitelist contract: for incoming nickname/self_id/sub_type/message_id, outgoing send context and module; old table automatically migrates, silently reverts to `{}` if backend does not support ALTER); `append()` adds a `meta` parameter that passes through memory buffer and batch writing; `get` / `recent` / `get_by_trace` / `event.history` uniformly return `sender` + `meta` (JSON corruption reverts to `{}`).
+**Related**: #467 (same batch #468 / #469 / #470)
+**Regression Test**: tests/unit/test_unit_transcript_attribution.py::TestSenderMetaReadback / TestMetaMigration
+
+**Severity**: 🟡 Medium
+**Type**: Message Inbox / Storage System
+
+### [BUG-049] Self-message echo from bot is recorded as user, polluting inbox attribution
+
+**Problem**: On platforms/protocols that enable message echo (OneBot v11 `report-self-message`, Telegram outgoing, etc.), when the bot sends its own message and it is reported as a message event, the inbox records it as `role="user"`— the bot's self-message and real user input are indistinguishable, and downstream modules treat the bot's self-message as user input (responding to what the "user" said based on this), causing distortion in the role statistics.
+**Cause**: The automatic record point for incoming events (`Core/adapter.py`) records `role="user"` unconditionally for all `event_type == "message"`, without consuming the `self` field to detect bot echo— while the subsequent bot self-detection logic is already consuming the same field (available at the time of recording, but the recording logic misses it).
+**Affected Versions**: 2.8.0 - 2.11.0 (inbox automatic recording introduced with 2.8.0)
+**Fixed Versions**: 2.11.1-dev.0
+**Fix Content**: Before recording, identify echo by `self.user_id == user_id`, and handle according to the new configuration `ErisPulse.transcript.self_echo` three modes: `"bot"` (default) records `role="bot"` + `sender=self_id` + `meta.self_echo=true`; `"skip"` does not record; `"user"` keeps the old behavior. For non-echo platforms (self missing or not equal), each field returns to normal.
+**Related**: #470 (depends on #467's meta column to carry the self_echo flag)
+**Regression Test**: tests/unit/test_unit_transcript_attribution.py::TestSelfEcho
+
+**Severity**: 🟡 Medium
+**Type**: Adapter / Message Inbox
+
+### [BUG-050] Container execution of epsdk restart directly exits container
+
+**Problem**: When the framework runs as the main container process (PID 1) (official image `CMD ["epsdk", "run"]` or direct script), after installing a component with `ep i <package>` and following the prompt to execute `epsdk restart`, the container exits directly and does not restart— the newly installed component does not take effect, and the service is interrupted.
+**Cause**: The `epsdk restart` implementation is "terminate the running instance + restart with original parameters"— the restart is managed by the epsdk CLI process. In container scenarios, the target instance is PID 1 (main container process), and SIGINT/SIGTERM causes the entire PID namespace to be destroyed, killing the CLI itself and the child process to be restarted, so the restart never occurs.
+**Affected Versions**: 2.11.0 - 2.11.2 (runtime.json instance control introduced with 2.11.0; earlier versions have no restart command)
+**Fixed Versions**: 2.12.0-dev.0
+**Fix Content**: `epsdk restart` detects the status file `pid == 1` (characteristic of the container main process) and does not terminate and restart, instead sending `SIGUSR1` to the framework process, which completes the component-level soft restart (in-process `sdk.restart()`: module and adapter hot reload pipeline, new adapter entry-point immediately takes effect); `sdk.run()` registers the `SIGUSR1` handler to carry this channel. The whole-process restart scenario is handled by container restart (`docker restart` / restart policy).
+**Regression Test**: tests/unit/test_unit_cli_runtime.py::TestRestartContainerHot
+
+**Severity**: 🔴 Severe (container deployment restart causes service interruption)
+**Type**: CLI / Deployment
+
+### [BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mention messages, causing random message loss in multi-account deployment
+
+**Problem**: After enabling `ErisPulse.framework.cross_account_policy = "drop"` in multi-account deployment, when a user in a group mentions a specific account, that account often does not receive the event (the event does not appear in the framework event stream), sometimes. Real testing shows that in the same group, out of 22 messages, only 3 reach the mentioned account, and at-driven multi-account modules randomly become deaf, with no errors reported by downstream modules.
+**Cause**: The content-level deduplication key in `_cross_receipt_check` is a quadruple (same platform + same session + same sender + same `alt_message` summary), not including account and mention dimensions. When the same group message is emitted by multiple account connections, the first arrival takes the spot, and the later arrivals are dropped at the dispatch entry— the target account is often the "later arrival," and the event is swallowed with no downstream awareness.
+**Affected Versions**: 2.12.0 (cross_account_policy introduced with 2.12.0)
+**Fixed Versions**: 2.12.1-dev.0
+**Fix Content**: Mention target accounts that match their own identity (using both `self.user_id` and `self.account_id` as dual口径) are exempt from cross-account association (both `mark` and `drop` are exempt)— the mentioned account will definitely receive its own event, and other account copies are deduplicated as usual (at-driven modules naturally respond once with `on_at_message` conditional filtering). Also fixed: `cross_account_policy` configuration changes do not hot apply (lazy cache invalidates with config.set / config.updated); `core.adapter.event_duplicated` translation key is missing (trace outputs the key name as-is).
+**Regression Test**: tests/unit/test_unit_adapter.py::TestCrossAccountReceipt (test_drop_preserves_mentioned_account_copy and six other new test cases)
+
+**Severity**: 🟢 Minor (drop is an explicitly configured non-default path, only affecting at-mention message distribution)
+**Type**: Adapter
+
+### [BUG-052] Concurrent storage access first acquisition deadlocks and freezes the event loop, causing the entire web site to hang and continuously report "database is locked"
+
+**Problem**: After a specific window (cold start first concurrent access / concurrent first access after connection failure auto-rebuild), the process experiences persistent failure: all coroutines on this event loop freeze— the web (including 404 error pages) is unresponsive, timers stop; storage writes on other loops / threads each precisely wait for busy_timeout (default 5s) and report `Setting storage item xxx failed: database is locked` (kv / ORM / transcript all backend flavors are affected), continuing until process restart. If a transaction is open on the frozen loop, its `BEGIN IMMEDIATE` is never committed, and the write lock is held indefinitely— this is the framework-level maximum lock source for all scenarios of `database is locked`.
+**Cause**: The `SQLStorageBase._get_loop_resource` connection competition handling has two defects: when ≥2 coroutines on the same loop concurrently acquire for the first time, each creates a connection, and the loser waits in the class-level `threading.Lock` critical section to destroy the extra connection; other coroutines waiting for this lock execute synchronous blocking acquisition, directly freezing the event loop thread, and the destruction callback depends on this loop for scheduling— the lock holder waits for the loop, and the loop is frozen by the lock, a classic mutual deadlock.
+**Affected Versions**: 2.10.0 (connection failure fast-fail refactoring introduced this connection competition structure) - 2.12.1-dev.1
+**Fixed Versions**: 2.12.1-dev.1
+**Fix Content**: Connection competition is changed to be serialized by **per-event loop asyncio.Lock** (coroutines yield rather than freezing the loop; the loser gets the serialized lock and rechecks the resource table, matching if found— repeated connections no longer produce); the resource table critical section only contains synchronous dictionary operations, and destruction is moved out of the lock.
+**Fix Date**: 2026/11/23
+**Reproduction Steps**: Full framework topology reproduction (phases A1-A3/B) and independent WSL topology reproduction (locked at 5.01s precise throw) have been covered in the fix verification.
+**Regression Test**: tests/unit/test_unit_storage.py::TestConcurrentFirstAcquire (concurrent first acquisition completes within 15s + one resource per loop only)
+
+**Severity**: 🔴 Severe (entire loop freezes + write loss, kv/ORM/transcript shared base all affected)
+**Type**: Storage
+
+### [BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection threads are no longer daemon threads)
+
+**Problem**: Processes that end without explicitly closing storage (or calling `sdk.uninit()`)— independent scripts, Ctrl+C interrupted cleanup, test processes— do not exit after business code finishes, permanently stopping at the interpreter exit stage; reproduced on both Windows and Linux.
+**Cause**: CPython exits by first executing `threading._shutdown()` (joining all non-daemon threads), then executing `atexit` callbacks. Since aiosqlite 0.22, connection worker threads are no longer marked `daemon=True`, and storage close hooks and inbox exit flush are registered in `atexit`: connection threads wait for close, close waits for join completion, mutual waiting.
+**Affected Versions**: All versions depending on aiosqlite ≥ 0.22 (no upper limit for `aiosqlite>=0.20.0`, default SQLite backend always affected)
+**Fixed Versions**: 2.12.1-dev.1
+**Fix Content**: The storage layer adds an exit hook sequence executed before thread recycling (registered via `threading._register_atexit`): flush inbox buffer dependent on storage exit → Stop all active connection worker threads synchronously (not through the event loop) → Stop the bridging loop. The synchronous bridge's bounded wait semantics are also closed: after timeout, write operations are not canceled (still complete in the background, with failure alerts left behind), transaction finalization is guaranteed, and transaction start timeout throws StorageOperationError— previously queued writes are canceled and discarded, and transaction finalization cancellation leaves connections and write locks unreleased.
+**Fix Date**: 2026/11/25
+**Regression Test**: tests/unit/test_unit_storage.py::TestStorageExitHooks (hook order / single-step failure does not block / registration channel / SQLite connection does not go through the event loop to stop), ::TestSyncBridgeTimeoutSemantics (write not lost / failure left behind / start timeout throws / finalization guaranteed)
+
+**Severity**: 🔴 Severe (default SQLite backend always affected, process cannot exit normally)
+**Type**: Storage
+
+### [BUG-054] Zombie child processes left behind by long-running deployment's in-process ecosystem components continuously occupy process table
+
+**Problem**: Long-running `epsdk run` instances (especially Docker containers) continuously accumulate zombie child processes (`<defunct>`) under the process name— production instances running for 8 days accumulated 10 (python / git / grep / head), with additional persistent log pipe child processes hanging under the supervisor process name; the zombies themselves do not consume resources, but their continuous accumulation leaks the process table pid.
+**Cause**: Ecosystem modules (panel package management, log viewing, etc.) spawn child processes directly within the framework process and do not clean them up themselves; after child processes exit, they become zombies, and the `epsdk run` supervisor process only recycles the worker processes it launched, not the zombies left behind by other in-process components.
+**Affected Versions**: Long-running deployments of all versions (supervision structure introduced since early versions)
+**Fixed Versions**: 2.12.2
+**Fix Content**: A new `CLI/utils/child_reaper.py` (``ChildZombieReaper`` guardian thread) is added: `epsdk run` periodically scans `/proc` for its own zombie child processes in both supervision loops and recycles them precisely by pid; it skips `wait()`-ing framework workers to preserve the hard restart exit code contract; it does not use `waitpid(-1)`, so it does not interfere with `Popen.wait()` and asyncio subprocess monitors. The scan interval constant `CHILD_REAP_SCAN_INTERVAL_SECS`; empty operation in non-POSIX or no `/proc` environments.
+**Fix Date**: 2026/12/02
+**Regression Test**: tests/unit/test_unit_child_reaper.py (recycling / skip_pid preserves exit code / empty scan / lifecycle)
+
+**Severity**: 🟢 Minor (in long-running deployments, the process table pid slowly accumulates, and restarting the instance clears it)
+**Type**: CLI / Runtime
+
+---
+
+### [BUG-055] Shadow module loading phase without shadow tag: gray-scale phase overwrites online same-name commands, routes are mounted by real
+
+**Problem**: After `shadow_start` starts a shadow, the commands registered in the shadow's `on_load` **overwrite** the commands of the online module (during the gray-scale phase, the command has no response, and after `dismiss_shadow`, the online command disappears until reload); the shadow's registered HTTP routes are mounted by the real and accessible from the outside; the shadow's own `module.register / load / init` lifecycle events are broadcast to subscribers as usual— contrary to the documentation's "five isolation gates" promise of command diversion, route shielding, and silent lifecycle.
+**Cause**: `ShadowManager.start` first executes `manager.load(owner)` (triggering the shadow's `on_load`, registering commands and routes), and only after loading does it `bind()` → `ownership.register_shadow(owner)`. Three gates are at the **registration time** to determine `is_shadow(owner)`, at which point the owner has not yet been marked as shadow, all falling to the real side. The single-test fixture order is "mark first, then register," which happens to skip the real launch order.
+**Affected Versions**: From the introduction of shadow modules to 2.12.x
+**Fixed Versions**: 2.13.0
+**Fix Content**: `ShadowManager.start` moves the shadow mark registration before loading (rollback if loading fails); `bind()` no longer repeats registration. Also fixed at the same root cause: platform event method injection (`register_event_method` / `register_event_mixin`) does not take effect in the shadow context (previously promised but not implemented); after turning back or abandoning, the shadow instance goes through the standard unload pipeline (`on_unload` + resource recovery), no longer lingering in the loaded set.
+**Fix Date**: 2026/12/05
+**Regression Test**: tests/unit/test_unit_shadow.py::TestStartViaRealLoader; tests/e2e/scenarios/shadow_basic.py、shadow_routes.py、shadow_dismiss.py
+
+**Severity**: 🟡 Medium (only occurs during active gray-scale: online same-name command失效, unturned code's routes are externally accessible; restored after dismissal or reload)
+**Type**: Loading System / Event System / Routing
+
+---
+
+### [BUG-056] Uploading a whl with the same name as an installed package during gray-scale silently loads the old version, fake successful promotion
+
+**Problem**: When shadow-testing a package installed via entry-points by uploading a whl with the same name (panel "upload whl and start shadow" standard usage), the startup, diff, and promotion all return success, but the shadow loads the **previously installed old version** of the code— the new code is never executed, the diff report shows the behavior of the old version, and the online behavior remains unchanged after promotion.
+**Cause**: By default, the shadow owner takes the source directory name (== package name), and the loader uses `sys.path` + `importlib.import_module(owner)` for the package directory; this key in `sys.modules` is already occupied by the online old version, directly returning the old module object. The existing unit test whl only contains an empty shell package with one assignment statement, not covering the path where the package has a module class and is the same name as the installed package.
+**Affected Versions**: `shadow_ingest_whl` from 2.12.0 to 2.12.x
+**Fixed Versions**: 2.13.0
+**Fix Content**: The source directory of the shadow is changed to be loaded via `PluginFolderLoader._load_shadow_plugin` with an alias key (`SHADOW_MODULE_PREFIX + owner`) constructed by explicitly specifying the `__init__.py` path, so the package's submodules are resolved to the shadow directory, and the `sys.modules` entry and `__path__` of the installed package are unaffected; when the source directory name is the same as the module being gray-scaled, the owner automatically falls back to `<module_name>_shadow` (explicitly passing the same-name owner is considered a call error and rejected); `dismiss` purge cleaning is matched by the alias key.
+**Legacy Boundary**: When the package uses **absolute imports** to reference its own package name (`from mypkg import x`), the resolved submodules are still the old version of the installed package, only relative imports are resolved to the shadow directory— such modules' gray-scale only covers the part of the code reachable by relative imports (complete redirection requires package-level import hooks, not implemented).
+**Fix Date**: 2026/12/05
+**Regression Test**: tests/unit/test_unit_shadow.py::TestStartViaRealLoader; tests/e2e/scenarios/shadow_whl_same_name.py
+
+**Severity**: 🟡 Medium (gray-scale validation conclusion is distorted and there is no error; online behavior is unaffected)
+**Type**: Loading System
+
+---
+
+### [BUG-057] After any module is unloaded, orphan owner audit always reports transcript orphan
+
+**Problem**: After any module is unloaded in any project, the log always shows `ownership audit: 1 orphan owner(s) ... ['transcript']`— the framework's own inbox flush task is treated as a resource leak, and real leak alerts are drowned out by noise.
+**Cause**: The flush task starts with the string owner "transcript", but the orphan scan `orphans()` only considers registered modules/adapters as valid owners; framework internal service owners are not included.
+**Affected Versions**: Orphan scan from introduction to 2.12.x
+**Fixed Versions**: 2.13.0
+**Fix Content**: A new constant `FRAMEWORK_OWNERS` (set of framework-owned owners, including `TRANSCRIPT_OWNER`) is added, and the orphan scan treats it as a valid owner; the flush task's ownership is changed to reference the same constant.
+**Fix Date**: 2026/12/05
+**Regression Test**: tests/unit/test_unit_owner_cleanup.py::TestOrphanScanFrameworkOwners
+
+**Severity**: 🟢 Minor (false alarm, no functional impact)
+**Type**: Runtime
+
+---
+
+### [BUG-058] User-level identity configuration examples in scope documentation silently fail
+
+**Problem**: Following the example configuration in `advanced/scope.md`, writing to `[ErisPulse.scope.identity.users.<platform>]` section directly as `deny = ["u_bad", "spam_*"]` in `config.toml` does not take effect after startup, and there is no warning, with the "blacklisted" users still triggering commands and handlers.
+**Cause**: The identity binding resolution implementation (`ScopeManager._is_identity_binding`) only recognizes the form of "user ID as table name + boolean value" (`[ErisPulse.scope.identity.users.<platform>."u_bad"]` / `deny = true`); for list values, it returns `None`. Following the example, the `allow` / `deny` keys are treated as user IDs, and the value is a list rather than a boolean, so the entire rule is skipped. The same example's session-level (scope.md:91-92) uses the correct form, making the documentation contradictory. The panel uses the runtime API `set_identity`, which produces the correct form and is unaffected.
+**Affected Versions**: From the introduction of this example in the documentation
+**Fixed Versions**: To be fixed
+**Fix Content**: To be determined: correct the documentation example; implement a warning for the form of "list of `allow` / `deny` under platform section" in the implementation.
+**Discovery Date**: 2026/12/05
+**Regression Test**: tests/e2e/scenarios/scope_rules.py (behavior baseline for correct form)
+
+**Severity**: 🟡 Medium (access control configured according to the documentation does not take effect, and there is no prompt; does not affect deployments that do not use this feature)
+**Type**: Configuration System / Event System
+
+---
+
+### [BUG-059] `await sdk.init()` started projects are not registered with the main event loop: bare tasks have no owner, background thread initiated tasks do not execute
+
+**Problem**: When using `await sdk.init()` to manually control the startup process (embedded / self-managed lifecycle), there are two consequences:
+1. Background tasks created with `asyncio.create_task(...)` in the module `on_load` are not registered; after the module is unloaded, the tasks continue to run and hold the unloaded module instance, and hot reload accumulates them successively;
+2. In a **thread without an event loop** (configuration monitoring thread callback, module self-started `threading.Thread`, etc.), calling `spawn_background` puts the task into the pending queue but **never executes** it, without error or warning, returning `None`, and the caller is unaware.
+
+When started with `sdk.run()`, both are normal; tasks created with `self.spawn()` in the module are not affected by the first point.
+**Cause**: `sdk.run()` calls `runtime.tasks.register_main_loop(loop)` before initialization; `sdk.init()` does not call it. This function is responsible for three things: registering the main event loop (for background threads to schedule coroutines back to the main loop; without registration, `spawn_background` can only queue and wait), installing the owner task factory (for bare `create_task` to provide a default owner), and emptying the pending queue.
+**Affected Versions**: From the introduction of the task factory to 2.13.0-dev
+**Fixed Versions**: To be fixed
+**Fix Content**: To be determined: `sdk.init()` successfully registers the main loop, or the documentation explains the differences between the two entry points and the manual registration method.
+**Discovery Date**: 2026/12/05
+**Regression Test**: tests/e2e/scenarios/ownership_init_entry.py
+
+**Severity**: 🟡 Medium (background thread initiated tasks silently lost, caller unaware; only affects `sdk.init()` entry)
+**Type**: Runtime
+
+---
+
+### [BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute
+
+**Problem**: If a module registers a synchronous hook with `@sdk.lifecycle.on(...)` and declares `Depends.module(...)` dependency, the hook is **not executed** when the event is triggered via the synchronous chain (`lifecycle.emit_sync`, e.g., configuration monitoring thread broadcast of `config.updated`), with only an error log left. The documentation states that dependency injection overrides lifecycle hooks, but does not mention this limitation. Asynchronous chains (`lifecycle.emit`) and synchronous dependencies are unaffected.
+**Cause**: `Depends.module` generates a dependency function that is always a coroutine function; the synchronous dispatch chain `call_with_depends_sync` only supports synchronous dependencies, and encountering a coroutine dependency throws a `TypeError`, which the dispatcher catches and skips the handler.
+**Affected Versions**: From the introduction of `Depends.module`
+**Fixed Versions**: To be fixed
+**Fix Content**: To be determined: the synchronous chain dispatches asynchronous dependencies to the event loop, or rejects this combination at registration time and documents it.
+**Discovery Date**: 2026/12/05
+**Regression Test**: tests/e2e/scenarios/di_depends.py
+
+**Severity**: 🟢 Minor (rare combination; asynchronous chains and synchronous dependencies are unaffected)
+**Type**: Event System
+
+---
+
+### [BUG-061] User code errors are diagnosed as framework internal errors
+
+**Problem**: The real reason for module loading failure is user code issues (e.g., the module class does not implement the abstract method `on_unload`: `Can't instantiate abstract class Main ...`), but the framework's diagnostic message is "could not find user code frame, may be a framework internal error," leading the user to the wrong troubleshooting direction.
+**Cause**: `runtime/diagnostics.py`'s `log_diagnostic` determines ownership based on "whether the call stack contains a user code frame"; during instantiation (`__new__`), the `TypeError` thrown has no user module frame in the stack.
+**Affected Versions**: From the introduction of diagnostic messages
+**Fixed Versions**: To be fixed
+**Fix Content**: To be determined: during instantiation, exceptions are prompted by module ownership (e.g., "check module X's class definition"), not by stack frame determination.
+**Discovery Date**: 2026/12/05
+**Regression Test**: To be added
+
+**Severity**: 🟢 Minor (does not affect functionality, misleads troubleshooting direction)
+**Type**: Loading System
