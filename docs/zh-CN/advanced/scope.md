@@ -95,9 +95,12 @@ deny = true                   # 整个适配器的事件全部丢弃
 deny = true
 [ErisPulse.scope.identity.sessions.onebot11."g_blocked"]
 deny = true
-[ErisPulse.scope.identity.users.onebot11]
-allow = ["u_admin"]           # 用户键支持 glob / re: 正则
-deny = ["u_bad", "spam_*"]
+[ErisPulse.scope.identity.users.onebot11."u_admin"]
+allow = true
+[ErisPulse.scope.identity.users.onebot11."u_bad"]
+deny = true
+[ErisPulse.scope.identity.users.onebot11."spam_*"]   # 表名支持 glob / re: 正则
+deny = true
 
 # ── ③ 出站维度（默认全允许，显式收紧才禁）──
 [ErisPulse.scope.actions.MyModule]
@@ -161,15 +164,15 @@ merge = true                    # 该 Bot 实际生效 = ["Chat", "Tool", "Music
 不进入中间件与任何处理器（含框架级），仅 TRACE 级日志可见（`core.scope.identity_denied`）。
 
 - **解析优先级：用户 > 会话 > Bot > 适配器**，取最具体的已配置策略；deny 优先于 allow
-- 每级绑定是二元策略：`{ allow = true }` 或 `{ deny = true }`
-- 用户键支持 glob / 正则（如 `"spam_*"` 拉黑一批垃圾用户）
+- 每个身份一条绑定，绑定为二元策略：`allow = true` 或 `deny = true`；身份 ID（适配器名 / Bot ID / 会话 ID / 用户 ID）作表名
+- 身份 ID 作表名时支持 glob / 正则（如 `"spam_*"` 拉黑一批垃圾用户）
 - 典型用法——上级 deny、个人 allow 做"例外放行"：
 
 ```toml
 [ErisPulse.scope.identity.adapters.onebot11]
 deny = true
-[ErisPulse.scope.identity.users.onebot11]
-allow = ["u_admin"]   # 即使适配器级拒绝，u_admin 的事件仍然放行
+[ErisPulse.scope.identity.users.onebot11."u_admin"]
+allow = true   # 即使适配器级拒绝，u_admin 的事件仍然放行
 ```
 
 ## ③ 出站维度（限制模块发起出站调用）
