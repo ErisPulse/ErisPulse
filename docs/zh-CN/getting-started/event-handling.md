@@ -309,6 +309,7 @@ async def query_handler(event, session=Depends.module("DB", "get_session")):
 - 声明在注册期校验（fail-fast）：依赖不可调用、或与 `args=` / `options=` 参数重名时抛 `ValueError`
 - 依赖函数抛出的异常与处理器自身异常同口径处理（命令自动回复错误）
 - 不声明 `Depends` 的处理器零开销（分发期无任何反射）
+- 生命周期钩子经 `lifecycle.emit_sync` 触发且声明了异步依赖（含 `Depends.module`）时，钩子整体调度到事件循环执行，`emit_sync` 返回时不保证已执行完；同步入口 `sdk.module.disable()` 调用的 `on_unload` 须使用同步依赖
 - FastAPI 承载的 HTTP 路由请使用 FastAPI 原生 `fastapi.Depends`
 
 ### 命令组

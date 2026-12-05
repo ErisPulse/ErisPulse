@@ -699,19 +699,29 @@ class LifecycleManager:
             # 影子钩子不参与广播（方向十一）；定向投递不受限
             if owner_filter is None and self._is_shadow_owner(_owner):
                 continue
+            # 协程处理器、或依赖中含协程函数的处理器：整体调度到事件循环执行
+            # （同步上下文无法 await；调用方可能处于无事件循环的线程）
+            needs_loop = inspect.iscoroutinefunction(handler) or any(
+                inspect.iscoroutinefunction(d.dependency) for d in depends.values()
+            )
+            if needs_loop:
+                from ..runtime.tasks import spawn_background
+
+                async def _run(
+                    handler: Callable[..., Any] = handler,
+                    data: Any = data,
+                    depends: dict[str, Any] = depends,
+                ) -> Any:
+                    kwargs = await resolve_depends(depends, data)
+                    return await handler(data, **kwargs)
+
+                spawn_background(_run())
+                continue
             try:
                 call_kwargs = call_with_depends_sync(handler, data) if depends else {}
-                if inspect.iscoroutinefunction(handler):
-                    from ..runtime.tasks import spawn_background
-
-                    spawn_background(handler(data, **call_kwargs))
-                else:
-                    result = handler(data, **call_kwargs)
-                    if result is not None:
-                        data = result
-            except TypeError as e:
-                # 同步上下文不支持异步依赖：记日志并跳过
-                self._get_logger().error(str(e))
+                result = handler(data, **call_kwargs)
+                if result is not None:
+                    data = result
             except Exception as e:
                 self._get_logger().error(
                     i18n.t("core.lifecycle.handler_error", event=event, error=e)
