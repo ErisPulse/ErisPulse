@@ -30,6 +30,11 @@ def run_scenario(scenario_name: str, project: Path, *, timeout: float = RUN_TIME
         filter(None, [str(REPO_ROOT), *map(str, extra_paths), env.get("PYTHONPATH", "")])
     )
     env["PYTHONIOENCODING"] = "utf-8"
+    # 框架语言显式固定：语言判定会依次读取环境变量与系统 locale，
+    # 不固定则文案随宿主环境变化
+    env["ERISPULSE_LANG"] = "zh-CN"
+    for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES"):
+        env.pop(var, None)
     command = [
         sys.executable,
         "-m",
