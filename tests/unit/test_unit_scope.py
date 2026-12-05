@@ -1079,3 +1079,80 @@ class TestMatcherPrecompile:
         assert mgr.is_identity_allowed("p", "b", "s", "u_123") is False
         assert len(mgr._entry_matchers) == 1
         assert mgr.is_identity_allowed("p", "b", "s", "alice") is True
+
+
+# ==================== 身份绑定层级校验 ====================
+
+
+class TestIdentityBindingLayoutWarning:
+    """身份维度平台节之下直接出现 allow / deny 键时告警并指明正确层级"""
+
+    @pytest.fixture
+    def manager(self):
+        manager = ScopeManager()
+        manager._data = {}
+        manager._warned.clear()
+        return manager
+
+    def test_misplaced_allow_deny_warns(self, manager, caplog):
+        """平台节之下直接写 allow / deny 列表：告警且路径精确到平台"""
+        import logging
+
+        tree = {
+            "identity": {
+                "users": {
+                    "onebot11": {"allow": ["u_admin"], "deny": ["u_bad", "spam_*"]}
+                }
+            }
+        }
+        with caplog.at_level(logging.WARNING, logger="ErisPulse.Core.scope"):
+            manager._apply_tree(tree)
+
+        messages = [r.getMessage() for r in caplog.records]
+        assert any(
+            "scope.identity.users.onebot11" in m and "allow / deny" in m for m in messages
+        ), messages
+        assert any("[ErisPulse.scope.identity.users." in m for m in messages), messages
+
+    def test_correct_layout_does_not_warn(self, manager, caplog):
+        """身份 ID 作表名 + 布尔值：不告警"""
+        import logging
+
+        tree = {
+            "identity": {
+                "users": {
+                    "onebot11": {"u_admin": {"allow": True}, "spam_*": {"deny": True}}
+                }
+            }
+        }
+        with caplog.at_level(logging.WARNING, logger="ErisPulse.Core.scope"):
+            manager._apply_tree(tree)
+
+        assert not [m for m in (r.getMessage() for r in caplog.records) if "identity" in m]
+
+    def test_misplaced_key_does_not_break_valid_bindings(self, manager):
+        """同节内混有错位键时，正确写法的绑定仍然生效"""
+        tree = {
+            "identity": {
+                "sessions": {
+                    "onebot11": {"g_blocked": {"deny": True}, "deny": ["g_other"]}
+                }
+            }
+        }
+        manager._apply_tree(tree)
+
+        assert manager.is_identity_allowed("onebot11", None, "g_blocked", "u1") is False
+        assert manager.is_identity_allowed("onebot11", None, "g_other", "u1") is True
+        assert manager.is_identity_allowed("onebot11", None, "g_ok", "u1") is True
+
+    def test_warning_deduplicated_per_path(self, manager, caplog):
+        """同一路径的告警只输出一次（配置树多次重建不重复刷屏）"""
+        import logging
+
+        tree = {"identity": {"users": {"onebot11": {"deny": ["u_bad"]}}}}
+        with caplog.at_level(logging.WARNING, logger="ErisPulse.Core.scope"):
+            manager._apply_tree(tree)
+            manager._apply_tree(tree)
+
+        hits = [m for m in (r.getMessage() for r in caplog.records) if "scope.identity.users" in m]
+        assert len(hits) == 1, hits

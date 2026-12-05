@@ -983,6 +983,7 @@ TRANSLATIONS = {
     "core.interaction.timers_cleared": "[Interaction] 已清理 {count} 个定时器（{reason}）",
     "core.interaction.remind_requires_action": "[Interaction] remind() 需要提供 text 或 callback 之一",
     "core.scope.config_invalid": "作用域配置 {path} 格式非法（{actual}），已忽略该节",
+    "core.scope.identity_binding_misplaced": "作用域配置 {path} 下直接出现了 {found}：该节之下须以身份 ID 为表名，身份 ID 之下再写 allow / deny（示例：[ErisPulse.scope.{section}.<平台>.\"<身份ID>\"] deny = true），当前节的规则不生效",
     "core.module.config_template_generated": "已生成 {key} 默认配置模板",
     "core.module.start_loading": "开始加载模块: {name}",
     "core.sendrules.callback_error": "SendDSL 规则回调执行异常: {error}",
