@@ -41,7 +41,7 @@
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="事件驱动架构" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="事件驱动架构" /></td><td width="12"></td><td><img src=".github/assets/eris/event.gif" width="64" alt="" /></td></tr></table>
 
 ### 事件驱动架构
 
@@ -51,7 +51,7 @@
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="跨平台兼容" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="跨平台兼容" /></td><td width="12"></td><td><img src=".github/assets/eris/cross-platform.gif" width="64" alt="" /></td></tr></table>
 
 ### 跨平台兼容
 
@@ -61,7 +61,7 @@ QQ / Telegram / Kook / 云湖 等 15+ 平台，业务代码零改动
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_modular.png" width="50" alt="模块化设计" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_modular.png" width="50" alt="模块化设计" /></td><td width="12"></td><td><img src=".github/assets/eris/modular.gif" width="64" alt="" /></td></tr></table>
 
 ### 模块化设计
 
@@ -73,7 +73,7 @@ QQ / Telegram / Kook / 云湖 等 15+ 平台，业务代码零改动
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_hot_reload.png" width="50" alt="热重载" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_hot_reload.png" width="50" alt="热重载" /></td><td width="12"></td><td><img src=".github/assets/eris/hot-reload.gif" width="64" alt="" /></td></tr></table>
 
 ### 热重载
 
@@ -83,7 +83,7 @@ QQ / Telegram / Kook / 云湖 等 15+ 平台，业务代码零改动
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI 辅助" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI 辅助" /></td><td width="12"></td><td><img src=".github/assets/eris/ai-assist.gif" width="64" alt="" /></td></tr></table>
 
 ### AI 辅助
 
@@ -93,7 +93,7 @@ QQ / Telegram / Kook / 云湖 等 15+ 平台，业务代码零改动
 <td width="33%" align="center" valign="top">
 <br/>
 
-<img src=".github/assets/icon/icon_lightweight.png" width="50" alt="简洁优雅" />
+<table align="center"><tr><td><img src=".github/assets/icon/icon_lightweight.png" width="50" alt="简洁优雅" /></td><td width="12"></td><td><img src=".github/assets/eris/lightweight.gif" width="64" alt="" /></td></tr></table>
 
 ### 简洁优雅
 
