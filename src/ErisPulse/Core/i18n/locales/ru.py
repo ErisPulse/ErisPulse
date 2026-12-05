@@ -983,6 +983,7 @@ TRANSLATIONS = {
     "core.interaction.timers_cleared": "[Interaction] очищено таймеров: {count} ({reason})",
     "core.interaction.remind_requires_action": "[Interaction] remind() требует text или callback",
     "core.scope.config_invalid": "Недопустимый формат конфигурации области {path} ({actual}), секция проигнорирована",
+    "core.scope.identity_binding_misplaced": "В конфигурации области {path} напрямую указано {found}: этот раздел сопоставляет идентификаторам привязки, поэтому allow / deny должны находиться под идентификатором (пример: [ErisPulse.scope.{section}.<платформа>.\"<идентификатор>\"] deny = true); правила в этом разделе не действуют",
     "core.module.config_template_generated": "Сгенерирован шаблон конфигурации по умолчанию для {key}",
     "core.module.start_loading": "Начало загрузки модуля: {name}",
     "core.sendrules.callback_error": "Ошибка выполнения callback правила SendDSL: {error}",

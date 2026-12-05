@@ -983,6 +983,7 @@ TRANSLATIONS = {
     "core.interaction.timers_cleared": "[Interaction] {count} 件のタイマーをクリアしました（{reason}）",
     "core.interaction.remind_requires_action": "[Interaction] remind() には text または callback のいずれかが必要です",
     "core.scope.config_invalid": "スコープ設定 {path} の形式が不正です（{actual}）、該当セクションを無視しました",
+    "core.scope.identity_binding_misplaced": "スコープ設定 {path} の直下に {found} があります：このセクションは ID をキーとするため、allow / deny は ID の下に書きます（例：[ErisPulse.scope.{section}.<プラットフォーム>.\"<ID>\"] deny = true）。このセクションのルールは適用されません",
     "core.module.config_template_generated": "{key} のデフォルト設定テンプレートを生成しました",
     "core.module.start_loading": "モジュールの読み込みを開始: {name}",
     "core.sendrules.callback_error": "SendDSL ルールコールバック実行例外: {error}",

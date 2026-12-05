@@ -247,19 +247,23 @@ class ScopeManager:
 
     # ==================== 配置加载与热更新 ====================
 
-    def _warn_invalid(self, path: str, actual: str) -> None:
-        """{!--< internal-use >!--} 输出配置格式告警（同一路径去重）"""
-        key = f"scope:{path}:{actual}"
-        if key in self._warned:
+    def _warn_once(self, dedup_key: str, message_key: str, **params: Any) -> None:
+        """{!--< internal-use >!--} 输出一条配置告警文案（同一去重键只输出一次）"""
+        if dedup_key in self._warned:
             return
-        self._warned.add(key)
+        self._warned.add(dedup_key)
         try:
-            from .i18n import i18n
             from .logger import logger
 
-            logger.warning(i18n.t("core.scope.config_invalid", path=path, actual=actual))
+            logger.warning(i18n.t(message_key, **params))
         except Exception:
             pass
+
+    def _warn_invalid(self, path: str, actual: str) -> None:
+        """{!--< internal-use >!--} 输出配置格式告警（同一路径去重）"""
+        self._warn_once(
+            f"scope:{path}:{actual}", "core.scope.config_invalid", path=path, actual=actual
+        )
 
     def _validated_bucket(self, config: dict, key: str) -> dict:
         """{!--< internal-use >!--} 读取并校验一个 dict 型配置节（非法时告警并忽略）"""
@@ -270,6 +274,32 @@ class ScopeManager:
             self._warn_invalid(f"scope.{key}", type(value).__name__)
             return {}
         return value
+
+    def _validated_identity_bucket(
+        self, identity: dict[str, Any], key: str
+    ) -> dict[str, Any]:
+        """
+        {!--< internal-use >!--}
+        读取并校验一个身份维度的桶：``{平台: {身份 ID: {"allow"|"deny": bool}}}``
+
+        平台节之下直接出现 ``allow`` / ``deny`` 键时，该键被当作身份 ID、其值为
+        列表而非布尔字典，绑定判定不命中。此处告警并说明正确层级。
+        """
+        bucket = self._validated_bucket(identity, key)
+        for platform, bindings in bucket.items():
+            if not isinstance(bindings, dict):
+                continue
+            misplaced = sorted(k for k in ("allow", "deny") if k in bindings)
+            if misplaced:
+                path = f"scope.identity.{key}.{platform}"
+                self._warn_once(
+                    path,
+                    "core.scope.identity_binding_misplaced",
+                    path=path,
+                    found=" / ".join(misplaced),
+                    section="identity." + key,
+                )
+        return bucket
 
     def _load_config(self) -> None:
         """{!--< internal-use >!--} 从配置加载配置树（含格式校验）"""
@@ -322,10 +352,18 @@ class ScopeManager:
             self._BUCKET_BOTS: bots,
             self._BUCKET_SESSIONS: sessions,
             "identity": {
-                self._IDENTITY_ADAPTERS: self._validated_bucket(identity, self._IDENTITY_ADAPTERS),
-                self._IDENTITY_BOTS: self._validated_bucket(identity, self._IDENTITY_BOTS),
-                self._IDENTITY_SESSIONS: self._validated_bucket(identity, self._IDENTITY_SESSIONS),
-                self._IDENTITY_USERS: self._validated_bucket(identity, self._IDENTITY_USERS),
+                self._IDENTITY_ADAPTERS: self._validated_identity_bucket(
+                    identity, self._IDENTITY_ADAPTERS
+                ),
+                self._IDENTITY_BOTS: self._validated_identity_bucket(
+                    identity, self._IDENTITY_BOTS
+                ),
+                self._IDENTITY_SESSIONS: self._validated_identity_bucket(
+                    identity, self._IDENTITY_SESSIONS
+                ),
+                self._IDENTITY_USERS: self._validated_identity_bucket(
+                    identity, self._IDENTITY_USERS
+                ),
             },
             "actions": self._validated_actions(scope_config),
         }
