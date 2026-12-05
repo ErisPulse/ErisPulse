@@ -63,8 +63,9 @@ async def test_runtime_loss_fails_fast_and_recovers(tmp_path, monkeypatch):
 
     # 数据库掉线：操作快速失败（内部吞异常记日志），进入冷却
     _FlakySQLite.broken = True
+    before = time.monotonic()
     assert await backend.aset("k", "v") is False
-    assert backend._resource_failed_until > time.monotonic()
+    assert backend._resource_failed_until > before
 
     # 冷却期内：快速失败，不再阻塞重试
     t0 = time.monotonic()
@@ -110,9 +111,10 @@ async def test_mysql_runtime_loss_same_semantics(tmp_path, monkeypatch):
 
     # 冷却结束：自动重连试探（重新尝试建池并重新武装冷却）
     time.sleep(0.06)
+    before = time.monotonic()
     assert await backend.aset("k", "v") is False
     assert attempts["n"] == first_attempts + 3
-    assert backend._resource_failed_until > time.monotonic()
+    assert backend._resource_failed_until > before
 
 
 @pytest.mark.asyncio
