@@ -22,7 +22,7 @@
 - **模块总数**: 148
 - **类总数**: 209（包括 5 个嵌套类）
 - **函数总数**: 451
-- **方法总数**: 1869
+- **方法总数**: 1871
 
 ---
 
@@ -521,7 +521,7 @@
 
 ### [ErisPulse.Core.scope](ErisPulse/Core/scope.md)
 
-1 个类 | 56 个方法
+1 个类 | 58 个方法
 
 
 ### [ErisPulse.Core.shadow](ErisPulse/Core/shadow.md)

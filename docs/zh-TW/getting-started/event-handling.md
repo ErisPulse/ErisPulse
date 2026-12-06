@@ -22,7 +22,7 @@ ErisPulse 支援以下事件類型：
 
 ## 消息事件處理
 
-> **強烈建議**：為事件處理器的 `event` 參數添加 `Event` 類型註解——運行時不寫也能跑（框架分發時傳入的就是 Event 實例），註解服務於 IDE 自動完成與靜態檢查；為獲得**模組/適配器自定義方法**的補全，在專案根目錄跑一次 `epsdk types` 生成類型存根（見 [IDE 自動完成](../getting-started/ide-completion.md)）。
+> **強烈建議**：為事件處理器的 `event` 參數添加 `Event` 類型註解——運行時不寫也能跑（框架分發時傳入的就是 Event 實例），註解服務於 IDE 補全與靜態檢查；為獲得**模組/適配器自定義方法**的補全，在專案根目錄跑一次 `epsdk types` 生成類型存根（見 [IDE 補全](../getting-started/ide-completion.md)）。
 
 ### 監聽所有訊息
 
@@ -68,10 +68,10 @@ async def at_handler(event: Event):
     await event.reply(f"你@了這些使用者: {mentions}")
 ```
 
-### 通配符與正規表示式監聽
+### 通配符與正則監聽
 
 四個訊息裝飾器（`on_message` / `on_private_message` / `on_group_message` /
-`on_at_message`）均支援 `pattern`（glob 通配符）與 `regex`（正規表示式），不匹配的訊息
+`on_at_message`）均支援 `pattern`（glob 通配符）與 `regex`（正則），不匹配的訊息
 **不會觸發**處理器：
 
 ```python
@@ -81,7 +81,7 @@ from ErisPulse.Core.Event import Event
 async def signin_handler(event: Event):
     await event.reply("簽到成功")
 
-# 正規表示式：匹配金額
+# 正則：匹配金額
 @message.on_message(regex=r"\d+\s*元")
 async def price_handler(event: Event):
     await event.reply(f"收到金額：{event.get_text()}")
@@ -101,13 +101,13 @@ async def combined_handler(event: Event):
 ```python
 from ErisPulse.Core.Event import command
 
-@command("help", help="顯示幫助訊息")
+@command("help", help="顯示幫助資訊")
 async def help_handler(event):
     help_text = """
 可用命令：
 /help - 顯示幫助
 /ping - 測試連接
-/info - 查看訊息
+/info - 查看資訊
     """
     await event.reply(help_text)
 ```
@@ -115,9 +115,9 @@ async def help_handler(event):
 ### 命令別名
 
 ```python
-@command(["help", "h"], aliases=["幫助"], help="顯示幫助訊息")
+@command(["help", "h"], aliases=["幫助"], help="顯示幫助資訊")
 async def help_handler(event):
-    await event.reply("幫助訊息...")
+    await event.reply("幫助資訊...")
 ```
 
 使用者可以使用以下任何方式呼叫：
@@ -213,7 +213,7 @@ async def translate_handler(event):
 ```
 
 與冷卻/限流不同，配額計數**經儲存持久化**（KV 鍵 `erispulse.usage.<key>`，重啟不丟）：
-儲存不可達時自動退化為純記憶體計數並告警（此時配額重啟清零）。計數隨配額週期
+儲存不可達時自動退化為純記憶體計數並告警（此時配額重啟清零）。計數隨配額周期
 切換自動清零，模組卸載時清理。
 
 **廢棄**——呼叫時自動回覆廢棄文案，`deprecated_reject=True` 拒絕執行：
@@ -232,8 +232,8 @@ async def old_handler(event): ...
 - 命令命中即認領——治理命中的命令不會漏給低優先級訊息處理器
 - 治理判定位於全部權限檢查與參數解析通過、實際執行前：無權限使用者不觸發，參數錯誤不消耗
 - 同時聲明冷卻與限流時冷卻先判（冷卻命中不佔限流視窗）；配額在冷卻/限流判定之後
-- `deprecated=` 預設回覆文案後**繼續執行**；`deprecated_reject=True` 拒絕執行（`command.executed` 鈎子記 `success=False, error="deprecated"`）
-- `/help` 清單與單命令幫助自動顯示廢棄標記與文案
+- `deprecated=` 預設回覆文案後**繼續執行**；`deprecated_reject=True` 拒絕執行（`command.executed` 鉤子記 `success=False, error="deprecated"`）
+- `/help` 列表與單命令幫助自動顯示廢棄標記與文案
 - 冷卻與限流狀態為進程內記憶體，模組卸載時自動清理；跨進程共享 / 重啟持久化不在範圍內（**usage 配額計數除外**——經儲存持久化，見上節）
 - 聲明在註冊期校驗（fail-fast）：語法非法、鍵粒度非白名單值、reply 未搭配主聲明均拋 `ValueError`
 
@@ -288,7 +288,7 @@ async def admin_handler(event, db=Depends(get_session)):
 不複用。可用 `Depends(get_db, use_cache=False)` 關閉單條依賴的快取。
 
 覆蓋全部框架注入點——命令處理器、事件處理器（`message.on_message()` 等）、
-生命週期鈎子（`sdk.lifecycle.on`）、SSE 路由處理器。依賴函數的第一個參數
+生命週期鉤子（`sdk.lifecycle.on`）、SSE 路由處理器。依賴函數的第一個參數
 是注入點上下文物件（事件場景為 `Event`，生命週期為事件 `data`，
 路由為 `HttpRequest` / `SseEmitter`）；同步與異步依賴函數均可聲明。
 
@@ -309,6 +309,7 @@ async def query_handler(event, session=Depends.module("DB", "get_session")):
 - 聲明在註冊期校驗（fail-fast）：依賴不可呼叫、或與 `args=` / `options=` 參數重名時拋 `ValueError`
 - 依賴函數拋出的例外與處理器自身例外同口徑處理（命令自動回覆錯誤）
 - 不聲明 `Depends` 的處理器零開銷（分發期無任何反射）
+- 生命週期鉤子經 `lifecycle.emit_sync` 觸發且聲明了異步依賴（含 `Depends.module`）時，鉤子整體調度到事件循環執行，`emit_sync` 返回時不保證已執行完；同步入口 `sdk.module.disable()` 呼叫的 `on_unload` 須使用同步依賴
 - FastAPI 承載的 HTTP 路由請使用 FastAPI 原生 `fastapi.Depends`
 
 ### 命令組
@@ -323,7 +324,7 @@ async def stop_handler(event):
     await event.reply("機器人已停止")
 ```
 
-`group` 參數僅用於幫助清單歸類；上面示例中的 `admin.reload` 是一個**整體命令名**
+`group` 參數僅用於幫助列表歸類；上面示例中的 `admin.reload` 是一個**整體命令名**
 （點號只是命名風格，使用者需輸入 `/admin.reload`）。
 
 ### 子命令
@@ -335,10 +336,10 @@ async def stop_handler(event):
 async def admin_handler(event):
     await event.reply("用法：/admin add | /admin remove")
 
-@command("admin add", help="新增管理員")
+@command("admin add", help="添加管理員")
 async def admin_add_handler(event):
     target = event.get_command_args()[0]
-    await event.reply(f"已新增 {target}")
+    await event.reply(f"已添加 {target}")
 
 @command("admin remove", aliases=["a remove"], help="移除管理員")
 async def admin_remove_handler(event):
@@ -364,7 +365,7 @@ async def admin_handler(event):
     ...
 
 # 無需重複聲明 permission，自動繼承 is_admin
-@command("admin add", help="新增管理員")
+@command("admin add", help="添加管理員")
 async def admin_add_handler(event):
     ...
 ```
@@ -407,7 +408,7 @@ deny = ["onebot11:666"]
 
 判定順序：`deny` 命中 → 拒絕；`allow` 非空且未命中 → 拒絕；未配置 ACL 時遵循
 `event.command.default_allow`（`false` = 嚴格模式，無 ACL 即拒；`true` 時交給開發者預設
-`master=True` / `permission`）。執行時 API（命令名支援 glob）：
+`master=True` / `permission`）。運行時 API（命令名支援 glob）：
 
 ```python
 from ErisPulse.Core.Event import command
@@ -450,9 +451,9 @@ ErisPulse 事件系統採用**同優先級並行、不同優先級串行**的調
 ```
 事件到達
     ↓
-priority=10 組: [處理器C || 處理器D] 並行 → 合併結果
+priority=10 組: [處理器C ||處理器D] 並行 → 合併結果
     ↓ (如未中斷)
-priority=0 組: [處理器A || 處理器B] 並行 → 合併結果
+priority=0 組: [處理器A ||處理器B] 並行 → 合併結果
     ↓
 ...
 ```
@@ -482,7 +483,7 @@ async def handler_c(event):
     pass
 ```
 
-> **併發上限**：所有匹配 handler 的 Task 會**立即建立**，但透過一個信號量限制**同時在途執行數**，預設上限 **64**（`ErisPulse.framework.handler_max_concurrency`，支援熱更新）。超過上限的 Task 在信號量上排隊，等前面的完成後再進。事件洪峰時這就是你的「泄壓閥」。
+> **併發上限**：所有匹配 handler 的 Task 會**立即建立**，但透過一個訊號量限制**同時在途執行數**，預設上限 **64**（`ErisPulse.framework.handler_max_concurrency`，支援熱更新）。超過上限的 Task 在訊號量上排隊，等前面的完成後再進。事件洪峰時這就是你的「泄壓閥」。
 >
 > **慢日誌**：單個處理器耗時超過 **1 秒**時，框架會在日誌打 WARNING（`handler_slow`）。`wait_reply` 的等待時間會從耗時裡剔除，不會因為「等人回覆」誤報慢。
 
@@ -502,17 +503,17 @@ async def firewall(data):
     return data
 ```
 
-| 回傳值 | 行為 |
+| 返回值 | 行為 |
 |--------|------|
 | `False` | **否決**：事件立即丟棄，不進入任何處理器 |
 | `dict` | 改寫事件載體後繼續分發 |
 | `None` | 放行，載體不變 |
 
-否決時框架輸出 TRACE 日誌並觸發 `adapter.event.blocked` 生命週期鈎子（攜帶中間件名與完整事件），供審計「事件為什麼沒響應」。
+否決時框架輸出 TRACE 日誌並觸發 `adapter.event.blocked` 生命週期鉤子（攜帶中間件名與完整事件），供審計「事件為什麼沒響應」。
 
 ## 命令分發決策鏈：為什麼命令沒觸發
 
-一條命令訊息依序經過：**命令文本判定（前綴匹配，隨後是點名歸屬：`must_at_bot` 要求點名本帳戶，`ignore_other_mentions` 開啟時點名了其它帳戶的訊息不匹配）→ 命令名/別名命中（未命中附拼寫建議）→ 命中即認領 → 作用域 → 使用者 ACL → 主人 → 權限 → 冷卻/限流 → 配額（usage）→ 廢棄（deprecated，notice/rejected）→ 參數解析 → 執行**（中間件可在事件層否決，見上一節）。任何一步不滿足即終止；治理命中（冷卻/限流/配額）預設靜默丟棄，權限類拒絕會回覆使用者，廢棄按聲明回覆或拒絕。
+一條命令訊息依序經過：**命令文字判定（前綴匹配，隨後是點名歸屬：`must_at_bot` 要求點名本帳戶，`ignore_other_mentions` 開啟時點名了其它帳戶的訊息不匹配）→ 命令名/別名命中（未命中附拼寫建議）→ 命中即認領 → 作用域 → 使用者 ACL → 主人 → 權限 → 冷卻/限流 → 配額（usage）→ 廢棄（deprecated，notice/rejected）→ 參數解析 → 執行**（中間件可在事件層否決，見上一節）。任何一步不滿足即終止；治理命中（冷卻/限流/配額）預設靜默丟棄，權限類拒絕會回覆使用者，廢棄按聲明回覆或拒絕。
 
 測試中 `ErisPulse-Testing` 的 `dispatch()` 直接回傳這條決策鏈（`DispatchTrace`，`trace.explain()` 輸出逐行因果），生產環境可用 `ErisPulse.Core.Event.start_dispatch_trace()` 采集同樣的記錄。
 
@@ -551,7 +552,7 @@ blocked = ["MyModule"]
 > 只由**實際執行**的處理器（命令命中認領、回覆命中認領、顯式呼叫）決定；
 > 作用域拒絕本身既不認領也不阻斷（靜默跳過，訊息繼續走完剩餘分發鏈）。
 
-> 作用域配置、匹配語法、執行時 API 見 [作用域（scope）](../advanced/scope.md)。
+> 作用域配置、匹配語法、運行時 API 見 [作用域（scope）](../advanced/scope.md)。
 
 ## 事件覆寫：不改模組程式碼，覆寫任意事件類型的行為
 
@@ -593,7 +594,7 @@ allow = ["onebot11:u_vip"]
 acl_default_allow = true
 ```
 
-執行時 API（`from ErisPulse.Core.Event import overrides` 或 `sdk.Event.overrides`，
+運行時 API（`from ErisPulse.Core.Event import overrides` 或 `sdk.Event.overrides`，
 **類型子命名空間**——每類型對稱的 `set` / `get` / `delete` 三件套）：
 
 ```python
@@ -610,13 +611,13 @@ overrides.message.delete("ChatModule")  # 恢復開發者預設
 
 - 覆寫條件與處理器程式內條件**同時生效**（AND 語義）；`command` 參數與開發者聲明**深合併**（覆寫優先）
 - `detail_types`：事件缺 `detail_type` 時放行（不誤殺未知事件）
-- `pattern` / `regex`：無文本的事件（connect / heartbeat 等）不受約束，直接放行
+- `pattern` / `regex`：無文字的事件（connect / heartbeat 等）不受約束，直接放行
 - `command` 覆寫鍵 `master` 同步映射儲存鍵 `must_master`；禁用命令統一走 `acl` deny
 - **鍵名映射說明**：`overrides.command.set("My", "restart", master=True)` 的參數名
-  `master` 僅為配置別名，實際儲存鍵與 `get()` 回傳值中的鍵名統一為 **`must_master`**
-  （`get()` 回傳 `{"must_master": true}`）——執行時判斷讀取的是儲存鍵，請勿按
+  `master` 僅為配置別名，實際儲存鍵與 `get()` 返回值中的鍵名統一為 **`must_master`**
+  （`get()` 返回 `{"must_master": true}`）——運行時判斷讀取的是儲存鍵，請勿按
   `master` 鍵名讀取
-- 配置改了立即生效（熱更新），格式校驗警告（未知參數 / 壞條目忽略）
+- 配置改了立即生效（熱更新），格式校驗告警（未知參數 / 壞條目忽略）
 
 ## 鏈路控制：認領與阻斷
 
@@ -655,7 +656,7 @@ async def firewall(event):
 
 ### 命令與回覆的 block 配置
 
-**命令命中即認領**：訊息一旦匹配到已註冊命令名（含子命令/別名），無論後續作用域或權限判定結果如何，都會被認領並預設阻斷傳播——被權限拒絕的命令再也不會漏給低優先級訊息處理器（消除"命令被拒後 on_message 又響應一次"的重複響應）。
+**命令命中即認領**：訊息一旦匹配到已註冊命令名（含子命令/別名），無論後續作用域或權限判定結果如何，都會被認領並預設阻斷傳播——被權限拒絕的命令再也不會漏給低優先級訊息處理器（消除"命令被拒後 on_message 又響應一次"的雙重響應）。
 
 可透過配置放行阻斷，讓低優先級觀察者（日誌 / 審計 / 權限）也能看到這些訊息：
 
@@ -718,7 +719,7 @@ async def friend_request_handler(event):
     sdk.logger.info(f"收到好友請求: {user_id}, 附言: {comment}")
     
     # 可以透過適配器 API 處理請求
-    # 具體實現在各適配器文件
+    # 具體實作請參考各適配器文件
 ```
 
 ### 群邀請請求
@@ -771,7 +772,7 @@ if sdk.adapter.is_bot_online("telegram", "123456"):
     telegram = sdk.adapter.get("telegram")
     await telegram.Send.To("user", "123456").Text("Bot 在線")
 
-# 列出目前所有在線 Bot
+# 列出當前所有在線 Bot
 bots = sdk.adapter.list_bots()
 for platform, bot_list in bots.items():
     for bot_id, info in bot_list.items():
@@ -831,7 +832,7 @@ async def ask_handler(event):
 > [!TIP]
 > **等待期間命令仍然可用**（2.8.3+）：以命令前綴開頭且命中已註冊命令的
 > 訊息（如 `/cancel`）會**執行命令**而非作為回覆內容，等待繼續掛起——
-> 使用者可以隨時取消/切換，命令執行完仍可繼續回覆。需要"等待吞掉一切文本"
+> 使用者可以隨時取消/切換，命令執行完仍可繼續回覆。需要"等待吞掉一切文字"
 > 的旧行為時：配置 `ErisPulse.event.wait_reply.cmdpass = true`，或單次
 > `wait_reply(cmdpass=True)`。
 
@@ -1011,7 +1012,7 @@ ErisPulse 內建了中英文確認詞集合：
 - **確認詞** (`CONFIRM_YES_WORDS`): 是、yes、y、確認、確定、好、好的、ok、true、對、嗯、行、同意、沒問題...
 - **否定詞** (`CONFIRM_NO_WORDS`): 否、no、n、取消、不、不要、不行、cancel、false、錯、拒絕、不可以...
 
-## 事件資料訪問
+## 事件資料存取
 
 ### Event 物件常用方法
 
@@ -1061,7 +1062,7 @@ async def info_handler(event):
 
 ### 平台擴展方法
 
-除了內建方法外，各平台適配器還會註冊平台專有方法，方便你訪問平台特有的資料。
+除了內建方法外，各平台適配器還會註冊平台專有方法，方便你存取平台特有的資料。
 
 ```python
 from ErisPulse.Core.Event import message
@@ -1121,7 +1122,7 @@ async def message_handler(event):
     # 使用模組自己的日誌
     from ErisPulse import sdk
     logger = sdk.logger.get_child("MyHandler")
-    logger.debug(f"詳細除錯資訊")
+    logger.debug(f"詳細調試資訊")
 ```
 
 ### 3. 條件處理
@@ -1143,6 +1144,6 @@ async def conditional_handler(event):
 
 ## 下一步
 
-- **想操作事件物件本身**：看 [Event 包裝類詳解](../developer-guide/modules/event-wrapper.md)，Event 全部方法的權威參考
-- **想發更複雜的訊息**：[平台特性指南](../platform-guide/README.md) 講透 SendDSL 鏈式發送、發送規則與批量建構；[常見任務範例](common-tasks.md) 裡有重試 / 超時 / 批量的現成程式碼
+- **想操縱事件物件本身**：看 [Event 包裝類詳解](../developer-guide/modules/event-wrapper.md)，Event 全部方法的權威參考
+- **想發更複雜的訊息**：[平台特性指南](../platform-guide/README.md) 講透 SendDSL 鏈式發送、發送規則與批量建構；[常見任務示例](common-tasks.md) 裡有重試 / 超時 / 批量的現成程式碼
 - **功能寫完要配置和部署**：進入 [使用者使用指南](../user-guide/)，配置檔案與 CLI 管理都在那裡

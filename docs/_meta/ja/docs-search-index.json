@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2159,
+  "total_keywords": 2158,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -141,7 +141,7 @@
     "1. エラーハンドリング": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1045,
+        "line": 1042,
         "level": 3,
         "title": "1. エラーハンドリング"
       }
@@ -336,12 +336,12 @@
         "title": "1. 発見層: Finder"
       }
     ],
-    "1. 設定の階層と上書き": [
+    "1. 設定階層と上書き": [
       {
         "document": "advanced/scope.md",
-        "line": 327,
+        "line": 324,
         "level": 3,
-        "title": "1. 設定の階層と上書き"
+        "title": "1. 設定階層と上書き"
       }
     ],
     "1. 設計の背景": [
@@ -659,7 +659,7 @@
     "2. モジュール/コマンドが反応しない": [
       {
         "document": "advanced/scope.md",
-        "line": 333,
+        "line": 330,
         "level": 3,
         "title": "2. モジュール/コマンドが反応しない"
       }
@@ -697,7 +697,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1063,
+        "line": 1060,
         "level": 3,
         "title": "2. ログ記録"
       }
@@ -1222,12 +1222,12 @@
         "title": "3. リソース管理"
       }
     ],
-    "3. 出力アクションが拒否されたときのトラブルシューティング": [
+    "3. 出力アクションが拒否された場合のトラブルシューティング": [
       {
         "document": "advanced/scope.md",
-        "line": 347,
+        "line": 344,
         "level": 3,
-        "title": "3. 出力アクションが拒否されたときのトラブルシューティング"
+        "title": "3. 出力アクションが拒否された場合のトラブルシューティング"
       }
     ],
     "3. 完全なフィールド仕様": [
@@ -1249,7 +1249,7 @@
     "3. 条件処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1079,
+        "line": 1076,
         "level": 3,
         "title": "3. 条件処理"
       }
@@ -1561,7 +1561,7 @@
     "4. セッション識別子のプラットフォーム間隔離": [
       {
         "document": "advanced/scope.md",
-        "line": 358,
+        "line": 355,
         "level": 3,
         "title": "4. セッション識別子のプラットフォーム間隔離"
       }
@@ -2938,14 +2938,12 @@
         "line": 1253,
         "level": 3,
         "title": "Bot 状態の照会"
-      }
-    ],
-    "Bot 状態照会": [
+      },
       {
         "document": "getting-started/event-handling.md",
         "line": 718,
         "level": 3,
-        "title": "Bot 状態照会"
+        "title": "Bot 状態の照会"
       }
     ],
     "Bot 状態管理": [
@@ -3433,7 +3431,7 @@
     "Event オブジェクトの一般的なメソッド": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 968,
+        "line": 965,
         "level": 3,
         "title": "Event オブジェクトの一般的なメソッド"
       }
@@ -4964,150 +4962,114 @@
         "title": "[BUG-033] wait_reply の保留中の返信が高優先度ハンドラーによりスターベーション（飢餓）状態に陥る"
       }
     ],
-    "[BUG-034] persist=False のスコープの実行時バインディングが、任意の後続の設定書き込みによって静かに上書きされる": [
+    "[BUG-034] persist=Falseのスコープは、任意の後続の設定書き込みによって静かに上書きされる": [
       {
         "document": "bug-tracker.md",
-        "line": 884,
+        "line": 888,
         "level": 3,
-        "title": "[BUG-034] persist=False のスコープの実行時バインディングが、任意の後続の設定書き込みによって静かに上書きされる"
-      },
-      {
-        "document": "bug-tracker.md",
-        "line": 1014,
-        "level": 3,
-        "title": "[BUG-034] persist=False のスコープの実行時バインディングが、任意の後続の設定書き込みによって静かに上書きされる"
+        "title": "[BUG-034] persist=Falseのスコープは、任意の後続の設定書き込みによって静かに上書きされる"
       }
     ],
-    "[BUG-035] 設定パネルの select 選択肢と辞書フィールドが [object Object] にレンダリングされる": [
+    "[BUG-035] 設定パネルのselectオプションと辞書型フィールドが [object Object] にレンダリングされる": [
       {
         "document": "bug-tracker.md",
-        "line": 904,
+        "line": 908,
         "level": 3,
-        "title": "[BUG-035] 設定パネルの select 選択肢と辞書フィールドが [object Object] にレンダリングされる"
-      },
-      {
-        "document": "bug-tracker.md",
-        "line": 1034,
-        "level": 3,
-        "title": "[BUG-035] 設定パネルの select 選択肢と辞書フィールドが [object Object] にレンダリングされる"
+        "title": "[BUG-035] 設定パネルのselectオプションと辞書型フィールドが [object Object] にレンダリングされる"
       }
     ],
-    "[BUG-036] 複数のインスタンスが共有する設定ディレクトリで、設定の書き込みが偶発的に失敗する（ENOENT）": [
+    "[BUG-036] 平台がメッセージをセグメントに分割した場合、コマンドの末尾パラメータが静かに失われる": [
       {
         "document": "bug-tracker.md",
-        "line": 922,
+        "line": 1017,
         "level": 3,
-        "title": "[BUG-036] 複数のインスタンスが共有する設定ディレクトリで、設定の書き込みが偶発的に失敗する（ENOENT）"
-      },
-      {
-        "document": "bug-tracker.md",
-        "line": 1052,
-        "level": 3,
-        "title": "[BUG-036] 複数のインスタンスが共有する設定ディレクトリで、設定の書き込みが偶発的に失敗する（ENOENT）"
+        "title": "[BUG-036] 平台がメッセージをセグメントに分割した場合、コマンドの末尾パラメータが静かに失われる"
       }
     ],
-    "[BUG-037] 空白区切りのコマンド名で登録したサブコマンドは、決してトリガーされない": [
+    "[BUG-036] 複数のインスタンスが共有する設定ディレクトリで設定の書き込みが不定期に失敗する（ENOENT）": [
       {
         "document": "bug-tracker.md",
-        "line": 948,
+        "line": 926,
         "level": 3,
-        "title": "[BUG-037] 空白区切りのコマンド名で登録したサブコマンドは、決してトリガーされない"
-      },
-      {
-        "document": "bug-tracker.md",
-        "line": 1078,
-        "level": 3,
-        "title": "[BUG-037] 空白区切りのコマンド名で登録したサブコマンドは、決してトリガーされない"
+        "title": "[BUG-036] 複数のインスタンスが共有する設定ディレクトリで設定の書き込みが不定期に失敗する（ENOENT）"
       }
     ],
-    "[BUG-038] persist=False の実行時バインディングが永続化書き込みに伴ってディスクに落とされ、モジュールのアンロード後にディスクから「復活」": [
+    "[BUG-037] 空白区切りのコマンド名でサブコマンドを登録した後、決してトリガーされない": [
       {
         "document": "bug-tracker.md",
-        "line": 970,
+        "line": 952,
         "level": 3,
-        "title": "[BUG-038] persist=False の実行時バインディングが永続化書き込みに伴ってディスクに落とされ、モジュールのアンロード後にディスクから「復活」"
-      },
-      {
-        "document": "bug-tracker.md",
-        "line": 1100,
-        "level": 3,
-        "title": "[BUG-038] persist=False の実行時バインディングが永続化書き込みに伴ってディスクに落とされ、モジュールのアンロード後にディスクから「復活」"
+        "title": "[BUG-037] 空白区切りのコマンド名でサブコマンドを登録した後、決してトリガーされない"
       }
     ],
-    "[BUG-039] 整節書き込みと点分書き込みが混在するときの読み書きの不整合（点分覆写が失われる）": [
+    "[BUG-038] persist=Falseのランタイムバインディングが永続化された書き込みに伴いディスクに落とされ、モジュールのアンロード後にディスクから「復活」": [
       {
         "document": "bug-tracker.md",
-        "line": 992,
+        "line": 974,
         "level": 3,
-        "title": "[BUG-039] 整節書き込みと点分書き込みが混在するときの読み書きの不整合（点分覆写が失われる）"
-      },
-      {
-        "document": "bug-tracker.md",
-        "line": 1122,
-        "level": 3,
-        "title": "[BUG-039] 整節書き込みと点分書き込みが混在するときの読み書きの不整合（点分覆写が失われる）"
+        "title": "[BUG-038] persist=Falseのランタイムバインディングが永続化された書き込みに伴いディスクに落とされ、モジュールのアンロード後にディスクから「復活」"
       }
     ],
-    "[BUG-040] 平台切片メッセージのコマンド末尾パラメータが静かに失われる": [
+    "[BUG-039] 整節書き込みとドット書き込みが混在するときの読み書きの不一致（ドット覆写が失われる）": [
       {
         "document": "bug-tracker.md",
-        "line": 1144,
+        "line": 995,
         "level": 3,
-        "title": "[BUG-040] 平台切片メッセージのコマンド末尾パラメータが静かに失われる"
+        "title": "[BUG-039] 整節書き込みとドット書き込みが混在するときの読み書きの不一致（ドット覆写が失われる）"
       }
     ],
-    "[BUG-041] 拒否されたコマンドが alt_message で全チェーンを再実行: 重複した返信と権限関数の副作用が両方発生": [
+    "[BUG-041] 拒否されたコマンドがalt_messageで全チェーンを再実行：重複した返信と権限関数の副作用が2回実行される": [
       {
         "document": "bug-tracker.md",
-        "line": 1158,
+        "line": 1031,
         "level": 3,
-        "title": "[BUG-041] 拒否されたコマンドが alt_message で全チェーンを再実行: 重複した返信と権限関数の副作用が両方発生"
+        "title": "[BUG-041] 拒否されたコマンドがalt_messageで全チェーンを再実行：重複した返信と権限関数の副作用が2回実行される"
       }
     ],
-    "[BUG-042] コマンドハンドラ内で登録された wait_reply が同じトリガーメッセージで即座に消費される": [
+    "[BUG-042] コマンドハンドラ内で登録されたwait_replyが同じトリガーイベントで即座に消費される": [
       {
         "document": "bug-tracker.md",
-        "line": 1172,
+        "line": 1045,
         "level": 3,
-        "title": "[BUG-042] コマンドハンドラ内で登録された wait_reply が同じトリガーメッセージで即座に消費される"
+        "title": "[BUG-042] コマンドハンドラ内で登録されたwait_replyが同じトリガーイベントで即座に消費される"
       }
     ],
-    "[BUG-043] select() の同キーの複数ルートが後者によって前者を静かにキャンセルする": [
+    "[BUG-043] select()で同じキーに複数の待機ルートが登録され、後者が前者を静かにキャンセルする": [
       {
         "document": "bug-tracker.md",
-        "line": 1186,
+        "line": 1059,
         "level": 3,
-        "title": "[BUG-043] select() の同キーの複数ルートが後者によって前者を静かにキャンセルする"
+        "title": "[BUG-043] select()で同じキーに複数の待機ルートが登録され、後者が前者を静かにキャンセルする"
       }
     ],
-    "[BUG-044] BaseConverter.at() が OB11 の残りの \"at\" セグメントを出力し、全フレームワークのメンション判定は認識しない": [
+    "[BUG-044] BaseConverter.at() は OB11 の残りの \"at\" セグメントを生成し、全フレームワークのメンション判定は認識しない": [
       {
         "document": "bug-tracker.md",
-        "line": 1200,
+        "line": 1073,
         "level": 3,
-        "title": "[BUG-044] BaseConverter.at() が OB11 の残りの \"at\" セグメントを出力し、全フレームワークのメンション判定は認識しない"
+        "title": "[BUG-044] BaseConverter.at() は OB11 の残りの \"at\" セグメントを生成し、全フレームワークのメンション判定は認識しない"
       }
     ],
-    "[BUG-045] alt_message が設定されていないアダプターでは、インタラクションの原語が永久にタイムアウトし、コマンドの透過が無効になる": [
+    "[BUG-045] alt_message が存在しないアダプターでは、インタラクション原語が永久にタイムアウトし、コマンドの透過が失敗する": [
       {
         "document": "bug-tracker.md",
-        "line": 1214,
+        "line": 1087,
         "level": 3,
-        "title": "[BUG-045] alt_message が設定されていないアダプターでは、インタラクションの原語が永久にタイムアウトし、コマンドの透過が無効になる"
+        "title": "[BUG-045] alt_message が存在しないアダプターでは、インタラクション原語が永久にタイムアウトし、コマンドの透過が失敗する"
       }
     ],
-    "[BUG-046] 宣言的設定テンプレートのネストされたサブテーブルヘッダーがルートテーブルにずれる": [
+    "[BUG-046] 宣言的設定テンプレートのネストされたサブヘッダーがトップレベルに漂移する": [
       {
         "document": "bug-tracker.md",
-        "line": 1228,
+        "line": 1101,
         "level": 3,
-        "title": "[BUG-046] 宣言的設定テンプレートのネストされたサブテーブルヘッダーがルートテーブルにずれる"
+        "title": "[BUG-046] 宣言的設定テンプレートのネストされたサブヘッダーがトップレベルに漂移する"
       }
     ],
     "[BUG-047] サービスディレクトリの全量列挙が遅延ロードモジュールを漏らす": [
       {
         "document": "bug-tracker.md",
-        "line": 1242,
+        "line": 1115,
         "level": 3,
         "title": "[BUG-047] サービスディレクトリの全量列挙が遅延ロードモジュールを漏らす"
       }
@@ -5115,113 +5077,113 @@
     "[BUG-048] セッション受信箱のクエリAPIはメッセージの帰属（senderとイベントメタデータ）を失う": [
       {
         "document": "bug-tracker.md",
-        "line": 1256,
+        "line": 1129,
         "level": 3,
         "title": "[BUG-048] セッション受信箱のクエリAPIはメッセージの帰属（senderとイベントメタデータ）を失う"
       }
     ],
-    "[BUG-049] インバウンド bot 自発メッセージのエコーが user として記録され、受信箱の帰属を汚染する": [
+    "[BUG-049] インバウンドbotの自発メッセージのエコーがuserとして記録され、受信箱の帰属を汚染する": [
       {
         "document": "bug-tracker.md",
-        "line": 1271,
+        "line": 1144,
         "level": 3,
-        "title": "[BUG-049] インバウンド bot 自発メッセージのエコーが user として記録され、受信箱の帰属を汚染する"
+        "title": "[BUG-049] インバウンドbotの自発メッセージのエコーがuserとして記録され、受信箱の帰属を汚染する"
       }
     ],
-    "[BUG-050] コンテナ内で `epsdk restart` を実行するとコンテナが終了する": [
+    "[BUG-050] コンテナ内で`epsdk restart`を実行するとコンテナが即座に終了する": [
       {
         "document": "bug-tracker.md",
-        "line": 1286,
+        "line": 1159,
         "level": 3,
-        "title": "[BUG-050] コンテナ内で `epsdk restart` を実行するとコンテナが終了する"
+        "title": "[BUG-050] コンテナ内で`epsdk restart`を実行するとコンテナが即座に終了する"
       }
     ],
-    "[BUG-051] 複数アカウント間の重複受信（drop）が @メンションメッセージを誤って破壊し、複数アカウントのデプロイでメッセージがランダムに失われる": [
+    "[BUG-051] 複数アカウント間の重複受付（drop）が@メンションメッセージを誤って削除し、複数アカウントデプロイでメッセージがランダムに失われる": [
       {
         "document": "bug-tracker.md",
-        "line": 1300,
+        "line": 1173,
         "level": 3,
-        "title": "[BUG-051] 複数アカウント間の重複受信（drop）が @メンションメッセージを誤って破壊し、複数アカウントのデプロイでメッセージがランダムに失われる"
+        "title": "[BUG-051] 複数アカウント間の重複受付（drop）が@メンションメッセージを誤って削除し、複数アカウントデプロイでメッセージがランダムに失われる"
       }
     ],
-    "[BUG-052] ストレージの並行最初の取得でデッドロックが発生し、イベントループが凍結し、web が全体停止し、継続的に database is locked": [
+    "[BUG-052] ストレージの並行最初の取得でイベントループが死鎖し、ウェブ全体が停止し、database is lockedが継続する": [
       {
         "document": "bug-tracker.md",
-        "line": 1314,
+        "line": 1187,
         "level": 3,
-        "title": "[BUG-052] ストレージの並行最初の取得でデッドロックが発生し、イベントループが凍結し、web が全体停止し、継続的に database is locked"
+        "title": "[BUG-052] ストレージの並行最初の取得でイベントループが死鎖し、ウェブ全体が停止し、database is lockedが継続する"
       }
     ],
-    "[BUG-053] ストレージ接続が閉じられずにプロセスが終了すると凍結する（aiosqlite 0.22 で接続スレッドが daemon スレッドでなくなった）": [
+    "[BUG-053] ストレージ接続が閉じられないままプロセスが終了してハングする（aiosqlite 0.22 で接続スレッドが daemon スレッドではなくなる）": [
       {
         "document": "bug-tracker.md",
-        "line": 1330,
+        "line": 1203,
         "level": 3,
-        "title": "[BUG-053] ストレージ接続が閉じられずにプロセスが終了すると凍結する（aiosqlite 0.22 で接続スレッドが daemon スレッドでなくなった）"
+        "title": "[BUG-053] ストレージ接続が閉じられないままプロセスが終了してハングする（aiosqlite 0.22 で接続スレッドが daemon スレッドではなくなる）"
       }
     ],
-    "[BUG-054] 長期稼働のプロセス内エコシステムコンポーネントの残留のゾンビプロセスが継続的にプロセス表を消費する": [
+    "[BUG-054] 長期稼働下でプロセス内エコシステムコンポーネントが残すゾンビプロセスが継続的にプロセス表を占有する": [
       {
         "document": "bug-tracker.md",
-        "line": 1345,
+        "line": 1218,
         "level": 3,
-        "title": "[BUG-054] 長期稼働のプロセス内エコシステムコンポーネントの残留のゾンビプロセスが継続的にプロセス表を消費する"
+        "title": "[BUG-054] 長期稼働下でプロセス内エコシステムコンポーネントが残すゾンビプロセスが継続的にプロセス表を占有する"
       }
     ],
-    "[BUG-055] シャドウモジュールのロード期にシャドウマークが付与されない: グレーディング期に本番の同名コマンドを上書きし、ルートが本番にマウントされる": [
+    "[BUG-055] シャドウモジュールのロード時にシャドウマーキングがされない：グレイテスト期にオンラインの同名コマンドを上書きし、ルートが本物にマウントされる": [
       {
         "document": "bug-tracker.md",
-        "line": 1360,
+        "line": 1233,
         "level": 3,
-        "title": "[BUG-055] シャドウモジュールのロード期にシャドウマークが付与されない: グレーディング期に本番の同名コマンドを上書きし、ルートが本番にマウントされる"
+        "title": "[BUG-055] シャドウモジュールのロード時にシャドウマーキングがされない：グレイテスト期にオンラインの同名コマンドを上書きし、ルートが本物にマウントされる"
       }
     ],
-    "[BUG-056] 既にインストールされた whl と同じ名前の whl をアップロードしてグレーディングするとき、静かに旧版がロードされ、転正は偽の成功": [
+    "[BUG-056] 既にインストールされたwhlと同じ名前のwhlをアップロードしてグレーテストするとき、静かに古いバージョンがロードされ、転正は偽の成功": [
       {
         "document": "bug-tracker.md",
-        "line": 1375,
+        "line": 1248,
         "level": 3,
-        "title": "[BUG-056] 既にインストールされた whl と同じ名前の whl をアップロードしてグレーディングするとき、静かに旧版がロードされ、転正は偽の成功"
+        "title": "[BUG-056] 既にインストールされたwhlと同じ名前のwhlをアップロードしてグレーテストするとき、静かに古いバージョンがロードされ、転正は偽の成功"
       }
     ],
-    "[BUG-057] 任意のモジュールをアンロードした後に所有権の監査は常に transcript 孤児を報告する": [
+    "[BUG-057] 任意のモジュールをアンロードした後、所有権監査は常にtranscriptの孤児を報告する": [
       {
         "document": "bug-tracker.md",
-        "line": 1391,
+        "line": 1266,
         "level": 3,
-        "title": "[BUG-057] 任意のモジュールをアンロードした後に所有権の監査は常に transcript 孤児を報告する"
+        "title": "[BUG-057] 任意のモジュールをアンロードした後、所有権監査は常にtranscriptの孤児を報告する"
       }
     ],
-    "[BUG-058] 作用域ドキュメントのユーザー級アイデンティティ設定例が静かに無効化される": [
+    "[BUG-058] 作用域ドキュメントのユーザーレベルのアイデンティティ設定例が静かに無効化される": [
       {
         "document": "bug-tracker.md",
-        "line": 1406,
+        "line": 1284,
         "level": 3,
-        "title": "[BUG-058] 作用域ドキュメントのユーザー級アイデンティティ設定例が静かに無効化される"
+        "title": "[BUG-058] 作用域ドキュメントのユーザーレベルのアイデンティティ設定例が静かに無効化される"
       }
     ],
-    "[BUG-059] `await sdk.init()` で起動したプロジェクトはメインイベントループが登録されない: 裸のタスクは所有者に属さず、バックグラウンドスレッドから起動されたタスクは実行されない": [
+    "[BUG-059] `await sdk.init()`で起動したプロジェクトはメインイベントループを登録しない：裸のタスクは所有者に属さず、バックグラウンドスレッドから起動されたタスクは実行されない": [
       {
         "document": "bug-tracker.md",
-        "line": 1421,
+        "line": 1303,
         "level": 3,
-        "title": "[BUG-059] `await sdk.init()` で起動したプロジェクトはメインイベントループが登録されない: 裸のタスクは所有者に属さず、バックグラウンドスレッドから起動されたタスクは実行されない"
+        "title": "[BUG-059] `await sdk.init()`で起動したプロジェクトはメインイベントループを登録しない：裸のタスクは所有者に属さず、バックグラウンドスレッドから起動されたタスクは実行されない"
       }
     ],
-    "[BUG-060] 同期ライフサイクル分発上に `Depends.module`` を持つハンドラは実行されない": [
+    "[BUG-060] 同期ライフサイクル分発上に`Depends.module`を宣言したハンドラは実行されない": [
       {
         "document": "bug-tracker.md",
-        "line": 1440,
+        "line": 1324,
         "level": 3,
-        "title": "[BUG-060] 同期ライフサイクル分発上に `Depends.module`` を持つハンドラは実行されない"
+        "title": "[BUG-060] 同期ライフサイクル分発上に`Depends.module`を宣言したハンドラは実行されない"
       }
     ],
-    "[BUG-061] ユーザーコードのエラーがフレームワーク内部エラーとして診断提示される": [
+    "[BUG-061] ユーザーのコードエラーが、フレームワーク内部エラーと誤って診断される": [
       {
         "document": "bug-tracker.md",
-        "line": 1455,
+        "line": 1341,
         "level": 3,
-        "title": "[BUG-061] ユーザーコードのエラーがフレームワーク内部エラーとして診断提示される"
+        "title": "[BUG-061] ユーザーのコードエラーが、フレームワーク内部エラーと誤って診断される"
       }
     ],
     "__init__.py": [
@@ -6073,13 +6035,13 @@
     "① モジュール次元": [
       {
         "document": "advanced/scope.md",
-        "line": 89,
+        "line": 95,
         "level": 2,
         "title": "① モジュール次元"
       },
       {
         "document": "advanced/scope.md",
-        "line": 220,
+        "line": 217,
         "level": 3,
         "title": "① モジュール次元"
       }
@@ -6087,33 +6049,33 @@
     "② 身元次元": [
       {
         "document": "advanced/scope.md",
-        "line": 239,
+        "line": 236,
         "level": 3,
         "title": "② 身元次元"
       }
     ],
-    "② 身元次元（イベント受容）": [
+    "② 身元次元（イベント受信制限）": [
       {
         "document": "advanced/scope.md",
-        "line": 130,
+        "line": 131,
         "level": 2,
-        "title": "② 身元次元（イベント受容）"
+        "title": "② 身元次元（イベント受信制限）"
       }
     ],
     "③ 出力次元": [
       {
         "document": "advanced/scope.md",
-        "line": 252,
+        "line": 249,
         "level": 3,
         "title": "③ 出力次元"
       }
     ],
-    "③ 出站次元（制限モジュールが発信する呼び出し）": [
+    "③ 出力次元（モジュールが外部に実行するアクションの制限）": [
       {
         "document": "advanced/scope.md",
-        "line": 148,
+        "line": 149,
         "level": 2,
-        "title": "③ 出站次元（制限モジュールが発信する呼び出し）"
+        "title": "③ 出力次元（モジュールが外部に実行するアクションの制限）"
       }
     ],
     "いつ手動起動が必要か？": [
@@ -6854,6 +6816,14 @@
         "title": "イベントのアカウント識別子と Using の関係"
       }
     ],
+    "イベントのオーバーライド：モジュールコードを変更せずに、任意のイベントタイプの動作を上書き": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 517,
+        "level": 2,
+        "title": "イベントのオーバーライド：モジュールコードを変更せずに、任意のイベントタイプの動作を上書き"
+      }
+    ],
     "イベントのサブスクライブ": [
       {
         "document": "ecosystem/qvqchat.md",
@@ -6900,14 +6870,6 @@
         "line": 78,
         "level": 2,
         "title": "イベントの種類"
-      }
-    ],
-    "イベントオーバーライド：モジュールのコードを変更せずに、任意のイベントタイプの動作を上書き": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 516,
-        "level": 2,
-        "title": "イベントオーバーライド：モジュールのコードを変更せずに、任意のイベントタイプの動作を上書き"
       }
     ],
     "イベントコンバーター実装ガイド": [
@@ -6997,7 +6959,7 @@
     "イベントデータのアクセス": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 966,
+        "line": 963,
         "level": 2,
         "title": "イベントデータのアクセス"
       }
@@ -7197,7 +7159,7 @@
     "イベント処理のベストプラクティス": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1043,
+        "line": 1040,
         "level": 2,
         "title": "イベント処理のベストプラクティス"
       }
@@ -7468,6 +7430,14 @@
         "line": 115,
         "level": 3,
         "title": "インタラクティブな初期化（推奨）"
+      }
+    ],
+    "インタラクティブ処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 740,
+        "level": 2,
+        "title": "インタラクティブ処理"
       }
     ],
     "インターフェース": [
@@ -7779,7 +7749,7 @@
     "キャッシュとホットアップデート": [
       {
         "document": "advanced/scope.md",
-        "line": 315,
+        "line": 312,
         "level": 2,
         "title": "キャッシュとホットアップデート"
       }
@@ -7962,20 +7932,20 @@
         "title": "グループメッセージを監視"
       }
     ],
-    "グループメンバー増加": [
+    "グループメンバーの増加": [
       {
         "document": "getting-started/event-handling.md",
         "line": 642,
         "level": 3,
-        "title": "グループメンバー増加"
+        "title": "グループメンバーの増加"
       }
     ],
-    "グループメンバー減少": [
+    "グループメンバーの減少": [
       {
         "document": "getting-started/event-handling.md",
         "line": 652,
         "level": 3,
-        "title": "グループメンバー減少"
+        "title": "グループメンバーの減少"
       }
     ],
     "グループ参加申請イベント（標準化後）": [
@@ -8051,7 +8021,7 @@
     "グローバルバックアップ：`default_allow`": [
       {
         "document": "advanced/scope.md",
-        "line": 43,
+        "line": 46,
         "level": 2,
         "title": "グローバルバックアップ：`default_allow`"
       }
@@ -8243,7 +8213,7 @@
     "コマンドの優先度": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 398,
+        "line": 399,
         "level": 3,
         "title": "コマンドの優先度"
       }
@@ -8251,7 +8221,7 @@
     "コマンドの権限とアクセス制御": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 349,
+        "line": 350,
         "level": 3,
         "title": "コマンドの権限とアクセス制御"
       }
@@ -8272,12 +8242,12 @@
         "title": "コマンドの管理（cooldown= / rate_limit= / usage_limit= / deprecated=）"
       }
     ],
-    "コマンドイベント処理": [
+    "コマンドイベントの処理": [
       {
         "document": "getting-started/event-handling.md",
         "line": 95,
         "level": 2,
-        "title": "コマンドイベント処理"
+        "title": "コマンドイベントの処理"
       }
     ],
     "コマンドオプション": [
@@ -8291,7 +8261,7 @@
     "コマンドグループ": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 289,
+        "line": 290,
         "level": 3,
         "title": "コマンドグループ"
       }
@@ -8350,12 +8320,12 @@
         "title": "コマンド設定"
       }
     ],
-    "コマンド配分の意思決定チェーン：なぜコマンドがトリガーされなかったのか": [
+    "コマンド配分の決定チェーン：なぜコマンドがトリガーされなかったのか": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 478,
+        "line": 479,
         "level": 2,
-        "title": "コマンド配分の意思決定チェーン：なぜコマンドがトリガーされなかったのか"
+        "title": "コマンド配分の決定チェーン：なぜコマンドがトリガーされなかったのか"
       }
     ],
     "コメントの保持と最小限のファイル書き込み": [
@@ -8542,12 +8512,12 @@
         "title": "コールバックルート"
       }
     ],
-    "コールバック付きの待機返信": [
+    "コールバック付きの返信待ち": [
       {
         "document": "getting-started/event-handling.md",
         "line": 817,
         "level": 3,
-        "title": "コールバック付きの待機返信"
+        "title": "コールバック付きの返信待ち"
       }
     ],
     "サイドバーグループ": [
@@ -8561,7 +8531,7 @@
     "サブコマンド": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 303,
+        "line": 304,
         "level": 3,
         "title": "サブコマンド"
       }
@@ -9906,20 +9876,20 @@
         "title": "ノードツリーの例"
       }
     ],
-    "ハンドラのリクエスト制限（throttle=）とデバウンス（debounce=）": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 231,
-        "level": 3,
-        "title": "ハンドラのリクエスト制限（throttle=）とデバウンス（debounce=）"
-      }
-    ],
     "ハンドラの登録": [
       {
         "document": "advanced/lifecycle.md",
         "line": 19,
         "level": 3,
         "title": "ハンドラの登録"
+      }
+    ],
+    "ハンドラーのリクエスト制限（throttle=）とデバウンス（debounce=）": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 231,
+        "level": 3,
+        "title": "ハンドラーのリクエスト制限（throttle=）とデバウンス（debounce=）"
       }
     ],
     "ハートビートイベント": [
@@ -9952,12 +9922,12 @@
         "title": "ハードリスタートが必要なのはいつか？"
       }
     ],
-    "バインドの継承（merge）": [
+    "バインディング継承（merge）": [
       {
         "document": "advanced/scope.md",
-        "line": 114,
+        "line": 115,
         "level": 3,
-        "title": "バインドの継承（merge）"
+        "title": "バインディング継承（merge）"
       }
     ],
     "バウンダリと注意事項": [
@@ -10030,6 +10000,14 @@
         "line": 23,
         "level": 3,
         "title": "バッチ操作"
+      }
+    ],
+    "バリデーション付きの返信待ち": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 790,
+        "level": 3,
+        "title": "バリデーション付きの返信待ち"
       }
     ],
     "バージョンアップと移行ガイド": [
@@ -10142,14 +10120,6 @@
         "title": "ビルダのリセット"
       }
     ],
-    "ビルトイン確認語": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 959,
-        "level": 3,
-        "title": "ビルトイン確認語"
-      }
-    ],
     "ファイルに書き込まない example フィールド（v2.8.0+）": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -10201,7 +10171,7 @@
     "フォーム収集 (collect)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 891,
+        "line": 888,
         "level": 3,
         "title": "フォーム収集 (collect)"
       }
@@ -10260,6 +10230,14 @@
         "line": 170,
         "level": 3,
         "title": "ブラックリストフィルタリング"
+      }
+    ],
+    "ブロッキングの観測：`scope.blocked` イベント": [
+      {
+        "document": "advanced/scope.md",
+        "line": 290,
+        "level": 2,
+        "title": "ブロッキングの観測：`scope.blocked` イベント"
       }
     ],
     "ブロードキャスト": [
@@ -10517,7 +10495,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1014,
+        "line": 1011,
         "level": 3,
         "title": "プラットフォーム拡張メソッド"
       }
@@ -10846,12 +10824,12 @@
         "title": "マスターシステムの設定"
       }
     ],
-    "マッチングエントリの構文（全システムで統一）": [
+    "マッチング条目構文（全システム共通）": [
       {
         "document": "advanced/scope.md",
-        "line": 30,
+        "line": 33,
         "level": 2,
-        "title": "マッチングエントリの構文（全システムで統一）"
+        "title": "マッチング条目構文（全システム共通）"
       }
     ],
     "マテリアルドキュメント": [
@@ -10972,12 +10950,12 @@
         "title": "ミドルウェアの追加"
       }
     ],
-    "ミドルウェア：配信前の変更または拒否": [
+    "ミドルウェア：配分前に変更または拒否": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 454,
+        "line": 455,
         "level": 2,
-        "title": "ミドルウェア：配信前の変更または拒否"
+        "title": "ミドルウェア：配分前に変更または拒否"
       }
     ],
     "メソッドの登録解除": [
@@ -11082,6 +11060,14 @@
         "line": 315,
         "level": 3,
         "title": "メタイベント (Meta Events)"
+      }
+    ],
+    "メタイベントの処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 691,
+        "level": 2,
+        "title": "メタイベントの処理"
       }
     ],
     "メッセージとイベント": [
@@ -11210,6 +11196,14 @@
         "title": "メッセージイベントの例"
       }
     ],
+    "メッセージイベントの処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 23,
+        "level": 2,
+        "title": "メッセージイベントの処理"
+      }
+    ],
     "メッセージイベントの補完 message_id": [
       {
         "document": "platform-guide/wechatmp.md",
@@ -11254,14 +11248,6 @@
         "line": 184,
         "level": 3,
         "title": "メッセージイベントメソッド"
-      }
-    ],
-    "メッセージイベント処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 23,
-        "level": 2,
-        "title": "メッセージイベント処理"
       }
     ],
     "メッセージセグメントの変換": [
@@ -12242,6 +12228,14 @@
         "title": "リクエストイベントとRequest DSL"
       }
     ],
+    "リクエストイベントの処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 662,
+        "level": 2,
+        "title": "リクエストイベントの処理"
+      }
+    ],
     "リクエストイベントの処理（4.3.1から）": [
       {
         "document": "platform-guide/onebot11.md",
@@ -12256,14 +12250,6 @@
         "line": 228,
         "level": 3,
         "title": "リクエストイベントメソッド"
-      }
-    ],
-    "リクエストイベント処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 662,
-        "level": 2,
-        "title": "リクエストイベント処理"
       }
     ],
     "リクエストイベント処理（0.3.3 以降）": [
@@ -12484,14 +12470,6 @@
         "title": "リンクトレース：trace-id"
       }
     ],
-    "リンク制御：認領とブロック": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 577,
-        "level": 2,
-        "title": "リンク制御：認領とブロック"
-      }
-    ],
     "ルーティンググループ": [
       {
         "document": "advanced/router.md",
@@ -12530,6 +12508,14 @@
         "line": 629,
         "level": 4,
         "title": "ルートディスカバリー"
+      }
+    ],
+    "ルート制御：認領とブロッキング": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 577,
+        "level": 2,
+        "title": "ルート制御：認領とブロッキング"
       }
     ],
     "ループ対話": [
@@ -12838,6 +12824,14 @@
         "title": "一括送信"
       }
     ],
+    "一般": [
+      {
+        "document": "advanced/scope.md",
+        "line": 263,
+        "level": 3,
+        "title": "一般"
+      }
+    ],
     "一般的な request": [
       {
         "document": "advanced/client.md",
@@ -12873,17 +12867,9 @@
     "一般的な問題と注意事項": [
       {
         "document": "advanced/scope.md",
-        "line": 325,
+        "line": 322,
         "level": 2,
         "title": "一般的な問題と注意事項"
-      }
-    ],
-    "一般的な操作": [
-      {
-        "document": "advanced/scope.md",
-        "line": 266,
-        "level": 3,
-        "title": "一般的な操作"
       }
     ],
     "一般的な規格": [
@@ -12934,12 +12920,12 @@
         "title": "並列と逐次"
       }
     ],
-    "並列イベント処理": [
+    "並行イベント処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 411,
+        "line": 412,
         "level": 3,
-        "title": "並列イベント処理"
+        "title": "並行イベント処理"
       }
     ],
     "主な相違点": [
@@ -13014,14 +13000,6 @@
         "title": "交互会話設定"
       }
     ],
-    "交互処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 740,
-        "level": 2,
-        "title": "交互処理"
-      }
-    ],
     "仕組み": [
       {
         "document": "ecosystem/apimcp.md",
@@ -13073,7 +13051,7 @@
     "任意イベントの待機 (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 911,
+        "line": 908,
         "level": 3,
         "title": "任意イベントの待機 (wait_for)"
       }
@@ -13150,12 +13128,12 @@
         "title": "作成後は"
       }
     ],
-    "作用域フィルタリング：なぜ私のモジュールがメッセージを受け取らなかったのか": [
+    "作用域フィルタリング：なぜ私のモジュールがメッセージを受け取らないのか": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 486,
+        "line": 487,
         "level": 2,
-        "title": "作用域フィルタリング：なぜ私のモジュールがメッセージを受け取らなかったのか"
+        "title": "作用域フィルタリング：なぜ私のモジュールがメッセージを受け取らないのか"
       }
     ],
     "使用例": [
@@ -13394,14 +13372,6 @@
         "title": "元アクションの標準化"
       }
     ],
-    "元イベント処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 691,
-        "level": 2,
-        "title": "元イベント処理"
-      }
-    ],
     "入れ子ライフサイクル（ownership.nest）": [
       {
         "document": "advanced/ownership.md",
@@ -13496,6 +13466,14 @@
         "line": 88,
         "level": 2,
         "title": "内容作成規格"
+      }
+    ],
+    "内置確認語": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 956,
+        "level": 3,
+        "title": "内置確認語"
       }
     ],
     "内蔵フォント": [
@@ -13659,7 +13637,7 @@
     "判定の意味": [
       {
         "document": "advanced/scope.md",
-        "line": 174,
+        "line": 173,
         "level": 3,
         "title": "判定の意味"
       }
@@ -13675,7 +13653,7 @@
     "判定（3つの質問）": [
       {
         "document": "advanced/scope.md",
-        "line": 207,
+        "line": 204,
         "level": 3,
         "title": "判定（3つの質問）"
       }
@@ -14563,7 +14541,7 @@
     "多段対話 (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 932,
+        "line": 929,
         "level": 3,
         "title": "多段対話 (conversation)"
       }
@@ -14793,7 +14771,7 @@
     "実行時API": [
       {
         "document": "advanced/scope.md",
-        "line": 197,
+        "line": 194,
         "level": 2,
         "title": "実行時API"
       }
@@ -14878,12 +14856,12 @@
         "title": "宣言構造"
       }
     ],
-    "宣言的なパラメータとオプション（args= / options=）": [
+    "宣言的パラメータとオプション (args= / options=)": [
       {
         "document": "getting-started/event-handling.md",
         "line": 142,
         "level": 3,
-        "title": "宣言的なパラメータとオプション（args= / options=）"
+        "title": "宣言的パラメータとオプション (args= / options=)"
       }
     ],
     "宣言的マルチターン：`.got()` チェーン（2.11+）": [
@@ -15523,7 +15501,7 @@
     "拓撲ツリーアプリケーションプログラミングインターフェース": [
       {
         "document": "advanced/scope.md",
-        "line": 362,
+        "line": 359,
         "level": 2,
         "title": "拓撲ツリーアプリケーションプログラミングインターフェース"
       }
@@ -15658,14 +15636,6 @@
         "line": 111,
         "level": 2,
         "title": "拡張機能：追加の機能を追加"
-      }
-    ],
-    "拦截の可視化：`scope.blocked` イベント": [
-      {
-        "document": "advanced/scope.md",
-        "line": 293,
-        "level": 2,
-        "title": "拦截の可視化：`scope.blocked` イベント"
       }
     ],
     "指定イベント: lifecycle.emit の to パラメータ": [
@@ -16903,7 +16873,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1096,
+        "line": 1093,
         "level": 2,
         "title": "次に進む"
       },
@@ -18183,7 +18153,7 @@
     "設定ファイル": [
       {
         "document": "advanced/scope.md",
-        "line": 54,
+        "line": 57,
         "level": 2,
         "title": "設定ファイル"
       },
@@ -18237,7 +18207,7 @@
     "設定フォーマットの検証": [
       {
         "document": "advanced/scope.md",
-        "line": 321,
+        "line": 318,
         "level": 2,
         "title": "設定フォーマットの検証"
       }
@@ -18400,14 +18370,6 @@
         "line": 350,
         "level": 2,
         "title": "認証と暗号化"
-      }
-    ],
-    "認証付きの待機返信": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 790,
-        "level": 3,
-        "title": "認証付きの待機返信"
       }
     ],
     "認証済みサービスアカウントと受動応答（verified）": [
@@ -18772,6 +18734,14 @@
         "title": "通知イベント (notice)"
       }
     ],
+    "通知イベントの処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 628,
+        "level": 2,
+        "title": "通知イベントの処理"
+      }
+    ],
     "通知イベントの処理（絵文字反応など）": [
       {
         "document": "platform-guide/kook.md",
@@ -18808,14 +18778,6 @@
         "line": 215,
         "level": 3,
         "title": "通知イベントメソッド"
-      }
-    ],
-    "通知イベント処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 628,
-        "level": 2,
-        "title": "通知イベント処理"
       }
     ],
     "通知タイプ判定": [
@@ -19153,7 +19115,7 @@
       },
       {
         "document": "advanced/scope.md",
-        "line": 399,
+        "line": 396,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -19410,20 +19372,20 @@
         "title": "高レベルメソッド（推奨）"
       }
     ],
-    "高度な操作：辞書式ドット区切りパスバックアップ": [
-      {
-        "document": "advanced/scope.md",
-        "line": 278,
-        "level": 3,
-        "title": "高度な操作：辞書式ドット区切りパスバックアップ"
-      }
-    ],
     "高度な機能のバージョン別速查表": [
       {
         "document": "README.md",
         "line": 121,
         "level": 2,
         "title": "高度な機能のバージョン別速查表"
+      }
+    ],
+    "高度：辞書式ドット区切りパスバックアップ": [
+      {
+        "document": "advanced/scope.md",
+        "line": 275,
+        "level": 3,
+        "title": "高度：辞書式ドット区切りパスバックアップ"
       }
     ],
     "高級トピック": [

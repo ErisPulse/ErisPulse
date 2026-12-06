@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2145,
+  "total_keywords": 2146,
   "keywords": {
     "0 Успех (OK)": [
       {
@@ -16,6 +16,14 @@
         "line": 8,
         "level": 2,
         "title": "0. Соглашения о ключевых словах"
+      }
+    ],
+    "1. Configuration Hierarchy and Overwrite": [
+      {
+        "document": "advanced/scope.md",
+        "line": 352,
+        "level": 3,
+        "title": "1. Configuration Hierarchy and Overwrite"
       }
     ],
     "1. Базовая информация": [
@@ -141,7 +149,7 @@
     "1. Обработка исключений": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1046,
+        "line": 1053,
         "level": 3,
         "title": "1. Обработка исключений"
       }
@@ -322,14 +330,6 @@
         "title": "1. Уровень BaseAdapter (в большинстве случаев не нужно переопределять)"
       }
     ],
-    "1. Уровни конфигурации и переопределение": [
-      {
-        "document": "advanced/scope.md",
-        "line": 363,
-        "level": 3,
-        "title": "1. Уровни конфигурации и переопределение"
-      }
-    ],
     "1. Юнит-тесты": [
       {
         "document": "developer-guide/adapters/best-practices.md",
@@ -472,6 +472,14 @@
         "title": "1xxxx Ошибка запроса действия (Request Error)"
       }
     ],
+    "2. Module/Command Not Responding": [
+      {
+        "document": "advanced/scope.md",
+        "line": 359,
+        "level": 3,
+        "title": "2. Module/Command Not Responding"
+      }
+    ],
     "2. systemd (сервер Linux)": [
       {
         "document": "advanced/startup.md",
@@ -504,14 +512,6 @@
         "title": "2. Внутренний класс Send (в большинстве случаев не нужно переопределять)"
       }
     ],
-    "2. Запись в лог": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1064,
-        "level": 3,
-        "title": "2. Запись в лог"
-      }
-    ],
     "2. Избегайте блокирующих операций": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -540,6 +540,12 @@
         "line": 524,
         "level": 3,
         "title": "2. Логирование"
+      },
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1071,
+        "level": 3,
+        "title": "2. Логирование"
       }
     ],
     "2. Методы цепочечного декорирования возвращают self": [
@@ -556,14 +562,6 @@
         "line": 467,
         "level": 3,
         "title": "2. Механизм выбора аккаунта"
-      }
-    ],
-    "2. Модуль/команда не реагирует": [
-      {
-        "document": "advanced/scope.md",
-        "line": 370,
-        "level": 3,
-        "title": "2. Модуль/команда не реагирует"
       }
     ],
     "2. Неправильный формат временной метки": [
@@ -1054,6 +1052,14 @@
         "title": "3. Docker / docker-compose"
       }
     ],
+    "3. Outbound Action Rejection Troubleshooting": [
+      {
+        "document": "advanced/scope.md",
+        "line": 374,
+        "level": 3,
+        "title": "3. Outbound Action Rejection Troubleshooting"
+      }
+    ],
     "3. Адаптеры": [
       {
         "document": "getting-started/basic-concepts.md",
@@ -1076,14 +1082,6 @@
         "line": 297,
         "level": 3,
         "title": "3. Генерация идентификатора события"
-      }
-    ],
-    "3. Диагностика при отклонении исходящих действий": [
-      {
-        "document": "advanced/scope.md",
-        "line": 385,
-        "level": 3,
-        "title": "3. Диагностика при отклонении исходящих действий"
       }
     ],
     "3. Запуск сборки": [
@@ -1257,7 +1255,7 @@
     "3. Условная обработка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1080,
+        "line": 1087,
         "level": 3,
         "title": "3. Условная обработка"
       }
@@ -1454,6 +1452,14 @@
         "title": "4. PM2 (экосистема Node)"
       }
     ],
+    "4. Session Identifier Cross-Platform Isolation": [
+      {
+        "document": "advanced/scope.md",
+        "line": 385,
+        "level": 3,
+        "title": "4. Session Identifier Cross-Platform Isolation"
+      }
+    ],
     "4. Автоматическое обнаружение поля `self`": [
       {
         "document": "developer-guide/adapters/best-practices.md",
@@ -1468,14 +1474,6 @@
         "line": 176,
         "level": 3,
         "title": "4. Запуск адаптеров"
-      }
-    ],
-    "4. Изоляция идентификаторов сессий между платформами": [
-      {
-        "document": "advanced/scope.md",
-        "line": 396,
-        "level": 3,
-        "title": "4. Изоляция идентификаторов сессий между платформами"
       }
     ],
     "4. Использование недопустимых значений detail_type": [
@@ -2524,22 +2522,6 @@
         "title": "API SseEmitter"
       }
     ],
-    "API времени выполнения": [
-      {
-        "document": "advanced/scope.md",
-        "line": 221,
-        "level": 2,
-        "title": "API времени выполнения"
-      }
-    ],
-    "API дерева топологии": [
-      {
-        "document": "advanced/scope.md",
-        "line": 401,
-        "level": 2,
-        "title": "API дерева топологии"
-      }
-    ],
     "API основных модулей": [
       {
         "document": "api-reference/core-modules.md",
@@ -2612,6 +2594,14 @@
         "title": "AdapterManager (менеджер адаптеров)"
       }
     ],
+    "Advanced: Dictionary-style Dot-separated Path Fallback": [
+      {
+        "document": "advanced/scope.md",
+        "line": 298,
+        "level": 3,
+        "title": "Advanced: Dictionary-style Dot-separated Path Fallback"
+      }
+    ],
     "At 方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
@@ -2644,6 +2634,22 @@
         "title": "BaseI18n / I18nKey (декларативные ключи перевода)"
       }
     ],
+    "Binding Inheritance (merge)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 131,
+        "level": 3,
+        "title": "Binding Inheritance (merge)"
+      }
+    ],
+    "Cache and Hot Update": [
+      {
+        "document": "advanced/scope.md",
+        "line": 337,
+        "level": 2,
+        "title": "Cache and Hot Update"
+      }
+    ],
     "Client (Сетевой клиент)": [
       {
         "document": "getting-started/basic-concepts.md",
@@ -2652,12 +2658,36 @@
         "title": "Client (Сетевой клиент)"
       }
     ],
+    "Common Issues and Notes": [
+      {
+        "document": "advanced/scope.md",
+        "line": 350,
+        "level": 2,
+        "title": "Common Issues and Notes"
+      }
+    ],
     "Config (Конфигурация)": [
       {
         "document": "getting-started/basic-concepts.md",
         "line": 211,
         "level": 3,
         "title": "Config (Конфигурация)"
+      }
+    ],
+    "Configuration File": [
+      {
+        "document": "advanced/scope.md",
+        "line": 63,
+        "level": 2,
+        "title": "Configuration File"
+      }
+    ],
+    "Configuration Format Validation": [
+      {
+        "document": "advanced/scope.md",
+        "line": 345,
+        "level": 2,
+        "title": "Configuration Format Validation"
       }
     ],
     "Conversation: многоходовой диалог": [
@@ -2690,6 +2720,22 @@
         "line": 290,
         "level": 2,
         "title": "DSL-интерфейс для отправки сообщений"
+      }
+    ],
+    "Decision (Three Questions)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 226,
+        "level": 3,
+        "title": "Decision (Three Questions)"
+      }
+    ],
+    "Decision Semantics": [
+      {
+        "document": "advanced/scope.md",
+        "line": 192,
+        "level": 3,
+        "title": "Decision Semantics"
       }
     ],
     "Discord": [
@@ -2836,6 +2882,22 @@
         "title": "Gateway Intents"
       }
     ],
+    "General": [
+      {
+        "document": "advanced/scope.md",
+        "line": 286,
+        "level": 3,
+        "title": "General"
+      }
+    ],
+    "Global Fallback: `default_allow`": [
+      {
+        "document": "advanced/scope.md",
+        "line": 48,
+        "level": 2,
+        "title": "Global Fallback: `default_allow`"
+      }
+    ],
     "HTTP-декораторы": [
       {
         "document": "advanced/router.md",
@@ -2900,6 +2962,14 @@
         "title": "ID бота в событиях"
       }
     ],
+    "Interception Observability: `scope.blocked` Event": [
+      {
+        "document": "advanced/scope.md",
+        "line": 314,
+        "level": 2,
+        "title": "Interception Observability: `scope.blocked` Event"
+      }
+    ],
     "Logger (Логирование)": [
       {
         "document": "getting-started/basic-concepts.md",
@@ -2924,12 +2994,28 @@
         "title": "Markdown / Ark / Embed / Keyboard"
       }
     ],
+    "Matching Entry Syntax (Unified Across All Systems)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 35,
+        "level": 2,
+        "title": "Matching Entry Syntax (Unified Across All Systems)"
+      }
+    ],
     "MessageBuilder подробно": [
       {
         "document": "advanced/message-builder.md",
         "line": 1,
         "level": 1,
         "title": "MessageBuilder подробно"
+      }
+    ],
+    "Middleware: изменение или отклонение до распределения": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 461,
+        "level": 2,
+        "title": "Middleware: изменение или отклонение до распределения"
       }
     ],
     "MySQL (`ErisPulse.storage.mysql`)": [
@@ -3020,6 +3106,14 @@
         "title": "RPC: module.call"
       }
     ],
+    "Related Documents": [
+      {
+        "document": "advanced/scope.md",
+        "line": 427,
+        "level": 2,
+        "title": "Related Documents"
+      }
+    ],
     "Reply 方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
@@ -3034,6 +3128,22 @@
         "line": 253,
         "level": 3,
         "title": "Router (Маршрутизация)"
+      }
+    ],
+    "Rule Form (Inline Table)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 173,
+        "level": 3,
+        "title": "Rule Form (Inline Table)"
+      }
+    ],
+    "Runtime API": [
+      {
+        "document": "advanced/scope.md",
+        "line": 216,
+        "level": 2,
+        "title": "Runtime API"
       }
     ],
     "SDK отладка": [
@@ -3058,6 +3168,14 @@
         "line": 46,
         "level": 3,
         "title": "SQL-цепочечный запрос"
+      }
+    ],
+    "Scope": [
+      {
+        "document": "advanced/scope.md",
+        "line": 1,
+        "level": 1,
+        "title": "Scope"
       }
     ],
     "Send наследует BaseAdapter.Send": [
@@ -3122,6 +3240,14 @@
         "line": 62,
         "level": 2,
         "title": "TestBot API"
+      }
+    ],
+    "Topology Tree API": [
+      {
+        "document": "advanced/scope.md",
+        "line": 389,
+        "level": 2,
+        "title": "Topology Tree API"
       }
     ],
     "UI-метаданные (подтаблица `metadata[\"ui\"]`)": [
@@ -3472,28 +3598,28 @@
         "title": "[BUG-033] Ответы, ожидающие в wait_reply, голодают из-за обработчиков с высоким приоритетом"
       }
     ],
-    "[BUG-034] Scope persist=False runtime bindings silently overwritten by arbitrary subsequent config writes": [
+    "[BUG-034] Scope persist=False runtime binding silently overwritten by arbitrary subsequent config write": [
       {
         "document": "bug-tracker.md",
         "line": 884,
         "level": 3,
-        "title": "[BUG-034] Scope persist=False runtime bindings silently overwritten by arbitrary subsequent config writes"
+        "title": "[BUG-034] Scope persist=False runtime binding silently overwritten by arbitrary subsequent config write"
       }
     ],
-    "[BUG-035] Configuration panel select options and dict fields render as [object Object]": [
+    "[BUG-035] Configuration panel select options and dict fields rendered as [object Object]": [
       {
         "document": "bug-tracker.md",
         "line": 904,
         "level": 3,
-        "title": "[BUG-035] Configuration panel select options and dict fields render as [object Object]"
+        "title": "[BUG-035] Configuration panel select options and dict fields rendered as [object Object]"
       }
     ],
-    "[BUG-036] Configuration write failures when multiple instances share a config directory (ENOENT)": [
+    "[BUG-036] Configuration write failures when multiple instances share a configuration directory (ENOENT)": [
       {
         "document": "bug-tracker.md",
         "line": 922,
         "level": 3,
-        "title": "[BUG-036] Configuration write failures when multiple instances share a config directory (ENOENT)"
+        "title": "[BUG-036] Configuration write failures when multiple instances share a configuration directory (ENOENT)"
       }
     ],
     "[BUG-037] Command names with spaces cannot be triggered after registration": [
@@ -3504,36 +3630,36 @@
         "title": "[BUG-037] Command names with spaces cannot be triggered after registration"
       }
     ],
-    "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload": [
+    "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, resurrecting after module unload": [
       {
         "document": "bug-tracker.md",
         "line": 972,
         "level": 3,
-        "title": "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload"
+        "title": "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, resurrecting after module unload"
       }
     ],
-    "[BUG-039] Inconsistent read/write when whole-section write and dot-separated write coexist (dot-separated overwrite lost)": [
+    "[BUG-039] Inconsistent read/write when whole-section write and dotted write coexist (dotted overwrite lost)": [
       {
         "document": "bug-tracker.md",
         "line": 996,
         "level": 3,
-        "title": "[BUG-039] Inconsistent read/write when whole-section write and dot-separated write coexist (dot-separated overwrite lost)"
+        "title": "[BUG-039] Inconsistent read/write when whole-section write and dotted write coexist (dotted overwrite lost)"
       }
     ],
-    "[BUG-040] Silent loss of trailing parameters in command names split across message segments": [
+    "[BUG-040] Silent loss of command tail parameters in segmented platform messages": [
       {
         "document": "bug-tracker.md",
         "line": 1018,
         "level": 3,
-        "title": "[BUG-040] Silent loss of trailing parameters in command names split across message segments"
+        "title": "[BUG-040] Silent loss of command tail parameters in segmented platform messages"
       }
     ],
-    "[BUG-041] Rejected commands rerun via alt_message: double reply and permission function side effects triggered": [
+    "[BUG-041] Rejected commands rerun via alt_message: duplicate replies and permission function side effects triggered twice": [
       {
         "document": "bug-tracker.md",
         "line": 1030,
         "level": 3,
-        "title": "[BUG-041] Rejected commands rerun via alt_message: double reply and permission function side effects triggered"
+        "title": "[BUG-041] Rejected commands rerun via alt_message: duplicate replies and permission function side effects triggered twice"
       }
     ],
     "[BUG-042] wait_reply registered within command handler is immediately consumed by the same trigger message": [
@@ -3544,28 +3670,28 @@
         "title": "[BUG-042] wait_reply registered within command handler is immediately consumed by the same trigger message"
       }
     ],
-    "[BUG-043] Multiple wait paths for the same key in select() silently cancel the previous one": [
+    "[BUG-043] Multiple wait paths for the same key in select() silently cancel the previous path": [
       {
         "document": "bug-tracker.md",
         "line": 1054,
         "level": 3,
-        "title": "[BUG-043] Multiple wait paths for the same key in select() silently cancel the previous one"
+        "title": "[BUG-043] Multiple wait paths for the same key in select() silently cancel the previous path"
       }
     ],
-    "[BUG-044] BaseConverter.at() produces legacy \"at\" segment for OB11, making mention detection in the full framework unrecognizable": [
+    "[BUG-044] BaseConverter.at() produces legacy \"at\" segment for OB11, making mention detection unrecognizable across the framework": [
       {
         "document": "bug-tracker.md",
         "line": 1066,
         "level": 3,
-        "title": "[BUG-044] BaseConverter.at() produces legacy \"at\" segment for OB11, making mention detection in the full framework unrecognizable"
+        "title": "[BUG-044] BaseConverter.at() produces legacy \"at\" segment for OB11, making mention detection unrecognizable across the framework"
       }
     ],
-    "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing": [
+    "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is absent": [
       {
         "document": "bug-tracker.md",
         "line": 1078,
         "level": 3,
-        "title": "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing"
+        "title": "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is absent"
       }
     ],
     "[BUG-046] Nested sub-table headers drift to top level in declarative configuration templates": [
@@ -3576,92 +3702,92 @@
         "title": "[BUG-046] Nested sub-table headers drift to top level in declarative configuration templates"
       }
     ],
-    "[BUG-047] Service directory enumeration misses lazy-loaded modules": [
+    "[BUG-047] Full enumeration of service directory skips lazy-loaded modules": [
       {
         "document": "bug-tracker.md",
         "line": 1104,
         "level": 3,
-        "title": "[BUG-047] Service directory enumeration misses lazy-loaded modules"
+        "title": "[BUG-047] Full enumeration of service directory skips lazy-loaded modules"
       }
     ],
-    "[BUG-048] Message inbox query API loses message attribution (sender and event metadata)": [
+    "[BUG-048] Inbox query API loses message attribution (sender and event metadata)": [
       {
         "document": "bug-tracker.md",
         "line": 1116,
         "level": 3,
-        "title": "[BUG-048] Message inbox query API loses message attribution (sender and event metadata)"
+        "title": "[BUG-048] Inbox query API loses message attribution (sender and event metadata)"
       }
     ],
-    "[BUG-049] Self-message echo from bot is recorded as user, polluting inbox attribution": [
+    "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution": [
       {
         "document": "bug-tracker.md",
         "line": 1129,
         "level": 3,
-        "title": "[BUG-049] Self-message echo from bot is recorded as user, polluting inbox attribution"
+        "title": "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution"
       }
     ],
-    "[BUG-050] Container execution of epsdk restart directly exits container": [
+    "[BUG-050] Container execution of `epsdk restart` directly exits container": [
       {
         "document": "bug-tracker.md",
         "line": 1142,
         "level": 3,
-        "title": "[BUG-050] Container execution of epsdk restart directly exits container"
+        "title": "[BUG-050] Container execution of `epsdk restart` directly exits container"
       }
     ],
-    "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mention messages, causing random message loss in multi-account deployment": [
+    "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment": [
       {
         "document": "bug-tracker.md",
         "line": 1154,
         "level": 3,
-        "title": "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mention messages, causing random message loss in multi-account deployment"
+        "title": "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment"
       }
     ],
-    "[BUG-052] Concurrent storage access first acquisition deadlocks and freezes the event loop, causing the entire web site to hang and continuously report \"database is locked\"": [
+    "[BUG-052] Concurrent storage first acquisition deadlock freezes event loop, web site hangs and continues with database is locked": [
       {
         "document": "bug-tracker.md",
         "line": 1166,
         "level": 3,
-        "title": "[BUG-052] Concurrent storage access first acquisition deadlocks and freezes the event loop, causing the entire web site to hang and continuously report \"database is locked\""
+        "title": "[BUG-052] Concurrent storage first acquisition deadlock freezes event loop, web site hangs and continues with database is locked"
       }
     ],
-    "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection threads are no longer daemon threads)": [
+    "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)": [
       {
         "document": "bug-tracker.md",
         "line": 1180,
         "level": 3,
-        "title": "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection threads are no longer daemon threads)"
+        "title": "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)"
       }
     ],
-    "[BUG-054] Zombie child processes left behind by long-running deployment's in-process ecosystem components continuously occupy process table": [
+    "[BUG-054] Zombie child processes left by long-running deployment's in-process ecosystem components continuously occupy process table": [
       {
         "document": "bug-tracker.md",
         "line": 1193,
         "level": 3,
-        "title": "[BUG-054] Zombie child processes left behind by long-running deployment's in-process ecosystem components continuously occupy process table"
+        "title": "[BUG-054] Zombie child processes left by long-running deployment's in-process ecosystem components continuously occupy process table"
       }
     ],
-    "[BUG-055] Shadow module loading phase without shadow tag: gray-scale phase overwrites online same-name commands, routes are mounted by real": [
+    "[BUG-055] Shadow module loading phase without shadow mark: gray-scale period overwrites online same-name command, route mounted by real": [
       {
         "document": "bug-tracker.md",
         "line": 1208,
         "level": 3,
-        "title": "[BUG-055] Shadow module loading phase without shadow tag: gray-scale phase overwrites online same-name commands, routes are mounted by real"
+        "title": "[BUG-055] Shadow module loading phase without shadow mark: gray-scale period overwrites online same-name command, route mounted by real"
       }
     ],
-    "[BUG-056] Uploading a whl with the same name as an installed package during gray-scale silently loads the old version, fake successful promotion": [
+    "[BUG-056] Gray-scale with same-name uploaded whl silently loads old version, false positive for turning positive": [
       {
         "document": "bug-tracker.md",
         "line": 1223,
         "level": 3,
-        "title": "[BUG-056] Uploading a whl with the same name as an installed package during gray-scale silently loads the old version, fake successful promotion"
+        "title": "[BUG-056] Gray-scale with same-name uploaded whl silently loads old version, false positive for turning positive"
       }
     ],
-    "[BUG-057] After any module is unloaded, orphan owner audit always reports transcript orphan": [
+    "[BUG-057] After any module is unloaded, orphan audit always reports transcript orphan": [
       {
         "document": "bug-tracker.md",
         "line": 1239,
         "level": 3,
-        "title": "[BUG-057] After any module is unloaded, orphan owner audit always reports transcript orphan"
+        "title": "[BUG-057] After any module is unloaded, orphan audit always reports transcript orphan"
       }
     ],
     "[BUG-058] User-level identity configuration examples in scope documentation silently fail": [
@@ -3680,20 +3806,20 @@
         "title": "[BUG-059] `await sdk.init()` started projects are not registered with the main event loop: bare tasks have no owner, background thread initiated tasks do not execute"
       }
     ],
-    "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute": [
+    "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle not executed": [
       {
         "document": "bug-tracker.md",
         "line": 1288,
         "level": 3,
-        "title": "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute"
+        "title": "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle not executed"
       }
     ],
-    "[BUG-061] User code errors are diagnosed as framework internal errors": [
+    "[BUG-061] Ошибки пользовательского кода ошибочно диагностируются как внутренние ошибки фреймворка": [
       {
         "document": "bug-tracker.md",
         "line": 1303,
         "level": 3,
-        "title": "[BUG-061] User code errors are diagnosed as framework internal errors"
+        "title": "[BUG-061] Ошибки пользовательского кода ошибочно диагностируются как внутренние ошибки фреймворка"
       }
     ],
     "__init__.py": [
@@ -4774,14 +4900,6 @@
         "title": "Важные ограничения"
       }
     ],
-    "Валидация формата конфигурации": [
-      {
-        "document": "advanced/scope.md",
-        "line": 355,
-        "level": 2,
-        "title": "Валидация формата конфигурации"
-      }
-    ],
     "Введение в обработку событий": [
       {
         "document": "getting-started/event-handling.md",
@@ -4905,7 +5023,7 @@
     "Внедрение зависимостей (Depends)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 254,
+        "line": 257,
         "level": 3,
         "title": "Внедрение зависимостей (Depends)"
       }
@@ -5113,7 +5231,7 @@
     "Встроенные слова подтверждения": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 960,
+        "line": 967,
         "level": 3,
         "title": "Встроенные слова подтверждения"
       }
@@ -5169,7 +5287,7 @@
     "Выбор меню (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 856,
+        "line": 863,
         "level": 3,
         "title": "Выбор меню (choose)"
       }
@@ -5334,14 +5452,6 @@
         "title": "Глобальная конфигурация (EmailAdapter)"
       }
     ],
-    "Глобальное резервное значение: `default_allow`": [
-      {
-        "document": "advanced/scope.md",
-        "line": 54,
-        "level": 2,
-        "title": "Глобальное резервное значение: `default_allow`"
-      }
-    ],
     "Глобальные параметры": [
       {
         "document": "user-guide/cli-reference.md",
@@ -5495,7 +5605,7 @@
     "Группы команд": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 290,
+        "line": 294,
         "level": 3,
         "title": "Группы команд"
       }
@@ -5557,7 +5667,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1097,
+        "line": 1104,
         "level": 2,
         "title": "Далее"
       },
@@ -5897,7 +6007,7 @@
     "Добавление друга": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 631,
+        "line": 638,
         "level": 3,
         "title": "Добавление друга"
       }
@@ -6199,7 +6309,7 @@
     "Доступ к данным события": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 967,
+        "line": 974,
         "level": 2,
         "title": "Доступ к данным события"
       }
@@ -6475,7 +6585,7 @@
     "Запрос на добавление друга": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 665,
+        "line": 672,
         "level": 3,
         "title": "Запрос на добавление друга"
       }
@@ -6483,7 +6593,7 @@
     "Запрос на приглашение в группу": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 681,
+        "line": 688,
         "level": 3,
         "title": "Запрос на приглашение в группу"
       }
@@ -6492,12 +6602,6 @@
       {
         "document": "api-reference/event-system.md",
         "line": 283,
-        "level": 3,
-        "title": "Запрос состояния бота"
-      },
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 719,
         "level": 3,
         "title": "Запрос состояния бота"
       }
@@ -6512,6 +6616,12 @@
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 1266,
+        "level": 3,
+        "title": "Запрос статуса бота"
+      },
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 726,
         "level": 3,
         "title": "Запрос статуса бота"
       }
@@ -6839,7 +6949,7 @@
     "Интерактивная обработка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 741,
+        "line": 748,
         "level": 2,
         "title": "Интерактивная обработка"
       }
@@ -7201,7 +7311,7 @@
     "Использование метода reply для отправки ответа": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 743,
+        "line": 750,
         "level": 3,
         "title": "Использование метода reply для отправки ответа"
       }
@@ -8002,14 +8112,6 @@
         "title": "Критические изменения внутри серии 2.5.x"
       }
     ],
-    "Кэш и горячее обновление": [
-      {
-        "document": "advanced/scope.md",
-        "line": 347,
-        "level": 2,
-        "title": "Кэш и горячее обновление"
-      }
-    ],
     "Ленивая загрузка и вызов": [
       {
         "document": "advanced/module-communication.md",
@@ -8073,7 +8175,7 @@
     "Лучшие практики обработки событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1044,
+        "line": 1051,
         "level": 2,
         "title": "Лучшие практики обработки событий"
       }
@@ -8625,7 +8727,7 @@
     "Многошаговый диалог (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 933,
+        "line": 940,
         "level": 3,
         "title": "Многошаговый диалог (conversation)"
       }
@@ -8830,14 +8932,6 @@
         "title": "Мультимедиа"
       }
     ],
-    "Наблюдаемость перехвата: событие `scope.blocked`": [
-      {
-        "document": "advanced/scope.md",
-        "line": 323,
-        "level": 2,
-        "title": "Наблюдаемость перехвата: событие `scope.blocked`"
-      }
-    ],
     "Наблюдение за слушателями (has_handlers)": [
       {
         "document": "advanced/lifecycle.md",
@@ -8886,14 +8980,6 @@
         "title": "Наследование"
       }
     ],
-    "Наследование привязок (merge)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 134,
-        "level": 3,
-        "title": "Наследование привязок (merge)"
-      }
-    ],
     "Настраиваемые заголовки по умолчанию": [
       {
         "document": "advanced/client.md",
@@ -8913,7 +8999,7 @@
     "Настройка block для команд и ответов": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 613,
+        "line": 620,
         "level": 3,
         "title": "Настройка block для команд и ответов"
       }
@@ -9256,28 +9342,12 @@
         "title": "Обзор функций"
       }
     ],
-    "Область действия (scope)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 1,
-        "level": 1,
-        "title": "Область действия (scope)"
-      }
-    ],
     "Область просмотра и форматы вывода": [
       {
         "document": "ecosystem/takumi.md",
         "line": 223,
         "level": 2,
         "title": "Область просмотра и форматы вывода"
-      }
-    ],
-    "Область фильтрации: почему мой модуль не получил сообщение": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 488,
-        "level": 2,
-        "title": "Область фильтрации: почему мой модуль не получил сообщение"
       }
     ],
     "Обнаружение маршрутов": [
@@ -9438,14 +9508,6 @@
         "title": "Обработка групповых сообщений (детектирование упоминания)"
       }
     ],
-    "Обработка запросов": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 663,
-        "level": 2,
-        "title": "Обработка запросов"
-      }
-    ],
     "Обработка запросов и событий (начиная с 0.3.3)": [
       {
         "document": "platform-guide/snowluma.md",
@@ -9510,14 +9572,6 @@
         "title": "Обработка кнопочных взаимодействий"
       }
     ],
-    "Обработка команд": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 96,
-        "level": 2,
-        "title": "Обработка команд"
-      }
-    ],
     "Обработка личных сообщений": [
       {
         "document": "platform-guide/discord.md",
@@ -9543,7 +9597,7 @@
     "Обработка мета-событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 692,
+        "line": 699,
         "level": 2,
         "title": "Обработка мета-событий"
       }
@@ -9648,14 +9702,6 @@
         "title": "Обработка редактирования сообщений"
       }
     ],
-    "Обработка с помощью подстановочных знаков и регулярных выражений": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 71,
-        "level": 3,
-        "title": "Обработка с помощью подстановочных знаков и регулярных выражений"
-      }
-    ],
     "Обработка событий": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -9684,6 +9730,14 @@
         "title": "Обработка событий взаимодействия"
       }
     ],
+    "Обработка событий запросов": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 670,
+        "level": 2,
+        "title": "Обработка событий запросов"
+      }
+    ],
     "Обработка событий запросов (заглушка запросов)": [
       {
         "document": "platform-guide/sandbox.md",
@@ -9700,12 +9754,28 @@
         "title": "Обработка событий запросов (начиная с 4.3.1)"
       }
     ],
+    "Обработка событий команд": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 96,
+        "level": 2,
+        "title": "Обработка событий команд"
+      }
+    ],
     "Обработка событий сообщений": [
       {
         "document": "getting-started/event-handling.md",
         "line": 23,
         "level": 2,
         "title": "Обработка событий сообщений"
+      }
+    ],
+    "Обработка событий уведомлений": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 636,
+        "level": 2,
+        "title": "Обработка событий уведомлений"
       }
     ],
     "Обработка события быстрого меню": [
@@ -9738,14 +9808,6 @@
         "line": 429,
         "level": 3,
         "title": "Обработка сообщений канала"
-      }
-    ],
-    "Обработка уведомлений": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 629,
-        "level": 2,
-        "title": "Обработка уведомлений"
       }
     ],
     "Обработка уведомлений (реакции и т.д.)": [
@@ -9834,14 +9896,6 @@
         "line": 78,
         "level": 3,
         "title": "Общие ключи"
-      }
-    ],
-    "Общие методы": [
-      {
-        "document": "advanced/scope.md",
-        "line": 294,
-        "level": 3,
-        "title": "Общие методы"
       }
     ],
     "Общие параметры": [
@@ -10015,7 +10069,7 @@
     "Ограничение частоты обработчиков (throttle=) и дебаунс (debounce=)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 230,
+        "line": 231,
         "level": 3,
         "title": "Ограничение частоты обработчиков (throttle=) и дебаунс (debounce=)"
       }
@@ -10084,6 +10138,14 @@
         "title": "Одобрение на стороне модуля (через события)"
       }
     ],
+    "Ожидание любого события (wait_for)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 919,
+        "level": 3,
+        "title": "Ожидание любого события (wait_for)"
+      }
+    ],
     "Ожидание ответа": [
       {
         "document": "api-reference/event-system.md",
@@ -10095,7 +10157,7 @@
     "Ожидание ответа пользователя": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 771,
+        "line": 778,
         "level": 3,
         "title": "Ожидание ответа пользователя"
       }
@@ -10103,7 +10165,7 @@
     "Ожидание ответа с обратным вызовом": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 818,
+        "line": 825,
         "level": 3,
         "title": "Ожидание ответа с обратным вызовом"
       }
@@ -10111,7 +10173,7 @@
     "Ожидание ответа с проверкой": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 791,
+        "line": 798,
         "level": 3,
         "title": "Ожидание ответа с проверкой"
       }
@@ -10122,14 +10184,6 @@
         "line": 19,
         "level": 2,
         "title": "Ожидание ответа: wait_reply"
-      }
-    ],
-    "Ожидание произвольного события (wait_for)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 912,
-        "level": 3,
-        "title": "Ожидание произвольного события (wait_for)"
       }
     ],
     "Операции запросов": [
@@ -11387,7 +11441,7 @@
     "Параллельная обработка событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 413,
+        "line": 418,
         "level": 3,
         "title": "Параллельная обработка событий"
       }
@@ -11520,12 +11574,12 @@
         "title": "Параметры события"
       }
     ],
-    "Перезапись события: изменение поведения любого типа события без изменения кода модуля": [
+    "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 518,
+        "line": 524,
         "level": 2,
-        "title": "Перезапись события: изменение поведения любого типа события без изменения кода модуля"
+        "title": "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа событий"
       }
     ],
     "Перезапись через переменные окружения": [
@@ -11632,14 +11686,6 @@
         "title": "Платформенно-специфические функции"
       }
     ],
-    "Платформенно-специфичные методы": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1015,
-        "level": 3,
-        "title": "Платформенно-специфичные методы"
-      }
-    ],
     "Платформенно-специфичные ответы": [
       {
         "document": "getting-started/common-tasks.md",
@@ -11688,6 +11734,14 @@
         "line": 31,
         "level": 3,
         "title": "Платформенные расширенные действия (call / Api методы)"
+      }
+    ],
+    "Платформенные расширенные методы": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1022,
+        "level": 3,
+        "title": "Платформенные расширенные методы"
       }
     ],
     "Платформо-специфические события и расширенные сегменты": [
@@ -12077,7 +12131,7 @@
     "Подкоманды": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 304,
+        "line": 308,
         "level": 3,
         "title": "Подкоманды"
       }
@@ -12189,7 +12243,7 @@
     "Подтверждение диалога (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 839,
+        "line": 846,
         "level": 3,
         "title": "Подтверждение диалога (confirm)"
       }
@@ -12649,7 +12703,7 @@
     "Права доступа и управление доступом команд": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 350,
+        "line": 354,
         "level": 3,
         "title": "Права доступа и управление доступом команд"
       }
@@ -13329,7 +13383,7 @@
     "Приоритет команд": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 400,
+        "line": 405,
         "level": 3,
         "title": "Приоритет команд"
       }
@@ -13482,22 +13536,6 @@
         "title": "Проверка, является ли событие нажатием кнопки"
       }
     ],
-    "Проверки (три вопроса)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 231,
-        "level": 3,
-        "title": "Проверки (три вопроса)"
-      }
-    ],
-    "Продвинутое: словарный запасной вариант с путями через точку": [
-      {
-        "document": "advanced/scope.md",
-        "line": 306,
-        "level": 3,
-        "title": "Продвинутое: словарный запасной вариант с путями через точку"
-      }
-    ],
     "Продолжение пути обучения": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -13568,14 +13606,6 @@
         "line": 271,
         "level": 2,
         "title": "Промежуточные обработчики маршрутов"
-      }
-    ],
-    "Промежуточные обработчики: изменение или отклонение до диспетчеризации": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 456,
-        "level": 2,
-        "title": "Промежуточные обработчики: изменение или отклонение до диспетчеризации"
       }
     ],
     "Промоут и откат": [
@@ -14699,7 +14729,7 @@
     "Сбор формы (collect)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 892,
+        "line": 899,
         "level": 3,
         "title": "Сбор формы (collect)"
       }
@@ -14834,12 +14864,6 @@
       {
         "document": "advanced/runtime.md",
         "line": 64,
-        "level": 2,
-        "title": "Связанные документы"
-      },
-      {
-        "document": "advanced/scope.md",
-        "line": 439,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -15104,14 +15128,6 @@
         "title": "Семантика и границы"
       }
     ],
-    "Семантика определения": [
-      {
-        "document": "advanced/scope.md",
-        "line": 197,
-        "level": 3,
-        "title": "Семантика определения"
-      }
-    ],
     "Семантика ошибок (начиная с 2.12)": [
       {
         "document": "advanced/storage-backends.md",
@@ -15214,14 +15230,6 @@
         "line": 1,
         "level": 1,
         "title": "Сетевой клиент"
-      }
-    ],
-    "Синтаксис записей сопоставления (единый для всей системы)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 39,
-        "level": 2,
-        "title": "Синтаксис записей сопоставления (единый для всей системы)"
       }
     ],
     "Синтаксис отправки для нескольких аккаунтов": [
@@ -15472,6 +15480,14 @@
         "title": "Служба каталога: services()"
       }
     ],
+    "Слушание с подстановочными знаками и регулярными выражениями": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 71,
+        "level": 3,
+        "title": "Слушание с подстановочными знаками и регулярными выражениями"
+      }
+    ],
     "Слушатели жизненного цикла бота": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -15494,14 +15510,6 @@
         "line": 722,
         "level": 3,
         "title": "Смена языка"
-      }
-    ],
-    "Событие heartbeat": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 710,
-        "level": 3,
-        "title": "Событие heartbeat"
       }
     ],
     "Событие встроенного запроса": [
@@ -15611,7 +15619,7 @@
     "Событие подключения": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 694,
+        "line": 701,
         "level": 3,
         "title": "Событие подключения"
       }
@@ -15630,6 +15638,14 @@
         "line": 211,
         "level": 3,
         "title": "Событие редактирования сообщения"
+      }
+    ],
+    "Событие сердцебиения": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 717,
+        "level": 3,
+        "title": "Событие сердцебиения"
       }
     ],
     "Событийная ленивая активация (activate_on)": [
@@ -17797,7 +17813,7 @@
     "Увеличение участников группы": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 643,
+        "line": 650,
         "level": 3,
         "title": "Увеличение участников группы"
       }
@@ -17899,7 +17915,7 @@
     "Уменьшение участников группы": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 653,
+        "line": 660,
         "level": 3,
         "title": "Уменьшение участников группы"
       }
@@ -18109,7 +18125,7 @@
     "Управление цепочкой: присвоение и блокировка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 578,
+        "line": 585,
         "level": 2,
         "title": "Управление цепочкой: присвоение и блокировка"
       }
@@ -18282,12 +18298,6 @@
     ],
     "Файл конфигурации": [
       {
-        "document": "advanced/scope.md",
-        "line": 70,
-        "level": 2,
-        "title": "Файл конфигурации"
-      },
-      {
         "document": "user-guide/configuration.md",
         "line": 1,
         "level": 1,
@@ -18318,6 +18328,14 @@
         "title": "Фильтрация по ключевым словам"
       }
     ],
+    "Фильтрация по области действия: почему мой модуль не получил сообщение": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 493,
+        "level": 2,
+        "title": "Фильтрация по области действия: почему мой модуль не получил сообщение"
+      }
+    ],
     "Фильтрация по чёрному списку": [
       {
         "document": "getting-started/common-tasks.md",
@@ -18332,14 +18350,6 @@
         "line": 147,
         "level": 2,
         "title": "Фильтрация сообщений"
-      }
-    ],
-    "Форма правил (инлайн-таблицы)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 178,
-        "level": 3,
-        "title": "Форма правил (инлайн-таблицы)"
       }
     ],
     "Формат возвращаемых значений": [
@@ -18578,12 +18588,12 @@
         "title": "Цепочка отмены (таблица задач)"
       }
     ],
-    "Цепочка принятия решения по диспетчеризации команд: почему команда не сработала": [
+    "Цепочка принятия решений по распределению команд: почему команда не сработала": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 480,
+        "line": 485,
         "level": 2,
-        "title": "Цепочка принятия решения по диспетчеризации команд: почему команда не сработала"
+        "title": "Цепочка принятия решений по распределению команд: почему команда не сработала"
       }
     ],
     "Цепочка присвоения (contextvar передача)": [
@@ -18717,17 +18727,9 @@
     "Часто используемые методы объекта Event": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 969,
+        "line": 976,
         "level": 3,
         "title": "Часто используемые методы объекта Event"
-      }
-    ],
-    "Частые вопросы и важные замечания": [
-      {
-        "document": "advanced/scope.md",
-        "line": 361,
-        "level": 2,
-        "title": "Частые вопросы и важные замечания"
       }
     ],
     "Чек-лист перед публикацией": [
@@ -18966,50 +18968,50 @@
         "title": "Я тоже хочу добавить свой модуль сюда?"
       }
     ],
-    "① Измерение модулей": [
+    "① Module Dimension": [
       {
         "document": "advanced/scope.md",
-        "line": 105,
+        "line": 101,
         "level": 2,
-        "title": "① Измерение модулей"
+        "title": "① Module Dimension"
       },
       {
         "document": "advanced/scope.md",
-        "line": 244,
+        "line": 239,
         "level": 3,
-        "title": "① Измерение модулей"
+        "title": "① Module Dimension"
       }
     ],
-    "② Измерение идентичности": [
+    "② Identity Dimension": [
       {
         "document": "advanced/scope.md",
-        "line": 267,
+        "line": 259,
         "level": 3,
-        "title": "② Измерение идентичности"
+        "title": "② Identity Dimension"
       }
     ],
-    "② Измерение идентичности (допуск событий)": [
+    "② Identity Dimension (Event Admission)": [
       {
         "document": "advanced/scope.md",
-        "line": 150,
+        "line": 147,
         "level": 2,
-        "title": "② Измерение идентичности (допуск событий)"
+        "title": "② Identity Dimension (Event Admission)"
       }
     ],
-    "③ Измерение исходящих": [
+    "③ Outbound Dimension": [
       {
         "document": "advanced/scope.md",
-        "line": 280,
+        "line": 272,
         "level": 3,
-        "title": "③ Измерение исходящих"
+        "title": "③ Outbound Dimension"
       }
     ],
-    "③ Измерение исходящих (ограничение исходящих вызовов, инициируемых модулями)": [
+    "③ Outbound Dimension (Limiting Module Outbound Calls)": [
       {
         "document": "advanced/scope.md",
-        "line": 169,
+        "line": 166,
         "level": 2,
-        "title": "③ Измерение исходящих (ограничение исходящих вызовов, инициируемых модулями)"
+        "title": "③ Outbound Dimension (Limiting Module Outbound Calls)"
       }
     ],
     "不等待结果": [
