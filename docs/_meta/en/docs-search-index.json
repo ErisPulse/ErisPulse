@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2074,
+  "total_keywords": 2073,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -48,12 +48,12 @@
         "title": "1. Categorized Exception Handling"
       }
     ],
-    "1. Configuration Hierarchy and Overriding": [
+    "1. Configuration Hierarchy and Overwrite": [
       {
         "document": "advanced/scope.md",
-        "line": 346,
+        "line": 322,
         "level": 3,
-        "title": "1. Configuration Hierarchy and Overriding"
+        "title": "1. Configuration Hierarchy and Overwrite"
       }
     ],
     "1. Configure pyproject.toml": [
@@ -131,7 +131,7 @@
     "1. Exception Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1037,
+        "line": 1049,
         "level": 3,
         "title": "1. Exception Handling"
       }
@@ -613,7 +613,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1055,
+        "line": 1067,
         "level": 3,
         "title": "2. Logging"
       }
@@ -629,7 +629,7 @@
     "2. Module/Command Not Responding": [
       {
         "document": "advanced/scope.md",
-        "line": 352,
+        "line": 328,
         "level": 3,
         "title": "2. Module/Command Not Responding"
       }
@@ -1069,7 +1069,7 @@
     "3. Conditional Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1071,
+        "line": 1083,
         "level": 3,
         "title": "3. Conditional Handling"
       }
@@ -1165,7 +1165,7 @@
     "3. Outbound Action Rejected When Troubleshooting": [
       {
         "document": "advanced/scope.md",
-        "line": 367,
+        "line": 342,
         "level": 3,
         "title": "3. Outbound Action Rejected When Troubleshooting"
       }
@@ -1565,7 +1565,7 @@
     "4. Session Identifier Isolation Across Platforms": [
       {
         "document": "advanced/scope.md",
-        "line": 378,
+        "line": 353,
         "level": 3,
         "title": "4. Session Identifier Isolation Across Platforms"
       }
@@ -3142,12 +3142,12 @@
         "title": "Advanced Topics"
       }
     ],
-    "Advanced: Dictionary-style Dot-separated Path Fallback": [
+    "Advanced: Dictionary-style dot-separated path fallback": [
       {
         "document": "advanced/scope.md",
-        "line": 293,
+        "line": 273,
         "level": 3,
-        "title": "Advanced: Dictionary-style Dot-separated Path Fallback"
+        "title": "Advanced: Dictionary-style dot-separated path fallback"
       }
     ],
     "After Completing the Adapter": [
@@ -3601,7 +3601,7 @@
     "Basic Commands": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 97,
+        "line": 98,
         "level": 3,
         "title": "Basic Commands"
       }
@@ -4071,7 +4071,7 @@
     "Binding Inheritance (merge)": [
       {
         "document": "advanced/scope.md",
-        "line": 125,
+        "line": 112,
         "level": 3,
         "title": "Binding Inheritance (merge)"
       }
@@ -4169,7 +4169,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 713,
+        "line": 722,
         "level": 3,
         "title": "Bot Status Query"
       }
@@ -4246,6 +4246,14 @@
         "title": "Bug Tracker"
       }
     ],
+    "Built-in Confirmation Words": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 963,
+        "level": 3,
+        "title": "Built-in Confirmation Words"
+      }
+    ],
     "Built-in Default Values": [
       {
         "document": "platform-guide/onebot11.md",
@@ -4260,14 +4268,6 @@
         "line": 243,
         "level": 3,
         "title": "Built-in Fonts"
-      }
-    ],
-    "Built-in confirmation words": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 951,
-        "level": 3,
-        "title": "Built-in confirmation words"
       }
     ],
     "Button Message Segment (yunhu_user_button)": [
@@ -4327,7 +4327,7 @@
     "Cache and Hot Reload": [
       {
         "document": "advanced/scope.md",
-        "line": 333,
+        "line": 310,
         "level": 2,
         "title": "Cache and Hot Reload"
       }
@@ -4752,6 +4752,14 @@
         "title": "Cold Start Replay"
       }
     ],
+    "Collect Form (collect)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 895,
+        "level": 3,
+        "title": "Collect Form (collect)"
+      }
+    ],
     "Combined Modifiers": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
@@ -4771,17 +4779,9 @@
     "Command Aliases": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 113,
+        "line": 114,
         "level": 3,
         "title": "Command Aliases"
-      }
-    ],
-    "Command Arguments": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 126,
-        "level": 3,
-        "title": "Command Arguments"
       }
     ],
     "Command Basics": [
@@ -4811,7 +4811,7 @@
     "Command Dispatch Decision Chain: Why a Command Didn't Trigger": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 474,
+        "line": 483,
         "level": 2,
         "title": "Command Dispatch Decision Chain: Why a Command Didn't Trigger"
       }
@@ -4819,23 +4819,23 @@
     "Command Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 95,
+        "line": 96,
         "level": 2,
         "title": "Command Event Handling"
       }
     ],
-    "Command Governance (cooldown= / rate_limit= / usage_limit= / deprecated=)": [
+    "Command Governance (`cooldown=` / `rate_limit=` / `usage_limit=` / `deprecated=`)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 178,
+        "line": 179,
         "level": 3,
-        "title": "Command Governance (cooldown= / rate_limit= / usage_limit= / deprecated=)"
+        "title": "Command Governance (`cooldown=` / `rate_limit=` / `usage_limit=` / `deprecated=`)"
       }
     ],
     "Command Groups": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 287,
+        "line": 292,
         "level": 3,
         "title": "Command Groups"
       }
@@ -4878,10 +4878,18 @@
         "title": "Command Options"
       }
     ],
+    "Command Parameters": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 127,
+        "level": 3,
+        "title": "Command Parameters"
+      }
+    ],
     "Command Permissions and Access Control": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 347,
+        "line": 352,
         "level": 3,
         "title": "Command Permissions and Access Control"
       }
@@ -4889,7 +4897,7 @@
     "Command Priority": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 394,
+        "line": 403,
         "level": 3,
         "title": "Command Priority"
       }
@@ -4905,7 +4913,7 @@
     "Command and Reply Block Configuration": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 607,
+        "line": 616,
         "level": 3,
         "title": "Command and Reply Block Configuration"
       }
@@ -4950,6 +4958,14 @@
         "title": "Common Configuration Locations"
       }
     ],
+    "Common Event Object Methods": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 972,
+        "level": 3,
+        "title": "Common Event Object Methods"
+      }
+    ],
     "Common Fields (All Event Types)": [
       {
         "document": "developer-guide/adapters/converter.md",
@@ -4958,12 +4974,12 @@
         "title": "Common Fields (All Event Types)"
       }
     ],
-    "Common Issues and Considerations": [
+    "Common Issues and Notes": [
       {
         "document": "advanced/scope.md",
-        "line": 344,
+        "line": 320,
         "level": 2,
-        "title": "Common Issues and Considerations"
+        "title": "Common Issues and Notes"
       }
     ],
     "Common Methods": [
@@ -5010,14 +5026,6 @@
         "line": 663,
         "level": 2,
         "title": "Common Usage"
-      }
-    ],
-    "Common methods of Event object": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 960,
-        "level": 3,
-        "title": "Common methods of Event object"
       }
     ],
     "Companion Plugins": [
@@ -5355,7 +5363,7 @@
     "Configuration File": [
       {
         "document": "advanced/scope.md",
-        "line": 64,
+        "line": 54,
         "level": 2,
         "title": "Configuration File"
       },
@@ -5385,7 +5393,7 @@
     "Configuration Format Validation": [
       {
         "document": "advanced/scope.md",
-        "line": 340,
+        "line": 316,
         "level": 2,
         "title": "Configuration Format Validation"
       }
@@ -5538,12 +5546,12 @@
         "title": "Configuring Lazy Loading"
       }
     ],
-    "Confirmation dialog (confirm)": [
+    "Confirmation Dialogue (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 833,
+        "line": 842,
         "level": 3,
-        "title": "Confirmation dialog (confirm)"
+        "title": "Confirmation Dialogue (confirm)"
       }
     ],
     "Connected Platform Capabilities": [
@@ -5557,7 +5565,7 @@
     "Connection Event": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 688,
+        "line": 697,
         "level": 3,
         "title": "Connection Event"
       }
@@ -6220,28 +6228,12 @@
         "title": "Debugging Tips"
       }
     ],
-    "Decision (Three Questions)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 221,
-        "level": 3,
-        "title": "Decision (Three Questions)"
-      }
-    ],
     "Decision Chain and Runtime Add/Delete": [
       {
         "document": "user-guide/configuration.md",
         "line": 333,
         "level": 3,
         "title": "Decision Chain and Runtime Add/Delete"
-      }
-    ],
-    "Decision Semantics": [
-      {
-        "document": "advanced/scope.md",
-        "line": 186,
-        "level": 3,
-        "title": "Decision Semantics"
       }
     ],
     "Declaration": [
@@ -6290,6 +6282,14 @@
         "title": "Declarative Multi-turn: `.got()` Chain (2.11+)"
       }
     ],
+    "Declarative Parameters and Options (`args=` / `options=`)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 143,
+        "level": 3,
+        "title": "Declarative Parameters and Options (`args=` / `options=`)"
+      }
+    ],
     "Declarative Translation Keys (v2.7.0+)": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -6308,14 +6308,6 @@
         "line": 293,
         "level": 3,
         "title": "Declarative Translation Keys (v2.7.0+)"
-      }
-    ],
-    "Declared Parameters and Options (args= / options=)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 142,
-        "level": 3,
-        "title": "Declared Parameters and Options (args= / options=)"
       }
     ],
     "Declaring Models": [
@@ -6404,12 +6396,12 @@
         "title": "Dependency Declaration (Optional, 2.8.0+)"
       }
     ],
-    "Dependency Injection (Depends)": [
+    "Dependency Injection (`Depends`)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 251,
+        "line": 255,
         "level": 3,
-        "title": "Dependency Injection (Depends)"
+        "title": "Dependency Injection (`Depends`)"
       }
     ],
     "Dependency Replacement (requires EP>=2.9.0-dev)": [
@@ -6466,6 +6458,22 @@
         "line": 83,
         "level": 3,
         "title": "Detailed Initialization Stages"
+      }
+    ],
+    "Determination (Three Questions)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 202,
+        "level": 3,
+        "title": "Determination (Three Questions)"
+      }
+    ],
+    "Determination Semantics": [
+      {
+        "document": "advanced/scope.md",
+        "line": 169,
+        "level": 3,
+        "title": "Determination Semantics"
       }
     ],
     "Developer Guide": [
@@ -7497,7 +7505,7 @@
     "Event Data Access": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 958,
+        "line": 970,
         "level": 2,
         "title": "Event Data Access"
       }
@@ -7671,7 +7679,7 @@
     "Event Handling Best Practices": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1035,
+        "line": 1047,
         "level": 2,
         "title": "Event Handling Best Practices"
       }
@@ -7702,6 +7710,14 @@
         "line": 441,
         "level": 3,
         "title": "Event Handling Example"
+      }
+    ],
+    "Event Handling Introduction": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1,
+        "level": 1,
+        "title": "Event Handling Introduction"
       }
     ],
     "Event Handling Mechanism": [
@@ -7790,12 +7806,12 @@
         "title": "Event Mixin Methods"
       }
     ],
-    "Event Overwriting: Overwrite Any Event Type Behavior Without Modifying Module Code": [
+    "Event Override: Override Any Event Type Behavior Without Modifying Module Code": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 512,
+        "line": 521,
         "level": 2,
-        "title": "Event Overwriting: Overwrite Any Event Type Behavior Without Modifying Module Code"
+        "title": "Event Override: Override Any Event Type Behavior Without Modifying Module Code"
       }
     ],
     "Event Parameters": [
@@ -8484,14 +8500,6 @@
         "title": "Form Message Segment (yunhu_user_form)"
       }
     ],
-    "Form collection (collect)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 883,
-        "level": 3,
-        "title": "Form collection (collect)"
-      }
-    ],
     "Forward Message Segment (ideaura_forwarded)": [
       {
         "document": "platform-guide/ideaura.md",
@@ -8579,7 +8587,7 @@
     "Friend Addition": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 625,
+        "line": 634,
         "level": 3,
         "title": "Friend Addition"
       }
@@ -8627,7 +8635,7 @@
     "Friend Request": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 659,
+        "line": 668,
         "level": 3,
         "title": "Friend Request"
       }
@@ -8691,7 +8699,7 @@
     "General": [
       {
         "document": "advanced/scope.md",
-        "line": 281,
+        "line": 261,
         "level": 3,
         "title": "General"
       }
@@ -8800,14 +8808,6 @@
         "title": "Getting Started with Adapter Development"
       }
     ],
-    "Getting Started with Event Handling": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1,
-        "level": 1,
-        "title": "Getting Started with Event Handling"
-      }
-    ],
     "Getting Started with Module Development": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -8859,7 +8859,7 @@
     "Global Fallback: `default_allow`": [
       {
         "document": "advanced/scope.md",
-        "line": 48,
+        "line": 43,
         "level": 2,
         "title": "Global Fallback: `default_allow`"
       }
@@ -8891,7 +8891,7 @@
     "Group Invitation Request": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 675,
+        "line": 684,
         "level": 3,
         "title": "Group Invitation Request"
       }
@@ -8931,7 +8931,7 @@
     "Group Member Decrease": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 647,
+        "line": 656,
         "level": 3,
         "title": "Group Member Decrease"
       }
@@ -8939,7 +8939,7 @@
     "Group Member Increase": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 637,
+        "line": 646,
         "level": 3,
         "title": "Group Member Increase"
       }
@@ -9140,12 +9140,12 @@
         "title": "Handle shortcut menu events"
       }
     ],
-    "Handler Throttling (throttle=) and Debouncing (debounce=)": [
+    "Handler Throttling (`throttle=`) and Debouncing (`debounce=`)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 229,
+        "line": 230,
         "level": 3,
-        "title": "Handler Throttling (throttle=) and Debouncing (debounce=)"
+        "title": "Handler Throttling (`throttle=`) and Debouncing (`debounce=`)"
       }
     ],
     "Handling Button Interactions": [
@@ -9265,7 +9265,7 @@
     "Heartbeat Event": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 704,
+        "line": 713,
         "level": 3,
         "title": "Heartbeat Event"
       }
@@ -9812,14 +9812,6 @@
         "title": "Interactive Conversation System"
       }
     ],
-    "Interactive Handling": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 735,
-        "level": 2,
-        "title": "Interactive Handling"
-      }
-    ],
     "Interactive Initialization (Recommended)": [
       {
         "document": "quick-start.md",
@@ -9858,10 +9850,18 @@
         "title": "Interactive Methods"
       }
     ],
+    "Interactive Processing": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 744,
+        "level": 2,
+        "title": "Interactive Processing"
+      }
+    ],
     "Interception Observability: `scope.blocked` Event": [
       {
         "document": "advanced/scope.md",
-        "line": 309,
+        "line": 288,
         "level": 2,
         "title": "Interception Observability: `scope.blocked` Event"
       }
@@ -10140,12 +10140,12 @@
         "title": "Lifecycle Overview"
       }
     ],
-    "Link Control: Claiming and Blocking": [
+    "Link Control: Claim and Block": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 572,
+        "line": 581,
         "level": 2,
-        "title": "Link Control: Claiming and Blocking"
+        "title": "Link Control: Claim and Block"
       }
     ],
     "List Platforms": [
@@ -10154,6 +10154,38 @@
         "line": 142,
         "level": 4,
         "title": "List Platforms"
+      }
+    ],
+    "Listen to @ Messages": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 60,
+        "level": 3,
+        "title": "Listen to @ Messages"
+      }
+    ],
+    "Listen to All Messages": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 27,
+        "level": 3,
+        "title": "Listen to All Messages"
+      }
+    ],
+    "Listen to Group Messages": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 49,
+        "level": 3,
+        "title": "Listen to Group Messages"
+      }
+    ],
+    "Listen to Private Messages": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 39,
+        "level": 3,
+        "title": "Listen to Private Messages"
       }
     ],
     "Listener Query (has_handlers)": [
@@ -10172,22 +10204,6 @@
         "title": "Listening for Member Changes"
       }
     ],
-    "Listening to @ Messages": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 60,
-        "level": 3,
-        "title": "Listening to @ Messages"
-      }
-    ],
-    "Listening to All Messages": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 27,
-        "level": 3,
-        "title": "Listening to All Messages"
-      }
-    ],
     "Listening to Bot Lifecycle": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -10196,28 +10212,12 @@
         "title": "Listening to Bot Lifecycle"
       }
     ],
-    "Listening to Group Messages": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 49,
-        "level": 3,
-        "title": "Listening to Group Messages"
-      }
-    ],
     "Listening to Lifecycle Events": [
       {
         "document": "architecture.md",
         "line": 192,
         "level": 3,
         "title": "Listening to Lifecycle Events"
-      }
-    ],
-    "Listening to Private Messages": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 39,
-        "level": 3,
-        "title": "Listening to Private Messages"
       }
     ],
     "Listing Components": [
@@ -10563,7 +10563,7 @@
     "Matching Entry Syntax (Unified Across the System)": [
       {
         "document": "advanced/scope.md",
-        "line": 35,
+        "line": 30,
         "level": 2,
         "title": "Matching Entry Syntax (Unified Across the System)"
       }
@@ -11131,7 +11131,7 @@
     "Meta Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 686,
+        "line": 695,
         "level": 2,
         "title": "Meta Event Handling"
       }
@@ -11338,12 +11338,12 @@
         "title": "Middleware Return Contract"
       }
     ],
-    "Middleware: Rewrite or Reject Before Distribution": [
+    "Middleware: Rewrite or Reject Before Dispatch": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 450,
+        "line": 459,
         "level": 2,
-        "title": "Middleware: Rewrite or Reject Before Distribution"
+        "title": "Middleware: Rewrite or Reject Before Dispatch"
       }
     ],
     "Minecraft Platform Features Documentation": [
@@ -11776,12 +11776,12 @@
         "title": "Multi-language Coverage"
       }
     ],
-    "Multi-turn conversation (conversation)": [
+    "Multi-turn Dialogue (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 924,
+        "line": 936,
         "level": 3,
-        "title": "Multi-turn conversation (conversation)"
+        "title": "Multi-turn Dialogue (conversation)"
       }
     ],
     "Multiple Account Startup": [
@@ -11969,7 +11969,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1088,
+        "line": 1100,
         "level": 2,
         "title": "Next Steps"
       },
@@ -12132,14 +12132,6 @@
         "title": "Notes"
       }
     ],
-    "Notice Event Handling": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 623,
-        "level": 2,
-        "title": "Notice Event Handling"
-      }
-    ],
     "Notice Event Methods": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
@@ -12190,6 +12182,14 @@
         "line": 220,
         "level": 4,
         "title": "Notice Type Checks"
+      }
+    ],
+    "Notification Event Handling": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 632,
+        "level": 2,
+        "title": "Notification Event Handling"
       }
     ],
     "Notification Event Naming (5.3.x)": [
@@ -12644,12 +12644,12 @@
         "title": "Package Management Commands"
       }
     ],
-    "Parallel Event Handling": [
+    "Parallel Event Processing": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 407,
+        "line": 416,
         "level": 3,
-        "title": "Parallel Event Handling"
+        "title": "Parallel Event Processing"
       }
     ],
     "Parallel and Sequential": [
@@ -13032,6 +13032,12 @@
         "line": 551,
         "level": 3,
         "title": "Platform-Specific Methods"
+      },
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1018,
+        "level": 3,
+        "title": "Platform-Specific Methods"
       }
     ],
     "Platform-Specific Responses": [
@@ -13056,14 +13062,6 @@
         "line": 218,
         "level": 3,
         "title": "Platform-specific Event Types (notice)"
-      }
-    ],
-    "Platform-specific methods": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1006,
-        "level": 3,
-        "title": "Platform-specific methods"
       }
     ],
     "Pluggable Extension Point: entry-points": [
@@ -13796,12 +13794,6 @@
         "title": "Related Documentation"
       },
       {
-        "document": "advanced/scope.md",
-        "line": 420,
-        "level": 2,
-        "title": "Related Documentation"
-      },
-      {
         "document": "advanced/sql-builder.md",
         "line": 435,
         "level": 2,
@@ -13908,6 +13900,12 @@
       {
         "document": "advanced/lazy-loading.md",
         "line": 283,
+        "level": 2,
+        "title": "Related Documents"
+      },
+      {
+        "document": "advanced/scope.md",
+        "line": 394,
         "level": 2,
         "title": "Related Documents"
       },
@@ -14133,7 +14131,7 @@
     "Request Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 657,
+        "line": 666,
         "level": 2,
         "title": "Request Event Handling"
       }
@@ -14597,7 +14595,7 @@
     "Rule Form (Inline Table)": [
       {
         "document": "advanced/scope.md",
-        "line": 167,
+        "line": 152,
         "level": 3,
         "title": "Rule Form (Inline Table)"
       }
@@ -14669,7 +14667,7 @@
     "Runtime API": [
       {
         "document": "advanced/scope.md",
-        "line": 211,
+        "line": 192,
         "level": 2,
         "title": "Runtime API"
       }
@@ -14819,7 +14817,7 @@
     "Scope Filtering: Why My Module Didn't Receive the Message": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 482,
+        "line": 491,
         "level": 2,
         "title": "Scope Filtering: Why My Module Didn't Receive the Message"
       }
@@ -14880,12 +14878,12 @@
         "title": "Security Recommendations"
       }
     ],
-    "Selection menu (choose)": [
+    "Selection Menu (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 850,
+        "line": 859,
         "level": 3,
-        "title": "Selection menu (choose)"
+        "title": "Selection Menu (choose)"
       }
     ],
     "Self-Run Benchmarks and Regression Comparison": [
@@ -16127,7 +16125,7 @@
     "Subcommands": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 301,
+        "line": 306,
         "level": 3,
         "title": "Subcommands"
       }
@@ -16753,7 +16751,7 @@
     "Topology Tree API": [
       {
         "document": "advanced/scope.md",
-        "line": 382,
+        "line": 357,
         "level": 2,
         "title": "Topology Tree API"
       }
@@ -17377,7 +17375,7 @@
     "Using the reply method to send replies": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 737,
+        "line": 746,
         "level": 3,
         "title": "Using the reply method to send replies"
       }
@@ -17470,12 +17468,12 @@
         "title": "WSMessage"
       }
     ],
-    "Wait for any event (wait_for)": [
+    "Wait for Any Event (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 903,
+        "line": 915,
         "level": 3,
-        "title": "Wait for any event (wait_for)"
+        "title": "Wait for Any Event (wait_for)"
       }
     ],
     "Wait-for-Reply Features": [
@@ -17484,6 +17482,22 @@
         "line": 317,
         "level": 3,
         "title": "Wait-for-Reply Features"
+      }
+    ],
+    "Waiting Reply with Callback": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 821,
+        "level": 3,
+        "title": "Waiting Reply with Callback"
+      }
+    ],
+    "Waiting Reply with Validation": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 794,
+        "level": 3,
+        "title": "Waiting Reply with Validation"
       }
     ],
     "Waiting for Replies": [
@@ -17502,36 +17516,20 @@
         "title": "Waiting for Reply: wait_reply"
       }
     ],
+    "Waiting for User Reply": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 774,
+        "level": 3,
+        "title": "Waiting for User Reply"
+      }
+    ],
     "Waiting for the Result": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
         "line": 266,
         "level": 3,
         "title": "Waiting for the Result"
-      }
-    ],
-    "Waiting for user reply": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 765,
-        "level": 3,
-        "title": "Waiting for user reply"
-      }
-    ],
-    "Waiting reply with callback": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 812,
-        "level": 3,
-        "title": "Waiting reply with callback"
-      }
-    ],
-    "Waiting reply with validation": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 785,
-        "level": 3,
-        "title": "Waiting reply with validation"
       }
     ],
     "Want to build a group bot (handle messages, group management, notifications)": [
@@ -18144,28 +18142,28 @@
         "title": "[BUG-033] wait_reply suspended replies starved by high-priority processors"
       }
     ],
-    "[BUG-034] Scope persist=False runtime bindings silently overwritten by arbitrary subsequent config writes": [
+    "[BUG-034] Scope persist=False runtime binding silently overwritten by any subsequent config write": [
       {
         "document": "bug-tracker.md",
         "line": 880,
         "level": 3,
-        "title": "[BUG-034] Scope persist=False runtime bindings silently overwritten by arbitrary subsequent config writes"
+        "title": "[BUG-034] Scope persist=False runtime binding silently overwritten by any subsequent config write"
       }
     ],
-    "[BUG-035] Configuration panel select options and dictionary fields render as [object Object]": [
+    "[BUG-035] Configuration panel select options and dict fields render as [object Object]": [
       {
         "document": "bug-tracker.md",
-        "line": 903,
+        "line": 900,
         "level": 3,
-        "title": "[BUG-035] Configuration panel select options and dictionary fields render as [object Object]"
+        "title": "[BUG-035] Configuration panel select options and dict fields render as [object Object]"
       }
     ],
-    "[BUG-036] Configuration write failures when multiple instances share configuration directory (ENOENT)": [
+    "[BUG-036] Configuration write failures when multiple instances share the same configuration directory (ENOENT)": [
       {
         "document": "bug-tracker.md",
-        "line": 921,
+        "line": 918,
         "level": 3,
-        "title": "[BUG-036] Configuration write failures when multiple instances share configuration directory (ENOENT)"
+        "title": "[BUG-036] Configuration write failures when multiple instances share the same configuration directory (ENOENT)"
       }
     ],
     "[BUG-037] Commands with space-separated names registered as subcommands are never triggered": [
@@ -18176,196 +18174,196 @@
         "title": "[BUG-037] Commands with space-separated names registered as subcommands are never triggered"
       }
     ],
-    "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload": [
+    "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, resurrecting after module unload": [
       {
         "document": "bug-tracker.md",
-        "line": 966,
+        "line": 968,
         "level": 3,
-        "title": "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, reviving after module unload"
+        "title": "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, resurrecting after module unload"
       }
     ],
-    "[BUG-039] Inconsistent read/write when whole section write and dot-write coexist (dot-write overwrite lost)": [
+    "[BUG-039] Inconsistent read-write behavior when whole-section write and dot-write coexist (dot-write lost)": [
       {
         "document": "bug-tracker.md",
-        "line": 989,
+        "line": 992,
         "level": 3,
-        "title": "[BUG-039] Inconsistent read/write when whole section write and dot-write coexist (dot-write overwrite lost)"
+        "title": "[BUG-039] Inconsistent read-write behavior when whole-section write and dot-write coexist (dot-write lost)"
       }
     ],
-    "[BUG-040] Command tail parameters are silently lost when platform segments messages": [
+    "[BUG-040] Silent loss of command tail parameters in segmented platform messages": [
       {
         "document": "bug-tracker.md",
-        "line": 1011,
+        "line": 1014,
         "level": 3,
-        "title": "[BUG-040] Command tail parameters are silently lost when platform segments messages"
+        "title": "[BUG-040] Silent loss of command tail parameters in segmented platform messages"
       }
     ],
-    "[BUG-041] Rejected commands rerun via alt_message chain: duplicate replies and permission function side effects triggered twice": [
+    "[BUG-041] Repeated replies and permission function side effects when denied commands are rerun via alt_message": [
       {
         "document": "bug-tracker.md",
-        "line": 1025,
+        "line": 1026,
         "level": 3,
-        "title": "[BUG-041] Rejected commands rerun via alt_message chain: duplicate replies and permission function side effects triggered twice"
+        "title": "[BUG-041] Repeated replies and permission function side effects when denied commands are rerun via alt_message"
       }
     ],
-    "[BUG-042] wait_reply registered within command handler is immediately consumed by the same trigger message": [
+    "[BUG-042] wait_reply registered inside command handler is immediately consumed by the same trigger message": [
       {
         "document": "bug-tracker.md",
-        "line": 1039,
+        "line": 1038,
         "level": 3,
-        "title": "[BUG-042] wait_reply registered within command handler is immediately consumed by the same trigger message"
+        "title": "[BUG-042] wait_reply registered inside command handler is immediately consumed by the same trigger message"
       }
     ],
     "[BUG-043] Multiple wait paths for the same key in select() silently cancel the earlier one": [
       {
         "document": "bug-tracker.md",
-        "line": 1053,
+        "line": 1050,
         "level": 3,
         "title": "[BUG-043] Multiple wait paths for the same key in select() silently cancel the earlier one"
       }
     ],
-    "[BUG-044] BaseConverter.at() produces OB11 \"at\" segment, all framework mention detection does not recognize": [
+    "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, all framework mention detection does not recognize": [
       {
         "document": "bug-tracker.md",
-        "line": 1067,
+        "line": 1062,
         "level": 3,
-        "title": "[BUG-044] BaseConverter.at() produces OB11 \"at\" segment, all framework mention detection does not recognize"
+        "title": "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, all framework mention detection does not recognize"
       }
     ],
-    "[BUG-045] Interaction primitives permanently timeout and command penetration fail when adapter has no alt_message": [
+    "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing": [
       {
         "document": "bug-tracker.md",
-        "line": 1081,
+        "line": 1074,
         "level": 3,
-        "title": "[BUG-045] Interaction primitives permanently timeout and command penetration fail when adapter has no alt_message"
+        "title": "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing"
       }
     ],
-    "[BUG-046] Nested sub-table headers drift to top level in declarative configuration templates": [
+    "[BUG-046] Nested subtable headers drift to top level in declarative configuration templates": [
       {
         "document": "bug-tracker.md",
-        "line": 1095,
+        "line": 1086,
         "level": 3,
-        "title": "[BUG-046] Nested sub-table headers drift to top level in declarative configuration templates"
+        "title": "[BUG-046] Nested subtable headers drift to top level in declarative configuration templates"
       }
     ],
-    "[BUG-047] Service directory full enumeration skips lazy-loaded modules": [
+    "[BUG-047] Full enumeration of service directory skips lazy-loaded modules": [
       {
         "document": "bug-tracker.md",
-        "line": 1109,
+        "line": 1100,
         "level": 3,
-        "title": "[BUG-047] Service directory full enumeration skips lazy-loaded modules"
+        "title": "[BUG-047] Full enumeration of service directory skips lazy-loaded modules"
       }
     ],
-    "[BUG-048] Inbox query API loses message attribution (sender and event metadata)": [
+    "[BUG-048] Message inbox query API loses message attribution (sender and event metadata)": [
       {
         "document": "bug-tracker.md",
-        "line": 1123,
+        "line": 1112,
         "level": 3,
-        "title": "[BUG-048] Inbox query API loses message attribution (sender and event metadata)"
+        "title": "[BUG-048] Message inbox query API loses message attribution (sender and event metadata)"
       }
     ],
     "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution": [
       {
         "document": "bug-tracker.md",
-        "line": 1138,
+        "line": 1125,
         "level": 3,
         "title": "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution"
       }
     ],
-    "[BUG-050] Container execution of epsdk restart exits container directly": [
+    "[BUG-050] Container execution of epsdk restart directly exits container": [
       {
         "document": "bug-tracker.md",
-        "line": 1153,
+        "line": 1138,
         "level": 3,
-        "title": "[BUG-050] Container execution of epsdk restart exits container directly"
+        "title": "[BUG-050] Container execution of epsdk restart directly exits container"
       }
     ],
-    "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mention messages, multi-account deployment causes random message loss": [
+    "[BUG-051] Duplicate receipt (drop) of cross-account messages mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment": [
       {
         "document": "bug-tracker.md",
-        "line": 1167,
+        "line": 1150,
         "level": 3,
-        "title": "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mention messages, multi-account deployment causes random message loss"
+        "title": "[BUG-051] Duplicate receipt (drop) of cross-account messages mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment"
       }
     ],
-    "[BUG-052] Storage concurrent first acquire deadlock freezes event loop, web site hangs and continues database is locked": [
+    "[BUG-052] Concurrent storage first access deadlocks freeze event loop, web site hangs and continuously database is locked": [
       {
         "document": "bug-tracker.md",
-        "line": 1181,
+        "line": 1162,
         "level": 3,
-        "title": "[BUG-052] Storage concurrent first acquire deadlock freezes event loop, web site hangs and continues database is locked"
+        "title": "[BUG-052] Concurrent storage first access deadlocks freeze event loop, web site hangs and continuously database is locked"
       }
     ],
-    "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)": [
+    "[BUG-053] Storage connection not closed before process exit hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)": [
       {
         "document": "bug-tracker.md",
-        "line": 1197,
+        "line": 1176,
         "level": 3,
-        "title": "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)"
+        "title": "[BUG-053] Storage connection not closed before process exit hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)"
       }
     ],
-    "[BUG-054] Zombie child processes left by long-running deployment's in-process ecosystem components continuously occupy process table": [
+    "[BUG-054] Zombie child processes left by long-running deployment components continuously occupy process table": [
       {
         "document": "bug-tracker.md",
-        "line": 1212,
+        "line": 1189,
         "level": 3,
-        "title": "[BUG-054] Zombie child processes left by long-running deployment's in-process ecosystem components continuously occupy process table"
+        "title": "[BUG-054] Zombie child processes left by long-running deployment components continuously occupy process table"
       }
     ],
-    "[BUG-055] Shadow module loading phase without shadow mark: gray-scale phase overwrites online same-name command, route mounted by real": [
+    "[BUG-055] Shadow module loading phase without shadow mark: gray-scale period overwrites online same-name command, route mounted by true": [
       {
         "document": "bug-tracker.md",
-        "line": 1227,
+        "line": 1204,
         "level": 3,
-        "title": "[BUG-055] Shadow module loading phase without shadow mark: gray-scale phase overwrites online same-name command, route mounted by real"
+        "title": "[BUG-055] Shadow module loading phase without shadow mark: gray-scale period overwrites online same-name command, route mounted by true"
       }
     ],
-    "[BUG-056] Uploading and installing a whl with the same name as an installed package silently loads the old version during gray-scale, false positive turn": [
+    "[BUG-056] Gray-scale of uploading and installed package with same name silently loads old version, fake success in promotion": [
       {
         "document": "bug-tracker.md",
-        "line": 1242,
+        "line": 1219,
         "level": 3,
-        "title": "[BUG-056] Uploading and installing a whl with the same name as an installed package silently loads the old version during gray-scale, false positive turn"
+        "title": "[BUG-056] Gray-scale of uploading and installed package with same name silently loads old version, fake success in promotion"
       }
     ],
-    "[BUG-057] Any module unload results in orphan owner(s) audit for transcript": [
+    "[BUG-057] Orphan owner audit after any module unload always reports transcript orphan": [
       {
         "document": "bug-tracker.md",
-        "line": 1258,
+        "line": 1235,
         "level": 3,
-        "title": "[BUG-057] Any module unload results in orphan owner(s) audit for transcript"
+        "title": "[BUG-057] Orphan owner audit after any module unload always reports transcript orphan"
       }
     ],
-    "[BUG-058] User-level identity configuration examples in scope documentation silently fail": [
+    "[BUG-058] User-level identity configuration example in scope documentation silently fails": [
       {
         "document": "bug-tracker.md",
-        "line": 1273,
+        "line": 1250,
         "level": 3,
-        "title": "[BUG-058] User-level identity configuration examples in scope documentation silently fail"
+        "title": "[BUG-058] User-level identity configuration example in scope documentation silently fails"
       }
     ],
-    "[BUG-059] Projects started with `await sdk.init()` are not registered in the main event loop: naked tasks have no owner, background thread initiated tasks do not execute": [
+    "[BUG-059] Projects started with `await sdk.init()` are not registered in the main event loop: bare tasks have no owner, background thread initiated tasks do not execute": [
       {
         "document": "bug-tracker.md",
-        "line": 1288,
+        "line": 1265,
         "level": 3,
-        "title": "[BUG-059] Projects started with `await sdk.init()` are not registered in the main event loop: naked tasks have no owner, background thread initiated tasks do not execute"
+        "title": "[BUG-059] Projects started with `await sdk.init()` are not registered in the main event loop: bare tasks have no owner, background thread initiated tasks do not execute"
       }
     ],
     "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute": [
       {
         "document": "bug-tracker.md",
-        "line": 1306,
+        "line": 1284,
         "level": 3,
         "title": "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute"
       }
     ],
-    "[BUG-061] User code errors are diagnosed as framework internal errors": [
+    "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors": [
       {
         "document": "bug-tracker.md",
-        "line": 1321,
+        "line": 1299,
         "level": 3,
-        "title": "[BUG-061] User code errors are diagnosed as framework internal errors"
+        "title": "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors"
       }
     ],
     "__init__.py": [
@@ -19075,13 +19073,13 @@
     "① Module Dimension": [
       {
         "document": "advanced/scope.md",
-        "line": 99,
+        "line": 92,
         "level": 2,
         "title": "① Module Dimension"
       },
       {
         "document": "advanced/scope.md",
-        "line": 234,
+        "line": 215,
         "level": 3,
         "title": "① Module Dimension"
       }
@@ -19089,7 +19087,7 @@
     "② Identity Dimension": [
       {
         "document": "advanced/scope.md",
-        "line": 254,
+        "line": 234,
         "level": 3,
         "title": "② Identity Dimension"
       }
@@ -19097,7 +19095,7 @@
     "② Identity Dimension (Event Admission)": [
       {
         "document": "advanced/scope.md",
-        "line": 141,
+        "line": 128,
         "level": 2,
         "title": "② Identity Dimension (Event Admission)"
       }
@@ -19105,17 +19103,17 @@
     "③ Outbound Dimension": [
       {
         "document": "advanced/scope.md",
-        "line": 267,
+        "line": 247,
         "level": 3,
         "title": "③ Outbound Dimension"
       }
     ],
-    "③ Outbound Dimension (Restricting Module Outbound Calls)": [
+    "③ Outbound Dimension (Limit Module Outbound Calls)": [
       {
         "document": "advanced/scope.md",
-        "line": 160,
+        "line": 146,
         "level": 2,
-        "title": "③ Outbound Dimension (Restricting Module Outbound Calls)"
+        "title": "③ Outbound Dimension (Limit Module Outbound Calls)"
       }
     ],
     "三种模式怎么选": [

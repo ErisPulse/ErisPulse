@@ -880,23 +880,23 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 ---
 
-### [BUG-034] 作用域 persist=False 运行时绑定被任意后续配置写入静默冲掉
+### [BUG-034] persist=False 作用域運行時綁定被任意後續配置寫入靜默沖掉
 
-**問題**: `scope.set_module(..., persist=False)` 等运行时写入仅修改内存 `self._data`；但 scope 订阅了 `config.set` / `config.updated` 事件，任意一处代码写配置（如某模組加載時寫自己的預設配置）都會觸發 scope 從配置文件整體重建配置樹，此前所有運行時綁定靜默丟失（判定回退為預設放行），且無任何日誌提示。依賴運行時綁定的場景（Dashboard"僅運行時"開關、模組運行期動態禁用）在無關模組寫配置後行為回退。
+**問題**: `scope.set_module(..., persist=False)` 等運行時寫入僅修改內存 `self._data`；但 scope 訂閱了 `config.set` / `config.updated` 事件，任意一處代碼寫配置（如某模塊加載時寫自己的默認配置）都會觸發 scope 從配置文件整體重建配置樹，此前所有運行時綁定靜默丟失（判定回退為默認放行），且無任何日誌提示。依賴運行時綁定的場景（Dashboard"僅運行時"開關、模塊運行期動態禁用）在無關模塊寫配置後行為回退。
 
 **原因**: 根因鏈路：`scope.set/delete(persist=False)` 僅寫內存（`Core/scope.py`）→ 任意 `setConfig` 觸發 `config.set` 事件 → `_on_config_updated` 無條件 `_load_config()` → `_apply_tree()` 以 `self._data = {...}` 整體替換 → 不在配置文件中的運行時綁定被丟棄。
 
-**影響版本**: 2.8.0-dev.1 - 2.8.0-dev.2
-**修復版本**: 2.8.0-dev.2
-**修復內容**: 引入運行時覆蓋層 `_runtime_overrides`（含刪除哨兵）：`persist=False` 寫/刪記錄進覆蓋層，`_apply_tree()` 重建持久層後按寫入順序重放，運行時規則在任意配置寫入後保持有效；`persist=True` 寫/刪清除對應覆蓋記錄（用戶持久化語義優先）；`config.set` 按事件 key 精確過濾、`config.updated` 對比新舊 scope 節，僅 scope 實際變化時才重建（附帶避免無關寫入沖刷判定 LRU 缓存）；新增 `unregister_by_owner()` 供模組卸載時隨調用方兜底清理。`Core.Event.overrides` 的 persist=False 運行時覆寫存在同類問題，同步以覆蓋層架構修復。
-**修復日期**: 2026/09/09
+**影響版本**: 2.8.0-dev.1 - 2.8.0-dev.2  
+**修復版本**: 2.8.0-dev.2  
+**修復內容**: 引入運行時覆蓋層 `_runtime_overrides`（含刪除哨兵）：`persist=False` 寫/刪記錄進覆蓋層，`_apply_tree()` 重建持久層後按寫入順序重放，運行時規則在任意配置寫入後保持有效；`persist=True` 寫/刪清除對應覆蓋記錄（用戶持久化語義優先）；`config.set` 按事件 key 精確過濾、`config.updated` 對比新舊 scope 節，僅 scope 實際變化時才重建（附帶避免無關寫入沖刷判定 LRU 缓存）；新增 `unregister_by_owner()` 供模塊卸載時隨調用方兜底清理。`Core.Event.overrides` 的 persist=False 運行時覆寫存在同類問題，同步以覆蓋層架構修復。  
+**修復日期**: 2026/09/09  
 
-**重現步驟**: ① `scope.set_module("testplat", blocked=["TestB"], persist=False)` → 判定 False；② 任意模組執行 `config.setConfig("HelpModule", {...})` → 觸發 scope 重建；③ `scope.is_allowed("testplat", None, "TestB")` 返回 True（預期仍為 False）。
-**關聯**: Issue #432
-**回歸測試**: `tests/unit/test_unit_scope.py::TestRuntimeOverrideSurvival`（無關寫入存活/樹重建重放/刪除哨兵/持久化清除/精確失效/owner 清理）
+**復現步驟**: ① `scope.set_module("testplat", blocked=["TestB"], persist=False)` → 判定 False；② 任意模塊執行 `config.setConfig("HelpModule", {...})` → 觸發 scope 重建；③ `scope.is_allowed("testplat", None, "TestB")` 返回 True（預期仍為 False）。  
+**關聯**: Issue #432  
+**回歸測試**: `tests/unit/test_unit_scope.py::TestRuntimeOverrideSurvival`（無關寫入存活/樹重建重放/刪除哨兵/持久化清除/精確失效/owner 清理）  
 
-**嚴重性**: 🟡 中等
-**類型**: 配置系統 / 運行時
+**嚴重性**: 🟡 中等  
+**類型**: 配置系統 / 運行時  
 
 ---
 
@@ -904,17 +904,17 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 **問題**: WebUI 配置面板中，select 字段的選項下拉顯示 `[object Object]`（如動態生成的配色風格選項）；未聲明控件類型的 dict 字段（如 `stalker_mode`、`knowledge_base` 等嵌套配置段）在文本框中顯示 `[object Object]`，無法正常查看與編輯。
 
-**原因**: 兩處獨立缺陷：① 框架 i18n 解析器 `_resolve_i18n_text` 僅還原帶 `i18n` 鍵的字典，選項標籤為僅含 `default` 的字典（無 i18n 鍵的動態文本）時原樣透傳，前端 `esc(label)` 字符串強轉得到 `[object Object]`；② Dashboard 渲染分支只對 array 類型做 JSON textarea，dict 值落入純文本輸入分支被 `String()` 強轉。此外模組若將 `_schema_meta` 誤聲明為普通 dataclass 字段（缺 `ClassVar` 注解），會作為配置字段進入 schema 加劇混亂。
+**原因**: 兩處獨立缺陷：① 框架 i18n 解析器 `_resolve_i18n_text` 僅還原帶 `i18n` 鍵的字典，選項標籤為僅含 `default` 的字典（無 i18n 鍵的動態文本）時原樣透傳，前端 `esc(label)` 字符串強轉得到 `[object Object]`；② Dashboard 渲染分支只對 array 類型做 JSON textarea，dict 值落入純文本輸入分支被 `String()` 強轉。此外模塊若將 `_schema_meta` 誤聲明為普通 dataclass 字段（缺 `ClassVar` 注解），會作為配置字段進入 schema 加劇混亂。
 
-**影響版本**: 2.7.0 - 2.8.0-dev.2
-**修復版本**: 2.8.0-dev.2
-**修復內容**: ① `_resolve_i18n_text` 支持僅含 `default` 的字典還原為文本；② 框架 schema/模板/默認值/填充/校驗五處一律排除下劃線前綴字段（誤聲明無害化）；③ Dashboard select 選項 label 對象兜底解析（`default` 优先）、dict/table 字段渲染為 JSON textarea（保存路徑按 `tp=object` JSON.parse 回寫，完整往返）。
-**修復日期**: 2026/09/09
+**影響版本**: 2.7.0 - 2.8.0-dev.2  
+**修復版本**: 2.8.0-dev.2  
+**修復內容**: ① `_resolve_i18n_text` 支持僅含 `default` 的字典還原為文本；② 框架 schema/模板/默認值/填充/校驗五處一律排除下劃線前綴字段（誤聲明無害化）；③ Dashboard select 選項 label 對象兜底解析（`default` 优先）、dict/table 字段渲染為 JSON textarea（保存路徑按 `tp=object` JSON.parse 回寫，完整往返）。  
+**修復日期**: 2026/09/09  
 
-**回歸測試**: `tests/unit/test_unit_config.py::TestResolveI18nDefaultOnlyDict`、`TestSchemaUnderscoreFieldExclusion`
+**回歸測試**: `tests/unit/test_unit_config.py::TestResolveI18nDefaultOnlyDict`、`TestSchemaUnderscoreFieldExclusion`  
 
-**嚴重性**: 🟡 中等
-**類型**: 配置系統
+**嚴重性**: 🟡 中等  
+**類型**: 配置系統  
 
 ---
 
@@ -924,15 +924,15 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 **原因**: 根因鏈路：`_flush_config` / `setConfigTemplate` 使用**固定名**臨時文件 `config.toml.tmp` 承載新內容，`write()` 後不 `fsync` 直接 `rename()`。兩個 ErisPulse 實例共享同一配置目錄時，B 實例 `open("w")` 可能 **truncate** A 實例正在寫的臨時文件 → A rename 時目標已被 B 取走或內容被截斷，報 ENOENT（即用戶日誌中的連續兩條錯誤）。已報告案例中僅表現為寫入失敗告警（舊配置保留）；若交錯時序更極端，rename 可能輸出空/半截的 `config.toml`（屬潛在風險，尚未在真實環境爆發）。單實例場景下 ext4 延遲分配同樣存在「rename 元數據先於數據塊落盤」的崩潰窗口（SIGKILL / 斷電）。`_file_lock` 為進程內 `threading.RLock`，對跨進程/跨容器寫入無約束。
 
-**影響版本**: 2.2.0-dev.0 - 2.8.0
+**影響版本**: 2.2.0-dev.0 - 2.8.0  
 
-**修復版本**: 2.8.1
+**修復版本**: 2.8.1  
 
 **修復內容**: 配置寫入統一收斂到 `_atomic_write_text()`：同目錄 `mkstemp` 生成進程唯一臨時文件（消除固定名爭搶，多實例下退化為 last-writer-wins，不再 ENOENT）→ 寫畢 `flush + fsync` 強制數據落盤（消除「rename 已生效、數據未落盤」窗口）→ `os.replace` 原子替換目標（POSIX/Windows 均原子，任一時刻磁盤上要么完整舊內容、要么完整新內容）；POSIX 下額外 fsync 配置目錄。`_flush_config`、`setConfigTemplate`、根目錄配置遷移三處寫入點全部切換；異常路徑清理邏輯隨唯一臨時文件名重構。新增**多實例檢測**：啟動時 advisory lock（POSIX `flock` / Windows `msvcrt.locking`）獨占持有配置目錄鎖文件 `.erispulse_config.lock`，被占用即輸出 i18n 告警（不阻塞啟動），鎖由 OS 在進程退出時自動釋放、無幽靈鎖。
 
-**修復日期**: 2026/09/13
+**修復日期**: 2026/09/13  
 
-**重現步驟**: ① 兩個容器掛載同一宿主機 `config/` 目錄並同時運行 ErisPulse；② 任一實例觸發配置寫入（如模組註冊預設配置）；③ 觀察日誌出現 ENOENT 寫失敗告警，本次寫入被丟棄（舊配置保留）。
+**復現步驟**: ① 兩個容器掛載同一宿主機 `config/` 目錄並同時運行 ErisPulse；② 任一實例觸發配置寫入（如模塊註冊默認配置）；③ 觀察日誌出現 ENOENT 寫失敗告警，本次寫入被丟棄（舊配置保留）。
 
 **關聯**: 用戶報告（1Panel 容器 ×2）
 
@@ -946,9 +946,9 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 ### [BUG-037] 空格子命令名註冊後永遠無法被觸發
 
-**問題**: 以空格分隔的多 token 命令名註冊子命令（如 `@command("admin add")`）後，命令可正常註冊並出現在幫助列表中，但用戶發送 `/admin add` 時機器人永遠無回應——輸入被父 token 命令匹配為 `admin` + 參數 `["add"]`；若父 token 也未註冊則完全無回應。僅當使用點分命名（`admin.reload`，整體為單 token）時可規避。
+**問題**: 以空格分隔的多 token 命令名註冊子命令（如 `@command("admin add")`）後，命令可正常註冊並出現在幫助列表中，但用戶發送 `/admin add` 時機器人永遠無響應——輸入被父 token 命令匹配為 `admin` + 參數 `["add"]`；若父 token 也未註冊則完全無響應。僅當使用點分命名（`admin.reload`，整體為單 token）時可避開。
 
-**原因**: 根因鏈路：`CommandHandler.__call__` 將任意命令名（含空格形式）原樣存入平鋪的 `self.commands` 字典 → 分發階段 `_try_execute_command` 僅取消息首 token 匹配（`cmd_name = parts[0]`）→ 多 token 命令名作為字典鍵永遠查不到。註冊與匹配兩階段對命令名的空間假設不一致，且無任何註冊期告警（靜默失效）。
+**原因**: 根因鏈路：`CommandHandler.__call__` 將任意命令名（含空格形式）原樣存入平鋪的 `self.commands` 字典 → 分發階段 `_try_execute_command` 僅取消息首 token 匹配（`cmd_name = parts[0]`）→ 多 token 命令名作為字典鍵永遠查不到。註冊與匹配兩階段對命令名的空间假設不一致，且無任何註冊期告警（靜默失效）。
 
 **影響版本**: 引入命令系統起 - 2.8.0
 
@@ -958,7 +958,7 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 **修復日期**: 2026/09/13
 
-**重現步驟**: ① 模組內 `@command("admin add")` 註冊；② 發送 `/admin add x`；③ 修復前無回應（或被同時註冊的 `/admin` 以參數形式接住），修復後 `admin add` 觸發且 `get_command_args()` 為 `["x"]`。
+**復現步驟**: ① 模塊內 `@command("admin add")` 註冊；② 發送 `/admin add x`；③ 修復前無響應（或被同時註冊的 `/admin` 以參數形式接住），修復後 `admin add` 觸發且 `get_command_args()` 為 `["x"]`。
 
 **回歸測試**: `tests/unit/test_unit_command_subcommand.py`（最長前綴匹配/僅子命令觸發/三級嵌套/大小寫敏感兩模式/單與多 token 別名/事件載荷全名/生命週期鉤子全名/權限繼承六例/ACL glob 全名/master/註銷回落與緩存重算）
 
@@ -968,9 +968,9 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 ---
 
-### [BUG-038] persist=False 運行時綁定被持久化寫入順帶落盤，模組卸載後從磁盤"復活"
+### [BUG-038] persist=False 運行時綁定被持久化寫入順帶落盤，模塊卸載後從磁盤"復活"
 
-**問題**: 以 `scope.set(path, value, persist=False)` 寫入的運行時綁定（文檔承諾不落盤、進程重啟即失效、模組卸載時清理）會隨任意一次無關的 `persist=True` 寫入（預設值，如模組 `set_module` / WebUI 保存配置）被差量寫入用戶 `config.toml`；此後即使模組卸載註銷了運行時綁定，下次配置重載時該綁定仍從磁盤"復活"繼續生效、進程重啟後依然存在——與"運行時綁定不落盤"的語義契約相反，且極難排查。
+**問題**: 以 `scope.set(path, value, persist=False)` 寫入的運行時綁定（文檔承諾不落盤、進程重啟即失效、模塊卸載時清理）會隨任意一次無關的 `persist=True` 寫入（默認值，如模塊 `set_module` / WebUI 保存配置）被差量寫入用戶 `config.toml`；此後即使模塊卸載註銷了運行時綁定，下次配置重載時該綁定仍從磁盤"復活"繼續生效、進程重啟後依然存在——與"運行時綁定不落盤"的語義契約相反，且極難排查。
 
 **原因**: 根因鏈路：`ScopeManager.set()` 先把值寫入內存配置樹 `_data`（運行時綁定同樣直接寫入 `_data`）→ 持久化分支對**整棵 `_data`** 做深拷貝快照提交給 `update_erispulse_config` 差量落盤 → 快照中混入了 `persist=False` 綁定的值。`delete(persist=True)` 同源：把 `_data` 的活引用（`parent` 節點）交給延遲寫臟隊列，延遲刷盤期間對該節點下兄弟鍵的運行時修改會被一並落盤，且活引用在臟隊列滯留期間存在跨寫污染窗口。
 
@@ -982,7 +982,7 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 **修復日期**: 2026/09/27
 
-**重現步驟**: ① 模組內執行 `scope.set("bots.p.debug_mode", {"blocked": ["X"]}, persist=False)`；② 觸發任意持久化寫入（如另一模組調用 `set_module`）；③ 打開 `config/config.toml`，可見 `debug_mode` 已被寫入（修復前）；④ 卸載該模組（運行時綁定被註銷）後觸發配置重載，`scope.get("bots.p.debug_mode")` 仍返回綁定值。
+**復現步驟**: ① 模塊內執行 `scope.set("bots.p.debug_mode", {"blocked": ["X"]}, persist=False)`；② 觸發任意持久化寫入（如另一模塊調用 `set_module`）；③ 打開 `config/config.toml`，可見 `debug_mode` 已被寫入（修復前）；④ 卸載該模塊（運行時綁定被註銷）後觸發配置重載，`scope.get("bots.p.debug_mode")` 仍返回綁定值。
 
 **回歸測試**: `tests/unit/test_unit_scope.py::TestPersistBaseline`（運行時綁定不隨無關持久化寫入落盤 / 卸載註銷後配置重載不復活 / delete 提交基線子樹不帶運行時兄弟鍵 / set_action 替換不留殘留鍵 / cache_size 配置生效）
 
@@ -994,7 +994,7 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 ### [BUG-039] 整節寫與點分寫並存時讀寫不一致（點分覆寫丟失）
 
-**問題**: 延遲刷盤窗口內，同節並存整節寫（`setConfig("Mod", {...})`，如 `BaseModule.cfg` 寫回）與點分寫（`setConfig("Mod.key", v)`，如配置熱更 / 測試工具覆寫）時有兩個變體：變體 A（讀路徑）——`getConfig("Mod")` 整節讀取返回舊整節待寫快照，看不到更晚的點分覆寫（點分讀取路徑正常）；變體 B（寫路徑，更重）——點分寫在前、整節寫在後（測試工具注入覆寫 → 模組 `self.cfg = ...` 寫回的常見時序）時，flush 按插入序應用臟鍵，整節寫整體替換該節，**點分覆寫在磁盤上永久丟失**。生產環境"配置熱更 + 模組運行時寫回"組合即可觸發，與測試環境無關（ErisPulse-DailyCard 測試反饋暴露）。
+**問題**: 延遲刷盤窗口內，同節並存整節寫（`setConfig("Mod", {...})`，如 `BaseModule.cfg` 寫回）與點分寫（`setConfig("Mod.key", v)`，如配置熱更 / 測試工具覆寫）時有兩個變體：變體 A（讀路徑）——`getConfig("Mod")` 整節讀取返回舊整節待寫快照，看不到更晚的點分覆寫（點分讀取路徑正常）；變體 B（寫路徑，更重）——點分寫在前、整節寫在後（測試工具注入覆寫 → 模塊 `self.cfg = ...` 寫回的常見時序）時，flush 按插入序應用臟鍵，整節寫整體替換該節，**點分覆寫在磁盤上永久丟失**。生產環境"配置熱更 + 模塊運行時寫回"組合即可觸發，與測試環境無關（ErisPulse-DailyCard 測試反饋暴露）。
 
 **原因**: `getConfig` 第①段（精確命中 `_dirty_keys`）提前 `return self._dirty_keys[key]`，完全繞過第④段 `_dirty_overlay` 後代疊加；`_flush_config` 按 `_dirty_keys` 插入序應用臟鍵，整節寫恰好排在點分寫之後時點分值被整體替換。另：第①段返回臟隊列**原對象引用**，調用方原地修改返回 dict 會直接改動待落盤狀態。
 
@@ -1002,11 +1002,11 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 **修復版本**: 2.9.0-dev.2
 
-**修復內容**: 脏窗口內統一為**特異性優先**語義——點分（更具體）待寫值優先於整節（較寬）待寫值，讀路徑與落盤路徑同口徑：① `getConfig` 精確命中待寫鍵後仍疊加 `_dirty_overlay` 後代待寫值（非 dict 值返回疊加子樹，與③+④標量邊角同口徑）；② `_flush_config` 脏鍵按路徑深度排序應用（整節/祖先先、點分/後代後，穩定排序保持同深度寫入時序）。代價：同一臟窗口內（約 5 秒）整節寫回無法覆蓋仍掛起的點分寫——讀路徑修復後讀-改-寫自然攜帶點分值，實際影響面極小。③ 涉及待寫值的 `getConfig` 返回（精確命中 / 祖先子樹 / 疊加合併）改為 `copy.deepcopy` 隔離拷貝，不再泄漏臟隊列內部引用；無臟鍵快路徑與純緩存讀行為不變。
+**修復內容**: 脏窗口內統一為**特異性優先**語義——點分（更具體）待寫值優先於整節（較寬）待寫值，讀路徑與落盤路徑同口徑：① `getConfig` 精確命中待寫鍵後仍疊加 `_dirty_overlay` 後代待寫值（非 dict 值返回疊加子樹，與③+④標量邊角同口徑）；② `_flush_config` 脏鍵按路徑深度排序應用（整節/祖先先、點分/後代後，穩定排序保持同深度寫入時序）。代價：同一臟窗口內（約 5 秒）整節寫回無法覆蓋仍掛起的點分寫——讀路徑修復後讀-改-寫自然攜帶點分值，實際影響面極小。③ 涉及待寫值的 `getConfig` 返回（精確命中 / 祖先子樹 / 叠加合併）改為 `copy.deepcopy` 隔離拷貝，不再泄漏臟隊列內部引用；無臟鍵快路徑與純緩存讀行為不變。
 
 **修復日期**: 2026/09/28
 
-**重現步驟**: ① `setConfig("FB.y", 1)`；② `setConfig("FB", {"z": 2})`；③ `force_save()`——修復前磁盤只剩 `[FB] z = 2`（y 丟失），修復後 `{"y": 1, "z": 2}`；變體 A：步驟①②後不落盤直接 `getConfig("FB")`——修復前不含 `y`，修復後可見。
+**復現步驟**: ① `setConfig("FB.y", 1)`；② `setConfig("FB", {"z": 2})`；③ `force_save()`——修復前磁盤只剩 `[FB] z = 2`（y 丟失），修復後 `{"y": 1, "z": 2}`；變體 A：步驟①②後不落盤直接 `getConfig("FB")`——修復前不含 `y`，修復後可見。
 
 **回歸測試**: `tests/unit/test_unit_config.py::TestSectionAndDottedDirtyConsistency`（變體 A 兩種插入序 / 變體 B 落盤與順序無關 / 三層混合存活 / 隔離拷貝 / 祖先子樹隔離）
 
@@ -1016,298 +1016,298 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 ### [BUG-040] 平台切段消息的命令尾部參數靜默丟失
 
-**問題**: 平台把一條消息切成多個 text 段（如 `/kick` 與參數之間夾著 mention 段、或輸入法分段）時，命令分發只取第一個 text 段做匹配——`/艾特 @xxx 123` 解析為無參數的 `艾特`，聲明了 `args=` 的命令直接報"參數缺失"，且無任何留痕。
-**原因**: `command.py` 的文本提取循環取到首個 `type=="text"` 段後 `break`，其餘段（含全部非文本段）被丟棄。
-**影響版本**: 2.6.0（命令分發引入）- 2.10.0
-**修復版本**: 2.10.1-dev.0
-**修復內容**: 命令文本改為按段順序收集全部 text 段空格拼接；mention/圖片夾層不再導致命令整體無法解析；同步补齐畸形段容錯（`message` 為 None/字符串/非 dict 段不再擊穿分發器）。
-**回歸測試**: tests/unit/test_unit_command_multiseg.py
+**問題**: 平台把一條消息切成多個 text 段（如 `/kick` 與參數之間夾著 mention 段、或輸入法分段）時，命令分發只取第一個 text 段做匹配——`/艾特 @xxx 123` 解析為無參數的 `艾特`，聲明了 `args=` 的命令直接報"參數缺失"，且無任何留痕。  
+**原因**: `command.py` 的文本提取循環取到首個 `type=="text"` 段後 `break`，其餘段（含全部非文本段）被丟棄。  
+**影響版本**: 2.6.0（命令分發引入）- 2.10.0  
+**修復版本**: 2.10.1-dev.0  
+**修復內容**: 命令文本改為按段順序收集全部 text 段空格拼接；mention/圖片夾層不再導致命令整體無法解析；同步補齊畸形段容錯（`message` 為 None/字串/非 dict 段不再擊穿分發器）。  
+**回歸測試**: tests/unit/test_unit_command_multiseg.py  
 
-**嚴重性**: 🟡 中等
-**類型**: 事件系統
+**嚴重性**: 🟡 中等  
+**類型**: 事件系統  
 
 ### [BUG-041] 被拒絕命令經 alt_message 整鏈重跑：重複回覆與權限函數副作用雙觸發
 
-**問題**: 適配器的 `alt_message` 與消息段文本不一致時（如 alt 含 @文本前綴），命中命令被 scope/ACL/master/permission 拒絕後，分發器用 alt_message 把整條鏈重跑一遍——用戶收到兩條"權限不足"回覆，自定義權限函數（常帶查庫/計數副作用）被調用兩次。
-**原因**: 拒絕路徑 `return False` 與"未命中命令"共用同一返回值，分發器據此認為可嘗試 alt 兜底；而事件在拒絕前已被認領，重跑僅多執行了回覆與權限判定。
-**影響版本**: 2.9.0（治理/權限鏈成形）- 2.10.0
-**修復版本**: 2.10.1-dev.0
-**修復內容**: 文本處理改三態契約（unmatched/consumed/rejected）——命中註冊命令後（無論拒絕與否）不再 alt 回退；僅未命中任何命令時保持 alt 兜底。
-**回歸測試**: tests/unit/test_unit_command_multiseg.py::test_denied_command_not_rerun_via_alt
+**問題**: 適配器的 `alt_message` 與消息段文本不一致時（如 alt 含 @文本前綴），命中命令被 scope/ACL/master/permission 拒絕後，分發器用 alt_message 把整條鏈重跑一遍——用戶收到兩條"權限不足"回覆，自定義權限函數（常帶查庫/計數副作用）被調用兩次。  
+**原因**: 拒絕路徑 `return False` 與"未命中命令"共用同一返回值，分發器據此認為可嘗試 alt 兜底；而事件在拒絕前已被認領，重跑僅多執行了回覆與權限判定。  
+**影響版本**: 2.9.0（治理/權限鏈成形）- 2.10.0  
+**修復版本**: 2.10.1-dev.0  
+**修復內容**: 文本處理改三態契約（unmatched/consumed/rejected）——命中註冊命令後（無論拒絕與否）不再 alt 回退；僅未命中任何命令時保持 alt 兜底。  
+**回歸測試**: tests/unit/test_unit_command_multiseg.py::test_denied_command_not_rerun_via_alt  
 
-**嚴重性**: 🟡 中等
-**類型**: 事件系統
+**嚴重性**: 🟡 中等  
+**類型**: 事件系統  
 
 ### [BUG-042] 命令處理器內註冊的 wait_reply 被同一條觸發消息立即消費
 
-**問題**: 命令執行體內調用 `wait_reply` / 註冊交互等待時，等待被同一條命令消息立即命中——交互流首問被跳過，"用戶回覆"實為命令文本本身（答非所問/數據污染）。
-**原因**: `_handle_message` 在方法開頭與結尾各調用一次 `interaction.resolve`，命令執行後結尾的二次 resolve 會命中執行期間新註冊的等待；cmdpass 關閉時 alt 缺失場景判定為空串直接放行，加重了該問題。
-**影響版本**: 2.8.0（交互會話系統引入）- 2.10.0
-**修復版本**: 2.10.1-dev.0
-**修復內容**: 分發鏈收斂為單次 `interaction.resolve`（方法開頭處），刪除結尾二次調用；等待統一由下一條消息消費。
-**回歸測試**: tests/unit/test_unit_command_multiseg.py::test_wait_reply_not_consumed_by_command_trigger
+**問題**: 命令執行體內調用 `wait_reply` / 註冊交互等待時，等待被同一條命令消息立即命中——交互流首問被跳過，"用戶回覆"實為命令文本本身（答非所問/數據污染）。  
+**原因**: `_handle_message` 在方法開頭與結尾各調用一次 `interaction.resolve`，命令執行後結尾的二次 resolve 會命中執行期間新註冊的等待；cmdpass 關閉時 alt 缺失場景判定为空串直接放行，加重了該問題。  
+**影響版本**: 2.8.0（交互會話系統引入）- 2.10.0  
+**修復版本**: 2.10.1-dev.0  
+**修復內容**: 分發鏈收斂為單次 `interaction.resolve`（方法開頭處），刪除結尾二次調用；等待統一由下一條消息消費。  
+**回歸測試**: tests/unit/test_unit_command_multiseg.py::test_wait_reply_not_consumed_by_command_trigger  
 
-**嚴重性**: 🟡 中等
-**類型**: 事件系統
+**嚴重性**: 🟡 中等  
+**類型**: 事件系統  
 
 ### [BUG-043] select() 同鍵多路等待後者靜默取消前者
 
-**問題**: `event.select()` 的多條期望推導出同一會話鍵（同 user 不同 pattern、多條 session 期望等）時，後註冊路把先註冊路以"衝突"取消，select 直接拋 `InteractionCancelled` 而非文檔承諾的超時返回 `(None, None)`。
-**原因**: 每路獨立調用 `interaction.register`，其互斥語義對同鍵舊等待發 `REASON_CONFLICT` 取消；註釋聲稱"同 user 多路因事件副本獨立互不衝突"不成立——副本只改 user_id，同 user 多路的鍵完全相同。
-**影響版本**: 2.9.0（select 引入）- 2.10.0
-**修復版本**: 2.10.1-dev.0
-**修復內容**: select 改為聚合等待——全部期望合併為自定義 matcher 的單條目（按鍵集合登記、共享同一 future），任一路命中即返回對應下標；同鍵多路天然共存。
-**回歸測試**: tests/unit/test_unit_command_multiseg.py::test_select_same_user_multi_branch
+**問題**: `event.select()` 的多條期望推導出同一會話鍵（同 user 不同 pattern、多條 session 期望等）時，後註冊路把先註冊路以"衝突"取消，select 直接拋 `InteractionCancelled` 而非文檔承諾的超時返回 `(None, None)`。  
+**原因**: 每路獨立調用 `interaction.register`，其互斥語義對同鍵舊等待發 `REASON_CONFLICT` 取消；註釋聲稱"同 user 多路因事件副本獨立互不衝突"不成立——副本只改 user_id，同 user 多路的鍵完全相同。  
+**影響版本**: 2.9.0（select 引入）- 2.10.0  
+**修復版本**: 2.10.1-dev.0  
+**修復內容**: select 改為聚合等待——全部期望合併為自定義 matcher 的單條目（按鍵集合登記、共享同一 future），任一路命中即返回對應下標；同鍵多路天然共存。  
+**回歸測試**: tests/unit/test_unit_command_multiseg.py::test_select_same_user_multi_branch  
 
-**嚴重性**: 🟡 中等
-**類型**: 事件系統
+**嚴重性**: 🟡 中等  
+**類型**: 事件系統  
 
 ### [BUG-044] BaseConverter.at() 產出 OB11 遺留 "at" 段，全框架 mention 判定不識別
 
-**問題**: 適配器用 `BaseConverter.at()` 組裝入站事件時，`must_at_bot` / `has_mention()` / `on_at_message` 全部失明——@機器人命令在群里靜默失效。
-**原因**: `at()` 產出 `{"type": "at"}`（OB11 形態），而框架全部 mention 判定與構建側（MessageBuilder/發送修飾器）均為 OB12 的 `"mention"`，雙軌並存且無任何告警。
-**影響版本**: 引入版本不早於 2.5.0 - 2.10.0
-**修復版本**: 2.10.1-dev.0
-**修復內容**: `at()` 改產 `{"type": "mention", "data": {"user_id": ...}}`（方法名保留別名，新增 `mention` 別名）。
-**回歸測試**: tests/unit/test_unit_command_multiseg.py::test_converter_at_produces_mention
+**問題**: 適配器用 `BaseConverter.at()` 組裝入站事件時，`must_at_bot` / `has_mention()` / `on_at_message` 全部失明——@機器人命令在群里靜默失效。  
+**原因**: `at()` 產出 `{"type": "at"}`（OB11 形態），而框架全部 mention 判定與構建側（MessageBuilder/發送修飾器）均為 OB12 的 `"mention"`，雙軌並存且無任何告警。  
+**影響版本**: 引入版本不早於 2.5.0 - 2.10.0  
+**修復版本**: 2.10.1-dev.0  
+**修復內容**: `at()` 改產 `{"type": "mention", "data": {"user_id": ...}}`（方法名保留別名，新增 `mention` 別名）。  
+**回歸測試**: tests/unit/test_unit_command_multiseg.py::test_converter_at_produces_mention  
 
-**嚴重性**: 🟡 中等
-**類型**: 適配器
+**嚴重性**: 🟡 中等  
+**類型**: 適配器  
 
 ### [BUG-045] 無 alt_message 的適配器上交互原語永久超時、命令穿透失效
 
-**問題**: 適配器只填 message 段不填 `alt_message` 時：`confirm` / `choose` / `collect` 對用戶明文回覆（如"是"）永久等待；等待期間的已註冊命令永遠無法穿透執行；`Event.get_text()` 返回空串導致腳手架示例靜默失效。
-**原因**: 上述路徑全部直取 `alt_message` 字符串、無消息段回退——框架"alt_message 為適配器可選字段"的契約下，僅段填充是合法形態。
-**影響版本**: 各交互原語引入版本 - 2.10.0
-**修復版本**: 2.10.1-dev.0
-**修復內容**: 統一走 `alt_message` 优先 + text 段回退的 `extract_text` 口徑（交互原語五處取值/校驗點、cmdpass 判定、`Event.get_text()/get_message_text()`）。
-**回歸測試**: tests/unit/test_unit_command_multiseg.py
+**問題**: 適配器只填 message 段不填 `alt_message` 時：`confirm` / `choose` / `collect` 對用戶明文回覆（如"是"）永久等待；等待期間的已註冊命令永遠無法穿透執行；`Event.get_text()` 返回空串導致腳手架示例靜默失效。  
+**原因**: 上述路徑全部直取 `alt_message` 字串、無消息段回退——框架"alt_message 為適配器可選字段"的契約下，僅段填充是合法形態。  
+**影響版本**: 各交互原語引入版本 - 2.10.0  
+**修復版本**: 2.10.1-dev.0  
+**修復內容**: 統一走 `alt_message` 优先 + text 段回退的 `extract_text` 口徑（交互原語五處取值/校驗點、cmdpass 判定、`Event.get_text()/get_message_text()`）。  
+**回歸測試**: tests/unit/test_unit_command_multiseg.py  
 
-**嚴重性**: 🟡 中等
-**類型**: 事件系統
+**嚴重性**: 🟡 中等  
+**類型**: 事件系統  
 
 ### [BUG-046] 聲明式配置模板的嵌套子表頭漂移為頂層表
 
-**問題**: 嵌套 dataclass 聲明的配置（ConfigClass 內嵌 dataclass 字段）首次生成配置模板時，子表頭 `[Nested]` 落在文件頂層而非組件節內——適配器讀 `cfg.嵌套字段` 拿不到值；`config.full.example` 中同樣錯位。
-**原因**: 模板生成器對嵌套 dataclass 渲染相對表頭（`[Nested]`），而 TOML 表頭語義是從根算起的絕對路徑；`setConfigTemplate` 舊實現把解析後的表對象搬進組件節、`full.example` 直接文本拼裝，兩條路徑都未把相對表頭重錨到組件路徑下。
-**影響版本**: 2.10.0 - 2.10.1（嵌套 dataclass 模板渲染隨該版本引入）
-**修復版本**: 2.10.2
-**修復內容**: `setConfigTemplate` 按模板解析出的子表路徑集合精確重錨表頭（`[Nested]` → `[組件名.Nested]`）；`config.full.example` 生成側改傳 `_prefix` 直接產出絕對表頭。
-**回歸測試**: tests/unit/test_unit_config.py::TestTomlclassEngineMigration::test_template_write_idempotent_and_nested_anchored
+**問題**: 嵌套 dataclass 聲明的配置（ConfigClass 內嵌 dataclass 字段）首次生成配置模板時，子表頭 `[Nested]` 落在文件頂層而非組件節內——適配器讀 `cfg.嵌套字段` 拿不到值；`config.full.example` 中同樣錯位。  
+**原因**: 模板生成器對嵌套 dataclass 渲染相對表頭（`[Nested]`），而 TOML 表頭語義是從根算起的絕對路徑；`setConfigTemplate` 舊實現把解析後的表對象搬進組件節、`full.example` 直接文本拼裝，兩條路徑都未把相對表頭重錨到組件路徑下。  
+**影響版本**: 2.10.0 - 2.10.1（嵌套 dataclass 模板渲染隨該版本引入）  
+**修復版本**: 2.10.2  
+**修復內容**: `setConfigTemplate` 按模板解析出的子表路徑集合精確重錨表頭（`[Nested]` → `[組件名.Nested]`）；`config.full.example` 生成側改傳 `_prefix` 直接產出絕對表頭。  
+**回歸測試**: tests/unit/test_unit_config.py::TestTomlclassEngineMigration::test_template_write_idempotent_and_nested_anchored  
 
-**嚴重性**: 🟡 中等
-**類型**: 配置系統 / 適配器
+**嚴重性**: 🟡 中等  
+**類型**: 配置系統 / 適配器  
 
 ---
 
-### [BUG-047] 服務目錄全量枚舉漏掉懶加載模組
+### [BUG-047] 服務目錄全量枚舉漏掉懶加載模塊
 
-**問題**: `sdk.module.services()` 全量目錄對未實例化（懶加載）模組一律跳過——模組聲明了 `meta.services` 也不出現在目錄中，以目錄為發現入口的消費方（AI 智能體、help 模組等）無法發現其服務；單模組精確查詢 `services("Name")` 与拓撲 `get_topology()` 不受影響。
-**原因**: `ModuleManager.services()` 全量枚舉分支對無契約緩存（未加載）的模組在**現場解析契約之後**仍無條件 `continue`——本意是跳過"未聲明服務的模組"，實際把未加載模組整體跳過了；已加載模組因加載時寫入契約緩存不受影響。
-**影響版本**: 2.9.0 - 2.10.1（模組 RPC 與服務目錄隨 2.9.0 引入）
-**修復版本**: 2.10.2
-**修復內容**: 刪除無條件跳過，統一由"解析結果為空才跳過"裁決；未加載模組現場解析 `get_meta().services`（與 `module.call()` 白名單同口徑），聲明了服務的照常進入目錄。
-**回歸測試**: tests/unit/test_unit_module_rpc.py::TestServicesDirectory::test_lazy_declared_module_in_full_directory
+**問題**: `sdk.module.services()` 全量目錄對未實例化（懶加載）模塊一律跳過——模塊聲明了 `meta.services` 也不出現在目錄中，以目錄為發現入口的消費方（AI 智能體、help 模塊等）無法發現其服務；單模塊精確查詢 `services("Name")` 與拓撲 `get_topology()` 不受影響。  
+**原因**: `ModuleManager.services()` 全量枚舉分支對無契約緩存（未加載）的模塊在**現場解析契約之後**仍無條件 `continue`——本意是跳過"未聲明服務的模塊"，實際把未加載模塊整體跳過了；已加載模塊因加載時寫入契約緩存不受影響。  
+**影響版本**: 2.9.0 - 2.10.1（模塊 RPC 與服務目錄隨 2.9.0 引入）  
+**修復版本**: 2.10.2  
+**修復內容**: 刪除無條件跳過，統一由"解析結果為空才跳過"裁決；未加載模塊現場解析 `get_meta().services`（與 `module.call()` 白名單同口徑），聲明了服務的照常進入目錄。  
+**回歸測試**: tests/unit/test_unit_module_rpc.py::TestServicesDirectory::test_lazy_declared_module_in_full_directory  
 
-**嚴重性**: 🟡 中等
-**類型**: 加載系統
+**嚴重性**: 🟡 中等  
+**類型**: 加載系統  
 
 ### [BUG-048] 會話收件箱查詢 API 丟失消息歸因（sender 與事件元數據）
 
-**問題**: 收件箱所有查詢接口（`get()` / `get_by_trace()` / `event.history()`）返回的記錄只有 `role/text/ts/event_id`——存儲層已存在的 `sender` 列被查詢層丟棄，群聊回放時不同成員的消息在 API 層不可區分（AI 把成員 B 誤認為上一輪對話者 A）；入站記錄同時不歸檔事件時刻的昵稱等元數據，事後反查拿到的是"現在的昵稱"而非"當時的昵稱"。
-**原因**: 2.8.0 加 `sender` 列時的註釋即寫明用於"回放時還原消息來源"，但 Select 與返回構造均未攜帶（實現疏漏）；元數據歸檔則從未設計——`append()` 無 meta 通道，表結構無對應列。
-**影響版本**: 2.8.0 - 2.11.0（sender 列隨 2.8.0 引入）
-**修復版本**: 2.11.1-dev.0
-**修復內容**: 新增 `meta` 列（白名單契約：入站 nickname/self_id/sub_type/message_id，出站發送上下文與 module；舊表自動遷移，後端不支援 ALTER 時靜默回退 `{}`）；`append()` 增加 `meta` 參數貫穿內存緩衝與批量落盤；`get` / `recent` / `get_by_trace` / `event.history` 統一返回 `sender` + `meta`（JSON 損壞回退 `{}`）。
-**關聯**: #467（同批 #468 / #469 / #470）
-**回歸測試**: tests/unit/test_unit_transcript_attribution.py::TestSenderMetaReadback / TestMetaMigration
+**問題**: 收件箱所有查詢接口（`get()` / `get_by_trace()` / `event.history()`）返回的記錄只有 `role/text/ts/event_id`——存儲層已存在的 `sender` 列被查詢層丟棄，群聊回放時不同成員的消息在 API 層不可區分（AI 把成員 B 誤認為上一輪對話者 A）；入站記錄同時不歸檔事件時刻的昵稱等元數據，事後反查拿到的是"現在的昵稱"而非"當時的昵稱"。  
+**原因**: 2.8.0 加 `sender` 列時的註釋即寫明用於"回放時還原消息來源"，但 Select 與返回構造均未攜帶（實現疏漏）；元數據歸檔則從未設計——`append()` 無 meta 通道，表結構無對應列。  
+**影響版本**: 2.8.0 - 2.11.0（sender 列隨 2.8.0 引入）  
+**修復版本**: 2.11.1-dev.0  
+**修復內容**: 新增 `meta` 列（白名單契約：入站 nickname/self_id/sub_type/message_id，出站發送上下文與 module；舊表自動遷移，後端不支持 ALTER 時靜默回退 `{}`）；`append()` 增加 `meta` 参数貫穿內存緩衝與批量落盤；`get` / `recent` / `get_by_trace` / `event.history` 統一返回 `sender` + `meta`（JSON 損壞回退 `{}`）。  
+**關聯**: #467（同批 #468 / #469 / #470）  
+**回歸測試**: tests/unit/test_unit_transcript_attribution.py::TestSenderMetaReadback / TestMetaMigration  
 
-**嚴重性**: 🟡 中等
-**類型**: 會話收件箱 / 存儲系統
+**嚴重性**: 🟡 中等  
+**類型**: 會話收件箱 / 存儲系統  
 
 ### [BUG-049] 入站 bot 自發消息回聲被記為 user，污染收件箱歸因
 
-**問題**: 開啟消息回顯的平台/協議端（OneBot v11 `report-self-message`、Telegram outgoing 等）把 bot 自己發的消息以 message 事件上報時，收件箱一律記 `role="user"`——機器人自發言與真實用戶輸入不可區分，下游模組把 bot 自發言當成用戶輸入處理（AI 據此回應"用戶"說過的話），role 統計失真。
-**原因**: 入站自動記錄點（`Core/adapter.py`）對所有 `event_type == "message"` 無條件記 `role="user"`，未消費 `self` 字段做 bot 回聲判定——而緊隨其後的 bot 自動發現邏輯已在消費同一字段（記錄時刻可用，記錄邏輯漏用）。
-**影響版本**: 2.8.0 - 2.11.0（收件箱自動記錄隨 2.8.0 引入）
-**修復版本**: 2.11.1-dev.0
-**修復內容**: 記錄前按 `self.user_id == user_id` 識別回聲，按新配置 `ErisPulse.transcript.self_echo` 三模式處理：`"bot"`（預設）記 `role="bot"` + `sender=self_id` + `meta.self_echo=true`；`"skip"` 不記錄；`"user"` 保持旧行為。非回顯平台（self 缺失或不相等）逐字段回歸不變。
-**關聯**: #470（依賴 #467 的 meta 列承載 self_echo 標記）
-**回歸測試**: tests/unit/test_unit_transcript_attribution.py::TestSelfEcho
+**問題**: 開啟消息回顯的平台/協議端（OneBot v11 `report-self-message`、Telegram outgoing 等）把 bot 自己發的消息以 message 事件上報時，收件箱一律記 `role="user"`——機器人自發言與真實用戶輸入不可區分，下游模塊把 bot 自發言當成用戶輸入處理（AI 據此回應"用戶"說過的話），role 統計失真。  
+**原因**: 入站自動記錄點（`Core/adapter.py`）對所有 `event_type == "message"` 無條件記 `role="user"`，未消費 `self` 字段做 bot 回聲判定——而緊隨其後的 bot 自動發現邏輯已在消費同一字段（記錄時刻可用，記錄邏輯漏用）。  
+**影響版本**: 2.8.0 - 2.11.0（收件箱自動記錄隨 2.8.0 引入）  
+**修復版本**: 2.11.1-dev.0  
+**修復內容**: 記錄前按 `self.user_id == user_id` 识别回声，按新配置 `ErisPulse.transcript.self_echo` 三模式處理：`"bot"`（默認）記 `role="bot"` + `sender=self_id` + `meta.self_echo=true`；`"skip"` 不記錄；`"user"` 保持旧行為。非回顯平台（self 缺失或不相等）逐字段回歸不變。  
+**關聯**: #470（依賴 #467 的 meta 列承載 self_echo 標記）  
+**回歸測試**: tests/unit/test_unit_transcript_attribution.py::TestSelfEcho  
 
-**嚴重性**: 🟡 中等
-**類型**: 適配器 / 會話收件箱
+**嚴重性**: 🟡 中等  
+**類型**: 適配器 / 會話收件箱  
 
 ### [BUG-050] 容器內執行 epsdk restart 直接退出容器
 
-**問題**: 框架作為容器主進程（PID 1）運行時（官方鏡像 `CMD ["epsdk", "run"]` 或直啟腳本），`ep i <包>` 安裝組件後按提示執行 `epsdk restart`，容器直接退出且不再拉起——安裝的新組件未生效，服務中斷。
-**原因**: `epsdk restart` 的實現是「終止運行實例 + 按原參數重拉」——重拉由 epsdk CLI 進程托管。容器場景下目標實例是 PID 1（容器主進程），SIGINT/SIGTERM 使其退出即整個 PID namespace 銷毀，CLI 自身與待重拉的子進程一並被殺，重拉永遠無法發生。
-**影響版本**: 2.11.0 - 2.11.2（runtime.json 實例控制隨 2.11.0 引入；更早版本無 restart 命令）
-**修復版本**: 2.12.0-dev.0
-**修復內容**: `epsdk restart` 檢測狀態文件 `pid == 1`（容器主進程特徵）時不再終止重拉，改向框架進程發送 `SIGUSR1`，框架在進程內完成組件級軟重啟（`sdk.restart()`：模組與適配器熱重載管線，運行中新裝適配器 entry-point 即刻生效）；`sdk.run()` 註冊 `SIGUSR1` 處理器承載該通道。整進程重啟場景交由容器重啟（`docker restart` / restart 策略）承載。
-**回歸測試**: tests/unit/test_unit_cli_runtime.py::TestRestartContainerHot
+**問題**: 框架作為容器主進程（PID 1）運行時（官方鏡像 `CMD ["epsdk", "run"]` 或直啟腳本），`ep i <包>` 安裝組件後按提示執行 `epsdk restart`，容器直接退出且不再拉起——安裝的新組件未生效，服務中斷。  
+**原因**: `epsdk restart` 的實現是「終止運行實例 + 按原參數重拉」——重拉由 epsdk CLI 迸程托管。容器場景下目標實例是 PID 1（容器主進程），SIGINT/SIGTERM 使其退出即整個 PID namespace 銷毀，CLI 自身與待重拉的子進程一並被殺，重拉永遠無法發生。  
+**影響版本**: 2.11.0 - 2.11.2（runtime.json 實例控制隨 2.11.0 引入；更早版本無 restart 命令）  
+**修復版本**: 2.12.0-dev.0  
+**修復內容**: `epsdk restart` 檢測狀態文件 `pid == 1`（容器主進程特徵）時不再終止重拉，改向框架進程發送 `SIGUSR1`，框架在進程內完成組件級軟重啟（`sdk.restart()`：模塊與適配器熱重載管線，運行中新裝適配器 entry-point 即刻生效）；`sdk.run()` 註冊 `SIGUSR1` 處理器承載該通道。整進程重啟場景交由容器重啟（`docker restart` / restart 策略）承載。  
+**回歸測試**: tests/unit/test_unit_cli_runtime.py::TestRestartContainerHot  
 
-**嚴重性**: 🔴 嚴重（容器部署重啟即服務中斷）
-**類型**: CLI / 部署
+**嚴重性**: 🔴 嚴重（容器部署重啟即服務中斷）  
+**類型**: CLI / 部署  
 
 ### [BUG-051] 跨帳戶重複受理（drop）誤傷 at 點名消息，多帳戶部署消息隨機丟失
 
-**問題**: 多帳戶部署啟用 `ErisPulse.framework.cross_account_policy = "drop"` 後，群里用戶 @ 某一帳戶時該帳戶經常收不到事件（框架事件流中該帳戶連事件都未出現），時好時壞。實測同一群 22 條消息僅 3 條到達被點名的帳戶，@ 驅動的多帳戶模組隨機失聰，下游模組無任何報錯。
-**原因**: `_cross_receipt_check` 的內容級去重鍵為四元組（同平台 + 同會話 + 同發送者 + 同 `alt_message` 摘要），不含帳戶與 mention 維度。同一群消息經多個帳戶連接各自 emit 時，先到者占位、後到者按 drop 在分發入口直接丟棄——被 @ 的目標帳戶常是"後到者"，事件被吞且下游無感。
-**影響版本**: 2.12.0（cross_account_policy 隨 2.12.0 引入）
-**修復版本**: 2.12.1-dev.0
-**修復內容**: mention 目標命中接收帳戶自身身份（`self.user_id` / `self.account_id` 双口徑）的副本不參與跨帳戶關聯（mark / drop 均豁免）——被點名的帳戶必定收到自己的事件，其餘帳戶副本照常去重（@ 驅動模組以 `on_at_message` 條件過濾，天然單次響應）。順帶修復：`cross_account_policy` 配置變更不熱生效（惰性緩存隨 config.set / config.updated 失效）；`core.adapter.event_duplicated` 翻譯鍵缺失（trace 原樣輸出鍵名）。
-**回歸測試**: tests/unit/test_unit_adapter.py::TestCrossAccountReceipt（test_drop_preserves_mentioned_account_copy 等 6 項新增用例）
+**問題**: 多帳戶部署啟用 `ErisPulse.framework.cross_account_policy = "drop"` 後，群里用戶 @ 某一帳戶時該帳戶經常收不到事件（框架事件流中該帳戶連事件都未出現），時好時壞。實測同一群 22 條消息僅 3 條到達被點名的帳戶，@ 驅動的多帳戶模塊隨機失聰，下游模塊無任何報錯。  
+**原因**: `_cross_receipt_check` 的內容級去重鍵為四元組（同平台 + 同會話 + 同發送者 + 同 `alt_message` 摘要），不含帳戶與 mention 維度。同一群消息經多個帳戶連接各自 emit 時，先到者占位、後到者按 drop 在分發入口直接丟棄——被 @ 的目標帳戶常是"後到者"，事件被吞且下游無感。  
+**影響版本**: 2.12.0（cross_account_policy 隨 2.12.0 引入）  
+**修復版本**: 2.12.1-dev.0  
+**修復內容**: mention 目標命中接收帳戶自身身份（`self.user_id` / `self.account_id` 双口徑）的副本不參與跨帳戶關聯（mark / drop 均豁免）——被點名的帳戶必定收到自己的事件，其餘帳戶副本照常去重（@ 驅動模塊以 `on_at_message` 條件過濾，天然單次響應）。順帶修復：`cross_account_policy` 配置變更不熱生效（惰性緩存隨 config.set / config.updated 失效）；`core.adapter.event_duplicated` 翻譯鍵缺失（trace 原樣輸出鍵名）。  
+**回歸測試**: tests/unit/test_unit_adapter.py::TestCrossAccountReceipt（test_drop_preserves_mentioned_account_copy 等 6 項新增用例）  
 
-**嚴重性**: 🟢 輕微（drop 為顯式配置啟用的非預設路徑，僅影響 @ 點名消息的分發）
-**類型**: 適配器
+**嚴重性**: 🟢 輕微（drop 為顯式配置啟用的非預設路徑，僅影響 @ 點名消息的分發）  
+**類型**: 適配器  
 
 ### [BUG-052] 存儲併發首取死鎖凍結事件循環，web 全站掛起並持續 database is locked
 
-**問題**: 特定窗口（冷啟動首批併發 / 連接失效自動重建後的併發首取）後，進程出現持續性故障：該事件循環上全部協程凍結——web（含 404 等錯誤頁）無響應、定時器停擺；其他循環 / 線程的存儲寫每條精確等待 busy_timeout（預設 5s）後報 `設置存儲項 xxx 失敗: database is locked`（kv / ORM / transcript 全後端風味均命中），持續到進程重啟。若凍結時循環上恰有開放事務，其 `BEGIN IMMEDIATE` 永不提交，寫鎖被無限期持有——這是各場景 `database is locked` 的框架內最大持鎖源。
-**原因**: `SQLStorageBase._get_loop_resource` 的建連競爭處理存在雙重缺陷：同一循環上 ≥2 個協程併發首次取用時各自建連，輸家在**類級 threading.Lock 臨界區內 `await` 銷毀多餘連接**；等待該鎖的其他協程執行的是**同步阻塞獲取**，直接凍結事件循環線程，銷毀完成回調又依賴該循環調度——鎖持有者等循環、循環被鎖凍住，經典互等死鎖。
-**影響版本**: 2.10.0（連接失效快速失敗重構引入該建連競爭結構）- 2.12.1-dev.1
-**修復版本**: 2.12.1-dev.1
-**修復內容**: 建連競爭改經**每事件循環 asyncio.Lock** 串行化（協程讓出而非凍結循環；輸家在獲得串行鎖後重查資源表，命中即復用——重複建連不再產生）；資源表臨界區僅含同步字典操作，銷毀一律移出鎖外執行。
-**修復日期**: 2026/11/23
-**重現步驟**: 全框架拓撲重現（分階段 A1-A3/B）與 WSL 同拓撲獨立重現（locked 于 5.01s 精確拋出）均已在修復驗證中覆蓋
-**回歸測試**: tests/unit/test_unit_storage.py::TestConcurrentFirstAcquire（併發首取 15s 內完成 + 每循環恰一條資源）
+**問題**: 特定窗口（冷啟動首批併發 / 連接失效自動重建後的併發首取）後，進程出現持續性故障：該事件循環上全部協程凍結——web（含 404 等錯誤頁）無響應、定時器停擺；其他循環 / 線程的存儲寫每條精確等待 busy_timeout（預設 5s）後報 `設置存儲項 xxx 失敗: database is locked`（kv / ORM / transcript 全後端風味均命中），持續到進程重啟。若凍結時循環上恰有開放事務，其 `BEGIN IMMEDIATE` 永不提交，寫鎖被無限期持有——這是各場景 `database is locked` 的框架內最大持鎖源。  
+**原因**: `SQLStorageBase._get_loop_resource` 的建連競爭處理存在雙重缺陷：同一循環上 ≥2 個協程併發首次取用時各自建連，輸家在**類級 threading.Lock 臨界區內 `await` 銷毀多餘連接**；等待該鎖的其他協程執行的是**同步阻塞獲取**，直接凍結事件循環線程，銷毀完成回調又依賴該循環調度——鎖持有者等循環、循環被鎖凍住，經典互等死鎖。  
+**影響版本**: 2.10.0（連接失效快速失效重構引入該建連競爭結構）- 2.12.1-dev.1  
+**修復版本**: 2.12.1-dev.1  
+**修復內容**: 建連競爭改經**每事件循環 asyncio.Lock** 串行化（協程讓出而非凍結循環；輸家在獲得串行鎖後重查資源表，命中即復用——重複建連不再產生）；資源表臨界區僅含同步字典操作，銷毀一律移出鎖外執行。  
+**修復日期**: 2026/11/23  
+**復現步驟**: 全框架拓撲復現（分階段 A1-A3/B）與 WSL 同拓撲獨立復現（locked 于 5.01s 精確拋出）均已在修復驗證中覆蓋  
+**回歸測試**: tests/unit/test_unit_storage.py::TestConcurrentFirstAcquire（併發首取 15s 內完成 + 每循環恰一條資源）  
 
-**嚴重性**: 🔴 嚴重（整循環凍結 + 寫丟失，kv/ORM/transcript 共用基座全命中）
-**類型**: 存儲
+**嚴重性**: 🔴 嚴重（整循環凍結 + 寫丟失，kv/ORM/transcript 共用基座全命中）  
+**類型**: 存儲  
 
 ### [BUG-053] 存儲連接未關閉時進程退出掛死（aiosqlite 0.22 連接線程不再是 daemon 線程）
 
-**問題**: 未顯式關閉存儲（或調用 `sdk.uninit()`）就結束的進程——獨立腳本、Ctrl+C 中斷後的收尾、測試進程——在業務代碼跑完後不退出，永久停在解釋器退出階段；Windows / Linux 均復現。
-**原因**: CPython 退出先執行 `threading._shutdown()`（join 全部非 daemon 線程），之後才執行 `atexit` 回調。aiosqlite 0.22 起連接工作線程不再帶 `daemon=True`，而存儲關閉鉤子與收件箱退出刷盤都註冊在 `atexit`：連接線程等關閉、關閉等 join 結束，互等。
-**影響版本**: 依賴解析到 aiosqlite ≥ 0.22 的全部版本（`aiosqlite>=0.20.0` 無上限，預設 SQLite 後端必現）
-**修復版本**: 2.12.1-dev.1
-**修復內容**: 存儲層新增先於線程回收的退出鉤子序列（經 `threading._register_atexit` 登記）：依賴存儲的退出刷盤（收件箱緩衝）→ 同步停止全部存活連接的工作線程（不經事件循環）→ 停止橋接循環。同步橋接的有界等待語義一並收口：超時後寫操作不取消（仍在後台完成，事後失敗告警）、事務收尾必達、事務開啟超時拋 StorageOperationError——此前排隊中的寫會被取消丟棄，事務收尾被取消則連接與寫鎖永不釋放。
-**修復日期**: 2026/11/25
-**回歸測試**: tests/unit/test_unit_storage.py::TestStorageExitHooks（鉤子順序 / 单步失敗不阻斷 / 登記通道 / SQLite 連接不經事件循環即停止）、::TestSyncBridgeTimeoutSemantics（寫不丟 / 事後失敗留痕 / 開啟超時拋錯 / 收尾必達）
+**問題**: 未顯式關閉存儲（或調用 `sdk.uninit()`）就結束的進程——獨立腳本、Ctrl+C 中斷後的收尾、測試進程——在業務代碼跑完後不退出，永久停在解釋器退出階段；Windows / Linux 均復現。  
+**原因**: CPython 退出先執行 `threading._shutdown()`（join 全部非 daemon 線程），之後才執行 `atexit` 回調。aiosqlite 0.22 起連接工作線程不再帶 `daemon=True`，而存儲關閉鉤子與收件箱退出刷盤都註冊在 `atexit`：連接線程等關閉、關閉等 join 結束，互等。  
+**影響版本**: 依賴解析到 aiosqlite ≥ 0.22 的全部版本（`aiosqlite>=0.20.0` 無上限，預設 SQLite 後端必現）  
+**修復版本**: 2.12.1-dev.1  
+**修復內容**: 存儲層新增先於線程回收的退出鉤子序列（經 `threading._register_atexit` 登記）：依賴存儲的退出刷盤（收件箱緩衝）→ 同步停止全部存活連接的工作線程（不經事件循環）→ 停止橋接循環。同步橋接的有界等待語義一並收口：超時後寫操作不取消（仍在後台完成，事後失敗告警）、事務收尾必達、事務開啟超時拋 StorageOperationError——此前排隊中的寫會被取消丟棄，事務收尾被取消則連接與寫鎖永不釋放。  
+**修復日期**: 2026/11/25  
+**回歸測試**: tests/unit/test_unit_storage.py::TestStorageExitHooks（鉤子順序 / 单步失敗不阻斷 / 登記通道 / SQLite 連接不經事件循環即停止）、::TestSyncBridgeTimeoutSemantics（寫不丟 / 事後失敗留痕 / 開啟超時拋錯 / 收尾必達）  
 
-**嚴重性**: 🔴 嚴重（預設 SQLite 後端必現，進程無法正常退出）
-**類型**: 存儲
+**嚴重性**: 🔴 嚴重（預設 SQLite 後端必現，進程無法正常退出）  
+**類型**: 存儲  
 
 ### [BUG-054] 長駐部署下進程內生態組件遺留的僵尸子進程持續占用進程表
 
-**問題**: 長期運行的 `epsdk run` 實例（尤其 Docker 容器）進程名下持續累積僵尸子進程（`<defunct>`）——生產實例運行 8 天累積 10 個（python / git / grep / head），另有未被回收的常駐日誌管道子進程掛在監督進程名下；僵尸本身不耗資源，但持續累積會泄漏進程表 pid。
-**原因**: 生態模組（面板的包管理、日誌查看等）在框架進程內直接 spawn 子進程且不自行回收；子進程退出後成為僵尸，而 `epsdk run` 監督進程只回收自身拉起的框架 worker，不對進程內其它組件遺留的僵尸兜底。
-**影響版本**: 長駐部署的各版本（監督結構自早期版本引入）
-**修復版本**: 2.12.2
-**修復內容**: 新增 `CLI/utils/child_reaper.py`（`ChildZombieReaper` 守護線程）：`epsdk run` 兩處監督循環周期掃描 `/proc` 中自身的僵尸直接子進程並按 pid 精確回收；跳過正在 `wait()` 的框架 worker 以保留硬重啟退出碼契約；不使用 `waitpid(-1)`，與 `Popen.wait()` 及 asyncio 子進程監視器互不影響。掃描間隔常量 `CHILD_REAP_SCAN_INTERVAL_SECS`；非 POSIX 或無 `/proc` 環境為空操作。
-**修復日期**: 2026/12/02
-**回歸測試**: tests/unit/test_unit_child_reaper.py（回收 / skip_pid 保退出碼 / 空掃描 / 生命週期）
+**問題**: 長期運行的 `epsdk run` 實例（尤其 Docker 容器）進程名下持續累積僵尸子進程（`<defunct>`）——生產實例運行 8 天累積 10 個（python / git / grep / head），另有未被回收的常駐日誌管道子進程掛在監督進程名下；僵尸本身不耗資源，但持續累積會泄漏進程表 pid。  
+**原因**: 生態模塊（面板的包管理、日誌查看等）在框架進程內直接 spawn 子進程且不自行回收；子進程退出後成為僵尸，而 `epsdk run` 監督進程只回收自身拉起的框架 worker，對進程內其它組件遺留的僵尸不兜底。  
+**影響版本**: 長駐部署的各版本（監督結構自早期版本引入）  
+**修復版本**: 2.12.2  
+**修復內容**: 新增 `CLI/utils/child_reaper.py`（`ChildZombieReaper` 守護線程）：`epsdk run` 兩處監督循環周期掃描 `/proc` 中自身的僵尸直接子進程並按 pid 精確回收；跳過正在 `wait()` 的框架 worker 以保留硬重啟退出碼契約；不使用 `waitpid(-1)`，與 `Popen.wait()` 及 asyncio 子進程監視器互不影響。掃描間隔常量 `CHILD_REAP_SCAN_INTERVAL_SECS`；非 POSIX 或無 `/proc` 環境為空操作。  
+**修復日期**: 2026/12/02  
+**回歸測試**: tests/unit/test_unit_child_reaper.py（回收 / skip_pid 保退出碼 / 空掃描 / 生命週期）  
 
-**嚴重性**: 🟢 輕微（長駐部署進程表緩慢累積 pid，重啟實例即清零）
-**類型**: CLI / 運行時
+**嚴重性**: 🟢 輕微（長駐部署進程表緩慢累積 pid，重啟實例即清零）  
+**類型**: CLI / 運行時  
 
 ---
 
-### [BUG-055] 影子模組裝載期未帶影子標記：灰度期頂掉線上同名命令、路由被真實掛載
+### [BUG-055] 影子模塊裝載期未帶影子標記：灰度期頂掉線上同名命令、路由被真實掛載
 
-**問題**: `shadow_start` 啟動影子後，影子的 `on_load` 內註冊的同名命令**覆蓋線上模組的命令**（灰度期該命令無任何響應，`dismiss_shadow` 後線上命令消失直到重載）；影子註冊的 HTTP 路由被真實掛載並可從外部訪問；影子自身的 `module.register / load / init` 生命週期事件照常廣播給訂閱方——與文檔「五道隔離閘」承諾的命令分流 / 路由屏蔽 / 生命週期靜默相悖。
-**原因**: `ShadowManager.start` 先執行 `manager.load(owner)`（觸發影子 `on_load`、註冊命令與路由），裝載完成後才 `bind()` → `ownership.register_shadow(owner)`。三道閘都在**註冊時刻**判定 `is_shadow(owner)`，此時 owner 尚未帶影子標記，全部落到真實側。既有單測的夾具順序是「先標記再註冊」，恰好跳過了真實啟動順序。
-**影響版本**: 影子模組自引入至 2.12.x
-**修復版本**: 2.13.0
-**修復內容**: `ShadowManager.start` 把影子標記登記提前到裝載之前（裝載失敗時回滾標記）；`bind()` 不再重複登記。同時补齐同根因的兩處：平台事件方法注入（`register_event_method` / `register_event_mixin`）在影子上下文內不生效（此前文檔承諾但無實現）；轉正 / 放棄後影子實例走標準卸載管線（`on_unload` + 歸屬資源回收），不再殘留於已加載集合。
-**修復日期**: 2026/12/05
-**回歸測試**: tests/unit/test_unit_shadow.py::TestStartViaRealLoader；tests/e2e/scenarios/shadow_basic.py、shadow_routes.py、shadow_dismiss.py
+**問題**: `shadow_start` 啟動影子後，影子的 `on_load` 內註冊的同名命令**覆蓋線上模塊的命令**（灰度期該命令無任何響應，`dismiss_shadow` 後線上命令消失直到重載）；影子註冊的 HTTP 路由被真實掛載並可從外部訪問；影子自身的 `module.register / load / init` 生命週期事件照常廣播給訂閱方——與文檔「五道隔離閘」承諾的命令分流 / 路由屏蔽 / 生命週期靜默相悖。  
+**原因**: `ShadowManager.start` 先執行 `manager.load(owner)`（觸發影子 `on_load`、註冊命令與路由），裝載完成後才 `bind()` → `ownership.register_shadow(owner)`。三道閘都在**註冊時刻**判定 `is_shadow(owner)`，此時 owner 尚未帶影子標記，全部落到真實側。既有單測的夾具順序是「先標記再註冊」，恰好跳過了真實啟動順序。  
+**影響版本**: 影子模塊自引入至 2.12.x  
+**修復版本**: 2.13.0  
+**修復內容**: `ShadowManager.start` 把影子標記登記提前到裝載之前（裝載失敗時回滾標記）；`bind()` 不再重複登記。同時補齊同根因的兩處：平台事件方法注入（`register_event_method` / `register_event_mixin`）在影子上下文內不生效（此前文檔承諾但無實現）；轉正 / 放棄後影子實例走標準卸載管線（`on_unload` + 歸屬資源回收），不再殘留於已加載集合。  
+**修復日期**: 2026/12/05  
+**回歸測試**: tests/unit/test_unit_shadow.py::TestStartViaRealLoader；tests/e2e/scenarios/shadow_basic.py、shadow_routes.py、shadow_dismiss.py  
 
-**嚴重性**: 🟡 中等（僅在主動發起灰度期間出現：線上同名命令失效、未轉正代碼的路由對外可達；放棄影子或重載後恢復）
-**類型**: 加載系統 / 事件系統 / 路由
+**嚴重性**: 🟡 中等（僅在主動發起灰度期間出現：線上同名命令失效、未轉正代碼的路由對外可達；放棄影子或重載後恢復）  
+**類型**: 加載系統 / 事件系統 / 路由  
 
 ---
 
 ### [BUG-056] 上传與已安装包同名的 whl 灰度时静默装载旧版，转正假成功
 
-**問題**: 對經 entry-points 安裝的模組上傳同名 whl 做影子測試（面板「上傳 whl 並啟動影子」的常規用法）時，啟動、diff、轉正全程返回成功，但影子裝載的是**已安裝的舊版代碼**——新版代碼從未執行，對比報告展示的是舊版行為，轉正後線上行為不變。
-**原因**: 影子 owner 默認取源目錄名（= 包名），裝載器對包目錄走 `sys.path` + `importlib.import_module(owner)`；該鍵在 `sys.modules` 中已被線上舊版占用，直接返回舊模組對象。既有單測的 whl 僅含一個賦值語句的空殼包，未覆蓋「包內有模組類且與已安裝包同名」的路徑。
-**影響版本**: `shadow_ingest_whl` 自 2.12.0 引入至 2.12.x
-**修復版本**: 2.13.0
-**修復內容**: 影子源的包目錄改經 `PluginFolderLoader._load_shadow_plugin` 以別名鍵（`SHADOW_MODULE_PREFIX + owner`）按 `__init__.py` 显式路徑構造包規格導入，包內子模組解析到影子目錄，已安裝包的 `sys.modules` 條目與 `__path__` 不受影響；源目錄名與被灰度模組名相同時 owner 自動回退 `<模組名>_shadow`（顯式傳入同名 owner 視為調用錯誤並拒絕）；`dismiss` 的 purge 清理按別名鍵命中。
-**遺留邊界**: 包內以**絕對導入**引用自身包名（`from mypkg import x`）時解析到的仍是已安裝的舊版子模組，僅相對導入解析到影子目錄——此類模組的灰度只覆蓋相對導入可達的那部分代碼（完整重定向需包級 import 鉤子，未實現）。
-**修復日期**: 2026/12/05
-**回歸測試**: tests/unit/test_unit_shadow.py::TestStartViaRealLoader；tests/e2e/scenarios/shadow_whl_same_name.py
+**問題**: 對經 entry-points 安裝的模塊上傳同名 whl 做影子測試（面板「上傳 whl 並啟動影子」的常規用法）時，啟動、diff、轉正全程返回成功，但影子裝載的是**已安裝的舊版代碼**——新版代碼從未執行，對比報告展示的是舊版行為，轉正後線上行為不變。  
+**原因**: 影子 owner 默認取源目錄名（= 包名），裝載器對包目錄走 `sys.path` + `importlib.import_module(owner)`；該鍵在 `sys.modules` 中已被線上舊版占用，直接返回舊模塊對象。既有單測的 whl 僅含一個賦值語句的空殼包，未覆蓋「包內有模塊類且與已安裝包同名」的路徑。  
+**影響版本**: `shadow_ingest_whl` 自 2.12.0 引入至 2.12.x  
+**修復版本**: 2.13.0  
+**修復內容**: 影子源的包目錄改經 `PluginFolderLoader._load_shadow_plugin` 以別名鍵（`SHADOW_MODULE_PREFIX + owner`）按 `__init__.py` 显式路徑構造包規格導入，包內子模塊解析到影子目錄，已安裝包的 `sys.modules` 條目與 `__path__` 不受影響；源目錄名與被灰度模塊名相同時 owner 自動回退 `<模塊名>_shadow`（顯式傳入同名 owner 視為調用錯誤並拒絕）；`dismiss` 的 purge 清理按別名鍵命中。  
+**遺留邊界**: 包內以**絕對導入**引用自身包名（`from mypkg import x`）時解析到的仍是已安裝的舊版子模塊，僅相對導入解析到影子目錄——此類模塊的灰度只覆蓋相對導入可達的那部分代碼（完整重定向需包級 import 鉤子，未實現）。  
+**修復日期**: 2026/12/05  
+**回歸測試**: tests/unit/test_unit_shadow.py::TestStartViaRealLoader；tests/e2e/scenarios/shadow_whl_same_name.py  
 
-**嚴重性**: 🟡 中等（灰度驗證結論失真且無任何報錯；線上行為不受影響）
-**類型**: 加載系統
+**嚴重性**: 🟡 中等（灰度驗證結論失真且無任何報錯；線上行為不受影響）  
+**類型**: 加載系統  
 
 ---
 
-### [BUG-057] 任意模組卸載后歸屬審計恒報 transcript 孤兒
+### [BUG-057] 任意模塊卸載后歸屬審計恒報 transcript 孤兒
 
-**問題**: 任何項目卸載任何模組，日誌都會出現 `ownership audit: 1 orphan owner(s) ... ['transcript']`——框架自身的收件箱刷盤任務被當成資源泄漏，真實泄漏告警被噪音淹沒。
-**原因**: 刷盤任務以字串 owner `"transcript"` 啟動，而孤兒掃描 `orphans()` 只把「已註冊模組 / 適配器」視為合法 owner，框架內部服務的 owner 不在其中。
-**影響版本**: 孤兒掃描自引入至 2.12.x
-**修復版本**: 2.13.0
-**修復內容**: 新增常量 `FRAMEWORK_OWNERS`（框架自有 owner 集合，含 `TRANSCRIPT_OWNER`），孤兒掃描將其視為合法 owner；刷盤任務的歸屬改引用同一常量。
-**修復日期**: 2026/12/05
-**回歸測試**: tests/unit/test_unit_owner_cleanup.py::TestOrphanScanFrameworkOwners
+**問題**: 任何項目卸載任何模塊，日誌都會出現 `ownership audit: 1 orphan owner(s) ... ['transcript']`——框架自身的收件箱刷盤任務被當成資源泄漏，真實泄漏告警被噪音淹沒。  
+**原因**: 刷盤任務以字串 owner `"transcript"` 啟動，而孤兒掃描 `orphans()` 只把「已註冊模塊 / 適配器」視為合法 owner，框架內部服務的 owner 不在其中。  
+**影響版本**: 孤兒掃描自引入至 2.12.x  
+**修復版本**: 2.13.0  
+**修復內容**: 新增常量 `FRAMEWORK_OWNERS`（框架自有 owner 集合，含 `TRANSCRIPT_OWNER`），孤兒掃描將其視為合法 owner；刷盤任務的歸屬改引用同一常量。  
+**修復日期**: 2026/12/05  
+**回歸測試**: tests/unit/test_unit_owner_cleanup.py::TestOrphanScanFrameworkOwners  
 
-**嚴重性**: 🟢 輕微（誤報告警，不影響功能）
-**類型**: 運行時
+**嚴重性**: 🟢 輕微（誤報告警，不影響功能）  
+**類型**: 運行時  
 
 ---
 
 ### [BUG-058] 作用域文檔的用戶級身份配置示例靜默失效
 
-**問題**: 按 `advanced/scope.md` 配置示例的寫法在 `config.toml` 裡拉黑用戶——`[ErisPulse.scope.identity.users.<平台>]` 節下直接寫 `deny = ["u_bad", "spam_*"]`——啟動後**不生效且無任何告警**，被「拉黑」的用戶照常觸發命令與處理器。
-**原因**: 實現的身份綁定解析（`ScopeManager._is_identity_binding`）只識別「用戶 ID 作表名 + 布爾值」的形態（`[ErisPulse.scope.identity.users.<平台>."u_bad"]` / `deny = true`）；對列表值返回 `None`。按示例寫法，`allow` / `deny` 兩個鍵被當成用戶 ID、值是列表而非布爾，整段規則被跳過。同一示例的會話級（`scope.md:91-92`）用的是正確形態，文檔自相矛盾。面板走運行時 API `set_identity`，產出正確形態，不受影響。
-**影響版本**: 文檔自引入該示例起
-**修復版本**: 待修復
-**修復內容**: 待定：修正文檔示例；實現側對「平台節下出現 `allow` / `deny` 列表」的形態給出告警。
-**發現日期**: 2026/12/05
-**回歸測試**: tests/e2e/scenarios/scope_rules.py（正確形態的行為基線）
+**問題**: 按 `advanced/scope.md` 配置示例的寫法在 `config.toml` 裡拉黑用戶——`[ErisPulse.scope.identity.users.<平台>]` 節下直接寫 `deny = ["u_bad", "spam_*"]`——啟動後**不生效且無任何告警**，被「拉黑」的用戶照常觸發命令與處理器。  
+**原因**: 實現的身份綁定解析（`ScopeManager._is_identity_binding`）只識別「用戶 ID 作表名 + 布爾值」的形態（`[ErisPulse.scope.identity.users.<平台>."u_bad"]` / `deny = true`）；對列表值返回 `None`。按示例寫法，`allow` / `deny` 兩個鍵被當成用戶 ID、值是列表而非布爾，整段規則被跳過。同一示例的會話級（`scope.md:91-92`）用的是正確形態，文檔自相矛盾。面板走運行時 API `set_identity`，產出正確形態，不受影響。  
+**影響版本**: 文檔自引入該示例起  
+**修復版本**: 2.13.0  
+**修復內容**: 修正 `scope.md` 的兩處示例（配置文件一節、身份維度一節的「例外放行」示例）為「身份 ID 作表名 + 布爾值」；實現側在裝配配置樹時檢測身份維度平台節之下直接出現 `allow` / `deny` 鍵的形態，告警並給出正確層級的示例。解析行為不變：錯位寫法的規則仍不生效。  
+**修復日期**: 2026/12/05  
+**回歸測試**: tests/unit/test_unit_scope.py::TestIdentityBindingLayoutWarning；tests/e2e/scenarios/scope_rules.py（正確形態的行為基線）  
 
-**嚴重性**: 🟡 中等（按文檔配置的訪問控制不生效，且無任何提示；不影響未使用該功能的部署）
-**類型**: 配置系統 / 事件系統
+**嚴重性**: 🟡 中等（按文檔配置的訪問控制不生效，且無任何提示；不影響未使用該功能的部署）  
+**類型**: 配置系統 / 事件系統  
 
 ---
 
 ### [BUG-059] `await sdk.init()` 啟動的項目未登記主事件循環：裸任務無歸屬、後台線程發起的任務不執行
 
-**問題**: 用 `await sdk.init()` 手動控制啟動流程（嵌入式 / 自管生命週期）時有兩個後果：
-1. 模組 `on_load` 裡用 `asyncio.create_task(...)` 創建的後台任務不進歸屬表；模組卸載後任務仍在運行並持有已卸載的模組實例，熱重載會逐次累積；
-2. 在**沒有事件循環的線程**裡（配置監視線程的回調、模組自起的 `threading.Thread` 等）調用 `spawn_background`，任務被放入待發隊列後**永不執行**，不報錯、無告警，返回值為 `None`，調用方無從察覺。
+**問題**: 用 `await sdk.init()` 手動控制啟動流程（嵌入式 / 自管生命週期）時有兩個後果：  
+1. 模塊 `on_load` 裡用 `asyncio.create_task(...)` 創建的後台任務不進歸屬表；模塊卸載後任務仍在運行並持有已卸載的模塊實例，熱重載會逐次累積；  
+2. 在**沒有事件循環的線程**裡（配置監視線程的回調、模塊自起的 `threading.Thread` 等）調用 `spawn_background`，任務被放入待發隊列後**永不執行**，不報錯、無告警，返回值為 `None`，調用方無從察覺。  
+經 `sdk.run()` 啟動時兩者均正常；模塊內用 `self.spawn()` 創建任務不受第 1 條影響。  
+**原因**: `sdk.run()` 在初始化前調用 `runtime.tasks.register_main_loop(loop)`，`sdk.init()` 不調用。該函數負責三件事：登記主事件循環（供後台線程把協程調度回主循環；未登記時 `spawn_background` 只能入隊等待）、安裝歸屬任務工廠（給裸 `create_task` 兜底 owner）、沖空待發隊列。  
+**影響版本**: 任務工廠引入起至 2.13.0-dev  
+**修復版本**: 待修復  
+**修復內容**: 待定：`sdk.init()` 成功後同樣登記主循環，或在文檔中說明兩條入口的差異與手動登記方式。  
+**發現日期**: 2026/12/05  
+**回歸測試**: tests/e2e/scenarios/ownership_init_entry.py  
 
-經 `sdk.run()` 啟動時兩者均正常；模組內用 `self.spawn()` 創建任務不受第 1 條影響。
-**原因**: `sdk.run()` 在初始化前調用 `runtime.tasks.register_main_loop(loop)`，`sdk.init()` 不調用。該函數負責三件事：登記主事件循環（供後台線程把協程調度回主循環；未登記時 `spawn_background` 只能入隊等待）、安裝歸屬任務工廠（給裸 `create_task` 兜底 owner）、沖空待發隊列。
-**影響版本**: 任務工廠引入起至 2.13.0-dev
-**修復版本**: 待修復
-**修復內容**: 待定：`sdk.init()` 成功後同樣登記主循環，或在文檔中說明兩條入口的差異與手動登記方式。
-**發現日期**: 2026/12/05
-**回歸測試**: tests/e2e/scenarios/ownership_init_entry.py
-
-**嚴重性**: 🟡 中等（後台線程發起的任務靜默丟失，調用方無感知；僅影響 `sdk.init()` 入口）
-**類型**: 運行時
+**嚴重性**: 🟡 中等（後台線程發起的任務靜默丟失，調用方無感知；僅影響 `sdk.init()` 入口）  
+**類型**: 運行時  
 
 ---
 
 ### [BUG-060] 同步生命週期分發上帶 `Depends.module` 的鉤子不執行
 
-**問題**: 模組用 `@sdk.lifecycle.on(...)` 註冊的同步鉤子若聲明了 `Depends.module(...)` 依賴，事件經同步鏈路（`lifecycle.emit_sync`，如配置監視線程廣播的 `config.updated`）觸發時**鉤子整體不執行**，僅留一條錯誤日誌。文檔寫明依賴注入覆蓋生命週期鉤子，未提此限制。異步鏈路（`lifecycle.emit`）與同步依賴均正常。
-**原因**: `Depends.module` 生成的依賴函數恆為協程函數；同步分發鏈 `call_with_depends_sync` 只支援同步依賴，遇到協程依賴拋 `TypeError`，分發器捕獲後跳過該處理器。
-**影響版本**: `Depends.module` 引入起
-**修復版本**: 待修復
-**修復內容**: 待定：同步鏈上對異步依賴調度到事件循環執行，或註冊期拒絕該組合並在文檔寫明。
-**發現日期**: 2026/12/05
-**回歸測試**: tests/e2e/scenarios/di_depends.py
+**問題**: 模塊用 `@sdk.lifecycle.on(...)` 註冊的同步鉤子若聲明了 `Depends.module(...)` 依賴，事件經同步鏈路（`lifecycle.emit_sync`，如配置監視線程廣播的 `config.updated`）觸發時**鉤子整體不執行**，僅留一條錯誤日誌。文檔寫明依賴注入覆蓋生命週期鉤子，未提此限制。異步鏈路（`lifecycle.emit`）與同步依賴均正常。  
+**原因**: `Depends.module` 生成的依賴函數恆為協程函數；同步分發鏈 `call_with_depends_sync` 只支持同步依賴，遇到協程依賴拋 `TypeError`，分發器捕獲後跳過該處理器。  
+**影響版本**: `Depends.module` 引入起  
+**修復版本**: 2.13.0  
+**修復內容**: 同步分發鏈上，聲明了協程依賴的處理器（無論其自身同步或異步）整體調度到事件循環執行，依賴在調度後解析；處理器自身拋出的異常仍按處理器錯誤留痕。同步入口 `sdk.module.disable()` 調用的 `on_unload` 保持內聯執行，不支持異步依賴。  
+**修復日期**: 2026/12/05  
+**回歸測試**: tests/unit/test_unit_lifecycle.py::TestSyncDispatchWithAsyncDepends；tests/e2e/scenarios/di_depends.py  
 
-**嚴重性**: 🟢 輕微（冷門組合；異步鏈路與同步依賴不受影響）
-**類型**: 事件系統
+**嚴重性**: 🟢 輕微（冷門組合；異步鏈路與同步依賴不受影響）  
+**類型**: 事件系統  
 
 ---
 
-### [BUG-061] 用戶代碼錯誤被診斷提示歸因為框架內部錯誤
+### [BUG-061] 使用者程式碼錯誤被診斷提示歸因於框架內部錯誤
 
-**問題**: 模組加載失敗的真實原因是用戶代碼問題（如模組類未實現抽象方法 `on_unload`：`Can't instantiate abstract class Main ...`），框架的診斷提示卻是「未找到用戶代碼幀，可能是框架內部錯誤」，把用戶引向錯誤的排障方向。
-**原因**: `runtime/diagnostics.py` 的 `log_diagnostic` 以「調用棧中是否存在用戶代碼幀」判定歸屬；實例化階段（`__new__`）拋出的 `TypeError` 棧裡沒有用戶模組的幀。
-**影響版本**: 診斷提示引入起
-**修復版本**: 待修復
-**修復內容**: 待定：實例化期異常按模組歸屬提示（「檢查模組 X 的類定義」），不按棧幀判定。
-**發現日期**: 2026/12/05
-**回歸測試**: 待補
+**問題**: 模組載入失敗的真實原因是使用者程式碼問題（例如模組類別未實作抽象方法 `on_unload`：`Can't instantiate abstract class Main ...`），框架的診斷提示卻是「未找到使用者程式碼框架，可能是框架內部錯誤」，將使用者引導至錯誤的排除方向。  
+**原因**: `runtime/diagnostics.py` 的 `log_diagnostic` 以「呼叫堆疊中是否存在使用者程式碼框架」來判定歸屬；在實體化階段（`__new__`）拋出的 `TypeError` 堆疊中沒有使用者模組的框架。  
+**影響版本**: 診斷提示引入起  
+**修復版本**: 2.13.0（部分）  
+**修復內容**: 「無使用者程式碼框架」的說明行不再推斷為框架內部錯誤，改為陳述「例外在元件的類別定義或基類呼叫處拋出」並提示檢查類別定義與抽象方法實作；此情況下例外類型與訊息照常輸出（此前遺漏）。  
+**修復日期**: 2026/12/06  
+**回歸測試**: tests/unit/test_unit_diagnostics.py::TestFormatDiagnosticBlock  
+**遺留**: 慣性載入模組經 `module.call` 喚醒失敗時，診斷區塊輸出的是包裝例外 `RuntimeError: 模組 X 透過 manager.load() 載入失敗`，原始例外（例如抽象方法未實作的 `TypeError`）只出現在上一行日志中，未掛到包裝例外的 `__cause__`。  
 
-**嚴重性**: 🟢 輕微（不影響功能，誤導排障方向）
-**類型**: 加載系統
+**嚴重性**: 🟢 輕微（不影響功能，誤導排除方向）  
+**類型**: 載入系統

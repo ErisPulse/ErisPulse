@@ -71,7 +71,7 @@
 > 這樣嚴格的全局模式不會意外掐斷所有模組的訊息回覆。
 > 命令 ACL 有獨立的 `ErisPulse.event.command.default_allow` 兜底，互不影響。
 
-## 配置檔案
+## 配置文件
 
 ```toml
 [ErisPulse.scope]
@@ -88,18 +88,21 @@ merge = true                  # 在平台級綁定基礎上追加（預設整體
 [ErisPulse.scope.sessions.onebot11."789012345"]
 modules = ["Chat"]
 
-# ── ② 身份維度（優先級：用戶 > 會話 > Bot > 適配器）──
+# ── ② 身份維度（優先級：使用者 > 會話 > Bot > 適配器）──
 [ErisPulse.scope.identity.adapters.onebot11]
 deny = true                   # 整個適配器的事件全部丟棄
 [ErisPulse.scope.identity.bots.onebot11."123456"]
 deny = true
 [ErisPulse.scope.identity.sessions.onebot11."g_blocked"]
 deny = true
-[ErisPulse.scope.identity.users.onebot11]
-allow = ["u_admin"]           # 用戶鍵支援 glob / re: 正則
-deny = ["u_bad", "spam_*"]
+[ErisPulse.scope.identity.users.onebot11."u_admin"]
+allow = true
+[ErisPulse.scope.identity.users.onebot11."u_bad"]
+deny = true
+[ErisPulse.scope.identity.users.onebot11."spam_*"]   # 表名支援 glob / re: 正則
+deny = true
 
-# ── ③ 出站維度（預設全允許，顯式緊收才禁）──
+# ── ③ 出站維度（預設全允許，顯式收緊才禁）──
 [ErisPulse.scope.actions.MyModule]
 send = { deny = true }                                    # 全禁發送
 api = { allow = ["get_*"] }                               # 僅允許查詢類標準 API
@@ -155,21 +158,21 @@ merge = true                    # 該 Bot 實際生效 = ["Chat", "Tool", "Music
 
 ## ② 身份維度（事件准入）
 
-**一句話**：按用戶 / 會話 / Bot / 適配器四級策略在分發入口完全丟棄「不該收的事件」，deny 優先於 allow。
+**一句話**：按用戶 / 會話 / Bot / 適配器四級策略在分發入口完全丟棄「不該收的事件」，deny 优先于 allow。
 
 回答「誰的事件收不收」。被拒絕的事件在**分發入口完全丟棄**——
-不進入中介軟體與任何處理器（含框架級），僅 TRACE 級日誌可見（`core.scope.identity_denied`）。
+不進入中間件與任何處理器（含框架級），僅 TRACE 級日誌可見（`core.scope.identity_denied`）。
 
-- **解析優先級：用戶 > 會話 > Bot > 適配器**，取最具體的已配置策略；deny 優先於 allow
-- 每級綁定是二元策略：`{ allow = true }` 或 `{ deny = true }`
-- 用戶鍵支援 glob / 正規表示式（如 `"spam_*"` 封鎖一批垃圾用戶）
+- **解析優先級：用戶 > 會話 > Bot > 適配器**，取最具體的已配置策略；deny 优先于 allow
+- 每個身份一條綁定，綁定為二元策略：`allow = true` 或 `deny = true`；身份 ID（適配器名 / Bot ID / 會話 ID / 用戶 ID）作表名
+- 身份 ID 作表名時支援 glob / 正則（如 `"spam_*"` 拉黑一批垃圾用戶）
 - 典型用法——上級 deny、個人 allow 做「例外放行」：
 
 ```toml
 [ErisPulse.scope.identity.adapters.onebot11]
 deny = true
-[ErisPulse.scope.identity.users.onebot11]
-allow = ["u_admin"]   # 即使適配器級拒絕，u_admin 的事件仍然放行
+[ErisPulse.scope.identity.users.onebot11."u_admin"]
+allow = true   # 即使適配器級拒絕，u_admin 的事件仍然放行
 ```
 
 ## ③ 出站維度（限制模組發起出站呼叫）
