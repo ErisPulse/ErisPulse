@@ -279,13 +279,14 @@ def format_diagnostic_block(
             )
             if f["source"]:
                 lines.append(_t("core.diag.source", source=f["source"]))
-        lines.append(
-            _t(
-                "core.diag.exc_line",
-                exc_type=info["exc_type"],
-                exc_value=info["exc_value"],
-            )
+    # 异常类型与消息在有无用户帧两种情况下都输出
+    lines.append(
+        _t(
+            "core.diag.exc_line",
+            exc_type=info["exc_type"],
+            exc_value=info["exc_value"],
         )
+    )
 
     if candidates:
         suggestion = best_match(info["exc_value"], candidates, cutoff=0.5)
