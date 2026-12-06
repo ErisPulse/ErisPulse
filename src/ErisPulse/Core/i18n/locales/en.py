@@ -476,7 +476,7 @@ TRANSLATIONS = {
     "core.diag.source": "      {source}",
     "core.diag.exc_line": "  → {exc_type}: {exc_value}",
     "core.diag.hint": "  → Hint: raise the log level to DEBUG to see the full traceback.",
-    "core.diag.no_user_frame": "  → (no user code frame found; this may be an internal framework error)",
+    "core.diag.no_user_frame": "  → (the exception was raised by the component's class definition or a base-class call, not from a line of its code; check the class definition and abstract method implementations)",
     "core.diag.similar_hint": "  → Hint: did you mean '{suggestion}'?",
     # ==================== HTTP Client ====================
     "core.client.timeout_retry": "[Client] {method} {url} timed out (attempt {attempt}/{total})",

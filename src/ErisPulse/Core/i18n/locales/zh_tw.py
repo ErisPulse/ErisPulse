@@ -476,7 +476,7 @@ TRANSLATIONS = {
     "core.diag.source": "      {source}",
     "core.diag.exc_line": "  → {exc_type}: {exc_value}",
     "core.diag.hint": "  → 提示: 將日誌等級提高到 DEBUG 可查看完整堆疊",
-    "core.diag.no_user_frame": "  → (未找到使用者程式碼幀，可能是框架內部錯誤)",
+    "core.diag.no_user_frame": "  → (例外不在元件程式碼的某一行拋出，而在其類別定義或基底類別呼叫處；檢查該元件的類別定義與抽象方法實作)",
     "core.diag.similar_hint": "  → 提示: 你是不是想用 '{suggestion}'?",
     # ==================== HTTP 客戶端 ====================
     "core.client.timeout_retry": "[Client] {method} {url} 逾時 (嘗試 {attempt}/{total})",
