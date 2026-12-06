@@ -129,6 +129,13 @@ request = { deny = true }                                # 禁止处理请求
 ---
 
 
+##### `_warn_once(dedup_key: str, message_key: str, **params: Any) -> None`
+
+**内部方法** 输出一条配置告警文案（同一去重键只输出一次）
+
+---
+
+
 ##### `_warn_invalid(path: str, actual: str) -> None`
 
 **内部方法** 输出配置格式告警（同一路径去重）
@@ -139,6 +146,17 @@ request = { deny = true }                                # 禁止处理请求
 ##### `_validated_bucket(config: dict, key: str) -> dict`
 
 **内部方法** 读取并校验一个 dict 型配置节（非法时告警并忽略）
+
+---
+
+
+##### `_validated_identity_bucket(identity: dict[str, Any], key: str) -> dict[str, Any]`
+
+**内部方法**
+读取并校验一个身份维度的桶：``{平台: {身份 ID: {"allow"|"deny": bool}}}``
+
+平台节之下直接出现 ``allow`` / ``deny`` 键时，该键被当作身份 ID、其值为
+列表而非布尔字典，绑定判定不命中。此处告警并说明正确层级。
 
 ---
 

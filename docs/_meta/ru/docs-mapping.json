@@ -471,7 +471,7 @@
           "icon": "fa-language"
         },
         {
-          "title": "Область действия (scope)",
+          "title": "Scope",
           "path": "advanced/scope.md",
           "level": 1,
           "icon": "fa-shield-halved"
