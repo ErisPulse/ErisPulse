@@ -155,17 +155,23 @@ class TestFormatDiagnosticBlock:
         assert last_line.startswith("  →")
 
     def test_format_no_traceback_uses_fallback_message(self):
-        """测试无 traceback 时输出 fallback 消息"""
+        """测试无 traceback 时输出 fallback 消息，且异常行照常输出"""
         exc = RuntimeError("无堆栈")
         block = format_diagnostic_block(exc)
 
-        # 应包含「未找到用户代码帧」相关的 fallback 文本
-        assert "→" in block
-        # i18n 可能生效也可能 fallback 到英文，两者都接受
-        assert (
-            "未找到用户代码帧" in block
-            or "no user code frame" in block.lower()
-        )
+        # 无用户帧时的说明行：以箭头开头、以括号包裹
+        assert "→ (" in block
+        # 异常类型与消息不因缺少用户帧而丢失
+        assert "RuntimeError" in block
+        assert "无堆栈" in block
+
+    def test_format_no_user_frame_does_not_blame_framework(self):
+        """无用户帧时的说明行不把异常归因为框架内部错误"""
+        exc = RuntimeError("无堆栈")
+        block = format_diagnostic_block(exc)
+
+        assert "框架内部错误" not in block
+        assert "internal framework error" not in block.lower()
 
     def test_format_with_custom_hint_key(self):
         """测试自定义 hint_key + hint_params 参数填充"""

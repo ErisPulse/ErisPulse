@@ -476,7 +476,7 @@ TRANSLATIONS = {
     "core.diag.source": "      {source}",
     "core.diag.exc_line": "  → {exc_type}: {exc_value}",
     "core.diag.hint": "  → 提示: 将日志级别提高到 DEBUG 可查看完整堆栈",
-    "core.diag.no_user_frame": "  → (未找到用户代码帧，可能是框架内部错误)",
+    "core.diag.no_user_frame": "  → (异常不在组件代码的某一行抛出，而在其类定义或基类调用处；检查该组件的类定义与抽象方法实现)",
     "core.diag.similar_hint": "  → 提示: 你是不是想用 '{suggestion}'?",
     # ==================== HTTP 客户端 ====================
     "core.client.timeout_retry": "[Client] {method} {url} 超时 (尝试 {attempt}/{total})",

@@ -476,7 +476,7 @@ TRANSLATIONS = {
     "core.diag.source": "      {source}",
     "core.diag.exc_line": "  → {exc_type}: {exc_value}",
     "core.diag.hint": "  → ヒント: ログレベルを DEBUG に上げると完全なスタックトレースを確認できます",
-    "core.diag.no_user_frame": "  → (ユーザーコードのフレームが見つかりません。フレームワーク内部のエラーの可能性があります)",
+    "core.diag.no_user_frame": "  → (例外はコンポーネントのコード行ではなく、クラス定義または基底クラス呼び出しで発生しました。クラス定義と抽象メソッドの実装を確認してください)",
     "core.diag.similar_hint": "  → ヒント: '{suggestion}' のことですか？",
     # ==================== HTTP クライアント ====================
     "core.client.timeout_retry": "[Client] {method} {url} がタイムアウトしました (試行 {attempt}/{total})",
