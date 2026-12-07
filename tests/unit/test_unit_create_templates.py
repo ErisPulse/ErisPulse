@@ -1,10 +1,10 @@
 """
-create --template 三模式适配器模板与通信模式基类验证
+create --template 模式适配器模板与通信模式基类验证
 
 AGENTS 规则 9/8：修改 ``CLI/commands/create.py`` 模板后须 ``.format()`` +
-``compile()`` 验证，核心模块改动须补 pytest。本文件把三套适配器模板
-（ws-server / polling / webhook）的渲染编译、生成的包级干跑（FakeSDK 实例
-化 + start/shutdown 不炸）以及 :class:`PollingAdapter` /
+``compile()`` 验证，核心模块改动须补 pytest。本文件把四套适配器模板
+（ws-server / polling / webhook / account）的渲染编译、生成的包级干跑
+（FakeSDK 实例化 + start/shutdown 不炸）以及 :class:`PollingAdapter` /
 :class:`WebhookAdapter` 两个半成品基类的行为契约固化为常驻用例。
 """
 
@@ -49,13 +49,13 @@ def _unregister_myadapter_i18n() -> None:
 class TestTemplateRenderAndCompile:
     """三套模板在 en / zh-CN 文案下渲染后均可编译（AGENTS 规则 9）"""
 
-    @pytest.mark.parametrize("template", ["ws-server", "polling", "webhook"])
+    @pytest.mark.parametrize("template", ["ws-server", "polling", "webhook", "account"])
     @pytest.mark.parametrize("lang", ["en", "zh-CN"])
     def test_renders_and_compiles(self, template, lang):
         code = _render(template, lang)
         compile(code, f"<{template}:{lang}>", "exec")
 
-    @pytest.mark.parametrize("template", ["polling", "webhook"])
+    @pytest.mark.parametrize("template", ["polling", "webhook", "account"])
     def test_root_imports_resolve(self, template):
         """新模板的根导入符号必须真实存在（防 I18nKeys 式拼写漂移）"""
         import ast
@@ -75,13 +75,18 @@ class TestTemplateRenderAndCompile:
 
     def test_template_map_covers_choices(self):
         """--template 的 choices 与模板映射表一致"""
-        assert set(create_cmd._ADAPTER_CORE_TEMPLATES) == {"ws-server", "polling", "webhook"}
+        assert set(create_cmd._ADAPTER_CORE_TEMPLATES) == {
+            "ws-server",
+            "polling",
+            "webhook",
+            "account",
+        }
         # ws-server 保持默认模板不动（现行为兼容）
         assert create_cmd._ADAPTER_CORE_TEMPLATES["ws-server"] is create_cmd._ADAPTER_CORE
 
     def test_polling_template_omits_start_shutdown(self):
-        """polling/webhook 模板不生成 start/shutdown（基类已管）"""
-        for template in ("polling", "webhook"):
+        """polling/webhook/account 模板不生成 start/shutdown（基类已管）"""
+        for template in ("polling", "webhook", "account"):
             code = _render(template)
             assert "async def start(" not in code
             assert "async def shutdown(" not in code
@@ -511,6 +516,7 @@ class TestExportsAndConstants:
         [
             ("ErisPulse.Core.Bases", "PollingAdapter"),
             ("ErisPulse.Core.Bases", "WebhookAdapter"),
+            ("ErisPulse.Core.Bases", "AccountAdapter"),
         ],
     )
     def test_exported_from_aggregates(self, pkg, name):
@@ -526,7 +532,13 @@ class TestExportsAndConstants:
         assert name in ErisPulse.__all__
 
     def test_base_classes_inherit_base_adapter(self):
-        from ErisPulse.Core.Bases import BaseAdapter, PollingAdapter, WebhookAdapter
+        from ErisPulse.Core.Bases import (
+            AccountAdapter,
+            BaseAdapter,
+            PollingAdapter,
+            WebhookAdapter,
+        )
 
         assert issubclass(PollingAdapter, BaseAdapter)
         assert issubclass(WebhookAdapter, BaseAdapter)
+        assert issubclass(AccountAdapter, BaseAdapter)

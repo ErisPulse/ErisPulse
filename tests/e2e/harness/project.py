@@ -47,9 +47,13 @@ def build_project(root: Path, scenario) -> Path:
     """
     root.mkdir(parents=True)
     (root / "config").mkdir()
-    (root / "config" / "config.toml").write_text(
-        BASE_CONFIG + getattr(scenario, "CONFIG", ""), encoding="utf-8"
-    )
+    config_text = BASE_CONFIG + getattr(scenario, "CONFIG", "")
+    # 场景可声明 config_values()：在项目生成时求值，替换 CONFIG 里的占位符
+    values = getattr(scenario, "config_values", None)
+    if values is not None:
+        for key, value in values().items():
+            config_text = config_text.replace(key, str(value))
+    (root / "config" / "config.toml").write_text(config_text, encoding="utf-8")
     plugins_dir = root / "plugins"
     plugins_dir.mkdir()
     for name in ("LoopbackAdapter", *getattr(scenario, "PLUGINS", ())):
