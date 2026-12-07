@@ -282,3 +282,62 @@ class TestSupervised:
         assert sdk.is_supervised() is True
 
 
+
+
+# ==================== 主循环注册（与 run() 对齐） ====================
+
+
+class TestInitRegistersMainLoop:
+    """sdk.init() 以当前运行中的事件循环注册主循环（BUG-059）"""
+
+    @pytest.fixture(autouse=True)
+    def _reset_sdk(self):
+        """每个测试前后重置 SDK 状态"""
+        old_initialized = sdk._initialized
+        sdk._initialized = False
+        yield
+        sdk._initialized = old_initialized
+
+    @pytest.mark.asyncio
+    async def test_init_registers_running_loop(self):
+        """init() 调用 register_main_loop 且传入运行中的循环"""
+        from ErisPulse.runtime import tasks as runtime_tasks
+
+        with patch.object(
+            runtime_tasks, "register_main_loop"
+        ) as mock_register, patch.object(
+            sdk, "_prepare_environment", new=AsyncMock(return_value=True)
+        ), patch.object(sdk, "Initializer") as MockInit:
+            MockInit.return_value.init = AsyncMock(return_value=True)
+            await sdk.init()
+
+        mock_register.assert_called_once()
+        assert mock_register.call_args[0][0] is asyncio.get_running_loop()
+
+    @pytest.mark.asyncio
+    async def test_init_registers_before_components_start(self):
+        """注册发生在初始化器执行之前：init 期间创建的任务即被任务工厂拦截"""
+        from ErisPulse.runtime import tasks as runtime_tasks
+
+        order = []
+
+        def _record(loop):
+            order.append("register")
+
+        mock_init = AsyncMock(return_value=True)
+
+        async def _record_init():
+            order.append("initializer")
+            return True
+
+        mock_init.side_effect = _record_init
+
+        with patch.object(
+            runtime_tasks, "register_main_loop", side_effect=_record
+        ), patch.object(
+            sdk, "_prepare_environment", new=AsyncMock(return_value=True)
+        ), patch.object(sdk, "Initializer") as MockInit:
+            MockInit.return_value.init = mock_init
+            await sdk.init()
+
+        assert order == ["register", "initializer"]
