@@ -108,6 +108,10 @@
   - `运行时` 热重载监控器收敛公共基类 `runtime/hot_reload.py`（生命周期状态机 / 主循环解析 / 跨线程调度 / 监控范围 ACL，plugin 与 package 监控器对齐继承）；既有 `sdk.enable_plugin_hot_reload()` 保留（仅插件目录面）
   - `命令` 新增 `event.command.ignore_other_mentions`（默认关闭）：群消息点名了其它账户时不匹配命令，多实例同群部署时 `@实例A /命令` 不再被其它实例响应；未点名、点名本账户、广播式 @ 照常匹配，私聊不受影响
   - `文档` 新增 `docs/zh-CN/ecosystem/workbench.md`：ErisPulse 工作台（账号、模块管理、托管域名、访问令牌与 OAuth 应用接入）使用指南，并同步 AI 提示词 / 技能生成清单
+  - `适配器` 新增按账户组织的连接型基类 `AccountAdapter`（含 `AccountHandle` 与账户状态常量）：子类只实现 `open_account` / `run_account` / `call_api`，每账户一条连接一个任务；指数退避重连、启停、下线上报与事件 `self` 字段补全由基类负责，账户任务以平台名登记归属权、适配器关闭时随框架自动回收
+  - `脚手架` `epsdk create adapter --template account`：按账户连接模式模板（账户配置类 / 建连 / 收事件骨架，五语言文案）
+  - `示例` 新增 `examples/example-adapter-account`：长轮询 + 游标 + 多账户 API 路由的完整可运行示例
+  - `文档` 适配器核心概念新增 AccountAdapter 一节，连接模式选型扩为四种（ws-server / polling / webhook / account）
 
 ### 修复
 

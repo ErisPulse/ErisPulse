@@ -1,10 +1,12 @@
 """
 ErisPulse 适配器通信模式基类
 
-为最常见的两类平台连接模式提供「半成品」基类，子类只实现拉取/转换钩子，
-``start`` / ``shutdown`` 的生命周期编排（后台任务归属、路由注册与按 owner
-清理）全部由基类完成：
+提供三类「半成品」基类，子类只实现平台特有的钩子，生命周期编排（后台任务
+归属、重连退避、路由注册与按 owner 清理）由基类完成：
 
+- :class:`AccountAdapter`——按账户组织的连接型适配器：每个账户一条连接、
+  一个接收任务。子类实现 ``open_account``（建连）与 ``run_account``（收事件）
+  两个钩子；重连退避、任务归属、启停、下线上报由基类完成
 - :class:`PollingAdapter`——HTTP 轮询型平台（Telegram getUpdates 型）：
   子类实现 ``fetch_events`` / ``convert_one`` 两个钩子即可获得带指数退避的
   常驻轮询循环
@@ -13,17 +15,24 @@ ErisPulse 适配器通信模式基类
   自动清理的回调接收路由
 
 {!--< tips >!--}
-1. 两个基类都不需要子类实现 start / shutdown（基类已管）
+1. 三个基类都不需要子类实现 start / shutdown（基类已管）
 2. ``epsdk create adapter --template polling / webhook`` 可直接生成对应骨架
-3. 平台协议为 WebSocket 时请直接继承 :class:`BaseAdapter`（见 ws-server 模板）
+3. 多账户的连接型平台优先用 :class:`AccountAdapter`：账户遍历、每账户任务、
+   重连、下线上报不再由适配器各写一遍
 {!--< /tips >!--}
 """
 
 import asyncio
+import time
 from abc import abstractmethod
+from dataclasses import dataclass, field
 from typing import Any
 
 from ..constants import (
+    ACCOUNT_ADAPTER_RECONNECT_BASE_SECS,
+    ACCOUNT_ADAPTER_RECONNECT_MAX_SECS,
+    ACCOUNT_ADAPTER_SHUTDOWN_JOIN_TIMEOUT_SECS,
+    ACCOUNT_ADAPTER_STABLE_SECS,
     HTTP_STATUS_BAD_REQUEST,
     HTTP_STATUS_FORBIDDEN,
     POLLING_ADAPTER_BACKOFF_BASE_SECS,
@@ -34,6 +43,329 @@ from ..i18n import i18n
 from ..logger import logger
 from .adapter import BaseAdapter
 from .router import HttpRequest
+
+# 账户连接状态
+ACCOUNT_CONNECTING = "connecting"
+ACCOUNT_ONLINE = "online"
+ACCOUNT_RECONNECTING = "reconnecting"
+ACCOUNT_OFFLINE = "offline"
+ACCOUNT_FAILED = "failed"
+
+
+@dataclass
+class AccountHandle:
+    """
+    账户句柄：传给 :class:`AccountAdapter` 各钩子，标识「当前在为哪个账户工作」
+
+    :param name: 账户名（配置键名）
+    :param config: 账户配置对象（``AccountConfigClass`` 实例）
+    """
+
+    name: str
+    config: Any
+    adapter: "AccountAdapter" = field(repr=False)
+    bot_id: str = ""
+
+    @property
+    def platform(self) -> str:
+        """本适配器的平台名"""
+        return self.adapter.platform
+
+    async def emit(self, event: dict[str, Any]) -> None:
+        """
+        提交一条该账户收到的 OneBot12 事件
+
+        事件的 ``platform`` 与 ``self.platform`` 取适配器注册时的平台名，
+        转换器填写的值被覆盖；``self.user_id`` 取经 :meth:`set_bot_id` 登记
+        的 bot_id，``self.account_id`` 取账户名，事件自带的值保留。
+
+        :param event: 转换器产出的 OneBot12 事件字典
+        """
+        await self.adapter._emit_account_event(self, event)
+
+    def set_bot_id(self, bot_id: str) -> None:
+        """
+        登记该账户的机器人用户 ID
+
+        登记后经 :meth:`emit` 提交的事件 ``self.user_id`` 取该值；
+        同时回写到适配器的 bot_id 注册表。
+
+        :param bot_id: 平台侧的机器人用户 ID
+        """
+        self.bot_id = str(bot_id or "")
+        self.adapter.update_bot_id(self.name, self.bot_id)
+
+
+class AccountAdapter(BaseAdapter):
+    """
+    按账户组织的连接型适配器基类（抽象）
+
+    每个启用的账户对应一条连接与一个接收任务。子类实现两个钩子：
+
+    - :meth:`open_account`——为账户建连（登录、握手、探测 bot_id），完成后返回
+    - :meth:`run_account`——在该账户的连接上接收并提交事件，连接断开时返回
+      或抛出异常
+
+    基类负责：遍历启用账户、每账户一个归属本平台的任务、连接断开后的指数退避
+    重连、关闭时取消任务并上报下线。``run_account`` 内不需要写任何重试逻辑。
+
+    账户的上线 / 心跳 / 下线沿用 :meth:`BaseAdapter.emit_meta`。
+
+    {!--< tips >!--}
+    1. ``open_account`` 抛出异常表示该账户无法启动：留痕后跳过，不影响其它账户
+    2. 连接保持超过 ``ACCOUNT_ADAPTER_STABLE_SECS`` 秒后断开视为正常断线，
+       重连退避从基数重新计起
+    3. 账户配置缺少必填项时在 ``open_account`` 内抛出异常，或声明
+       ``account_ready`` 返回 False 跳过
+    {!--< /tips >!--}
+
+    :example:
+    >>> class TelegramAdapter(AccountAdapter):
+    ...     async def open_account(self, account):
+    ...         me = await self.call_api("getMe", _account_id=account.name)
+    ...         account.set_bot_id(str(me["data"]["id"]))
+    ...         await self.emit_meta("connect", account.bot_id)
+    ...
+    ...     async def run_account(self, account):
+    ...         offset = 0
+    ...         while True:
+    ...             resp = await self.call_api("getUpdates", _account_id=account.name,
+    ...                                          offset=offset)
+    ...             for update in resp["data"]:
+    ...                 offset = update["update_id"] + 1
+    ...                 event = self.converter.convert(update)
+    ...                 if event:
+    ...                     await account.emit(event)
+    """
+
+    def __init__(self, sdk=None):
+        super().__init__(sdk)
+        # 账户名 -> 连接状态（ACCOUNT_* 之一）
+        self._account_states: dict[str, str] = {}
+        # 账户名 -> {"task": Task | None, "handle": AccountHandle}
+        self._account_tasks: dict[str, dict[str, Any]] = {}
+        self._accounts_running = False
+
+    # ==================== 子类钩子 ====================
+
+    def account_ready(self, account: AccountHandle) -> bool:
+        """
+        账户是否具备启动条件（可选覆写，默认放行）
+
+        用于检查必填配置（如 ``account.config.token``）。返回 False 时该账户
+        被跳过并留痕。
+
+        :param account: 账户句柄
+        :return: 是否启动该账户
+        """
+        return True
+
+    @abstractmethod
+    async def open_account(self, account: AccountHandle) -> None:
+        """
+        为账户建立连接（抽象，子类必须实现）
+
+        完成登录、握手、bot_id 探测等一次性工作后返回。上线上报经
+        ``await self.emit_meta("connect", account.bot_id)``。
+        抛出异常表示该账户无法启动。
+
+        :param account: 账户句柄
+        """
+        raise NotImplementedError(i18n.t("core.adapter.must_implement_open_account"))
+
+    @abstractmethod
+    async def run_account(self, account: AccountHandle) -> None:
+        """
+        在账户连接上接收并提交事件（抽象，子类必须实现）
+
+        连接断开时返回或抛出异常，基类按退避策略重新调用
+        :meth:`open_account` 与本方法。方法内不需要写重试。
+
+        :param account: 账户句柄
+        """
+        raise NotImplementedError(i18n.t("core.adapter.must_implement_run_account"))
+
+    async def close_account(self, account: AccountHandle) -> None:
+        """
+        账户收尾钩子（可选覆写，默认空实现）
+
+        账户任务结束后调用，用于关闭账户级连接。下线上报由基类完成。
+
+        :param account: 账户句柄
+        """
+
+    # ==================== 事件提交 ====================
+
+    async def _emit_account_event(self, account: AccountHandle, event: dict[str, Any]) -> None:
+        """
+        {!--< internal-use >!--}
+        补齐 ``platform`` / ``self`` 后提交事件
+
+        ``platform`` 取适配器注册时的平台名（覆盖转换器填写的值）；
+        ``self`` 事件自带时保留其内容，仅补缺失的键。
+
+        :param account: 账户句柄
+        :param event: OneBot12 事件字典
+        """
+        from ..adapter import adapter
+
+        platform = self._platform or "unknown"
+        self_info = event.get("self")
+        if not isinstance(self_info, dict):
+            self_info = {}
+            event["self"] = self_info
+        self_info["platform"] = platform
+        if account.bot_id:
+            self_info.setdefault("user_id", account.bot_id)
+        self_info.setdefault("account_id", account.name)
+        event["platform"] = platform
+        await adapter.emit(event)
+
+    # ==================== 生命周期 ====================
+
+    async def start(self) -> None:
+        """
+        启动适配器：为每个具备启动条件的启用账户拉起连接任务后返回
+
+        单个账户启动失败只影响该账户（状态记为 failed 并留痕）。
+        未经适配器管理器注册（无平台名）时不启动任何账户：账户任务与钩子内
+        登记的资源都以平台名为 owner，没有平台名就没有归属，无法回收。
+        子类通常无需覆写；需要一次性初始化（如创建转换器）时可覆写并在
+        ``await super().start()`` 前补充逻辑。
+        """
+        if not self._platform:
+            logger.warning(i18n.t("core.adapter.account_adapter_unregistered"))
+            return
+        self._accounts_running = True
+        for name, config in self.enabled_accounts.items():
+            handle = AccountHandle(name=name, config=config, adapter=self)
+            if not self.account_ready(handle):
+                self._set_account_state(name, ACCOUNT_FAILED)
+                logger.warning(
+                    i18n.t("core.adapter.account_not_ready", platform=self._platform or "", name=name)
+                )
+                continue
+            task = self.spawn_client_loop(self._supervise_account(handle), name=f"account:{name}")
+            self._account_tasks[name] = {"task": task, "handle": handle}
+
+    async def _supervise_account(self, account: AccountHandle) -> None:
+        """
+        {!--< internal-use >!--}
+        账户任务的监督循环：建连 → 接收 → 断开后退避重连
+
+        ``open_account`` 每次重连前重新调用；连续失败按指数退避，连接保持超过
+        稳定阈值后退避归零。适配器停止时任务被取消，循环随之结束。
+        """
+        backoff = ACCOUNT_ADAPTER_RECONNECT_BASE_SECS
+        name = account.name
+        connected = False
+        try:
+            # 钩子执行期间 owner 上下文为平台名：钩子内登记的资源（track /
+            # on_cleanup / spawn_background）自动归属本平台，适配器关闭时
+            # 由框架按归属回收
+            with self._account_owner_scope():
+                while True:
+                    connected = False
+                    try:
+                        self._set_account_state(name, ACCOUNT_CONNECTING)
+                        await self.open_account(account)
+                        connected = True
+                        self._set_account_state(name, ACCOUNT_ONLINE)
+                        started = time.monotonic()
+                        await self.run_account(account)
+                        stable = time.monotonic() - started >= ACCOUNT_ADAPTER_STABLE_SECS
+                    except Exception as e:
+                        stable = False
+                        self._set_account_state(name, ACCOUNT_RECONNECTING)
+                        logger.warning(
+                            i18n.t(
+                                "core.adapter.account_loop_failed",
+                                platform=self._platform or "",
+                                name=name,
+                                error=e,
+                                backoff=backoff,
+                            )
+                        )
+                    else:
+                        self._set_account_state(name, ACCOUNT_RECONNECTING)
+                    await self._finish_account(account, connected=connected)
+                    await asyncio.sleep(backoff)
+                    backoff = ACCOUNT_ADAPTER_RECONNECT_BASE_SECS if stable else min(
+                        backoff * 2, ACCOUNT_ADAPTER_RECONNECT_MAX_SECS
+                    )
+        except asyncio.CancelledError:
+            # 取消可能落在建连、接收、收尾或退避等待任一阶段：统一在此收尾
+            with self._account_owner_scope():
+                await asyncio.shield(self._finish_account(account, connected=connected))
+            self._set_account_state(name, ACCOUNT_OFFLINE)
+            raise
+
+    def _account_owner_scope(self):
+        """{!--< internal-use >!--} 账户钩子执行期间的 owner 上下文（平台名；未注册时为空上下文）"""
+        from ...runtime.context import owner_scope
+
+        return owner_scope(self._platform or self.__class__.__name__)
+
+    async def _finish_account(self, account: AccountHandle, *, connected: bool) -> None:
+        """
+        {!--< internal-use >!--}
+        账户任务退出后的统一收尾：关闭连接、上报下线
+
+        :param account: 账户句柄
+        :param connected: 本次是否完成过建连；未建连成功的不上报下线
+        """
+        try:
+            await self.close_account(account)
+        except Exception as e:
+            logger.warning(
+                i18n.t(
+                    "core.adapter.account_close_failed",
+                    platform=self._platform or "",
+                    name=account.name,
+                    error=e,
+                )
+            )
+        if connected and account.bot_id:
+            try:
+                await self.emit_meta("disconnect", account.bot_id)
+            except Exception as e:
+                logger.warning(
+                    i18n.t(
+                        "core.adapter.account_offline_report_failed",
+                        platform=self._platform or "",
+                        name=account.name,
+                        error=e,
+                    )
+                )
+
+    def _set_account_state(self, name: str, state: str) -> None:
+        """{!--< internal-use >!--} 更新账户连接状态"""
+        self._account_states[name] = state
+
+    async def shutdown(self) -> None:
+        """
+        关闭适配器：停止全部账户任务并等待退出
+
+        逐个取消账户任务并等待；下线上报在各账户任务的收尾中完成，
+        子类无需逐账户处理。
+        """
+        self._accounts_running = False
+        tasks = [entry["task"] for entry in self._account_tasks.values() if entry["task"] is not None]
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.wait(tasks, timeout=ACCOUNT_ADAPTER_SHUTDOWN_JOIN_TIMEOUT_SECS)
+
+    # ==================== 状态查询 ====================
+
+    def account_states(self) -> dict[str, str]:
+        """
+        各账户的连接状态
+
+        :return: ``{账户名: 状态}``，状态为 connecting / online / reconnecting /
+                 offline / failed 之一；未启动的账户不在结果中
+        """
+        return dict(self._account_states)
 
 
 class PollingAdapter(BaseAdapter):
@@ -332,6 +664,13 @@ class WebhookAdapter(BaseAdapter):
 
 
 __all__ = [
+    "ACCOUNT_CONNECTING",
+    "ACCOUNT_FAILED",
+    "ACCOUNT_OFFLINE",
+    "ACCOUNT_ONLINE",
+    "ACCOUNT_RECONNECTING",
+    "AccountAdapter",
+    "AccountHandle",
     "PollingAdapter",
     "WebhookAdapter",
 ]

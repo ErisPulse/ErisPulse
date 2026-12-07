@@ -365,6 +365,27 @@ POLLING_ADAPTER_BACKOFF_MAX_SECS: Final[float] = 60.0
 # 修改影响: 平台侧配置回调地址时需要同步变更。
 WEBHOOK_ADAPTER_PATH_PREFIX: Final[str] = "/webhook"
 
+# AccountAdapter 账户连接任务退出后的重连等待基数（秒）。
+# 连续失败按 基数×2 递增（1s → 2s → 4s...），连接保持超过稳定阈值后归零重计。
+# 使用位置: Core/Bases/adapter_patterns.py -> AccountAdapter._supervise_account
+# 修改影响: 平台断线或鉴权失败时的账户重连频率。
+ACCOUNT_ADAPTER_RECONNECT_BASE_SECS: Final[float] = 1.0
+
+# AccountAdapter 账户重连等待的上限（秒）。
+# 使用位置: Core/Bases/adapter_patterns.py -> AccountAdapter._supervise_account
+# 修改影响: 平台长时间不可用时的最大重连间隔。
+ACCOUNT_ADAPTER_RECONNECT_MAX_SECS: Final[float] = 60.0
+
+# AccountAdapter 判定连接「稳定」的持续时长（秒）：连接保持超过该时长后
+# 退出，重连退避归零。
+# 使用位置: Core/Bases/adapter_patterns.py -> AccountAdapter._supervise_account
+# 修改影响: 调小后频繁但规律的断线（如服务端定时重置连接）不再累积退避。
+ACCOUNT_ADAPTER_STABLE_SECS: Final[float] = 30.0
+
+# AccountAdapter 关闭时等待各账户任务退出的时长（秒），超时后放弃等待继续收尾。
+# 使用位置: Core/Bases/adapter_patterns.py -> AccountAdapter.shutdown
+ACCOUNT_ADAPTER_SHUTDOWN_JOIN_TIMEOUT_SECS: Final[float] = 5.0
+
 # ==============================================================================
 # 路由限流
 #
@@ -1851,6 +1872,10 @@ __all__ = [
     "POLLING_ADAPTER_BACKOFF_BASE_SECS",
     "POLLING_ADAPTER_BACKOFF_MAX_SECS",
     "WEBHOOK_ADAPTER_PATH_PREFIX",
+    "ACCOUNT_ADAPTER_RECONNECT_BASE_SECS",
+    "ACCOUNT_ADAPTER_RECONNECT_MAX_SECS",
+    "ACCOUNT_ADAPTER_STABLE_SECS",
+    "ACCOUNT_ADAPTER_SHUTDOWN_JOIN_TIMEOUT_SECS",
     "RETCODE_NOT_IMPLEMENTED",
     "RETCODE_OK",
     "RETCODE_PERMISSION_DENIED",

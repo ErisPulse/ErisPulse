@@ -932,11 +932,260 @@ class {name}(WebhookAdapter):
             return self.make_error(message=str(e))
 """
 
+_ADAPTER_CORE_ACCOUNT = """import asyncio
+from dataclasses import dataclass, field
+from typing import ClassVar
+from ErisPulse import AccountAdapter, BaseConfig, BaseI18n, BotAccountConfig, I18nKey, RequestDSL, SendDSL, client
+
+
+class {name}(AccountAdapter):
+    \"\"\"
+    {text[adapter.account.doc]}
+    \"\"\"
+
+    # 依赖声明（可选，ErisPulse 2.9.0+）：
+    # depends = {{"adapters": [], "modules": []}}   # 硬依赖：缺失时跳过启动
+    # optional_modules = []                          # 软依赖：就绪/丢失时收到
+    #                                               # on_dependency_ready/lost 回调
+    depends: ClassVar[dict] = {{}}
+    optional_modules: ClassVar[list] = []
+
+    # 声明所需最低 SDK 版本：不满足时框架在加载期明确报错并跳过本适配器（可选）
+    min_sdk_version = "{min_sdk}"
+
+    # 单次 API 请求超时（秒）：行为参数以命名类属性声明，不散落硬编码
+    HTTP_TIMEOUT_SECS: ClassVar[float] = 40.0
+
+    # {text[adapter.config_hint]}
+    @dataclass
+    class ConfigClass(BaseConfig):
+        \"\"\"
+        {text[adapter.config_doc]}
+
+        :ivar endpoint: 平台 API 地址（各账户共用）
+        \"\"\"
+
+        endpoint: str = field(
+            default="https://api.example.com",
+            metadata={{
+                "description": {{"i18n": "adapter.{name}.endpoint", "default": "Platform API Endpoint"}},
+                "required": False,
+                "ui": {{"widget": "text", "group": "connection", "order": 1}},
+            }},
+        )
+
+    # 账户配置类：每个机器人账户一份，账户由用户在 Dashboard/配置文件中添加，
+    # 基类把启用的账户逐个交给 open_account / run_account
+    @dataclass
+    class AccountConfigClass(BotAccountConfig):
+        \"\"\"
+        单个机器人账户的配置
+
+        :ivar token: 账户 Token（未配置的账户不会启动）
+        :ivar poll_interval: 该账户两次拉取之间的间隔（秒）
+        \"\"\"
+
+        token: str = field(
+            default="",
+            metadata={{
+                "description": {{"i18n": "adapter.{name}.token", "default": "Account Token"}},
+                "required": True,
+                "secret": True,
+                "ui": {{"widget": "password", "group": "basic", "order": 1}},
+            }},
+        )
+        poll_interval: float = field(
+            default=2.0,
+            metadata={{
+                "description": {{"i18n": "adapter.{name}.poll_interval", "default": "Polling interval (seconds)"}},
+                "required": False,
+                "min": 0.1,
+                "ui": {{"widget": "number", "group": "connection", "order": 2}},
+            }},
+        )
+
+    # {text[adapter.i18n_hint]}
+    class I18nClass(BaseI18n):
+        \"\"\"{name} translation keys\"\"\"
+
+        endpoint: I18nKey = I18nKey(
+            key="adapter.{name}.endpoint",
+            default="Platform API Endpoint",
+            zh_CN="平台 API 地址",
+            en="Platform API Endpoint",
+            ja="APIアドレス",
+            ru="API адрес",
+            zh_TW="API 位址",
+        )
+        token: I18nKey = I18nKey(
+            key="adapter.{name}.token",
+            default="Account Token",
+            zh_CN="账户 Token",
+            en="Account Token",
+            ja="アカウントトークン",
+            ru="Токен аккаунта",
+            zh_TW="帳戶權杖",
+        )
+        poll_interval: I18nKey = I18nKey(
+            key="adapter.{name}.poll_interval",
+            default="Polling interval (seconds)",
+            zh_CN="轮询间隔（秒）",
+            en="Polling interval (seconds)",
+            ja="ポーリング間隔（秒）",
+            ru="Интервал опроса (сек)",
+            zh_TW="輪詢間隔（秒）",
+        )
+
+    def __init__(self, sdk=None):
+        super().__init__(sdk=sdk)
+        self.logger = self._get_logger()
+        self.converter = self._setup_converter()
+        # 账户名 → 该账户的拉取游标（重连后接着上次的位置，不重复拉取）
+        self._cursors: dict[str, int] = {{}}
+
+    def on_config_update(self, old_config, new_config):
+        \"\"\"Called when adapter config hot-reloads\"\"\"
+        self.logger.info("{text[adapter.log.config_updated]}")
+
+    def _setup_converter(self):
+        from .Converter import {converter_name}
+        return {converter_name}()
+
+    # start() / shutdown() 由 AccountAdapter 基类管理，无需实现：
+    # start 为每个启用的账户各起一个监督任务（断线指数退避重连），
+    # 关闭时取消任务、执行 close_account 并上报下线
+
+    def account_ready(self, account) -> bool:
+        \"\"\"
+        {text[adapter.account.ready_doc]}
+        \"\"\"
+        if not account.config.token:
+            self.logger.warning(
+                ("{text[adapter.account.log.token_missing]}").format(name=account.name)
+            )
+            return False
+        return True
+
+    async def open_account(self, account) -> None:
+        \"\"\"
+        {text[adapter.account.open_doc]}
+        \"\"\"
+        # TODO: 替换为平台的身份探测接口（从响应中取出机器人 ID）
+        me = await self.call_api("/me", _account=account)
+        account.set_bot_id(str(me.get("id", "")))
+        await self.emit_meta("connect", account.bot_id)
+
+    async def run_account(self, account) -> None:
+        \"\"\"
+        {text[adapter.account.run_doc]}
+        \"\"\"
+        cursor = self._cursors.get(account.name, 0)
+        while True:
+            # TODO: 替换为平台的增量拉取接口（长轮询挂起时长/游标字段按平台调整）
+            events = await self.call_api(
+                "/events",
+                _account=account,
+                params={{"after": cursor, "wait": 30}},
+            )
+            for raw in events:
+                cursor = int(raw.get("id", cursor))
+                event = self.converter.convert(raw)
+                if event is not None:
+                    # 事件的 self 字段（platform/user_id/account_id）由基类按账户补全
+                    await account.emit(event)
+            self._cursors[account.name] = cursor
+            await asyncio.sleep(account.config.poll_interval)
+
+    async def close_account(self, account) -> None:
+        \"\"\"
+        {text[adapter.account.close_doc]}
+        \"\"\"
+        self._cursors.pop(account.name, None)
+
+    class Send(SendDSL):
+        \"\"\"
+        {text[adapter.dsl.send_doc]}
+        \"\"\"
+
+        def Raw_ob12(self, message, **kwargs):
+            async def _do_send():
+                segments = self._apply_modifiers(message)
+                return await self._adapter.call_api(
+                    endpoint="/send_message",
+                    message=segments,
+                    **self.send_context,
+                    **kwargs,
+                )
+            return asyncio.create_task(_do_send())
+
+        # {text[adapter.dsl.send_std_methods_hint]}
+        # {text[adapter.dsl.send_override_hint]}
+        # def Text(self, text: str):
+        #     return self.Raw_ob12([{{"type": "text", "data": {{"text": text}}}}])
+
+    class Request(RequestDSL):
+        \"\"\"
+        {text[adapter.dsl.request_doc]}
+        \"\"\"
+
+        async def _do_accept(self, **kwargs):
+            # TODO: 替换为平台的同意接口
+            return await self._adapter.call_api(
+                endpoint="/set_request",
+                request_id=self._request_id,
+                approve=True,
+                _account_id=self._account_id,
+                **kwargs,
+            )
+
+        async def _do_reject(self, **kwargs):
+            # TODO: 替换为平台的拒绝接口
+            return await self._adapter.call_api(
+                endpoint="/set_request",
+                request_id=self._request_id,
+                approve=False,
+                _account_id=self._account_id,
+                **kwargs,
+            )
+
+    # Api 内部类继承基类默认实现即可；如需平台特定方法可按需覆盖
+
+    async def call_api(self, endpoint: str, _account=None, _account_id=None, **params):
+        \"\"\"Call platform API; _account/_account_id select the account (receive side passes _account, send side passes _account_id via DSL)\"\"\"
+        if _account is not None:
+            token = _account.config.token
+        else:
+            _, cfg = self._resolve_account(_account_id)
+            token = cfg.token
+        headers = {{"Authorization": "Bearer " + token}}
+        url = self.cfg.endpoint + endpoint
+
+        try:
+            resp = await client.post(
+                url,
+                json={{k: v for k, v in params.items() if k != "params"}},
+                params=params.get("params"),
+                headers=headers,
+                timeout=self.HTTP_TIMEOUT_SECS,
+                max_retries=2,
+            )
+            result = await resp.json()
+            return self.make_response(
+                data=result.get("data"),
+                message_id=result.get("data", {{}}).get("message_id", ""),
+                raw=result,
+            )
+        except Exception as e:
+            self.logger.error(("{text[adapter.log.api_call_failed]}").format(error=e))
+            return self.make_error(message=str(e))
+"""
+
 # 适配器 --template 选项 → 核心模板映射（ws-server 保持既有默认行为）
 _ADAPTER_CORE_TEMPLATES = {
     "ws-server": _ADAPTER_CORE,
     "polling": _ADAPTER_CORE_POLLING,
     "webhook": _ADAPTER_CORE_WEBHOOK,
+    "account": _ADAPTER_CORE_ACCOUNT,
 }
 
 
