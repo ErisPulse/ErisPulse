@@ -412,6 +412,130 @@ async def test_ignore_other_mentions_int_self_id_normalized():
 
 
 @pytest.mark.asyncio
+async def test_ignore_other_mentions_argument_mention_matches():
+    """开关开启：命令文本之后的 @ 是参数形态（/kick @他人），不影响匹配"""
+    received = []
+    token = current_owner.set("MentionMod")
+    original = command_handler.ignore_other_mentions
+    command_handler.ignore_other_mentions = True
+    try:
+
+        @command_handler("kick")
+        async def _cmd(event):
+            received.append(True)
+
+        event = _evt(
+            segments=[
+                _seg_text(" /kick "),
+                _seg_mention(20002),
+                _seg_text(" x"),
+            ],
+            alt_message="",
+            bot_id="10001",
+        )
+        await command_handler._handle_message(event)
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert received == [True]
+    finally:
+        command_handler.ignore_other_mentions = original
+        current_owner.reset(token)
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_empty_text_does_not_break_leading():
+    """开关开启：空 text 段不终止前导扫描——@他人 在后的空段之前仍算前导点名"""
+    received = []
+    token = current_owner.set("MentionMod")
+    original = command_handler.ignore_other_mentions
+    command_handler.ignore_other_mentions = True
+    try:
+
+        @command_handler("kick")
+        async def _cmd(event):
+            received.append(True)
+
+        event = _evt(
+            segments=[
+                _seg_text(""),
+                _seg_mention(20002),
+                _seg_text(" /kick x"),
+            ],
+            alt_message="",
+            bot_id="10001",
+        )
+        await command_handler._handle_message(event)
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert received == []
+    finally:
+        command_handler.ignore_other_mentions = original
+        current_owner.reset(token)
+
+
+@pytest.mark.asyncio
+async def test_ignore_other_mentions_no_self_field_fails_open():
+    """开关开启：事件未携带 self 字段（适配器未产出）时不判定点名他人，保持匹配"""
+    received = []
+    token = current_owner.set("MentionMod")
+    original = command_handler.ignore_other_mentions
+    command_handler.ignore_other_mentions = True
+    try:
+
+        @command_handler("kick")
+        async def _cmd(event):
+            received.append(True)
+
+        event = _evt(
+            segments=[
+                _seg_mention(20002),
+                _seg_text(" /kick x"),
+            ],
+            alt_message="",
+            bot_id="10001",
+        )
+        del event["self"]
+        await command_handler._handle_message(event)
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert received == [True]
+    finally:
+        command_handler.ignore_other_mentions = original
+        current_owner.reset(token)
+
+
+@pytest.mark.asyncio
+async def test_must_at_bot_no_self_field_still_rejects():
+    """must_at_bot：事件未携带 self 字段时无法确认点名本账户，保持拒绝（既有严格口径）"""
+    received = []
+    token = current_owner.set("MentionMod")
+    original = command_handler.must_at_bot
+    command_handler.must_at_bot = True
+    try:
+
+        @command_handler("kick")
+        async def _cmd(event):
+            received.append(True)
+
+        event = _evt(
+            segments=[
+                _seg_mention(10001),
+                _seg_text(" /kick x"),
+            ],
+            alt_message="",
+            bot_id="10001",
+        )
+        del event["self"]
+        await command_handler._handle_message(event)
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert received == []
+    finally:
+        command_handler.must_at_bot = original
+        current_owner.reset(token)
+
+
+@pytest.mark.asyncio
 async def test_must_at_bot_rejects_other_mention():
     """must_at_bot：点名了其它账户的命令消息不匹配"""
     executed = await _dispatch_mentioned_command(mentions=["20002"], must_at_bot=True)
@@ -451,7 +575,7 @@ async def test_ignore_other_mentions_records_dispatch_trace():
 
 
 def test_ignore_other_mentions_read_from_config():
-    """配置读取：缺省取常量默认值（关闭），配置项覆盖；用例结束后还原解析参数"""
+    """配置读取：缺省取常量默认值（开启），配置项覆盖；用例结束后还原解析参数"""
     # ErisPulse.Core.Event.command 属性是导出的单例而非模块：按模块对象打补丁
     command_module = importlib.import_module("ErisPulse.Core.Event.command")
     parse_attrs = (
@@ -465,19 +589,19 @@ def test_ignore_other_mentions_read_from_config():
     )
     saved = {key: getattr(command_handler, key) for key in parse_attrs}
     try:
-        assert DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS is False
+        assert DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS is True
 
         with patch.object(command_module, "get_event_config", return_value={"command": {}}):
             command_handler._refresh_command_config()
-            assert command_handler.ignore_other_mentions is False
+            assert command_handler.ignore_other_mentions is True
 
         with patch.object(
             command_module,
             "get_event_config",
-            return_value={"command": {"ignore_other_mentions": True}},
+            return_value={"command": {"ignore_other_mentions": False}},
         ):
             command_handler._refresh_command_config()
-            assert command_handler.ignore_other_mentions is True
+            assert command_handler.ignore_other_mentions is False
     finally:
         for key, value in saved.items():
             setattr(command_handler, key, value)

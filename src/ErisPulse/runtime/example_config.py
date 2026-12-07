@@ -121,7 +121,7 @@ def render_full_example(adapter_list=None, st=None) -> str:
             f"case_sensitive = true         # {st.t('cfg.command.case_sensitive')}",
             f"allow_space_prefix = false    # {st.t('cfg.command.allow_space_prefix')}",
             f"must_at_bot = false           # {st.t('cfg.command.must_at_bot')}",
-            f"ignore_other_mentions = false # {st.t('cfg.command.ignore_other_mentions')}",
+            f"ignore_other_mentions = true  # {st.t('cfg.command.ignore_other_mentions')}",
             "",
             st.t("cfg.section.framework"),
             "",
