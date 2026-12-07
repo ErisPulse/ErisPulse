@@ -1278,10 +1278,11 @@ _apply_rate_limit 解析 window=3600（100/hour）
 经 `sdk.run()` 启动时两者均正常；模块内用 `self.spawn()` 创建任务不受第 1 条影响。
 **原因**: `sdk.run()` 在初始化前调用 `runtime.tasks.register_main_loop(loop)`，`sdk.init()` 不调用。该函数负责三件事：登记主事件循环（供后台线程把协程调度回主循环；未登记时 `spawn_background` 只能入队等待）、安装归属任务工厂（给裸 `create_task` 兜底 owner）、冲空待发队列。
 **影响版本**: 任务工厂引入起至 2.13.0-dev
-**修复版本**: 待修复
-**修复内容**: 待定：`sdk.init()` 成功后同样登记主循环，或在文档中说明两条入口的差异与手动登记方式。
+**修复版本**: 2.13.0
+**修复内容**: `sdk.init()` 入口与 `sdk.run()` 对齐：进入 `init()` 即以当前运行中的事件循环调用 `register_main_loop`（幂等，先于初始化器执行，init 期间创建的任务即被任务工厂拦截）。
+**修复日期**: 2026/12/07
 **发现日期**: 2026/12/05
-**回归测试**: tests/e2e/scenarios/ownership_init_entry.py
+**回归测试**: tests/e2e/scenarios/ownership_init_entry.py；tests/unit/test_unit_sdk_callbacks.py::TestInitRegistersMainLoop
 
 **严重性**: 🟡 中等（后台线程发起的任务静默丢失，调用方无感知；仅影响 `sdk.init()` 入口）
 **类型**: 运行时
