@@ -21,9 +21,7 @@ from .harness.project import build_project, load_scenario, scenario_names
 pytestmark = pytest.mark.e2e
 
 # 场景名 → docs/zh-CN/bug-tracker.md 的条目
-KNOWN_FAILURES: dict[str, str] = {
-    "ownership_init_entry": "BUG-059",
-}
+KNOWN_FAILURES: dict[str, str] = {}
 
 
 @pytest.mark.parametrize(
