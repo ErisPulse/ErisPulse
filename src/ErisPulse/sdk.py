@@ -488,6 +488,15 @@ class SDK:
         ...     print("初始化完成")
         >>> await sdk.init(before_init=setup, after_init=ready)
         """
+        # 注册主事件循环（与 run() 对齐）：嵌入式用法（await sdk.init()）同样
+        # 获得后台线程回调度与 owner 任务工厂，init 期间启动的组件任务即被归属
+        try:
+            from .runtime.tasks import register_main_loop
+
+            register_main_loop(asyncio.get_running_loop())
+        except Exception:
+            pass
+
         if self._initialized:
             # 已初始化时仅警告并直接返回成功，避免重复初始化破坏内部状态。
             # 告警通道不可用（i18n/logger 未就绪）时降级 stderr，不允许静默。
