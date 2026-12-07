@@ -988,24 +988,32 @@ class CommandHandler:
                 )
                 return self._STATE_UNMATCHED
 
-            # 点名归属：must_at_bot 要求点名本账户；ignore_other_mentions 在点名了
-            # 其它账户时不匹配（两个开关共用同一点名集合与本账户身份）
+            # 点名归属：must_at_bot 要求点名本账户（消息任意位置的本账户点名均算）；
+            # ignore_other_mentions 在消息以点名其它账户开头时不匹配——命令文本
+            # 开始后出现的 @ 是参数形态（/ban @alice），不参与判定
             if self.must_at_bot or self.ignore_other_mentions:
                 detail_type = infer_receive_type(event)
                 # 一对一场景（private或user）不需要检查@
                 if detail_type not in (DETAIL_TYPE_PRIVATE, DETAIL_TYPE_USER):
-                    has_mention, mentioned_self = self._mention_state(event)
-                    if not mentioned_self and (has_mention or self.must_at_bot):
+                    if self.must_at_bot:
+                        has_mention, mentioned_self = self._mention_state(event)
+                        addressed_elsewhere = not mentioned_self
+                        # 点名了他人用 other_mention 口径留痕；未点名任何人是 must_at_bot 口径
+                        other_reason = has_mention
+                    else:
+                        addressed_elsewhere = self._leading_mention_hits_other(event)
+                        other_reason = addressed_elsewhere
+                    if addressed_elsewhere:
                         reason_key = (
                             "core.command.other_mention_rejected"
-                            if has_mention
+                            if other_reason
                             else "core.command.must_at_bot_failed"
                         )
                         trace_step(
                             "command_match",
                             "rejected",
                             "core.trace.mention_other_account"
-                            if has_mention
+                            if other_reason
                             else "core.trace.must_at_bot_failed",
                         )
                         logger.trace(
@@ -1063,6 +1071,25 @@ class CommandHandler:
         trace_step("dispatch", "passed", "core.trace.passed_to_message")
         return
 
+    @staticmethod
+    def _self_identity_ids(event: "Event") -> "set[str] | None":
+        """
+        {!--< internal-use >!--}
+        本账户身份 ID 集合（``self.user_id`` / ``self.account_id`` 双口径，str 归一）
+
+        :param event: 消息事件数据
+        :return: 身份 ID 集合；``self`` 字段缺失或非 dict 时为 None
+        {!--< /internal-use >!--}
+        """
+        self_info = event.get("self")
+        if not isinstance(self_info, dict):
+            return None
+        return {
+            str(value)
+            for value in (self_info.get("user_id"), self_info.get("account_id"))
+            if value is not None and value != ""
+        }
+
     def _mention_state(self, event: "Event") -> tuple[bool, bool]:
         """
         {!--< internal-use >!--}
@@ -1079,15 +1106,32 @@ class CommandHandler:
         mention_ids = event.get_mentions()
         if not mention_ids:
             return False, False
-        self_info = event.get("self") or {}
-        if not isinstance(self_info, dict):
+        self_ids = self._self_identity_ids(event)
+        if self_ids is None:
             return True, False
-        self_ids = {
-            str(value)
-            for value in (self_info.get("user_id"), self_info.get("account_id"))
-            if value is not None and value != ""
-        }
         return True, any(target in self_ids for target in mention_ids)
+
+    def _leading_mention_hits_other(self, event: "Event") -> bool:
+        """
+        {!--< internal-use >!--}
+        判定消息是否以点名非本账户开头
+
+        前导点名取 :meth:`Event.get_leading_mentions`（首个非空文本段之前的
+        mention 段）；开头点名中任一命中本账户即视为对我说话。事件未携带
+        ``self`` 字段（适配器未产出）时本账户身份未知，无法断言消息说给
+        他人，返回 False（与 at 点名优待的缺失口径一致）。
+
+        :param event: 消息事件数据
+        :return: 消息以 @ 开头、且开头被点名的都不是本账户时为 True；``self`` 缺失时恒为 False
+        {!--< /internal-use >!--}
+        """
+        leading_ids = event.get_leading_mentions()
+        if not leading_ids:
+            return False
+        self_ids = self._self_identity_ids(event)
+        if self_ids is None:
+            return False
+        return not any(target in self_ids for target in leading_ids)
 
     def _is_command_text(self, text: str) -> bool:
         """

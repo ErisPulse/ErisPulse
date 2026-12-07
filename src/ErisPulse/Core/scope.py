@@ -1000,6 +1000,38 @@ class ScopeManager:
                 mention_ids.append(str(user_id))
         return mention_ids
 
+    @staticmethod
+    def leading_mention_ids_from_event(event: dict[str, Any]) -> list[str]:
+        """
+        从事件数据提取**前导**被 @ 的用户 ID（首个非空文本段之前的 mention 段）
+
+        消息开头的 @ 是称呼形态（说给被点名者听）；命令文本开始后出现的 @ 是
+        参数形态，不在返回值内。``reply`` / 图片等非文本段不终止前导扫描。
+
+        :param event: 事件数据（dict 或 Event 包装对象）
+        :return: 前导被 @ 的用户 ID 列表（str 归一；无时为空列表）
+        """
+        try:
+            segments = event.get("message") or []
+        except Exception:
+            return []
+        mention_ids: list[str] = []
+        for segment in segments:
+            if not isinstance(segment, dict):
+                continue
+            seg_type = segment.get("type")
+            if seg_type == "mention":
+                seg_data = segment.get("data")
+                user_id = seg_data.get("user_id") if isinstance(seg_data, dict) else None
+                if user_id:
+                    mention_ids.append(str(user_id))
+            elif seg_type == "text":
+                seg_data = segment.get("data")
+                text = seg_data.get("text", "") if isinstance(seg_data, dict) else ""
+                if isinstance(text, str) and text.strip():
+                    break
+        return mention_ids
+
     def _put_cache(self, cache: OrderedDict, key: tuple, value: bool) -> None:
         """{!--< internal-use >!--} 写入 LRU 缓存（超过容量时淘汰最旧）"""
         cache[key] = value

@@ -583,11 +583,12 @@ DEFAULT_COMMAND_ALLOW_SPACE_PREFIX: Final[bool] = False
 # 配置默认值。True 时群消息中 /help 需要 @Bot /help 才生效，私聊不受影响。
 DEFAULT_COMMAND_MUST_AT_BOT: Final[bool] = False
 
-# 群聊中消息点名了其它账户时是否不匹配命令。
+# 群聊中消息以点名其它账户开头时是否不匹配命令。
 # 配置默认值，可被 ErisPulse.event.command.ignore_other_mentions 覆盖。
-# 修改影响: True 时 "@他人 /help" 形态的消息不匹配命令；未点名、点名本账户、
-# 广播式 @（mention 段无 user_id）照常匹配，私聊不受影响。
-DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS: Final[bool] = False
+# 修改影响: True 时 "@他人 /help" 形态（消息以 @ 开头且被点名的不是本账户）的
+# 消息不匹配命令；点名本账户、命令文本之后的参数形态 @（如 "/ban @某人"）、
+# 未点名、广播式 @（mention 段无 user_id）照常匹配，私聊不受影响。
+DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS: Final[bool] = True
 
 # 命令命中后是否阻断向低优先级处理器（如 on_message）传播。
 # 配置默认值，可被 ErisPulse.event.command.block 覆盖。

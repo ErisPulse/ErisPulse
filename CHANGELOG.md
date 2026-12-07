@@ -106,7 +106,7 @@
 - @wsu2059q
   - `运行时` 热重载自动监控统一入口 `sdk.enable_hot_reload()` / `sdk.disable_hot_reload()`：一个开关覆盖两个监控面（本地插件 `plugins/` 目录 + 已加载模块/适配器的来源发行版——组件注册名在框架内互斥，监控按组件维度统一）；来源包文件变化（pip 升级 / 修改包文件）即定向重载对应组件（复用既有快照回滚与依赖级联）；`framework.auto_reload` 配置节（enabled / interval / allow / deny ACL 双名单，deny 优先，glob 支持）驱动 `init` 自动启用，显式参数覆盖配置
   - `运行时` 热重载监控器收敛公共基类 `runtime/hot_reload.py`（生命周期状态机 / 主循环解析 / 跨线程调度 / 监控范围 ACL，plugin 与 package 监控器对齐继承）；既有 `sdk.enable_plugin_hot_reload()` 保留（仅插件目录面）
-  - `命令` 新增 `event.command.ignore_other_mentions`（默认关闭）：群消息点名了其它账户时不匹配命令，多实例同群部署时 `@实例A /命令` 不再被其它实例响应；未点名、点名本账户、广播式 @ 照常匹配，私聊不受影响
+  - `命令` 新增 `event.command.ignore_other_mentions`（默认开启）：消息以 @ 其它账户开头时不匹配命令，多实例同群部署时 `@实例A /命令` 不再被其它实例响应；只拦消息开头的 @，`/ban @某人` 这类把 @ 当命令参数的消息不受影响；未点名、点名本账户、广播式 @ 照常匹配，私聊不受影响；适配器事件未携带 `self` 字段时不做此判定（保持既有匹配行为）
   - `文档` 新增 `docs/zh-CN/ecosystem/workbench.md`：ErisPulse 工作台（账号、模块管理、托管域名、访问令牌与 OAuth 应用接入）使用指南，并同步 AI 提示词 / 技能生成清单
   - `适配器` 新增按账户组织的连接型基类 `AccountAdapter`（含 `AccountHandle` 与账户状态常量）：子类只实现 `open_account` / `run_account` / `call_api`，每账户一条连接一个任务；指数退避重连、启停、下线上报与事件 `self` 字段补全由基类负责，账户任务以平台名登记归属权、适配器关闭时随框架自动回收
   - `脚手架` `epsdk create adapter --template account`：按账户连接模式模板（账户配置类 / 建连 / 收事件骨架，五语言文案）
