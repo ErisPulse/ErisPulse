@@ -11,6 +11,13 @@ from .Bases import (
     BaseModule,
     ModuleMeta,
     PollingAdapter,
+    AccountAdapter,
+    ACCOUNT_CONNECTING,
+    ACCOUNT_FAILED,
+    ACCOUNT_OFFLINE,
+    ACCOUNT_ONLINE,
+    ACCOUNT_RECONNECTING,
+    AccountHandle,
     WebhookAdapter,
     ApiDSL,
     SendDSL,
@@ -211,5 +218,12 @@ __all__ = [
     "storage",  # 存储模块单例
     "transcript",  # 会话收件箱模块单例
     "PollingAdapter",  # 轮询型适配器半成品基类
+    "AccountAdapter",    "ACCOUNT_CONNECTING",
+    "ACCOUNT_FAILED",
+    "ACCOUNT_OFFLINE",
+    "ACCOUNT_ONLINE",
+    "ACCOUNT_RECONNECTING",
+  # 按账户组织的连接型适配器半成品基类
+    "AccountHandle",  # AccountAdapter 钩子收到的账户句柄
     "WebhookAdapter",  # 回调型适配器半成品基类
 ]

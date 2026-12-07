@@ -65,11 +65,13 @@ epsdk create adapter -n MyAdapter --local
 ```bash
 epsdk create adapter -n MyAdapter --template polling   # HTTP 轮询型（getUpdates 拉取）
 epsdk create adapter -n MyAdapter --template webhook   # HTTP 回调型（平台推送）
+epsdk create adapter -n MyAdapter --template account   # 按账户连接型（每账户一条连接）
 ```
 
-> 三种连接模式的差异与半成品基类的最小实现面见
+> 四种连接模式的差异与半成品基类的最小实现面见
 > [适配器核心概念 - 连接模式半成品基类](core-concepts.md#连接模式半成品基类)。
-> 完整可运行示例参考仓库 `examples/example-adapter-polling/` 与 `examples/example-adapter-webhook/`。
+> 完整可运行示例参考仓库 `examples/example-adapter-polling/`、
+> `examples/example-adapter-webhook/` 与 `examples/example-adapter-account/`。
 
 也可以手动创建：
 

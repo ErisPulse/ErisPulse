@@ -932,7 +932,7 @@ class MyAdapter(BaseAdapter):
 
 ### 连接模式半成品基类
 
-上一节的两种写法之外，最常见的两类连接模式框架直接提供了「半成品」基类
+上一节的两种写法之外，最常见的三类连接模式框架直接提供了「半成品」基类
 （`ErisPulse.Core.Bases.adapter_patterns`，根包可直接导入）：`start` / `shutdown`
 的生命周期编排全部由基类完成，子类只实现业务钩子。
 
@@ -997,16 +997,75 @@ class MyAdapter(WebhookAdapter):
 `sdk.adapter.get_connection_info(platform)` 查询后填到平台后台；校验失败的请求
 返回 403、载荷解析失败返回 400、正常返回 `{"status": "ok"}`。
 
-#### 三种模式怎么选
+#### AccountAdapter（按账户组织的连接型）
+
+适用于「每个机器人账户各自建立连接」的平台（Telegram / Discord / Kook 型，
+无论底层是长连接还是长轮询）。每个启用的账户对应一条连接与一个接收任务：
+
+```python
+from ErisPulse import AccountAdapter
+
+class MyAdapter(AccountAdapter):
+    def account_ready(self, account) -> bool:
+        """可选钩子：账户是否具备启动条件；返回 False 时留痕并跳过"""
+        return bool(account.config.token)
+
+    async def open_account(self, account):
+        """为账户建连：登录、探测 bot_id、上报上线。抛出异常表示本次建连失败"""
+        me = await self.call_api("/me", _account=account)
+        account.set_bot_id(str(me["id"]))
+        await self.emit_meta("connect", account.bot_id)
+
+    async def run_account(self, account):
+        """在连接上接收事件；连接断开时返回或抛出异常即可，不写重试"""
+        while True:
+            for raw in await self.call_api("/events", _account=account):
+                event = self.converter.convert(raw)
+                if event is not None:
+                    await account.emit(event)
+
+    async def close_account(self, account):
+        """可选钩子：账户收尾（关闭账户级连接）"""
+        ...
+
+    async def call_api(self, endpoint: str, **params):
+        ...  # 与普通适配器相同；_account_id 取发送侧 DSL 传入的账户
+```
+
+最小实现面：`open_account` / `run_account` / `call_api`（`account_ready` /
+`close_account` 可选）。`start()` / `shutdown()` 无需子类实现。
+
+基类负责的部分：
+
+- **重连**：`run_account` 返回或抛出异常后，按指数退避重新调用 `open_account`
+  与 `run_account`（基数 1 秒、上限 60 秒；连接保持超过 30 秒后断开视为正常
+  断线，退避归零；常量 `ACCOUNT_ADAPTER_RECONNECT_*` / `ACCOUNT_ADAPTER_STABLE_SECS`）
+- **下线上报**：账户任务结束时上报 `disconnect`；`open_account` 未成功的重试不上报
+- **事件所属账户**：`account.emit(event)` 补全事件的 `platform`（取适配器注册的
+  平台名，覆盖转换器填写的值）与 `self`（`self.user_id` 取经 `account.set_bot_id()`
+  登记的 bot_id，`self.account_id` 取账户名；事件自带的 `self` 值保留）。转换器
+  不需要填写 `self`
+- **账户状态**：`adapter.account_states()` 返回 `{账户名: 状态}`，状态为
+  `connecting` / `online` / `reconnecting` / `offline` / `failed`（对应根包导出的
+  `ACCOUNT_CONNECTING` 等常量）
+
+平台自身的事件（含机器人自己发出的消息）由转换器原样转换后提交，是否响应由
+框架入口按 `ErisPulse.event.message.ignore_self` 统一判定，适配器不做过滤。
+平台不推送机器人自身消息的，模块不会收到这类事件——需要监听机器人自身消息
+的模块须自行确认所用平台是否支持。
+
+#### 四种模式怎么选
 
 | 平台协议 | 继承 | 脚手架 |
 |---|---|---|
 | 平台连过来（WebSocket 服务端） | `BaseAdapter` | `epsdk create adapter`（默认 ws-server） |
 | 我们去拉（HTTP 轮询） | `PollingAdapter` | `epsdk create adapter --template polling` |
 | 平台推过来（HTTP 回调） | `WebhookAdapter` | `epsdk create adapter --template webhook` |
+| 每个账户各自连接（长连接 / 长轮询） | `AccountAdapter` | `epsdk create adapter --template account` |
 
 完整可运行示例见仓库 `examples/example-adapter/`（ws-server）、
-`examples/example-adapter-polling/`、`examples/example-adapter-webhook/`。
+`examples/example-adapter-polling/`、`examples/example-adapter-webhook/`、
+`examples/example-adapter-account/`。
 
 ### WebSocket 连接
 

@@ -103,6 +103,18 @@ _EN_FALLBACK: dict[str, str] = {
     "(return None to skip payloads you do not care about)",
     "adapter.webhook.verify_doc": "Callback verification hook (return False to reject with 403;\n"
     "defaults to accept-all — override for signature / token verification)",
+    "adapter.account.doc": "{name} adapter (per-account connection mode)\n\nInherits from AccountAdapter: "
+    "the base class starts one task per enabled account and handles reconnection backoff, task cleanup "
+    "and offline reporting; you only implement open_account, run_account and call_api.",
+    "adapter.account.ready_doc": "Optional hook: whether this account is ready to start "
+    "(return False to skip it)",
+    "adapter.account.open_doc": "Open the connection for one account: log in, detect the bot id, report online\n"
+    "(raise to signal that this attempt failed; the base class retries with backoff)",
+    "adapter.account.run_doc": "Receive events on this account's connection; return or raise when the link drops\n"
+    "(the base class reconnects — no retry logic needed here)",
+    "adapter.account.close_doc": "Optional hook: close the account-level connection "
+    "(offline reporting is done by the base class)",
+    "adapter.account.log.token_missing": "Account {name} has no token configured, skipped",
     # ---- init 生成物文案（config.toml / main.py / .gitignore / README 等）----
     "init.ssl_placeholder": "# Paste your certificate/key PEM content into this file, "
     "or fill ssl_cert/ssl_key inline in the config",
@@ -251,6 +263,12 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "（POST /<平台名>/webhook，卸载自动清理）由基类注册，只需实现 convert（可选覆写 verify_request）与 call_api。",
         "adapter.webhook.convert_doc": "单条回调载荷转 OneBot12 标准格式\n（不关心的载荷返回 None 跳过）",
         "adapter.webhook.verify_doc": "回调校验钩子（返回 False 时以 403 回绝；默认放行——\n需要签名 / Token 校验时覆写）",
+        "adapter.account.doc": "{name} 适配器（按账户连接模式）\n\n继承 AccountAdapter：基类为每个启用的账户各起一个任务，负责重连退避、任务回收与下线上报；\n只需实现 open_account、run_account 与 call_api。",
+        "adapter.account.ready_doc": "可选钩子：账户是否具备启动条件（返回 False 时跳过该账户）",
+        "adapter.account.open_doc": "为单个账户建连：登录、探测 bot_id、上报上线\n（抛出异常表示本次建连失败，基类按退避重试）",
+        "adapter.account.run_doc": "在该账户的连接上接收事件；连接断开时返回或抛出异常即可\n（重连由基类负责，这里不写重试）",
+        "adapter.account.close_doc": "可选钩子：关闭账户级连接（下线上报由基类完成）",
+        "adapter.account.log.token_missing": "账户 {name} 未配置 token，已跳过",
         "init.ssl_placeholder": "# 将你的证书/密钥 PEM 内容粘贴到本文件，或在配置中改用 ssl_cert/ssl_key 内联填写",
         "init.config_toml_header": "# ErisPulse 配置文件\n# 完整配置示例请参考 config.full.example",
         "init.main_docstring": '"""\n{display_name} 主程序\n\n这是 ErisPulse 自动生成的主程序文件\n"""',
@@ -389,6 +407,12 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "（POST /<平台名>/webhook，卸載自動清理）由基類註冊，只需實作 convert（可選覆寫 verify_request）與 call_api。",
         "adapter.webhook.convert_doc": "單條回呼承載轉 OneBot12 標準格式\n（不關心的承載回傳 None 跳過）",
         "adapter.webhook.verify_doc": "回呼校驗鉤子（回傳 False 時以 403 回絕；預設放行——\n需要簽名 / Token 校驗時覆寫）",
+        "adapter.account.doc": "{name} 適配器（按帳戶連線模式）\n\n繼承 AccountAdapter：基類為每個啟用的帳戶各起一個任務，負責重連退避、任務回收與下線上報；\n只需實作 open_account、run_account 與 call_api。",
+        "adapter.account.ready_doc": "可選鉤子：帳戶是否具備啟動條件（返回 False 時跳過該帳戶）",
+        "adapter.account.open_doc": "為單個帳戶建連：登入、探測 bot_id、上報上線\n（拋出例外表示本次建連失敗，基類按退避重試）",
+        "adapter.account.run_doc": "在該帳戶的連線上接收事件；連線斷開時返回或拋出例外即可\n（重連由基類負責，這裡不寫重試）",
+        "adapter.account.close_doc": "可選鉤子：關閉帳戶級連線（下線上報由基類完成）",
+        "adapter.account.log.token_missing": "帳戶 {name} 未設定 token，已跳過",
         "init.ssl_placeholder": "# 將你的憑證/金鑰 PEM 內容貼入本檔案，或在設定中改用 ssl_cert/ssl_key 內聯填寫",
         "init.config_toml_header": "# ErisPulse 設定檔\n# 完整設定範例請參考 config.full.example",
         "init.main_docstring": '"""\n{display_name} 主程式\n\n這是 ErisPulse 自動產生的主程式檔案\n"""',
@@ -458,6 +482,12 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "convert（必要なら verify_request をオーバーライド）と call_api のみ実装します。",
         "adapter.webhook.convert_doc": "Webhook ペイロード 1 件を OneBot12 標準形式へ変換\n（不要なペイロードは None を返してスキップ）",
         "adapter.webhook.verify_doc": "コールバック検証フック（False を返すと 403 で拒否；デフォルトは全許可——\n署名 / トークン検証が必要な場合にオーバーライド）",
+        "adapter.account.doc": "{name} アダプター（アカウント別接続モード）\n\nAccountAdapter を継承：基底クラスが有効なアカウントごとにタスクを起動し、再接続バックオフ、\nタスク回収、オフライン報告を担当；open_account、run_account、call_api のみ実装します。",
+        "adapter.account.ready_doc": "オプションのフック：このアカウントを起動できるか（False を返すとスキップ）",
+        "adapter.account.open_doc": "1 アカウントの接続を確立：ログイン、bot_id の検出、オンライン報告\n（例外を送出すると今回の接続確立失敗を示し、基底クラスがバックオフで再試行）",
+        "adapter.account.run_doc": "このアカウントの接続でイベントを受信；切断された場合は return するか例外を送出\n（再接続は基底クラスが担当——ここに再試行を書く必要はありません）",
+        "adapter.account.close_doc": "オプションのフック：アカウント単位の接続を閉じる（オフライン報告は基底クラスが実行）",
+        "adapter.account.log.token_missing": "アカウント {name} に token が設定されていないためスキップしました",
         "init.ssl_placeholder": "# 証明書/鍵の PEM 内容をこのファイルに貼り付けるか、設定で ssl_cert/ssl_key をインライン指定してください",
         "init.config_toml_header": "# ErisPulse 設定ファイル\n# 完全な設定例は config.full.example を参照してください",
         "init.main_docstring": '"""\n{display_name} メインプログラム\n\nこのメインプログラムファイルは ErisPulse が自動生成しました\n"""',
@@ -533,6 +563,18 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "(верните None, чтобы пропустить)",
         "adapter.webhook.verify_doc": "Хук проверки колбэка (верните False для отказа с 403; по умолчанию "
         "все разрешены — переопределите для проверки подписи / токена)",
+        "adapter.account.doc": "{name} адаптер (режим подключения per-account)\n\nНаследует AccountAdapter: "
+        "базовый класс запускает по одной задаче на каждый включённый аккаунт и отвечает за переподключение, "
+        "очистку задач и сообщение об отключении; реализуйте только open_account, run_account и call_api.",
+        "adapter.account.ready_doc": "Необязательный хук: готов ли этот аккаунт к запуску "
+        "(верните False, чтобы пропустить)",
+        "adapter.account.open_doc": "Устанавливает соединение для одного аккаунта: вход, определение bot_id, "
+        "сообщение о подключении\n(исключение означает, что попытка не удалась; базовый класс повторит с задержкой)",
+        "adapter.account.run_doc": "Получает события на соединении этого аккаунта; вернитесь или выбросьте "
+        "исключение при разрыве\n(переподключает базовый класс — логика повторных попыток здесь не нужна)",
+        "adapter.account.close_doc": "Необязательный хук: закрывает соединение уровня аккаунта "
+        "(об отключении сообщает базовый класс)",
+        "adapter.account.log.token_missing": "У аккаунта {name} не задан token, аккаунт пропущен",
         "init.ssl_placeholder": "# Вставьте содержимое сертификата/ключа PEM в этот файл или укажите ssl_cert/ssl_key инлайн в конфигурации",
         "init.config_toml_header": "# Файл конфигурации ErisPulse\n# Полный пример конфигурации см. в config.full.example",
         "init.main_docstring": '"""\nГлавная программа {display_name}\n\nЭтот файл главной программы сгенерирован автоматически ErisPulse\n"""',

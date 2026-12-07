@@ -5,7 +5,17 @@ ErisPulse 基础模块
 """
 
 from .adapter import ApiDSL, SendDSL, RequestDSL, BaseAdapter
-from .adapter_patterns import PollingAdapter, WebhookAdapter
+from .adapter_patterns import (
+    ACCOUNT_CONNECTING,
+    ACCOUNT_FAILED,
+    ACCOUNT_OFFLINE,
+    ACCOUNT_ONLINE,
+    ACCOUNT_RECONNECTING,
+    AccountAdapter,
+    AccountHandle,
+    PollingAdapter,
+    WebhookAdapter,
+)
 from .converter import BaseConverter
 from .send_rules import SendContext
 from .send_builder import SendBuilder, BatchContext
@@ -105,6 +115,13 @@ __all__ = [
     "ModuleError",
     "ModuleMeta",
     "ModuleNotAvailableError",
+    "ACCOUNT_CONNECTING",
+    "ACCOUNT_FAILED",
+    "ACCOUNT_OFFLINE",
+    "ACCOUNT_ONLINE",
+    "ACCOUNT_RECONNECTING",
+    "AccountAdapter",
+    "AccountHandle",
     "PollingAdapter",
     "QuerySet",
     "relationship",
