@@ -513,9 +513,9 @@ async def firewall(data):
 
 ## 命令分发决策链：为什么命令没触发
 
-一条命令消息依次经过：**命令文本判定（前缀匹配，随后是点名归属：`must_at_bot` 要求点名本账户，`ignore_other_mentions` 开启时点名了其它账户的消息不匹配）→ 命令名/别名命中（未命中附拼写建议）→ 命中即认领 → 作用域 → 用户 ACL → 主人 → 权限 → 冷却/限流 → 配额（usage）→ 废弃（deprecated，notice/rejected）→ 参数解析 → 执行**（中间件可在事件层否决，见上一节）。任何一步不满足即终止；治理命中（冷却/限流/配额）默认静默丢弃，权限类拒绝会回复用户，废弃按声明回复或拒绝。
+一条命令消息依次经过：**命令文本判定（前缀匹配，随后是点名归属：`must_at_bot` 要求点名本账户，`ignore_other_mentions` 默认开启——消息以 @ 其它账户开头时不匹配，命令参数里的 @ 如 `/ban @某人` 不受影响）→ 命令名/别名命中（未命中附拼写建议）→ 命中即认领 → 作用域 → 用户 ACL → 主人 → 权限 → 冷却/限流 → 配额（usage）→ 废弃（deprecated，notice/rejected）→ 参数解析 → 执行**（中间件可在事件层否决，见上一节）。任何一步不满足即终止；治理命中（冷却/限流/配额）默认静默丢弃，权限类拒绝会回复用户，废弃按声明回复或拒绝。
 
-测试中 `ErisPulse-Testing` 的 `dispatch()` 直接返回这条决策链（`DispatchTrace`，`trace.explain()` 输出逐行因果），生产环境可用 `ErisPulse.Core.Event.start_dispatch_trace()` 采集同样的记录。
+测试中 `ErisPulse-Testing` 的 `dispatch()` 直接返回这条决策链（`DispatchTrace`，`trace.explain()` 输出逐行因果），生产环境可用 `ErisPulse.Core.Event.start_dispatch_trace()` 采集同样的记录。trace 显示 `must_at_bot` / 点名归属拒绝时，先确认适配器转换层是否产出了 mention 段（带 `user_id`）与事件 `self` 字段——两者的缺失行为见[事件转换器 - 点名归属判定的事件契约](../developer-guide/adapters/converter.md#点名归属判定的事件契约)。
 
 此外 `ErisPulse.runtime` 提供三组排查诊断 API：`explain_module(模块名)` 回答"模块为什么没加载"（未注册 / 懒加载 / 配置禁用 / 依赖缺失 / SDK 版本不满足，逐项给原因），`explain_event(事件)` 回答"事件为什么没响应"（适配器未注册 / 身份拉黑 / 模块会话屏蔽 / 命令未命中），`explain_trace(trace_id)` 回答"这条消息收到后为什么没回"——按 trace-id 从会话 transcript 聚合完整出入站时间线并给出结论（收到未回 / 已回 / transcript 未启用）；配 `format_report()` 渲染人类可读结论。`explain_trace` 依赖[会话转录](../advanced/transcript.md)，未启用时明确返回该结论而不是空结果。
 

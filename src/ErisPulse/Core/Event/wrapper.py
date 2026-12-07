@@ -853,15 +853,30 @@ class Event(dict):
                     return True
         return False
 
+    def _scope_service(self):
+        """{!--< internal-use >!--} 惰性获取作用域服务（避免模块顶层循环导入）"""
+        from ..scope import scope
+
+        return scope
+
     def get_mentions(self) -> list[str]:
         """
         获取所有被@的用户ID列表
 
         :return: 被@的用户ID列表
         """
-        from ..scope import scope
+        return self._scope_service().mention_ids_from_event(self)
 
-        return scope.mention_ids_from_event(self)
+    def get_leading_mentions(self) -> list[str]:
+        """
+        获取消息开头（首个非空文本段之前）被@的用户ID列表
+
+        消息开头的 @ 是称呼形态（说给被点名者听）；命令文本开始后出现的 @
+        是参数形态，不在本列表内。
+
+        :return: 前导被@的用户ID列表
+        """
+        return self._scope_service().leading_mention_ids_from_event(self)
 
     def get_user_id(self) -> str:
         """

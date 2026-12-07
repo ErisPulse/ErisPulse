@@ -138,6 +138,22 @@ def convert(self, raw_event: dict) -> dict:
 | `user_id` | str | 相关用户 ID |
 | `operator_id` | str | 操作者 ID（如群成员变动） |
 
+## 点名归属判定的事件契约
+
+框架的命令点名归属（`must_at_bot` / `ignore_other_mentions`）、@ 点名优待（被 @ 的账户豁免跨账户去重）与回声过滤都依赖两个转换产物：
+
+1. **mention 段**：平台 @ 事件转为 `{"type": "mention", "data": {"user_id": "..."}}`，`user_id` 缺失时框架看不到这次点名（`@全体成员` 等广播形态不产 `user_id`，本就不计入点名）
+2. **`self` 字段**：`{"platform": ..., "user_id": "机器人ID"}`，多账户适配器还应带 `account_id`（账户名）——框架据此判定「被 @ 的是不是本账户」
+
+转换产物缺失时框架的行为（也是「命令没触发 / 点名拦截不生效」类问题的排查方向）：
+
+| 缺失产物 | 表现 |
+|---|---|
+| 不产 mention 段 | 框架看不到任何点名：`must_at_bot` 永不满足（全部群命令被拒）；`ignore_other_mentions` 不拦任何消息（点名其它账户的命令照常触发） |
+| 不产 `self` 字段 | 本账户身份未知：`must_at_bot` 一律视为未点名（群命令被拒）；`ignore_other_mentions` 不生效（保持放行，不做点名他人拒绝）；回声过滤退化为 `user_id` 比对 |
+
+继承 `AccountAdapter` 基类时 `self` 字段由基类按账户自动补全（见[适配器核心概念](core-concepts.md)），转换器只需产出 mention 段。
+
 ## 消息段转换
 
 OneBot12 标准定义了以下消息段类型：

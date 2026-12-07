@@ -276,7 +276,7 @@ prefix = "/"
 case_sensitive = true
 allow_space_prefix = false
 must_at_bot = false
-ignore_other_mentions = false
+ignore_other_mentions = true
 
 [ErisPulse.event.message]
 ignore_self = true
@@ -613,7 +613,7 @@ prefix = "/"
 case_sensitive = true
 allow_space_prefix = false
 must_at_bot = false
-ignore_other_mentions = false
+ignore_other_mentions = true
 ```
 
 | 配置项 | 类型 | 默认值 | 说明 |
@@ -622,7 +622,7 @@ ignore_other_mentions = false
 | case_sensitive | boolean | true | 是否区分大小写（`/Help` 与 `/help` 是否为不同命令） |
 | allow_space_prefix | boolean | false | 是否允许空格作为前缀 |
 | must_at_bot | boolean | false | 是否必须@机器人才能触发命令（私聊不受限制） |
-| ignore_other_mentions | boolean | false | 消息点名了其它账户时是否不匹配命令。判定本账户取 `self.user_id` 与 `self.account_id` 两个口径；点名集合只含带 `user_id` 的 mention 段（`@全体成员` 等广播式 @ 不计入），未点名、点名本账户的消息照常匹配；私聊不受限制 |
+| ignore_other_mentions | boolean | true | 消息以 @ 其它账户开头时不匹配命令，只看消息开头的 @（首个文本段之前的 mention 段）：`@实例B /help` 不触发本实例，而 `/ban @某人` 这类把 @ 当命令参数的消息不受影响。判定本账户取 `self.user_id` 与 `self.account_id` 两个身份；点名集合只含带 `user_id` 的 mention 段（`@全体成员` 等广播式 @ 不计入），未点名、点名本账户的消息照常匹配；事件未携带 `self` 字段（适配器未产出）时不做此判定，保持放行；私聊不受限制 |
 
 ### 消息配置
 
