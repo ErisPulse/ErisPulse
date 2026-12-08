@@ -809,9 +809,13 @@ SCOPE_DEFAULT_CACHE_SIZE: Final[int] = 1024
 DEFAULT_MAX_SESSION_REMINDERS: Final[int] = 5
 
 # 事件处理器执行耗时警告阈值（秒）。
-# 使用位置: Core/adapter.py -> emit() 中的 handler 执行监控。
+# 使用位置: Core/adapter.py -> emit() 中的 handler 执行监控；Core/Event/base.py
+#           -> 处理器看门狗与慢日志；Core/lifecycle.py -> 生命周期钩子慢日志。
 # 修改影响: 当单个处理器执行超过此时间时记录 WARNING 日志。
-HANDLER_SLOW_THRESHOLD_SECS: Final[float] = 1.0
+# 配置项: framework.handler_slow_threshold（运行时可覆盖本默认值）。
+# 默认从 1.0 调至 10.0：AI 模块的单次 LLM 往返常达 5~30s，1s 阈值在多群洪峰下
+# 产生纯噪声刷屏；10s 以上基本只剩真正的阻塞与卡死。
+HANDLER_SLOW_THRESHOLD_SECS: Final[float] = 10.0
 
 # 平台标识的回退值。
 # 当事件数据缺少 platform 字段时使用。
@@ -1200,7 +1204,10 @@ MEMORY_SNAPSHOT_TOP_SITES: Final[int] = 10
 # 长事务持锁观测阈值（秒）。
 # 使用位置: Core/Bases/storage.py -> _AsyncTransaction.finish()（提交/回滚后统计持锁时长）。
 # 修改影响: 调小更早暴露慢事务（日志噪声增多），调大减少噪声；仅观测不阻断。
-STORAGE_TXN_SLOW_WARN_SECS: Final[float] = 1.0
+# 配置项: framework.txn_slow_threshold（运行时可覆盖本默认值）。
+# 默认从 1.0 调至 3.0：远端数据库（MySQL/PostgreSQL）一次批量写入加网络往返
+# 常超过 1s，1s 阈值在正常负载下持续告警；3s 以上才指向真正的长事务。
+STORAGE_TXN_SLOW_WARN_SECS: Final[float] = 3.0
 
 # 存储同步 API 在异步上下文调用的按调用点限频警告冷却期（秒）。
 # 使用位置: Core/Bases/storage.py -> _warn_sync_in_async()。

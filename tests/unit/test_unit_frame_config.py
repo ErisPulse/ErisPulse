@@ -194,9 +194,10 @@ class TestFrameworkDeclaration:
 
     def test_get_framework_value_reads_user_config_over_defaults(self, monkeypatch, tmp_path):
         """用户配置 > 声明默认值；写后即时生效（合并快照失效链路）"""
+        from ErisPulse.Core.constants import STORAGE_TXN_SLOW_WARN_SECS
         from ErisPulse.runtime.frame_config import get_framework_value
 
-        assert get_framework_value("txn_slow_warn", 9.0) == 1.0
+        assert get_framework_value("txn_slow_warn", 9.0) == STORAGE_TXN_SLOW_WARN_SECS
         from ErisPulse.Core.config import config
 
         config.setConfig("ErisPulse.framework.txn_slow_warn", 2.5)
