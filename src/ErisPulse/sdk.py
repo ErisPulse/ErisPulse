@@ -494,8 +494,8 @@ class SDK:
             from .runtime.tasks import register_main_loop
 
             register_main_loop(asyncio.get_running_loop())
-        except Exception:
-            pass
+        except Exception as e:
+            self.logger.trace(f"register_main_loop in init() failed: {e}")
 
         if self._initialized:
             # 已初始化时仅警告并直接返回成功，避免重复初始化破坏内部状态。

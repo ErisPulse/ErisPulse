@@ -544,7 +544,7 @@ class _AsyncTransaction:
                 i18n.t(
                     "core.storage.txn_slow",
                     duration=f"{duration:.2f}",
-                    threshold=f"{STORAGE_TXN_SLOW_WARN_SECS:g}",
+                    threshold=f"{slow_warn:g}",
                     frames=self._open_site,
                 )
             )
