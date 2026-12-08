@@ -271,6 +271,35 @@ class PostgresStorage(_SingletonMixin, SQLStorageBase):
 
     # 方言执行漏斗
 
+    @staticmethod
+    def _sanitize_params(params: Any) -> Any:
+        """
+        {!--< internal-use >!--}
+        剥离字符串参数中的 NUL 字节（0x00）
+
+        PostgreSQL 的 text/varchar 不接受 0x00，收到即整条语句报
+        ``invalid byte sequence for encoding "UTF8": 0x00``；而同一条消息
+        写入 sqlite / mysql 正常。协议侧透传的原始内容（如个别平台的二进制
+        残片）可能带 NUL，在进入驱动前统一剥除，避免整行业务数据写失败。
+
+        :param params: 参数列表，或 ``dml_multi`` 的参数行列表
+        :return: 清理后的参数（无 NUL 时原对象返回，避免多余分配）
+        """
+        if not params:
+            return params
+
+        def clean(value: Any) -> Any:
+            if isinstance(value, str) and "\x00" in value:
+                return value.replace("\x00", "")
+            return value
+
+        if isinstance(params, (list, tuple)):
+            if params and isinstance(params[0], (list, tuple)):
+                # 保留行容器类型（dml_multi 实参为 tuple 行）
+                return [type(row)(clean(item) for item in row) for row in params]
+            return [clean(item) for item in params]
+        return params
+
     async def _exec_query_on(self, kind: str, sql: str, params: Any, conn: Any) -> Any:
         """
         {!--< internal-use >!--}
@@ -280,6 +309,7 @@ class PostgresStorage(_SingletonMixin, SQLStorageBase):
         :return: select/one 返回 (行, 列名列表或None)；其余返回受影响行数
         """
         sql = self.dialect.translate_sql(sql)
+        params = self._sanitize_params(params)
 
         if kind == "dml_multi":
             await conn.executemany(sql, params)

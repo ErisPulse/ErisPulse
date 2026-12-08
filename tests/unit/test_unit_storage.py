@@ -850,6 +850,31 @@ class TestStoragePluggable:
         assert PostgresDialect.driver_module == "asyncpg"
         assert PostgresDialect.extra_name == "postgres"
 
+    def test_pg_sanitize_params_strips_nul(self):
+        """PG text 不接受 0x00：字符串参数进入驱动前剥除 NUL（transcript 等透传内容）"""
+        from ErisPulse.Core.storage.postgres import PostgresStorage
+
+        clean = "普通文本"
+        assert PostgresStorage._sanitize_params([clean]) is not None
+        # 无 NUL：原列表内容不变
+        assert PostgresStorage._sanitize_params([clean]) == [clean]
+        # 带 NUL 的字符串被剥除
+        assert PostgresStorage._sanitize_params(["a\x00b"]) == ["ab"]
+        # dml_multi 参数行列表：逐格清理
+        rows = [("a\x00b", 1), ("ok", None)]
+        assert PostgresStorage._sanitize_params(rows) == [("ab", 1), ("ok", None)]
+        # 非字符串值原样保留
+        assert PostgresStorage._sanitize_params([3, None, b"\x00bytes"]) == [3, None, b"\x00bytes"]
+        # 空参数原样返回
+        sentinel: list = []
+        assert PostgresStorage._sanitize_params(sentinel) is sentinel
+
+    def test_pg_sanitize_params_list_of_lists(self):
+        """参数行为 list（非 tuple）时同样逐格清理"""
+        from ErisPulse.Core.storage.postgres import PostgresStorage
+
+        assert PostgresStorage._sanitize_params([["x\x00y", 2]]) == [["xy", 2]]
+
     def test_require_driver_zero_dep_returns_none(self):
         """driver_module 为空（零依赖内置驱动）→ 返回 None"""
         from ErisPulse.Core.Bases.sql_base import SQLDialect, SQLStorageBase
