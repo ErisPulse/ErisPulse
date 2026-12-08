@@ -92,9 +92,9 @@
 | 严重性 | 数量 |
 |--------|------|
 | 🔴 严重 | 19 |
-| 🟡 中等 | 32 |
+| 🟡 中等 | 33 |
 | 🟢 轻微 | 8 |
-| **合计** | **59** |
+| **合计** | **60** |
 
 | 类型 | 数量 |
 |------|------|
@@ -102,8 +102,8 @@
 | 配置系统 | 13 |
 | 适配器 | 9 |
 | 加载系统 | 7 |
+| 存储 | 6 |
 | CLI | 5 |
-| 存储 | 5 |
 | 运行时 | 4 |
 | 路由 | 2 |
 | 客户端 | 1 |
@@ -1317,3 +1317,18 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 **严重性**: 🟢 轻微（不影响功能，误导排障方向）
 **类型**: 加载系统
+
+---
+
+### [BUG-062] PostgreSQL 后端：内容含 NUL 字节时整条写入失败
+
+**问题**: 使用 postgres 后端时，会话收件箱（transcript）每条消息都写入失败，日志持续输出 `[Transcript] 消息记录失败: invalid byte sequence for encoding "UTF8": 0x00`。消息收发不受影响，但收件箱数据全部丢失。同一份数据在 sqlite / mysql 上正常。
+**原因**: PostgreSQL 的 `text` / `varchar` 不接受 NUL 字节（`0x00`），而协议侧透传的原始内容可能带 NUL（如个别平台的二进制残片混入文本字段）。pg 后端把参数原样交给 asyncpg，服务端直接拒绝整条语句；sqlite 与 MySQL 的文本类型可容忍 NUL，因此长期未暴露。
+**影响版本**: postgres 后端引入起至 2.12.x
+**修复版本**: 2.13.0
+**修复内容**: PostgreSQL 执行漏斗（`_exec_query_on`）在参数绑定前统一剥除字符串中的 NUL 字节，逐格清理普通参数与 `dml_multi` 参数行；非字符串值（bytes / int / None）原样传递，无 NUL 时原对象返回避免多余分配。sqlite / MySQL 行为不变。
+**修复日期**: 2026/12/08
+**回归测试**: tests/unit/test_unit_storage.py::TestStoragePluggable::test_pg_sanitize_params_strips_nul、test_pg_sanitize_params_list_of_lists
+
+**严重性**: 🟡 中等（数据静默丢失，消息收发不受影响；仅 postgres 后端）
+**类型**: 存储
