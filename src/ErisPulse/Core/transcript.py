@@ -671,6 +671,13 @@ class TranscriptManager:
         if len(text) > TRANSCRIPT_TEXT_MAX_CHARS:
             text = text[:TRANSCRIPT_TEXT_MAX_CHARS]
 
+        # PostgreSQL 文本不接受 NUL 字节（\x00）：含毒行会让整批刷盘永久失败
+        # 并按刷盘间隔反复告警（刷屏），入缓冲前统一剥除
+        key = key.replace("\x00", "")
+        text = text.replace("\x00", "")
+        event_id = str(event_id or "").replace("\x00", "")
+        sender = str(sender or "").replace("\x00", "")
+
         with self._buffer_lock:
             if len(self._buffer) >= TRANSCRIPT_BUFFER_MAX_ROWS:
                 self._buffer.popleft()  # 存储不可用时的积压保护：淘汰最旧行

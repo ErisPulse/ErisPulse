@@ -123,6 +123,15 @@ class TestAppendGet:
         history = asyncio.run(evt.history(5))
         assert len(history[0]["text"]) == TRANSCRIPT_TEXT_MAX_CHARS
 
+    def test_nul_bytes_stripped(self, temp_sm):
+        """PostgreSQL 文本不接受 NUL 字节：入缓冲前剥除，避免整批刷盘卡死"""
+        evt = _evt()
+        transcript.append(evt, "user", "a\x00b\x00c", event_id="e\x001", sender="u\x001")
+        history = asyncio.run(evt.history(5))
+        assert history[0]["text"] == "abc"
+        assert history[0]["event_id"] == "e1"
+        assert history[0]["sender"] == "u1"
+
     def test_clear(self, temp_sm):
         evt = _evt()
         transcript.append(evt, "user", "temp")
