@@ -17,13 +17,14 @@ config.full.example 完整配置参考生成器（runtime / CLI 共用）
 
 import re
 from pathlib import Path
+from typing import Any
 
 from .frame_config import DEFAULT_ERISPULSE_CONFIG
 
 FULL_EXAMPLE_FILENAME = "config.full.example"
 
 # 生成器版本：模板/静态段结构变化时递增，驱动带标记文件的一次性刷新
-_GEN = 11
+_GEN = 12
 
 # 首行标记前缀（语言无关，供自动刷新判定）
 _MARKER_PREFIX = "# ErisPulse full config reference (auto-maintained by framework, gen="
@@ -150,6 +151,17 @@ def render_full_example(adapter_list=None, st=None) -> str:
             f"ttl_hours = 168                # {st.t('cfg.transcript.ttl_hours')}",
             f'self_echo = "bot"              # {st.t("cfg.transcript.self_echo")}',
             "",
+            st.t("cfg.section.records"),
+            "",
+            "[ErisPulse.records]",
+            f"enabled = true                 # {st.t('cfg.records.enabled')}",
+            f"api = true                     # {st.t('cfg.records.api')}",
+            f"connection = true              # {st.t('cfg.records.connection')}",
+            f"events = true                  # {st.t('cfg.records.events')}",
+            f"meta_events = false            # {st.t('cfg.records.meta_events')}",
+            f"max_rows = 5000                # {st.t('cfg.records.max_rows')}",
+            f"ttl_hours = 72                 # {st.t('cfg.records.ttl_hours')}",
+            "",
             st.t("cfg.section.router"),
             "",
             "[ErisPulse.router.cors]",
@@ -191,7 +203,7 @@ def render_full_example(adapter_list=None, st=None) -> str:
     return "\n".join(lines)
 
 
-def _storage_backend_sections(st) -> list[str]:
+def _storage_backend_sections(st: Any) -> list[str]:
     """
     渲染已注册存储后端的声明式配置段（内置后端 + entry-points 装载的外部后端）
 

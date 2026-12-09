@@ -587,10 +587,11 @@ SKILL_SPECS: list[SkillSpec] = [
     SkillSpec(
         name="erispulse-shadow-transcript",
         title="影子灰度与消息追踪",
-        audience="新旧版本灰度对照（shadow）、消息收件箱与行为追踪（transcript）",
+        audience="新旧版本灰度对照（shadow）、消息收件箱与行为追踪（transcript）、事件台账（records）",
         docs=[
             SkillDoc("影子模块", "advanced/shadow.md"),
             SkillDoc("消息追踪", "advanced/transcript.md"),
+            SkillDoc("事件台账", "advanced/records.md"),
         ],
     ),
     SkillSpec(

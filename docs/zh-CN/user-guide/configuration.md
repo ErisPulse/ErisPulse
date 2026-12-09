@@ -662,6 +662,31 @@ self_echo = "bot"
 
 > 保留策略的风险与审计见 [会话收件箱](../advanced/transcript.md)；归因字段（`sender` / `meta`）与出站归属（`meta.module`）同见该文档。
 
+## 事件台账配置（records）
+
+```toml
+[ErisPulse.records]
+enabled = true
+api = true
+connection = true
+events = true
+meta_events = false
+max_rows = 5000
+ttl_hours = 72.0
+```
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|---------|------|---------|------|
+| enabled | boolean | true | 事件台账总开关（关闭后 API / 连接 / 入站事件均不落库） |
+| api | boolean | true | 适配器 API 调用记录（动作 / 状态 / 耗时 / 脱敏参数摘要） |
+| connection | boolean | true | 连接状态记录（适配器与 Bot 上下线、WebSocket 连接断开） |
+| events | boolean | true | 入站非消息事件记录（notice / request 等；消息正文在收件箱） |
+| meta_events | boolean | false | meta 心跳类事件归档（量级大，默认关） |
+| max_rows | int | 5000 | 全表保留行数上限（保留最新；0 = 不按条数裁剪） |
+| ttl_hours | float | 72.0 | 全局过期时长（小时，0 = 永不过期） |
+
+> 表结构、脱敏契约与面板时间线对接见 [事件台账](../advanced/records.md)。
+
 ## 国际化配置
 
 ```toml

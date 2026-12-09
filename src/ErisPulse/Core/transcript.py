@@ -55,6 +55,7 @@ from .constants import (
     TRANSCRIPT_EXIT_FLUSH_TIMEOUT_SECS,
     TRANSCRIPT_FLUSH_INTERVAL_SECS,
     TRANSCRIPT_FLUSH_MAX_BATCH,
+    TRANSCRIPT_MESSAGE_MAX_CHARS,
     TRANSCRIPT_OUTBOUND_META_KEYS,
     TRANSCRIPT_OWNER,
     TRANSCRIPT_RETENTION_INTERVAL,
@@ -299,12 +300,77 @@ class TranscriptManager:
         return f"{platform}:{detail_type}:{target_id}"
 
     @staticmethod
-    def _ctx_key(ctx: dict) -> str:
+    def _ctx_key(ctx: dict[str, Any]) -> str:
         """{!--< internal-use >!--} 从 message.sent 发送上下文推导会话键（发送侧类型归一为接收侧，与入站同键）"""
         detail_type = str(ctx.get("detail_type") or "")
         if detail_type:
             detail_type = convert_to_receive_type(detail_type)
         return f"{ctx.get('platform') or ''}:{detail_type}:{ctx.get('target_id') or ''}"
+
+    @staticmethod
+    def _bound_segments(segments: Any) -> list[dict[str, Any]]:
+        """
+        {!--< internal-use >!--}
+        入站原生消息段的有界形态（``meta.message`` 契约）
+
+        段结构与键名保持 OneBot12 原生形态（``[{"type": ..., "data": {...}}]``，
+        媒体段以 ``file_id`` 引用资源，``file_id`` 的解析走标准 ``get_file``），
+        仅做入库约束：非 dict 段或无 ``type`` 的段丢弃；``base64://`` 字符串只留
+        scheme（载荷不入库）；bytes 等不可序列化值丢弃；序列化后超过
+        :data:`TRANSCRIPT_MESSAGE_MAX_CHARS` 时先去掉文本段（全文在 ``text`` 列），
+        仍超则自尾部丢弃至达标。任何输入形态异常按空列表处理（不影响消息文本
+        记录）。
+
+        :param segments: 事件的 ``message`` 数组
+        :return: 可直接入库的原生消息段列表（可能为空）
+        """
+        try:
+            if not isinstance(segments, (list, tuple)):
+                return []
+
+            def _clean(value: Any) -> Any:
+                if isinstance(value, (bytes, bytearray)):
+                    return None
+                if isinstance(value, str):
+                    # base64 内联数据可能是任意大的二进制：只保留 scheme 标识
+                    return "base64://" if value.startswith("base64://") else value
+                if isinstance(value, dict):
+                    cleaned = {}
+                    for key, item in value.items():
+                        item_value = _clean(item)
+                        if item_value is not None:
+                            cleaned[str(key)] = item_value
+                    return cleaned
+                if isinstance(value, (list, tuple)):
+                    return [
+                        _clean(item)
+                        for item in value
+                        if _clean(item) is not None
+                    ]
+                if value is None or isinstance(value, (bool, int, float)):
+                    return value
+                return str(value)
+
+            result: list[dict[str, Any]] = []
+            for seg in segments:
+                if not isinstance(seg, dict) or not isinstance(seg.get("type"), str):
+                    continue
+                item: dict[str, Any] = {"type": seg["type"]}
+                data = _clean(seg.get("data"))
+                if isinstance(data, dict):
+                    item["data"] = data
+                result.append(item)
+
+            def _size(items: list[dict[str, Any]]) -> int:
+                return len(json.dumps(items, ensure_ascii=False, default=str))
+
+            if result and _size(result) > TRANSCRIPT_MESSAGE_MAX_CHARS:
+                result = [seg for seg in result if seg.get("type") != "text"]
+            while result and _size(result) > TRANSCRIPT_MESSAGE_MAX_CHARS:
+                result.pop()
+            return result
+        except Exception:
+            return []
 
     # ==================== 存储 ====================
 
@@ -655,8 +721,8 @@ class TranscriptManager:
         :param event_id: 关联的事件 ID（可选）
         :param sender: 发送者标识（user_id，可选，回放时还原消息来源）
         :param meta: 记录时刻的归因元数据（可选，白名单契约；如入站的
-                     nickname/self_id/sub_type/message_id、出站的 module），
-                     非法输入按空元数据处理
+                     nickname/self_id/sub_type/message_id、原生消息段 message、
+                     出站的 module），非法输入按空元数据处理
         :return: 是否接受（未启用时返回 False；缓冲超限时淘汰最旧行）
 
         :example:

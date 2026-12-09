@@ -30,6 +30,13 @@ from ..Core.constants import (
     DEFAULT_LOG_ROTATION_WHEN,
     DEFAULT_LOG_TOTAL_MEMORY_LIMIT,
     DEFAULT_MESSAGE_IGNORE_SELF,
+    DEFAULT_RECORDS_API,
+    DEFAULT_RECORDS_CONNECTION,
+    DEFAULT_RECORDS_ENABLED,
+    DEFAULT_RECORDS_EVENTS,
+    DEFAULT_RECORDS_MAX_ROWS,
+    DEFAULT_RECORDS_META_EVENTS,
+    DEFAULT_RECORDS_TTL_HOURS,
     DEFAULT_SERVER_AUTO_START,
     DEFAULT_SERVER_HOST,
     DEFAULT_SERVER_PORT,
@@ -185,6 +192,21 @@ DEFAULT_ERISPULSE_CONFIG = {
         "max_per_session": DEFAULT_TRANSCRIPT_MAX_PER_SESSION,
         "ttl_hours": DEFAULT_TRANSCRIPT_TTL_HOURS,
         "self_echo": DEFAULT_TRANSCRIPT_SELF_ECHO,
+    },
+    # 事件台账（records）：API 调用 / 入站非消息事件 / 连接状态的统一落库。
+    # enabled: 总开关；api / connection / events: 三类数据源各自的落库开关；
+    # meta_events: meta 心跳类事件归档（默认关——量级大且无排障价值）；
+    # max_rows: 全表保留行数上限（0 = 不按条数裁剪）；
+    # ttl_hours: 全局过期时间（小时，0 = 永不过期），过期记录惰性清理。
+    # 参数与详情均以有界脱敏摘要落库（键名保留、值截断、敏感键掩码）。
+    "records": {
+        "enabled": DEFAULT_RECORDS_ENABLED,
+        "api": DEFAULT_RECORDS_API,
+        "connection": DEFAULT_RECORDS_CONNECTION,
+        "events": DEFAULT_RECORDS_EVENTS,
+        "meta_events": DEFAULT_RECORDS_META_EVENTS,
+        "max_rows": DEFAULT_RECORDS_MAX_ROWS,
+        "ttl_hours": DEFAULT_RECORDS_TTL_HOURS,
     },
 }
 

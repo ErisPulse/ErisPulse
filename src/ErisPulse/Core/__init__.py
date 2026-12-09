@@ -85,12 +85,16 @@ from .di import Depends
 from .scope import scope, ScopeManager
 from .text_match import compile_entry_matcher, compile_text_matcher, extract_text
 from .transcript import transcript, TranscriptManager
+from .records import records, RecordsManager
 
 from . import Event
 from .Event.message_builder import MessageBuilder
 
 # 收件箱出站自动记录（message.sent 钩子；内部幂等，未启用时跳过注册）
 transcript.attach()
+
+# 事件台账（api.call / 入站事件 / 连接状态订阅；内部幂等，enabled 判定在回调内）
+records.attach()
 
 # i18n ⇄ config/lifecycle 的装配点：语言来源经 config 注入、语言缓存失效与
 # 语言变更事件经 config 代为订阅/转发——i18n 自身零 config/lifecycle 依赖
@@ -189,6 +193,7 @@ __all__ = [
     "StorageManager",  # 存储管理器类（SQLite 后端向后兼容别名）
     "StrictModeError",  # 严格模式致命异常
     "TranscriptManager",  # 会话收件箱管理器类
+    "RecordsManager",  # 事件台账管理器类
     "WSMessage",  # WebSocket 消息类
     "WebSocketConnection",  # WebSocket 连接类
     "WebSocketConnectionBase",  # WebSocket 连接基类
@@ -217,6 +222,7 @@ __all__ = [
     "scope",  # 作用域模块单例
     "storage",  # 存储模块单例
     "transcript",  # 会话收件箱模块单例
+    "records",  # 事件台账模块单例
     "PollingAdapter",  # 轮询型适配器半成品基类
     "AccountAdapter",    "ACCOUNT_CONNECTING",
     "ACCOUNT_FAILED",

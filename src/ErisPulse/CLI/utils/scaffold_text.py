@@ -196,6 +196,14 @@ _EN_FALLBACK: dict[str, str] = {
     "cfg.transcript.ttl_hours": "Global expiry (hours), lazily cleaned",
     "cfg.transcript.self_echo": "Inbound bot self-echo (self.user_id == user_id, e.g. OneBot report-self-message) handling: "
     "\"bot\" = record as bot with meta.self_echo / \"skip\" = don't record / \"user\" = record as user (legacy)",
+    "cfg.section.records": "# ==================== Records (event ledger) ====================",
+    "cfg.records.enabled": "Event ledger master switch (API calls / connection state / inbound non-message events)",
+    "cfg.records.api": "Adapter API calls (action / status / duration / redacted param summary)",
+    "cfg.records.connection": "Connection state (adapter and bot online/offline, WebSocket connect/disconnect)",
+    "cfg.records.events": "Inbound non-message events (notice / request; message bodies live in the transcript)",
+    "cfg.records.meta_events": "Archive meta heartbeat events (high volume, off by default)",
+    "cfg.records.max_rows": "Max rows kept in the ledger (keeps newest; 0 = no row cap)",
+    "cfg.records.ttl_hours": "Global expiry (hours, 0 = never), lazily cleaned",
 }
 
 # 多语言文案表（缺失语言时回退 _EN_FALLBACK）
@@ -340,6 +348,14 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
     "cfg.transcript.ttl_hours": "全局过期时间（小时），过期记录惰性清理",
     "cfg.transcript.self_echo": "入站 bot 回声处理（self.user_id == user_id，如 OneBot report-self-message）："
     "\"bot\" = 记为 bot 并标记 meta.self_echo / \"skip\" = 不记录 / \"user\" = 记为 user（旧行为）",
+    "cfg.section.records": "# ==================== 事件台账（records） ====================",
+    "cfg.records.enabled": "事件台账总开关（API 调用 / 连接状态 / 入站非消息事件的统一落库）",
+    "cfg.records.api": "适配器 API 调用记录（动作 / 状态 / 耗时 / 脱敏参数摘要）",
+    "cfg.records.connection": "连接状态记录（适配器与 Bot 上下线、WebSocket 连接断开）",
+    "cfg.records.events": "入站非消息事件记录（notice / request；消息正文在会话收件箱）",
+    "cfg.records.meta_events": "meta 心跳类事件归档（量级大，默认关）",
+    "cfg.records.max_rows": "全表保留行数上限（保留最新；0 = 不按条数裁剪）",
+    "cfg.records.ttl_hours": "全局过期时间（小时，0 = 永不过期），过期记录惰性清理",
     },
     "zh-TW": {
         "module.doc": "{name}模組\n\n繼承自 BaseModule 基類，實現標準化的模組生命週期管理和事件處理。"

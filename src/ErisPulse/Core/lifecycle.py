@@ -124,6 +124,7 @@ class LifecycleManager:
             "websocket.disconnect",
         ],
         "event": ["pre_process"],
+        "api": ["call"],
         "scope": ["blocked"],
         "message": ["sending", "sent"],
         "command": ["matched", "executed"],
