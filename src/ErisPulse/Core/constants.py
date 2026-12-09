@@ -321,6 +321,50 @@ DEFAULT_STORAGE_PG_POOL_MIN: Final[int] = 1
 DEFAULT_STORAGE_PG_POOL_MAX: Final[int] = 10
 
 # ==============================================================================
+# 文件资源模型默认值（ErisPulse.file 配置节）
+#
+# OB12 文件模型的框架默认后端（FileManager / LocalFileBackend）。
+# 使用位置: Core/file.py（FileConfig 声明与 LocalFileBackend 行为）、
+#           runtime/frame_config.py（DEFAULT_ERISPULSE_CONFIG.file 节）
+# ==============================================================================
+
+# 框架签发 file_id 的前缀（ep:<sha256>）；平台原生 id 不带前缀。
+# 使用位置: Core/file.py LocalFileBackend、Core/Bases/api_dsl.py get_file 分流。
+FILE_ID_PREFIX: Final[str] = "ep:"
+
+# 默认文件后端注册名。
+# 使用位置: Core/file.py FileManager._backend()。
+DEFAULT_FILE_BACKEND: Final[str] = "local"
+
+# 文件默认后端总开关（false 时 upload_file / get_file 回到适配器透传）。
+# 配置默认值，对应 ErisPulse.file.enabled。
+DEFAULT_FILE_ENABLED: Final[bool] = True
+
+# 本地文件后端存储目录（相对项目根目录）。
+# 配置默认值，对应 ErisPulse.file.dir。
+# 修改影响: 文件落盘位置；已有文件不随配置迁移。
+DEFAULT_FILE_DIR: Final[str] = "config/files"
+
+# 本地文件后端目录容量上限（MB，0 = 不限；超限按最久未访问淘汰）。
+# 配置默认值，对应 ErisPulse.file.quota_mb。
+# 修改影响: 磁盘占用上限与淘汰频率。
+DEFAULT_FILE_QUOTA_MB: Final[int] = 512
+
+# 文件过期时间（小时，0 = 永不过期；按最后访问时间惰性清理）。
+# 配置默认值，对应 ErisPulse.file.ttl_hours。
+# 修改影响: 文件可解析的时间窗口。
+DEFAULT_FILE_TTL_HOURS: Final[int] = 168
+
+# 入站文件资源钉住开关（本阶段仅声明，不实现钉住逻辑）。
+# 配置默认值，对应 ErisPulse.file.inbound_pin。
+DEFAULT_FILE_INBOUND_PIN: Final[bool] = False
+
+# URL 方式上传时的下载超时（秒）。
+# 使用位置: Core/file.py FileManager._acquire()。
+# 修改影响: 慢速源站的单次下载等待上限。
+FILE_DOWNLOAD_TIMEOUT_SECS: Final[float] = 30.0
+
+# ==============================================================================
 # 存储连接失败重试与冷却
 #
 # 控制建池失败时的重试与快速失败行为（sql_base 建池快速失败与自动重连）。
@@ -653,9 +697,8 @@ GOVERNANCE_KEY_KINDS: Final[frozenset] = frozenset({"user", "session", "global"}
 #           （*_reply=）在极端容量压力下重复触发一次。
 GOVERNANCE_STATE_MAX_ENTRIES: Final[int] = 4096
 
-# 用量配额（usage_limit=）持久化的存储键前缀（完整键为
-# f"{GOVERNANCE_USAGE_KEY_PREFIX}{chr(0)}{键粒度标识}"，与 conversation 键
-# 同款 NUL 分隔风格）。
+# 用量配额（usage_limit=）持久化的存储键前缀。完整键为
+# f"{GOVERNANCE_USAGE_KEY_PREFIX}{chr(0)}{键粒度标识}"，NUL 分隔。
 # 使用位置: Core/Event/governance.py（usage 配额读写两处）。
 # 修改影响: 变更后旧计数键不再被读取（存量配额清零重新计数）。
 GOVERNANCE_USAGE_KEY_PREFIX: Final[str] = "erispulse.usage"
@@ -1023,6 +1066,14 @@ DETAIL_TYPE_HEARTBEAT: Final[str] = "heartbeat"  # 适配器心跳（元事件�
 
 # 方法未实现时的返回码。
 RETCODE_NOT_IMPLEMENTED: Final[int] = 10002
+
+# 请求参数错误（缺失必填参数 / 引用的资源不存在）的返回码。
+# 使用位置: Core/Bases/api_dsl.py 文件动作默认实现的失败响应。
+RETCODE_BAD_REQUEST: Final[int] = 10001
+
+# 动作已实现但不支持所请求参数取值（如 get_file 的获取方式）的返回码。
+# 使用位置: Core/Bases/api_dsl.py get_file 默认实现的失败响应。
+RETCODE_UNSUPPORTED_PARAM: Final[int] = 10004
 
 # ==============================================================================
 # ErisPulse 框架扩展返回码（34xxx 平台错误段低三位自定义）
@@ -1917,6 +1968,14 @@ __all__ = [
     "DEFAULT_UNINIT_TIMEOUT_SECS",
     "DEFAULT_USE_GLOBAL_DB",
     "DEFAULT_STORAGE_BACKEND",
+    "FILE_ID_PREFIX",
+    "DEFAULT_FILE_BACKEND",
+    "DEFAULT_FILE_ENABLED",
+    "DEFAULT_FILE_DIR",
+    "DEFAULT_FILE_QUOTA_MB",
+    "DEFAULT_FILE_TTL_HOURS",
+    "DEFAULT_FILE_INBOUND_PIN",
+    "FILE_DOWNLOAD_TIMEOUT_SECS",
     "DEFAULT_STORAGE_MYSQL_CHARSET",
     "DEFAULT_STORAGE_MYSQL_DATABASE",
     "DEFAULT_STORAGE_MYSQL_HOST",
@@ -2026,6 +2085,8 @@ __all__ = [
     "ACCOUNT_ADAPTER_STABLE_SECS",
     "ACCOUNT_ADAPTER_SHUTDOWN_JOIN_TIMEOUT_SECS",
     "RETCODE_NOT_IMPLEMENTED",
+    "RETCODE_BAD_REQUEST",
+    "RETCODE_UNSUPPORTED_PARAM",
     "RETCODE_OK",
     "RETCODE_PERMISSION_DENIED",
     "RETCODE_SDK_FAILURE",

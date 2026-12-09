@@ -15,16 +15,25 @@ ErisPulse 标准 API 动作 DSL 模块
 import inspect
 import re
 import time
+from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any
 
 from ...runtime.context import current_trace_id, get_current_event_account, get_current_owner
+from ...runtime.metrics import metrics
 from ..constants import (
+    FILE_ID_PREFIX,
     RECORDS_PARAM_MAX_CHARS,
     RECORDS_PARAM_MAX_COUNT,
+    RETCODE_BAD_REQUEST,
+    RETCODE_NOT_IMPLEMENTED,
+    RETCODE_SDK_FAILURE,
+    RETCODE_UNSUPPORTED_PARAM,
 )
+from ..file import file as file_manager
 from ..i18n import i18n
 from ..lifecycle import lifecycle
 from ..logger import logger
+from .errors import FileError, FileNotFoundError
 
 if TYPE_CHECKING:
     # Self 用于让链式方法返回子类类型，使 IDE 能补全平台特有方法
@@ -145,7 +154,7 @@ class ApiDSL:
 
     与 SendDSL（消息发送）、RequestDSL（请求操作）并行。覆盖 OneBot12 标准
     动作中的用户 / 群组 / 频道（Guild）/ 消息管理 / 元（Meta）常规接口，以及
-    文件资源动作（upload_file / get_file / 分片，见方法 docstring 降级说明）；
+    文件资源动作（upload_file / get_file 框架默认可用，分片委托适配器实现）；
     唯一例外是 ``send_message``——由 ``SendDSL.Raw_ob12`` 承担，不在本类重复。
 
     {!--< tips >!--}
@@ -272,7 +281,13 @@ class ApiDSL:
             payload["error"] = error[:RECORDS_PARAM_MAX_CHARS]
         lifecycle.fire("api.call", payload)
 
-    async def _api_call(self, action: str, **params: Any) -> dict[str, Any]:
+    async def _api_call(
+        self,
+        action: str,
+        *,
+        _default: "Callable[[dict[str, Any]], Awaitable[dict[str, Any]]] | None" = None,
+        **params: Any,
+    ) -> dict[str, Any]:
         """
         {!--< internal-use >!--}
         API 动作统一授权入口
@@ -281,9 +296,12 @@ class ApiDSL:
         模块被限制时直接返回标准拒绝响应，不发起网络请求；
         owner 为空（框架层调用）或未配置限制时正常委托 ``call_api``。
         name 传标准动作名，支持动作级细粒度规则（如仅放行 get_* 查询类）。
+        传入 ``_default`` 时以框架默认实现替代 ``call_api``（授权 / 影子
+        拦截 / 观测事件路径不变）。
         调用完成（含拒绝与失败）后发射 ``api.call`` 生命周期事件。
 
         :param action: OneBot12 标准动作名或平台扩展动作名
+        :param _default: 框架默认实现（接收合并后的参数字典，返回标准响应）
         :param params: 动作参数（已合并 api_context）
         :return: 标准 API 响应
         """
@@ -323,8 +341,6 @@ class ApiDSL:
 
         params = _adapt_account_param(self._adapter, params)
         try:
-            from ...runtime.metrics import metrics
-
             metrics.inc("adapter.api.total")
             metrics.inc(f"adapter.api.{action}")
         except Exception as e:
@@ -332,7 +348,10 @@ class ApiDSL:
 
         started = time.perf_counter()
         try:
-            response = await self._adapter.call_api(action, **params)
+            if _default is not None:
+                response = await _default(params)
+            else:
+                response = await self._adapter.call_api(action, **params)
         except Exception as e:
             self._emit_api_call(action, params, "failed", started, error=str(e))
             raise
@@ -682,9 +701,12 @@ class ApiDSL:
         sha256: str | None = None,
     ) -> dict[str, Any]:
         """
-        上传文件到平台资源库（OB12 文件资源模型）
+        上传文件到资源库（OB12 文件资源模型）
 
-        默认委托适配器的文件资源实现；框架尚无统一默认文件后端，未支持动作返回 10002。
+        适配器声明原生文件能力（``_SUPPORTS_NATIVE_FILE = True``）时透传
+        适配器实现；否则由框架默认文件后端（``sdk.file``）存储，返回
+        ``ep:<sha256>`` 形态的 file_id（同内容同 id）。
+        ``ErisPulse.file.enabled = false`` 时回到适配器透传。
 
         :param type: 上传方式（``url`` / ``path`` / ``data``）
         :param name: 文件名（如 ``foo.jpg``）
@@ -710,23 +732,91 @@ class ApiDSL:
             params["headers"] = headers
         if sha256 is not None:
             params["sha256"] = sha256
-        return await self._api_call("upload_file", **self._merge_context(params))
+        merged = self._merge_context(params)
+        if getattr(self._adapter, "_SUPPORTS_NATIVE_FILE", False) or not file_manager.enabled:
+            return await self._api_call("upload_file", **merged)
+        return await self._api_call("upload_file", _default=self._upload_file_default, **merged)
 
     async def get_file(self, file_id: str, type: str = "url") -> dict[str, Any]:
         """
-        从平台资源库获取文件（OB12 文件资源模型）
+        从资源库获取文件（OB12 文件资源模型）
 
-        由产生 file_id 的实现解析；不支持动作返回 10002，不支持指定获取方式返回 10004。
+        ``ep:`` 前缀的框架 file_id 由框架默认文件后端解析（不论当前适配器）；
+        平台原生 id 透传产生它的适配器实现，适配器未声明原生文件能力时
+        返回 10002。不支持指定获取方式时返回 10004（不产出不可访问的
+        URL / 路径；框架本地后端支持 ``path`` / ``data``）。
 
         :param file_id: 文件 ID
         :param type: 获取方式（``url`` / ``path`` / ``data``），默认 ``url``
-        :return: 标准响应，data 包含 name / url 或 path 或 data
+        :return: 标准响应，data 包含 name / sha256 / url 或 path 或 data
 
         :example:
         >>> result = await adapter.myplatform.Api.get_file("file_abc", "url")
         >>> download_url = result["data"]["url"]
         """
-        return await self._api_call("get_file", **self._merge_context({"file_id": str(file_id), "type": type}))
+        fid = str(file_id)
+        merged = self._merge_context({"file_id": fid, "type": type})
+        if fid.startswith(FILE_ID_PREFIX):
+            return await self._api_call("get_file", _default=self._get_file_default, **merged)
+        if getattr(self._adapter, "_SUPPORTS_NATIVE_FILE", False):
+            return await self._api_call("get_file", **merged)
+
+        async def _unsupported(params: dict[str, Any]) -> dict[str, Any]:
+            return self._adapter.make_error(
+                retcode=RETCODE_NOT_IMPLEMENTED,
+                message=i18n.t("core.file.action_unsupported", action="get_file"),
+            )
+
+        return await self._api_call("get_file", _default=_unsupported, **merged)
+
+    async def _upload_file_default(self, params: dict[str, Any]) -> dict[str, Any]:
+        """
+        {!--< internal-use >!--}
+        upload_file 的框架默认实现（FileManager 存储，签发 ep: file_id）
+
+        :param params: 动作参数（type / name / url / path / data / headers / sha256）
+        :return: 标准响应；参数错误 10001，存储失败 34600
+        """
+        try:
+            file_id = await file_manager.store(
+                type=str(params.get("type", "")),
+                name=str(params.get("name", "")),
+                url=params.get("url"),
+                path=params.get("path"),
+                data=params.get("data"),
+                headers=params.get("headers"),
+                sha256=params.get("sha256"),
+            )
+        except (ValueError, FileNotFoundError) as e:
+            return self._adapter.make_error(retcode=RETCODE_BAD_REQUEST, message=str(e))
+        except FileError as e:
+            return self._adapter.make_error(retcode=RETCODE_SDK_FAILURE, message=str(e))
+        return self._adapter.make_response(data={"file_id": file_id})
+
+    async def _get_file_default(self, params: dict[str, Any]) -> dict[str, Any]:
+        """
+        {!--< internal-use >!--}
+        get_file 的框架默认实现（ep: file_id 由 FileManager 解析）
+
+        :param params: 动作参数（file_id / type）
+        :return: 标准响应；后端禁用 10002，获取方式不支持 10004，
+            文件不存在 10001，解析失败 34600
+        """
+        if not file_manager.enabled:
+            return self._adapter.make_error(
+                retcode=RETCODE_NOT_IMPLEMENTED, message=i18n.t("core.file.disabled")
+            )
+        try:
+            data = await file_manager.resolve(
+                str(params.get("file_id", "")), str(params.get("type", "url"))
+            )
+        except ValueError as e:
+            return self._adapter.make_error(retcode=RETCODE_UNSUPPORTED_PARAM, message=str(e))
+        except FileNotFoundError as e:
+            return self._adapter.make_error(retcode=RETCODE_BAD_REQUEST, message=str(e))
+        except FileError as e:
+            return self._adapter.make_error(retcode=RETCODE_SDK_FAILURE, message=str(e))
+        return self._adapter.make_response(data=data)
 
     # ==================== 文件分片动作（大文件） ====================
 
