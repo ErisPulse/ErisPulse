@@ -463,7 +463,6 @@ TRANSLATIONS = {
     "core.storage.sync_in_async_strict": "строгий режим: вызов синхронного API хранилища из асинхронного контекста запрещён ({callsite}) — используйте соответствующий асинхронный метод с префиксом a (aget / aset / aExecute и т.п.)",
     "core.storage.sync_in_async_bridge_timeout": "тайм-аут ожидания моста для синхронного вызова хранилища (лимит {wait}s): точка вызова {callsite} вернула fail-soft — перейдите на асинхронный метод с префиксом a или увеличьте framework.sync_in_async_bridge_wait",
     "core.storage.txn_slow": "Транзакция удерживала блокировку {duration}s (порог {threshold}s), открыта в: {frames} — длинные транзакции блокируют другие записи (исчерпание busy_timeout проявляется как database is locked); рассмотрите разбиение транзакции или вынос тяжёлой работы за её пределы",
-    "core.storage.busy_timeout_invalid": "Недопустимое значение storage.sqlite.busy_timeout ({value}), используется значение по умолчанию {fallback}ms",
     # ==================== Управление конфигурацией ====================
     "core.config.migrate_failed": "Ошибка миграции файла конфигурации: {error}",
     "core.config.emit_failed": "Не удалось отправить событие config.updated (подписчики не увидят это изменение): {error}",

@@ -2,8 +2,9 @@
 config.full.example 完整配置参考生成器（runtime / CLI 共用）
 
 框架运行（``sdk.run`` / ``epsdk run``）与 ``epsdk init`` 都通过本模块
-生成 ``config/config.full.example``：静态框架配置段 + 已安装适配器/模块的
-声明式配置段（含 ``example`` 字段），为用户提供完整配置参考。
+生成 ``config/config.full.example``：静态框架配置段 + 已注册存储后端的
+声明式配置段 + 已安装适配器/模块的声明式配置段（含 ``example`` 字段），
+为用户提供完整配置参考。
 
 文件自维护约定（首行标记控制刷新）：
 - 首行为本模块写出的 ``gen=`` 标记行 → 每次框架启动检测到生成器版本变化时
@@ -17,10 +18,12 @@ config.full.example 完整配置参考生成器（runtime / CLI 共用）
 import re
 from pathlib import Path
 
+from .frame_config import DEFAULT_ERISPULSE_CONFIG
+
 FULL_EXAMPLE_FILENAME = "config.full.example"
 
 # 生成器版本：模板/静态段结构变化时递增，驱动带标记文件的一次性刷新
-_GEN = 10
+_GEN = 11
 
 # 首行标记前缀（语言无关，供自动刷新判定）
 _MARKER_PREFIX = "# ErisPulse full config reference (auto-maintained by framework, gen="
@@ -93,24 +96,14 @@ def render_full_example(adapter_list=None, st=None) -> str:
             "[ErisPulse.storage]",
             f'backend = "sqlite"           # {st.t("cfg.storage.backend")}',
             f"use_global_db = false         # {st.t('cfg.storage.use_global_db')}",
-            "",
-            f"[ErisPulse.storage.sqlite]   # {st.t('cfg.storage.sqlite')}",
-            f"busy_timeout = 5000           # {st.t('cfg.storage.sqlite_busy_timeout')}",
-            "",
-            f"[ErisPulse.storage.mysql]     # {st.t('cfg.storage.mysql')}",
-            'host = "127.0.0.1"',
-            "port = 3306",
-            'user = "erispulse"',
-            'password = ""',
-            'database = "erispulse"',
-            "",
-            f"[ErisPulse.storage.postgres]  # {st.t('cfg.storage.postgres')}",
-            'host = "127.0.0.1"',
-            "port = 5432",
-            'user = "erispulse"',
-            'password = ""',
-            'database = "erispulse"',
-            "",
+        ]
+    )
+
+    # ---- 存储后端声明式配置段 ----
+    lines.extend(_storage_backend_sections(st))
+
+    lines.extend(
+        [
             st.t("cfg.section.event"),
             "",
             "[ErisPulse.event.message]",
@@ -196,6 +189,49 @@ def render_full_example(adapter_list=None, st=None) -> str:
     lines.extend(_component_sections(st))
 
     return "\n".join(lines)
+
+
+def _storage_backend_sections(st) -> list[str]:
+    """
+    渲染已注册存储后端的声明式配置段（内置后端 + entry-points 装载的外部后端）
+
+    每个声明了 ``ConfigClass`` 的后端输出一个 ``[ErisPulse.storage.<后端名>]``
+    段：字段、默认值与注释均来自声明，字段注释按当前语言解析。框架默认
+    后端排在最前，其余按名称排序。
+
+    :param st: ScaffoldText 文案工具实例
+    :return: 行列表（无已注册后端声明时为空）
+    """
+    try:
+        from ErisPulse.Core.Bases.config_schema import dataclass_to_toml_with_comments
+        from ErisPulse.Core.storage import get_backend_config_class, get_registered_backends
+    except Exception:
+        return []
+
+    default_backend = DEFAULT_ERISPULSE_CONFIG["storage"]["backend"]
+    sections: list[str] = []
+    for name in sorted(get_registered_backends(), key=lambda n: (n != default_backend, n)):
+        cfg_cls = get_backend_config_class(name)
+        if cfg_cls is None:
+            continue
+        try:
+            body = dataclass_to_toml_with_comments(
+                cfg_cls,
+                include_example=True,
+                resolve_i18n=True,
+                _prefix=f"ErisPulse.storage.{name}.",
+            )
+        except Exception:
+            continue
+        if not body.strip():
+            continue
+        sections.append(f"[ErisPulse.storage.{name}]")
+        sections.append(body.rstrip())
+        sections.append("")
+
+    if not sections:
+        return []
+    return ["", st.t("cfg.section.storage_backends"), ""] + sections
 
 
 def _component_sections(st) -> list[str]:

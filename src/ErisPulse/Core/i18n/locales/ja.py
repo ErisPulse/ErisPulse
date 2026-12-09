@@ -463,7 +463,6 @@ TRANSLATIONS = {
     "core.storage.sync_in_async_strict": "厳格モード：非同期コンテキストからの同期ストレージ API 呼び出しは禁止されています（{callsite}）—— 対応する a 接頭辞の非同期メソッド（aget / aset / aExecute など）を使用してください",
     "core.storage.sync_in_async_bridge_timeout": "同期ストレージ呼び出しのブリッジ待ちがタイムアウト（上限 {wait}s）：呼び出し点 {callsite} は fail-soft で返りました —— a 接頭辞の非同期メソッドに切り替えるか framework.sync_in_async_bridge_wait を上げてください",
     "core.storage.txn_slow": "トランザクションが {duration}s 間ロックを保持しました（閾値 {threshold}s、開始位置：{frames}）——長いトランザクションは他の書き込みをブロックします（busy_timeout が尽きると database is locked）。トランザクションの分割や重い処理のトランザクション外への移動を検討してください",
-    "core.storage.busy_timeout_invalid": "storage.sqlite.busy_timeout の設定が無効です（{value}）、既定値 {fallback}ms にフォールバックしました",
     # ==================== 設定管理 ====================
     "core.config.migrate_failed": "設定ファイルの移行に失敗しました: {error}",
     "core.config.emit_failed": "config.updated イベントの発行に失敗しました（購読者はこの変更を検知できません）: {error}",

@@ -260,11 +260,21 @@ LOG_RICH_THEME: Final[dict] = {
 
 # WAL (Write-Ahead Logging) 模式，允许读写并发。
 # 修改影响: 设为 DELETE 模式可提升单线程写入性能，但会阻塞读操作。
-SQLITE_JOURNAL_MODE: Final[str] = "PRAGMA journal_mode=WAL"
+# 配置项: ErisPulse.storage.sqlite.journal_mode（默认值即本常量）。
+SQLITE_DEFAULT_JOURNAL_MODE: Final[str] = "WAL"
+# journal_mode 配置项的合法取值域（SQLite PRAGMA 取值；表单选项与运行期校验同源）
+SQLITE_JOURNAL_MODES: Final[tuple[str, ...]] = (
+    "WAL", "DELETE", "TRUNCATE", "PERSIST", "MEMORY", "OFF",
+)
 
 # 同步模式。NORMAL 在 WAL 模式下安全且更快。
 # 修改影响: 设为 FULL 更安全（断电不丢数据），但写入更慢。
-SQLITE_SYNCHRONOUS_MODE: Final[str] = "PRAGMA synchronous=NORMAL"
+# 配置项: ErisPulse.storage.sqlite.synchronous_mode（默认值即本常量）。
+SQLITE_DEFAULT_SYNCHRONOUS_MODE: Final[str] = "NORMAL"
+# synchronous_mode 配置项的合法取值域（SQLite PRAGMA 取值；表单选项与运行期校验同源）
+SQLITE_SYNCHRONOUS_MODES: Final[tuple[str, ...]] = (
+    "NORMAL", "FULL", "EXTRA", "OFF",
+)
 
 # SQLite 写锁等待上限（毫秒，PRAGMA busy_timeout）。
 # 使用位置: Core/storage/sqlite.py -> _apply_pragmas()（每个连接应用）。
@@ -1886,8 +1896,10 @@ __all__ = [
     "ROUTER_STARTUP_POLL_INTERVAL_SECS",
     "ROUTER_PORT_PROBE_TIMEOUT_SECS",
     "SQLITE_BUSY_TIMEOUT_MS",
-    "SQLITE_JOURNAL_MODE",
-    "SQLITE_SYNCHRONOUS_MODE",
+    "SQLITE_DEFAULT_JOURNAL_MODE",
+    "SQLITE_DEFAULT_SYNCHRONOUS_MODE",
+    "SQLITE_JOURNAL_MODES",
+    "SQLITE_SYNCHRONOUS_MODES",
     "STORAGE_SYNC_IN_ASYNC_WARN_COOLDOWN_SECS",
     "STRICT_SYNC_IN_ASYNC_DEFAULT",
     "SYNC_IN_ASYNC_BRIDGE_WAIT_SECS",

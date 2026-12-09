@@ -12,9 +12,12 @@ ErisPulse PostgreSQL 存储后端（asyncpg 异步原生实现）
 """
 
 import re
+from dataclasses import dataclass, field
 from typing import Any
 
+from ..Bases.config_schema import BaseConfig
 from ..Bases.errors import StorageUnreachableError
+from ..Bases.i18n_schema import BaseI18n, I18nKey
 from ..Bases.sql_base import SQLDialect, SQLStorageBase, _SingletonMixin
 from ..constants import (
     DEFAULT_STORAGE_PG_DATABASE,
@@ -28,7 +31,7 @@ from ..constants import (
 from ..i18n import i18n
 from ..logger import logger
 
-__all__ = ["PostgresDialect", "PostgresStorage"]
+__all__ = ["PostgresConfig", "PostgresDialect", "PostgresStorage"]
 
 
 class PostgresDialect(SQLDialect):
@@ -108,6 +111,67 @@ class PostgresDialect(SQLDialect):
         return type(exc).__name__ == "UndefinedTableError"
 
 
+@dataclass
+class PostgresConfig(BaseConfig):
+    """
+    PostgreSQL 连接参数（声明式）
+
+    配置节 ``[ErisPulse.storage.postgres]``；字段即表单，Dashboard / CLI
+    按本类渲染，框架按本类合并默认值。
+    """
+
+    host: str = field(
+        default=DEFAULT_STORAGE_PG_HOST,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.postgres.host", "default": "PostgreSQL 主机地址"},
+            "ui": {"widget": "text", "group": "connection", "order": 1},
+        },
+    )
+    port: int = field(
+        default=DEFAULT_STORAGE_PG_PORT,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.postgres.port", "default": "PostgreSQL 端口"},
+            "ui": {"widget": "number", "group": "connection", "order": 2, "min": 1, "max": 65535},
+        },
+    )
+    user: str = field(
+        default=DEFAULT_STORAGE_PG_USER,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.postgres.user", "default": "PostgreSQL 用户名"},
+            "ui": {"widget": "text", "group": "connection", "order": 3},
+        },
+    )
+    password: str = field(
+        default=DEFAULT_STORAGE_PG_PASSWORD,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.postgres.password", "default": "PostgreSQL 密码"},
+            "secret": True,
+            "ui": {"widget": "password", "group": "connection", "order": 4},
+        },
+    )
+    database: str = field(
+        default=DEFAULT_STORAGE_PG_DATABASE,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.postgres.database", "default": "PostgreSQL 数据库名"},
+            "ui": {"widget": "text", "group": "connection", "order": 5},
+        },
+    )
+    pool_min: int = field(
+        default=DEFAULT_STORAGE_PG_POOL_MIN,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.postgres.pool_min", "default": "连接池最小连接数"},
+            "ui": {"widget": "number", "group": "pool", "order": 6, "min": 0},
+        },
+    )
+    pool_max: int = field(
+        default=DEFAULT_STORAGE_PG_POOL_MAX,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.postgres.pool_max", "default": "连接池最大连接数"},
+            "ui": {"widget": "number", "group": "pool", "order": 7, "min": 1},
+        },
+    )
+
+
 class PostgresStorage(_SingletonMixin, SQLStorageBase):
     # 服务端 MVCC（真并发连接）：sync-in-async 调用走有界线程池而非单桥接循环
     _SUPPORTS_THREAD_BRIDGE = True
@@ -125,24 +189,74 @@ class PostgresStorage(_SingletonMixin, SQLStorageBase):
 
     dialect: SQLDialect = PostgresDialect()
     KV_TABLE_NAME = "config"
+    ConfigClass = PostgresConfig
+
+    class I18nClass(BaseI18n):
+        """PostgreSQL 后端配置项描述（``core.storage.cfg.postgres.*``，属性名即字段名）"""
+
+        host = I18nKey(
+            default="PostgreSQL 主机地址",
+            zh_CN="PostgreSQL 主机地址",
+            zh_TW="PostgreSQL 主機位址",
+            en="PostgreSQL host",
+            ja="PostgreSQL ホスト",
+            ru="Хост PostgreSQL",
+        )
+        port = I18nKey(
+            default="PostgreSQL 端口",
+            zh_CN="PostgreSQL 端口",
+            zh_TW="PostgreSQL 連接埠",
+            en="PostgreSQL port",
+            ja="PostgreSQL ポート",
+            ru="Порт PostgreSQL",
+        )
+        user = I18nKey(
+            default="PostgreSQL 用户名",
+            zh_CN="PostgreSQL 用户名",
+            zh_TW="PostgreSQL 使用者名稱",
+            en="PostgreSQL user",
+            ja="PostgreSQL ユーザー名",
+            ru="Пользователь PostgreSQL",
+        )
+        password = I18nKey(
+            default="PostgreSQL 密码",
+            zh_CN="PostgreSQL 密码",
+            zh_TW="PostgreSQL 密碼",
+            en="PostgreSQL password",
+            ja="PostgreSQL パスワード",
+            ru="Пароль PostgreSQL",
+        )
+        database = I18nKey(
+            default="PostgreSQL 数据库名",
+            zh_CN="PostgreSQL 数据库名",
+            zh_TW="PostgreSQL 資料庫名稱",
+            en="PostgreSQL database name",
+            ja="PostgreSQL データベース名",
+            ru="Имя базы данных PostgreSQL",
+        )
+        pool_min = I18nKey(
+            default="连接池最小连接数",
+            zh_CN="连接池最小连接数",
+            zh_TW="連線池最小連線數",
+            en="Connection pool minimum size",
+            ja="接続プールの最小接続数",
+            ru="Минимальный размер пула соединений",
+        )
+        pool_max = I18nKey(
+            default="连接池最大连接数",
+            zh_CN="连接池最大连接数",
+            zh_TW="連線池最大連線數",
+            en="Connection pool maximum size",
+            ja="接続プールの最大接続数",
+            ru="Максимальный размер пула соединений",
+        )
 
     def __init__(self) -> None:
         if getattr(self, "_initialized", False):
             return
         super().__init__()
 
-        from ...runtime import get_storage_config
-
-        section = get_storage_config().get("postgres", {})
-        self._pg_config = {
-            "host": section.get("host", DEFAULT_STORAGE_PG_HOST),
-            "port": int(section.get("port", DEFAULT_STORAGE_PG_PORT)),
-            "user": section.get("user", DEFAULT_STORAGE_PG_USER),
-            "password": section.get("password", DEFAULT_STORAGE_PG_PASSWORD),
-            "database": section.get("database", DEFAULT_STORAGE_PG_DATABASE),
-            "pool_min": int(section.get("pool_min", DEFAULT_STORAGE_PG_POOL_MIN)),
-            "pool_max": int(section.get("pool_max", DEFAULT_STORAGE_PG_POOL_MAX)),
-        }
+        self._pg_config = self._connection_params(self._load_backend_config())
         # 事务连接 → 所属池映射：释放时归还原池（防池失效重建后 release 进新池）
         self._txn_conn_resource: dict[Any, Any] = {}
 
@@ -158,20 +272,22 @@ class PostgresStorage(_SingletonMixin, SQLStorageBase):
         # 连接参数无法运行时热切换，变更时告警需重启
         self._watch_storage_config(self._check_config_changed)
 
+    @staticmethod
+    def _connection_params(cfg: PostgresConfig) -> dict[str, Any]:
+        """{!--< internal-use >!--} 由配置实例取建连参数（数值字段转 int）"""
+        return {
+            "host": cfg.host,
+            "port": int(cfg.port),
+            "user": cfg.user,
+            "password": cfg.password,
+            "database": cfg.database,
+            "pool_min": int(cfg.pool_min),
+            "pool_max": int(cfg.pool_max),
+        }
+
     def _check_config_changed(self) -> str | None:
         """{!--< internal-use >!--} postgres 连接配置变更检查"""
-        from ...runtime import get_storage_config
-
-        section = get_storage_config().get("postgres", {})
-        current = {
-            "host": section.get("host", DEFAULT_STORAGE_PG_HOST),
-            "port": int(section.get("port", DEFAULT_STORAGE_PG_PORT)),
-            "user": section.get("user", DEFAULT_STORAGE_PG_USER),
-            "password": section.get("password", DEFAULT_STORAGE_PG_PASSWORD),
-            "database": section.get("database", DEFAULT_STORAGE_PG_DATABASE),
-            "pool_min": int(section.get("pool_min", DEFAULT_STORAGE_PG_POOL_MIN)),
-            "pool_max": int(section.get("pool_max", DEFAULT_STORAGE_PG_POOL_MAX)),
-        }
+        current = self._connection_params(self._load_backend_config())
         if current != self._pg_config:
             self._pg_config = current
             return i18n.t("core.config.restart_required", key="storage.postgres")

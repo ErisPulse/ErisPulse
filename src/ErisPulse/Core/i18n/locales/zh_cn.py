@@ -463,7 +463,6 @@ TRANSLATIONS = {
     "core.storage.sync_in_async_strict": "严格模式：异步上下文调用同步存储 API 已被禁止（{callsite}）—— 请改用对应的 a 前缀异步方法（aget / aset / aExecute 等）",
     "core.storage.sync_in_async_bridge_timeout": "同步存储调用桥接等待超时（上限 {wait}s）：调用点 {callsite} 返回 fail-soft —— 请改用 a 前缀异步方法或调大 framework.sync_in_async_bridge_wait",
     "core.storage.txn_slow": "事务持锁 {duration}s 超过阈值 {threshold}s（开启位置：{frames}）——长事务会阻塞其他写入（busy_timeout 耗尽即 database is locked），建议拆短事务或将重活移出事务外",
-    "core.storage.busy_timeout_invalid": "storage.sqlite.busy_timeout 配置无效（{value}），已回退默认 {fallback}ms",
     # ==================== 配置管理 ====================
     "core.config.migrate_failed": "配置文件迁移失败: {error}",
     "core.config.emit_failed": "config.updated 事件广播失败（订阅方将感知不到本次变更）: {error}",
