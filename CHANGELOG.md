@@ -77,7 +77,7 @@
 > 开发版
 
 **版本摘要**
-本版本落地「升级后自动热重载」：框架对已加载模块 / 适配器的来源发行版做文件签名轮询，pip 升级或修改包文件后自动重载对应组件——升级即生效，无需重启或手动 reload。
+本版本落地「升级后自动热重载」：框架对已加载模块 / 适配器的来源发行版做文件签名轮询，pip 升级或修改包文件后自动重载对应组件——升级即生效，无需重启或手动 reload。MySQL / PostgreSQL 存储后端剥离为独立官方包（SQLite 仍内置，extras 兼容入口保留）。
 
 **升级建议**
 - dev 版，建议开发环境先行验证
@@ -87,6 +87,7 @@
 - 仅监控经 entry-points 安装的组件（带发行版信息）；本地插件与运行时注册组件不在监控面
 - 重载失败不回滚签名快照——文件再次变化时自然重试，失败以 WARNING 留痕
 - 轮询为本地文件扫描（mtime/size 快扫 + sha256 确认），不产生任何网络请求；PyPI 远端检测归 CLI（后续版本）
+- 已用 mysql / postgres 存储的用户升级后需补装 ErisPulse-Storage-MySQL / ErisPulse-Storage-Postgres（或经 `ErisPulse[mysql]` / `[postgres]` 安装），配置取值不变；后端包未安装时明确报错并附安装指引，不静默回落 SQLite
 
 ### 新增
 
@@ -108,6 +109,7 @@
 ### 变更
 
 - @wsu2059q
+  - `存储` MySQL / PostgreSQL 后端剥离为独立包 ErisPulse-Storage-MySQL / ErisPulse-Storage-Postgres（entry-points 自动发现，驱动依赖随包声明），SQLite 仍内置；`ErisPulse[mysql]` / `[postgres]` extras 保留为兼容入口，旧导入路径 `ErisPulse.Core.storage.mysql` / `postgres` 保留兼容垫片；后端包未安装时明确报错并附安装指引，不静默回落 SQLite，报错的可用后端列表按注册表动态生成
   - `存储` 驱动入口点组规范为 `erispulse.driver.storage`（驱动层命名：第二字段 driver、第三字段类目），旧组 `erispulse.storage.backends` 兼容扫描，已发布后端包无需改动
   - `存储` `config.full.example` 的存储后端段由各后端声明生成，字段注释跟随界面语言，并补齐此前缺失的 MySQL 字符集与连接池参数
 

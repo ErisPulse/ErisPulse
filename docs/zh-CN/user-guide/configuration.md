@@ -544,13 +544,13 @@ adapters = ["OldAdapter"]
 
 ## 存储配置
 
-2.8.0 起存储引擎支持三种异步后端，**API 完全一致、配置一键切换**：
+存储引擎支持三种异步后端，**API 完全一致、配置一键切换**。SQLite 内置；MySQL / PostgreSQL 自 2.13 起由独立官方后端包提供，`ErisPulse[mysql]` / `ErisPulse[postgres]` extras 保留为兼容入口：
 
 | 后端 | 驱动 | 安装 | 特点 |
 |------|------|------|------|
-| SQLite（默认） | aiosqlite | 开箱即用 | 零配置、单文件、WAL 并发 |
-| MySQL / MariaDB | aiomysql | `pip install ErisPulse[mysql]` | 已有 MySQL 基础设施、多实例共享 |
-| PostgreSQL | asyncpg | `pip install ErisPulse[postgres]` | 事务能力强、高并发 |
+| SQLite（默认） | aiosqlite | 开箱即用（内置） | 零配置、单文件、WAL 并发 |
+| MySQL / MariaDB | aiomysql | `pip install ErisPulse-Storage-MySQL`（或 `pip install ErisPulse[mysql]`） | 已有 MySQL 基础设施、多实例共享 |
+| PostgreSQL | asyncpg | `pip install ErisPulse-Storage-Postgres`（或 `pip install ErisPulse[postgres]`） | 事务能力强、高并发 |
 
 ```toml
 [ErisPulse.storage]
@@ -562,7 +562,7 @@ journal_mode = "WAL"           # 日志模式：WAL / DELETE / TRUNCATE / PERSIS
 synchronous_mode = "NORMAL"    # 同步级别：NORMAL / FULL / EXTRA / OFF
 busy_timeout = 5000            # 写锁等待上限（毫秒，PRAGMA busy_timeout）
 
-[ErisPulse.storage.mysql]      # backend = "mysql" 时生效
+[ErisPulse.storage.mysql]      # backend = "mysql" 时生效（需安装 ErisPulse-Storage-MySQL）
 host = "127.0.0.1"
 port = 3306
 user = "erispulse"
@@ -572,7 +572,7 @@ charset = "utf8mb4"
 pool_min = 1
 pool_max = 10
 
-[ErisPulse.storage.postgres]   # backend = "postgres" 时生效
+[ErisPulse.storage.postgres]   # backend = "postgres" 时生效（需安装 ErisPulse-Storage-Postgres）
 host = "127.0.0.1"
 port = 5432
 user = "erispulse"
@@ -586,18 +586,19 @@ pool_max = 10
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |---------|------|---------|------|
-| backend | string | sqlite | 存储后端注册名：内置 `sqlite` / `mysql` / `postgres`，或已安装的外部存储后端；切换零代码改动 |
+| backend | string | sqlite | 存储后端注册名：内置 `sqlite`；`mysql` / `postgres` 安装对应独立包后可用；或已安装的外部存储后端。切换零代码改动；指向未安装后端时明确报错，不静默回落 sqlite |
 | use_global_db | boolean | false | 仅 SQLite：是否使用包内全局数据库而非项目独立数据库 |
 | storage.sqlite.journal_mode | string | WAL | 仅 SQLite：日志模式（不区分大小写），`WAL` 支持并发读写；其余取值与风险见[存储后端](../advanced/storage-backends.md#连接参数) |
 | storage.sqlite.synchronous_mode | string | NORMAL | 仅 SQLite：同步级别（不区分大小写），`NORMAL` 兼顾速度与安全 |
 | storage.sqlite.busy_timeout | int | 5000 | 仅 SQLite：写锁等待上限（毫秒，PRAGMA busy_timeout）；调大延长写锁排队耐心，改动需重启生效 |
-| storage.mysql.* | table | 见上 | MySQL 连接参数（host / port / user / password / database / charset / pool_min / pool_max） |
-| storage.postgres.* | table | 见上 | PostgreSQL 连接参数（host / port / user / password / database / pool_min / pool_max） |
+| storage.mysql.* | table | 见上 | MySQL 连接参数（host / port / user / password / database / charset / pool_min / pool_max）；需安装 ErisPulse-Storage-MySQL |
+| storage.postgres.* | table | 见上 | PostgreSQL 连接参数（host / port / user / password / database / pool_min / pool_max）；需安装 ErisPulse-Storage-Postgres |
 
 也支持环境变量覆盖（Docker / 12-factor）：`ErisPulse.storage.postgres.host` → `ERISPULSE_STORAGE_POSTGRES_HOST`。
 
 > [!TIP]
 > - 连接参数变更后需重启框架生效；连接池创建瞬时失败会自动指数退避重试
+> - 已用 mysql / postgres 的用户升级到 2.13 后需补装对应独立包（或经 extras 安装），配置取值不变
 > - 切换后端前可用验证脚本自检：`python tests/devs/test_storage_backend_verify.py --backend mysql`
 > - 事务 / 方言差异 / 自定义后端等完整说明见[存储后端](../advanced/storage-backends.md)
 
