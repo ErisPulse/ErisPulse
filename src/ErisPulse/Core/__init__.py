@@ -47,6 +47,8 @@ from .Bases import (
     ConnectionNotFoundError,
     ConnectionPermissionError,
     ConnectionRegistryError,
+    FileError,
+    FileNotFoundError,
     HTTPStatusError,
     InteractionCancelled,
     InteractionError,
@@ -73,6 +75,7 @@ from .client import Client, HttpResponse, ClientWebSocket
 from .client import HttpClient  # 向后兼容别名
 from .connections import BroadcastResult, ConnectionManager, connections
 from .storage import storage, StorageManager
+from .file import FileManager, file
 from .logger import logger, Logger, LoggerChild
 from .module import module, ModuleManager
 from .router import router, RouterManager, RouteGroup
@@ -151,6 +154,9 @@ __all__ = [
     "Depends",  # 依赖注入声明标记
     "ErisPulseError",  # ErisPulse 错误基类
     "Event",  # 事件模块包
+    "FileError",  # 文件资源异常基类
+    "FileNotFoundError",  # 文件不存在异常
+    "FileManager",  # 文件资源管理器类
     "HTTPStatusError",  # HTTP 状态错误基类
     "HttpClient",  # HTTP 客户端类（向后兼容别名）
     "HttpRequest",  # HTTP 请求类
@@ -206,6 +212,7 @@ __all__ = [
     "compile_text_matcher",  # 统一文本匹配（pattern/regex）
     "env",  # 存储管理器别名（= storage，v1 遗留名）
     "extract_text",  # 事件纯文本提取
+    "file",  # 文件资源模块单例（OB12 文件模型默认后端）
     "i18n",  # 国际化模块单例
     "lifecycle",  # 生命周期模块单例
     "logger",  # 日志模块单例

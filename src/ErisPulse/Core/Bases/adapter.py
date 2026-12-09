@@ -1342,6 +1342,11 @@ class BaseAdapter(ABC):
     I18nClass: type | None = None
     EventMixin: type | None = None
 
+    # 原生文件资源能力声明：True 时 upload_file / get_file（非 ep: id）透传
+    # 适配器实现；False 时由框架默认文件后端（Core/file.py）接管。
+    # ep: 前缀的框架 file_id 始终由框架解析，与本声明无关。
+    _SUPPORTS_NATIVE_FILE: bool = False
+
     # ==================== 依赖声明（2.8.0+，可选） ====================
     # 硬依赖：缺失时不启动本适配器（警告并跳过）。
     #   depends = {"adapters": ["onebot11"], "modules": ["SomeModule"]}

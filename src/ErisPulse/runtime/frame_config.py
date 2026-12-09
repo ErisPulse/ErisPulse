@@ -19,6 +19,11 @@ from ..Core.constants import (
     DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS,
     DEFAULT_COMMAND_MUST_AT_BOT,
     DEFAULT_COMMAND_PREFIX,
+    DEFAULT_FILE_DIR,
+    DEFAULT_FILE_ENABLED,
+    DEFAULT_FILE_INBOUND_PIN,
+    DEFAULT_FILE_QUOTA_MB,
+    DEFAULT_FILE_TTL_HOURS,
     DEFAULT_I18N_LANGUAGE,
     DEFAULT_INTERACTION_CHECKPOINT_TTL_SECS,
     DEFAULT_LOG_BACKUP_COUNT,
@@ -96,6 +101,19 @@ DEFAULT_ERISPULSE_CONFIG = {
         # 注册的后端；各后端的连接参数子表 storage.<后端名> 由其 ConfigClass 声明折叠
         "backend": DEFAULT_STORAGE_BACKEND,
         "use_global_db": DEFAULT_USE_GLOBAL_DB,
+    },
+    # 文件资源模型（file）：OB12 upload_file / get_file 的框架默认后端。
+    # enabled: 总开关（false 时文件动作回到适配器透传）；
+    # dir: 本地后端存储目录（内容寻址 sha256 去重）；
+    # quota_mb: 目录容量上限（MB，0 = 不限，超限按最久未访问淘汰）；
+    # ttl_hours: 过期时间（小时，0 = 永不过期，按最后访问时间惰性清理）；
+    # inbound_pin: 入站文件资源钉住（本阶段仅声明，不实现钉住逻辑）。
+    "file": {
+        "enabled": DEFAULT_FILE_ENABLED,
+        "dir": DEFAULT_FILE_DIR,
+        "quota_mb": DEFAULT_FILE_QUOTA_MB,
+        "ttl_hours": DEFAULT_FILE_TTL_HOURS,
+        "inbound_pin": DEFAULT_FILE_INBOUND_PIN,
     },
     "modules": {},
     "adapters": {},
@@ -667,6 +685,15 @@ def get_storage_config() -> dict[str, Any]:
     return get_config("storage")
 
 
+def get_file_config() -> dict[str, Any]:
+    """
+    获取文件资源模型配置（``ErisPulse.file`` 节）
+
+    :return: 文件配置字典（enabled / dir / quota_mb / ttl_hours / inbound_pin）
+    """
+    return get_config("file")
+
+
 def get_event_config() -> dict[str, Any]:
     """
     获取事件系统配置
@@ -709,6 +736,7 @@ __all__ = [
     "get_erispulse_config",
     "get_event_config",
     "get_event_config_value",
+    "get_file_config",
     "get_framework_config",
     "get_framework_value",
     "get_i18n_config",

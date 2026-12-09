@@ -29,6 +29,8 @@ ErisPulseError                      # 所有框架异常的基类
 ├── StorageError                    # 存储异常基类（Core/storage）
 │   ├── StorageOperationError       # 存储操作执行失败（2.12 起写路径默认抛出）
 │   └── StorageUnreachableError     # 存储后端不可达（建池重试耗尽：数据库不可达/凭据错误）
+├── FileError                       # 文件资源异常基类（Core/file，2.13+）
+│   └── FileNotFoundError           # 文件不存在（file_id 未登记/已清理，或上传源路径不存在）
 ├── InteractionError                # 交互会话异常基类（Core/Event/interaction）
 │   ├── InteractionCancelled        # 挂起的等待/租约被取消（wait_reply 上层转为返回 None）
 │   └── SessionOccupiedError        # 会话互斥租约被占用（hold() 获取失败）
@@ -57,6 +59,7 @@ ErisPulseError                      # 所有框架异常的基类
 | `ConnectionPermissionError` | `.connection_id` 目标连接 id、`.owner` 连接归属 owner |
 | `StorageUnreachableError` | `.backend` 后端名（sqlite/mysql/postgres）、`.cooldown` 冷却秒数 |
 | `StorageOperationError` | `.operation` 操作名（set/delete/clear/set_multi/transaction_begin）、`.key` 操作键 |
+| `FileNotFoundError` | `.file_id` 查找的文件 ID 或源路径 |
 | `ModuleCallError`（含子类） | `.module` 目标模块名、`.method` 目标方法名 |
 | `ModuleCallTimeoutError` | 继承 `.module/.method`，另有 `.timeout` 超时时限（秒） |
 | `InteractionCancelled` | `.reason` 取消原因、`.wait_key` 会话键 |
@@ -127,6 +130,28 @@ except ClientTimeoutError:
 >   并发长事务无限死等属框架缺陷，必须可观测
 
 连接失败行为详见[存储后端 → 连接失败行为](storage-backends.md#连接失败行为)。
+
+### File 系列 — `Core/file.py`（2.13+）
+
+`sdk.file`（FileManager）与 `adapter.Api.upload_file / get_file` 的框架默认实现抛出；
+经 Api DSL 调用时异常已转换为标准失败响应（10001 / 10004 / 34600），业务代码直接
+使用 `sdk.file` 时才需要捕获：
+
+| 异常 | 发生位置 | 典型场景 |
+|------|----------|----------|
+| `FileError` | `sdk.file.store` / `resolve` / `cleanup` | 后端禁用 / URL 下载失败 / SHA256 校验和不匹配 / 写入失败 / 单文件超配额 / 非框架 id |
+| `FileNotFoundError` | `sdk.file.resolve` / `store(type="path")` | file_id 未登记或已被配额淘汰、TTL 过期清理；上传源路径不存在 |
+
+```python
+from ErisPulse.Core import FileError, FileNotFoundError
+
+try:
+    info = await sdk.file.resolve(file_id, "data")
+except FileNotFoundError:
+    ...  # 资源已过期或被淘汰
+except FileError as e:
+    ...  # 下载 / 校验 / 写入失败
+```
 
 ### Interaction — `Core/Event/interaction.py`
 

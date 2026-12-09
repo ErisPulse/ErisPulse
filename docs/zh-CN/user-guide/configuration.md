@@ -602,6 +602,32 @@ pool_max = 10
 > - 切换后端前可用验证脚本自检：`python tests/devs/test_storage_backend_verify.py --backend mysql`
 > - 事务 / 方言差异 / 自定义后端等完整说明见[存储后端](../advanced/storage-backends.md)
 
+## 文件资源配置（file）
+
+OneBot12 文件模型（`upload_file` / `get_file`）的框架默认后端（`sdk.file`，内置 local 后端）：
+
+```toml
+[ErisPulse.file]
+enabled = true
+dir = "config/files"
+quota_mb = 512
+ttl_hours = 168
+inbound_pin = false
+```
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|---------|------|---------|------|
+| enabled | boolean | true | 框架默认文件后端总开关（false 时文件动作回到适配器透传） |
+| dir | string | config/files | 本地后端存储目录（内容寻址 sha256 去重；相对项目根目录） |
+| quota_mb | int | 512 | 目录容量上限（MB，0 = 不限；超限按最久未访问淘汰） |
+| ttl_hours | int | 168 | 文件过期时间（小时，自最后访问起算；0 = 永不过期，惰性清理） |
+| inbound_pin | boolean | false | 钉住入站文件资源（本阶段仅声明，暂不实现钉住逻辑） |
+
+> - 框架签发的 `file_id` 形如 `ep:<sha256>`（同内容同 id）；`ep:` 前缀的 id 由框架解析，平台原生 id 由产生它的适配器解析
+> - 声明原生文件能力（`_SUPPORTS_NATIVE_FILE = True`）的适配器不受本节影响，动作照旧透传
+> - 各项取值在每次文件操作时读取，热更新即时生效；`dir` 变更后已有文件不随配置迁移
+> - 动作契约与返回码见 [API 动作标准 §3.5](../standards/api-action-spec.md)
+
 ## Web 服务与路由配置
 
 Web 服务器与路由（`[ErisPulse.server]` / `[ErisPulse.router]`）的完整配置项——host / port / auto_start / ssl、CORS 与安全头（`router.cors.*` / `router.security.*`，变更需重启）、接口限流（`router.rate_limit.*`，`rate_limit_trust_proxy` 决定限流以代理头还是对端地址为限流键，反代部署时务必核对）——见[路由系统](../advanced/router.md)与[部署指南](deployment.md)。

@@ -19,12 +19,14 @@ import re
 from pathlib import Path
 from typing import Any
 
+from ..Core.Bases.config_schema import dataclass_to_toml_with_comments
+from ..Core.file import FileConfig
 from .frame_config import DEFAULT_ERISPULSE_CONFIG
 
 FULL_EXAMPLE_FILENAME = "config.full.example"
 
 # 生成器版本：模板/静态段结构变化时递增，驱动带标记文件的一次性刷新
-_GEN = 12
+_GEN = 13
 
 # 首行标记前缀（语言无关，供自动刷新判定）
 _MARKER_PREFIX = "# ErisPulse full config reference (auto-maintained by framework, gen="
@@ -102,6 +104,9 @@ def render_full_example(adapter_list=None, st=None) -> str:
 
     # ---- 存储后端声明式配置段 ----
     lines.extend(_storage_backend_sections(st))
+
+    # ---- 文件资源模型声明式配置段 ----
+    lines.extend(_file_section(st))
 
     lines.extend(
         [
@@ -244,6 +249,29 @@ def _storage_backend_sections(st: Any) -> list[str]:
     if not sections:
         return []
     return ["", st.t("cfg.section.storage_backends"), ""] + sections
+
+
+def _file_section(st: Any) -> list[str]:
+    """
+    渲染文件资源模型的声明式配置段（``[ErisPulse.file]``）
+
+    字段、默认值与注释来自 ``FileConfig`` 声明，字段注释按当前语言解析。
+
+    :param st: ScaffoldText 文案工具实例
+    :return: 行列表（渲染失败时为空）
+    """
+    try:
+        body = dataclass_to_toml_with_comments(
+            FileConfig,
+            include_example=True,
+            resolve_i18n=True,
+            _prefix="ErisPulse.file.",
+        )
+    except Exception:
+        return []
+    if not body.strip():
+        return []
+    return ["", st.t("cfg.section.file"), "", "[ErisPulse.file]", body.rstrip(), ""]
 
 
 def _component_sections(st) -> list[str]:

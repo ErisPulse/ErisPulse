@@ -31,6 +31,7 @@ from .Core import (
     scope,
     storage,
     transcript,
+    file,
 )
 
 # ==================== 管理器类 ====================
@@ -39,6 +40,7 @@ from .Core import (
     BroadcastResult,
     ConfigManager,
     ConnectionManager,
+    FileManager,
     I18nManager,
     LifecycleManager,
     Logger,
@@ -113,6 +115,8 @@ from .Core import (
     ConnectionPermissionError,
     ConnectionRegistryError,
     ErisPulseError,
+    FileError,
+    FileNotFoundError,
     HTTPStatusError,
     InteractionCancelled,
     InteractionError,
@@ -284,11 +288,13 @@ __all__ = [
     "scope",
     "storage",
     "transcript",
+    "file",
     # 管理器类
     "AdapterManager",
     "BroadcastResult",
     "ConfigManager",
     "ConnectionManager",
+    "FileManager",
     "I18nManager",
     "LifecycleManager",
     "Logger",
@@ -352,6 +358,8 @@ __all__ = [
     "ConnectionPermissionError",
     "ConnectionRegistryError",
     "ErisPulseError",
+    "FileError",
+    "FileNotFoundError",
     "HTTPStatusError",
     "InteractionCancelled",
     "InteractionError",

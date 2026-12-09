@@ -45,6 +45,7 @@ if TYPE_CHECKING:
     from .Core import (
         AdapterManager,
         ConfigManager,
+        FileManager,
         I18nManager,
         LifecycleManager,
         Logger,
@@ -92,6 +93,7 @@ def _resolve_core(attr: str):
         "logger": ("ErisPulse.Core", "logger"),
         "storage": ("ErisPulse.Core", "storage"),
         "env": ("ErisPulse.Core", "env"),
+        "file": ("ErisPulse.Core", "file"),
         "config": ("ErisPulse.Core", "config"),
         "i18n": ("ErisPulse.Core", "i18n"),
         "adapter": ("ErisPulse.Core", "adapter"),
@@ -125,6 +127,7 @@ _CORE_ATTR_NAMES = {
     "logger",
     "storage",
     "env",
+    "file",
     "config",
     "i18n",
     "adapter",
@@ -162,6 +165,7 @@ class SDK:
     - logger: 日志管理器
     - storage: 存储管理器
     - env: 存储管理器别名
+    - file: 文件资源管理器（OB12 文件模型默认后端）
     - config: 配置管理器
     - i18n: 国际化管理器
     - adapter: 适配器管理器
@@ -189,6 +193,7 @@ class SDK:
     logger: Logger
     storage: StorageManager
     env: StorageManager
+    file: FileManager
     config: ConfigManager
     i18n: I18nManager
     adapter: AdapterManager
