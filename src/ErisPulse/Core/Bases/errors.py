@@ -214,6 +214,30 @@ class StorageUnreachableError(StorageError):
         super().__init__(message or "storage unreachable")
 
 
+class FileError(ErisPulseError):
+    """
+    文件资源异常基类
+
+    框架文件模型（``ErisPulse.Core.file`` / ``sdk.file``）相关的异常基类：
+    文件写入失败、配额超限、校验和不匹配、下载失败、后端不可用等。
+    """
+
+
+class FileNotFoundError(FileError):
+    """
+    文件不存在
+
+    按 file_id 解析失败（未登记 / 已被配额淘汰或过期清理），或上传源路径
+    不存在时抛出。
+
+    :attribute file_id: 查找的文件 ID 或源路径
+    """
+
+    def __init__(self, file_id: str = "", message: str = ""):
+        self.file_id = file_id
+        super().__init__(message or f"file not found: {file_id!r}")
+
+
 class InteractionError(ErisPulseError):
     """
     交互会话异常基类
@@ -414,6 +438,8 @@ __all__ = [
     "ConnectionPermissionError",
     "ConnectionRegistryError",
     "ErisPulseError",
+    "FileError",
+    "FileNotFoundError",
     "HTTPStatusError",
     "InteractionCancelled",
     "InteractionError",

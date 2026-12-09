@@ -187,7 +187,7 @@ def _load_entrypoint_backends() -> None:
                 )
 
 
-# 内置 sqlite 自注册（mysql / postgres 等外部包经 entry-points 组 erispulse.driver.storage 同款注册）
+# 内置 sqlite 后端注册
 register_storage_backend("sqlite", SQLiteStorage)
 
 

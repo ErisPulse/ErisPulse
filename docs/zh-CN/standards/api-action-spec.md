@@ -7,7 +7,7 @@
 
 > **覆盖范围**：OneBot12 标准动作中，`ApiDSL` 提供用户 / 群组 / 频道（Guild）/
 > 消息管理 / 元（Meta）常规接口的强类型方法（`send_message` 由
-> `SendDSL.Raw_ob12` 承担）。文件资源动作具有调用入口，但框架尚无统一默认实现，见 §3.5。
+> `SendDSL.Raw_ob12` 承担）。文件资源动作（upload_file / get_file）框架默认可用，见 §3.5。
 > 平台扩展动作经 `Api.call("prefix.action", ...)` 调用。
 > 规范中的 31 个动作均有 SDK 调用入口：用户 3、群组 6、频道 12、消息 2、文件 4、元动作 4；
 > 两个分片动作按阶段拆成 Python 方法。入口存在不代表具体适配器支持，必须核对实际实现与 `get_supported_actions`。
@@ -96,11 +96,12 @@ OneBot12 频道体系分两级：**频道（guild）** 与 **子频道（channel
 
 ### 3.5 文件资源操作
 
-> [!WARNING]
-> **当前实现边界**：文件模型是 OneBot12 基线的一部分，SDK 已提供调用入口，默认委托适配器实现；框架尚无统一的默认文件资源后端。
-> `file_id` 必须交给产生该引用的实现解析，不能仅凭消息段里存在这个字段，就认定当前适配器可以下载或跨账户复用该资源。
-> 适配器可以实现原生文件动作；未实现动作时返回 `10002 Unsupported Action`。
-> 动作已实现但不支持所请求的获取方式时，按规范返回 `10004 Unsupported Param`，不要返回不可访问的 URL 或路径。
+> [!TIP]
+> **框架默认可用**：`upload_file` / `get_file` 由框架默认文件后端（`sdk.file`，内置 local 后端）兜底——适配器未声明原生文件能力（`_SUPPORTS_NATIVE_FILE = False`，默认值）时零配置可用，收 / 取闭环。
+> 声明原生文件能力（`_SUPPORTS_NATIVE_FILE = True`）的适配器行为不变：动作透传适配器实现。
+> 框架签发的 `file_id` 形如 `ep:<sha256>`（内容寻址，同内容同 id）；`ep:` 前缀的 id 无论当前适配器是谁都由框架解析。平台原生 id 不带前缀，必须交给产生该引用的适配器解析，不能仅凭消息段里存在这个字段，就认定当前适配器可以下载或跨账户复用该资源。
+> 适配器未声明原生文件能力且收到非 `ep:` id 时返回 `10002 Unsupported Action`；动作已实现但不支持所请求的获取方式时，按规范返回 `10004 Unsupported Param`，不要返回不可访问的 URL 或路径（框架 local 后端支持 `path` / `data`，不产出 URL）。
+> 配置节 `[ErisPulse.file]`：`enabled`（默认 true，false 时回到适配器透传）/ `dir` / `quota_mb` / `ttl_hours` / `inbound_pin`（仅声明）。
 >
 > `SendDSL.File(file, filename)` 仍是 URL / 路径 / 字节的直传便利入口（见[发送方法规范](send-method-spec.md)），不等同于 `upload_file` 已完成资源登记。
 
@@ -109,7 +110,7 @@ OneBot12 频道体系分两级：**频道（guild）** 与 **子频道（channel
 | 方法 | OB12 动作 | 参数 | data 返回 |
 |------|----------|------|----------|
 | `upload_file(*, type, name, ...)` | `upload_file` | `type`, `name`, `url`/`path`/`data`, `headers?`, `sha256?` | `file_id` |
-| `get_file(file_id, type)` | `get_file` | `file_id: str`, `type: str` | `name`, `url`/`path`/`data` |
+| `get_file(file_id, type)` | `get_file` | `file_id: str`, `type: str` | `name`, `sha256`（框架默认后端）, `url`/`path`/`data` |
 
 `upload_file` 的 `type` 参数：
 - `"url"`：通过 URL 上传（需提供 `url`）
