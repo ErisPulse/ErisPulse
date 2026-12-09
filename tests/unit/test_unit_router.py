@@ -6,13 +6,14 @@
 
 import asyncio
 import importlib
+import inspect
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
 from fastapi import WebSocket
 
-from ErisPulse.Core.router import RouterManager, router
+from ErisPulse.Core.router import FuncMiddleware, RouteGroup, RouterManager, router
 from ErisPulse.runtime.context import current_owner
 
 # importlib.import_module 返回真实子模块（Core.router 包属性被 RouterManager 单例遮蔽）
@@ -1430,3 +1431,47 @@ class TestSingleParamRegistration:
             return {}
 
         assert "/ExplicitMod/x" in router_manager._http_routes.get("ExplicitMod", {})
+
+
+# ==================== 公共契约守护 ====================
+
+
+def _public_method_names(cls):
+    """收集类自身定义的公共方法名（含 __init__）"""
+    return sorted(
+        name
+        for name, member in vars(cls).items()
+        if inspect.isfunction(member) and (not name.startswith("_") or name == "__init__")
+    )
+
+
+class TestPublicContract:
+    """公共方法签名标注与 docstring 契约守护"""
+
+    @staticmethod
+    def _assert_contract(target_cls, name):
+        method = getattr(target_cls, name)
+        signature = inspect.signature(method)
+        doc = inspect.getdoc(method)
+        assert doc and ":return:" in doc
+        assert signature.return_annotation is not inspect.Signature.empty
+        for parameter in signature.parameters.values():
+            if parameter.name == "self":
+                continue
+            assert parameter.annotation is not inspect.Parameter.empty
+            assert f":param {parameter.name}:" in doc
+
+    @pytest.mark.parametrize("name", _public_method_names(RouterManager))
+    def test_router_manager_public_methods_declare_types_and_docstring_contracts(self, name):
+        """RouterManager 公共方法：全参数/返回值类型标注 + :param/:return 契约"""
+        self._assert_contract(RouterManager, name)
+
+    @pytest.mark.parametrize("name", _public_method_names(RouteGroup))
+    def test_route_group_public_methods_declare_types_and_docstring_contracts(self, name):
+        """RouteGroup 公共方法：全参数/返回值类型标注 + :param/:return 契约"""
+        self._assert_contract(RouteGroup, name)
+
+    @pytest.mark.parametrize("name", _public_method_names(FuncMiddleware))
+    def test_func_middleware_public_methods_declare_types_and_docstring_contracts(self, name):
+        """FuncMiddleware 公共方法：全参数/返回值类型标注 + :param/:return 契约"""
+        self._assert_contract(FuncMiddleware, name)
