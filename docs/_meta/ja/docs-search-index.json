@@ -728,20 +728,20 @@
         "title": "2. ログ記録"
       }
     ],
+    "2. ロード層：Loader": [
+      {
+        "document": "advanced/startup.md",
+        "line": 111,
+        "level": 3,
+        "title": "2. ロード層：Loader"
+      }
+    ],
     "2. 入力の検証": [
       {
         "document": "developer-guide/modules/best-practices.md",
         "line": 447,
         "level": 3,
         "title": "2. 入力の検証"
-      }
-    ],
-    "2. 加載層：Loader": [
-      {
-        "document": "advanced/startup.md",
-        "line": 111,
-        "level": 3,
-        "title": "2. 加載層：Loader"
       }
     ],
     "2. 基礎レスポンス構造": [
@@ -1568,12 +1568,12 @@
         "title": "4. `self`フィールドの自動発見"
       }
     ],
-    "4. アダプターの起動": [
+    "4. アダプタの起動": [
       {
         "document": "advanced/startup.md",
         "line": 174,
         "level": 3,
-        "title": "4. アダプターの起動"
+        "title": "4. アダプタの起動"
       }
     ],
     "4. イメージを公開する": [
@@ -4242,20 +4242,20 @@
         "title": "SDK デバッグ"
       }
     ],
-    "SDK トップレベルエントリ一覧": [
-      {
-        "document": "advanced/startup.md",
-        "line": 12,
-        "level": 2,
-        "title": "SDK トップレベルエントリ一覧"
-      }
-    ],
     "SDKとの関係": [
       {
         "document": "ecosystem/app.md",
         "line": 85,
         "level": 2,
         "title": "SDKとの関係"
+      }
+    ],
+    "SDKのトップレベルエントリ": [
+      {
+        "document": "advanced/startup.md",
+        "line": 12,
+        "level": 2,
+        "title": "SDKのトップレベルエントリ"
       }
     ],
     "SDKオブジェクト": [
@@ -6792,6 +6792,14 @@
         "title": "アニメーションの例"
       }
     ],
+    "アンインストールフロー": [
+      {
+        "document": "advanced/startup.md",
+        "line": 354,
+        "level": 2,
+        "title": "アンインストールフロー"
+      }
+    ],
     "アンロード/無効化のクリーンアップシーケンス": [
       {
         "document": "advanced/ownership.md",
@@ -6814,14 +6822,6 @@
         "line": 80,
         "level": 3,
         "title": "アンロードと完全アンロード（purge）"
-      }
-    ],
-    "アンロードフロー": [
-      {
-        "document": "advanced/startup.md",
-        "line": 354,
-        "level": 2,
-        "title": "アンロードフロー"
       }
     ],
     "アーキテクチャ概要": [
@@ -7750,12 +7750,12 @@
         "title": "エラー処理"
       }
     ],
-    "エレガントなシャットダウン": [
+    "エレガントな終了": [
       {
         "document": "advanced/startup.md",
         "line": 332,
         "level": 2,
-        "title": "エレガントなシャットダウン"
+        "title": "エレガントな終了"
       }
     ],
     "エントリーの登録": [
@@ -8898,12 +8898,12 @@
         "title": "スタートアップフローと手動制御"
       }
     ],
-    "スタートアップフローの概要": [
+    "スタートアップフローチャート": [
       {
         "document": "advanced/startup.md",
         "line": 26,
         "level": 2,
-        "title": "スタートアップフローの概要"
+        "title": "スタートアップフローチャート"
       }
     ],
     "ステッカー形式メッセージセグメント (yunhu_user_sticker)": [
@@ -9976,12 +9976,12 @@
         "title": "ハートビートメカニズム"
       }
     ],
-    "ハードリスタートが必要なのはいつか？": [
+    "ハードリスタートが必要な場面": [
       {
         "document": "advanced/startup.md",
         "line": 395,
         "level": 3,
-        "title": "ハードリスタートが必要なのはいつか？"
+        "title": "ハードリスタートが必要な場面"
       }
     ],
     "バインディング継承（merge）": [
@@ -10016,20 +10016,20 @@
         "title": "バックアップ"
       }
     ],
-    "バックエンドの登録（プラグイン可能）": [
-      {
-        "document": "advanced/storage-backends.md",
-        "line": 191,
-        "level": 2,
-        "title": "バックエンドの登録（プラグイン可能）"
-      }
-    ],
     "バックエンドの選択": [
       {
         "document": "advanced/storage-backends.md",
         "line": 20,
         "level": 2,
         "title": "バックエンドの選択"
+      }
+    ],
+    "バックエンド登録（プラグイン可能）": [
+      {
+        "document": "advanced/storage-backends.md",
+        "line": 185,
+        "level": 2,
+        "title": "バックエンド登録（プラグイン可能）"
       }
     ],
     "バックグラウンドタスクの帰属と自動キャンセル": [
@@ -12810,6 +12810,14 @@
         "title": "ローカル開発（パッケージ化不要）"
       }
     ],
+    "ロード失敗時の診断情報": [
+      {
+        "document": "advanced/startup.md",
+        "line": 135,
+        "level": 4,
+        "title": "ロード失敗時の診断情報"
+      }
+    ],
     "ロード戦略": [
       {
         "document": "developer-guide/modules/core-concepts.md",
@@ -13784,14 +13792,6 @@
         "title": "加入/退出イベントのdetail_typeの標準化（0.1.2）"
       }
     ],
-    "加載失敗時の診断情報": [
-      {
-        "document": "advanced/startup.md",
-        "line": 135,
-        "level": 4,
-        "title": "加載失敗時の診断情報"
-      }
-    ],
     "動作メカニズム": [
       {
         "document": "platform-guide/matrix.md",
@@ -14014,6 +14014,14 @@
         "title": "取得方法"
       }
     ],
+    "各ステップの詳細": [
+      {
+        "document": "advanced/startup.md",
+        "line": 54,
+        "level": 2,
+        "title": "各ステップの詳細"
+      }
+    ],
     "各プラットフォームのコールバックイベントマッピング": [
       {
         "document": "standards/standardization-guide.md",
@@ -14036,14 +14044,6 @@
         "line": 75,
         "level": 2,
         "title": "各例外の説明と発生箇所"
-      }
-    ],
-    "各段階の詳細説明": [
-      {
-        "document": "advanced/startup.md",
-        "line": 54,
-        "level": 2,
-        "title": "各段階の詳細説明"
       }
     ],
     "合併転送（オプション、§2.4参照）": [
@@ -14860,12 +14860,12 @@
         "title": "実行時API"
       }
     ],
-    "実行時での細粒度制御": [
+    "実行時の細かい制御": [
       {
         "document": "advanced/startup.md",
         "line": 285,
         "level": 2,
-        "title": "実行時での細粒度制御"
+        "title": "実行時の細かい制御"
       }
     ],
     "実行時オーバーライド API": [
@@ -15704,12 +15704,12 @@
         "title": "拡張プラグイン"
       }
     ],
-    "拡張可能なエクステンションポイント：entry-points": [
+    "拡張ポイント：entry-points": [
       {
         "document": "advanced/startup.md",
         "line": 76,
         "level": 4,
-        "title": "拡張可能なエクステンションポイント：entry-points"
+        "title": "拡張ポイント：entry-points"
       }
     ],
     "拡張機能：追加の機能を追加": [
@@ -17698,12 +17698,12 @@
         "title": "簡単な検索"
       }
     ],
-    "細粒度の重載判定（2.12+）": [
+    "細かい重載判定（2.12+）": [
       {
         "document": "advanced/startup.md",
         "line": 430,
         "level": 4,
-        "title": "細粒度の重載判定（2.12+）"
+        "title": "細かい重載判定（2.12+）"
       }
     ],
     "終了コード 42 の契約": [
@@ -17842,6 +17842,14 @@
         "title": "能力の境界"
       }
     ],
+    "自作 SQL バックエンド": [
+      {
+        "document": "advanced/storage-backends.md",
+        "line": 207,
+        "level": 2,
+        "title": "自作 SQL バックエンド"
+      }
+    ],
     "自分のモジュール / アダプターを書きたい": [
       {
         "document": "quick-start.md",
@@ -17904,14 +17912,6 @@
         "line": 143,
         "level": 2,
         "title": "自動移行（段階2）"
-      }
-    ],
-    "自定义 SQL バックエンド": [
-      {
-        "document": "advanced/storage-backends.md",
-        "line": 213,
-        "level": 2,
-        "title": "自定义 SQL バックエンド"
       }
     ],
     "自定义アイデンティティソース（provider）": [
@@ -19257,7 +19257,7 @@
       },
       {
         "document": "advanced/storage-backends.md",
-        "line": 258,
+        "line": 251,
         "level": 2,
         "title": "関連ドキュメント"
       },

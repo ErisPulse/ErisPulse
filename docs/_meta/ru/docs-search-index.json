@@ -488,12 +488,12 @@
         "title": "2. Module/Command Not Responding"
       }
     ],
-    "2. systemd (Linux сервера)": [
+    "2. systemd (сервер Linux)": [
       {
         "document": "advanced/startup.md",
         "line": 448,
         "level": 4,
-        "title": "2. systemd (Linux сервера)"
+        "title": "2. systemd (сервер Linux)"
       }
     ],
     "2. Базовая структура ответа": [
@@ -2092,14 +2092,6 @@
         "title": "6. Реализация конвертера"
       }
     ],
-    "6. Собственный супервайзер на Python": [
-      {
-        "document": "advanced/startup.md",
-        "line": 491,
-        "level": 4,
-        "title": "6. Собственный супервайзер на Python"
-      }
-    ],
     "6. Спецификация обратного преобразования (OneBot12 → платформа)": [
       {
         "document": "standards/send-method-spec.md",
@@ -2122,6 +2114,14 @@
         "line": 513,
         "level": 2,
         "title": "6. Чек-лист реализации адаптера"
+      }
+    ],
+    "6. Чистый Python пользовательский супервайзер": [
+      {
+        "document": "advanced/startup.md",
+        "line": 491,
+        "level": 4,
+        "title": "6. Чистый Python пользовательский супервайзер"
       }
     ],
     "6.1 Именование полей": [
@@ -3034,12 +3034,12 @@
         "title": "MessageBuilder подробно"
       }
     ],
-    "MySQL (ErisPulse.storage.mysql)": [
+    "MySQL (`ErisPulse.storage.mysql`)": [
       {
         "document": "advanced/storage-backends.md",
         "line": 62,
         "level": 3,
-        "title": "MySQL (ErisPulse.storage.mysql)"
+        "title": "MySQL (`ErisPulse.storage.mysql`)"
       }
     ],
     "OAuth-приложения": [
@@ -3098,12 +3098,12 @@
         "title": "PollingAdapter (HTTP-опрос)"
       }
     ],
-    "PostgreSQL (ErisPulse.storage.postgres)": [
+    "PostgreSQL (`ErisPulse.storage.postgres`)": [
       {
         "document": "advanced/storage-backends.md",
         "line": 76,
         "level": 3,
-        "title": "PostgreSQL (ErisPulse.storage.postgres)"
+        "title": "PostgreSQL (`ErisPulse.storage.postgres`)"
       }
     ],
     "Q1: Почему при отправке `private` нужно преобразовывать в `user`?": [
@@ -3226,12 +3226,12 @@
         "title": "SQL-цепочечный запрос"
       }
     ],
-    "SQLite (ErisPulse.storage.sqlite)": [
+    "SQLite (`ErisPulse.storage.sqlite`)": [
       {
         "document": "advanced/storage-backends.md",
         "line": 45,
         "level": 3,
-        "title": "SQLite (ErisPulse.storage.sqlite)"
+        "title": "SQLite (`ErisPulse.storage.sqlite`)"
       }
     ],
     "Scope": [
@@ -4622,12 +4622,12 @@
         "title": "Асинхронный интерфейс"
       }
     ],
-    "Асинхронный оригинальный API": [
+    "Асинхронный нативный API": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 118,
+        "line": 117,
         "level": 2,
-        "title": "Асинхронный оригинальный API"
+        "title": "Асинхронный нативный API"
       }
     ],
     "Атрибуция сообщений (отправитель и метаданные)": [
@@ -5220,14 +5220,6 @@
         "line": 79,
         "level": 3,
         "title": "Вставка данных"
-      }
-    ],
-    "Встраиваемая точка расширения: entry-points": [
-      {
-        "document": "advanced/startup.md",
-        "line": 76,
-        "level": 4,
-        "title": "Встраиваемая точка расширения: entry-points"
       }
     ],
     "Встроенные значения по умолчанию": [
@@ -6491,7 +6483,7 @@
     "Завершение процесса": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 104,
+        "line": 103,
         "level": 2,
         "title": "Завершение процесса"
       }
@@ -7586,14 +7578,6 @@
         "title": "Когда использовать жесткий перезапуск?"
       }
     ],
-    "Когда использовать ручной запуск?": [
-      {
-        "document": "advanced/startup.md",
-        "line": 275,
-        "level": 3,
-        "title": "Когда использовать ручной запуск?"
-      }
-    ],
     "Когда какое объявление использовать": [
       {
         "document": "developer-guide/orm.md",
@@ -7616,6 +7600,14 @@
         "line": 76,
         "level": 2,
         "title": "Когда перегенерировать"
+      }
+    ],
+    "Когда стоит использовать ручной запуск?": [
+      {
+        "document": "advanced/startup.md",
+        "line": 275,
+        "level": 3,
+        "title": "Когда стоит использовать ручной запуск?"
       }
     ],
     "Кого и когда выбирать": [
@@ -9310,12 +9302,12 @@
         "title": "Обзор архитектуры"
       }
     ],
-    "Обзор верхнего уровня входных точек SDK": [
+    "Обзор верхних входных точек SDK": [
       {
         "document": "advanced/startup.md",
         "line": 12,
         "level": 2,
-        "title": "Обзор верхнего уровня входных точек SDK"
+        "title": "Обзор верхних входных точек SDK"
       }
     ],
     "Обзор исключений": [
@@ -9930,6 +9922,14 @@
         "title": "Общая обработка"
       }
     ],
+    "Общая схема запуска": [
+      {
+        "document": "advanced/startup.md",
+        "line": 26,
+        "level": 2,
+        "title": "Общая схема запуска"
+      }
+    ],
     "Общие интерфейсы": [
       {
         "document": "platform-guide/README.md",
@@ -10000,14 +10000,6 @@
         "line": 164,
         "level": 3,
         "title": "Общий метод request"
-      }
-    ],
-    "Общий обзор цепочки запуска": [
-      {
-        "document": "advanced/startup.md",
-        "line": 26,
-        "level": 2,
-        "title": "Общий обзор цепочки запуска"
       }
     ],
     "Объединённая пересылка": [
@@ -11097,7 +11089,7 @@
     "Отладка \"database is locked\" в SQLite": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 168,
+        "line": 167,
         "level": 2,
         "title": "Отладка \"database is locked\" в SQLite"
       }
@@ -11845,7 +11837,7 @@
     "Поведение при сбое подключения": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 93,
+        "line": 92,
         "level": 2,
         "title": "Поведение при сбое подключения"
       }
@@ -12178,6 +12170,14 @@
         "title": "Подканал (Channel)"
       }
     ],
+    "Подключаемые точки расширения: entry-points": [
+      {
+        "document": "advanced/startup.md",
+        "line": 76,
+        "level": 4,
+        "title": "Подключаемые точки расширения: entry-points"
+      }
+    ],
     "Подключение Claude Desktop": [
       {
         "document": "ecosystem/apimcp.md",
@@ -12266,20 +12266,20 @@
         "title": "Подпись метода"
       }
     ],
-    "Подробное объяснение этапов": [
-      {
-        "document": "advanced/startup.md",
-        "line": 54,
-        "level": 2,
-        "title": "Подробное объяснение этапов"
-      }
-    ],
     "Подробное описание цепочки обработки событий": [
       {
         "document": "architecture.md",
         "line": 108,
         "level": 3,
         "title": "Подробное описание цепочки обработки событий"
+      }
+    ],
+    "Подробное описание этапов": [
+      {
+        "document": "advanced/startup.md",
+        "line": 54,
+        "level": 2,
+        "title": "Подробное описание этапов"
       }
     ],
     "Подробное описание этапов инициализации": [
@@ -12605,7 +12605,7 @@
     "Пользовательское SQL-хранилище": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 208,
+        "line": 207,
         "level": 2,
         "title": "Пользовательское SQL-хранилище"
       }
@@ -13762,6 +13762,14 @@
         "title": "Процесс внесения вклада"
       }
     ],
+    "Процесс выгрузки": [
+      {
+        "document": "advanced/startup.md",
+        "line": 355,
+        "level": 2,
+        "title": "Процесс выгрузки"
+      }
+    ],
     "Процесс запуска и ручное управление": [
       {
         "document": "advanced/startup.md",
@@ -13796,14 +13804,6 @@
         "line": 87,
         "level": 2,
         "title": "Процесс обработки событий"
-      }
-    ],
-    "Процесс отключения": [
-      {
-        "document": "advanced/startup.md",
-        "line": 355,
-        "level": 2,
-        "title": "Процесс отключения"
       }
     ],
     "Процесс подачи заявки": [
@@ -13979,7 +13979,7 @@
     "Различия в поведении диалектов": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 155,
+        "line": 154,
         "level": 2,
         "title": "Различия в поведении диалектов"
       }
@@ -14396,12 +14396,12 @@
         "title": "Регистрация точки входа"
       }
     ],
-    "Регистрация хранилища (подключаемый)": [
+    "Регистрация хранилищ (расширяемые)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 186,
+        "line": 185,
         "level": 2,
-        "title": "Регистрация хранилища (подключаемый)"
+        "title": "Регистрация хранилищ (расширяемые)"
       }
     ],
     "Редактирование и отмена сообщений": [
@@ -14712,20 +14712,20 @@
         "title": "Руководство по стандартизации адаптеров (общее руководство)"
       }
     ],
+    "Руководство по супервайзеру": [
+      {
+        "document": "advanced/startup.md",
+        "line": 417,
+        "level": 3,
+        "title": "Руководство по супервайзеру"
+      }
+    ],
     "Руководство пользователя": [
       {
         "document": "user-guide/README.md",
         "line": 1,
         "level": 1,
         "title": "Руководство пользователя"
-      }
-    ],
-    "Руководство супервайзеров": [
-      {
-        "document": "advanced/startup.md",
-        "line": 417,
-        "level": 3,
-        "title": "Руководство супервайзеров"
       }
     ],
     "Ручная архивация и запись на диск (append / flush)": [
@@ -14866,12 +14866,6 @@
         "title": "Связанная документация"
       },
       {
-        "document": "advanced/startup.md",
-        "line": 509,
-        "level": 2,
-        "title": "Связанная документация"
-      },
-      {
         "document": "advanced/transcript.md",
         "line": 225,
         "level": 2,
@@ -14964,8 +14958,14 @@
         "title": "Связанные документы"
       },
       {
+        "document": "advanced/startup.md",
+        "line": 509,
+        "level": 2,
+        "title": "Связанные документы"
+      },
+      {
         "document": "advanced/storage-backends.md",
-        "line": 252,
+        "line": 251,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -15211,7 +15211,7 @@
     "Семантика ошибок (начиная с 2.12)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 108,
+        "line": 107,
         "level": 2,
         "title": "Семантика ошибок (начиная с 2.12)"
       }
@@ -15342,12 +15342,12 @@
         "title": "Синхронная инициализация"
       }
     ],
-    "Синхронные методы (используйте с осторожностью)": [
+    "Синхронные методы (осторожно)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 139,
+        "line": 138,
         "level": 2,
-        "title": "Синхронные методы (используйте с осторожностью)"
+        "title": "Синхронные методы (осторожно)"
       }
     ],
     "Система интерактивного диалога": [
@@ -17826,12 +17826,12 @@
         "title": "Токены доступа"
       }
     ],
-    "Тонкая перезагрузка по изменению (с 2.12+)": [
+    "Тонкая перезагрузка по изменению (2.12+)": [
       {
         "document": "advanced/startup.md",
         "line": 431,
         "level": 4,
-        "title": "Тонкая перезагрузка по изменению (с 2.12+)"
+        "title": "Тонкая перезагрузка по изменению (2.12+)"
       }
     ],
     "Тонкое управление во время выполнения": [
