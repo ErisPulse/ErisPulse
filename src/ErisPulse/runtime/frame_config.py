@@ -6,7 +6,9 @@ ErisPulse 框架配置管理模块
 
 import copy
 import os
+import sys
 import threading
+from types import ModuleType
 from typing import Any
 
 from ..Core.constants import (
@@ -32,21 +34,6 @@ from ..Core.constants import (
     DEFAULT_SERVER_HOST,
     DEFAULT_SERVER_PORT,
     DEFAULT_STORAGE_BACKEND,
-    DEFAULT_STORAGE_MYSQL_CHARSET,
-    DEFAULT_STORAGE_MYSQL_DATABASE,
-    DEFAULT_STORAGE_MYSQL_HOST,
-    DEFAULT_STORAGE_MYSQL_PASSWORD,
-    DEFAULT_STORAGE_MYSQL_POOL_MAX,
-    DEFAULT_STORAGE_MYSQL_POOL_MIN,
-    DEFAULT_STORAGE_MYSQL_PORT,
-    DEFAULT_STORAGE_MYSQL_USER,
-    DEFAULT_STORAGE_PG_DATABASE,
-    DEFAULT_STORAGE_PG_HOST,
-    DEFAULT_STORAGE_PG_PASSWORD,
-    DEFAULT_STORAGE_PG_POOL_MAX,
-    DEFAULT_STORAGE_PG_POOL_MIN,
-    DEFAULT_STORAGE_PG_PORT,
-    DEFAULT_STORAGE_PG_USER,
     DEFAULT_TRANSCRIPT_ENABLED,
     DEFAULT_TRANSCRIPT_MAX_PER_SESSION,
     DEFAULT_TRANSCRIPT_SELF_ECHO,
@@ -54,12 +41,12 @@ from ..Core.constants import (
     DEFAULT_USE_GLOBAL_DB,
     DEFAULT_WAIT_REPLY_BLOCK,
     DEFAULT_WAIT_REPLY_CMDPASS,
-    SQLITE_BUSY_TIMEOUT_MS,
 )
 
-# 默认配置（framework 节唯一真相源：FrameworkConfig 声明折叠——
-# 经 _framework_defaults 惰性折叠补填，避免 frame_config 顶层导入
-# 触发 Bases 包全量装配；其余节为手写字面量，随 B1-3 逐节迁移）
+# 默认配置。framework 节为导入期占位空表，取值时经 _framework_defaults 由
+# FrameworkConfig 声明折叠补填；storage 节在此只含节级键，后端子表
+# storage.<后端名> 取值时经 _fold_backend_defaults 由各后端的 ConfigClass 声明
+# 折叠补填；其余节为手写字面量
 DEFAULT_ERISPULSE_CONFIG = {
     "server": {
         "host": DEFAULT_SERVER_HOST,
@@ -98,35 +85,10 @@ DEFAULT_ERISPULSE_CONFIG = {
         "exclude_levels": [],
     },
     "storage": {
-        # 存储后端："sqlite"（默认，零配置）/ "mysql" / "postgres"（需安装可选驱动）
+        # 存储后端注册名："sqlite"（默认，零配置）/ "mysql" / "postgres" / 外部包
+        # 注册的后端；各后端的连接参数子表 storage.<后端名> 由其 ConfigClass 声明折叠
         "backend": DEFAULT_STORAGE_BACKEND,
         "use_global_db": DEFAULT_USE_GLOBAL_DB,
-        # SQLite 后端写锁等待上限（毫秒，PRAGMA busy_timeout）；
-        # 应用于每连接 PRAGMA，已打开连接不随配置刷新（改动需重启生效）
-        "sqlite": {
-            "busy_timeout": SQLITE_BUSY_TIMEOUT_MS,
-        },
-        # MySQL 后端连接参数（backend = "mysql" 时生效），需 pip install ErisPulse[mysql]
-        "mysql": {
-            "host": DEFAULT_STORAGE_MYSQL_HOST,
-            "port": DEFAULT_STORAGE_MYSQL_PORT,
-            "user": DEFAULT_STORAGE_MYSQL_USER,
-            "password": DEFAULT_STORAGE_MYSQL_PASSWORD,
-            "database": DEFAULT_STORAGE_MYSQL_DATABASE,
-            "charset": DEFAULT_STORAGE_MYSQL_CHARSET,
-            "pool_min": DEFAULT_STORAGE_MYSQL_POOL_MIN,
-            "pool_max": DEFAULT_STORAGE_MYSQL_POOL_MAX,
-        },
-        # PostgreSQL 后端连接参数（backend = "postgres" 时生效），需 pip install ErisPulse[postgres]
-        "postgres": {
-            "host": DEFAULT_STORAGE_PG_HOST,
-            "port": DEFAULT_STORAGE_PG_PORT,
-            "user": DEFAULT_STORAGE_PG_USER,
-            "password": DEFAULT_STORAGE_PG_PASSWORD,
-            "database": DEFAULT_STORAGE_PG_DATABASE,
-            "pool_min": DEFAULT_STORAGE_PG_POOL_MIN,
-            "pool_max": DEFAULT_STORAGE_PG_POOL_MAX,
-        },
     },
     "modules": {},
     "adapters": {},
@@ -217,7 +179,7 @@ DEFAULT_ERISPULSE_CONFIG = {
     # ttl_hours: 全局过期时间（小时），过期记录惰性清理；
     # self_echo: 入站 bot 回声（self.user_id == user_id，如 OneBot
     #   report-self-message）处理——"bot"=记 role="bot"+meta.self_echo，
-    #   "skip"=不记录，"user"=记 role="user"（旧行为）。
+    #   "skip"=不记录，"user"=记 role="user"。
     "transcript": {
         "enabled": DEFAULT_TRANSCRIPT_ENABLED,
         "max_per_session": DEFAULT_TRANSCRIPT_MAX_PER_SESSION,
@@ -309,10 +271,11 @@ def _ensure_erispulse_config_structure(config_dict: dict[str, Any]) -> dict[str,
     :return: 补全后的完整配置
     """
 
-    # 深度合并配置（framework 节以声明折叠为基线：导入期 DEFAULT 占位空表，
-    # 折叠延迟到本函数——本函数运行时 Core 已完成装配）
+    # framework 节与 storage 后端子表以声明折叠为基线（DEFAULT_ERISPULSE_CONFIG
+    # 中为占位，折叠在本函数执行）
     defaults_effective = dict(DEFAULT_ERISPULSE_CONFIG)
     defaults_effective["framework"] = _framework_defaults()
+    defaults_effective["storage"] = _fold_backend_defaults(DEFAULT_ERISPULSE_CONFIG["storage"])
     for section, default_values in defaults_effective.items():
         if section not in config_dict:
             config_dict[section] = copy.deepcopy(default_values)
@@ -329,6 +292,9 @@ def _ensure_erispulse_config_structure(config_dict: dict[str, Any]) -> dict[str,
                     if isinstance(default_value, dict)
                     else default_value
                 )
+
+    # 上面的循环只在节级补缺失键；已存在的后端子表在此逐字段补齐
+    config_dict["storage"] = _fold_backend_defaults(config_dict["storage"])
 
     return config_dict
 
@@ -347,7 +313,7 @@ def get_erispulse_config() -> dict[str, Any]:
     template = _get_merged_snapshot()
     # 每次返回快照副本（调用方可能就地修改返回值）；模板缓存免去重复的
     # 结构补全遍历——deepcopy 本身不可省（返回值须与模板隔离）。
-    # 环境变量覆盖在副本上每调用应用（保持"运行期改 env 即生效"的原语义）
+    # 环境变量覆盖在副本上每调用应用（运行期改 env 即生效）
     result = copy.deepcopy(template)
     _apply_env_overrides(result, CONFIG_ROOT_KEY)
     return result
@@ -360,7 +326,8 @@ _merged_snapshot: dict[str, Any] | None = None
 _merged_snapshot_lock = threading.Lock()
 # 构建时 getConfig 结果的浅指纹（对象身份 + 顶层/二级键数）：lifecycle 事件
 # 失效之外的兜底——直接操纵 config 单例内部 _cache 的写路径（含测试）不被
-# 事件覆盖，指纹变化即重建
+# 事件覆盖，指纹变化即重建。指纹末位为存储后端注册表版本（后端注册不属于
+# 配置事件，版本变化即重建）
 _merged_snapshot_fingerprint: tuple | None = None
 
 
@@ -379,7 +346,9 @@ def _get_merged_snapshot() -> dict[str, Any]:
     global _merged_snapshot, _merged_snapshot_fingerprint
     config_service = _get_config_service()
     current = config_service.getConfig(CONFIG_ROOT_KEY)
-    fingerprint = _config_fingerprint(current)
+    # 注册表版本取构建前的值：构建期间若有后端注册，下次读取版本不等即重建
+    revision = _backend_registry_revision()
+    fingerprint = _config_fingerprint(current) + (revision,)
     snapshot = _merged_snapshot
     if snapshot is not None and fingerprint == _merged_snapshot_fingerprint:
         return snapshot
@@ -388,7 +357,7 @@ def _get_merged_snapshot() -> dict[str, Any]:
             _merged_snapshot = _build_merged_snapshot()
             _merged_snapshot_fingerprint = _config_fingerprint(
                 config_service.getConfig(CONFIG_ROOT_KEY)
-            )
+            ) + (revision,)
             _subscribe_merged_snapshot_invalidation()
         return _merged_snapshot
 
@@ -399,9 +368,10 @@ def _build_merged_snapshot() -> dict[str, Any]:
 
     # 获取现有配置（deepcopy 避免合并默认值时污染缓存）
     current_config = config_service.getConfig(CONFIG_ROOT_KEY)
-    # framework 节声明折叠补填（导入期占位空表；B1-3 前仅本节走声明源）
     defaults_snapshot = copy.deepcopy(DEFAULT_ERISPULSE_CONFIG)
+    # framework 节与 storage 后端子表声明折叠补填
     defaults_snapshot["framework"] = copy.deepcopy(_framework_defaults())
+    defaults_snapshot["storage"] = _fold_backend_defaults(defaults_snapshot["storage"])
 
     if current_config is None:
         result = defaults_snapshot
@@ -413,6 +383,49 @@ def _build_merged_snapshot() -> dict[str, Any]:
     return result
 
 
+# Core.storage 包的限定名：快照构建只查 sys.modules，不触发其导入
+_STORAGE_PACKAGE_NAME = __name__.rsplit(".", 2)[0] + ".Core.storage"
+
+
+def _loaded_storage_package() -> ModuleType | None:
+    """{!--< internal-use >!--} 已导入的 Core.storage 包；未导入时返回 None（不触发导入）"""
+    return sys.modules.get(_STORAGE_PACKAGE_NAME)
+
+
+def _backend_registry_revision() -> int:
+    """{!--< internal-use >!--} 存储后端注册表版本号（Core.storage 未导入时为 0）"""
+    storage_pkg = _loaded_storage_package()
+    return getattr(storage_pkg, "_REGISTRY_REVISION", 0) if storage_pkg is not None else 0
+
+
+def _fold_backend_defaults(storage_section: dict[str, Any]) -> dict[str, Any]:
+    """
+    {!--< internal-use >!--}
+    storage 节并入已注册后端声明的配置默认值（已有值优先，仅补缺失项）
+
+    每个后端的字段默认值落在 ``storage.<后端名>`` 子表：子表不存在时整表补入，
+    已存在时逐字段补缺失项。只读取已导入的 ``Core.storage`` 包，不触发其导入
+    ——包未导入（Core 装配窗口内）或尚无后端声明时只返回节级键。
+
+    :param storage_section: storage 节（节级键 + 已有的后端子表）
+    :return: 新字典
+    """
+    merged = dict(storage_section)
+    storage_pkg = _loaded_storage_package()
+    get_defaults = getattr(storage_pkg, "backend_config_defaults", None)
+    if get_defaults is None:
+        return merged
+    for backend_name, defaults in get_defaults().items():
+        if not defaults:
+            continue
+        sub_table = dict(defaults)
+        existing = merged.get(backend_name)
+        if isinstance(existing, dict):
+            sub_table.update(existing)
+        merged[backend_name] = sub_table
+    return merged
+
+
 def _invalidate_merged_snapshot() -> None:
     """{!--< internal-use >!--} 配置变更时失效合并快照模板（下次调用重建）"""
     global _merged_snapshot
@@ -420,18 +433,28 @@ def _invalidate_merged_snapshot() -> None:
         _merged_snapshot = None
 
 
+# 失效订阅登记标记：成功注册后置 True（快照每次重建都会走到订阅入口，
+# 不去重则监听器随配置变更次数无上限增长）；失败保持 False，下次重建重试
+_INVALIDATION_SUBSCRIBED = False
+
+
 def _subscribe_merged_snapshot_invalidation() -> None:
     """{!--< internal-use >!--}
     订阅配置变更事件失效快照模板（外部经 config.setConfig 写入框架节时，
-    update/set_erispulse 系列函数之外的写路径由此兜底失效）
+    update/set_erispulse 系列函数之外的写路径由此兜底失效）；幂等
     """
+    global _INVALIDATION_SUBSCRIBED
+    if _INVALIDATION_SUBSCRIBED:
+        return
     try:
         from ..Core.lifecycle import lifecycle as _lifecycle
 
         _lifecycle.register("config.set", lambda _data: _invalidate_merged_snapshot())
         _lifecycle.register("config.updated", lambda _data: _invalidate_merged_snapshot())
+        _INVALIDATION_SUBSCRIBED = True
     except Exception:
-        # 装配窗口内 lifecycle 未就绪：指纹校验兜底失效（见 _get_merged_snapshot）
+        # 装配窗口内 lifecycle 未就绪：指纹校验兜底失效（见 _get_merged_snapshot），
+        # 下次快照重建时重试订阅
         pass
 
 

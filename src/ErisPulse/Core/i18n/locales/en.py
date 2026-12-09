@@ -463,7 +463,6 @@ TRANSLATIONS = {
     "core.storage.sync_in_async_strict": "strict mode: sync storage API called from async context is forbidden ({callsite}) — use the corresponding a-prefixed async method (aget / aset / aExecute etc.)",
     "core.storage.sync_in_async_bridge_timeout": "sync storage call bridge wait timed out (limit {wait}s): {callsite} returned fail-soft — switch to the a-prefixed async method or raise framework.sync_in_async_bridge_wait",
     "core.storage.txn_slow": "Transaction held the write lock for {duration}s (threshold {threshold}s), opened at: {frames} — long transactions block other writes (busy_timeout exhaustion surfaces as database is locked); consider splitting the transaction or moving heavy work out of it",
-    "core.storage.busy_timeout_invalid": "Invalid storage.sqlite.busy_timeout config ({value}), falling back to default {fallback}ms",
     # ==================== Configuration Management ====================
     "core.config.migrate_failed": "Configuration file migration failed: {error}",
     "core.config.emit_failed": "Failed to emit config.updated event (subscribers will miss this change): {error}",

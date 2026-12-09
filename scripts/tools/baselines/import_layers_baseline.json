@@ -1,5 +1,5 @@
 {
- "lazy_total": 565,
+ "lazy_total": 564,
  "by_file": {
   "CLI/cli.py": 9,
   "CLI/commands/config.py": 1,
@@ -22,7 +22,7 @@
   "Core/__init__.py": 1,
   "Core/adapter.py": 48,
   "Core/Bases/adapter.py": 27,
-  "Core/Bases/adapter_patterns.py": 2,
+  "Core/Bases/adapter_patterns.py": 4,
   "Core/Bases/api_dsl.py": 7,
   "Core/Bases/config_schema.py": 3,
   "Core/Bases/converter.py": 1,
@@ -31,7 +31,7 @@
   "Core/Bases/module.py": 5,
   "Core/Bases/router.py": 1,
   "Core/Bases/send_builder.py": 1,
-  "Core/Bases/sql_base.py": 5,
+  "Core/Bases/sql_base.py": 6,
   "Core/Bases/storage.py": 11,
   "Core/Bases/websocket.py": 4,
   "Core/client.py": 3,
@@ -46,7 +46,7 @@
   "Core/Event/session_type.py": 1,
   "Core/Event/throttle.py": 4,
   "Core/Event/trace.py": 1,
-  "Core/Event/wrapper.py": 17,
+  "Core/Event/wrapper.py": 19,
   "Core/i18n/__init__.py": 2,
   "Core/lifecycle.py": 6,
   "Core/logger.py": 5,
@@ -54,11 +54,9 @@
   "Core/module.py": 51,
   "Core/ownership.py": 40,
   "Core/router.py": 11,
-  "Core/scope.py": 10,
-  "Core/shadow.py": 8,
+  "Core/scope.py": 9,
+  "Core/shadow.py": 4,
   "Core/storage/__init__.py": 1,
-  "Core/storage/mysql.py": 2,
-  "Core/storage/postgres.py": 2,
   "Core/storage/sqlite.py": 3,
   "Core/transcript.py": 5,
   "loaders/adapter.py": 4,
@@ -70,7 +68,7 @@
   "runtime/config_schema.py": 1,
   "runtime/dev_watch.py": 1,
   "runtime/diagnostics.py": 4,
-  "runtime/example_config.py": 3,
+  "runtime/example_config.py": 5,
   "runtime/exceptions.py": 3,
   "runtime/file_watcher.py": 1,
   "runtime/frame_config.py": 3,
@@ -85,6 +83,6 @@
   "runtime/sdk_initializer.py": 9,
   "runtime/tasks.py": 12,
   "runtime/troubleshoot.py": 8,
-  "sdk.py": 29
+  "sdk.py": 30
  }
 }

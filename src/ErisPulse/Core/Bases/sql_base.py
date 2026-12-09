@@ -39,6 +39,7 @@ from ..constants import (
 from ..i18n import i18n
 from ..lifecycle import lifecycle
 from ..logger import TRACE, logger
+from .config_schema import dict_to_dataclass
 from .errors import StorageOperationError, StorageUnreachableError
 from .storage import _SENTINEL, BaseQueryBuilder, BaseStorage, _current_txn
 
@@ -648,6 +649,29 @@ class SQLStorageBase(BaseStorage):
     _SUPPORTS_CONN_ROUTING = True
     dialect: SQLDialect = SQLDialect()
     KV_TABLE_NAME: str = DEFAULT_KV_TABLE_NAME
+
+    #: 声明式配置类（``BaseConfig`` 子类）：后端用字段声明本后端的配置项，
+    #: 配置节为 ``ErisPulse.storage.<方言名>``。框架据此折叠配置默认值、生成
+    #: ``config.full.example`` 后端段，Dashboard / CLI 据此渲染表单。
+    #: ``None`` 表示该后端没有配置项。
+    ConfigClass: Any = None
+
+    def _load_backend_config(self) -> Any:
+        """
+        {!--< internal-use >!--}
+        按 ``ConfigClass`` 解析本后端的配置段（声明式）
+
+        配置段取自框架配置 ``storage.<方言名>``，缺失字段取声明默认值；
+        未声明 ``ConfigClass`` 时返回 ``None``。
+
+        :return: ``ConfigClass`` 实例，或 ``None``
+        """
+        if self.ConfigClass is None:
+            return None
+        from ...runtime import get_storage_config
+
+        section = get_storage_config().get(self.dialect.name, {})
+        return dict_to_dataclass(self.ConfigClass, section)
 
     # 资源表访问锁（类级：仅用于保护各实例资源表的并发读写）
     _resources_lock = threading.Lock()

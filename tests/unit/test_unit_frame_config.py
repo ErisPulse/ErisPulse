@@ -217,3 +217,30 @@ class TestFrameworkDeclaration:
         assert "get_framework_value" in src
         assert '"txn_begin_timeout"' in src
         assert "begin_timeout" in src
+
+
+class TestSnapshotInvalidationSubscription:
+    """快照失效订阅只登记一次（配置变更循环内监听器数量不增长）"""
+
+    def test_subscription_idempotent_across_rebuilds(self):
+        import importlib
+
+        from ErisPulse.Core.config import config
+        from ErisPulse.Core.lifecycle import lifecycle
+
+        frame_config = importlib.import_module("ErisPulse.runtime.frame_config")
+
+        def hook_counts() -> tuple[int, int]:
+            return (
+                len(lifecycle._hooks.get("config.set", ())),
+                len(lifecycle._hooks.get("config.updated", ())),
+            )
+
+        frame_config.get_erispulse_config()  # 确保订阅已登记
+        before = hook_counts()
+        for i in range(5):
+            config.setConfig("ErisPulse.framework.txn_slow_warn", 0.5 + i / 100)
+            frame_config.get_erispulse_config()  # 触发重建 → 再次走到订阅入口
+        assert hook_counts() == before
+
+        config.setConfig("ErisPulse.framework.txn_slow_warn", 1.0)

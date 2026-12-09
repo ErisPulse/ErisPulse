@@ -149,7 +149,7 @@ MYMODULE_API_KEY=sk-xxx docker compose up -d
 |------|------|
 | `router.cors.*` / `router.security.*` | 中间件在服务启动时写入 FastAPI，运行时无法安全热切换 |
 | `storage.use_global_db` | SQLite 文件句柄已在运行时打开，切换路径不安全 |
-| `storage.sqlite.busy_timeout` | busy_timeout 经 PRAGMA 应用于连接建立时，已打开的连接不随配置刷新 |
+| `storage.sqlite.journal_mode` / `synchronous_mode` / `busy_timeout` | 经 PRAGMA 应用于连接建立时：之后新建的连接按新值，已打开的连接不随配置刷新 |
 
 > **中途编辑保存出错？** 若编辑 `config.toml` 时出现瞬时语法错误，框架会**保留上次有效配置**并输出诊断日志，不会把空配置广播给各组件（避免 `on_config_update` 收到空值误回退默认）。
 
@@ -554,11 +554,13 @@ adapters = ["OldAdapter"]
 
 ```toml
 [ErisPulse.storage]
-backend = "sqlite"        # "sqlite"（默认）/ "mysql" / "postgres"
+backend = "sqlite"        # "sqlite"（默认）/ "mysql" / "postgres" / 已安装的外部存储后端
 use_global_db = false     # 仅 SQLite：使用包内全局数据库 data/config.db
 
 [ErisPulse.storage.sqlite]     # 仅 backend = "sqlite" 时生效
-busy_timeout = 5000       # 写锁等待上限（毫秒，PRAGMA busy_timeout）
+journal_mode = "WAL"           # 日志模式：WAL / DELETE / TRUNCATE / PERSIST / MEMORY / OFF
+synchronous_mode = "NORMAL"    # 同步级别：NORMAL / FULL / EXTRA / OFF
+busy_timeout = 5000            # 写锁等待上限（毫秒，PRAGMA busy_timeout）
 
 [ErisPulse.storage.mysql]      # backend = "mysql" 时生效
 host = "127.0.0.1"
@@ -566,9 +568,9 @@ port = 3306
 user = "erispulse"
 password = ""
 database = "erispulse"
-# charset = "utf8mb4"
-# pool_min = 1
-# pool_max = 10
+charset = "utf8mb4"
+pool_min = 1
+pool_max = 10
 
 [ErisPulse.storage.postgres]   # backend = "postgres" 时生效
 host = "127.0.0.1"
@@ -576,17 +578,21 @@ port = 5432
 user = "erispulse"
 password = ""
 database = "erispulse"
-# pool_min = 1
-# pool_max = 10
+pool_min = 1
+pool_max = 10
 ```
+
+各后端的配置项由后端自身声明，没写的项取默认值；连接参数的逐项说明见[存储后端](../advanced/storage-backends.md#连接参数)。
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |---------|------|---------|------|
-| backend | string | sqlite | 存储后端：`sqlite` / `mysql` / `postgres`，切换零代码改动 |
+| backend | string | sqlite | 存储后端注册名：内置 `sqlite` / `mysql` / `postgres`，或已安装的外部存储后端；切换零代码改动 |
 | use_global_db | boolean | false | 仅 SQLite：是否使用包内全局数据库而非项目独立数据库 |
+| storage.sqlite.journal_mode | string | WAL | 仅 SQLite：日志模式（不区分大小写），`WAL` 支持并发读写；其余取值与风险见[存储后端](../advanced/storage-backends.md#连接参数) |
+| storage.sqlite.synchronous_mode | string | NORMAL | 仅 SQLite：同步级别（不区分大小写），`NORMAL` 兼顾速度与安全 |
 | storage.sqlite.busy_timeout | int | 5000 | 仅 SQLite：写锁等待上限（毫秒，PRAGMA busy_timeout）；调大延长写锁排队耐心，改动需重启生效 |
-| storage.mysql.* | table | 见上 | MySQL 连接参数（host / port / user / password / database / charset / pool） |
-| storage.postgres.* | table | 见上 | PostgreSQL 连接参数（host / port / user / password / database / pool） |
+| storage.mysql.* | table | 见上 | MySQL 连接参数（host / port / user / password / database / charset / pool_min / pool_max） |
+| storage.postgres.* | table | 见上 | PostgreSQL 连接参数（host / port / user / password / database / pool_min / pool_max） |
 
 也支持环境变量覆盖（Docker / 12-factor）：`ErisPulse.storage.postgres.host` → `ERISPULSE_STORAGE_POSTGRES_HOST`。
 
