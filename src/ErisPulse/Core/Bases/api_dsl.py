@@ -13,11 +13,31 @@ ErisPulse 标准 API 动作 DSL 模块
 """
 
 import inspect
+import re
+import time
 from typing import TYPE_CHECKING, Any
 
-from ...runtime.context import get_current_event_account
+from ...runtime.context import current_trace_id, get_current_event_account, get_current_owner
+from ..constants import (
+    RECORDS_PARAM_MAX_CHARS,
+    RECORDS_PARAM_MAX_COUNT,
+)
 from ..i18n import i18n
+from ..lifecycle import lifecycle
 from ..logger import logger
+
+if TYPE_CHECKING:
+    # Self 用于让链式方法返回子类类型，使 IDE 能补全平台特有方法
+    # typing.Self 仅在 3.11+ 提供，3.10 需 typing_extensions 兜底
+    from typing_extensions import Self
+
+    from .adapter import BaseAdapter
+
+# api.call 参数摘要的敏感键模式：命中即以掩码替换值（不截断展示原文）
+_SECRET_PARAM_RE = re.compile(
+    r"token|password|passwd|secret|authorization|credential|api_?key|access_?key",
+    re.IGNORECASE,
+)
 
 if TYPE_CHECKING:
     # Self 用于让链式方法返回子类类型，使 IDE 能补全平台特有方法
@@ -198,6 +218,60 @@ class ApiDSL:
             merged["account_id"] = account_id
         return merged
 
+    def _redact_params(self, params: dict[str, Any]) -> dict[str, str]:
+        """
+        {!--< internal-use >!--}
+        API 调用参数的有界脱敏摘要（api.call 载荷用）
+
+        键名保留、值转字符串并截断（:data:`RECORDS_PARAM_MAX_CHARS`）、最多收录
+        :data:`RECORDS_PARAM_MAX_COUNT` 个；键名命中敏感模式（token / password /
+        secret / authorization / credential / api_key 等）时值以掩码替换。
+
+        :param params: 动作参数（已合并账户字段）
+        :return: 脱敏后的键值摘要
+        """
+        summary: dict[str, str] = {}
+        for key, value in list(params.items())[:RECORDS_PARAM_MAX_COUNT]:
+            text = "***" if _SECRET_PARAM_RE.search(str(key)) else str(value)
+            summary[str(key)] = text[:RECORDS_PARAM_MAX_CHARS]
+        return summary
+
+    def _emit_api_call(
+        self,
+        action: str,
+        params: dict[str, Any],
+        status: str,
+        started: float,
+        error: str = "",
+    ) -> None:
+        """
+        {!--< internal-use >!--}
+        发射 ``api.call`` 生命周期事件（观测类后台发射，无监听者时零开销）
+
+        载荷为事件台账（``Core/records``）与审计类钩子的统一数据源：
+        ``{action, platform, status, duration_ms, params, trace_id, module, error?}``。
+
+        :param action: 动作名
+        :param params: 动作参数（载荷内做脱敏摘要）
+        :param status: ok / failed / denied
+        :param started: 调用起点（``time.perf_counter()``）
+        :param error: 失败原因（仅 failed 时非空）
+        """
+        if not lifecycle.has_handlers("api.call"):
+            return
+        payload: dict[str, Any] = {
+            "action": action,
+            "platform": getattr(self._adapter, "_platform", "") or "",
+            "status": status,
+            "duration_ms": round((time.perf_counter() - started) * 1000.0, 1),
+            "params": self._redact_params(params),
+            "trace_id": current_trace_id.get() or "",
+            "module": get_current_owner() or "",
+        }
+        if error:
+            payload["error"] = error[:RECORDS_PARAM_MAX_CHARS]
+        lifecycle.fire("api.call", payload)
+
     async def _api_call(self, action: str, **params: Any) -> dict[str, Any]:
         """
         {!--< internal-use >!--}
@@ -207,18 +281,19 @@ class ApiDSL:
         模块被限制时直接返回标准拒绝响应，不发起网络请求；
         owner 为空（框架层调用）或未配置限制时正常委托 ``call_api``。
         name 传标准动作名，支持动作级细粒度规则（如仅放行 get_* 查询类）。
+        调用完成（含拒绝与失败）后发射 ``api.call`` 生命周期事件。
 
         :param action: OneBot12 标准动作名或平台扩展动作名
         :param params: 动作参数（已合并 api_context）
         :return: 标准 API 响应
         """
-        from ...runtime.context import get_current_owner
         from ..scope import scope as _scope
 
         # 延迟导入：_action_denied_response 定义在 adapter.py（供三个 DSL 共用），避免模块级循环导入
         from .adapter import _action_denied_response
 
         if not _scope.is_action_allowed(get_current_owner() or "", "api", name=action):
+            self._emit_api_call(action, params, "denied", time.perf_counter())
             return await _action_denied_response(self._adapter, "api")
 
         # 影子模块 Api 拦截（方向十一）：影子 owner 的 API 调用不触网，记入
@@ -228,7 +303,6 @@ class ApiDSL:
             from ..ownership import ownership as _ownership
 
             if _ownership.is_shadow(_shadow_owner):
-                from ...runtime.context import current_trace_id
                 from ..shadow import shadow_ledger
 
                 shadow_ledger.record(
@@ -255,7 +329,20 @@ class ApiDSL:
             metrics.inc(f"adapter.api.{action}")
         except Exception as e:
             logger.debug(f"api metrics inc failed: {e!r}")
-        return await self._adapter.call_api(action, **params)
+
+        started = time.perf_counter()
+        try:
+            response = await self._adapter.call_api(action, **params)
+        except Exception as e:
+            self._emit_api_call(action, params, "failed", started, error=str(e))
+            raise
+        self._emit_api_call(
+            action,
+            params,
+            str(response.get("status", "ok")) if isinstance(response, dict) else "ok",
+            started,
+        )
+        return response
 
     # ==================== 用户相关动作 ====================
 

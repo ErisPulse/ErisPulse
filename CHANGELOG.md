@@ -102,6 +102,8 @@
   - `存储` 存储后端配置改为声明式：后端以 `ConfigClass` 声明配置项（字段 / 默认值 / 控件 / 多语言描述），框架据此补默认值并在 `config.full.example` 生成后端段，面板与 CLI 经统一入口取声明渲染表单；翻译键同走声明式（`I18nClass`，注册时自动登记，声明方式与模块一致）；外部后端包声明后同样生效
   - `存储` SQLite 后端新增 `journal_mode` / `synchronous_mode` 配置项（此前固定为 WAL + NORMAL）
   - `配置` TOML 模板渲染支持按当前语言解析 i18n 字典形式的字段描述（`dataclass_to_toml_with_comments` 的 `resolve_i18n` 选项，默认仍用兜底文本）
+  - `事件台账` 新增 `sdk.records`：适配器 API 调用（新增 `api.call` 生命周期事件，成功 / 失败 / 作用域拒绝均覆盖）、入站非消息事件、连接状态（适配器与 Bot 上下线、WebSocket 连接断开）统一落库到独立表，可按类别 / 平台 / 链路 ID / 时间窗查询；参数与详情以有界脱敏摘要入库（敏感键掩码），meta 心跳类事件默认不归档
+  - `收件箱` 入站消息的 OneBot12 原生消息段随记录保存（`meta.message`）：媒体段以 `file_id` 引用资源，平台扩展段原样保留，二进制载荷不入库
 
 ### 变更
 

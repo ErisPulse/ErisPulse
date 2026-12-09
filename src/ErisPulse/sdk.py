@@ -50,6 +50,7 @@ if TYPE_CHECKING:
         Logger,
         MasterManager,
         ModuleManager,
+        RecordsManager,
         RouterManager,
         ScopeManager,
         StorageManager,
@@ -100,6 +101,7 @@ def _resolve_core(attr: str):
         "master": ("ErisPulse.Core", "master"),
         "scope": ("ErisPulse.Core", "scope"),
         "transcript": ("ErisPulse.Core", "transcript"),
+        "records": ("ErisPulse.Core", "records"),
         "interaction": ("ErisPulse.Core.Event", "interaction"),
         "context": ("ErisPulse.runtime", "context"),
         "BaseAdapter": ("ErisPulse.Core", "BaseAdapter"),
@@ -132,6 +134,7 @@ _CORE_ATTR_NAMES = {
     "master",
     "scope",
     "transcript",
+    "records",
     "interaction",
     "context",
     "BaseAdapter",
@@ -199,6 +202,7 @@ class SDK:
     master: MasterManager
     scope: ScopeManager
     transcript: TranscriptManager
+    records: RecordsManager
     interaction: InteractionManager
     context: ModuleType
 

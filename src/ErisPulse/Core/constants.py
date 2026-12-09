@@ -777,6 +777,7 @@ TRANSCRIPT_EXIT_FLUSH_TIMEOUT_SECS: Final[float] = 5.0
 # 未来 send_ctx 新增字段不会无感写入收件箱（保持表结构与归因语义稳定）。
 # 使用位置: Core/transcript.py -> _on_message_sent()
 # 修改影响: 增删键直接决定出站记录的 meta 内容；module 键标识发送归属模块。
+#           出站原生消息段（meta.message）待文件资源模型批次随 send_ctx 一并设计。
 TRANSCRIPT_OUTBOUND_META_KEYS: Final[tuple[str, ...]] = (
     "platform",
     "method",
@@ -787,6 +788,111 @@ TRANSCRIPT_OUTBOUND_META_KEYS: Final[tuple[str, ...]] = (
     "preview",
     "module",
 )
+
+# 入站原生消息段（transcript meta.message）序列化后的最大字符数。
+# 使用位置: Core/transcript.py -> _bound_segments（Core/adapter.py 入站记录点消费）。
+# 修改影响: 超限时段列表先去掉文本段（全文在 text 列）、再自尾部丢弃至达标；
+#           调大 → 媒体引用保留更全，但含媒体消息的单行体积变大。
+TRANSCRIPT_MESSAGE_MAX_CHARS: Final[int] = 4000
+
+# ==============================================================================
+# 事件台账（records）：API 调用 / 入站非消息事件 / 连接状态的统一落库
+# ==============================================================================
+
+# 事件台账的存储表名。
+# 使用位置: Core/records.py
+# 修改影响: 变更后旧表数据不再被读取（需手动迁移）。
+RECORDS_TABLE: Final[str] = "records"
+
+# 事件台账是否默认启用。
+# 使用位置: Core/records.py
+# 修改影响: 关闭后 api / connection / 入站事件均不落库。可通过 ErisPulse.records.enabled 覆盖。
+DEFAULT_RECORDS_ENABLED: Final[bool] = True
+
+# API 调用（api.call）是否落库。
+# 使用位置: Core/records.py -> api.call 消费端
+# 修改影响: 可通过 ErisPulse.records.api 覆盖。
+DEFAULT_RECORDS_API: Final[bool] = True
+
+# 连接状态（适配器 / Bot 上下线、WebSocket 连接断开）是否落库。
+# 使用位置: Core/records.py -> connection 消费端
+# 修改影响: 可通过 ErisPulse.records.connection 覆盖。
+DEFAULT_RECORDS_CONNECTION: Final[bool] = True
+
+# 入站非消息事件（notice / request 等）是否落库。
+# 使用位置: Core/records.py -> 事件消费端
+# 修改影响: 消息类事件不在此归档（属会话收件箱）；可通过 ErisPulse.records.events 覆盖。
+DEFAULT_RECORDS_EVENTS: Final[bool] = True
+
+# meta 心跳类入站事件（心跳 / 元事件）是否落库。默认关闭：量级大且无排障价值。
+# 使用位置: Core/records.py -> 事件消费端
+# 修改影响: 可通过 ErisPulse.records.meta_events 覆盖。
+DEFAULT_RECORDS_META_EVENTS: Final[bool] = False
+
+# 事件台账全表保留的最大行数（保留最新）。0 = 不按条数裁剪（仍受 TTL 约束）。
+# 使用位置: Core/records.py -> retention
+# 修改影响: 台账磁盘占用上限。可通过 ErisPulse.records.max_rows 覆盖。
+DEFAULT_RECORDS_MAX_ROWS: Final[int] = 5000
+
+# 事件台账全局过期时间（小时），惰性清理。0 = 永不过期（仅按条数裁剪）。
+# 使用位置: Core/records.py -> retention
+# 修改影响: 可通过 ErisPulse.records.ttl_hours 覆盖。
+DEFAULT_RECORDS_TTL_HOURS: Final[float] = 72.0
+
+# 事件台账批量落盘的单批最大行数。
+# 使用位置: Core/records.py -> _take_batch / _flush_loop
+# 修改影响: 与 TRANSCRIPT_FLUSH_MAX_BATCH 同语义。
+RECORDS_FLUSH_MAX_BATCH: Final[int] = 64
+
+# 事件台账批量落盘的刷盘间隔（秒）。
+# 使用位置: Core/records.py -> _flush_loop
+# 修改影响: 与 TRANSCRIPT_FLUSH_INTERVAL_SECS 同语义。
+RECORDS_FLUSH_INTERVAL_SECS: Final[float] = 1.0
+
+# 事件台账内存缓冲的积压上限（行）。
+# 使用位置: Core/records.py -> record
+# 修改影响: 与 TRANSCRIPT_BUFFER_MAX_ROWS 同语义。
+RECORDS_BUFFER_MAX_ROWS: Final[int] = 4096
+
+# 事件台账退出兜底刷盘的看门狗上限（秒）。
+# 使用位置: Core/records.py -> _flush_on_exit
+# 修改影响: 与 TRANSCRIPT_EXIT_FLUSH_TIMEOUT_SECS 同语义。
+RECORDS_EXIT_FLUSH_TIMEOUT_SECS: Final[float] = 5.0
+
+# 事件台账后台刷盘任务的归属 owner。
+# 使用位置: Core/records.py -> _ensure_flusher / Core/constants.py -> FRAMEWORK_OWNERS
+# 修改影响: 归属审计将其识别为框架自有 owner（不计孤儿泄漏）。
+RECORDS_OWNER: Final[str] = "records"
+
+# 事件台账保留裁剪的触发间隔：每 N 行落盘触发一次全表裁剪。
+# 使用位置: Core/records.py -> _flush_async
+# 修改影响: 与 TRANSCRIPT_RETENTION_INTERVAL 同语义。
+RECORDS_RETENTION_INTERVAL: Final[int] = 32
+
+# api.call 归档的参数摘要：单值最大字符数（超出截断）。
+# 使用位置: Core/Bases/api_dsl.py -> api.call 载荷构造
+# 修改影响: 调大 → 排障信息更全，但落库体积与敏感面变大。
+RECORDS_PARAM_MAX_CHARS: Final[int] = 120
+
+# api.call 归档的参数摘要：最多收录的参数个数。
+# 使用位置: Core/Bases/api_dsl.py -> api.call 载荷构造
+# 修改影响: 与 RECORDS_PARAM_MAX_CHARS 共同约束单条记录体积。
+RECORDS_PARAM_MAX_COUNT: Final[int] = 8
+
+# 事件台账 detail JSON 的最大字符数（超出整体截断，追加截断标记）。
+# 使用位置: Core/records.py -> record / _flush_async
+# 修改影响: 单条记录 detail 体积上限。
+RECORDS_DETAIL_MAX_CHARS: Final[int] = 2000
+
+# 入站事件归档时 alt 文本 / 详情文本的最大保留字符数。
+# 使用位置: Core/records.py -> 事件消费端
+# 修改影响: 消息正文全文在会话收件箱，台账只留有界摘要。
+RECORDS_EVENT_TEXT_MAX_CHARS: Final[int] = 500
+
+# 入站事件归档的 meta 字段摘要：最多收录的事件体键数（脱敏后取前 N 个）。
+# 使用位置: Core/records.py -> 事件消费端
+# 修改影响: 约束非消息事件 detail 的体积。
+RECORDS_EVENT_FIELDS_MAX_COUNT: Final[int] = 8
 
 # 公共卸载入口（module/adapter 的 unload()）限时等待热重载互斥锁的上限（秒）。
 # 使用位置: Core/module.py -> ModuleManager.unload()；Core/adapter.py ->
@@ -1237,7 +1343,7 @@ TRANSCRIPT_OWNER: Final[str] = "transcript"
 # 框架自有 owner：不对应任何模块 / 适配器、由框架内部服务使用的 owner 名。
 # 使用位置: Core/ownership.py -> orphans（这些 owner 名下的资源不算泄漏）。
 # 修改影响: 从此集合移除某名字后，该名字名下仍在册的资源会被孤儿扫描报为泄漏。
-FRAMEWORK_OWNERS: Final[frozenset[str]] = frozenset({TRANSCRIPT_OWNER})
+FRAMEWORK_OWNERS: Final[frozenset[str]] = frozenset({TRANSCRIPT_OWNER, RECORDS_OWNER})
 
 # 内存快照标签缓存上限（防动态 label 无界增长）。
 # 使用位置: runtime/memory.py -> snapshot。
@@ -1829,6 +1935,26 @@ __all__ = [
     "TRANSCRIPT_BUFFER_MAX_ROWS",
     "TRANSCRIPT_EXIT_FLUSH_TIMEOUT_SECS",
     "TRANSCRIPT_OUTBOUND_META_KEYS",
+    "TRANSCRIPT_MESSAGE_MAX_CHARS",
+    "RECORDS_TABLE",
+    "DEFAULT_RECORDS_ENABLED",
+    "DEFAULT_RECORDS_API",
+    "DEFAULT_RECORDS_CONNECTION",
+    "DEFAULT_RECORDS_EVENTS",
+    "DEFAULT_RECORDS_META_EVENTS",
+    "DEFAULT_RECORDS_MAX_ROWS",
+    "DEFAULT_RECORDS_TTL_HOURS",
+    "RECORDS_FLUSH_MAX_BATCH",
+    "RECORDS_FLUSH_INTERVAL_SECS",
+    "RECORDS_BUFFER_MAX_ROWS",
+    "RECORDS_EXIT_FLUSH_TIMEOUT_SECS",
+    "RECORDS_OWNER",
+    "RECORDS_RETENTION_INTERVAL",
+    "RECORDS_PARAM_MAX_CHARS",
+    "RECORDS_PARAM_MAX_COUNT",
+    "RECORDS_DETAIL_MAX_CHARS",
+    "RECORDS_EVENT_TEXT_MAX_CHARS",
+    "RECORDS_EVENT_FIELDS_MAX_COUNT",
     "UNLOAD_LOCK_WAIT_TIMEOUT_SECS",
     "DEFAULT_MODULE_CALL_TIMEOUT_SECS",
     "DEFAULT_EVENT_DEDUPE_CAPACITY",
