@@ -55,7 +55,7 @@ flowchart TD
 
 ### 1. 發現層：Finder
 
-Finder 只負責「找到有哪些套件提供了適配器/模組」，不導入、不實例化。
+Finder 僅負責「找到有哪些套件提供了適配器/模組」，不進行導入或實例化。
 
 ```python
 from ErisPulse.finders import AdapterFinder, ModuleFinder
@@ -71,32 +71,32 @@ module_entries = module_finder.find_all()      # list[EntryPoint]
 entry = module_finder.find_by_name("MyModule")  # EntryPoint | None
 ```
 
-每個 `EntryPoint` 可以 `.load()` 得到對應的類，但通常不用你手動呼叫——Loader 會做。
+每個 `EntryPoint` 可以 `.load()` 得到對應的類，但通常不需要手動調用——Loader 會自動處理。
 
 #### 可插拔擴展點：entry-points
 
-Finder 的發現協定就是 Python 的 entry-points：任何已安裝的套件在 `pyproject.toml` 裡聲明對應分組，裝上即被發現、卸載即消失，框架零變動。框架開放的分組：
+Finder 的發現協議就是 Python 的 entry-points：任何已安裝的套件在 `pyproject.toml` 中聲明對應分組，安裝即被發現、卸載即消失，框架無需任何更改。框架開放的分組如下：
 
 | 分組 | 發現方 | 登記內容 |
 |------|--------|----------|
 | `erispulse.adapter` | `AdapterFinder`（載入期讀取） | 適配器類 |
 | `erispulse.module` | `ModuleFinder`（載入期讀取） | 模組類 |
-| `erispulse.storage.backends` | `create_storage()`（建立儲存實例前掃描） | 儲存後端類 |
+| `erispulse.driver.storage` | `create_storage()`（建立儲存實例前掃描；舊分組 `erispulse.storage.backends` 兼容掃描） | 儲存後端類 |
 
 以自訂儲存後端為例，套件只需聲明分組與導入路徑：
 
 ```toml
-[project.entry-points."erispulse.storage.backends"]
+[project.entry-points."erispulse.driver.storage"]
 mydb = "my_erispulse_backend:MyStorage"
 ```
 
 ```toml
-# 用戶端：改一行配置即啟用
+# 使用者端：改一行設定即可啟用
 [ErisPulse.storage]
 backend = "mydb"
 ```
 
-適配器 / 模組同樣只需聲明分組，寫法見 [發布指南](../developer-guide/publishing.md)。不走 entry-points 的場景（執行期動態註冊）可在導入後直接呼叫註冊函數：
+適配器 / 模組同樣只需聲明分組，語法詳見 [發布指南](../developer-guide/publishing.md)。不使用 entry-points 的場景（執行時動態註冊）可在導入後直接調用註冊函數：
 
 ```python
 from ErisPulse.Core.storage import register_storage_backend
@@ -106,11 +106,11 @@ from my_erispulse_backend import MyStorage
 register_storage_backend("mydb", MyStorage)
 ```
 
-儲存後端的完整契約（基類、方言、能力聲明、配置聲明）見 [儲存後端](storage-backends.md)。
+儲存後端的完整契約（基類、方言、能力聲明、設定聲明）請參閱 [儲存後端](storage-backends.md)。
 
-### 2. 載入層：Loader
+### 2. 加載層：Loader
 
-Loader 在 Finder 之上做了「導入 + 讀元資料 + 判斷啟用/禁用」。
+Loader 在 Finder 之上做了「導入 + 讀取元數據 + 判斷啟用/禁用」的工作。
 
 ```python
 from ErisPulse.loaders import AdapterLoader, ModuleLoader
@@ -119,32 +119,32 @@ from ErisPulse import sdk
 adapter_loader = AdapterLoader()
 module_loader = ModuleLoader()
 
-# load() 內部：呼叫 finder.find_all() → 逐個處理 entry-point → 傳回三元組
+# load() 內部：調用 finder.find_all() → 逐個處理 entry-point → 返回三元組
 adapter_objs, enabled_adapters, disabled_adapters = await adapter_loader.load(sdk.adapter)
 module_objs, enabled_modules, disabled_modules = await module_loader.load(sdk.module)
 ```
 
-`load()` 傳回的三元組：
+`load()` 返回的三元組：
 
-| 傳回值 | 含義 |
+| 返回值 | 含義 |
 |--------|------|
-| `objs` (`dict`) | 名稱 → 物件（適配器類 / 模組包裝物件） |
-| `enabled` (`list[str]`) | 被啟用的名稱（配置中未禁用） |
+| `objs` (`dict`) | 名稱 → 對象（適配器類 / 模組包裝物件） |
+| `enabled` (`list[str]`) | 被啟用的名稱（設定中未禁用） |
 | `disabled` (`list[str]`) | 被禁用的名稱 |
 
-#### 載入失敗時的診斷資訊
+#### 加載失敗時的診斷資訊
 
-當某個模組/適配器在載入或初始化階段拋出例外時，框架會跳過該元件並繼續載入其他元件，同時輸出**用戶端程式碼幀摘要**，讓你在預設 INFO 級別下即可定位出錯位置，無需手動重開 DEBUG：
+當某個模組/適配器在加載或初始化階段拋出異常時，框架會跳過該元件並繼續加載其他元件，同時輸出**使用者程式碼框架摘要**，讓你能在預設 INFO 級別下即可定位出錯位置，無需手動重開 DEBUG：
 
 ```
 [ERROR] [ModuleLoader] 從 entry-point 加載模組 MyModule 失敗，已跳過: 'NoneType' object has no attribute 'platform'
   → MyModule/Core.py:42 in on_load
       adapter = sdk.platform
   → AttributeError: 'NoneType' object has no attribute 'platform'
-  → 提示: 將日誌級別提高到 DEBUG 可查看完整堆疊；檢查模組 MyModule 的實現程式碼
+  → 提示: 將日誌等級提高到 DEBUG 可查看完整堆疊；檢查模組 MyModule 的實作程式碼
 ```
 
-診斷資訊透過 `ErisPulse.runtime.diagnostics` 模組產生，會自動過濾掉框架內部幀，只保留你的程式碼幀。如需在自訂載入邏輯中複用：
+診斷資訊透過 `ErisPulse.runtime.diagnostics` 模組產生，會自動過濾掉框架內部框架，只保留你的程式碼框架。如需在自訂加載邏輯中重用：
 
 ```python
 from ErisPulse.runtime import log_diagnostic
@@ -152,17 +152,17 @@ from ErisPulse.runtime import log_diagnostic
 try:
     risky_init()
 except Exception as e:
-    log_diagnostic(e)  # 自動提取用戶程式碼幀並寫入 ERROR 日誌
+    log_diagnostic(e)  # 自動提取使用者程式碼框架並寫入 ERROR 日誌
 ```
 
-該模組還提供 `extract_user_frame()`（傳回結構化幀資訊）和 `format_diagnostic_block()`（傳回多行文字）兩個底層函數。
+該模組還提供 `extract_user_frame()`（返回結構化框架資訊）和 `format_diagnostic_block()`（返回多行文字）兩個底層函數。
 
 ### 3. 註冊層：register_to_manager
 
-把 Loader 產出的物件登記到管理器，讓 `sdk.adapter` / `sdk.module` 能識別它們。
+將 Loader 產出的物件登記到管理器，讓 `sdk.adapter` / `sdk.module` 能識別它們。
 
 ```python
-# 註冊適配器（傳回 bool，表示是否全部成功）
+# 註冊適配器（返回 bool，表示是否全部成功）
 await adapter_loader.register_to_manager(enabled_adapters, adapter_objs, sdk.adapter)
 
 # 註冊模組
@@ -174,7 +174,7 @@ await module_loader.register_to_manager(enabled_modules, module_objs, sdk.module
 ### 4. 啟動適配器
 
 ```python
-# 啟動所有已註冊的適配器
+# 啟動所有已登記的適配器
 await sdk.adapter.startup()
 # 或指定平台
 await sdk.adapter.startup("yunhu")
@@ -185,7 +185,7 @@ await sdk.adapter.startup(["yunhu", "telegram"])
 
 ### 5. 初始化模組
 
-模組比適配器多一步——需要**實例化**並掛載到 `sdk` 上（這樣你才能 `sdk.MyModule.xxx` 呼叫）。這一步還處理模組間的依賴聲明與拓撲排序。
+模組比適配器多一步——需要**實例化**並掛載到 `sdk` 上（這樣你才能 `sdk.MyModule.xxx` 調用）。這一步還處理模組間的依賴聲明與拓撲排序。
 
 ```python
 success = await module_loader.initialize_modules(
@@ -206,7 +206,7 @@ await sdk.router.start(
 )
 ```
 
-路由伺服器負責接收適配器的 Webhook / WebSocket 回呼。不啟動它，server 模式的適配器無法收訊息。
+路由伺服器負責接收適配器的 Webhook / WebSocket 回調。若不啟動它，server 模式的適配器無法接收訊息。
 
 ## 完整手動啟動範例
 
