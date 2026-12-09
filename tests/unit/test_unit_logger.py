@@ -4,6 +4,7 @@
 测试Logger和LoggerChild的日志记录、模块级别控制、文件输出等功能
 """
 
+import inspect
 import logging
 import os
 import tempfile
@@ -1455,3 +1456,66 @@ class TestShouldLog:
             assert child.should_log(EVENT) is False
         finally:
             temp_logger.set_excluded_levels([])
+
+
+# ==================== 公共契约守护 ====================
+
+
+def _public_method_names(cls):
+    """收集类自身定义的公共方法名（含 __init__）"""
+    return sorted(
+        name
+        for name, member in vars(cls).items()
+        if inspect.isfunction(member) and (not name.startswith("_") or name == "__init__")
+    )
+
+
+class TestPublicContract:
+    """公共方法签名标注与 docstring 契约守护"""
+
+    @pytest.fixture
+    def temp_logger(self):
+        test_logger = Logger()
+        yield test_logger
+
+    @staticmethod
+    def _assert_contract(target_cls, name):
+        method = getattr(target_cls, name)
+        signature = inspect.signature(method)
+        doc = inspect.getdoc(method)
+        assert doc and ":return:" in doc
+        assert signature.return_annotation is not inspect.Signature.empty
+        for parameter in signature.parameters.values():
+            if parameter.name == "self":
+                continue
+            assert parameter.annotation is not inspect.Parameter.empty
+            assert f":param {parameter.name}:" in doc
+
+    @pytest.mark.parametrize("name", _public_method_names(Logger))
+    def test_logger_public_methods_declare_types_and_docstring_contracts(self, name):
+        """Logger 公共方法：全参数/返回值类型标注 + :param/:return 契约"""
+        self._assert_contract(Logger, name)
+
+    @pytest.mark.parametrize("name", _public_method_names(LoggerChild))
+    def test_logger_child_public_methods_declare_types_and_docstring_contracts(self, name):
+        """LoggerChild 公共方法：全参数/返回值类型标注 + :param/:return 契约"""
+        self._assert_contract(LoggerChild, name)
+
+    def test_log_kwargs_forwarded_to_stdlib(self, temp_logger):
+        """日志方法 kwargs 契约：原样透传给 logging.Logger.log"""
+        temp_logger.set_level("DEBUG")
+        with patch.object(temp_logger._logger, "log") as mock_log:
+            temp_logger.info("hello %s", "world", extra={"k": "v"})
+        mock_log.assert_called_once()
+        _, kwargs = mock_log.call_args
+        assert kwargs == {"extra": {"k": "v"}}
+
+    def test_child_log_kwargs_forwarded_to_stdlib(self, temp_logger):
+        """子记录器日志方法 kwargs 契约：原样透传给 logging.Logger.log"""
+        temp_logger.set_level("DEBUG")
+        child = temp_logger.get_child("Contract", relative=False)
+        with patch.object(temp_logger._logger, "log") as mock_log:
+            child.warning("hello %s", "world", extra={"k": "v"})
+        mock_log.assert_called_once()
+        _, kwargs = mock_log.call_args
+        assert kwargs == {"extra": {"k": "v"}}
