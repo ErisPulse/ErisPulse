@@ -623,6 +623,157 @@ class TestDecoratorRoutes:
         assert result is my_handler
 
 
+# ==================== WS 连接登记开关测试 ====================
+
+
+class TestWsTrack:
+    """@ws / RouteGroup.ws 的 track 参数（连接池登记开关）"""
+
+    @pytest.fixture
+    def router_manager(self):
+        manager = RouterManager()
+        yield manager
+
+    def test_ws_decorator_track_false_recorded(self, router_manager):
+        """@ws(track=False) 时注册表 track 位为 False"""
+        @router_manager.ws("mod", "/ws", track=False)
+        async def handler(ws):
+            pass
+
+        _, _, _, track = router_manager._websocket_routes["mod"]["/mod/ws"]
+        assert track is False
+
+    def test_ws_decorator_default_track_true(self, router_manager):
+        """@ws 缺省 track=True（兼容既有行为）"""
+        @router_manager.ws("mod", "/ws")
+        async def handler(ws):
+            pass
+
+        _, _, _, track = router_manager._websocket_routes["mod"]["/mod/ws"]
+        assert track is True
+
+    def test_group_ws_track_false_recorded(self, router_manager):
+        """RouteGroup.ws(track=False) 时注册表 track 位为 False"""
+        group = router_manager.group("mod", "/api")
+
+        @group.ws("/live", track=False)
+        async def handler(ws):
+            pass
+
+        _, _, _, track = router_manager._websocket_routes["mod"]["/mod/api/live"]
+        assert track is False
+
+    def _run_ws_endpoint(self, router_manager, full_path, monkeypatch):
+        """执行已挂载 ws 路由的端点，返回 (登记列表, 注销列表)"""
+        registered = []
+        unregistered = []
+        monkeypatch.setattr(
+            router_module,
+            "connections",
+            SimpleNamespace(
+                register=lambda conn, **kw: registered.append((conn, kw)),
+                unregister=lambda conn: unregistered.append(conn),
+            ),
+        )
+        route = next(
+            r
+            for r in router_manager.app.router.routes
+            if getattr(r, "path", None) == full_path
+        )
+        websocket = MagicMock()
+        websocket.accept = AsyncMock()
+        websocket.client = None
+        asyncio.run(route.endpoint(websocket))
+        return registered, unregistered
+
+    def test_ws_track_false_skips_connection_registration(self, router_manager, monkeypatch):
+        """track=False 的 ws 连接不登记进连接池"""
+        @router_manager.ws("mod", "/ws", track=False)
+        async def handler(ws):
+            pass
+
+        registered, unregistered = self._run_ws_endpoint(
+            router_manager, "/mod/ws", monkeypatch
+        )
+        assert registered == []
+        assert unregistered == []
+
+    def test_ws_track_true_registers_and_unregisters(self, router_manager, monkeypatch):
+        """track=True（缺省）的 ws 连接登记进连接池并在断开时注销"""
+        @router_manager.ws("mod", "/ws")
+        async def handler(ws):
+            pass
+
+        registered, unregistered = self._run_ws_endpoint(
+            router_manager, "/mod/ws", monkeypatch
+        )
+        assert len(registered) == 1
+        conn, kw = registered[0]
+        assert kw["namespace"] == "mod"
+        assert kw["owner"] == "mod"
+        assert kw["kind"] == "server"
+        assert unregistered == [conn]
+
+
+# ==================== WS 注销索引回收测试 ====================
+
+
+class TestWsUnregisterIndex:
+    """unregister_websocket 与 http 注销同款对象索引回收"""
+
+    @pytest.fixture
+    def router_manager(self):
+        manager = RouterManager()
+        yield manager
+
+    def test_unregister_websocket_takes_saved_route_objects(self, router_manager):
+        """注销 ws 后 _route_objects 无残留索引"""
+        async def ws_handler(ws):
+            pass
+
+        router_manager.register_websocket("mod", "/ws", ws_handler)
+        assert ("mod", "/mod/ws") in router_manager._route_objects
+
+        assert router_manager.unregister_websocket("mod", "/ws") is True
+        assert ("mod", "/mod/ws") not in router_manager._route_objects
+
+    def test_unregister_websocket_preserves_other_kind_entries(self, router_manager):
+        """同路径 http 路由的索引条目与挂载不受 ws 注销影响"""
+        async def http_handler():
+            return {}
+
+        async def ws_handler(ws):
+            pass
+
+        router_manager.register_http_route("mod", "/x", http_handler, methods=["GET"])
+        router_manager.register_websocket("mod", "/x", ws_handler)
+
+        assert router_manager.unregister_websocket("mod", "/x") is True
+        entries = router_manager._route_objects.get(("mod", "/mod/x"), [])
+        assert [kind for kind, _ in entries] == ["http"]
+        assert any(
+            getattr(r, "path", None) == "/mod/x"
+            for r in router_manager.app.router.routes
+        )
+
+
+# ==================== WS auto_accept 常量契约测试 ====================
+
+
+class TestWsAutoAcceptConstant:
+    """register_websocket 的 auto_accept 默认值引用集中常量"""
+
+    def test_register_websocket_auto_accept_default_uses_constant(self):
+        """签名默认值为 DEFAULT_WS_AUTO_ACCEPT（值不变，来源集中）"""
+        from ErisPulse.Core.constants import DEFAULT_WS_AUTO_ACCEPT
+
+        # True 为单例，默认值对象无法区分字面量与常量，按签名源码断言引用
+        src = inspect.getsource(RouterManager.register_websocket)
+        assert "auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT" in src
+        sig = inspect.signature(RouterManager.register_websocket)
+        assert sig.parameters["auto_accept"].default == DEFAULT_WS_AUTO_ACCEPT
+
+
 # ==================== 路由分组测试 ====================
 
 
@@ -710,6 +861,162 @@ class TestRouteGroup:
 
         if route and hasattr(route, "tags"):
             assert "API" in route.tags
+
+
+# ==================== 分组中间件测试 ====================
+
+
+class TestGroupMiddlewares:
+    """RouteGroup(middlewares=...) 分组中间件登记与优先级"""
+
+    @pytest.fixture
+    def router_manager(self):
+        manager = RouterManager()
+        yield manager
+
+    def test_group_middleware_registered_on_route_path(self, router_manager):
+        """分组中间件在组内路由注册时登记到该路由完整路径"""
+        async def auth(request):
+            return request
+
+        group = router_manager.group("mod", "/api", middlewares=[auth])
+
+        @group.get("/data")
+        async def data():
+            return {}
+
+        mws = router_manager._route_middlewares.get("/mod/api/data", [])
+        assert any(mw._before is auth for mw in mws)
+
+    def test_group_after_middleware_detection(self, router_manager):
+        """分组后置中间件（双参数含 response）按后置登记"""
+        async def add_header(request, response):
+            return response
+
+        group = router_manager.group("mod", "/api", middlewares=[add_header])
+
+        @group.get("/data")
+        async def data():
+            return {}
+
+        mws = router_manager._route_middlewares.get("/mod/api/data", [])
+        assert any(mw._after is add_header for mw in mws)
+
+    def test_func_middleware_instance_element(self, router_manager):
+        """分组中间件元素支持 FuncMiddleware 实例"""
+        async def before(request):
+            return request
+
+        async def after(request, response):
+            return response
+
+        group = router_manager.group(
+            "mod", "/api", middlewares=[FuncMiddleware(before=before, after=after)]
+        )
+
+        @group.get("/data")
+        async def data():
+            return {}
+
+        mws = router_manager._route_middlewares.get("/mod/api/data", [])
+        assert any(mw._before is before and mw._after is after for mw in mws)
+
+    def test_route_level_middlewares_override_group(self, router_manager):
+        """路由显式 middlewares 优先于分组级（替换而非合并）"""
+        async def group_mw(request):
+            return request
+
+        async def route_mw(request):
+            return request
+
+        group = router_manager.group("mod", "/api", middlewares=[group_mw])
+
+        @group.get("/data", middlewares=[route_mw])
+        async def data():
+            return {}
+
+        mws = router_manager._route_middlewares.get("/mod/api/data", [])
+        assert any(mw._before is route_mw for mw in mws)
+        assert all(mw._before is not group_mw for mw in mws)
+
+    def test_group_without_middlewares_unchanged(self, router_manager):
+        """未传 middlewares 的分组不产生中间件登记"""
+        group = router_manager.group("mod", "/api")
+
+        @group.get("/data")
+        async def data():
+            return {}
+
+        assert "/mod/api/data" not in router_manager._route_middlewares
+
+    def test_nested_group_inherits_middlewares(self, router_manager):
+        """嵌套分组缺省继承分组中间件"""
+        async def auth(request):
+            return request
+
+        api = router_manager.group("mod", "/api", middlewares=[auth])
+        users = api.group("/users")
+
+        @users.get("/")
+        async def list_users():
+            return []
+
+        mws = router_manager._route_middlewares.get("/mod/api/users", [])
+        assert any(mw._before is auth for mw in mws)
+
+    def test_group_middleware_cleaned_by_owner(self, router_manager):
+        """分组中间件随 owner 清理回收"""
+        from ErisPulse.runtime.context import owner_scope
+
+        async def auth(request):
+            return request
+
+        with owner_scope("mod"):
+            group = router_manager.group("mod", "/api", middlewares=[auth])
+
+            @group.get("/data")
+            async def data():
+                return {}
+
+        router_manager.unregister_all_by_owner("mod")
+        assert not router_manager._route_middlewares.get("/mod/api/data")
+
+    def test_group_middleware_executes_in_pipeline(self, router_manager):
+        """分组中间件经既有中间件管线在处理器前执行"""
+        calls = []
+
+        async def auth(request):
+            calls.append("auth")
+            return request
+
+        group = router_manager.group("mod", "/api", middlewares=[auth])
+
+        @group.get("/data")
+        async def data():
+            return {}
+
+        pipeline = next(
+            m.kwargs["dispatch"]
+            for m in router_manager.app.user_middleware
+            if m.kwargs.get("dispatch") is not None
+            and m.kwargs["dispatch"].__name__ == "route_middleware_pipeline"
+        )
+        request = SimpleNamespace(
+            url=SimpleNamespace(path="/mod/api/data"),
+            headers={},
+            method="GET",
+            client=None,
+        )
+
+        async def call_next(req):
+            calls.append("handler")
+            return SimpleNamespace(status_code=200, headers={})
+
+        async def _run():
+            return await pipeline(request, call_next)
+
+        asyncio.run(_run())
+        assert calls == ["auth", "handler"]
 
 
 # ==================== 路由中间件测试 ====================
@@ -1077,6 +1384,75 @@ class TestOwnerCleanup:
         assert result["http_count"] == 0
         assert result["websocket_count"] == 0
         assert result["sse_count"] == 0
+
+
+# ==================== stop() 清理完整性测试 ====================
+
+
+class TestStopCleanup:
+    """stop() 注册表清理完整性（SSE 记录 / 路由对象索引 / 各步独立容错）"""
+
+    @pytest.fixture
+    def router_manager(self):
+        manager = RouterManager()
+        yield manager
+
+    @staticmethod
+    def _register_all(manager):
+        async def http_handler():
+            return {}
+
+        async def ws_handler(ws):
+            pass
+
+        async def sse_handler(sse):
+            pass
+
+        manager.register_http_route("mod", "/api", http_handler)
+        manager.register_websocket("mod", "/ws", ws_handler)
+        manager.register_sse("mod", "/events", sse_handler)
+
+    @pytest.mark.asyncio
+    async def test_stop_allows_sse_reregister_same_path(self, router_manager):
+        """stop 后同路径 SSE 重新注册不抛 ValueError"""
+        async def handler(sse):
+            pass
+
+        router_manager.register_sse("mod", "/events", handler)
+        await router_manager.stop()
+        router_manager.register_sse("mod", "/events", handler)
+        assert "/mod/events" in router_manager._sse_routes["mod"]
+
+    @pytest.mark.asyncio
+    async def test_stop_clears_route_objects(self, router_manager):
+        """stop 后路由对象索引无残留"""
+        self._register_all(router_manager)
+        await router_manager.stop()
+        assert not router_manager._route_objects
+
+    @pytest.mark.asyncio
+    async def test_stop_restore_does_not_resurrect_routes(self, router_manager):
+        """stop 后恢复路径不复活已注销路由"""
+        self._register_all(router_manager)
+        await router_manager.stop()
+        router_manager._restore_routes_from_records()
+        paths = [getattr(r, "path", "") for r in router_manager.app.router.routes]
+        assert not any(p.startswith("/mod/") for p in paths)
+
+    @pytest.mark.asyncio
+    async def test_stop_cleanup_steps_independent(self, router_manager, monkeypatch):
+        """单步清理失败不阻断其余注册表回收"""
+        self._register_all(router_manager)
+
+        def boom(*args, **kwargs):
+            raise RuntimeError("boom")
+
+        monkeypatch.setattr(router_module.connections, "clear", boom)
+        await router_manager.stop()
+        assert not router_manager._sse_routes
+        assert not router_manager._http_routes
+        assert not router_manager._websocket_routes
+        assert not router_manager._route_objects
 
 
 # ==================== 路由恢复测试 ====================
