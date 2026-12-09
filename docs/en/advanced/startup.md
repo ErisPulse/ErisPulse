@@ -55,7 +55,7 @@ Corresponding core components:
 
 ### 1. Discovery Layer: Finder
 
-Finder only finds "which packages provide adapters/modules", does not import or instantiate.
+The `Finder` is responsible only for "finding which packages provide adapters/modules," without importing or instantiating them.
 
 ```python
 from ErisPulse.finders import AdapterFinder, ModuleFinder
@@ -63,40 +63,40 @@ from ErisPulse.finders import AdapterFinder, ModuleFinder
 adapter_finder = AdapterFinder()
 module_finder = ModuleFinder()
 
-# Find all installed adapters/modules entry-points
+# Find all installed adapters/modules via entry-points
 adapter_entries = adapter_finder.find_all()    # list[EntryPoint]
 module_entries = module_finder.find_all()      # list[EntryPoint]
 
-# Find a single one by name
+# Find a single entry by name
 entry = module_finder.find_by_name("MyModule")  # EntryPoint | None
 ```
 
-Each `EntryPoint` can be `.load()` to get the corresponding class, but usually you don't need to manually call it—Loader will handle it.
+Each `EntryPoint` can be loaded into its corresponding class via `.load()`, but usually you don't need to do this manually — the `Loader` handles it.
 
 #### Pluggable Extension Point: entry-points
 
-The discovery protocol of Finder is Python's entry-points: any installed package declares its corresponding group in `pyproject.toml`, and it will be discovered when installed and disappear when uninstalled, with zero framework changes. The groups opened by the framework are:
+The discovery protocol used by the `Finder` is Python's entry-points system: any installed package declares its group in `pyproject.toml`, and it becomes discoverable when installed and disappears when uninstalled, with zero framework changes. The framework exposes the following groups:
 
-| Group | Discovery | Registered Content |
-|-------|-----------|--------------------|
-| `erispulse.adapter` | `AdapterFinder` (reads during loading) | Adapter class |
-| `erispulse.module` | `ModuleFinder` (reads during loading) | Module class |
-| `erispulse.storage.backends` | `create_storage()` (scans before creating storage instance) | Storage backend class |
+| Group | Finder | Registered Content |
+|------|--------|----------|
+| `erispulse.adapter` | `AdapterFinder` (read at load time) | Adapter class |
+| `erispulse.module` | `ModuleFinder` (read at load time) | Module class |
+| `erispulse.driver.storage` | `create_storage()` (scanned before storage instance creation; old group `erispulse.storage.backends` is also scanned for compatibility) | Storage backend class |
 
-For example, to declare a custom storage backend, the package only needs to declare the group and import path:
+For example, to create a custom storage backend, the package only needs to declare the group and import path:
 
 ```toml
-[project.entry-points."erispulse.storage.backends"]
+[project.entry-points."erispulse.driver.storage"]
 mydb = "my_erispulse_backend:MyStorage"
 ```
 
 ```toml
-# User side: enable by changing one configuration line
+# User side: enable by changing a single configuration line
 [ErisPulse.storage]
 backend = "mydb"
 ```
 
-Adapters / modules only need to declare the group, see the [Publishing Guide](../developer-guide/publishing.md) for writing methods. For scenarios not using entry-points (runtime dynamic registration), you can directly call the registration function after importing:
+Adapters and modules follow the same pattern, with details on how to declare them in the [Publishing Guide](../developer-guide/publishing.md). For scenarios not using entry-points (dynamic registration at runtime), you can directly call the registration function after import:
 
 ```python
 from ErisPulse.Core.storage import register_storage_backend
@@ -106,11 +106,11 @@ from my_erispulse_backend import MyStorage
 register_storage_backend("mydb", MyStorage)
 ```
 
-The complete contract (base class, dialect, capability declaration, configuration declaration) for storage backends is described in [Storage Backends](storage-backends.md).
+The complete contract for storage backends (base class, dialects, capability declarations, configuration declarations) is described in [Storage Backends](storage-backends.md).
 
 ### 2. Loading Layer: Loader
 
-Loader does "import + metadata reading + enable/disable judgment" on top of Finder.
+The `Loader` sits on top of the `Finder` and performs "importing + reading metadata + determining enable/disable status."
 
 ```python
 from ErisPulse.loaders import AdapterLoader, ModuleLoader
@@ -119,32 +119,32 @@ from ErisPulse import sdk
 adapter_loader = AdapterLoader()
 module_loader = ModuleLoader()
 
-# load() internally: calls finder.find_all() → processes each entry-point → returns triple
+# load() internally: calls finder.find_all() → processes each entry-point → returns a triple
 adapter_objs, enabled_adapters, disabled_adapters = await adapter_loader.load(sdk.adapter)
 module_objs, enabled_modules, disabled_modules = await module_loader.load(sdk.module)
 ```
 
-The three-tuple returned by `load()`:
+The triple returned by `load()`:
 
 | Return Value | Meaning |
-|--------------|---------|
+|--------|------|
 | `objs` (`dict`) | Name → Object (adapter class / module wrapper object) |
 | `enabled` (`list[str]`) | Names that are enabled (not disabled in configuration) |
 | `disabled` (`list[str]`) | Names that are disabled |
 
 #### Diagnostic Information on Loading Failure
 
-When an adapter/module throws an exception during loading or initialization, the framework skips that component and continues loading others, while outputting a **user code frame summary**, allowing you to locate the error position at the default INFO level without manually turning on DEBUG:
+When a module/adapter throws an exception during loading or initialization, the framework skips that component and continues loading others, while outputting a **user code frame summary**. This allows you to locate the error position at the default INFO level, without manually enabling DEBUG:
 
 ```
 [ERROR] [ModuleLoader] Failed to load module MyModule from entry-point, skipped: 'NoneType' object has no attribute 'platform'
   → MyModule/Core.py:42 in on_load
       adapter = sdk.platform
   → AttributeError: 'NoneType' object has no attribute 'platform'
-  → Note: Increase log level to DEBUG to view full stack trace; check implementation code of module MyModule
+  → Note: Increase log level to DEBUG to view full stack trace; check implementation code for module MyModule
 ```
 
-The diagnostic information is generated by the `ErisPulse.runtime.diagnostics` module, automatically filtering out framework internal frames and retaining only your code frames. If you need to reuse it in custom loading logic:
+The diagnostic information is generated by the `ErisPulse.runtime.diagnostics` module, which automatically filters out framework internal frames and retains only your code frames. If you need to reuse this in custom loading logic:
 
 ```python
 from ErisPulse.runtime import log_diagnostic
@@ -152,24 +152,24 @@ from ErisPulse.runtime import log_diagnostic
 try:
     risky_init()
 except Exception as e:
-    log_diagnostic(e)  # Automatically extract user code frames and write to ERROR log
+    log_diagnostic(e)  # Automatically extracts user code frames and writes to ERROR log
 ```
 
 This module also provides two low-level functions: `extract_user_frame()` (returns structured frame information) and `format_diagnostic_block()` (returns multi-line text).
 
 ### 3. Registration Layer: register_to_manager
 
-Registers the objects produced by Loader to the manager, so that `sdk.adapter` / `sdk.module` can recognize them.
+Register the objects produced by the `Loader` to the manager, so that `sdk.adapter` / `sdk.module` can recognize them.
 
 ```python
-# Register adapters (returns bool, indicating if all succeeded)
+# Register adapters (returns bool, indicating whether all succeeded)
 await adapter_loader.register_to_manager(enabled_adapters, adapter_objs, sdk.adapter)
 
 # Register modules
 await module_loader.register_to_manager(enabled_modules, module_objs, sdk.module)
 ```
 
-After registration, the adapter is registered to the adapter manager, and the module is registered to the module manager, but **they are not started/initialized yet**.
+After registration, the adapters are registered in the adapter manager, and the modules are registered in the module manager, but **they are not yet started/initialized**.
 
 ### 4. Start Adapters
 
@@ -181,11 +181,11 @@ await sdk.adapter.startup("yunhu")
 await sdk.adapter.startup(["yunhu", "telegram"])
 ```
 
-> Registration ≠ Startup. `register_to_manager` only registers; `startup` calls the adapter's `start()`, establishing a connection with the platform.
+> Registration ≠ Startup. `register_to_manager` only registers; `startup` calls the adapter's `start()` method to establish a connection with the platform.
 
 ### 5. Initialize Modules
 
-Modules have an additional step compared to adapters—they need to be **instantiated** and mounted to `sdk` (so you can call `sdk.MyModule.xxx`). This step also handles module dependencies and topological sorting.
+Modules have an extra step compared to adapters—they need to be **instantiated** and mounted onto `sdk` (so you can call `sdk.MyModule.xxx`). This step also handles module dependencies and topological sorting.
 
 ```python
 success = await module_loader.initialize_modules(
@@ -193,9 +193,9 @@ success = await module_loader.initialize_modules(
 )
 ```
 
-After successful instantiation, the module appears on `sdk.<ModuleName>`.
+After successful instantiation, the module will appear on `sdk.<ModuleName>`.
 
-### 6. Start Router Server
+### 6. Start the Router Server
 
 ```python
 await sdk.router.start(
@@ -206,7 +206,7 @@ await sdk.router.start(
 )
 ```
 
-The router server is responsible for receiving webhook / WebSocket callbacks from adapters. Without starting it, server-mode adapters cannot receive messages.
+The router server is responsible for receiving webhooks/websocket callbacks from adapters. Without starting it, server-mode adapters cannot receive messages.
 
 ## Complete Manual Startup Example
 

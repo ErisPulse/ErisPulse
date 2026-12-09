@@ -6803,7 +6803,7 @@
     "`_load_entrypoint_backends() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/storage/__init__.md",
-        "line": 123,
+        "line": 124,
         "level": 3,
         "title": "`_load_entrypoint_backends() -> None`"
       }
@@ -13623,7 +13623,7 @@
     "`backend_config_defaults() -> 'dict[str, dict]'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/storage/__init__.md",
-        "line": 109,
+        "line": 110,
         "level": 3,
         "title": "`backend_config_defaults() -> 'dict[str, dict]'`"
       }
@@ -16171,7 +16171,7 @@
     "`create_storage() -> SQLStorageBase`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/storage/__init__.md",
-        "line": 130,
+        "line": 131,
         "level": 3,
         "title": "`create_storage() -> SQLStorageBase`"
       }
@@ -17171,7 +17171,7 @@
     "`get_backend_config_class(name: str) -> 'type | None'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/storage/__init__.md",
-        "line": 67,
+        "line": 68,
         "level": 3,
         "title": "`get_backend_config_class(name: str) -> 'type | None'`"
       }
@@ -17179,7 +17179,7 @@
     "`get_backend_schema(name: str) -> 'dict | None'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/storage/__init__.md",
-        "line": 86,
+        "line": 87,
         "level": 3,
         "title": "`get_backend_schema(name: str) -> 'dict | None'`"
       }
@@ -17879,7 +17879,7 @@
     "`get_registered_backends() -> 'list[str]'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/storage/__init__.md",
-        "line": 58,
+        "line": 59,
         "level": 3,
         "title": "`get_registered_backends() -> 'list[str]'`"
       }
@@ -20451,7 +20451,7 @@
     "`register_storage_backend(name: str, storage_cls: 'type[SQLStorageBase]') -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/storage/__init__.md",
-        "line": 34,
+        "line": 35,
         "level": 3,
         "title": "`register_storage_backend(name: str, storage_cls: 'type[SQLStorageBase]') -> None`"
       }
@@ -22953,7 +22953,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/storage/__init__.md",
-        "line": 31,
+        "line": 32,
         "level": 2,
         "title": "函数列表"
       },

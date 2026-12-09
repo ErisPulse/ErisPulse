@@ -544,6 +544,14 @@
         "title": "2. 僅指定ID"
       }
     ],
+    "2. 加載層：Loader": [
+      {
+        "document": "advanced/startup.md",
+        "line": 111,
+        "level": 3,
+        "title": "2. 加載層：Loader"
+      }
+    ],
     "2. 參數規範詳解": [
       {
         "document": "standards/send-method-spec.md",
@@ -748,14 +756,6 @@
         "line": 43,
         "level": 2,
         "title": "2. 請求事件欄位要求"
-      }
-    ],
-    "2. 載入層：Loader": [
-      {
-        "document": "advanced/startup.md",
-        "line": 111,
-        "level": 3,
-        "title": "2. 載入層：Loader"
       }
     ],
     "2. 輸入驗證": [
@@ -7936,6 +7936,14 @@
         "line": 179,
         "level": 2,
         "title": "加密模式說明"
+      }
+    ],
+    "加載失敗時的診斷資訊": [
+      {
+        "document": "advanced/startup.md",
+        "line": 135,
+        "level": 4,
+        "title": "加載失敗時的診斷資訊"
       }
     ],
     "動作與錯誤碼規範": [
@@ -17298,14 +17306,6 @@
         "line": 1,
         "level": 1,
         "title": "路由管理器"
-      }
-    ],
-    "載入失敗時的診斷資訊": [
-      {
-        "document": "advanced/startup.md",
-        "line": 135,
-        "level": 4,
-        "title": "載入失敗時的診斷資訊"
       }
     ],
     "載入策略": [

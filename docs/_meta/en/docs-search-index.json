@@ -2074,12 +2074,12 @@
         "title": "6. Reverse Conversion Convention (OneBot12 → Platform)"
       }
     ],
-    "6. Start Router Server": [
+    "6. Start the Router Server": [
       {
         "document": "advanced/startup.md",
         "line": 198,
         "level": 3,
-        "title": "6. Start Router Server"
+        "title": "6. Start the Router Server"
       }
     ],
     "6.1 Conversion Model": [
