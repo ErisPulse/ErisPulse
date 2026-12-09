@@ -1501,6 +1501,36 @@ class TestPublicContract:
         """LoggerChild 公共方法：全参数/返回值类型标注 + :param/:return 契约"""
         self._assert_contract(LoggerChild, name)
 
+    def test_iter_logs_return_annotation_covers_rich_str(self):
+        """iter_logs 返回标注须覆盖 Rich 模式的 str 产出"""
+        from typing import get_args, get_origin, get_type_hints
+
+        ret = get_type_hints(Logger.iter_logs)["return"]
+        inner = get_args(ret)[0]
+        assert get_origin(inner) is not dict and str in get_args(inner)
+
+    def test_save_logs_path_annotation_covers_list(self):
+        """save_logs 的 path 标注须声明实际支持的 list 形态"""
+        from typing import get_args, get_origin, get_type_hints
+
+        path_type = get_type_hints(Logger.save_logs)["path"]
+        assert any(get_origin(t) is list for t in get_args(path_type))
+
+    def test_save_logs_writes_all_list_paths(self, temp_logger, tmp_path):
+        """save_logs 行为守护：list 路径逐个写入，任一成功即 True"""
+        temp_logger.info("hello")
+        first = tmp_path / "a.log"
+        second = tmp_path / "b.log"
+        assert temp_logger.save_logs([first, second]) is True
+        assert "hello" in first.read_text(encoding="utf-8")
+        assert "hello" in second.read_text(encoding="utf-8")
+
+    def test_iter_logs_rich_mode_yields_str(self, temp_logger):
+        """iter_logs 行为守护：Rich 模式产出单行文本"""
+        temp_logger.info("hello")
+        entries = list(temp_logger.iter_logs())
+        assert entries and all(isinstance(e, str) for e in entries)
+
     def test_log_kwargs_forwarded_to_stdlib(self, temp_logger):
         """日志方法 kwargs 契约：原样透传给 logging.Logger.log"""
         temp_logger.set_level("DEBUG")

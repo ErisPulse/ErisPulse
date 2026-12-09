@@ -889,11 +889,11 @@ class Logger:
         """
         return self.set_format("json" if enabled else "rich")
 
-    def save_logs(self, path: str | Path) -> bool:
+    def save_logs(self, path: str | Path | list[str | Path]) -> bool:
         """
         保存所有在内存中记录的日志
 
-        :param path: 日志文件路径 Str/List
+        :param path: [str | Path | list[str | Path]] 日志文件路径，list 时逐个写入
         :return: bool 保存是否成功（任一路径写入成功即为 True）
         """
         if not self._logs or all(len(logs) == 0 for logs in self._logs.values()):
@@ -938,7 +938,7 @@ class Logger:
             return {k: self._format_for_output(v) for k, v in self._logs.items()}
         return {module_name: self._format_for_output(self._logs.get(module_name, []))}
 
-    def iter_logs(self, module_name: str | None = None) -> "Iterator[dict[str, Any]]":
+    def iter_logs(self, module_name: str | None = None) -> "Iterator[dict[str, Any] | str]":
         """
         流式迭代日志（生成器）
 
