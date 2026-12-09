@@ -1,85 +1,73 @@
-"""
-OneBot12 事件转换器基类
-
-适配器在"平台原生事件 → OneBot12 标准格式"之间转换时使用。
-本基类提供 OneBot12 ``base_event`` 公共字段的构建与常用消息段辅助方法，
-子类只需实现类型映射（``convert``）与平台特有字段填充。
-
-{!--< tips >!--}
-1. ``build_base_event`` 已填充 id/time/platform/self/{platform}_raw 等公共字段
-2. 常用消息段（text / at / image）可直接复用静态方法
-3. 子类必须实现 ``convert()``，无法识别的事件返回 ``None``
-{!--< /tips >!--}
-"""
+"""OneBot12 事件骨架与消息段辅助方法；具体事件字段由适配器转换器填充。"""
 
 import time
 import uuid
+from copy import deepcopy
+from typing import Any
 
 
 class BaseConverter:
-    """
-    事件转换器基类
-
-    :param platform: [str] 平台标识（如 "myplatform" / "onebot11"）
+    """事件转换器基类，子类实现事件类型映射与具体字段填充。
+    :param platform: [str] 适配器的平台标识。
     """
 
-    def __init__(self, platform: str):
+    def __init__(self, platform: str) -> None:
+        """初始化转换器。
+        :param platform: [str] 适配器的平台标识。
+        :return: [None] 无返回值。
+        """
         self.platform: str = platform
 
-    def build_base_event(self, raw_event: dict, raw_type: str = "") -> dict:
-        """
-        构建 OneBot12 标准事件的公共字段（id / time / platform / self / raw）
-
-        :param raw_event: 平台原始事件
-        :param raw_type: 平台原始事件类型
-        :return: 含公共字段的事件字典
+    def build_base_event(self, raw_event: dict[str, Any], raw_type: str = "") -> dict[str, Any]:
+        """构建公共字段；type、detail_type 及具体事件字段由子类填充。
+        :param raw_event: [dict[str, Any]] 原始事件；timestamp 为秒级时间，原始数据深拷贝保存。
+        :param raw_type: [str] 平台原始事件类型，默认空字符串。
+        :return: [dict[str, Any]] 保留时间精度、sub_type 默认为空字符串的事件骨架。
         """
         return {
             "id": str(raw_event.get("event_id", uuid.uuid4())),
-            "time": raw_event.get("timestamp", int(time.time())),
+            "time": raw_event.get("timestamp", time.time()),
+            "sub_type": "",
             "platform": self.platform,
             "self": {
                 "platform": self.platform,
                 "user_id": str(raw_event.get("bot_id", "")),
             },
-            f"{self.platform}_raw": raw_event,
+            f"{self.platform}_raw": deepcopy(raw_event),
             f"{self.platform}_raw_type": raw_type,
         }
 
-    # ==================== 常用消息段辅助 ====================
-
     @staticmethod
-    def text(text: str) -> dict:
-        """构造文本消息段"""
+    def text(text: str) -> dict[str, Any]:
+        """构造 OneBot12 文本消息段。
+        :param text: [str] 文本内容。
+        :return: [dict[str, Any]] text 消息段。
+        """
         return {"type": "text", "data": {"text": text}}
 
     @staticmethod
-    def at(user_id: str) -> dict:
-        """
-        构造 @ 消息段
-
-        方法名保留 ``at`` 别名，产出为 OB12 规范的 ``mention`` 段——
-        此前产出 ``{"type": "at"}``（OB11 遗留形态），框架全部 mention
-        判定（must_at_bot / has_mention / on_at_message）均不识别该形态。
+    def at(user_id: str) -> dict[str, Any]:
+        """构造 OneBot12 mention 消息段，亦可通过 mention 调用。
+        :param user_id: [str] 被提及用户的标识。
+        :return: [dict[str, Any]] mention 消息段。
         """
         return {"type": "mention", "data": {"user_id": user_id}}
 
-    # mention 为规范名别名（2.10.1 起推荐显式使用）
     mention = at
 
     @staticmethod
-    def image(file: str) -> dict:
-        """构造图片消息段"""
+    def image(file: str) -> dict[str, Any]:
+        """构造 ErisPulse 直传图片段（data.file），不是 OB12 file_id 资源段。
+        :param file: [str] 图片 URL 或本地路径。
+        :return: [dict[str, Any]] 含 file 扩展字段的 image 消息段。
+        """
         return {"type": "image", "data": {"file": file}}
 
-    # ==================== 子类必须实现 ====================
-
-    def convert(self, raw_event: dict) -> dict | None:
-        """
-        将平台原生事件转换为 OneBot12 标准格式
-
-        :param raw_event: 平台原始事件数据
-        :return: OneBot12 标准格式事件字典；无法识别时返回 None
+    def convert(self, raw_event: dict[str, Any]) -> dict[str, Any] | None:
+        """将平台原生事件转换为 OneBot12 事件，由子类实现。
+        :param raw_event: [dict[str, Any]] 平台原始事件数据。
+        :return: [dict[str, Any] | None] 标准事件；无法识别时返回 None。
+        :raises NotImplementedError: 子类未实现转换方法。
         """
         from ..i18n import i18n
 

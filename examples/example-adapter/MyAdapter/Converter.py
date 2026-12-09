@@ -17,7 +17,7 @@ class MyAdapterConverter(BaseConverter):
     放入 `{platform}_raw` / `{platform}_raw_type`（由 `build_base_event` 统一处理）。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(platform="myplatform")
 
     def convert(self, raw_event: dict) -> dict | None:
@@ -38,7 +38,10 @@ class MyAdapterConverter(BaseConverter):
             base["detail_type"] = (
                 "group" if raw_event.get("group_id") else "private"
             )
+            base["message_id"] = str(raw_event.get("message_id", ""))
             base["user_id"] = str(raw_event.get("sender_id", ""))
+            if base["detail_type"] == "group":
+                base["group_id"] = str(raw_event.get("group_id", ""))
             base["message"] = [self.text(raw_event.get("content", ""))]
             base["alt_message"] = raw_event.get("content", "")
             return base

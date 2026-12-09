@@ -28,7 +28,7 @@ user                    →        user
 ```
 
 **关键点**：
-- `private` 是接收时的类型，发送时的标准类型是 `user`
+- `private` 是 OB12 私聊消息的接收类型与 `send_message.detail_type`；`user` 是 ErisPulse `Send.To()` 的便利目标名，协议适配器发送到 OB12 后端时须映射回 `private`
 - `group`、`channel`、`guild`、`thread` 在接收和发送时类型相同
 - **推荐路径**：直接使用 `event.reply()`——自动完成类型转换与目标推断，无需手动处理（`private` → `user` 的自动转换即在此发生）
 - **手动发送时**：请直接传发送类型（如 `Send.To("user", ...)`）；手动 `Send.To("private", ...)` 传接收类型虽也能被自动转换，但不推荐（见 §6.1）
@@ -51,21 +51,21 @@ user                    →        user
 - **ID 字段**：`group_id`
 - **适用平台**：所有支持群聊的平台
 
-#### user
-- **接收类型**：`user`
-- **发送类型**：`user`
-- **说明**：用户类型，某些平台（如 Telegram）将私聊表示为 user 而非 private
-- **ID 字段**：`user_id`
-- **适用平台**：Telegram 等平台
-
-### 2.2 ErisPulse 扩展类型
-
 #### channel
 - **接收类型**：`channel`
 - **发送类型**：`channel`
-- **说明**：频道消息，支持多个用户的广播式消息
-- **ID 字段**：`channel_id`
-- **适用平台**：Discord, Telegram, Line 等
+- **说明**：OneBot12 标准频道消息，包含所属 guild 与 channel 标识
+- **事件 ID 字段**：`guild_id`、`channel_id`、`user_id`
+- **发送定位字段**：`guild_id`、`channel_id`
+- **适用平台**：具有对应频道模型的平台；无法提供的标准字段按规范保留对应类型空值
+
+### 2.2 ErisPulse 扩展类型
+
+#### user
+- **接收类型**：`user`（框架接受的扩展类型，OB12 私聊事件使用 `private`）
+- **发送类型**：`user`（`Send.To()` 的便利目标名）
+- **说明**：不是 OneBot12 标准 detail_type；OB12 协议发送端应转换为 `private`
+- **ID 字段**：`user_id`
 
 #### guild
 - **接收类型**：`guild`
