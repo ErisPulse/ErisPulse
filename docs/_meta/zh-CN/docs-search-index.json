@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2014,
+  "total_keywords": 2028,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -21,7 +21,7 @@
     "1. BaseAdapter 层（大多数情况不需要重写）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 454,
+        "line": 456,
         "level": 3,
         "title": "1. BaseAdapter 层（大多数情况不需要重写）"
       }
@@ -313,7 +313,7 @@
     "1. 缺少 `{platform}_raw` 字段": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 351,
+        "line": 367,
         "level": 3,
         "title": "1. 缺少 `{platform}_raw` 字段"
       }
@@ -321,7 +321,7 @@
     "1. 设计背景": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 14,
+        "line": 15,
         "level": 2,
         "title": "1. 设计背景"
       }
@@ -348,6 +348,14 @@
         "line": 375,
         "level": 3,
         "title": "1. 配置层级与覆盖"
+      }
+    ],
+    "1.1 契约分层": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 26,
+        "level": 3,
+        "title": "1.1 契约分层"
       }
     ],
     "1.1 接收类型 && 发送类型": [
@@ -401,7 +409,7 @@
     "10. SSE (Server-Sent Events) 支持": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 572,
+        "line": 574,
         "level": 3,
         "title": "10. SSE (Server-Sent Events) 支持"
       }
@@ -417,7 +425,7 @@
     "10. 相关文档": [
       {
         "document": "standards/event-conversion.md",
-        "line": 584,
+        "line": 601,
         "level": 2,
         "title": "10. 相关文档"
       }
@@ -489,7 +497,7 @@
     "2. Send 内部类（大多数情况不需要重写）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 485,
+        "line": 487,
         "level": 3,
         "title": "2. Send 内部类（大多数情况不需要重写）"
       }
@@ -505,7 +513,7 @@
     "2. 三层 DSL 并行结构": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 28,
+        "line": 29,
         "level": 2,
         "title": "2. 三层 DSL 并行结构"
       }
@@ -537,7 +545,7 @@
     "2. 创建 pyproject.toml": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 80,
+        "line": 82,
         "level": 3,
         "title": "2. 创建 pyproject.toml"
       }
@@ -647,7 +655,7 @@
     "2. 时间戳格式错误": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 360,
+        "line": 376,
         "level": 3,
         "title": "2. 时间戳格式错误"
       }
@@ -671,7 +679,7 @@
     "2. 标准地图": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 28,
+        "line": 37,
         "level": 2,
         "title": "2. 标准地图"
       }
@@ -818,20 +826,20 @@
         "title": "2.1 OneBot12 标准类型"
       }
     ],
+    "2.1 基本字段": [
+      {
+        "document": "standards/event-conversion.md",
+        "line": 15,
+        "level": 3,
+        "title": "2.1 基本字段"
+      }
+    ],
     "2.1 媒体消息发送协议（`Image` / `Voice` / `Video` / `File`）": [
       {
         "document": "standards/send-method-spec.md",
         "line": 75,
         "level": 3,
         "title": "2.1 媒体消息发送协议（`Image` / `Voice` / `Video` / `File`）"
-      }
-    ],
-    "2.1 必须字段": [
-      {
-        "document": "standards/event-conversion.md",
-        "line": 15,
-        "level": 3,
-        "title": "2.1 必须字段"
       }
     ],
     "2.1 标准字段": [
@@ -925,7 +933,7 @@
     "2.2 ErisPulse 扩展类型": [
       {
         "document": "standards/session-types.md",
-        "line": 61,
+        "line": 62,
         "level": 3,
         "title": "2.2 ErisPulse 扩展类型"
       }
@@ -941,7 +949,7 @@
     "2.2 消息事件字段": [
       {
         "document": "standards/event-conversion.md",
-        "line": 35,
+        "line": 37,
         "level": 3,
         "title": "2.2 消息事件字段"
       }
@@ -965,7 +973,7 @@
     "2.3 通知事件字段": [
       {
         "document": "standards/event-conversion.md",
-        "line": 44,
+        "line": 46,
         "level": 3,
         "title": "2.3 通知事件字段"
       }
@@ -981,7 +989,7 @@
     "2.4 请求事件字段": [
       {
         "document": "standards/event-conversion.md",
-        "line": 51,
+        "line": 53,
         "level": 3,
         "title": "2.4 请求事件字段"
       }
@@ -1053,7 +1061,7 @@
     "3. Request 内部类（大多数情况不需要重写）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 509,
+        "line": 511,
         "level": 3,
         "title": "3. Request 内部类（大多数情况不需要重写）"
       }
@@ -1077,7 +1085,7 @@
     "3. 事件格式示例": [
       {
         "document": "standards/event-conversion.md",
-        "line": 65,
+        "line": 70,
         "level": 2,
         "title": "3. 事件格式示例"
       }
@@ -1093,7 +1101,7 @@
     "3. 创建适配器主类": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 103,
+        "line": 105,
         "level": 3,
         "title": "3. 创建适配器主类"
       }
@@ -1189,7 +1197,7 @@
     "3. 标准动作列表": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 45,
+        "line": 46,
         "level": 2,
         "title": "3. 标准动作列表"
       }
@@ -1197,7 +1205,7 @@
     "3. 标准化工作流（新能力如何进入标准）": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 40,
+        "line": 49,
         "level": 2,
         "title": "3. 标准化工作流（新能力如何进入标准）"
       }
@@ -1229,7 +1237,7 @@
     "3. 缺少 `self` 字段": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 374,
+        "line": 390,
         "level": 3,
         "title": "3. 缺少 `self` 字段"
       }
@@ -1269,7 +1277,7 @@
     "3.1 命名规则": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 62,
+        "line": 67,
         "level": 3,
         "title": "3.1 命名规则"
       }
@@ -1285,7 +1293,7 @@
     "3.1 消息事件 (message)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 67,
+        "line": 72,
         "level": 3,
         "title": "3.1 消息事件 (message)"
       }
@@ -1293,7 +1301,7 @@
     "3.1 用户相关": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 47,
+        "line": 48,
         "level": 3,
         "title": "3.1 用户相关"
       }
@@ -1317,7 +1325,7 @@
     "3.2 参数与返回规则": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 74,
+        "line": 80,
         "level": 3,
         "title": "3.2 参数与返回规则"
       }
@@ -1341,7 +1349,7 @@
     "3.2 群组相关": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 55,
+        "line": 56,
         "level": 3,
         "title": "3.2 群组相关"
       }
@@ -1357,15 +1365,23 @@
     "3.2 通知事件 (notice)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 100,
+        "line": 107,
         "level": 3,
         "title": "3.2 通知事件 (notice)"
+      }
+    ],
+    "3.3 扩展声明与演进": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 87,
+        "level": 3,
+        "title": "3.3 扩展声明与演进"
       }
     ],
     "3.3 消息管理": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 66,
+        "line": 67,
         "level": 3,
         "title": "3.3 消息管理"
       }
@@ -1373,7 +1389,7 @@
     "3.3 请求事件 (request)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 121,
+        "line": 129,
         "level": 3,
         "title": "3.3 请求事件 (request)"
       }
@@ -1389,7 +1405,7 @@
     "3.4 频道（Guild）相关": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 74,
+        "line": 75,
         "level": 3,
         "title": "3.4 频道（Guild）相关"
       }
@@ -1397,23 +1413,23 @@
     "3.5 文件资源操作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 96,
+        "line": 97,
         "level": 3,
         "title": "3.5 文件资源操作"
       }
     ],
-    "3.5.1 分片传输（大文件，属上述降级范围）": [
+    "3.5.1 分片传输（大文件）": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 122,
+        "line": 119,
         "level": 4,
-        "title": "3.5.1 分片传输（大文件，属上述降级范围）"
+        "title": "3.5.1 分片传输（大文件）"
       }
     ],
     "3.6 元（Meta）动作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 156,
+        "line": 153,
         "level": 3,
         "title": "3.6 元（Meta）动作"
       }
@@ -1421,7 +1437,7 @@
     "3.7 通用扩展动作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 167,
+        "line": 164,
         "level": 3,
         "title": "3.7 通用扩展动作"
       }
@@ -1461,7 +1477,7 @@
     "4. detail_type 使用了非标准值": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 385,
+        "line": 401,
         "level": 3,
         "title": "4. detail_type 使用了非标准值"
       }
@@ -1477,7 +1493,7 @@
     "4. 使用方式": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 173,
+        "line": 170,
         "level": 2,
         "title": "4. 使用方式"
       }
@@ -1501,7 +1517,7 @@
     "4. 实现必需方法": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 151,
+        "line": 153,
         "level": 3,
         "title": "4. 实现必需方法"
       }
@@ -1517,7 +1533,7 @@
     "4. 差异处理模式（适配器层）": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 81,
+        "line": 107,
         "level": 2,
         "title": "4. 差异处理模式（适配器层）"
       }
@@ -1541,7 +1557,7 @@
     "4. 消息段标准": [
       {
         "document": "standards/event-conversion.md",
-        "line": 142,
+        "line": 151,
         "level": 2,
         "title": "4. 消息段标准"
       }
@@ -1605,7 +1621,7 @@
     "4.1 基本调用": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 175,
+        "line": 172,
         "level": 3,
         "title": "4.1 基本调用"
       }
@@ -1613,7 +1629,7 @@
     "4.1 标准消息段": [
       {
         "document": "standards/event-conversion.md",
-        "line": 144,
+        "line": 153,
         "level": 3,
         "title": "4.1 标准消息段"
       }
@@ -1629,7 +1645,7 @@
     "4.1.1 keyboard 按钮/内联键盘段（跨平台通用）": [
       {
         "document": "standards/event-conversion.md",
-        "line": 194,
+        "line": 203,
         "level": 3,
         "title": "4.1.1 keyboard 按钮/内联键盘段（跨平台通用）"
       }
@@ -1645,7 +1661,7 @@
     "4.2 平台扩展消息段": [
       {
         "document": "standards/event-conversion.md",
-        "line": 234,
+        "line": 243,
         "level": 3,
         "title": "4.2 平台扩展消息段"
       }
@@ -1653,7 +1669,7 @@
     "4.2 指定 Bot 账号（多账户模式）": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 194,
+        "line": 191,
         "level": 3,
         "title": "4.2 指定 Bot 账号（多账户模式）"
       }
@@ -1661,7 +1677,7 @@
     "4.3 平台扩展动作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 201,
+        "line": 198,
         "level": 3,
         "title": "4.3 平台扩展动作"
       }
@@ -1677,7 +1693,7 @@
     "4.4 在事件处理器中使用": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 211,
+        "line": 208,
         "level": 3,
         "title": "4.4 在事件处理器中使用"
       }
@@ -1709,7 +1725,7 @@
     "5. 交互组件标准": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 96,
+        "line": 122,
         "level": 2,
         "title": "5. 交互组件标准"
       }
@@ -1725,7 +1741,7 @@
     "5. 实现 Send 类": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 208,
+        "line": 210,
         "level": 3,
         "title": "5. 实现 Send 类"
       }
@@ -1733,7 +1749,7 @@
     "5. 往返一致性": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 389,
+        "line": 405,
         "level": 3,
         "title": "5. 往返一致性"
       }
@@ -1749,7 +1765,7 @@
     "5. 未知事件处理": [
       {
         "document": "standards/event-conversion.md",
-        "line": 251,
+        "line": 260,
         "level": 2,
         "title": "5. 未知事件处理"
       }
@@ -1781,7 +1797,7 @@
     "5. 适配器实现": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 228,
+        "line": 225,
         "level": 2,
         "title": "5. 适配器实现"
       }
@@ -1821,7 +1837,7 @@
     "5.1 组件清单与状态": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 98,
+        "line": 124,
         "level": 3,
         "title": "5.1 组件清单与状态"
       }
@@ -1837,7 +1853,7 @@
     "5.1 默认行为（零配置）": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 230,
+        "line": 227,
         "level": 3,
         "title": "5.1 默认行为（零配置）"
       }
@@ -1861,7 +1877,7 @@
     "5.2 keyboard 按钮/内联键盘": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 110,
+        "line": 136,
         "level": 3,
         "title": "5.2 keyboard 按钮/内联键盘"
       }
@@ -1877,7 +1893,7 @@
     "5.2 覆盖标准方法（映射到平台原生 API）": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 245,
+        "line": 242,
         "level": 3,
         "title": "5.2 覆盖标准方法（映射到平台原生 API）"
       }
@@ -1885,7 +1901,7 @@
     "5.3 交互回调事件（点击按钮之后）": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 152,
+        "line": 178,
         "level": 3,
         "title": "5.3 交互回调事件（点击按钮之后）"
       }
@@ -1893,7 +1909,7 @@
     "5.3 未支持的动作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 287,
+        "line": 284,
         "level": 3,
         "title": "5.3 未支持的动作"
       }
@@ -1957,7 +1973,7 @@
     "5.4 select 下拉选择（预留）": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 188,
+        "line": 214,
         "level": 3,
         "title": "5.4 select 下拉选择（预留）"
       }
@@ -1981,7 +1997,7 @@
     "5.5 card 卡片（预留，暂缓标准化）": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 209,
+        "line": 235,
         "level": 3,
         "title": "5.5 card 卡片（预留，暂缓标准化）"
       }
@@ -2029,7 +2045,7 @@
     "6. 响应格式": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 306,
+        "line": 303,
         "level": 2,
         "title": "6. 响应格式"
       }
@@ -2037,7 +2053,7 @@
     "6. 实现转换器": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 266,
+        "line": 268,
         "level": 3,
         "title": "6. 实现转换器"
       }
@@ -2045,7 +2061,7 @@
     "6. 扩展命名规范": [
       {
         "document": "standards/event-conversion.md",
-        "line": 269,
+        "line": 282,
         "level": 2,
         "title": "6. 扩展命名规范"
       }
@@ -2053,7 +2069,7 @@
     "6. 未来候选（Roadmap）": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 220,
+        "line": 246,
         "level": 2,
         "title": "6. 未来候选（Roadmap）"
       }
@@ -2093,7 +2109,7 @@
     "6.1 字段命名": [
       {
         "document": "standards/event-conversion.md",
-        "line": 271,
+        "line": 288,
         "level": 3,
         "title": "6.1 字段命名"
       }
@@ -2125,7 +2141,7 @@
     "6.2 消息段类型命名": [
       {
         "document": "standards/event-conversion.md",
-        "line": 290,
+        "line": 307,
         "level": 3,
         "title": "6.2 消息段类型命名"
       }
@@ -2133,7 +2149,7 @@
     "6.3 原始数据字段命名": [
       {
         "document": "standards/event-conversion.md",
-        "line": 296,
+        "line": 313,
         "level": 3,
         "title": "6.3 原始数据字段命名"
       }
@@ -2189,7 +2205,7 @@
     "6.4 平台特有字段示例": [
       {
         "document": "standards/event-conversion.md",
-        "line": 310,
+        "line": 327,
         "level": 3,
         "title": "6.4 平台特有字段示例"
       }
@@ -2205,7 +2221,7 @@
     "6.5 嵌套扩展字段": [
       {
         "document": "standards/event-conversion.md",
-        "line": 327,
+        "line": 344,
         "level": 3,
         "title": "6.5 嵌套扩展字段"
       }
@@ -2213,7 +2229,7 @@
     "6.6 `self` 字段扩展": [
       {
         "document": "standards/event-conversion.md",
-        "line": 350,
+        "line": 367,
         "level": 3,
         "title": "6.6 `self` 字段扩展"
       }
@@ -2229,7 +2245,7 @@
     "7. 与 SendDSL / RequestDSL 的关系": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 323,
+        "line": 320,
         "level": 2,
         "title": "7. 与 SendDSL / RequestDSL 的关系"
       }
@@ -2237,7 +2253,7 @@
     "7. 会话类型扩展": [
       {
         "document": "standards/event-conversion.md",
-        "line": 366,
+        "line": 383,
         "level": 2,
         "title": "7. 会话类型扩展"
       }
@@ -2245,7 +2261,7 @@
     "7. 实现 Request 类（请求操作）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 308,
+        "line": 310,
         "level": 3,
         "title": "7. 实现 Request 类（请求操作）"
       }
@@ -2253,7 +2269,7 @@
     "7. 新适配器开发者的标准 Checklist": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 235,
+        "line": 261,
         "level": 2,
         "title": "7. 新适配器开发者的标准 Checklist"
       }
@@ -2341,7 +2357,7 @@
     "8. 创建包入口": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 373,
+        "line": 375,
         "level": 3,
         "title": "8. 创建包入口"
       }
@@ -2357,7 +2373,7 @@
     "8. 模块开发者指南": [
       {
         "document": "standards/event-conversion.md",
-        "line": 402,
+        "line": 419,
         "level": 2,
         "title": "8. 模块开发者指南"
       }
@@ -2371,7 +2387,7 @@
       },
       {
         "document": "standards/standardization-guide.md",
-        "line": 256,
+        "line": 282,
         "level": 2,
         "title": "8. 相关文档"
       }
@@ -2379,7 +2395,7 @@
     "8. 适配器实现检查清单": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 333,
+        "line": 330,
         "level": 2,
         "title": "8. 适配器实现检查清单"
       }
@@ -2387,7 +2403,7 @@
     "8.1 访问扩展字段": [
       {
         "document": "standards/event-conversion.md",
-        "line": 404,
+        "line": 421,
         "level": 3,
         "title": "8.1 访问扩展字段"
       }
@@ -2395,7 +2411,7 @@
     "8.2 处理扩展消息段": [
       {
         "document": "standards/event-conversion.md",
-        "line": 433,
+        "line": 450,
         "level": 3,
         "title": "8.2 处理扩展消息段"
       }
@@ -2403,7 +2419,7 @@
     "8.3 最佳实践": [
       {
         "document": "standards/event-conversion.md",
-        "line": 454,
+        "line": 471,
         "level": 3,
         "title": "8.3 最佳实践"
       }
@@ -2411,7 +2427,7 @@
     "8.4 请求事件处理": [
       {
         "document": "standards/event-conversion.md",
-        "line": 470,
+        "line": 487,
         "level": 3,
         "title": "8.4 请求事件处理"
       }
@@ -2419,7 +2435,7 @@
     "9. notice / request 事件的会话类型推断": [
       {
         "document": "standards/event-conversion.md",
-        "line": 517,
+        "line": 534,
         "level": 2,
         "title": "9. notice / request 事件的会话类型推断"
       }
@@ -2435,7 +2451,7 @@
     "9. 相关文档": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 348,
+        "line": 346,
         "level": 2,
         "title": "9. 相关文档"
       }
@@ -2443,7 +2459,7 @@
     "9. 连接信息与路由发现": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 531,
+        "line": 533,
         "level": 3,
         "title": "9. 连接信息与路由发现"
       }
@@ -2459,7 +2475,7 @@
     "9.1 问题背景": [
       {
         "document": "standards/event-conversion.md",
-        "line": 519,
+        "line": 536,
         "level": 3,
         "title": "9.1 问题背景"
       }
@@ -2467,7 +2483,7 @@
     "9.2 推断规则": [
       {
         "document": "standards/event-conversion.md",
-        "line": 534,
+        "line": 551,
         "level": 3,
         "title": "9.2 推断规则"
       }
@@ -2475,7 +2491,7 @@
     "9.3 `event.reply()` 目标推断": [
       {
         "document": "standards/event-conversion.md",
-        "line": 547,
+        "line": 564,
         "level": 3,
         "title": "9.3 `event.reply()` 目标推断"
       }
@@ -2483,7 +2499,7 @@
     "9.4 适配器开发建议": [
       {
         "document": "standards/event-conversion.md",
-        "line": 569,
+        "line": 586,
         "level": 3,
         "title": "9.4 适配器开发建议"
       }
@@ -2565,7 +2581,7 @@
     "API 响应标准": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1073,
+        "line": 1132,
         "level": 2,
         "title": "API 响应标准"
       }
@@ -2619,7 +2635,7 @@
     "API 错误处理": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1211,
+        "line": 1270,
         "level": 3,
         "title": "API 错误处理"
       }
@@ -2646,6 +2662,14 @@
         "line": 247,
         "level": 3,
         "title": "Account 方法"
+      }
+    ],
+    "AccountAdapter（按账户组织的连接型）": [
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 1000,
+        "level": 4,
+        "title": "AccountAdapter（按账户组织的连接型）"
       }
     ],
     "Adapter 模块": [
@@ -2805,7 +2829,7 @@
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1284,
+        "line": 1343,
         "level": 3,
         "title": "Bot 状态查询"
       },
@@ -2825,7 +2849,7 @@
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1239,
+        "line": 1298,
         "level": 2,
         "title": "Bot 状态管理"
       }
@@ -3513,7 +3537,7 @@
     "Meta 事件类型": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1261,
+        "line": 1320,
         "level": 3,
         "title": "Meta 事件类型"
       }
@@ -3553,7 +3577,7 @@
     "MySQL（`ErisPulse.storage.mysql`）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 44,
+        "line": 63,
         "level": 3,
         "title": "MySQL（`ErisPulse.storage.mysql`）"
       }
@@ -3761,7 +3785,7 @@
     "PostgreSQL（`ErisPulse.storage.postgres`）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 58,
+        "line": 77,
         "level": 3,
         "title": "PostgreSQL（`ErisPulse.storage.postgres`）"
       }
@@ -3927,9 +3951,17 @@
     "SQLite \"database is locked\" 排查": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 151,
+        "line": 170,
         "level": 2,
         "title": "SQLite \"database is locked\" 排查"
+      }
+    ],
+    "SQLite（`ErisPulse.storage.sqlite`）": [
+      {
+        "document": "advanced/storage-backends.md",
+        "line": 46,
+        "level": 3,
+        "title": "SQLite（`ErisPulse.storage.sqlite`）"
       }
     ],
     "SVG 输出示例": [
@@ -3959,7 +3991,7 @@
     "Send 修饰器（各适配器 Send 类实现）": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 132,
+        "line": 158,
         "level": 4,
         "title": "Send 修饰器（各适配器 Send 类实现）"
       }
@@ -4091,7 +4123,7 @@
     "SseEmitter API": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 610,
+        "line": 612,
         "level": 4,
         "title": "SseEmitter API"
       }
@@ -4227,7 +4259,7 @@
     "Web 服务与路由配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 598,
+        "line": 604,
         "level": 2,
         "title": "Web 服务与路由配置"
       }
@@ -4235,7 +4267,7 @@
     "WebHook 连接": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1045,
+        "line": 1104,
         "level": 3,
         "title": "WebHook 连接"
       }
@@ -4297,7 +4329,7 @@
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1011,
+        "line": 1070,
         "level": 3,
         "title": "WebSocket 连接"
       },
@@ -4831,7 +4863,7 @@
     "[BUG-060] 同步生命周期分发上带 `Depends.module` 的钩子不执行": [
       {
         "document": "bug-tracker.md",
-        "line": 1291,
+        "line": 1292,
         "level": 3,
         "title": "[BUG-060] 同步生命周期分发上带 `Depends.module` 的钩子不执行"
       }
@@ -4839,9 +4871,25 @@
     "[BUG-061] 用户代码错误被诊断提示归因为框架内部错误": [
       {
         "document": "bug-tracker.md",
-        "line": 1306,
+        "line": 1307,
         "level": 3,
         "title": "[BUG-061] 用户代码错误被诊断提示归因为框架内部错误"
+      }
+    ],
+    "[BUG-062] PostgreSQL 后端：内容含 NUL 字节时整条写入失败": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1323,
+        "level": 3,
+        "title": "[BUG-062] PostgreSQL 后端：内容含 NUL 字节时整条写入失败"
+      }
+    ],
+    "[BUG-063] SendDSL 出站消息不进会话收件箱（async def 方法 / 具名调用 / 私聊会话键）": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1336,
+        "level": 3,
+        "title": "[BUG-063] SendDSL 出站消息不进会话收件箱（async def 方法 / 具名调用 / 私聊会话键）"
       }
     ],
     "__init__.py": [
@@ -4855,7 +4903,7 @@
     "`__init__` 注意事项": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 450,
+        "line": 452,
         "level": 2,
         "title": "`__init__` 注意事项"
       }
@@ -4919,7 +4967,7 @@
     "`self` 字段扩展信息": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1273,
+        "line": 1332,
         "level": 3,
         "title": "`self` 字段扩展信息"
       }
@@ -4943,7 +4991,7 @@
     "alt_message 渲染约定": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 173,
+        "line": 189,
         "level": 2,
         "title": "alt_message 渲染约定"
       }
@@ -4989,7 +5037,7 @@
     "channel": [
       {
         "document": "standards/session-types.md",
-        "line": 63,
+        "line": 54,
         "level": 4,
         "title": "channel"
       }
@@ -5483,7 +5531,7 @@
     "user": [
       {
         "document": "standards/session-types.md",
-        "line": 54,
+        "line": 64,
         "level": 4,
         "title": "user"
       }
@@ -5728,14 +5776,6 @@
         "title": "三条硬边界"
       }
     ],
-    "三种模式怎么选": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1000,
-        "level": 4,
-        "title": "三种模式怎么选"
-      }
-    ],
     "上下文与持久化": [
       {
         "document": "advanced/conversation.md",
@@ -5775,7 +5815,7 @@
       },
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 649,
+        "line": 651,
         "level": 2,
         "title": "下一步"
       },
@@ -5907,7 +5947,7 @@
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 796,
+        "line": 827,
         "level": 2,
         "title": "下一步"
       },
@@ -6055,7 +6095,7 @@
     "与其它机制的边界": [
       {
         "document": "advanced/transcript.md",
-        "line": 202,
+        "line": 246,
         "level": 2,
         "title": "与其它机制的边界"
       }
@@ -6197,7 +6237,7 @@
     "主动发送 Meta 事件": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 181,
+        "line": 183,
         "level": 4,
         "title": "主动发送 Meta 事件"
       }
@@ -6298,6 +6338,22 @@
         "line": 24,
         "level": 3,
         "title": "事件变更"
+      }
+    ],
+    "事件台账配置（records）": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 665,
+        "level": 2,
+        "title": "事件台账配置（records）"
+      }
+    ],
+    "事件台账（records）": [
+      {
+        "document": "advanced/records.md",
+        "line": 1,
+        "level": 1,
+        "title": "事件台账（records）"
       }
     ],
     "事件基础信息": [
@@ -6567,7 +6623,7 @@
     "事件的账户标识与 Using 的关系": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1162,
+        "line": 1221,
         "level": 3,
         "title": "事件的账户标识与 Using 的关系"
       }
@@ -6735,7 +6791,7 @@
     "事件配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 606,
+        "line": 612,
         "level": 2,
         "title": "事件配置"
       }
@@ -6855,7 +6911,7 @@
     "交互会话配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 602,
+        "line": 608,
         "level": 2,
         "title": "交互会话配置"
       }
@@ -6933,7 +6989,7 @@
     "从本地插件到发布": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 401,
+        "line": 403,
         "level": 3,
         "title": "从本地插件到发布"
       }
@@ -7029,7 +7085,7 @@
     "会话收件箱配置（transcript）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 640,
+        "line": 646,
         "level": 2,
         "title": "会话收件箱配置（transcript）"
       }
@@ -7125,7 +7181,7 @@
     "作用域配置（scope）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 699,
+        "line": 730,
         "level": 2,
         "title": "作用域配置（scope）"
       }
@@ -7293,7 +7349,7 @@
     "使用请求参数": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 592,
+        "line": 594,
         "level": 4,
         "title": "使用请求参数"
       }
@@ -7309,7 +7365,7 @@
     "依赖声明（可选，2.8.0+）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 414,
+        "line": 416,
         "level": 2,
         "title": "依赖声明（可选，2.8.0+）"
       }
@@ -7465,7 +7521,7 @@
     "入站 bot 回声（self_echo）": [
       {
         "document": "advanced/transcript.md",
-        "line": 96,
+        "line": 97,
         "level": 3,
         "title": "入站 bot 回声（self_echo）"
       }
@@ -7769,7 +7825,7 @@
     "出站归属（meta.module）": [
       {
         "document": "advanced/transcript.md",
-        "line": 83,
+        "line": 84,
         "level": 3,
         "title": "出站归属（meta.module）"
       }
@@ -8266,6 +8322,14 @@
         "title": "原生 Renderer"
       }
     ],
+    "原生消息段（meta.message）": [
+      {
+        "document": "advanced/transcript.md",
+        "line": 111,
+        "level": 3,
+        "title": "原生消息段（meta.message）"
+      }
+    ],
     "参与贡献": [
       {
         "document": "platform-guide/README.md",
@@ -8703,7 +8767,7 @@
     "各平台回调事件映射": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 178,
+        "line": 204,
         "level": 4,
         "title": "各平台回调事件映射"
       }
@@ -8711,7 +8775,7 @@
     "各平台映射对照": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 122,
+        "line": 148,
         "level": 4,
         "title": "各平台映射对照"
       }
@@ -8775,7 +8839,7 @@
     "同步方法（慎用）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 121,
+        "line": 140,
         "level": 2,
         "title": "同步方法（慎用）"
       }
@@ -8807,7 +8871,7 @@
     "后端注册（可插拔）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 169,
+        "line": 188,
         "level": 2,
         "title": "后端注册（可插拔）"
       }
@@ -9013,7 +9077,7 @@
     "命令配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 608,
+        "line": 614,
         "level": 3,
         "title": "命令配置"
       }
@@ -9074,6 +9138,14 @@
         "title": "四种接入方式"
       }
     ],
+    "四种模式怎么选": [
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 1057,
+        "level": 4,
+        "title": "四种模式怎么选"
+      }
+    ],
     "回到学习路径": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -9131,7 +9203,7 @@
     "回看起步步骤": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1299,
+        "line": 1358,
         "level": 3,
         "title": "回看起步步骤"
       }
@@ -9195,7 +9267,7 @@
     "国际化配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 659,
+        "line": 690,
         "level": 2,
         "title": "国际化配置"
       }
@@ -9235,7 +9307,7 @@
     "在 RouteGroup 中使用": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 619,
+        "line": 621,
         "level": 4,
         "title": "在 RouteGroup 中使用"
       }
@@ -9311,7 +9383,7 @@
       },
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 576,
+        "line": 578,
         "level": 4,
         "title": "基本使用"
       },
@@ -9715,7 +9787,7 @@
     "声明式配置（推荐）": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1109,
+        "line": 1168,
         "level": 3,
         "title": "声明式配置（推荐）"
       },
@@ -9993,7 +10065,7 @@
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1107,
+        "line": 1166,
         "level": 2,
         "title": "多账户支持"
       }
@@ -10083,7 +10155,7 @@
     "失败语义（2.12 起）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 90,
+        "line": 109,
         "level": 2,
         "title": "失败语义（2.12 起）"
       }
@@ -10499,7 +10571,7 @@
       },
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 218,
+        "line": 234,
         "level": 2,
         "title": "完整示例"
       },
@@ -10589,7 +10661,7 @@
     "实现层面深入": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1294,
+        "line": 1353,
         "level": 3,
         "title": "实现层面深入"
       }
@@ -10637,7 +10709,7 @@
     "富媒体消息转换示例": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 300,
+        "line": 316,
         "level": 2,
         "title": "富媒体消息转换示例"
       }
@@ -11027,7 +11099,7 @@
     "常见陷阱": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 349,
+        "line": 365,
         "level": 2,
         "title": "常见陷阱"
       }
@@ -11105,7 +11177,7 @@
     "平台扩展字段": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 195,
+        "line": 211,
         "level": 2,
         "title": "平台扩展字段"
       },
@@ -11425,7 +11497,7 @@
       },
       {
         "document": "advanced/storage-backends.md",
-        "line": 100,
+        "line": 119,
         "level": 2,
         "title": "异步原生 API"
       }
@@ -11727,7 +11799,7 @@
     "总结": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 522,
+        "line": 524,
         "level": 3,
         "title": "总结"
       }
@@ -11815,7 +11887,7 @@
     "成功响应": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1077,
+        "line": 1136,
         "level": 3,
         "title": "成功响应"
       }
@@ -11863,7 +11935,7 @@
     "手动归档与落盘（append / flush）": [
       {
         "document": "advanced/transcript.md",
-        "line": 146,
+        "line": 190,
         "level": 3,
         "title": "手动归档与落盘（append / flush）"
       }
@@ -11879,7 +11951,7 @@
     "手动构造响应（旧版方式仍然兼容）": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1093,
+        "line": 1152,
         "level": 3,
         "title": "手动构造响应（旧版方式仍然兼容）"
       }
@@ -11941,7 +12013,7 @@
     "扩展动作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 344,
+        "line": 342,
         "level": 3,
         "title": "扩展动作"
       }
@@ -12143,7 +12215,7 @@
     "指定账户发送": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1149,
+        "line": 1208,
         "level": 3,
         "title": "指定账户发送"
       }
@@ -12151,7 +12223,7 @@
     "按会话过滤的 recent": [
       {
         "document": "advanced/transcript.md",
-        "line": 110,
+        "line": 154,
         "level": 3,
         "title": "按会话过滤的 recent"
       }
@@ -12943,7 +13015,7 @@
     "方言行为差异": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 137,
+        "line": 156,
         "level": 2,
         "title": "方言行为差异"
       }
@@ -13107,7 +13179,7 @@
       },
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 393,
+        "line": 409,
         "level": 2,
         "title": "最佳实践"
       },
@@ -13185,7 +13257,7 @@
     "本地开发（免打包）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 380,
+        "line": 382,
         "level": 2,
         "title": "本地开发（免打包）"
       }
@@ -13372,6 +13444,14 @@
         "title": "查询方法"
       }
     ],
+    "查询（模块 API）": [
+      {
+        "document": "advanced/records.md",
+        "line": 40,
+        "level": 2,
+        "title": "查询（模块 API）"
+      }
+    ],
     "标准 API 动作": [
       {
         "document": "platform-guide/wecom.md",
@@ -13497,7 +13577,7 @@
     "标准动作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 335,
+        "line": 332,
         "level": 3,
         "title": "标准动作"
       }
@@ -14219,7 +14299,7 @@
     "模块配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 670,
+        "line": 701,
         "level": 2,
         "title": "模块配置"
       }
@@ -14817,7 +14897,7 @@
     "消息段结构（发送方向）": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 112,
+        "line": 138,
         "level": 4,
         "title": "消息段结构（发送方向）"
       }
@@ -14825,7 +14905,7 @@
     "消息段转换": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 141,
+        "line": 157,
         "level": 2,
         "title": "消息段转换"
       }
@@ -14919,7 +14999,7 @@
     "消息配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 627,
+        "line": 633,
         "level": 3,
         "title": "消息配置"
       }
@@ -14994,6 +15074,14 @@
         "line": 51,
         "level": 4,
         "title": "激活虚拟环境"
+      }
+    ],
+    "点名归属判定的事件契约": [
+      {
+        "document": "developer-guide/adapters/converter.md",
+        "line": 141,
+        "level": 2,
+        "title": "点名归属判定的事件契约"
       }
     ],
     "点式结构事件": [
@@ -15367,7 +15455,7 @@
     "监听 Bot 生命周期": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1288,
+        "line": 1347,
         "level": 3,
         "title": "监听 Bot 生命周期"
       }
@@ -15534,6 +15622,12 @@
         "title": "相关文档"
       },
       {
+        "document": "advanced/records.md",
+        "line": 65,
+        "level": 2,
+        "title": "相关文档"
+      },
+      {
         "document": "advanced/router.md",
         "line": 513,
         "level": 2,
@@ -15571,13 +15665,13 @@
       },
       {
         "document": "advanced/storage-backends.md",
-        "line": 215,
+        "line": 255,
         "level": 2,
         "title": "相关文档"
       },
       {
         "document": "advanced/transcript.md",
-        "line": 209,
+        "line": 253,
         "level": 2,
         "title": "相关文档"
       },
@@ -15619,13 +15713,13 @@
       },
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 401,
+        "line": 417,
         "level": 2,
         "title": "相关文档"
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1292,
+        "line": 1351,
         "level": 2,
         "title": "相关文档"
       },
@@ -16001,7 +16095,7 @@
     "统一事件覆写配置（event.overrides）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 749,
+        "line": 780,
         "level": 2,
         "title": "统一事件覆写配置（event.overrides）"
       }
@@ -16063,7 +16157,7 @@
     "继续适配器开发路径": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 403,
+        "line": 419,
         "level": 3,
         "title": "继续适配器开发路径"
       },
@@ -16248,10 +16342,18 @@
         "title": "能力速览"
       }
     ],
+    "脱敏契约": [
+      {
+        "document": "advanced/records.md",
+        "line": 32,
+        "level": 2,
+        "title": "脱敏契约"
+      }
+    ],
     "自动发现机制": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1243,
+        "line": 1302,
         "level": 3,
         "title": "自动发现机制"
       }
@@ -16299,7 +16401,7 @@
     "自定义 SQL 后端": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 189,
+        "line": 210,
         "level": 2,
         "title": "自定义 SQL 后端"
       }
@@ -16435,7 +16537,7 @@
     "补齐适配器的三大件": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 651,
+        "line": 653,
         "level": 3,
         "title": "补齐适配器的三大件"
       }
@@ -17009,7 +17111,7 @@
     "账户配置文件": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1135,
+        "line": 1194,
         "level": 3,
         "title": "账户配置文件"
       }
@@ -17135,7 +17237,7 @@
     "路由发现": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 629,
+        "line": 631,
         "level": 4,
         "title": "路由发现"
       }
@@ -17263,7 +17365,7 @@
     "运行时覆盖 API": [
       {
         "document": "advanced/transcript.md",
-        "line": 124,
+        "line": 168,
         "level": 2,
         "title": "运行时覆盖 API"
       }
@@ -17381,7 +17483,7 @@
     "进程退出": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 86,
+        "line": 105,
         "level": 2,
         "title": "进程退出"
       }
@@ -17405,7 +17507,7 @@
     "连接失败行为": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 75,
+        "line": 94,
         "level": 2,
         "title": "连接失败行为"
       }
@@ -17479,7 +17581,7 @@
     "连接重试": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1187,
+        "line": 1246,
         "level": 3,
         "title": "连接重试"
       }
@@ -17535,7 +17637,7 @@
     "适配器发送 Meta 事件": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1269,
+        "line": 1328,
         "level": 3,
         "title": "适配器发送 Meta 事件"
       }
@@ -17953,7 +18055,7 @@
     "遵循正式规范": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 408,
+        "line": 424,
         "level": 3,
         "title": "遵循正式规范"
       },
@@ -18362,6 +18464,14 @@
         "title": "配置项说明"
       }
     ],
+    "配置（`[ErisPulse.records]`）": [
+      {
+        "document": "advanced/records.md",
+        "line": 20,
+        "level": 2,
+        "title": "配置（`[ErisPulse.records]`）"
+      }
+    ],
     "重启": [
       {
         "document": "advanced/startup.md",
@@ -18629,7 +18739,7 @@
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1185,
+        "line": 1244,
         "level": 2,
         "title": "错误处理"
       },
@@ -18836,6 +18946,14 @@
         "title": "静态工厂 + 链式混合"
       }
     ],
+    "面板对接": [
+      {
+        "document": "advanced/records.md",
+        "line": 61,
+        "level": 2,
+        "title": "面板对接"
+      }
+    ],
     "项目初始化与模块安装": [
       {
         "document": "user-guide/installation.md",
@@ -18901,7 +19019,7 @@
     "风险与审计：放开限制前必读": [
       {
         "document": "advanced/transcript.md",
-        "line": 171,
+        "line": 215,
         "level": 2,
         "title": "风险与审计：放开限制前必读"
       }
@@ -18917,7 +19035,7 @@
     "骨架跑通之后": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 657,
+        "line": 659,
         "level": 3,
         "title": "骨架跑通之后"
       }

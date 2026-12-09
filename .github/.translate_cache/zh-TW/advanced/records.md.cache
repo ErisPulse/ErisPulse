@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "hash": "fdd11cf1ae753cedb7aa93318b7695af",
+  "file_hash": "fdd11cf1ae753cedb7aa93318b7695af",
+  "translated_at": "2026-12-09T13:12:10.703084",
+  "target_lang": "zh-TW",
+  "chunks": [
+    {
+      "hash": "263803c31fcc474a48aeb90525746141",
+      "translation": "# 事件日誌（records）\n\n> [!TIP]\n> **何時需要閱讀本文**：當需要查詢 API 調用、連接狀態、入站非訊息事件的完整時間線（面板時間線 / 排障審計）時。若不需要則可跳過，這不會影響訊息的收發。\n\n事件日誌將三類運行事件統一儲存到獨立的表 `records` 中，與會話收件箱（[transcript](transcript.md)）互為補充：**收件箱管理訊息正文，日誌管理「發生了什麼」**。\n\n| 類別（kind） | 方向 | 數據來源（lifecycle 事件） | 內容 |\n|------|------|------|------|\n| `api` | out | `api.call` | 適配器 API 調用：動作名 / 狀態（ok / failed / denied）/ 耗時 / 脫敏參數摘要 |\n| `event` | in | `adapter.event.receive` | 入站非訊息事件（notice / request 等）：detail_type / 目標 ID / alt 文本摘要 / 字段採樣 |\n| `connection` | — | `adapter.status.change` / `adapter.bot.online` / `adapter.bot.offline` / `server.websocket.connect` / `server.websocket.disconnect` | 連接狀態：適配器上下線 / Bot 上下線 / WS 連接斷開原因 |\n\n{!--< tips >!--}\n1. 訊息類事件不在日誌歸檔——全文儲存在會話收件箱（transcript），日誌僅保留事件摘要\n2. meta 心跳類事件預設不歸檔（數據量大且無排障價值），請設置 `records.meta_events = true` 以明確開啟\n3. 日誌不影響任何業務路徑：寫入為內存緩衝 + 後台批量落盤，未啟用時會在回調內直接跳過\n{!--< /tips >!--}"
+    },
+    {
+      "hash": "2fdf54e536afcee985fe57c492ee8f60",
+      "translation": "## 配置（`[ErisPulse.records]`）\n\n| 配置項 | 預設值 | 說明 |\n|--------|--------|------|\n| `enabled` | `true` | 總開關；關閉後三類記錄均不落庫 |\n| `api` | `true` | API 調用記錄 |\n| `connection` | `true` | 連接狀態記錄 |\n| `events` | `true` | 入站非訊息事件記錄 |\n| `meta_events` | `false` | meta 心跳類事件歸檔（量大，預設關） |\n| `max_rows` | `5000` | 全表保留行數上限（保留最新；0 = 不按條數裁剪） |\n| `ttl_hours` | `72` | 全局過期時間（小時，0 = 永不過期），過期記錄惰性清理 |"
+    },
+    {
+      "hash": "57cf464f6c2aa1f7c8868c34b2912b04",
+      "translation": "## 脫敏契約\n\n帳本面向排錯與審計，**參數與詳情均為有界摘要，不儲存原始全文**：\n\n- **API 參數**（`api.call` 載荷構造時脫敏）：鍵名保留、值轉字串截斷至 120 字符、最多 8 個參數；鍵名命中敏感模式（`token` / `password` / `secret` / `authorization` / `credential` / `api_key` / `access_key`，不區分大小寫）時值替換為 `***`\n- **事件詳情**：定位字段（detail_type / sub_type / 目標 ID）+ alt 文本截斷（500 字符）+ 其餘字段脫敏採樣（最多 8 個，同款敏感鍵掩碼）；訊息正文全文在收件箱，帳本只留摘要\n- **單條 detail 上限**：序列化後超過 2000 字符時降級為 `_truncated` 單鍵結構（保留前綴內容，JSON 仍可解析）"
+    },
+    {
+      "hash": "490a7174e3736b3c3c2d214519ed2dde",
+      "translation": "## 查詢（模組 API）\n\n```python\nrecords = sdk.records\n\n# 最近一小時的 API 調用\nrows = records.query(kind=\"api\", seconds=3600)\nfor r in rows:\n    print(r[\"ts\"], r[\"platform\"], r[\"name\"], r[\"status\"], r[\"duration_ms\"], r[\"detail\"])\n\n# 按鏈路 ID 串時間線（與收件箱的 trace_id 同源，可跨表對齊）\ntimeline = records.query(trace_id=\"abc123\", limit=50)\n\n# 全部連接事件\nconn = records.query(kind=\"connection\")\n```\n\n行結構：`{kind, direction, platform, name, status, duration_ms, detail, trace_id, ts}`。查詢包含未落盤緩衝行（同進程讀取你的寫入）；手動刷盤使用 `records.flush()` / `await records.aflush()`。\n\n寫入為純記憶體緩衝即返回（微秒級），後台任務按秒批量事務提交；儲存不可達期間緩衝滿即淘汰最舊行，不阻塞、不拖慢其餘功能（失敗語義與[儲存後端](storage-backends.md)一致）。"
+    },
+    {
+      "hash": "a46dbe639fe555f189b9cebce287ab17",
+      "translation": "## 面板對接\n\n面板時間線建議合併兩個來源：收件箱（訊息正文，`sdk.transcript`）+ 臺帳（事件流，`sdk.records.query()`），並依照 `trace_id` 與 `ts` 進行對齊。相關 API 端點由 Dashboard 提供（`/api/records/*`，讀取 `sdk.records`）。"
+    },
+    {
+      "hash": "9eb3a56f11d7d530b3d2b9f635702120",
+      "translation": "## 相關文件\n\n- [對話收件箱](transcript.md) - 消息正文的記錄與查詢（與帳本互補）\n- [設定](../user-guide/configuration.md) - `ErisPulse.records` 設定區段\n- [儲存後端](storage-backends.md) - 落庫失敗語意與後端切換"
+    }
+  ]
+}

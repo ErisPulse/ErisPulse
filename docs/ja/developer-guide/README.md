@@ -59,17 +59,17 @@
 
 ### プロジェクトテンプレート
 
-ErisPulse は参考としてサンプルプロジェクトを提供しています：
+ErisPulse は参考用のサンプルプロジェクトを提供しています：
 
-- [モジュールサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module) - モジュールの完全なプロジェクト構造（コマンド / 設定 / ORM / 依存性注入）
-- [Web 機能サンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - ルーティングデコレーター / ミドルウェア / WebSocket フック / router.app エスケープハッチ
-- [インタラクション応用サンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - メッセージトランザクションと受領確認 / ORM 複合一意制約とトランザクション / リクエスト承認 / 送信チェーン
-- [運用ガバナンスサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - スレッドタスクの帰属 / 遅延タスク / メモリチェック / プライバシースイッチ
-- [アダプターサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - アダプターの完全なプロジェクト構造（[ポーリング](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [Webhook](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook) バリアントもあり）
+- [モジュールのサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module) - コマンド / 設定 / ORM / 依存性注入を含むモジュールの完全なプロジェクト構造
+- [Web 機能のサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - ルーティングデコレータ / ミドルウェア / WebSocket フック / router.app エスケープ
+- [対話機能の高度なサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - メッセージトランザクションと受領証 / ORM の一意制約とトランザクション / 要求承認 / 送信チェーン
+- [運用管理のサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - スレッドタスクの所有 / 遅延タスク / メモリ診断 / プライバシースイッチ
+- [アダプターのサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - アダプターの完全なプロジェクト構造（[ポーリング](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [Webhook](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook) / [アカウント接続](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-account) などのバリエーションあり）
 
 ### 開発モード
 
-ホットリロードモードで開発すると、コード変更後に自動的にリロードされます：
+コードの変更を検知して自動的に再ロードするホットリロードモードで開発を行います：
 
 ```bash
 epsdk run main.py --reload
@@ -77,12 +77,12 @@ epsdk run main.py --reload
 
 ### デバッグのコツ
 
-`config/config.toml` で DEBUG または TRACE レベルのログを有効にします：
+`config/config.toml` で DEBUG または TRACE レベルのログを有効化します：
 
 ```toml
 [ErisPulse.logger]
-# DEBUG: モジュールのロード、ルート登録などの開発デバッグ情報を出力
-# TRACE: 最低レベル。イベントディスパッチ、ストレージへの書き込み、遅延ロードなどフレームワーク内部の詳細な流れを出力
+# DEBUG: モジュールのロード、ルーティングの登録などの開発用デバッグ情報を出力
+# TRACE: 最低レベルで、イベントの配信、ストレージへの書き込み、遅延ロードなどのフレームワーク内部の詳細なフローを出力
 level = "DEBUG"
 ```
 

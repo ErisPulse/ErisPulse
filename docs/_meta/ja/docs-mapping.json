@@ -200,13 +200,13 @@
           "icon": "fa-network-wired",
           "documents": [
             {
-              "title": "アダプター開発入門",
+              "title": "アダプタ開発入門",
               "path": "developer-guide/adapters/getting-started.md",
               "level": 1,
               "icon": "fa-network-wired"
             },
             {
-              "title": "アダプタのコアコンセプト",
+              "title": "アダプタのコア概念",
               "path": "developer-guide/adapters/core-concepts.md",
               "level": 1,
               "icon": "fa-microchip"
@@ -414,7 +414,7 @@
     "高度なトピック": {
       "description": "フレームワークの高度な機能を深く理解する",
       "icon": "fa-fire",
-      "count": 21,
+      "count": 22,
       "documents": [
         {
           "title": "高級トピック",
@@ -525,6 +525,12 @@
           "icon": "fa-fire"
         },
         {
+          "title": "イベント台帳（records）",
+          "path": "advanced/records.md",
+          "level": 1,
+          "icon": "fa-fire"
+        },
+        {
           "title": "runtimeツールベルト",
           "path": "advanced/runtime.md",
           "level": 1,
@@ -537,7 +543,7 @@
           "icon": "fa-fire"
         },
         {
-          "title": "セッション受信トレイ（Transcript）",
+          "title": "会話トランスク립ト（Transcript）",
           "path": "advanced/transcript.md",
           "level": 1,
           "icon": "fa-fire"
@@ -627,7 +633,7 @@
           "icon": "fa-gavel"
         },
         {
-          "title": "ErisPulse セッションタイプ標準",
+          "title": "ErisPulse 会話タイプ標準",
           "path": "standards/session-types.md",
           "level": 1,
           "icon": "fa-layer-group"
@@ -657,7 +663,7 @@
           "icon": "fa-hand-paper"
         },
         {
-          "title": "ErisPulse API アクション標準",
+          "title": "ErisPulse API 動作標準",
           "path": "standards/api-action-spec.md",
           "level": 1,
           "icon": "fa-bolt"

@@ -65,11 +65,11 @@ Attributes:
 ---
 
 
-### `_resolve_description_text(meta: Mapping | None, fallback: str = '') -> str`
+### `_resolve_description_text(meta: Mapping | None, fallback: str = '', resolve_i18n: bool = False) -> str`
 
 从 metadata 提取人类可读的描述文本
 
-用于 TOML 注释生成、校验错误信息等不需要多语言的场景。
+用于 TOML 注释生成、校验错误信息等场景。
 description 可以是:
   - 普通字符串: "账户备注名称"
   - i18n 字典:   {"i18n": "module.field.desc", "default": "账户备注名称"}
@@ -78,7 +78,9 @@ description 可以是:
 
 - **meta** (`field.metadata`): 字典
 - **fallback** (`description`): 缺失/为空时的兜底文本（docstring 描述）
+- **resolve_i18n**: 为 True 时 i18n 字典按当前语言解析，
 
+    未注册翻译回退 default 文本
 **返回值**: 人类可读的描述字符串
 
 ---
@@ -335,7 +337,7 @@ __future__ import annotations`` 下的 ``__annotations__`` 形态）在受限
 ---
 
 
-### `_toml_table_blocks(name: str, kind: str, item_type: type, value, include_example: bool, prefix: str, depth: int) -> 'list[str]'`
+### `_toml_table_blocks(name: str, kind: str, item_type: type, value, include_example: bool, prefix: str, depth: int, resolve_i18n: bool = False) -> 'list[str]'`
 
 元素 / 值类型为 dataclass 的容器字段的 TOML 行
 
@@ -350,18 +352,20 @@ __future__ import annotations`` 下的 ``__annotations__`` 形态）在受限
 - **include_example**: 是否包含 ``example`` 字段
 - **prefix**: 当前嵌套路径前缀
 - **depth**: 当前嵌套表层数
+- **resolve_i18n**: 字段描述的 i18n 字典是否按当前语言解析
 
 **返回值**: 行列表（以空行结尾）
 
 ---
 
 
-### `dataclass_to_toml_with_comments(config_class: type, existing_values: dict | None = None, include_example: bool = False, _prefix: str = '', _depth: int = 0) -> str`
+### `dataclass_to_toml_with_comments(config_class: type, existing_values: dict | None = None, include_example: bool = False, resolve_i18n: bool = False, _prefix: str = '', _depth: int = 0) -> str`
 
 将 dataclass class 转为带注释的 TOML 文本
 
 用于首次写入配置文件时生成可读的配置模板。
-description 若为 i18n 字典，则使用其 default/fallback 文本；
+description 若为 i18n 字典，默认使用其 default 文本；``resolve_i18n=True``
+时按当前语言解析（未注册翻译回退 default 文本）。
 未声明 description 时自动回退到类 docstring 中的字段说明。
 嵌套 dataclass 字段渲染为 ``[子表]`` 节（递归，注释同样保留）；
 元素 / 值类型为 dataclass 的容器（``list[T]`` / ``dict[str, T]``）渲染为
@@ -372,6 +376,7 @@ description 若为 i18n 字典，则使用其 default/fallback 文本；
 - **include_example**: 是否包含 ``example`` 字段（默认排除，
 
     example 字段仅进 config.full.example，不写入 config.toml）
+- **resolve_i18n**: 字段描述的 i18n 字典是否按当前语言解析
 - **_prefix**: 递归用：当前嵌套路径前缀（如 ``"stalker_mode."``）
 - **_depth**: 递归用：当前嵌套表层数（上限
 

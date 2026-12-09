@@ -59,17 +59,17 @@
 
 ### Шаблоны проектов
 
-ErisPulse предоставляет примеры проектов в качестве справочного материала:
+ErisPulse предоставляет примеры проектов для справки:
 
 - [Пример модуля](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module) - полная структура проекта модуля (команды / конфигурация / ORM / внедрение зависимостей)
-- [Пример веб-возможностей](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - маршрутизатор декораторов / промежуточные обработчики / WebSocket хуки / escape hatch router.app
-- [Продвинутый пример взаимодействия](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - транзакции сообщений и подтверждения / совместные уникальные и транзакции ORM / утверждение запросов / цепочка отправки
-- [Пример управления эксплуатацией](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - принадлежность потоковых задач / отложенные задачи / проверка памяти / переключатели конфиденциальности
-- [Пример адаптера](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - полная структура проекта адаптера (дополнительно доступны варианты [опроса](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [вебхуков](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook))
+- [Пример веб-возможностей](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - декораторы маршрутизации / промежуточные обработчики / WebSocket-хуки / маршрутизатор app (эвакуационный люк)
+- [Пример расширенного взаимодействия](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - транзакции сообщений и подтверждения / совместные уникальные и транзакции ORM / запрос на утверждение / цепочка отправки
+- [Пример операционного управления](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - принадлежность потоковых задач / отложенные задачи / проверка памяти / переключатели конфиденциальности
+- [Пример адаптера](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - полная структура проекта адаптера (также доступны варианты [опроса](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [вебхука](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook) / [подключения по аккаунтам](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-account))
 
 ### Режим разработки
 
-Для разработки используйте режим горячей перезагрузки, при котором изменения в коде автоматически перезагружаются:
+Используйте режим горячей перезагрузки для разработки, код будет автоматически перезагружаться после изменений:
 
 ```bash
 epsdk run main.py --reload
@@ -77,12 +77,12 @@ epsdk run main.py --reload
 
 ### Техники отладки
 
-В файле `config/config.toml` включите уровни логирования DEBUG или TRACE:
+В `config/config.toml` включите уровни логирования DEBUG или TRACE:
 
 ```toml
 [ErisPulse.logger]
-# DEBUG: Вывод информации о загрузке модулей, регистрации маршрутов и других отладочных данных
-# TRACE: Самый низкий уровень, вывод подробных внутренних процессов фреймворка, таких как распределение событий, запись в хранилище и ленивая загрузка
+# DEBUG: выводит информацию о загрузке модулей, регистрации маршрутов и т.д.
+# TRACE: самый низкий уровень, выводит подробные внутренние процессы фреймворка, такие как распределение событий, запись в хранилище, ленивая загрузка и т.д.
 level = "DEBUG"
 ```
 

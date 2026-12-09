@@ -1,7 +1,7 @@
 # 事件轉換器實現指南
 
 > [!TIP]
-> **何時需要閱讀本文**：適配器開發路徑內必讀（事件轉換器）。不需要則跳過，不會影響其他功能的使用。
+> **何時需要閱讀這篇**：適配器開發路徑內必讀（事件轉換器）。不需要則跳過，不影響其他功能的使用。
 
 適配器收到平台原生事件後，由事件轉換器 (Converter) 把它轉換為 ErisPulse 統一的 OneBot12 標準格式——平台事件怎麼進框架，就由這一個類決定。
 
@@ -50,7 +50,7 @@ class MyConverter(BaseConverter):
 
 | 字段 | 來源 |
 |------|------|
-| `id` | `raw_event["event_id"]`，缺省自產生 UUID |
+| `id` | `raw_event["event_id"]`，缺省自生成 UUID |
 | `time` | `raw_event["timestamp"]`，缺省當前時間 |
 | `platform` | 建構時傳入的 `platform` |
 | `self` | `{"platform": ..., "user_id": raw_event["bot_id"]}` |
@@ -120,7 +120,7 @@ def convert(self, raw_event: dict) -> dict:
 | `type` | str | 事件類型：`message` / `notice` / `request` / `meta` |
 | `detail_type` | str | 詳細類型：`private` / `group` / `friend` 等 |
 | `platform` | str | 平台名稱，與適配器註冊名一致 |
-| `self` | dict | 機器人資訊：`{"platform": "...", "user_id": "..."}` |
+| `self` | dict | 机器人信息：`{"platform": "...", "user_id": "..."}` |
 
 ### 消息事件額外字段
 
@@ -136,6 +136,22 @@ def convert(self, raw_event: dict) -> dict:
 |-----------|------|------|
 | `user_id` | str | 相關用戶 ID |
 | `operator_id` | str | 操作者 ID（如群成員變動） |
+
+## 點名歸屬判定的事件契約
+
+框架的命令點名歸屬（`must_at_bot` / `ignore_other_mentions`）、@ 點名優待（被 @ 的帳戶豁免跨帳戶去重）與回聲過濾都依賴兩個轉換產物：
+
+1. **mention 段**：平台 @ 事件轉為 `{"type": "mention", "data": {"user_id": "..."}}`，`user_id` 缺失時框架看不到這次點名（`@全體成員` 等廣播形態不產 `user_id`，本就不計入點名）
+2. **`self` 字段**：`{"platform": ..., "user_id": "機器人ID"}`，多帳戶適配器還應帶 `account_id`（帳戶名）——框架據此判定「被 @ 的是不是本帳戶」
+
+轉換產物缺失時框架的行為（也是「命令沒觸發 / 點名攔截不生效」類問題的排查方向）：
+
+| 缺失產物 | 表現 |
+|---|---|
+| 不產 mention 段 | 框架看不到任何點名：`must_at_bot` 永不滿足（全部群命令被拒）；`ignore_other_mentions` 不攔任何消息（點名其它帳戶的命令照常觸發） |
+| 不產 `self` 字段 | 本帳戶身份未知：`must_at_bot` 一律視為未點名（群命令被拒）；`ignore_other_mentions` 不生效（保持放行，不做點名他人拒絕）；回聲過濾退化為 `user_id` 比對 |
+
+繼承 `AccountAdapter` 基類時 `self` 字段由基類按帳戶自動補全（見[適配器核心概念](core-concepts.md)），轉換器只需產出 mention 段。
 
 ## 消息段轉換
 
@@ -163,7 +179,7 @@ OneBot12 標準定義了以下消息段類型：
 # @全體
 {"type": "mention_all", "data": {}}
 
-# 回覆
+# 回復
 {"type": "reply", "data": {"message_id": "msg_123"}}
 ```
 
@@ -175,7 +191,7 @@ OneBot12 標準定義了以下消息段類型：
 
 - **mention 段**優先渲染為 `@暱稱`；平台未提供暱稱時回退為 `@{user_id}`；`user_id` 為 `all`（@全體成員）時渲染為 `@全體成員`
 - 暱稱與 `user_id` **兩者皆缺時省略該段**，不得輸出空的 `"@"`——如 `"@ 幫助"` 會污染文本匹配與命令解析口徑
-- 注意 `data.get("user_name", fallback)` 陷阱：若建構消息段時 `user_name` 默認存了空字串，鍵存在會導致 fallback 永不生效；應使用 `data.get("user_name") or data.get("user_id")` 的寫法
+- 注意 `data.get("user_name", fallback)` 陷阱：若建構消息段時 `user_name` 預設存了空字串，鍵存在會導致 fallback 永不生效；應使用 `data.get("user_name") or data.get("user_id")` 的寫法
 - 其餘消息段的渲染風格（如 `[圖片]`、`[語音]`）與各段之間的拼接方式（`""` 或 `" "`）保持適配器自身既有口徑，不強制統一
 
 ```python
