@@ -108,6 +108,7 @@
 ### 变更
 
 - @wsu2059q
+  - `存储` 驱动入口点组规范为 `erispulse.driver.storage`（驱动层命名：第二字段 driver、第三字段类目），旧组 `erispulse.storage.backends` 兼容扫描，已发布后端包无需改动
   - `存储` `config.full.example` 的存储后端段由各后端声明生成，字段注释跟随界面语言，并补齐此前缺失的 MySQL 字符集与连接池参数
 
 ### 修复

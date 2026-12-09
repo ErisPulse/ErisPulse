@@ -9,7 +9,8 @@ ErisPulse 存储管理模块
 
 三种后端 API 完全一致，切换后端无需修改调用代码。
 
-后端可插拔：外部包经 entry-points 组 ``erispulse.storage.backends`` 注册
+后端可插拔：外部包经 entry-points 组 ``erispulse.driver.storage`` 注册
+（旧组 ``erispulse.storage.backends`` 兼容扫描）
 （模块导入时调用 :func:`register_storage_backend`，声明自己的驱动依赖与
 ConfigClass），``ErisPulse.storage.backend`` 填注册名即启用——驱动自动
 安装、报错指引、线程桥接、配置默认值合并与表单渲染等行为整套继承。
@@ -33,7 +34,11 @@ from ..Bases.sql_base import (
     SQLStorageBase,
 )
 from ..Bases.storage import BaseStorage
-from ..constants import DEFAULT_STORAGE_BACKEND
+from ..constants import (
+    DEFAULT_STORAGE_BACKEND,
+    STORAGE_DRIVER_ENTRY_POINT_GROUP,
+    STORAGE_LEGACY_ENTRY_POINT_GROUP,
+)
 from ..i18n import i18n
 from ..logger import logger
 from .mysql import MySQLDialect, MySQLStorage
@@ -162,25 +167,26 @@ def backend_config_defaults() -> "dict[str, dict]":
 
 
 def _load_entrypoint_backends() -> None:
-    """{!--< internal-use >!--} 扫描 entry-points 组并加载外部后端包（幂等）"""
+    """{!--< internal-use >!--} 扫描驱动组与旧组 entry-points 并加载外部后端包（幂等）"""
     global _ENTRYPOINTS_LOADED
     if _ENTRYPOINTS_LOADED:
         return
     _ENTRYPOINTS_LOADED = True
-    try:
-        eps = importlib.metadata.entry_points(group="erispulse.storage.backends")
-    except Exception:
-        return
-    for ep in eps:
+    for group in (STORAGE_DRIVER_ENTRY_POINT_GROUP, STORAGE_LEGACY_ENTRY_POINT_GROUP):
         try:
-            ep.load()
-        except Exception as e:
-            logger.warning(
-                i18n.t("core.storage.backend_plugin_failed", name=ep.name, error=e)
-            )
+            eps = importlib.metadata.entry_points(group=group)
+        except Exception:
+            continue
+        for ep in eps:
+            try:
+                ep.load()
+            except Exception as e:
+                logger.warning(
+                    i18n.t("core.storage.backend_plugin_failed", name=ep.name, error=e)
+                )
 
 
-# 内置三后端自注册（外部包经 entry-points 组 erispulse.storage.backends 同款注册）
+# 内置三后端自注册（外部包经 entry-points 组 erispulse.driver.storage 同款注册）
 register_storage_backend("sqlite", SQLiteStorage)
 register_storage_backend("mysql", MySQLStorage)
 register_storage_backend("postgres", PostgresStorage)
