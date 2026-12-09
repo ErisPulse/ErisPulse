@@ -22,7 +22,7 @@
 - **模块总数**: 149
 - **类总数**: 215（包括 8 个嵌套类）
 - **函数总数**: 452
-- **方法总数**: 1935
+- **方法总数**: 1938
 
 ---
 
@@ -496,7 +496,7 @@
 
 ### [ErisPulse.Core.logger](ErisPulse/Core/logger.md)
 
-5 个类 | 62 个方法 | 3 个函数
+5 个类 | 65 个方法 | 3 个函数
 
 
 ### [ErisPulse.Core.master](ErisPulse/Core/master.md)
