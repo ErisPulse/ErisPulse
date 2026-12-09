@@ -340,3 +340,67 @@ class TestRetentionOverride:
             transcript.reset_retention()
         eff_max, eff_ttl = transcript._effective_retention()
         assert eff_max == pytest.approx(50)  # 配置默认 DEFAULT_TRANSCRIPT_MAX_PER_SESSION
+
+
+# ==================== 原生消息段（meta.message） ====================
+
+
+class TestBoundSegments:
+    """入站原生消息段的有界形态：保持 OneBot12 原生结构，仅做入库约束"""
+
+    def test_native_segments_pass_through(self):
+        """媒体段原样保留（file_id / 平台扩展段 / 附带字段），不改词汇"""
+        segments = [
+            {"type": "text", "data": {"text": "看这个 "}},
+            {"type": "image", "data": {"file_id": "AgACAgUAAxk", "url": "https://x/a.png"}},
+            {"type": "telegram_sticker", "data": {"file_id": "CAACAgIAAxkBAA", "emoji": "😂"}},
+            {"type": "at", "data": {"user_id": "123"}},
+        ]
+        assert transcript._bound_segments(segments) == segments
+
+    def test_base64_payload_and_bytes_dropped(self):
+        """base64 内联数据只留 scheme，bytes 值丢弃，其余字段保留"""
+        out = transcript._bound_segments(
+            [
+                {"type": "image", "data": {"file": "base64://" + "A" * 5000, "file_id": "f1"}},
+                {"type": "record", "data": {"file": bytes(4), "duration": 1.5}},
+                {"type": "video", "data": None},
+                {"no-type": True},
+                "not-a-dict",
+            ]
+        )
+        assert out == [
+            {"type": "image", "data": {"file": "base64://", "file_id": "f1"}},
+            {"type": "record", "data": {"duration": 1.5}},
+            {"type": "video"},
+        ]
+
+    def test_oversized_drops_text_segments_then_tail(self):
+        """超限：先去掉文本段（全文在 text 列），仍超则自尾部丢弃"""
+        from ErisPulse.Core.constants import TRANSCRIPT_MESSAGE_MAX_CHARS
+
+        big = "x" * (TRANSCRIPT_MESSAGE_MAX_CHARS // 2)
+        segments = [
+            {"type": "text", "data": {"text": big}},
+            {"type": "text", "data": {"text": big}},
+            {"type": "image", "data": {"file_id": "keep-1"}},
+        ]
+        assert transcript._bound_segments(segments) == [{"type": "image", "data": {"file_id": "keep-1"}}]
+        # 单段自身超限：整段丢弃
+        too_big = [{"type": "file", "data": {"name": "x" * (TRANSCRIPT_MESSAGE_MAX_CHARS + 1)}}]
+        assert transcript._bound_segments(too_big) == []
+
+    def test_abnormal_input_is_empty(self):
+        assert transcript._bound_segments(None) == []
+        assert transcript._bound_segments("oops") == []
+        assert transcript._bound_segments(42) == []
+
+    def test_inbound_segments_roundtrip(self, temp_sm):
+        """原生消息段经 append → get 往返无损（read-your-writes）"""
+        segments = [{"type": "image", "data": {"file_id": "AgACAgUAAxk"}}]
+        transcript.append(
+            "p:group:g1", "user", "[图片]",
+            meta={"message": transcript._bound_segments(segments)},
+        )
+        history = transcript.get("p:group:g1", 10)
+        assert history[0]["meta"]["message"] == segments

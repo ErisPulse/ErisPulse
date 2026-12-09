@@ -74,6 +74,7 @@ self_echo = "bot"       # 入站 bot 回声处理：bot / skip / user
 
 - **入站**：`nickname`（事件时刻的昵称，事后反查拿到的是"现在的昵称"）、
   `self_id`（bot 账号）、`sub_type`、`message_id`；回声消息额外带 `self_echo: true`；
+  带 `message` 数组时额外保存原生消息段 `message`（见下）；
 - **出站**：发送上下文（`platform` / `method` / `detail_type` / `target_id` /
   `bot_id` / `trace_id` / `preview`）与 `module`（发送归属模块，见下）。
 
@@ -106,6 +107,49 @@ self_echo = "bot"       # 入站 bot 回声处理：bot / skip / user
 | `"user"` | 记 `role="user"`（旧行为，兼容逃生口） |
 
 不回显的平台（`self.user_id != user_id` 恒成立）行为与关闭本功能完全一致。
+
+### 原生消息段（meta.message）
+
+入站消息带媒体时，收件箱在 `meta.message` 中保存事件的 `message` 数组——
+**OneBot12 原生消息段，结构与键名原样保留**，不另造一套媒体词汇：
+
+```python
+{
+    "message": [
+        {"type": "text", "data": {"text": "看这个 "}},
+        {"type": "image", "data": {"file_id": "AgACAgUAAxk...", "url": "https://..."}},
+        {"type": "telegram_sticker", "data": {"file_id": "CAACAgIAAxkBAA...", "emoji": "😂"}},
+    ]
+}
+```
+
+媒体段以 `file_id` 引用资源（OneBot12 基线形态），解析回内容走标准动作
+`adapter.Api.get_file(file_id)`；适配器附带 `url`（接收回链，超集扩展）时一并保留，
+面板可直接渲染。平台扩展段（如 `telegram_sticker`）同样原样入库。
+
+入库只做体量约束，不改段结构：
+
+| 规则 | 行为 |
+|------|------|
+| 二进制不入库 | `base64://` 字符串只留 scheme（载荷丢弃）；bytes 值丢弃 |
+| 非法段 | 非 dict 或无 `type` 的段丢弃 |
+| 体积上限 | 序列化超过 4000 字符时先去掉文本段（全文在 `text`），仍超则自尾部丢弃 |
+| 异常隔离 | 输入形态异常时 `meta.message` 省略，消息文本照常记录 |
+
+消息文本仍在 `text`（即 `alt_message`，如 `[图片]`），`meta.message` 是其原生段形态。
+模块手动归档带媒体的消息时，把事件自带的 `message` 数组放进 `meta` 即可（体量约束
+由调用方负责——不要把内联二进制放进 `meta`）：
+
+```python
+from ErisPulse.Core.transcript import transcript
+
+transcript.append(
+    event, "user", event.get("alt_message", ""),
+    meta={"message": event.get("message")},
+)
+```
+
+> 出站消息暂不保存消息段——随文件资源模型（`file_id` 上传与解析）一并设计。
 
 ### 按会话过滤的 recent
 
@@ -209,4 +253,5 @@ SELECT COUNT(*) FROM transcript;
 ## 相关文档
 
 - **消费收件箱历史的地方**：对话恢复 [Conversation](conversation.md)、事件级读取 [event.history](interaction.md#会话收件箱eventhistory)、影子 diff [影子模块与灰度转正](shadow.md)
+- **消息之外的事件（API 调用 / 连接状态 / 入站非消息事件）** → [事件台账](records.md)
 - **审计表规模用到的存储接口** → [存储后端](storage-backends.md) 与 [SQL 查询构建器](sql-builder.md)

@@ -2162,7 +2162,8 @@ class AdapterManager(ManagerBase):
             )
             return
 
-        # 钩子: 事件接收（最早期，所有事件都经过此处；后台发射不阻塞分发）
+        # 钩子: 事件接收（最早期，所有事件都经过此处；后台发射不阻塞分发）。
+        # event 传引用（非拷贝）：事件台账等消费者按类型归档原始事件体
         lifecycle.fire(
             "adapter.event.receive",
             {
@@ -2170,6 +2171,7 @@ class AdapterManager(ManagerBase):
                 "event_type": event_type,
                 "raw_event_type": raw_event_type,
                 "_trace_id": trace_id,
+                "event": data,
             },
         )
 
@@ -2195,6 +2197,12 @@ class AdapterManager(ManagerBase):
                         "sub_type": str(data.get("sub_type") or ""),
                         "message_id": str(data.get("message_id") or ""),
                     }
+                    # 原生消息段（meta.message）：事件的 message 数组以 OneBot12
+                    # 原生形态入库（媒体段含 file_id，解析走标准 get_file），
+                    # 仅做体量约束，二进制载荷不入库
+                    _segments = _transcript._bound_segments(data.get("message"))
+                    if _segments:
+                        _meta["message"] = _segments
                     # bot 回声识别（如 OneBot report-self-message / Telegram outgoing）：
                     # self.user_id == user_id 说明是 bot 自己发出的消息被平台回显，
                     # 按 transcript.self_echo 配置处理（bot / skip / user，默认 bot）
