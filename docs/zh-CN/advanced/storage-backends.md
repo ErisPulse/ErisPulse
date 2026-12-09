@@ -198,7 +198,7 @@ print(get_registered_backends())   # ['mysql', 'postgres', 'sqlite', ...外部�
 | Item / 项 | Description / 说明 |
 |---|---|
 | 注册 / Register | 外部包在模块导入时调用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填注册名即启用 |
-| 发现 / Discovery | 外部包在 `pyproject.toml` 声明 entry-points 组 `erispulse.storage.backends`，框架创建存储实例前扫描并加载 |
+| 发现 / Discovery | 外部包在 `pyproject.toml` 声明 entry-points 组 `erispulse.driver.storage`（驱动层命名规范：第二字段 driver、第三字段类目；旧组 `erispulse.storage.backends` 兼容扫描），框架创建存储实例前扫描并加载 |
 | 驱动声明 / Driver | 方言以 `driver_module` 声明驱动导入名（空 = 零依赖内置驱动）。**驱动依赖由后端包自身的 `pyproject.toml` 声明、随包安装**——框架不在运行时安装任何依赖，缺失时直接报错并附安装指引 |
 | 能力声明 / Capability | 后端以类属性声明能力，框架据此路由：`_SUPPORTS_THREAD_BRIDGE`（真并发后端，sync-in-async 走有界线程池）、`_SUPPORTS_CONN_ROUTING`（同步事务连接路由） |
 | 配置声明 / ConfigClass | 后端以类属性 `ConfigClass`（`BaseConfig` 子类）声明配置项，配置节为 `ErisPulse.storage.<注册名>`：框架据此补默认值、在 `config.full.example` 生成后端段，面板与 CLI 经 `get_backend_schema(name)` / `get_backend_config_class(name)` 取声明渲染表单；未声明的后端没有配置项 |
