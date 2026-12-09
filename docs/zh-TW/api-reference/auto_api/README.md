@@ -22,7 +22,7 @@
 - **模块总数**: 149
 - **类总数**: 215（包括 8 个嵌套类）
 - **函数总数**: 452
-- **方法总数**: 1938
+- **方法总数**: 1940
 
 ---
 
@@ -521,7 +521,7 @@
 
 ### [ErisPulse.Core.router](ErisPulse/Core/router.md)
 
-3 个类 | 85 个方法 | 3 个函数
+3 个类 | 87 个方法 | 3 个函数
 
 
 ### [ErisPulse.Core.scope](ErisPulse/Core/scope.md)

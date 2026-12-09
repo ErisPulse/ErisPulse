@@ -535,11 +535,11 @@ logger.set_json_format(True)
 ---
 
 
-##### `save_logs(path: str | Path) -> bool`
+##### `save_logs(path: str | Path | list[str | Path]) -> bool`
 
 保存所有在内存中记录的日志
 
-- **path**: 日志文件路径 Str/List
+- **path** (`str | Path | list[str | Path`): ] 日志文件路径，list 时逐个写入
 
 **返回值** (`bool`): 保存是否成功（任一路径写入成功即为 True）
 
@@ -559,7 +559,7 @@ JSON 模式下返回结构化 dict 列表，Rich 模式下返回字符串列表�
 ---
 
 
-##### `iter_logs(module_name: str | None = None) -> 'Iterator[dict[str, Any]]'`
+##### `iter_logs(module_name: str | None = None) -> 'Iterator[dict[str, Any] | str]'`
 
 流式迭代日志（生成器）
 
