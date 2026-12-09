@@ -31,6 +31,8 @@ from .errors import (
     ConnectionNotFoundError,
     ConnectionPermissionError,
     ConnectionRegistryError,
+    FileError,
+    FileNotFoundError,
     HTTPStatusError,
     InteractionCancelled,
     InteractionError,
@@ -99,6 +101,8 @@ __all__ = [
     "ColumnExpr",
     "ErisPulseError",
     "Field",
+    "FileError",
+    "FileNotFoundError",
     "HTTPStatusError",
     "HttpRequest",
     # i18n 配置 Schema（控制显示语言）
