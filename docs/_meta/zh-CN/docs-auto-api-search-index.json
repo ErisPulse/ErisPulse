@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2639,
+  "total_keywords": 2641,
   "keywords": {
     "ErisPulse API 文档": [
       {
@@ -3110,6 +3110,12 @@
         "line": 162,
         "level": 5,
         "title": "`__init__() -> None`"
+      },
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/router.md",
+        "line": 287,
+        "level": 5,
+        "title": "`__init__() -> None`"
       }
     ],
     "`__init__()`": [
@@ -3164,12 +3170,6 @@
       {
         "document": "api-reference/auto_api/ErisPulse/CLI/commands/upgrade.md",
         "line": 27,
-        "level": 5,
-        "title": "`__init__()`"
-      },
-      {
-        "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 237,
         "level": 5,
         "title": "`__init__()`"
       },
@@ -3246,6 +3246,14 @@
         "line": 134,
         "level": 5,
         "title": "`__init__(adapter: 'BaseAdapter', target_type: str | None = None, target_id: str | None = None, account_id: str | None = None, rules: dict | None = None)`"
+      }
+    ],
+    "`__init__(before: Callable | None = None, after: Callable | None = None) -> None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/router.md",
+        "line": 79,
+        "level": 5,
+        "title": "`__init__(before: Callable | None = None, after: Callable | None = None) -> None`"
       }
     ],
     "`__init__(config_file: str = DEFAULT_CONFIG_FILE_PATH)`": [
@@ -3336,12 +3344,12 @@
         "title": "`__init__(module_name: str, module_class: type, sdk_ref: Any, module_info: dict[str, Any], manager_instance: Any, *, activate_on: Any, arm_stubs: bool = True) -> None`"
       }
     ],
-    "`__init__(module_name: str, prefix: str, version: str | None = None, tags: list[str] | None = None, middlewares: list | None = None, router: RouterManager | None = None)`": [
+    "`__init__(module_name: str, prefix: str, version: str | None = None, tags: list[str] | None = None, middlewares: list | None = None, router: RouterManager | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 90,
+        "line": 111,
         "level": 5,
-        "title": "`__init__(module_name: str, prefix: str, version: str | None = None, tags: list[str] | None = None, middlewares: list | None = None, router: RouterManager | None = None)`"
+        "title": "`__init__(module_name: str, prefix: str, version: str | None = None, tags: list[str] | None = None, middlewares: list | None = None, router: RouterManager | None = None) -> None`"
       }
     ],
     "`__init__(on_send, on_close = None, request = None, *, connection_id: str = '', namespace: str = '', owner: str = '')`": [
@@ -3698,12 +3706,12 @@
         "title": "`_apply_adapter_preset(project_path: Path, adapter_names: list)`"
       }
     ],
-    "`_apply_config()`": [
+    "`_apply_config() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1183,
+        "line": 1372,
         "level": 5,
-        "title": "`_apply_config()`"
+        "title": "`_apply_config() -> None`"
       }
     ],
     "`_apply_dormant_after(meta_name: str, module_obj: Any, manager_instance: Any) -> None`": [
@@ -3738,12 +3746,12 @@
         "title": "`_apply_modifiers(message) -> list[dict]`"
       }
     ],
-    "`_apply_rate_limit(full_path: str, limit: str | dict)`": [
+    "`_apply_rate_limit(full_path: str, limit: str | dict) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1098,
+        "line": 1274,
         "level": 5,
-        "title": "`_apply_rate_limit(full_path: str, limit: str | dict)`"
+        "title": "`_apply_rate_limit(full_path: str, limit: str | dict) -> None`"
       }
     ],
     "`_apply_tree(tree: dict) -> None`": [
@@ -3974,12 +3982,12 @@
         "title": "`_build_session_kwargs(timeout)`"
       }
     ],
-    "`_build_ssl_context_from_pem(cert_pem: str, key_pem: str)`（staticmethod）": [
+    "`_build_ssl_context_from_pem(cert_pem: str, key_pem: str) -> ssl.SSLContext`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1217,
+        "line": 1414,
         "level": 5,
-        "title": "`_build_ssl_context_from_pem(cert_pem: str, key_pem: str)`（staticmethod）"
+        "title": "`_build_ssl_context_from_pem(cert_pem: str, key_pem: str) -> ssl.SSLContext`（staticmethod）"
       }
     ],
     "`_build_subprocess_env() -> dict[str, str]`": [
@@ -4143,7 +4151,7 @@
     "`_check_port_available(host: str, port: int) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1344,
+        "line": 1542,
         "level": 5,
         "title": "`_check_port_available(host: str, port: int) -> None`"
       }
@@ -4215,7 +4223,7 @@
     "`_cleanup_expired_rate_limits() -> int`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1378,
+        "line": 1580,
         "level": 5,
         "title": "`_cleanup_expired_rate_limits() -> int`"
       }
@@ -4306,6 +4314,14 @@
         "line": 152,
         "level": 5,
         "title": "`_clear_notice_handlers()`"
+      }
+    ],
+    "`_clear_registration_state() -> None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/router.md",
+        "line": 1592,
+        "level": 5,
+        "title": "`_clear_registration_state() -> None`"
       }
     ],
     "`_clear_request_handlers()`": [
@@ -4754,12 +4770,12 @@
         "title": "`_create_parser() -> ArgumentParser`"
       }
     ],
-    "`_create_sse_route(full_path: str, module_name: str, handler: Callable, track: bool = True, **kwargs) -> None`": [
+    "`_create_sse_route(full_path: str, module_name: str, handler: Callable, track: bool = True, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 333,
+        "line": 405,
         "level": 5,
-        "title": "`_create_sse_route(full_path: str, module_name: str, handler: Callable, track: bool = True, **kwargs) -> None`"
+        "title": "`_create_sse_route(full_path: str, module_name: str, handler: Callable, track: bool = True, **kwargs: Any) -> None`"
       }
     ],
     "`_create_task(coro) -> Awaitable[Any]`": [
@@ -4773,7 +4789,7 @@
     "`_create_uvicorn_server(config: uvicorn.Config) -> tuple[uvicorn.Server, Callable[[], Any]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1233,
+        "line": 1430,
         "level": 5,
         "title": "`_create_uvicorn_server(config: uvicorn.Config) -> tuple[uvicorn.Server, Callable[[], Any]]`"
       }
@@ -5252,12 +5268,12 @@
         "title": "`_ensure_initialized() -> None`"
       }
     ],
-    "`_ensure_middleware_installed()`": [
+    "`_ensure_middleware_installed() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 393,
+        "line": 494,
         "level": 5,
-        "title": "`_ensure_middleware_installed()`"
+        "title": "`_ensure_middleware_installed() -> None`"
       }
     ],
     "`_ensure_pip_available(target_python: str) -> bool`": [
@@ -5349,7 +5365,7 @@
     "`_erispulse_version() -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 227,
+        "line": 275,
         "level": 5,
         "title": "`_erispulse_version() -> str`（staticmethod）"
       }
@@ -5647,7 +5663,7 @@
     "`_format_display_url(url: str) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1397,
+        "line": 1614,
         "level": 5,
         "title": "`_format_display_url(url: str) -> str`"
       }
@@ -5907,7 +5923,7 @@
     "`_get_local_ips() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1208,
+        "line": 1403,
         "level": 5,
         "title": "`_get_local_ips() -> None`"
       }
@@ -6120,12 +6136,12 @@
         "title": "`_hot_restart_target(state: dict) -> 'int | None'`"
       }
     ],
-    "`_http_decorate(full_path: str, module_name: str, methods: list[str] | None = None, **kwargs)`": [
+    "`_http_decorate(full_path: str, module_name: str, methods: list[str] | None = None, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 540,
+        "line": 662,
         "level": 5,
-        "title": "`_http_decorate(full_path: str, module_name: str, methods: list[str] | None = None, **kwargs)`"
+        "title": "`_http_decorate(full_path: str, module_name: str, methods: list[str] | None = None, **kwargs: Any) -> Callable`"
       }
     ],
     "`_http_get(url: str, timeout: int = 15) -> str | None`": [
@@ -6835,7 +6851,7 @@
     "`_load_web_stack() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 36,
+        "line": 40,
         "level": 3,
         "title": "`_load_web_stack() -> None`"
       }
@@ -6953,7 +6969,7 @@
     "`_make_http_endpoint(handler: Callable) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 281,
+        "line": 335,
         "level": 5,
         "title": "`_make_http_endpoint(handler: Callable) -> Callable`"
       }
@@ -6969,7 +6985,7 @@
     "`_make_sse_endpoint(handler: Callable, module_name: str = '', track: bool = True) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 320,
+        "line": 386,
         "level": 5,
         "title": "`_make_sse_endpoint(handler: Callable, module_name: str = '', track: bool = True) -> Callable`"
       }
@@ -6977,7 +6993,7 @@
     "`_make_ws_auth_handler(auth_handler: Callable) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 311,
+        "line": 373,
         "level": 5,
         "title": "`_make_ws_auth_handler(auth_handler: Callable) -> Callable`"
       }
@@ -6985,7 +7001,7 @@
     "`_make_ws_endpoint_fn(full_path: str, module_name: str, wrapped_handler: Callable, wrapped_auth: Callable | None, auto_accept: bool, track: bool = True) -> Callable[[WebSocket], Awaitable[None]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 794,
+        "line": 953,
         "level": 5,
         "title": "`_make_ws_endpoint_fn(full_path: str, module_name: str, wrapped_handler: Callable, wrapped_auth: Callable | None, auto_accept: bool, track: bool = True) -> Callable[[WebSocket], Awaitable[None]]`"
       }
@@ -6993,7 +7009,7 @@
     "`_make_ws_handler(handler: Callable) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 299,
+        "line": 357,
         "level": 5,
         "title": "`_make_ws_handler(handler: Callable) -> Callable`"
       }
@@ -7017,7 +7033,7 @@
     "`_match_path(pattern: str, path: str) -> bool`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 486,
+        "line": 593,
         "level": 5,
         "title": "`_match_path(pattern: str, path: str) -> bool`（staticmethod）"
       }
@@ -7183,7 +7199,7 @@
     "`_mount_route(route: Any) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 508,
+        "line": 617,
         "level": 5,
         "title": "`_mount_route(route: Any) -> Any`"
       }
@@ -7271,7 +7287,7 @@
     "`_normalize_path(prefix: str, path: str) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 254,
+        "line": 308,
         "level": 5,
         "title": "`_normalize_path(prefix: str, path: str) -> str`"
       }
@@ -7457,7 +7473,7 @@
     "`_on_router_config_changed(_data: dict) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1192,
+        "line": 1383,
         "level": 5,
         "title": "`_on_router_config_changed(_data: dict) -> None`"
       }
@@ -7537,7 +7553,7 @@
     "`_parse_rate_limit(limit: str | dict) -> tuple[int, int]`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1107,
+        "line": 1288,
         "level": 5,
         "title": "`_parse_rate_limit(limit: str | dict) -> tuple[int, int]`（staticmethod）"
       }
@@ -7939,7 +7955,7 @@
     "`_rate_limit_client_ip(request: Request) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1083,
+        "line": 1259,
         "level": 5,
         "title": "`_rate_limit_client_ip(request: Request) -> str`"
       }
@@ -8158,12 +8174,12 @@
         "title": "`_register_signal_handlers() -> None`"
       }
     ],
-    "`_register_sse_endpoint(full_path: str, module_name: str, handler: Callable, track: bool = True, **kwargs) -> None`": [
+    "`_register_sse_endpoint(full_path: str, module_name: str, handler: Callable, track: bool = True, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 344,
+        "line": 423,
         "level": 5,
-        "title": "`_register_sse_endpoint(full_path: str, module_name: str, handler: Callable, track: bool = True, **kwargs) -> None`"
+        "title": "`_register_sse_endpoint(full_path: str, module_name: str, handler: Callable, track: bool = True, **kwargs: Any) -> None`"
       }
     ],
     "`_register_stubs() -> None`": [
@@ -8193,7 +8209,7 @@
     "`_register_ws_endpoint(full_path: str, module_name: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 811,
+        "line": 970,
         "level": 5,
         "title": "`_register_ws_endpoint(full_path: str, module_name: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`"
       }
@@ -8499,7 +8515,7 @@
     "`_resolve_namespace(module_name_or_path: str, path: str | None) -> tuple[str, str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 558,
+        "line": 696,
         "level": 5,
         "title": "`_resolve_namespace(module_name_or_path: str, path: str | None) -> tuple[str, str]`"
       }
@@ -8529,7 +8545,7 @@
     "`_resolve_path(path: str) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 104,
+        "line": 131,
         "level": 5,
         "title": "`_resolve_path(path: str) -> str`"
       }
@@ -8625,7 +8641,7 @@
     "`_restore_routes_from_records() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 384,
+        "line": 483,
         "level": 5,
         "title": "`_restore_routes_from_records() -> None`"
       }
@@ -8823,7 +8839,7 @@
     "`_save_route_object(namespace: str, full_path: str, kind: str, route: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 524,
+        "line": 633,
         "level": 5,
         "title": "`_save_route_object(namespace: str, full_path: str, kind: str, route: Any) -> None`"
       }
@@ -9055,7 +9071,7 @@
     "`_setup_core_routes() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 363,
+        "line": 458,
         "level": 5,
         "title": "`_setup_core_routes() -> None`"
       }
@@ -9063,7 +9079,7 @@
     "`_setup_error_pages() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 372,
+        "line": 469,
         "level": 5,
         "title": "`_setup_error_pages() -> None`"
       }
@@ -9079,7 +9095,7 @@
     "`_shadow_registration() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 500,
+        "line": 607,
         "level": 5,
         "title": "`_shadow_registration() -> bool`"
       }
@@ -9224,12 +9240,12 @@
         "title": "`_sql_literal(value: Any) -> str`"
       }
     ],
-    "`_sse_decorate(full_path: str, module_name: str, **kwargs)`": [
+    "`_sse_decorate(full_path: str, module_name: str, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 746,
+        "line": 890,
         "level": 5,
-        "title": "`_sse_decorate(full_path: str, module_name: str, **kwargs)`"
+        "title": "`_sse_decorate(full_path: str, module_name: str, **kwargs: Any) -> Callable`"
       }
     ],
     "`_standalone_comment_above(text: str, section_key: str, field_path: str) -> 'str | None'`（staticmethod）": [
@@ -9283,7 +9299,7 @@
     "`_start_rate_limit_cleanup() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1360,
+        "line": 1558,
         "level": 5,
         "title": "`_start_rate_limit_cleanup() -> None`"
       }
@@ -9363,7 +9379,7 @@
     "`_stop_rate_limit_cleanup() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1370,
+        "line": 1570,
         "level": 5,
         "title": "`_stop_rate_limit_cleanup() -> None`"
       }
@@ -9511,7 +9527,7 @@
     "`_take_saved_routes(namespace: str, full_path: str, kind: str) -> list[Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 532,
+        "line": 648,
         "level": 5,
         "title": "`_take_saved_routes(namespace: str, full_path: str, kind: str) -> list[Any]`"
       }
@@ -9639,7 +9655,7 @@
     "`_track_owner_namespace(namespace: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 268,
+        "line": 322,
         "level": 5,
         "title": "`_track_owner_namespace(namespace: str) -> None`"
       }
@@ -9973,7 +9989,7 @@
     "`_web_stack_required(fn: Callable[..., Any]) -> Callable[..., Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 46,
+        "line": 52,
         "level": 3,
         "title": "`_web_stack_required(fn: Callable[..., Any]) -> Callable[..., Any]`"
       }
@@ -10026,12 +10042,12 @@
         "title": "`_write_project_gitignore(project_dir: Path) -> None`（staticmethod）"
       }
     ],
-    "`_ws_decorate(full_path: str, module_name: str, **kwargs)`": [
+    "`_ws_decorate(full_path: str, module_name: str, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 549,
+        "line": 681,
         "level": 5,
-        "title": "`_ws_decorate(full_path: str, module_name: str, **kwargs)`"
+        "title": "`_ws_decorate(full_path: str, module_name: str, **kwargs: Any) -> Callable`"
       }
     ],
     "`accept(**kwargs) -> Awaitable[Any]`": [
@@ -10113,7 +10129,7 @@
     "`add_middleware(before: Callable | None = None, after: Callable | None = None, *paths: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 431,
+        "line": 534,
         "level": 5,
         "title": "`add_middleware(before: Callable | None = None, after: Callable | None = None, *paths: str) -> None`"
       }
@@ -10161,7 +10177,7 @@
     "`app -> FastAPI`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 247,
+        "line": 299,
         "level": 5,
         "title": "`app -> FastAPI`（property）"
       }
@@ -10977,7 +10993,7 @@
     "`async _launch_uvicorn(params: dict[str, Any]) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1297,
+        "line": 1495,
         "level": 5,
         "title": "`async _launch_uvicorn(params: dict[str, Any]) -> bool`"
       }
@@ -11376,12 +11392,12 @@
         "title": "`async _run_with_conn(impl: Callable[..., Any], *args: Any, conn: Any = None) -> Any`"
       }
     ],
-    "`async _run_ws_hooks(ws_conn: WebSocketConnection, hook_type: str, **kwargs) -> None`（staticmethod）": [
+    "`async _run_ws_hooks(ws_conn: WebSocketConnection, hook_type: str, **kwargs: Any) -> None`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 354,
+        "line": 443,
         "level": 5,
-        "title": "`async _run_ws_hooks(ws_conn: WebSocketConnection, hook_type: str, **kwargs) -> None`（staticmethod）"
+        "title": "`async _run_ws_hooks(ws_conn: WebSocketConnection, hook_type: str, **kwargs: Any) -> None`（staticmethod）"
       }
     ],
     "`async _send_args_error(event: dict[str, Any], text: str)`": [
@@ -11427,7 +11443,7 @@
     "`async _stop_uvicorn_listener() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1285,
+        "line": 1481,
         "level": 5,
         "title": "`async _stop_uvicorn_listener() -> None`"
       }
@@ -12885,7 +12901,7 @@
     "`async reload(host: str | None = None, port: int | None = None, ssl_certfile: str | None = None, ssl_keyfile: str | None = None, *, ssl_cert: str | None = None, ssl_key: str | None = None) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1314,
+        "line": 1512,
         "level": 5,
         "title": "`async reload(host: str | None = None, port: int | None = None, ssl_certfile: str | None = None, ssl_keyfile: str | None = None, *, ssl_cert: str | None = None, ssl_key: str | None = None) -> bool`"
       }
@@ -13305,7 +13321,7 @@
     "`async start(host: str = DEFAULT_SERVER_HOST, port: int = DEFAULT_SERVER_PORT, ssl_certfile: str | None = None, ssl_keyfile: str | None = None, *, ssl_cert: str | None = None, ssl_key: str | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1258,
+        "line": 1452,
         "level": 5,
         "title": "`async start(host: str = DEFAULT_SERVER_HOST, port: int = DEFAULT_SERVER_PORT, ssl_certfile: str | None = None, ssl_keyfile: str | None = None, *, ssl_cert: str | None = None, ssl_key: str | None = None) -> None`"
       }
@@ -13329,7 +13345,7 @@
     "`async stop() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1390,
+        "line": 1605,
         "level": 5,
         "title": "`async stop() -> None`"
       }
@@ -14405,7 +14421,7 @@
     "`class FuncMiddleware`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 63,
+        "line": 69,
         "level": 3,
         "title": "`class FuncMiddleware`"
       }
@@ -15017,7 +15033,7 @@
     "`class RouteGroup`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 70,
+        "line": 91,
         "level": 3,
         "title": "`class RouteGroup`"
       }
@@ -15025,7 +15041,7 @@
     "`class RouterManager`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 210,
+        "line": 258,
         "level": 3,
         "title": "`class RouterManager`"
       }
@@ -16276,12 +16292,12 @@
         "title": "`delete(module: str, persist: bool = True) -> bool`"
       }
     ],
-    "`delete(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`": [
+    "`delete(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 656,
+        "line": 797,
         "level": 5,
-        "title": "`delete(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`"
+        "title": "`delete(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`"
       }
     ],
     "`delete(owner: str, command_name: str | None = None, persist: bool = True) -> bool`": [
@@ -16292,12 +16308,12 @@
         "title": "`delete(owner: str, command_name: str | None = None, persist: bool = True) -> bool`"
       }
     ],
-    "`delete(path: str, **kwargs) -> Callable`": [
+    "`delete(path: str, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 158,
+        "line": 196,
         "level": 5,
-        "title": "`delete(path: str, **kwargs) -> Callable`"
+        "title": "`delete(path: str, **kwargs: Any) -> Callable`"
       }
     ],
     "`delete(path: str, persist: bool = True) -> bool`": [
@@ -16397,7 +16413,7 @@
     "`disable_docs() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1160,
+        "line": 1345,
         "level": 5,
         "title": "`disable_docs() -> None`"
       }
@@ -16974,12 +16990,12 @@
         "title": "`get(module: str, default = None)`"
       }
     ],
-    "`get(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`": [
+    "`get(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 617,
+        "line": 755,
         "level": 5,
-        "title": "`get(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`"
+        "title": "`get(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`"
       }
     ],
     "`get(name: str | None = None, *, module_name: str | None = None) -> '_TModule | Any | None'`": [
@@ -17022,12 +17038,12 @@
         "title": "`get(owner: str, command_name: str | None = None, default = None) -> dict`"
       }
     ],
-    "`get(path: str, **kwargs) -> Callable`": [
+    "`get(path: str, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 125,
+        "line": 160,
         "level": 5,
-        "title": "`get(path: str, **kwargs) -> Callable`"
+        "title": "`get(path: str, **kwargs: Any) -> Callable`"
       }
     ],
     "`get(path: str, default: Any = None) -> Any`": [
@@ -17147,7 +17163,7 @@
     "`get_app() -> FastAPI`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1199,
+        "line": 1394,
         "level": 5,
         "title": "`get_app() -> FastAPI`"
       }
@@ -17681,7 +17697,7 @@
     "`get_module_routes(module_name: str) -> dict[str, list[dict]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 945,
+        "line": 1122,
         "level": 5,
         "title": "`get_module_routes(module_name: str) -> dict[str, list[dict]]`"
       }
@@ -17689,7 +17705,7 @@
     "`get_module_urls(module_name: str) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 976,
+        "line": 1153,
         "level": 5,
         "title": "`get_module_urls(module_name: str) -> dict[str, Any]`"
       }
@@ -17697,7 +17713,7 @@
     "`get_module_urls_matching(prefix: str) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1019,
+        "line": 1196,
         "level": 5,
         "title": "`get_module_urls_matching(prefix: str) -> dict[str, Any]`"
       }
@@ -18174,20 +18190,20 @@
         "title": "`goto(branch_name: str, event: 'Event | None' = None) -> None`"
       }
     ],
-    "`group(module_name: str, prefix: str, **kwargs) -> RouteGroup`": [
+    "`group(module_name: str, prefix: str, **kwargs: Any) -> RouteGroup`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1059,
+        "line": 1236,
         "level": 5,
-        "title": "`group(module_name: str, prefix: str, **kwargs) -> RouteGroup`"
+        "title": "`group(module_name: str, prefix: str, **kwargs: Any) -> RouteGroup`"
       }
     ],
-    "`group(prefix: str, **kwargs) -> RouteGroup`": [
+    "`group(prefix: str, **kwargs: Any) -> RouteGroup`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 189,
+        "line": 235,
         "level": 5,
-        "title": "`group(prefix: str, **kwargs) -> RouteGroup`"
+        "title": "`group(prefix: str, **kwargs: Any) -> RouteGroup`"
       }
     ],
     "`groups -> frozenset[str]`（property）": [
@@ -18356,20 +18372,20 @@
         "title": "`hold(event: Any, owner: str | None = None, ttl: float = DEFAULT_INTERACTION_LEASE_TTL_SECS) -> Any`"
       }
     ],
-    "`http(module_name_or_path: str, path: str | None = None, methods: list[str] | None = None, **kwargs) -> Callable`": [
+    "`http(module_name_or_path: str, path: str | None = None, methods: list[str] | None = None, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 578,
+        "line": 716,
         "level": 5,
-        "title": "`http(module_name_or_path: str, path: str | None = None, methods: list[str] | None = None, **kwargs) -> Callable`"
+        "title": "`http(module_name_or_path: str, path: str | None = None, methods: list[str] | None = None, **kwargs: Any) -> Callable`"
       }
     ],
-    "`http(path: str, methods: list[str] | None = None, **kwargs) -> Callable`": [
+    "`http(path: str, methods: list[str] | None = None, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 113,
+        "line": 144,
         "level": 5,
-        "title": "`http(path: str, methods: list[str] | None = None, **kwargs) -> Callable`"
+        "title": "`http(path: str, methods: list[str] | None = None, **kwargs: Any) -> Callable`"
       }
     ],
     "`id -> str`（property）": [
@@ -18906,12 +18922,12 @@
         "title": "`is_valid_send_type(send_type: str) -> bool`"
       }
     ],
-    "`iter_logs(module_name: str | None = None) -> 'Iterator[dict[str, Any]]'`": [
+    "`iter_logs(module_name: str | None = None) -> 'Iterator[dict[str, Any] | str]'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
         "line": 562,
         "level": 5,
-        "title": "`iter_logs(module_name: str | None = None) -> 'Iterator[dict[str, Any]]'`"
+        "title": "`iter_logs(module_name: str | None = None) -> 'Iterator[dict[str, Any] | str]'`"
       }
     ],
     "`join(timeout: float | None = None) -> None`": [
@@ -19149,7 +19165,7 @@
     "`list_namespaces() -> dict[str, dict[str, list[str]]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 923,
+        "line": 1100,
         "level": 5,
         "title": "`list_namespaces() -> dict[str, dict[str, list[str]]]`"
       }
@@ -19389,7 +19405,7 @@
     "`middleware(*paths: str) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 402,
+        "line": 505,
         "level": 5,
         "title": "`middleware(*paths: str) -> Callable`"
       }
@@ -19946,20 +19962,20 @@
         "title": "`platforms -> list[str]`（property）"
       }
     ],
-    "`post(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`": [
+    "`post(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 632,
+        "line": 771,
         "level": 5,
-        "title": "`post(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`"
+        "title": "`post(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`"
       }
     ],
-    "`post(path: str, **kwargs) -> Callable`": [
+    "`post(path: str, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 136,
+        "line": 172,
         "level": 5,
-        "title": "`post(path: str, **kwargs) -> Callable`"
+        "title": "`post(path: str, **kwargs: Any) -> Callable`"
       }
     ],
     "`post_install_configure(dist_names: list[str] | None, config = None, *, interactive: bool | None = None) -> None`": [
@@ -20058,20 +20074,20 @@
         "title": "`provider(fn: MasterProvider) -> MasterProvider`"
       }
     ],
-    "`put(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`": [
+    "`put(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 644,
+        "line": 784,
         "level": 5,
-        "title": "`put(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`"
+        "title": "`put(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`"
       }
     ],
-    "`put(path: str, **kwargs) -> Callable`": [
+    "`put(path: str, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 147,
+        "line": 184,
         "level": 5,
-        "title": "`put(path: str, **kwargs) -> Callable`"
+        "title": "`put(path: str, **kwargs: Any) -> Callable`"
       }
     ],
     "`python_type_category(type_hint: Any) -> str`": [
@@ -20379,7 +20395,7 @@
     "`register_home_entry(name: str | dict, url: str, icon_svg: str = '') -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 442,
+        "line": 547,
         "level": 5,
         "title": "`register_home_entry(name: str | dict, url: str, icon_svg: str = '') -> None`"
       }
@@ -20387,7 +20403,7 @@
     "`register_http_route(module_name: str, path: str, handler: Callable, methods: list[str] | None = None, rate_limit: str | dict | None = None, summary: str | None = None, description: str | None = None, tags: list[str] | None = None, response_model: type | None = None, deprecated: bool | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 755,
+        "line": 905,
         "level": 5,
         "title": "`register_http_route(module_name: str, path: str, handler: Callable, methods: list[str] | None = None, rate_limit: str | dict | None = None, summary: str | None = None, description: str | None = None, tags: list[str] | None = None, response_model: type | None = None, deprecated: bool | None = None) -> None`"
       }
@@ -20424,12 +20440,12 @@
         "title": "`register_shadow(owner: str) -> None`"
       }
     ],
-    "`register_sse(module_name: str, path: str, handler: Callable, **kwargs) -> None`": [
+    "`register_sse(module_name: str, path: str, handler: Callable, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 855,
+        "line": 1029,
         "level": 5,
-        "title": "`register_sse(module_name: str, path: str, handler: Callable, **kwargs) -> None`"
+        "title": "`register_sse(module_name: str, path: str, handler: Callable, **kwargs: Any) -> None`"
       }
     ],
     "`register_storage_backend(name: str, storage_cls: 'type[SQLStorageBase]') -> None`": [
@@ -20440,20 +20456,20 @@
         "title": "`register_storage_backend(name: str, storage_cls: 'type[SQLStorageBase]') -> None`"
       }
     ],
-    "`register_webhook(*args, **kwargs) -> None`": [
+    "`register_webhook(*args: Any, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 775,
+        "line": 927,
         "level": 5,
-        "title": "`register_webhook(*args, **kwargs) -> None`"
+        "title": "`register_webhook(*args: Any, **kwargs: Any) -> None`"
       }
     ],
-    "`register_websocket(module_name: str, path: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = True, track: bool = True) -> None`": [
+    "`register_websocket(module_name: str, path: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 820,
+        "line": 990,
         "level": 5,
-        "title": "`register_websocket(module_name: str, path: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = True, track: bool = True) -> None`"
+        "title": "`register_websocket(module_name: str, path: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`"
       }
     ],
     "`reject(**kwargs) -> Awaitable[Any]`": [
@@ -20900,12 +20916,12 @@
         "title": "`run_wizard(target: ConfigTarget, config = None) -> bool`"
       }
     ],
-    "`save_logs(path: str | Path) -> bool`": [
+    "`save_logs(path: str | Path | list[str | Path]) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
         "line": 538,
         "level": 5,
-        "title": "`save_logs(path: str | Path) -> bool`"
+        "title": "`save_logs(path: str | Path | list[str | Path]) -> bool`"
       }
     ],
     "`scan_once() -> list[int]`": [
@@ -21149,7 +21165,7 @@
     "`set_docs_info(title: str | None = None, description: str | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1173,
+        "line": 1360,
         "level": 5,
         "title": "`set_docs_info(title: str | None = None, description: str | None = None) -> None`"
       }
@@ -21351,7 +21367,7 @@
     "`setup_cors(allow_origins: list[str] | None = None, allow_methods: list[str] | None = None, allow_headers: list[str] | None = None, allow_credentials: bool = False, max_age: int = DEFAULT_CORS_MAX_AGE_SECS, expose_headers: list[str] | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1120,
+        "line": 1301,
         "level": 5,
         "title": "`setup_cors(allow_origins: list[str] | None = None, allow_methods: list[str] | None = None, allow_headers: list[str] | None = None, allow_credentials: bool = False, max_age: int = DEFAULT_CORS_MAX_AGE_SECS, expose_headers: list[str] | None = None) -> None`"
       }
@@ -21367,7 +21383,7 @@
     "`setup_security_headers(headers: dict[str, str] | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 1143,
+        "line": 1326,
         "level": 5,
         "title": "`setup_security_headers(headers: dict[str, str] | None = None) -> None`"
       }
@@ -21498,20 +21514,20 @@
         "title": "`sql_type() -> str`"
       }
     ],
-    "`sse(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`": [
+    "`sse(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 707,
+        "line": 849,
         "level": 5,
-        "title": "`sse(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`"
+        "title": "`sse(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`"
       }
     ],
-    "`sse(path: str, **kwargs) -> Callable`": [
+    "`sse(path: str, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 180,
+        "line": 222,
         "level": 5,
-        "title": "`sse(path: str, **kwargs) -> Callable`"
+        "title": "`sse(path: str, **kwargs: Any) -> Callable`"
       }
     ],
     "`start() -> None`": [
@@ -22221,7 +22237,7 @@
     "`unregister_all_by_namespace(namespace: str) -> dict[str, int]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 895,
+        "line": 1072,
         "level": 5,
         "title": "`unregister_all_by_namespace(namespace: str) -> dict[str, int]`"
       }
@@ -22229,7 +22245,7 @@
     "`unregister_all_by_owner(owner: str) -> dict[str, int]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 906,
+        "line": 1083,
         "level": 5,
         "title": "`unregister_all_by_owner(owner: str) -> dict[str, int]`"
       }
@@ -22331,7 +22347,7 @@
     "`unregister_home_entries_by_owner(owner: str) -> int`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 475,
+        "line": 582,
         "level": 5,
         "title": "`unregister_home_entries_by_owner(owner: str) -> int`"
       }
@@ -22339,7 +22355,7 @@
     "`unregister_http_route(module_name: str, path: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 782,
+        "line": 941,
         "level": 5,
         "title": "`unregister_http_route(module_name: str, path: str) -> bool`"
       }
@@ -22379,7 +22395,7 @@
     "`unregister_sse(module_name: str, path: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 883,
+        "line": 1060,
         "level": 5,
         "title": "`unregister_sse(module_name: str, path: str) -> bool`"
       }
@@ -22387,7 +22403,7 @@
     "`unregister_websocket(module_name: str, path: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 843,
+        "line": 1014,
         "level": 5,
         "title": "`unregister_websocket(module_name: str, path: str) -> bool`"
       }
@@ -22684,20 +22700,20 @@
         "title": "`write(pid: int, argv: 'list[str] | None' = None, child_pid: 'int | None' = None) -> None`"
       }
     ],
-    "`ws(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`": [
+    "`ws(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 668,
+        "line": 810,
         "level": 5,
-        "title": "`ws(module_name_or_path: str, path: str | None = None, **kwargs) -> Callable`"
+        "title": "`ws(module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable`"
       }
     ],
-    "`ws(path: str, **kwargs) -> Callable`": [
+    "`ws(path: str, **kwargs: Any) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 169,
+        "line": 208,
         "level": 5,
-        "title": "`ws(path: str, **kwargs) -> Callable`"
+        "title": "`ws(path: str, **kwargs: Any) -> Callable`"
       }
     ],
     "函数列表": [
@@ -23787,13 +23803,19 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 87,
+        "line": 76,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 224,
+        "line": 108,
+        "level": 4,
+        "title": "方法列表"
+      },
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/router.md",
+        "line": 272,
         "level": 4,
         "title": "方法列表"
       },
@@ -25385,7 +25407,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
-        "line": 60,
+        "line": 66,
         "level": 2,
         "title": "类列表"
       },
