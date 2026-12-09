@@ -4,33 +4,35 @@
 > **什么时候需要读这篇**：当你在适配器中把平台原生事件转换为 OneBot12 标准事件——确认必须字段、消息段结构、扩展字段命名（`{platform}_` 前缀）、会话类型推断时对照本文。不需要则跳过。
 
 ## 1. 核心原则
-1. 严格兼容：所有标准字段必须完全遵循OneBot12规范
-2. 明确扩展：平台特有功能必须添加 {platform}_ 前缀（如 yunhu_form）
-3. 数据完整：原始事件数据必须保留在 {platform}_raw 字段中，原始事件类型必须保留在 {platform}_raw_type 字段中
-4. 时间统一：所有时间戳必须转换为10位Unix时间戳（秒级）
-5. 平台统一：platform项命名必须与你在ErisPulse中注册的名称/别称一致
+1. 标准与扩展分层：OneBot12 基线字段遵循原规范；ErisPulse 共享扩展和平台扩展不得标为 OneBot12 标准。
+2. 明确扩展：既有平台扩展沿用已发布名称；新增扩展推荐 OneBot12 的 `<prefix>.` 命名，声明要求见[标准化指南](standardization-guide.md#3-标准化工作流新能力如何进入标准)。
+3. 数据完整：原始事件数据以深拷贝保存在 `{platform}_raw`，原始事件类型保存在 `{platform}_raw_type`；这两个字段属于 ErisPulse 约定。
+4. 时间统一：事件时间为秒级 Unix 时间戳，保留小数精度；平台毫秒时间由转换器换算，不按固定十位整数截断。
+5. 平台统一：ErisPulse 顶层 `platform` 与适配器注册的平台标识一致；OB12 的机器人平台标识位于 `self.platform`。
 
 ## 2. 标准字段要求
 
-### 2.1 必须字段
+### 2.1 基本字段
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| id | string | 事件唯一标识符 |
-| time | integer | Unix时间戳（秒级） |
-| type | string | 事件类型 |
-| detail_type | string | 事件详细类型（详见[会话类型标准](session-types.md)） |
-| sub_type | string | 事件子类型 |
-| platform | string | 平台名称 |
-| self | object | 机器人自身信息 |
-| self.platform | string | 平台名称 |
-| self.user_id | string | 机器人用户ID |
+| id | string | 所有事件必有的唯一标识符，不等同于消息 ID |
+| time | float64 | 所有事件必有的 Unix 时间戳，单位为秒，允许小数 |
+| type | string | 所有事件必有；仅为 `meta`、`message`、`notice`、`request` 之一 |
+| detail_type | string | 所有事件必有的详细类型；仅消息事件按会话类型解释 |
+| sub_type | string | 所有事件必有的子类型；无细分时为空字符串 |
+| self | object | OB12 非元事件必有的机器人自身标识；元事件按其具体定义提供 |
+| self.platform | string | self 对象中的机器人平台名称 |
+| self.user_id | string | self 对象中的机器人用户 ID |
+| platform | string | ErisPulse 路由使用的顶层扩展字段，不是 OB12 基本字段 |
 
-> **OneBot12 基线**：`self.platform` / `self.user_id` 与消息事件的 `message_id` 均为 OneBot12 基线已定义的字段，框架直接采用基线定义，不再引入自有扩展键（`self.account_id` 为限定扩展键，仅用于动态账户未获取 user_id 前的代位标识，见 §6）。
+`BaseConverter.build_base_event()` 生成公共骨架和空 `sub_type`，子类仍须填入 `type`、`detail_type` 及具体事件字段；它不是完整事件的校验器。2.13 起默认时间保留小数精度，原始事件按深拷贝保存。
+
+> **账户扩展边界**：`self.account_id` 是 ErisPulse 的账户路由扩展，不替代 OB12 非元事件的 `self.user_id` 字段；平台尚未提供用户标识时保留空字符串，并按 §6.6 提供账户路由信息。
 
 **detail_type 规范**：
-- 必须使用 ErisPulse 标准会话类型（详见 [会话类型标准](session-types.md)）
-- 支持的类型：`private`, `group`, `user`, `channel`, `guild`, `thread`
-- 适配器负责将平台原生类型映射到标准类型
+- OB12 标准消息类型为 `private`、`group`、`channel`。
+- `user`、`guild`、`thread` 是 ErisPulse 接受的扩展类型，不是 OB12 标准消息类型。
+- notice / request 使用各自的事件语义类型，不能一律填会话类型；详见 §9 和[会话类型标准](session-types.md)。
 
 ### 2.2 消息事件字段
 | 字段 | 类型 | 说明 |
@@ -49,6 +51,9 @@
 | operator_id | string | 操作者ID（可选） |
 
 ### 2.4 请求事件字段
+
+以下为 ErisPulse Request DSL 使用的扩展契约；OB12 定义了 `request` 基本类型，不据此规定通用的好友/群请求动作。
+
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | user_id | string | 用户ID |
@@ -71,6 +76,8 @@
   "time": 1752241223,
   "type": "message",
   "detail_type": "group",
+  "sub_type": "",
+  "message_id": "message_123",
   "platform": "yunhu",
   "self": {
     "platform": "yunhu",
@@ -88,7 +95,7 @@
   "user_id": "user_456",
   "user_nickname": "YingXinche",
   "group_id": "group_789",
-  "yunhu_raw": {...},
+  "yunhu_raw": {},
   "yunhu_raw_type": "message.receive.normal",
   "yunhu_command": {
     "name": "抽奖",
@@ -104,6 +111,7 @@
   "time": 1752241224,
   "type": "notice",
   "detail_type": "group_member_increase",
+  "sub_type": "",
   "platform": "yunhu",
   "self": {
     "platform": "yunhu",
@@ -113,7 +121,7 @@
   "user_nickname": "YingXinche",
   "group_id": "group_789",
   "operator_id": "",
-  "yunhu_raw": {...},
+  "yunhu_raw": {},
   "yunhu_raw_type": "bot.followed"
 }
 ```
@@ -125,6 +133,7 @@
   "time": 1752241225,
   "type": "request",
   "detail_type": "friend",
+  "sub_type": "",
   "platform": "onebot11",
   "self": {
     "platform": "onebot11",
@@ -134,7 +143,7 @@
   "user_nickname": "YingXinche",
   "comment": "请加好友",
   "request_id": "req_abc123",
-  "onebot11_raw": {...},
+  "onebot11_raw": {},
   "onebot11_raw_type": "request"
 }
 ```
@@ -148,19 +157,19 @@
 | 类型 | 说明 | data 字段 |
 |------|------|----------|
 | `text` | 纯文本 | `text: str` |
-| `image` | 图片 | `file`, `url: str` |
-| `voice` | 语音（当场录制的声音，区别于 `audio`） | `file`, `url: str` |
-| `audio` | 音频（可直接播放的音乐文件，区别于 `voice`） | `file`, `url: str` |
-| `video` | 视频 | `file`, `url: str` |
-| `file` | 文件 | `file`, `url: str`, `filename: str` |
-| `mention` | @用户 | `user_id: str`, `user_name: str` |
-| `mention_all` | @全体成员 | 无 data 字段 |
-| `reply` | 回复 | `message_id: str`, `user_id: str`（回复的原发送者，接收方向由适配器尽可能填入） |
-| `location` | 位置 | `latitude: float`, `longitude: float`, `title: str`（可选）, `content: str`（可选） |
-| `face` | 表情（ErisPulse 跨平台扩展段） | `id: str` |
-| `keyboard` | 按钮/内联键盘（ErisPulse 跨平台扩展段） | `rows: list[list[button]]`（见 4.1.1） |
+| `image` | 图片 | `file_id: str` |
+| `voice` | 语音（当场录制的声音，区别于 `audio`） | `file_id: str` |
+| `audio` | 音频（可直接播放的音乐文件，区别于 `voice`） | `file_id: str` |
+| `video` | 视频 | `file_id: str` |
+| `file` | 文件 | `file_id: str` |
+| `mention` | @用户 | `user_id: str` |
+| `mention_all` | @全体成员 | `data: {}`，不省略 data 对象 |
+| `reply` | 回复 | `message_id: str`, `user_id: str`（回复的原发送者，发送时可省略 user_id） |
+| `location` | 位置 | `latitude: float`, `longitude: float`, `title: str`, `content: str` |
 
-> **与 OneBot12 基线的字段映射**：媒体段（`image` / `voice` / `audio` / `video` / `file`）在 OneBot12 基线中为 `file_id: str`；本标准的 `file`（发送形态超集：URL / 本地路径 / bytes）与 `url`（接收回链）由适配器双向映射到平台的 `file_id` 资源。`face` / `keyboard` 为 OneBot12 基线之外的扩展段。
+`face`（`id: str`）和 `keyboard`（`rows: list[list[button]]`，见 §4.1.1）是 ErisPulse 共享扩展段，不是 OneBot12 基线消息段；既有段名保持不变。
+
+> **便利接口不等于协议字段**：`file`（URL / 本地路径 / bytes）、`url`、`filename`、`mention.data.user_name` 属于 ErisPulse 或平台扩展。`BaseConverter.image(file)` 当前生成 `data.file` 直传形态，不自动注册 OB12 文件资源；需要输出 OB12 媒体段时使用 `file_id`，其可解析性由适配器的文件动作实现保证。框架尚无统一默认文件资源后端，详见 [API 动作标准 §3.5](api-action-spec.md#35-文件资源操作)。
 
 **媒体段 `file` 字段格式**（发送方向，`image` / `audio` / `video` / `file` 通用）：
 
@@ -194,7 +203,7 @@
 ### 4.1.1 keyboard 按钮/内联键盘段（跨平台通用）
 
 按钮/内联键盘在多个平台（Telegram / 云湖 / QQBot / Kook / Discord 等）均有对应能力，
-属于**跨平台通用概念**，因此作为标准消息段（无平台前缀）。适配器应将标准段转换为
+属于**ErisPulse 跨平台共享扩展**，沿用既有 `keyboard` 段名，不归入 OB12 基线。适配器应将该段转换为
 平台原生结构；平台原生扩展段（如 `telegram_inline_keyboard`）继续保留透传。
 
 ```json
@@ -250,27 +259,35 @@
 
 ## 5. 未知事件处理
 
-对于无法识别的事件类型，应生成警告事件：
+无法识别且无法映射的原始事件，可以记录诊断并返回 `None`；不得新增 `type="unknown"`。如需上报扩展通知，使用 `type="notice"`，在 `detail_type` 中声明扩展语义，并保留必需字段：
+
 ```json
 {
   "id": "1234567893",
-  "time": 1752241223,
-  "type": "unknown",
+  "time": 1752241223.125,
+  "type": "notice",
+  "detail_type": "yunhu.unrecognized_event",
+  "sub_type": "",
   "platform": "yunhu",
-  "yunhu_raw": {...},
-  "yunhu_raw_type": "unknown",
-  "warning": "Unsupported event type: special_event",
-  "alt_message": "This event type is not supported by this system."
+  "self": {"platform": "yunhu", "user_id": "bot_123"},
+  "yunhu_raw": {"type": "special_event"},
+  "yunhu_raw_type": "special_event"
 }
 ```
+
+此处的扩展通知名称仅为示例，需要由适配器声明和实现，框架不会自动生成。
 
 ---
 
 ## 6. 扩展命名规范
 
+OneBot12 推荐扩展名称使用 `<prefix>.` 前缀，前缀格式为 `[_a-z]+`，但不强制所有扩展带前缀。ErisPulse 已发布的 `{platform}_` 字段和消息段继续按既有名称消费，不机械改名；新增扩展推荐点号命名，名称、版本和兼容范围应随适配器公开。
+
+命名中的点号属于完整键名，例如 `event.get("telegram.topic_id")`，不表示嵌套属性访问。给标准段添加额外参数与定义新扩展段是不同情况：前者推荐参数带前缀，后者的 `data` 字段可自行命名，但不得使用顶层参数名 `type`。
+
 ### 6.1 字段命名
 
-**规则**：`{platform}_{field_name}`
+**既有字段约定**：`{platform}_{field_name}`
 
 ```
 平台前缀    字段名            完整字段名
@@ -289,7 +306,7 @@ email       subject           email_subject
 
 ### 6.2 消息段类型命名
 
-**规则**：`{platform}_{segment_type}`
+**既有消息段约定**：`{platform}_{segment_type}`；新增扩展段推荐 `<prefix>.<segment_type>`。
 
 标准消息段类型（`text`、`image`、`audio`、`video`、`mention`、`reply` 等）**不得**添加平台前缀。只有平台特有的消息段类型才需要添加前缀。
 
@@ -365,16 +382,16 @@ email       subject           email_subject
 
 ## 7. 会话类型扩展
 
-ErisPulse 在 OneBot12 标准的 `private`、`group` 基础上扩展了以下会话类型：
+OneBot12 标准消息类型与 ErisPulse 扩展类型应分别识别：
 
-| 类型 | OneBot12 标准 | ErisPulse 扩展 | 说明 |
-|------|:-----------:|:------------:|------|
-| `private` | ✅ | — | 一对一私聊 |
-| `group` | ✅ | — | 群聊 |
-| `user` | — | ✅ | 用户类型（Telegram 等） |
-| `channel` | — | ✅ | 频道（广播式） |
-| `guild` | — | ✅ | 服务器/社区 |
-| `thread` | — | ✅ | 话题/子频道 |
+| 类型 | 归属 | 说明 |
+|------|------|------|
+| `private` | OneBot12 | 一对一私聊，包含 `user_id` |
+| `group` | OneBot12 | 群聊，包含 `group_id`、`user_id` |
+| `channel` | OneBot12 | 频道消息，包含 `guild_id`、`channel_id`、`user_id` |
+| `user` | ErisPulse 扩展 | SDK 私聊发送目标名，也接受为扩展接收类型 |
+| `guild` | ErisPulse 扩展 | 服务器/社区会话；不同于 OB12 channel 消息中的 guild_id |
+| `thread` | ErisPulse 扩展 | 话题/子频道会话 |
 
 **适配器自定义类型扩展**：
 

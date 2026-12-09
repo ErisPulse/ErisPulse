@@ -2849,6 +2849,41 @@ class TestBaseConverter:
         assert e["testplatform_raw"] == {"event_id": "e1", "timestamp": 100, "bot_id": "bot1"}
         assert e["testplatform_raw_type"] == "raw_msg"
 
+    def test_build_base_event_defaults_sub_type(self):
+        from ErisPulse.Core.Bases import BaseConverter
+
+        event = BaseConverter("testplatform").build_base_event({})
+        assert event["sub_type"] == ""
+        assert isinstance(event["id"], str) and event["id"]
+        assert event["self"]["user_id"] == ""
+
+    def test_build_base_event_keeps_clock_precision(self):
+        from ErisPulse.Core.Bases import BaseConverter
+
+        with patch("ErisPulse.Core.Bases.converter.time.time", return_value=1730000000.125):
+            event = BaseConverter("testplatform").build_base_event({})
+
+        assert event["time"] == 1730000000.125
+
+    def test_build_base_event_preserves_platform_timestamp(self):
+        from ErisPulse.Core.Bases import BaseConverter
+
+        event = BaseConverter("testplatform").build_base_event({"timestamp": 1730000000.875})
+        assert event["time"] == 1730000000.875
+
+    def test_build_base_event_isolates_raw_payload(self):
+        from ErisPulse.Core.Bases import BaseConverter
+
+        raw = {"payload": {"items": [{"value": "original"}]}}
+        event = BaseConverter("testplatform").build_base_event(raw)
+        snapshot = event["testplatform_raw"]
+        assert snapshot == raw
+        assert snapshot is not raw
+        snapshot["payload"]["items"][0]["value"] = "converted"
+        assert raw["payload"]["items"][0]["value"] == "original"
+        raw["payload"]["items"].append({"value": "new"})
+        assert len(snapshot["payload"]["items"]) == 1
+
     def test_message_segment_helpers(self):
         from ErisPulse.Core.Bases import BaseConverter
 
@@ -2856,6 +2891,23 @@ class TestBaseConverter:
         assert c.text("hi") == {"type": "text", "data": {"text": "hi"}}
         assert c.at("123") == {"type": "mention", "data": {"user_id": "123"}}
         assert c.image("file.png") == {"type": "image", "data": {"file": "file.png"}}
+
+    @pytest.mark.parametrize("name", ["__init__", "build_base_event", "text", "at", "mention", "image", "convert"])
+    def test_public_helpers_declare_types_and_docstring_contracts(self, name):
+        import inspect
+
+        from ErisPulse.Core.Bases import BaseConverter
+
+        method = getattr(BaseConverter, name)
+        signature = inspect.signature(method)
+        doc = inspect.getdoc(method)
+        assert doc and ":return:" in doc
+        assert signature.return_annotation is not inspect.Signature.empty
+        for parameter in signature.parameters.values():
+            if parameter.name == "self":
+                continue
+            assert parameter.annotation is not inspect.Parameter.empty
+            assert f":param {parameter.name}:" in doc
 
     def test_convert_not_implemented(self):
         from ErisPulse.Core.Bases import BaseConverter

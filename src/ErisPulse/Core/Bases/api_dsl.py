@@ -684,11 +684,7 @@ class ApiDSL:
         """
         上传文件到平台资源库（OB12 文件资源模型）
 
-        .. note:: 依赖平台特有的 ``file_id`` 文件资源能力，通用性不足，**ErisPulse
-            常规路径不使用**——模块发送文件请用 ``SendDSL.File(file)``（发送时直传）。
-            本方法仅当适配器后端具备 ``file_id`` 资源能力时透传；多数平台适配器
-            不会实现它，调用方需自行处理 ``10002``。
-            ``file_id`` 资源模型标准化到框架层是未来方向，当前版本不提供。
+        默认委托适配器的文件资源实现；框架尚无统一默认文件后端，未支持动作返回 10002。
 
         :param type: 上传方式（``url`` / ``path`` / ``data``）
         :param name: 文件名（如 ``foo.jpg``）
@@ -720,10 +716,7 @@ class ApiDSL:
         """
         从平台资源库获取文件（OB12 文件资源模型）
 
-        .. note:: 依赖平台特有的 ``file_id`` 文件资源能力，通用性不足，**ErisPulse
-            常规路径不使用**；仅当适配器后端具备该能力时透传，多数平台不会实现
-            （返回 ``10002``）。``file_id`` 资源模型标准化到框架层是未来方向，
-            当前版本不提供。
+        由产生 file_id 的实现解析；不支持动作返回 10002，不支持指定获取方式返回 10004。
 
         :param file_id: 文件 ID
         :param type: 获取方式（``url`` / ``path`` / ``data``），默认 ``url``
@@ -736,14 +729,10 @@ class ApiDSL:
         return await self._api_call("get_file", **self._merge_context({"file_id": str(file_id), "type": type}))
 
     # ==================== 文件分片动作（大文件） ====================
-    # OB12 文件资源模型（file_id 两段式），依赖平台特有文件资源能力、通用性不足。
-    # ErisPulse 常规路径不采用——模块发送大文件请用 SendDSL.File(file) 发送时直传；
-    # 分片动作仅供后端具备该能力的适配器透传，框架内尚无实现方。
-    # file_id 资源模型标准化到框架层是未来方向，当前版本不提供。
 
     async def upload_file_fragmented_prepare(self, name: str, total_size: int) -> dict[str, Any]:
         """
-        分片上传 · 准备阶段（OB12 文件资源模型，见分组说明——框架内尚无实现方）
+        分片上传 · 准备阶段（OB12 文件资源模型，委托适配器实现）
 
         分片上传三步：``prepare`` → ``transfer``（循环，逐片调用）→ ``finish``。
         本方法为第一阶段，创建传输会话并返回 ``file_id``（后续阶段使用）。
@@ -763,7 +752,7 @@ class ApiDSL:
 
     async def upload_file_fragmented_transfer(self, file_id: str, offset: int, data: bytes) -> dict[str, Any]:
         """
-        分片上传 · 传输阶段（OB12 文件资源模型，见分组说明——框架内尚无实现方）
+        分片上传 · 传输阶段（OB12 文件资源模型，委托适配器实现）
 
         将文件按字节偏移逐片写入：``offset`` 从 0 开始，每片长度为 ``len(data)``。
 
@@ -783,7 +772,7 @@ class ApiDSL:
 
     async def upload_file_fragmented_finish(self, file_id: str, sha256: str) -> dict[str, Any]:
         """
-        分片上传 · 完成阶段（OB12 文件资源模型，见分组说明——框架内尚无实现方）
+        分片上传 · 完成阶段（OB12 文件资源模型，委托适配器实现）
 
         :param file_id: prepare 阶段返回的文件 ID
         :param sha256: **整个文件**的 SHA256（全小写十六进制）
@@ -799,7 +788,7 @@ class ApiDSL:
 
     async def get_file_fragmented_prepare(self, file_id: str) -> dict[str, Any]:
         """
-        分片下载 · 准备阶段（OB12 文件资源模型，见分组说明——框架内尚无实现方）
+        分片下载 · 准备阶段（OB12 文件资源模型，委托适配器实现）
 
         分片下载两步：``prepare``（获取文件元信息）→ ``transfer``（循环取片）。
 
@@ -816,7 +805,7 @@ class ApiDSL:
 
     async def get_file_fragmented_transfer(self, file_id: str, offset: int, size: int) -> dict[str, Any]:
         """
-        分片下载 · 传输阶段（OB12 文件资源模型，见分组说明——框架内尚无实现方）
+        分片下载 · 传输阶段（OB12 文件资源模型，委托适配器实现）
 
         按 ``offset`` 取一片，``size`` 为本次请求的字节数（最后一片可小于 size）。
 
