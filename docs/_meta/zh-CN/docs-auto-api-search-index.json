@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2635,
+  "total_keywords": 2639,
   "keywords": {
     "ErisPulse API 文档": [
       {
@@ -2985,13 +2985,13 @@
     "`__getattr__(name: str) -> 'LoggerChild'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 794,
+        "line": 908,
         "level": 5,
         "title": "`__getattr__(name: str) -> 'LoggerChild'`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 926,
+        "line": 1090,
         "level": 5,
         "title": "`__getattr__(name: str) -> 'LoggerChild'`"
       }
@@ -3091,7 +3091,7 @@
     "`__getitem__(key: str) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 121,
+        "line": 115,
         "level": 5,
         "title": "`__getitem__(key: str) -> Any`"
       }
@@ -3102,6 +3102,14 @@
         "line": 769,
         "level": 5,
         "title": "`__getitem__(path: str)`"
+      }
+    ],
+    "`__init__() -> None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
+        "line": 162,
+        "level": 5,
+        "title": "`__init__() -> None`"
       }
     ],
     "`__init__()`": [
@@ -3200,12 +3208,12 @@
         "title": "`__init__(*, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = '')`"
       }
     ],
-    "`__init__(*, single_line: bool = False)`": [
+    "`__init__(*, single_line: bool = False) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 146,
+        "line": 140,
         "level": 5,
-        "title": "`__init__(*, single_line: bool = False)`"
+        "title": "`__init__(*, single_line: bool = False) -> None`"
       }
     ],
     "`__init__(*, timeout: float | None = None, connect_timeout: float | None = None, max_retries: int | None = None, retry_delay: float | None = None, headers: dict[str, str] | None = None, user_agent: str | None = None, proxy: str | None = None)`": [
@@ -3344,12 +3352,12 @@
         "title": "`__init__(on_send, on_close = None, request = None, *, connection_id: str = '', namespace: str = '', owner: str = '')`"
       }
     ],
-    "`__init__(parent_logger: Logger, name: str)`": [
+    "`__init__(parent_logger: Logger, name: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 829,
+        "line": 943,
         "level": 5,
-        "title": "`__init__(parent_logger: Logger, name: str)`"
+        "title": "`__init__(parent_logger: Logger, name: str) -> None`"
       }
     ],
     "`__init__(platform: str) -> None`": [
@@ -3446,12 +3454,12 @@
         "title": "`__init__(src_path: str, event_type: str = 'modified')`"
       }
     ],
-    "`__init__(timestamp: str, level: str, level_num: int, module: str, message: str)`": [
+    "`__init__(timestamp: str, level: str, level_num: int, module: str, message: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 101,
+        "line": 95,
         "level": 5,
-        "title": "`__init__(timestamp: str, level: str, level_num: int, module: str, message: str)`"
+        "title": "`__init__(timestamp: str, level: str, level_num: int, module: str, message: str) -> None`"
       }
     ],
     "`__init__(type: str, data: Any = None)`": [
@@ -4263,7 +4271,7 @@
     "`_clear_file_handlers() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 416,
+        "line": 433,
         "level": 5,
         "title": "`_clear_file_handlers() -> None`"
       }
@@ -5381,7 +5389,7 @@
     "`_evict_over_total() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 304,
+        "line": 321,
         "level": 5,
         "title": "`_evict_over_total() -> None`"
       }
@@ -5644,20 +5652,20 @@
         "title": "`_format_display_url(url: str) -> str`"
       }
     ],
-    "`_format_for_output(entries: list) -> list`": [
+    "`_format_for_output(entries: Iterable[_MemoryLogRecord]) -> list[Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 565,
+        "line": 582,
         "level": 5,
-        "title": "`_format_for_output(entries: list) -> list`"
+        "title": "`_format_for_output(entries: Iterable[_MemoryLogRecord]) -> list[Any]`"
       }
     ],
-    "`_format_message(msg: object, args: tuple) -> str`": [
+    "`_format_message(msg: object, args: tuple[Any, ...]) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
         "line": 33,
         "level": 3,
-        "title": "`_format_message(msg: object, args: tuple) -> str`"
+        "title": "`_format_message(msg: object, args: tuple[Any, ...]) -> str`"
       }
     ],
     "`_format_options(options: list[str], fmt: str | Callable[[list[str]], str], method: str = DEFAULT_SEND_METHOD) -> str`": [
@@ -5732,12 +5740,12 @@
         "title": "`_get_binding(platform: str, bot_id: str | None, session_id: str | None) -> tuple[Callable[[str], bool] | None, Callable[[str], bool] | None] | None`"
       }
     ],
-    "`_get_caller()`": [
+    "`_get_caller() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 632,
+        "line": 693,
         "level": 5,
-        "title": "`_get_caller()`"
+        "title": "`_get_caller() -> str`"
       }
     ],
     "`_get_config_key() -> str`": [
@@ -5768,6 +5776,14 @@
         "line": 180,
         "level": 5,
         "title": "`_get_effective_language() -> str`"
+      }
+    ],
+    "`_get_effective_level(module_name: str) -> int`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
+        "line": 641,
+        "level": 5,
+        "title": "`_get_effective_level(module_name: str) -> int`"
       }
     ],
     "`_get_entry_point_group() -> str`": [
@@ -6067,7 +6083,7 @@
     "`_has_handler_for(level_const: int) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 245,
+        "line": 262,
         "level": 5,
         "title": "`_has_handler_for(level_const: int) -> bool`"
       }
@@ -6840,18 +6856,18 @@
         "title": "`_loads(raw: Any) -> Any`"
       }
     ],
-    "`_log(level_name: str, level_const: int, msg, *args, **kwargs)`": [
+    "`_log(level_name: str, level_const: int, msg: object, *args: Any, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 619,
+        "line": 676,
         "level": 5,
-        "title": "`_log(level_name: str, level_const: int, msg, *args, **kwargs)`"
+        "title": "`_log(level_name: str, level_const: int, msg: object, *args: Any, **kwargs: Any) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 853,
+        "line": 969,
         "level": 5,
-        "title": "`_log(level_name: str, level_const: int, msg, *args, **kwargs)`"
+        "title": "`_log(level_name: str, level_const: int, msg: object, *args: Any, **kwargs: Any) -> None`"
       }
     ],
     "`_log_and_t(key: str, level: str = 'warning', **kwargs: Any) -> str`": [
@@ -7327,7 +7343,7 @@
     "`_notify_handlers(level_name: str, level_const: int, module: str, msg: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 237,
+        "line": 247,
         "level": 5,
         "title": "`_notify_handlers(level_name: str, level_const: int, module: str, msg: str) -> None`"
       }
@@ -7368,12 +7384,14 @@
         "line": 72,
         "level": 5,
         "title": "`_on_config_updated(_data: dict) -> None`"
-      },
+      }
+    ],
+    "`_on_config_updated(_data: dict[str, Any]) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 590,
+        "line": 628,
         "level": 5,
-        "title": "`_on_config_updated(_data: dict) -> None`"
+        "title": "`_on_config_updated(_data: dict[str, Any]) -> None`"
       }
     ],
     "`_on_config_updated(data: dict) -> None`": [
@@ -8025,7 +8043,7 @@
     "`_recount_total_logs() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 295,
+        "line": 312,
         "level": 5,
         "title": "`_recount_total_logs() -> None`"
       }
@@ -8108,12 +8126,12 @@
         "title": "`_register_dispatcher() -> None`"
       }
     ],
-    "`_register_handler(handler_id: str, callback: Callable[[dict], None], min_level: str, *, owner: str | None = None) -> None`": [
+    "`_register_handler(handler_id: str, callback: Callable[[dict[str, Any]], None], min_level: str, *, owner: str | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 201,
+        "line": 206,
         "level": 5,
-        "title": "`_register_handler(handler_id: str, callback: Callable[[dict], None], min_level: str, *, owner: str | None = None) -> None`"
+        "title": "`_register_handler(handler_id: str, callback: Callable[[dict[str, Any]], None], min_level: str, *, owner: str | None = None) -> None`"
       }
     ],
     "`_register_live() -> None`": [
@@ -8435,7 +8453,7 @@
     "`_resolve_level(level: str) -> int | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 316,
+        "line": 333,
         "level": 5,
         "title": "`_resolve_level(level: str) -> int | None`"
       }
@@ -8797,7 +8815,7 @@
     "`_save_in_memory(module_name: str, level_name: str, level_const: int, msg: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 578,
+        "line": 598,
         "level": 5,
         "title": "`_save_in_memory(module_name: str, level_name: str, level_const: int, msg: str) -> None`"
       }
@@ -9024,6 +9042,14 @@
         "line": 93,
         "level": 3,
         "title": "`_set_runtime_override(path: str, value) -> None`"
+      }
+    ],
+    "`_setup_config() -> None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
+        "line": 617,
+        "level": 5,
+        "title": "`_setup_config() -> None`"
       }
     ],
     "`_setup_core_routes() -> None`": [
@@ -9375,7 +9401,7 @@
     "`_store_ui_line(text: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 730,
+        "line": 834,
         "level": 5,
         "title": "`_store_ui_line(text: str) -> None`"
       }
@@ -10119,7 +10145,7 @@
     "`allow_level(level: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 396,
+        "line": 413,
         "level": 5,
         "title": "`allow_level(level: str) -> bool`"
       }
@@ -10189,7 +10215,7 @@
     "`as_dict() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 112,
+        "line": 106,
         "level": 5,
         "title": "`as_dict() -> dict[str, Any]`"
       }
@@ -14591,7 +14617,7 @@
     "`class LoggerChild`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 819,
+        "line": 933,
         "level": 3,
         "title": "`class LoggerChild`"
       }
@@ -14599,7 +14625,7 @@
     "`class Logger`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 153,
+        "line": 147,
         "level": 3,
         "title": "`class Logger`"
       }
@@ -15495,7 +15521,7 @@
     "`class _JsonFormatter(logging.Formatter)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 134,
+        "line": 128,
         "level": 3,
         "title": "`class _JsonFormatter(logging.Formatter)`"
       }
@@ -15511,7 +15537,7 @@
     "`class _MemoryLogRecord`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 83,
+        "line": 81,
         "level": 3,
         "title": "`class _MemoryLogRecord`"
       }
@@ -15607,7 +15633,7 @@
     "`class _SingleLineFormatter(logging.Formatter)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 72,
+        "line": 70,
         "level": 3,
         "title": "`class _SingleLineFormatter(logging.Formatter)`"
       }
@@ -16134,18 +16160,18 @@
         "title": "`create_storage() -> SQLStorageBase`"
       }
     ],
-    "`critical(msg: str, *args, **kwargs) -> None`": [
+    "`critical(msg: str, *args: Any, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 717,
+        "line": 815,
         "level": 5,
-        "title": "`critical(msg: str, *args, **kwargs) -> None`"
+        "title": "`critical(msg: str, *args: Any, **kwargs: Any) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 906,
+        "line": 1064,
         "level": 5,
-        "title": "`critical(msg: str, *args, **kwargs) -> None`"
+        "title": "`critical(msg: str, *args: Any, **kwargs: Any) -> None`"
       }
     ],
     "`custom(segment_type: str, data: dict[str, Any]) -> 'MessageBuilder'`": [
@@ -16172,18 +16198,18 @@
         "title": "`dataclass_to_toml_with_comments(config_class: type, existing_values: dict | None = None, include_example: bool = False, resolve_i18n: bool = False, _prefix: str = '', _depth: int = 0) -> str`"
       }
     ],
-    "`debug(msg: str, *args, **kwargs) -> None`": [
+    "`debug(msg: str, *args: Any, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 689,
+        "line": 763,
         "level": 5,
-        "title": "`debug(msg: str, *args, **kwargs) -> None`"
+        "title": "`debug(msg: str, *args: Any, **kwargs: Any) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 878,
+        "line": 1012,
         "level": 5,
-        "title": "`debug(msg: str, *args, **kwargs) -> None`"
+        "title": "`debug(msg: str, *args: Any, **kwargs: Any) -> None`"
       }
     ],
     "`decide(name: str, component_type: str, reason: str) -> bool`": [
@@ -16580,18 +16606,18 @@
         "title": "`entry_matches(entry: str, text: str) -> bool`"
       }
     ],
-    "`error(msg: str, *args, **kwargs) -> None`": [
+    "`error(msg: str, *args: Any, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 710,
+        "line": 802,
         "level": 5,
-        "title": "`error(msg: str, *args, **kwargs) -> None`"
+        "title": "`error(msg: str, *args: Any, **kwargs: Any) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 899,
+        "line": 1051,
         "level": 5,
-        "title": "`error(msg: str, *args, **kwargs) -> None`"
+        "title": "`error(msg: str, *args: Any, **kwargs: Any) -> None`"
       }
     ],
     "`escalate(delay: float, callback: Any) -> Any`": [
@@ -16608,24 +16634,24 @@
         "title": "`escalate(delay: float, callback: Any) -> Any`"
       }
     ],
-    "`event(msg: str, *args, **kwargs) -> None`": [
+    "`event(msg: str, *args: Any, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 682,
+        "line": 750,
         "level": 5,
-        "title": "`event(msg: str, *args, **kwargs) -> None`"
+        "title": "`event(msg: str, *args: Any, **kwargs: Any) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 871,
+        "line": 999,
         "level": 5,
-        "title": "`event(msg: str, *args, **kwargs) -> None`"
+        "title": "`event(msg: str, *args: Any, **kwargs: Any) -> None`"
       }
     ],
     "`exclude_level(level: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 383,
+        "line": 400,
         "level": 5,
         "title": "`exclude_level(level: str) -> bool`"
       }
@@ -17169,7 +17195,7 @@
     "`get_child(child_name: str = 'UnknownChild', *, relative: bool = True) -> 'LoggerChild'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 646,
+        "line": 708,
         "level": 5,
         "title": "`get_child(child_name: str = 'UnknownChild', *, relative: bool = True) -> 'LoggerChild'`"
       }
@@ -17177,7 +17203,7 @@
     "`get_child(child_name: str) -> 'LoggerChild'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 915,
+        "line": 1079,
         "level": 5,
         "title": "`get_child(child_name: str) -> 'LoggerChild'`"
       }
@@ -17572,12 +17598,12 @@
         "title": "`get_logger_config() -> dict[str, Any]`"
       }
     ],
-    "`get_logs(module_name: str | None = None) -> dict`": [
+    "`get_logs(module_name: str | None = None) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 532,
+        "line": 549,
         "level": 5,
-        "title": "`get_logs(module_name: str | None = None) -> dict`"
+        "title": "`get_logs(module_name: str | None = None) -> dict[str, Any]`"
       }
     ],
     "`get_master_config() -> dict[str, Any]`": [
@@ -18172,12 +18198,12 @@
         "title": "`groups -> frozenset[str]`（property）"
       }
     ],
-    "`handler(handler_id: str = '', *, min_level: str = 'TRACE', owner: str | None = None) -> Callable`": [
+    "`handler(handler_id: str = '', *, min_level: str = 'TRACE', owner: str | None = None) -> Callable[[Callable[[dict[str, Any]], None]], Callable[[dict[str, Any]], None]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 168,
+        "line": 171,
         "level": 5,
-        "title": "`handler(handler_id: str = '', *, min_level: str = 'TRACE', owner: str | None = None) -> Callable`"
+        "title": "`handler(handler_id: str = '', *, min_level: str = 'TRACE', owner: str | None = None) -> Callable[[Callable[[dict[str, Any]], None]], Callable[[dict[str, Any]], None]]`"
       }
     ],
     "`handler_source_loc(handler: Any) -> str`": [
@@ -18394,18 +18420,18 @@
         "title": "`infer_receive_type(event: dict, platform: str | None = None) -> str`"
       }
     ],
-    "`info(msg: str, *args, **kwargs) -> None`": [
+    "`info(msg: str, *args: Any, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 696,
+        "line": 776,
         "level": 5,
-        "title": "`info(msg: str, *args, **kwargs) -> None`"
+        "title": "`info(msg: str, *args: Any, **kwargs: Any) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 885,
+        "line": 1025,
         "level": 5,
-        "title": "`info(msg: str, *args, **kwargs) -> None`"
+        "title": "`info(msg: str, *args: Any, **kwargs: Any) -> None`"
       }
     ],
     "`info_line(text: str, level: int = 1)`": [
@@ -18883,7 +18909,7 @@
     "`iter_logs(module_name: str | None = None) -> 'Iterator[dict[str, Any]]'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 545,
+        "line": 562,
         "level": 5,
         "title": "`iter_logs(module_name: str | None = None) -> 'Iterator[dict[str, Any]]'`"
       }
@@ -19079,7 +19105,7 @@
     "`list_excluded_levels() -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 407,
+        "line": 424,
         "level": 5,
         "title": "`list_excluded_levels() -> list[str]`"
       }
@@ -19971,7 +19997,7 @@
     "`print_info(text: str, level: int = 1) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 777,
+        "line": 887,
         "level": 5,
         "title": "`print_info(text: str, level: int = 1) -> None`"
       }
@@ -19979,7 +20005,7 @@
     "`print_section_footer() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 757,
+        "line": 863,
         "level": 5,
         "title": "`print_section_footer() -> None`"
       }
@@ -19987,7 +20013,7 @@
     "`print_section_header(title: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 748,
+        "line": 852,
         "level": 5,
         "title": "`print_section_header(title: str) -> None`"
       }
@@ -19995,7 +20021,7 @@
     "`print_section_separator() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 787,
+        "line": 899,
         "level": 5,
         "title": "`print_section_separator() -> None`"
       }
@@ -20011,7 +20037,7 @@
     "`print_tree_item(text: str, level: int = 0, is_last: bool = False, tag: str = '', tag_style: str = 'dim') -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 764,
+        "line": 872,
         "level": 5,
         "title": "`print_tree_item(text: str, level: int = 0, is_last: bool = False, tag: str = '', tag_style: str = 'dim') -> None`"
       }
@@ -20589,7 +20615,7 @@
     "`remove_handler(handler_id: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 209,
+        "line": 221,
         "level": 5,
         "title": "`remove_handler(handler_id: str) -> bool`"
       }
@@ -20877,7 +20903,7 @@
     "`save_logs(path: str | Path) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 521,
+        "line": 538,
         "level": 5,
         "title": "`save_logs(path: str | Path) -> bool`"
       }
@@ -21153,7 +21179,7 @@
     "`set_excluded_levels(levels: list[str]) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 358,
+        "line": 375,
         "level": 5,
         "title": "`set_excluded_levels(levels: list[str]) -> bool`"
       }
@@ -21161,7 +21187,7 @@
     "`set_format(fmt: str = 'rich') -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 469,
+        "line": 486,
         "level": 5,
         "title": "`set_format(fmt: str = 'rich') -> bool`"
       }
@@ -21177,7 +21203,7 @@
     "`set_json_format(enabled: bool = True) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 496,
+        "line": 513,
         "level": 5,
         "title": "`set_json_format(enabled: bool = True) -> bool`"
       }
@@ -21215,7 +21241,7 @@
     "`set_level(level: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 329,
+        "line": 346,
         "level": 5,
         "title": "`set_level(level: str) -> bool`"
       }
@@ -21223,7 +21249,7 @@
     "`set_memory_limit(limit: int) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 261,
+        "line": 278,
         "level": 5,
         "title": "`set_memory_limit(limit: int) -> bool`"
       }
@@ -21247,7 +21273,7 @@
     "`set_module_level(module_name: str, level: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 343,
+        "line": 360,
         "level": 5,
         "title": "`set_module_level(module_name: str, level: str) -> bool`"
       }
@@ -21269,7 +21295,7 @@
     "`set_output_dir(directory: str, *, filename: str = 'erispulse.log', rotation: str = DEFAULT_LOG_ROTATION, max_size_mb: float = DEFAULT_LOG_MAX_SIZE_MB, backup_count: int = DEFAULT_LOG_BACKUP_COUNT, when: str = DEFAULT_LOG_ROTATION_WHEN) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 436,
+        "line": 453,
         "level": 5,
         "title": "`set_output_dir(directory: str, *, filename: str = 'erispulse.log', rotation: str = DEFAULT_LOG_ROTATION, max_size_mb: float = DEFAULT_LOG_MAX_SIZE_MB, backup_count: int = DEFAULT_LOG_BACKUP_COUNT, when: str = DEFAULT_LOG_ROTATION_WHEN) -> bool`"
       }
@@ -21277,7 +21303,7 @@
     "`set_output_file(path: str | Path | list[str]) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 425,
+        "line": 442,
         "level": 5,
         "title": "`set_output_file(path: str | Path | list[str]) -> bool`"
       }
@@ -21317,7 +21343,7 @@
     "`set_total_memory_limit(limit: int) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 273,
+        "line": 290,
         "level": 5,
         "title": "`set_total_memory_limit(limit: int) -> bool`"
       }
@@ -21389,13 +21415,13 @@
     "`should_log(level_const: int) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 597,
+        "line": 654,
         "level": 5,
         "title": "`should_log(level_const: int) -> bool`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 839,
+        "line": 955,
         "level": 5,
         "title": "`should_log(level_const: int) -> bool`"
       }
@@ -22016,18 +22042,18 @@
         "title": "`touch_activity(module_name: str) -> None`"
       }
     ],
-    "`trace(msg: str, *args, **kwargs) -> None`": [
+    "`trace(msg: str, *args: Any, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 675,
+        "line": 737,
         "level": 5,
-        "title": "`trace(msg: str, *args, **kwargs) -> None`"
+        "title": "`trace(msg: str, *args: Any, **kwargs: Any) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 864,
+        "line": 986,
         "level": 5,
-        "title": "`trace(msg: str, *args, **kwargs) -> None`"
+        "title": "`trace(msg: str, *args: Any, **kwargs: Any) -> None`"
       }
     ],
     "`trace_step(stage: str, verdict: str, message_key: str | None = None, **details: Any) -> None`": [
@@ -22243,7 +22269,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 220,
+        "line": 232,
         "level": 5,
         "title": "`unregister_by_owner(owner: str) -> int`"
       },
@@ -22604,18 +22630,18 @@
         "title": "`warn_if_uv_tool_env_without_project() -> bool`"
       }
     ],
-    "`warning(msg: str, *args, **kwargs) -> None`": [
+    "`warning(msg: str, *args: Any, **kwargs: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 703,
+        "line": 789,
         "level": 5,
-        "title": "`warning(msg: str, *args, **kwargs) -> None`"
+        "title": "`warning(msg: str, *args: Any, **kwargs: Any) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 892,
+        "line": 1038,
         "level": 5,
-        "title": "`warning(msg: str, *args, **kwargs) -> None`"
+        "title": "`warning(msg: str, *args: Any, **kwargs: Any) -> None`"
       }
     ],
     "`where(*conditions: Condition | bool) -> QuerySet[Self]`（classmethod）": [
@@ -23713,25 +23739,25 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 98,
+        "line": 92,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 143,
+        "line": 137,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 165,
+        "line": 159,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 826,
+        "line": 940,
         "level": 4,
         "title": "方法列表"
       },
@@ -25329,7 +25355,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/logger.md",
-        "line": 69,
+        "line": 67,
         "level": 2,
         "title": "类列表"
       },

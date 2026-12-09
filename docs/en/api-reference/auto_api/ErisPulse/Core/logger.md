@@ -30,7 +30,7 @@ ErisPulse 日志系统
 ---
 
 
-### `_format_message(msg: object, args: tuple) -> str`
+### `_format_message(msg: object, args: tuple[Any, ...]) -> str`
 
 将日志消息与位置参数按 ``%`` 风格格式化
 
@@ -52,10 +52,8 @@ ErisPulse 日志系统
 
 将日志消息规范化为单行
 
-统一 CRLF / CR 为 LF 后，把真实换行转义为字面 ``\n``。多行消息
-（异常堆栈文本、多行 f-string 等）若原样进入内存 / 订阅器 /
-plain 日志文件，会破坏"一行一记录"的日志纪律，并导致按行渲染的
-消费端（Dashboard 表格、日志采集管道）出现空消息与错位。
+统一 CRLF / CR 为 LF 后，把真实换行转义为字面 ``\n``。
+内存副本 / 订阅器 / plain 日志文件按"一行一记录"消费该文本。
 
 **内部方法**
 
@@ -84,13 +82,9 @@ plain 日志文件，会破坏"一行一记录"的日志纪律，并导致按行
 
 内存日志记录（``__slots__`` 紧凑存储）
 
-替代旧实现的每条 5 键 dict（约 728B/条）：``__slots__`` 记录类去掉
-实例字典与键哈希表，显著降低常驻内存日志副本的占用。字段与旧 dict
-键一致（timestamp / level / level_num / module / message）。
-
+字段为 timestamp / level / level_num / module / message。
 对外消费点（``get_logs`` / ``iter_logs`` / 订阅器补发）经 :meth:`as_dict`
-转回 dict 形态，外部 API 形状不变；保留 ``__getitem__`` 下标访问以兼容
-存量内部消费点（如测试）的 dict 风格读取。
+转为 dict 形态；``__getitem__`` 提供 dict 风格下标读取。
 
 **内部方法**
 
@@ -98,7 +92,7 @@ plain 日志文件，会破坏"一行一记录"的日志纪律，并导致按行
 #### 方法列表
 
 
-##### `__init__(timestamp: str, level: str, level_num: int, module: str, message: str)`
+##### `__init__(timestamp: str, level: str, level_num: int, module: str, message: str) -> None`
 
 - **timestamp** (`ISO`): 格式时间戳
 - **level**: 日志级别名称（如 "INFO"）
@@ -111,7 +105,7 @@ plain 日志文件，会破坏"一行一记录"的日志纪律，并导致按行
 
 ##### `as_dict() -> dict[str, Any]`
 
-转为向后兼容的 dict 形态（供订阅器 / 保存路径消费）
+转为 dict 形态（供订阅器 / 保存路径消费）
 
 **返回值**: 含 timestamp / level / level_num / module / message 五键的字典
 
@@ -120,7 +114,7 @@ plain 日志文件，会破坏"一行一记录"的日志纪律，并导致按行
 
 ##### `__getitem__(key: str) -> Any`
 
-下标访问兼容（dict 风格读取存量内部消费点）
+dict 风格下标读取
 
 - **key**: 字段名
 
@@ -143,7 +137,7 @@ JSON 日志格式化器
 #### 方法列表
 
 
-##### `__init__(*, single_line: bool = False)`
+##### `__init__(*, single_line: bool = False) -> None`
 
 - **single_line**: 文件模式为 True（转义换行），控制台保持 False
 
@@ -165,7 +159,16 @@ JSON 日志格式化器
 #### 方法列表
 
 
-##### `handler(handler_id: str = '', *, min_level: str = 'TRACE', owner: str | None = None) -> Callable`
+##### `__init__() -> None`
+
+初始化日志管理器：建立控制台处理器、应用运行时 logger 配置并订阅配置热更新
+
+**返回值**: None 无返回值
+
+---
+
+
+##### `handler(handler_id: str = '', *, min_level: str = 'TRACE', owner: str | None = None) -> Callable[[Callable[[dict[str, Any]], None]], Callable[[dict[str, Any]], None]]`
 
 日志订阅装饰器
 
@@ -195,13 +198,22 @@ sdk.logger.handler("dashboard", min_level="INFO")(on_log)
 - **min_level**: 最低日志级别
 - **owner**: 显式指定归属者；缺省时从当前 owner 上下文捕获
 
+**返回值**: 装饰器：接收 ``(log_data: dict) -> None`` 回调，注册后原样返回该回调
+
 ---
 
 
-##### `_register_handler(handler_id: str, callback: Callable[[dict], None], min_level: str, *, owner: str | None = None) -> None`
+##### `_register_handler(handler_id: str, callback: Callable[[dict[str, Any]], None], min_level: str, *, owner: str | None = None) -> None`
 
 **内部方法**
-内部注册逻辑
+注册订阅器并补发内存中符合级别的历史日志
+
+- **handler_id**: 订阅器唯一标识
+- **callback**: 接收日志 dict 的回调
+- **min_level**: 最低日志级别名称；无效时不注册
+- **owner**: 归属者；None 时从当前 owner 上下文捕获
+
+**返回值**: None 无返回值
 
 ---
 
@@ -222,10 +234,8 @@ sdk.logger.handler("dashboard", min_level="INFO")(on_log)
 注销指定归属者的全部日志订阅器，并回收其内存日志与模块级别
 
 模块卸载 / 适配器关闭链经归属权门面（``ownership.reclaim_sync``）
-自动调用；订阅回调通常持有模块实例，不注销会导致已卸载模块
-无法被 GC 且持续接收全量日志。同时清理该归属者的内存日志队列
-（``_logs[模块名]`` 及 ``模块名.*`` 子级）与模块级别覆盖
-（``_module_levels``），防止已卸载模块的日志残留长期驻留内存。
+自动调用。同时清理该归属者的内存日志队列（``_logs[模块名]`` 及
+``模块名.*`` 子级）与模块级别覆盖（``_module_levels``）。
 
 - **owner**: 归属者（模块名 / 平台名）
 
@@ -238,6 +248,13 @@ sdk.logger.handler("dashboard", min_level="INFO")(on_log)
 
 **内部方法**
 向所有符合条件的订阅器推送结构化日志
+
+- **level_name**: 日志级别名称
+- **level_const**: 日志级别数值
+- **module**: 归属模块名
+- **msg**: 单行化后的日志文本
+
+**返回值**: None 无返回值
 
 ---
 
@@ -305,8 +322,8 @@ logger.set_total_memory_limit(0)     # 不限制总数
 
 全局总条数超限时轮转淘汰最旧记录
 
-从当前条数最多的模块队列头部淘汰（多模块洪峰时优先削减占用大头），
-直至总数回到上限内。上限为 0（不限）时直接返回。
+从当前条数最多的模块队列头部淘汰，直至总数回到上限内。
+上限为 0（不限）时直接返回。
 
 **内部方法**
 
@@ -524,12 +541,12 @@ logger.set_json_format(True)
 
 - **path**: 日志文件路径 Str/List
 
-**返回值** (`bool`): 设置是否成功
+**返回值** (`bool`): 保存是否成功（任一路径写入成功即为 True）
 
 ---
 
 
-##### `get_logs(module_name: str | None = None) -> dict`
+##### `get_logs(module_name: str | None = None) -> dict[str, Any]`
 
 获取日志内容
 
@@ -562,15 +579,18 @@ for log in logger.iter_logs():
 ---
 
 
-##### `_format_for_output(entries: list) -> list`
+##### `_format_for_output(entries: Iterable[_MemoryLogRecord]) -> list[Any]`
 
-将内部记录转换为向后兼容的输出格式
+将内部记录转换为对外输出格式
 
 JSON 模式返回结构化 dict（timestamp / module / message 三键），
-Rich 模式返回 ``时间 - 消息`` 单行文本；内部存储为 ``_MemoryLogRecord``
-记录类，对外形态保持不变。
+Rich 模式返回 ``时间 - 消息`` 单行文本。
 
 **内部方法**
+
+- **entries**: 内存日志记录序列
+
+**返回值** (`JSON`): 模式为 dict 列表，Rich 模式为字符串列表
 
 ---
 
@@ -584,12 +604,49 @@ Rich 模式返回 ``时间 - 消息`` 单行文本；内部存储为 ``_MemoryLo
 
 **内部方法**
 
+- **module_name**: 归属模块名
+- **level_name**: 日志级别名称
+- **level_const**: 日志级别数值
+- **msg**: 单行化后的日志文本
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `_on_config_updated(_data: dict) -> None`
+##### `_setup_config() -> None`
+
+读取运行时 logger 配置并应用（级别 / 屏蔽等级 / 输出 / 内存上限 / 格式）
+
+**内部方法**
+
+**返回值**: None 无返回值
+
+---
+
+
+##### `_on_config_updated(_data: dict[str, Any]) -> None`
 
 配置变更回调：仅在 logger 段实际变化时重新应用配置
+
+**内部方法**
+
+- **_data**: 配置事件载荷（不消费；以最新配置快照做变更检测）
+
+**返回值**: None 无返回值
+
+---
+
+
+##### `_get_effective_level(module_name: str) -> int`
+
+取模块有效级别：模块覆盖优先，否则为全局级别
+
+**内部方法**
+
+- **module_name**: 模块名称
+
+**返回值**: 生效的 logging 级别数值
 
 ---
 
@@ -616,29 +673,34 @@ if logger.should_log(EVENT):
 ---
 
 
-##### `_log(level_name: str, level_const: int, msg, *args, **kwargs)`
+##### `_log(level_name: str, level_const: int, msg: object, *args: Any, **kwargs: Any) -> None`
 
 内部日志方法，统一处理日志记录流程
 
-- **level_name**: 日志级别名称（对应logging模块的方法名）
+**内部方法**
+
+- **level_name**: 日志级别名称
 - **level_const**: 日志级别常量
-- **msg**: 日志消息
-- **args**: 额外的格式化参数
-- **kwargs**: 额外的关键字参数
+- **msg**: 日志消息，经 ``str()`` 后按 ``%`` 风格与 args 格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
 
 ---
 
 
-##### `_get_caller()`
+##### `_get_caller() -> str`
 
 归因调用者模块名（日志热路径）
 
 经 ``frame.f_globals["__name__"]`` 取模块名（O(1) 字典访问），
-不再走 ``inspect.getmodule`` 的模块注册表反查；跳过 logger 模块
-自身的栈帧后，取第一个外部帧的模块名并做归一化
+跳过 logger 模块自身的栈帧后，取第一个外部帧的模块名并做归一化
 （``__main__`` → ``Main``、``*.Core`` 后缀剥离）。
 
 **内部方法**
+
+**返回值**: 调用者模块名；无法归因时返回 "Unknown"
 
 ---
 
@@ -672,49 +734,85 @@ my_logger = logger.get_child()
 ---
 
 
-##### `trace(msg: str, *args, **kwargs) -> None`
+##### `trace(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 TRACE 级别日志（比 DEBUG 更细粒度）
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `event(msg: str, *args, **kwargs) -> None`
+##### `event(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 EVENT 级别日志（事件收发专用，级别等同 INFO）
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `debug(msg: str, *args, **kwargs) -> None`
+##### `debug(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 DEBUG 级别日志
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `info(msg: str, *args, **kwargs) -> None`
+##### `info(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 INFO 级别日志
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `warning(msg: str, *args, **kwargs) -> None`
+##### `warning(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 WARNING 级别日志
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `error(msg: str, *args, **kwargs) -> None`
+##### `error(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 ERROR 级别日志
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `critical(msg: str, *args, **kwargs) -> None`
+##### `critical(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 CRITICAL 级别日志
 这是最高级别的日志，表示严重的系统错误
@@ -724,6 +822,12 @@ my_logger = logger.get_child()
 > 1. 不会触发程序崩溃，如需终止程序请显式调用 sys.exit()
 > 2. 会在日志文件中添加 CRITICAL 标记便于后续分析
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
@@ -731,16 +835,16 @@ my_logger = logger.get_child()
 
 将 UI 输出行写入内存、订阅器与日志文件
 
-视觉输出方法（``print_*``）原本直接打印到控制台、绕过日志管道，
-导致 Dashboard 等日志订阅器收不到启动阶段的阶段标题/数量/组件树，
-也无法在订阅器注册时补发历史。此方法将文本按 INFO 级别写入内存
-（``_save_in_memory``）、推送给订阅器（``_notify_handlers``）并写入
-日志文件，同时不重复输出控制台。
+文本按 INFO 级别写入内存（``_save_in_memory``）、推送给订阅器
+（``_notify_handlers``）并写入日志文件；不输出控制台。
+INFO 在屏蔽集合中时直接跳过。
 
 **内部方法**
 仅由 ``print_section_header`` / ``print_info`` / ``print_tree_item`` 调用。
 
 - **text** (`str`): 需要写入日志管道的 UI 文本
+
+**返回值**: None 无返回值
 
 ---
 
@@ -751,12 +855,16 @@ my_logger = logger.get_child()
 
 - **title**: 分组标题
 
+**返回值**: None 无返回值
+
 ---
 
 
 ##### `print_section_footer() -> None`
 
 打印分组结束标记
+
+**返回值**: None 无返回值
 
 ---
 
@@ -771,6 +879,8 @@ my_logger = logger.get_child()
 - **tag**: 可选的样式化后缀标签（如 "[懒加载]"）
 - **tag_style**: 标签的 rich 样式（默认 dim）
 
+**返回值**: None 无返回值
+
 ---
 
 
@@ -781,12 +891,16 @@ my_logger = logger.get_child()
 - **text**: 文本内容
 - **level**: 缩进层级
 
+**返回值**: None 无返回值
+
 ---
 
 
 ##### `print_section_separator() -> None`
 
 打印简单的分隔线
+
+**返回值**: None 无返回值
 
 ---
 
@@ -826,12 +940,14 @@ logger.mymodule.database.info("db message")
 #### 方法列表
 
 
-##### `__init__(parent_logger: Logger, name: str)`
+##### `__init__(parent_logger: Logger, name: str) -> None`
 
 初始化子日志记录器
 
 - **parent_logger**: 父日志记录器实例
 - **name**: 子日志记录器名称
+
+**返回值**: None 无返回值
 
 ---
 
@@ -850,64 +966,112 @@ logger.mymodule.database.info("db message")
 ---
 
 
-##### `_log(level_name: str, level_const: int, msg, *args, **kwargs)`
+##### `_log(level_name: str, level_const: int, msg: object, *args: Any, **kwargs: Any) -> None`
 
-内部日志方法
+内部日志方法：按子记录器名称归因，其余流程委托父 Logger 的内部设施
+
+**内部方法**
 
 - **level_name**: 日志级别名称
 - **level_const**: 日志级别常量
-- **msg**: 日志消息
+- **msg**: 日志消息，经 ``str()`` 后按 ``%`` 风格与 args 格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
 
 ---
 
 
-##### `trace(msg: str, *args, **kwargs) -> None`
+##### `trace(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 TRACE 级别日志（比 DEBUG 更细粒度）
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `event(msg: str, *args, **kwargs) -> None`
+##### `event(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 EVENT 级别日志（事件收发专用，级别等同 INFO）
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `debug(msg: str, *args, **kwargs) -> None`
+##### `debug(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 DEBUG 级别日志
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `info(msg: str, *args, **kwargs) -> None`
+##### `info(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 INFO 级别日志
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `warning(msg: str, *args, **kwargs) -> None`
+##### `warning(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 WARNING 级别日志
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `error(msg: str, *args, **kwargs) -> None`
+##### `error(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 ERROR 级别日志
 
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
+
 ---
 
 
-##### `critical(msg: str, *args, **kwargs) -> None`
+##### `critical(msg: str, *args: Any, **kwargs: Any) -> None`
 
 记录 CRITICAL 级别日志
 这是最高级别的日志，表示严重的系统错误
 注意：此方法不会触发程序崩溃，仅记录日志
+
+- **msg**: 日志消息，支持 ``%`` 风格格式化
+- **args**: ``%`` 风格格式化位置参数（单个 dict 参数按映射展开）
+- **kwargs**: 透传给 ``logging.Logger.log`` 的关键字参数（exc_info / stack_info / stacklevel / extra）
+
+**返回值**: None 无返回值
 
 ---
 
