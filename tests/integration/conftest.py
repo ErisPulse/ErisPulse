@@ -32,6 +32,20 @@ def restore_global_lifecycle(snap: _LifecycleSnapshot) -> None:
     lifecycle._timers.clear()
     lifecycle._hooks.update(hooks)
     lifecycle._timers.update(timers)
+
+
+@pytest.fixture(autouse=True)
+def _preserve_assembly_lifecycle_hooks():
+    """每个集成测试前后快照/还原全局生命周期：测试内的 _hooks.clear() 不外溢
+
+    Core/__init__ 装配点向 config.set / config.updated 注册的订阅（i18n 语言
+    缓存失效、配置合并快照失效）是进程级契约，被测试抹除后同进程的后续
+    单元测试会在废墟上运行。
+    """
+    snap = snapshot_global_lifecycle()
+    yield
+    restore_global_lifecycle(snap)
+
 from ErisPulse.Core.module import ModuleManager
 from ErisPulse.Core.router import RouterManager
 from ErisPulse.Core.storage import StorageManager

@@ -12,9 +12,12 @@ ErisPulse MySQL 存储后端（aiomysql 异步原生实现）
 """
 
 import warnings
+from dataclasses import dataclass, field
 from typing import Any
 
+from ..Bases.config_schema import BaseConfig
 from ..Bases.errors import StorageUnreachableError
+from ..Bases.i18n_schema import BaseI18n, I18nKey
 from ..Bases.sql_base import SQLDialect, SQLStorageBase, _SingletonMixin
 from ..constants import (
     DEFAULT_STORAGE_MYSQL_CHARSET,
@@ -29,7 +32,7 @@ from ..constants import (
 from ..i18n import i18n
 from ..logger import logger
 
-__all__ = ["MySQLDialect", "MySQLStorage"]
+__all__ = ["MySQLConfig", "MySQLDialect", "MySQLStorage"]
 
 
 class MySQLDialect(SQLDialect):
@@ -104,6 +107,74 @@ class MySQLDialect(SQLDialect):
         return bool(args) and args[0] == 1146
 
 
+@dataclass
+class MySQLConfig(BaseConfig):
+    """
+    MySQL 连接参数（声明式）
+
+    配置节 ``[ErisPulse.storage.mysql]``；字段即表单，Dashboard / CLI
+    按本类渲染，框架按本类合并默认值。
+    """
+
+    host: str = field(
+        default=DEFAULT_STORAGE_MYSQL_HOST,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.mysql.host", "default": "MySQL 主机地址"},
+            "ui": {"widget": "text", "group": "connection", "order": 1},
+        },
+    )
+    port: int = field(
+        default=DEFAULT_STORAGE_MYSQL_PORT,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.mysql.port", "default": "MySQL 端口"},
+            "ui": {"widget": "number", "group": "connection", "order": 2, "min": 1, "max": 65535},
+        },
+    )
+    user: str = field(
+        default=DEFAULT_STORAGE_MYSQL_USER,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.mysql.user", "default": "MySQL 用户名"},
+            "ui": {"widget": "text", "group": "connection", "order": 3},
+        },
+    )
+    password: str = field(
+        default=DEFAULT_STORAGE_MYSQL_PASSWORD,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.mysql.password", "default": "MySQL 密码"},
+            "secret": True,
+            "ui": {"widget": "password", "group": "connection", "order": 4},
+        },
+    )
+    database: str = field(
+        default=DEFAULT_STORAGE_MYSQL_DATABASE,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.mysql.database", "default": "MySQL 数据库名"},
+            "ui": {"widget": "text", "group": "connection", "order": 5},
+        },
+    )
+    charset: str = field(
+        default=DEFAULT_STORAGE_MYSQL_CHARSET,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.mysql.charset", "default": "MySQL 连接字符集（如 utf8mb4）"},
+            "ui": {"widget": "text", "group": "connection", "order": 6},
+        },
+    )
+    pool_min: int = field(
+        default=DEFAULT_STORAGE_MYSQL_POOL_MIN,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.mysql.pool_min", "default": "连接池最小连接数"},
+            "ui": {"widget": "number", "group": "pool", "order": 7, "min": 0},
+        },
+    )
+    pool_max: int = field(
+        default=DEFAULT_STORAGE_MYSQL_POOL_MAX,
+        metadata={
+            "description": {"i18n": "core.storage.cfg.mysql.pool_max", "default": "连接池最大连接数"},
+            "ui": {"widget": "number", "group": "pool", "order": 8, "min": 1},
+        },
+    )
+
+
 class MySQLStorage(_SingletonMixin, SQLStorageBase):
     # 服务端 MVCC（真并发连接）：sync-in-async 调用走有界线程池而非单桥接循环
     _SUPPORTS_THREAD_BRIDGE = True
@@ -121,25 +192,82 @@ class MySQLStorage(_SingletonMixin, SQLStorageBase):
 
     dialect: SQLDialect = MySQLDialect()
     KV_TABLE_NAME = "config"
+    ConfigClass = MySQLConfig
+
+    class I18nClass(BaseI18n):
+        """MySQL 后端配置项描述（``core.storage.cfg.mysql.*``，属性名即字段名）"""
+
+        host = I18nKey(
+            default="MySQL 主机地址",
+            zh_CN="MySQL 主机地址",
+            zh_TW="MySQL 主機位址",
+            en="MySQL host",
+            ja="MySQL ホスト",
+            ru="Хост MySQL",
+        )
+        port = I18nKey(
+            default="MySQL 端口",
+            zh_CN="MySQL 端口",
+            zh_TW="MySQL 連接埠",
+            en="MySQL port",
+            ja="MySQL ポート",
+            ru="Порт MySQL",
+        )
+        user = I18nKey(
+            default="MySQL 用户名",
+            zh_CN="MySQL 用户名",
+            zh_TW="MySQL 使用者名稱",
+            en="MySQL user",
+            ja="MySQL ユーザー名",
+            ru="Пользователь MySQL",
+        )
+        password = I18nKey(
+            default="MySQL 密码",
+            zh_CN="MySQL 密码",
+            zh_TW="MySQL 密碼",
+            en="MySQL password",
+            ja="MySQL パスワード",
+            ru="Пароль MySQL",
+        )
+        database = I18nKey(
+            default="MySQL 数据库名",
+            zh_CN="MySQL 数据库名",
+            zh_TW="MySQL 資料庫名稱",
+            en="MySQL database name",
+            ja="MySQL データベース名",
+            ru="Имя базы данных MySQL",
+        )
+        charset = I18nKey(
+            default="MySQL 连接字符集（如 utf8mb4）",
+            zh_CN="MySQL 连接字符集（如 utf8mb4）",
+            zh_TW="MySQL 連線字元集（如 utf8mb4）",
+            en="MySQL connection charset (e.g. utf8mb4)",
+            ja="MySQL 接続文字セット（例: utf8mb4）",
+            ru="Кодировка соединения MySQL (например, utf8mb4)",
+        )
+        pool_min = I18nKey(
+            default="连接池最小连接数",
+            zh_CN="连接池最小连接数",
+            zh_TW="連線池最小連線數",
+            en="Connection pool minimum size",
+            ja="接続プールの最小接続数",
+            ru="Минимальный размер пула соединений",
+        )
+        pool_max = I18nKey(
+            default="连接池最大连接数",
+            zh_CN="连接池最大连接数",
+            zh_TW="連線池最大連線數",
+            en="Connection pool maximum size",
+            ja="接続プールの最大接続数",
+            ru="Максимальный размер пула соединений",
+        )
 
     def __init__(self) -> None:
         if getattr(self, "_initialized", False):
             return
         super().__init__()
 
-        from ...runtime import get_storage_config
-
-        section = get_storage_config().get("mysql", {})
-        self._mysql_config = {
-            "host": section.get("host", DEFAULT_STORAGE_MYSQL_HOST),
-            "port": int(section.get("port", DEFAULT_STORAGE_MYSQL_PORT)),
-            "user": section.get("user", DEFAULT_STORAGE_MYSQL_USER),
-            "password": section.get("password", DEFAULT_STORAGE_MYSQL_PASSWORD),
-            "database": section.get("database", DEFAULT_STORAGE_MYSQL_DATABASE),
-            "charset": section.get("charset", DEFAULT_STORAGE_MYSQL_CHARSET),
-            "pool_min": int(section.get("pool_min", DEFAULT_STORAGE_MYSQL_POOL_MIN)),
-            "pool_max": int(section.get("pool_max", DEFAULT_STORAGE_MYSQL_POOL_MAX)),
-        }
+        self._mysql_config = self._connection_params(self._load_backend_config())
         # 事务连接 → 所属池映射：释放时归还原池。池在事务期间可能因连接损坏
         # 被删除重建，重新解析"当前池"会把旧池连接塞进新池（脏连接）或在
         # 冷却期抛错掩盖原 commit/rollback 异常
@@ -159,22 +287,23 @@ class MySQLStorage(_SingletonMixin, SQLStorageBase):
         # 连接参数无法运行时热切换，变更时告警需重启
         self._watch_storage_config(self._check_config_changed)
 
+    @staticmethod
+    def _connection_params(cfg: MySQLConfig) -> dict[str, Any]:
+        """{!--< internal-use >!--} 由配置实例取建连参数（数值字段转 int）"""
+        return {
+            "host": cfg.host,
+            "port": int(cfg.port),
+            "user": cfg.user,
+            "password": cfg.password,
+            "database": cfg.database,
+            "charset": cfg.charset,
+            "pool_min": int(cfg.pool_min),
+            "pool_max": int(cfg.pool_max),
+        }
+
     def _check_config_changed(self) -> str | None:
         """{!--< internal-use >!--} mysql 连接配置变更检查"""
-
-        from ...runtime import get_storage_config
-
-        section = get_storage_config().get("mysql", {})
-        current = {
-            "host": section.get("host", DEFAULT_STORAGE_MYSQL_HOST),
-            "port": int(section.get("port", DEFAULT_STORAGE_MYSQL_PORT)),
-            "user": section.get("user", DEFAULT_STORAGE_MYSQL_USER),
-            "password": section.get("password", DEFAULT_STORAGE_MYSQL_PASSWORD),
-            "database": section.get("database", DEFAULT_STORAGE_MYSQL_DATABASE),
-            "charset": section.get("charset", DEFAULT_STORAGE_MYSQL_CHARSET),
-            "pool_min": int(section.get("pool_min", DEFAULT_STORAGE_MYSQL_POOL_MIN)),
-            "pool_max": int(section.get("pool_max", DEFAULT_STORAGE_MYSQL_POOL_MAX)),
-        }
+        current = self._connection_params(self._load_backend_config())
         if current != self._mysql_config:
             self._mysql_config = current
             return i18n.t("core.config.restart_required", key="storage.mysql")

@@ -99,11 +99,20 @@
   - `脚手架` `epsdk create adapter --template account`：按账户连接模式模板（账户配置类 / 建连 / 收事件骨架，五语言文案）
   - `示例` 新增 `examples/example-adapter-account`：长轮询 + 游标 + 多账户 API 路由的完整可运行示例
   - `文档` 适配器核心概念新增 AccountAdapter 一节，连接模式选型扩为四种（ws-server / polling / webhook / account）
+  - `存储` 存储后端配置改为声明式：后端以 `ConfigClass` 声明配置项（字段 / 默认值 / 控件 / 多语言描述），框架据此补默认值并在 `config.full.example` 生成后端段，面板与 CLI 经统一入口取声明渲染表单；翻译键同走声明式（`I18nClass`，注册时自动登记，声明方式与模块一致）；外部后端包声明后同样生效
+  - `存储` SQLite 后端新增 `journal_mode` / `synchronous_mode` 配置项（此前固定为 WAL + NORMAL）
+  - `配置` TOML 模板渲染支持按当前语言解析 i18n 字典形式的字段描述（`dataclass_to_toml_with_comments` 的 `resolve_i18n` 选项，默认仍用兜底文本）
+
+### 变更
+
+- @wsu2059q
+  - `存储` `config.full.example` 的存储后端段由各后端声明生成，字段注释跟随界面语言，并补齐此前缺失的 MySQL 字符集与连接池参数
 
 ### 修复
 
 - @wsu2059q
   - `命令` `must_at_bot` 的点名判定改为本账户双身份口径（`self.user_id` / `self.account_id`，与跨账户点名豁免一致）：两者并存时按 `user_id` 点名本账户即可触发
+  - `运行时` 配置合并快照的失效订阅只登记一次：此前每次快照重建都向 `config.set` / `config.updated` 追加两个监听器，高频配置变更下监听器数量无上限增长
   - `运行时` 影子模块的五道隔离闸在影子装载期即生效：灰度期不顶掉线上模块的同名命令、HTTP 路由只登记不挂载、模块生命周期事件静默、平台事件方法注入不生效
   - `运行时` `promote_shadow` / `dismiss_shadow` 后影子实例走标准卸载（执行 `on_unload` 并回收归属资源），不残留于已加载集合
   - `运行时` 上传与已安装包同名的 whl 做影子测试时装载 whl 内的新版代码；源目录名与模块名相同时影子 owner 回退为 `<模块名>_shadow`
@@ -118,6 +127,11 @@
 
 - @wsu2059q
   - `命令` 点名归属拒绝写入分发决策链，`trace` 可解释此类命令为何未触发
+
+### 移除
+
+- @wsu2059q
+  - `常量` 移除 `SQLITE_JOURNAL_MODE` / `SQLITE_SYNCHRONOUS_MODE`（PRAGMA 取值改由 SQLite 后端配置项决定）
 
 ---
 

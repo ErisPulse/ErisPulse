@@ -1,5 +1,5 @@
 {
- "total": 17,
+ "total": 16,
  "by_file": {
   "CLI/commands/create.py": [
    "583: timeout=30,",
@@ -7,8 +7,8 @@
    "921: timeout=30,"
   ],
   "CLI/commands/run.py": [
-   "641: reload_state[\"reload_event\"].wait(timeout=0.2)",
-   "674: while not reload_state[\"reload_event\"].wait(timeout=0.3):"
+   "656: reload_state[\"reload_event\"].wait(timeout=0.2)",
+   "689: while not reload_state[\"reload_event\"].wait(timeout=0.3):"
   ],
   "Core/Bases/errors.py": [
    "83: ...     resp = await sdk.client.get(\"https://slow.example.com\", timeout=5)"
@@ -20,18 +20,17 @@
    "549: ...         await asyncio.sleep(1)"
   ],
   "Core/Event/wrapper.py": [
-   "1708: ...     timeout=120,",
-   "1759: >>> conv = event.conversation(timeout=30)",
-   "1947: ...     timeout=60,",
-   "1977: ...     timeout=60,"
+   "1751: ...     timeout=120,",
+   "1802: >>> conv = event.conversation(timeout=30)",
+   "1990: ...     timeout=60,",
+   "2020: ...     timeout=60,"
   ],
   "Core/router.py": [
    "1711: ...         await asyncio.sleep(1)",
    "2147: ...         await asyncio.sleep(1)"
   ],
   "runtime/example_config.py": [
-   "98: f\"busy_timeout = 5000           # {st.t('cfg.storage.sqlite_busy_timeout')}\",",
-   "130: f\"uninit_timeout = 30            # {st.t('cfg.framework.uninit_timeout')}\","
+   "124: f\"uninit_timeout = 30            # {st.t('cfg.framework.uninit_timeout')}\","
   ],
   "runtime/tasks.py": [
    "484: >>> run_main_loop(connections.broadcast({\"type\": \"ping\"}, group=\"room:1\"), timeo"

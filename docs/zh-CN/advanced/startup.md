@@ -107,7 +107,7 @@ from my_erispulse_backend import MyStorage
 register_storage_backend("mydb", MyStorage)
 ```
 
-存储后端的完整契约（基类、方言、能力声明）见 [存储后端](storage-backends.md)。
+存储后端的完整契约（基类、方言、能力声明、配置声明）见 [存储后端](storage-backends.md)。
 
 ### 2. 加载层：Loader
 
