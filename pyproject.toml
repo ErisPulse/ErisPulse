@@ -86,14 +86,13 @@ Issues = "https://github.com/ErisPulse/ErisPulse/issues"
 Changelog = "https://github.com/ErisPulse/ErisPulse/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-# 存储后端可选驱动：pip install ErisPulse[mysql] / ErisPulse[postgres]
+# 存储后端兼容入口：实现位于独立包（pip install ErisPulse[mysql] / ErisPulse[postgres]
+# 等价于直接安装 ErisPulse-Storage-MySQL / ErisPulse-Storage-Postgres，驱动依赖随包声明）
 mysql = [
-    "aiomysql>=0.2.0",
-    # MySQL 8 默认 caching_sha2_password 认证要求（缺失时连接池初始化失败）
-    "cryptography>=41.0.0",
+    "erispulse-storage-mysql>=0.1.0",
 ]
 postgres = [
-    "asyncpg>=0.29.0",
+    "erispulse-storage-postgres>=0.1.0",
 ]
 test = [
     "pytest>=7.0.0",

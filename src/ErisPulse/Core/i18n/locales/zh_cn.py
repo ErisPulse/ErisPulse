@@ -436,7 +436,8 @@ TRANSLATIONS = {
     "core.storage.set_config_failed": "设置配置项 {key} 失败: {error}",
     # 存储后端与同步桥接
     "core.storage.backend_init": "初始化存储后端: {backend}",
-    "core.storage.backend_unknown": "未知的存储后端: {backend}（可选: sqlite / mysql / postgres）",
+    "core.storage.backend_unknown": "未知的存储后端: {backend}（可用: {available}）",
+    "core.storage.backend_package_missing": "存储后端 {backend} 需要独立包 {package}，请执行: pip install {package}（或 pip install ErisPulse[{extra}]）",
     "core.storage.driver_missing": "存储后端 {backend} 缺少驱动依赖，请执行: pip install ErisPulse[{extra}]",
     "core.storage.pool_init_failed": "初始化 {backend} 连接池失败: {error}",
     "core.storage.pool_retry": "{backend} 连接池创建失败（第 {attempt} 次），将退避重试: {error}",
