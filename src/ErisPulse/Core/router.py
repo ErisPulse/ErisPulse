@@ -29,6 +29,8 @@ from typing import TYPE_CHECKING, Any, TypeAlias, cast
 
 if TYPE_CHECKING:
     # 仅用于类型检查；运行时由 _load_web_stack() 懒加载注入到模块全局。
+    import ssl
+
     import uvicorn
     from fastapi import FastAPI, Request, Response, WebSocket, WebSocketDisconnect
     from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
@@ -83,7 +85,10 @@ def _to_http_response(result: Any) -> Any:
 
     ``(body, status_code)`` / ``(body, status_code, headers)`` 形式的元组
     转为对应状态码的 JSONResponse；其余返回值原样透传（dict/str/Response
-    由 FastAPI 原生机制处理，保持既有行为）。
+    由 FastAPI 原生机制处理）。
+
+    :param result: Any handler 原始返回值
+    :return: Any JSONResponse（元组约定命中时）或原样透传的返回值
     """
     if (
         isinstance(result, tuple)
@@ -106,6 +111,8 @@ def _load_web_stack() -> None:
 
     {!--< internal-use >!--}
     将 web 栈依赖推迟到路由实际服务时才导入。幂等：重复调用仅做一次实际导入。
+
+    :return: None 无返回值
     {!--< /internal-use >!--}
     """
     global _WEB_STACK_LOADED
@@ -190,7 +197,7 @@ _REQUEST_LIKE_NAMES = frozenset({"request", "req"})
 
 
 HTTPHandler: TypeAlias = Callable
-# WebSocket 尚未加载（懒加载），使用字符串前向引用避免在导入期解析。
+# WebSocket 懒加载，加载前以字符串前向引用声明。
 WebSocketHandler: TypeAlias = "Callable[[WebSocket], Awaitable[Any]]"
 RoutePath: TypeAlias = str
 
@@ -202,7 +209,14 @@ class FuncMiddleware:
     {!--< /internal-use >!--}
     """
 
-    def __init__(self, before: Callable | None = None, after: Callable | None = None):
+    def __init__(self, before: Callable | None = None, after: Callable | None = None) -> None:
+        """
+        初始化函数式中间件包装
+
+        :param before: Callable | None 前置处理函数，签名 (request) -> request | Response (默认: None)
+        :param after: Callable | None 后置处理函数，签名 (request, response) -> response | None (默认: None)
+        :return: None 无返回值
+        """
         self._before = before
         self._after = after
 
@@ -230,16 +244,17 @@ class RouteGroup:
         tags: list[str] | None = None,
         middlewares: list | None = None,
         router: RouterManager | None = None,
-    ):
+    ) -> None:
         """
         初始化路由分组
 
         :param module_name: str 模块名称 (路径前缀)
         :param prefix: str 路由前缀
-        :param version: str 版本号 (可选, 如 "1")
-        :param tags: list[str] API 文档标签 (可选)
-        :param middlewares: list 分组级中间件 (可选)
-        :param router: RouterManager 路由管理器实例
+        :param version: str | None 版本号 (可选, 如 "1")
+        :param tags: list[str] | None API 文档标签 (可选)
+        :param middlewares: list | None 分组级中间件 (可选)
+        :param router: RouterManager | None 路由管理器实例
+        :return: None 无返回值
         """
         self._module_name = module_name
         self._prefix = prefix
@@ -250,7 +265,10 @@ class RouteGroup:
 
     def _resolve_path(self, path: str) -> str:
         """
-        解析完整路径
+        解析完整路径（版本前缀 + 分组前缀 + 子路径，经模块名标准化）
+
+        :param path: str 组内子路径
+        :return: str 标准化后的完整路径
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -267,12 +285,16 @@ class RouteGroup:
         assert self._router is not None
         return self._router._normalize_path(self._module_name, "/" + "/".join(parts))
 
-    def http(self, path: str, methods: list[str] | None = None, **kwargs) -> Callable:
+    def http(self, path: str, methods: list[str] | None = None, **kwargs: Any) -> Callable:
         """
         HTTP 路由装饰器
 
         :param path: str 路由路径
-        :param methods: list[str] HTTP 方法列表 (默认: ["POST"])
+        :param methods: list[str] | None HTTP 方法列表 (默认: ["POST"])
+        :param kwargs: 可选路由参数，透传 :meth:`RouterManager.http`
+                       (summary / description / tags / response_model /
+                       deprecated / rate_limit)；tags 与 middlewares
+                       未显式传入时自动补充分组值
         :return: Callable 装饰器
         """
         resolved = self._resolve_path(path)
@@ -284,69 +306,79 @@ class RouteGroup:
         assert self._router is not None
         return self._router._http_decorate(resolved, self._module_name, methods, **kw)
 
-    def get(self, path: str, **kwargs) -> Callable:
+    def get(self, path: str, **kwargs: Any) -> Callable:
         """
         GET 路由装饰器
 
         :param path: str 路由路径
+        :param kwargs: 透传 :meth:`http` 的可选路由参数
         :return: Callable 装饰器
         """
         return self.http(path, methods=["GET"], **kwargs)
 
-    def post(self, path: str, **kwargs) -> Callable:
+    def post(self, path: str, **kwargs: Any) -> Callable:
         """
         POST 路由装饰器
 
         :param path: str 路由路径
+        :param kwargs: 透传 :meth:`http` 的可选路由参数
         :return: Callable 装饰器
         """
         return self.http(path, methods=["POST"], **kwargs)
 
-    def put(self, path: str, **kwargs) -> Callable:
+    def put(self, path: str, **kwargs: Any) -> Callable:
         """
         PUT 路由装饰器
 
         :param path: str 路由路径
+        :param kwargs: 透传 :meth:`http` 的可选路由参数
         :return: Callable 装饰器
         """
         return self.http(path, methods=["PUT"], **kwargs)
 
-    def delete(self, path: str, **kwargs) -> Callable:
+    def delete(self, path: str, **kwargs: Any) -> Callable:
         """
         DELETE 路由装饰器
 
         :param path: str 路由路径
+        :param kwargs: 透传 :meth:`http` 的可选路由参数
         :return: Callable 装饰器
         """
         return self.http(path, methods=["DELETE"], **kwargs)
 
-    def ws(self, path: str, **kwargs) -> Callable:
+    def ws(self, path: str, **kwargs: Any) -> Callable:
         """
         WebSocket 路由装饰器
 
         :param path: str 路由路径
-        :param auth_handler: Callable 认证函数 (可选)
-        :param auto_accept: bool 是否自动 accept (默认: True)
+        :param kwargs: WebSocket 注册参数：auth_handler (Callable 认证函数, 可选)、
+                       auto_accept (bool 是否自动 accept, 默认: True)
+        :return: Callable 装饰器
         """
         resolved = self._resolve_path(path)
         assert self._router is not None
         return self._router._ws_decorate(resolved, self._module_name, **kwargs)
 
-    def sse(self, path: str, **kwargs) -> Callable:
+    def sse(self, path: str, **kwargs: Any) -> Callable:
         """
         SSE (Server-Sent Events) 路由装饰器
 
         :param path: str 路由路径
+        :param kwargs: SSE 注册参数：track (bool 连接登记, 默认: True)、
+                       summary / description / tags / response_model / deprecated
+        :return: Callable 装饰器
         """
         resolved = self._resolve_path(path)
         assert self._router is not None
         return self._router._sse_decorate(resolved, self._module_name, **kwargs)
 
-    def group(self, prefix: str, **kwargs) -> RouteGroup:
+    def group(self, prefix: str, **kwargs: Any) -> RouteGroup:
         """
         创建嵌套分组
 
         :param prefix: str 子路由前缀
+        :param kwargs: 嵌套分组可选参数：version (str)、tags (list[str])、
+                       middlewares (list)，缺省继承当前分组值
         :return: RouteGroup 嵌套分组实例
 
         :example:
@@ -388,11 +420,13 @@ class RouterManager:
     @staticmethod
     def _erispulse_version() -> str:
         """
-        惰性获取 SDK 版本号（首次访问经包元数据读取，结果缓存）
+        惰性获取 SDK 版本号（首次访问经包元数据读取，缓存于类属性 ERISPULSE_VERSION）
 
         {!--< internal-use >!--}
-        避免在导入期为读版本号而加载 importlib.metadata 依赖链
+        包元数据缺失时返回 "UnknownVersion"。
         {!--< /internal-use >!--}
+
+        :return: str SDK 版本号
         """
         if RouterManager.ERISPULSE_VERSION is None:
             import importlib.metadata
@@ -403,13 +437,15 @@ class RouterManager:
                 RouterManager.ERISPULSE_VERSION = "UnknownVersion"
         return RouterManager.ERISPULSE_VERSION
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
         初始化路由管理器
 
         {!--< tips >!--}
         首次访问 ``app`` 属性时才创建 FastAPI 实例并注册核心路由。
         {!--< /tips >!--}
+
+        :return: None 无返回值
         """
         self._app: FastAPI | None = None
         # HTTP路由：{module_name: {path: {method: handler}}}
@@ -419,13 +455,11 @@ class RouterManager:
         ] = defaultdict(dict)
         self._sse_routes: dict[str, dict[str, Callable]] = defaultdict(dict)
         # 路由对象索引: {(namespace, full_path): [(kind, route 对象), ...]}
-        # kind ∈ {"http", "ws", "sse"}。注销时按对象同一性（id）精确删除，
-        # 避免跨命名空间 / 跨类型（HTTP 与 SSE 同 path）的同路径路由被误删；
-        # 无索引引用的历史路由保留按 path 过滤的兜底逻辑
+        # kind ∈ {"http", "ws", "sse"}。注销按对象同一性（id）精确删除；
+        # 无索引条目时按 path 过滤兜底
         self._route_objects: dict[tuple[str, str], list[tuple[str, Any]]] = defaultdict(list)
         # 资源归属者 -> 其注册的命名空间集合。
-        # 适配器/模块加载期间若设置了 current_owner，注册路由时会自动记录归属，
-        # 以便按 owner 兜底清理（热重载等场景）。
+        # 注册时 current_owner 已设置则自动记录归属，供按 owner 兜底清理
         self._owner_namespaces: dict[str, set[str]] = defaultdict(set)
         self.base_url = ""
         self._server_task: asyncio.Task | None = None
@@ -458,7 +492,11 @@ class RouterManager:
 
     @property
     def app(self) -> FastAPI:
-        """FastAPI 应用实例（惰性创建，首次访问时加载 web 栈并注册核心路由）"""
+        """
+        FastAPI 应用实例（惰性创建，首次访问时加载 web 栈并注册核心路由）
+
+        :return: FastAPI 应用实例
+        """
         if self._app is None:
             _load_web_stack()
             self._app = FastAPI(
@@ -488,12 +526,11 @@ class RouterManager:
     def _track_owner_namespace(self, namespace: str) -> None:
         """
         {!--< internal-use >!--}
-        若当前处于加载上下文（current_owner 已设置），记录命名空间归属，
-        以便后续按 owner 兜底清理路由。
+        若当前处于加载上下文（current_owner 已设置），记录 owner -> namespace
+        归属映射，供 :meth:`unregister_all_by_owner` 按归属清理。
 
-        适配器常以"平台名"作为 owner，却使用更细颗粒度的命名空间
-        （如 onebot11_default）注册路由。仅靠 unregister_all_by_namespace(平台名)
-        无法覆盖这些路由，故在此自动建立 owner -> namespace 的映射。
+        :param namespace: str 注册路由的命名空间
+        :return: None 无返回值
         {!--< /internal-use >!--}
         """
         owner = current_owner.get()
@@ -508,13 +545,16 @@ class RouterManager:
         根据处理器签名创建 FastAPI 兼容的 HTTP 端点
 
         自动检测第一个参数的类型注解：
-        - fastapi.Request → 直接透传（向后兼容）
+        - fastapi.Request → 直接透传
         - HttpRequest / 无注解且名称类似 request → 注入 HttpRequest 包装
         - 其他类型 / 非请求参数名 → 不注入
 
         返回值支持元组约定：``(body, status_code)`` / ``(body, status_code,
         headers)`` 自动转为对应状态码的 JSONResponse（详见 ``respond``）；
         dict/str/Response 照旧由 FastAPI 原生机制处理。
+
+        :param handler: Callable 用户 HTTP 处理函数
+        :return: Callable FastAPI 兼容的端点函数
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -624,6 +664,9 @@ class RouterManager:
         - fastapi.WebSocket 注解 → 提取 .raw 透传
         - WebSocketConnection / 无注解 → 直接传递 WebSocketConnection
 
+        :param handler: Callable 用户 WebSocket 处理函数
+        :return: Callable 接收 WebSocketConnection 的协程包装
+
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
         """
@@ -670,6 +713,9 @@ class RouterManager:
     def _make_ws_auth_handler(self, auth_handler: Callable) -> Callable:
         """
         根据签名创建 WebSocket 认证处理器包装
+
+        :param auth_handler: Callable 用户认证函数（返回 bool 或 awaitable bool）
+        :return: Callable 接收 WebSocketConnection 的协程包装
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -729,6 +775,11 @@ class RouterManager:
         自动检测处理器是否需要 HttpRequest 参数。
         为处理器创建 SseEmitter 实例，通过回调桥接 SSE 协议到底层 StreamingResponse。
         track=True 时连接自动登记进连接池（kind="sse"），断开时自动注销。
+
+        :param handler: Callable 用户 SSE 处理函数
+        :param module_name: str 注册路由的命名空间（连接归属，默认: ""）
+        :param track: bool 是否将连接登记进连接池（默认: True）
+        :return: Callable FastAPI 兼容的 SSE 端点协程函数
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -817,14 +868,20 @@ class RouterManager:
         module_name: str,
         handler: Callable,
         track: bool = True,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         {!--< internal-use >!--}
         在当前 app 实例上创建 SSE 路由（纯路由创建，不做重复检查、不写记录）
 
-        供 ``_register_sse_endpoint``（新注册）与 ``_restore_routes_from_records``（恢复）
-        共用，确保两条路径的路由创建逻辑完全一致。
+        由 ``_register_sse_endpoint``（新注册）与 ``_restore_routes_from_records``（恢复）共用。
+
+        :param full_path: str 完整路由路径
+        :param module_name: str 命名空间
+        :param handler: Callable 用户 SSE 处理函数
+        :param track: bool 是否将连接登记进连接池（默认: True）
+        :param kwargs: API 文档参数（summary / description / tags / response_model / deprecated，其余键忽略）
+        :return: None 无返回值
         {!--< /internal-use >!--}
         """
         endpoint = self._make_sse_endpoint(handler, module_name=module_name, track=track)
@@ -849,13 +906,21 @@ class RouterManager:
         module_name: str,
         handler: Callable,
         track: bool = True,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         SSE 路由注册内部实现
 
         {!--< internal-use >!--}
         包含重复检查、owner 追踪、记录写入；路由创建委托 :meth:`_create_sse_route`。
+
+        :param full_path: str 完整路由路径
+        :param module_name: str 命名空间
+        :param handler: Callable 用户 SSE 处理函数
+        :param track: bool 是否将连接登记进连接池（默认: True）
+        :param kwargs: API 文档参数，透传 :meth:`_create_sse_route`
+        :return: None 无返回值
+        :raises ValueError: 路径已注册时
         {!--< /internal-use >!--}
         """
         if full_path in self._sse_routes.get(module_name, {}):
@@ -875,10 +940,15 @@ class RouterManager:
 
     @staticmethod
     async def _run_ws_hooks(
-        ws_conn: WebSocketConnection, hook_type: str, **kwargs
+        ws_conn: WebSocketConnection, hook_type: str, **kwargs: Any
     ) -> None:
         """
-        执行 WebSocket 生命周期钩子
+        执行 WebSocket 生命周期钩子（单个钩子异常仅记日志，不中断其余钩子）
+
+        :param ws_conn: WebSocketConnection 连接实例
+        :param hook_type: str 钩子类型（"disconnect" / "error"）
+        :param kwargs: 透传给钩子的关键字参数（如 reason / error）
+        :return: None 无返回值
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -898,7 +968,9 @@ class RouterManager:
 
     def _setup_core_routes(self) -> None:
         """
-        设置系统核心路由
+        设置系统核心路由（/health、/metrics、/ping、/robots.txt、/）
+
+        :return: None 无返回值
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -1036,6 +1108,8 @@ class RouterManager:
         为 GET 请求添加 ErisPulse 主题化错误页面。
         POST 等非 GET 请求仍然返回 JSON 格式的错误响应。
         所有错误码共用同一套 HTML 模板（``render_error_page``），仅注入不同的标题/描述。
+
+        :return: None 无返回值
         {!--< /internal-use >!--}
         """
         from http import HTTPStatus
@@ -1095,6 +1169,8 @@ class RouterManager:
     def _restore_routes_from_records(self) -> None:
         """
         将内部记录中已有的路由重新注册到当前 FastAPI 实例
+
+        :return: None 无返回值
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -1160,9 +1236,11 @@ class RouterManager:
     # 路由中间件
 
     @_web_stack_required
-    def _ensure_middleware_installed(self):
+    def _ensure_middleware_installed(self) -> None:
         """
-        确保 FastAPI 级中间件已安装
+        确保 FastAPI 级中间件已安装（幂等；app 已启动后安装失败仅记日志跳过）
+
+        :return: None 无返回值
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -1328,9 +1406,10 @@ class RouterManager:
         """
         添加中间件函数
 
-        :param before: Callable 前置中间件 (可选)
-        :param after: Callable 后置中间件 (可选)
+        :param before: Callable | None 前置中间件 (可选)
+        :param after: Callable | None 后置中间件 (可选)
         :param paths: str 路径匹配模式, 留空为全局
+        :return: None 无返回值
         """
         self._ensure_middleware_installed()
         mw = FuncMiddleware(before=before, after=after)
@@ -1352,7 +1431,8 @@ class RouterManager:
         :param name: str | dict 按钮显示文本。纯文本直接传入字符串；
                       也可传入 i18n 字典格式: {"i18n": "key", "default": "兜底"}
         :param url: str 按钮链接地址
-        :param icon_svg: str 可选 SVG 图标标记
+        :param icon_svg: str 可选 SVG 图标标记 (默认: "")
+        :return: None 无返回值
 
         :example:
         >>> # 纯文本
@@ -1385,7 +1465,7 @@ class RouterManager:
         """
         移除指定归属者注册的全部首页入口按钮
 
-        :param owner: 归属者（模块名或适配器平台名）
+        :param owner: str 归属者（模块名或适配器平台名）
         :return: int 移除的入口数量
         """
         before = len(self._home_entries)
@@ -1419,7 +1499,9 @@ class RouterManager:
     def _shadow_registration(self) -> bool:
         """
         {!--< internal-use >!--}
-        当前注册上下文是否属于影子 owner（方向十一：只登记不挂载）
+        当前注册上下文是否属于影子 owner（影子 owner 的路由只登记不挂载）
+
+        :return: bool 是否影子注册上下文
         """
         try:
             from ..runtime.context import get_current_owner
@@ -1438,8 +1520,8 @@ class RouterManager:
         ``_save_route_object`` 留档，counts 审计可见、reclaim 可清，
         但对真实流量不可达。
 
-        :param route: APIRoute / WebSocketRoute 路由对象
-        :return: 路由对象（供 WS 等调用方留存）
+        :param route: Any APIRoute / WebSocketRoute 路由对象
+        :return: Any 传入的路由对象（供 WS 等调用方留存）
         """
         if self._shadow_registration():
             logger.trace(
@@ -1453,6 +1535,12 @@ class RouterManager:
         """
         {!--< internal-use >!--}
         记录 route 对象引用（kind ∈ {"http", "ws", "sse"}）
+
+        :param namespace: str 命名空间
+        :param full_path: str 完整路由路径
+        :param kind: str 路由类型
+        :param route: Any 路由对象
+        :return: None 无返回值
         """
         self._route_objects[(namespace, full_path)].append((kind, route))
 
@@ -1460,6 +1548,11 @@ class RouterManager:
         """
         {!--< internal-use >!--}
         取出指定类型的已保存 route 对象（其它类型的索引条目保留）
+
+        :param namespace: str 命名空间
+        :param full_path: str 完整路由路径
+        :param kind: str 路由类型
+        :return: list[Any] 取出的路由对象列表（无记录时为空列表）
         """
         entries = self._route_objects.get((namespace, full_path))
         if not entries:
@@ -1476,10 +1569,16 @@ class RouterManager:
 
     @_web_stack_required
     def _http_decorate(
-        self, full_path: str, module_name: str, methods: list[str] | None = None, **kwargs
-    ):
+        self, full_path: str, module_name: str, methods: list[str] | None = None, **kwargs: Any
+    ) -> Callable:
         """
         HTTP 路由装饰器内部实现
+
+        :param full_path: str 完整路由路径
+        :param module_name: str 命名空间
+        :param methods: list[str] | None HTTP 方法列表（默认: ["POST"]）
+        :param kwargs: 可选路由参数（summary / description / tags / response_model / deprecated / rate_limit，其余键忽略）
+        :return: Callable 装饰器（注册路由后原样返回被装饰函数）
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -1523,9 +1622,14 @@ class RouterManager:
 
         return decorator
 
-    def _ws_decorate(self, full_path: str, module_name: str, **kwargs):
+    def _ws_decorate(self, full_path: str, module_name: str, **kwargs: Any) -> Callable:
         """
         WebSocket 路由装饰器内部实现
+
+        :param full_path: str 完整路由路径
+        :param module_name: str 命名空间
+        :param kwargs: WebSocket 注册参数（auth_handler / auto_accept，其余键忽略）
+        :return: Callable 装饰器（注册路由后原样返回被装饰函数）
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -1551,9 +1655,9 @@ class RouterManager:
           自动归属当前 owner（模块/适配器加载上下文），与其余触发器
           （命令 / 事件处理器）的归属规则一致
 
-        :param module_name_or_path: 双参时为模块名，单参时为路径
-        :param path: 双参路径；单参形态为 None
-        :return: (namespace, path)
+        :param module_name_or_path: str 双参时为模块名，单参时为路径
+        :param path: str | None 双参路径；单参形态为 None
+        :return: tuple[str, str] (namespace, path)
         :raises ValueError: 单参形态且无归属上下文时
         """
         if path is not None:
@@ -1570,7 +1674,7 @@ class RouterManager:
         module_name_or_path: str,
         path: str | None = None,
         methods: list[str] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> Callable:
         """
         HTTP 路由装饰器
@@ -1581,13 +1685,11 @@ class RouterManager:
 
         :param module_name_or_path: str 模块名称或路由路径（单参形态）
         :param path: str | None 路由路径（双参形态时传入）
-        :param methods: list[str] HTTP 方法列表 (默认: ["POST"])
-        :param rate_limit: str|dict 限流规则 (可选)
-        :param summary: str API 摘要 (可选, 用于文档)
-        :param description: str API 描述 (可选, 用于文档)
-        :param tags: list[str] API 标签 (可选, 用于文档分组)
-        :param response_model: type 响应模型 (可选)
-        :param deprecated: bool 是否废弃 (可选)
+        :param methods: list[str] | None HTTP 方法列表 (默认: ["POST"])
+        :param kwargs: 可选路由参数，支持键：rate_limit (str|dict 限流规则)、
+                       summary (str API 摘要)、description (str API 描述)、
+                       tags (list[str] API 标签)、response_model (type 响应模型)、
+                       deprecated (bool 是否废弃)
         :return: Callable 装饰器
 
         :example:
@@ -1605,7 +1707,7 @@ class RouterManager:
         full_path = self._normalize_path(namespace, resolved_path)
         return self._http_decorate(full_path, namespace, methods, **kwargs)
 
-    def get(self, module_name_or_path: str, path: str | None = None, **kwargs) -> Callable:
+    def get(self, module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable:
         """
         GET 路由装饰器
 
@@ -1614,45 +1716,49 @@ class RouterManager:
 
         :param module_name_or_path: str 模块名称或路由路径（单参形态）
         :param path: str | None 路由路径（双参形态时传入）
+        :param kwargs: 透传 :meth:`http` 的可选路由参数
         :return: Callable 装饰器
         """
         namespace, resolved_path = self._resolve_namespace(module_name_or_path, path)
         return self.http(namespace, resolved_path, methods=["GET"], **kwargs)
 
-    def post(self, module_name_or_path: str, path: str | None = None, **kwargs) -> Callable:
+    def post(self, module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable:
         """
         POST 路由装饰器（单参/双参形态见 :meth:`get`）
 
         :param module_name_or_path: str 模块名称或路由路径（单参形态）
         :param path: str | None 路由路径（双参形态时传入）
+        :param kwargs: 透传 :meth:`http` 的可选路由参数
         :return: Callable 装饰器
         """
         namespace, resolved_path = self._resolve_namespace(module_name_or_path, path)
         return self.http(namespace, resolved_path, methods=["POST"], **kwargs)
 
-    def put(self, module_name_or_path: str, path: str | None = None, **kwargs) -> Callable:
+    def put(self, module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable:
         """
         PUT 路由装饰器（单参/双参形态见 :meth:`get`）
 
         :param module_name_or_path: str 模块名称或路由路径（单参形态）
         :param path: str | None 路由路径（双参形态时传入）
+        :param kwargs: 透传 :meth:`http` 的可选路由参数
         :return: Callable 装饰器
         """
         namespace, resolved_path = self._resolve_namespace(module_name_or_path, path)
         return self.http(namespace, resolved_path, methods=["PUT"], **kwargs)
 
-    def delete(self, module_name_or_path: str, path: str | None = None, **kwargs) -> Callable:
+    def delete(self, module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable:
         """
         DELETE 路由装饰器（单参/双参形态见 :meth:`get`）
 
         :param module_name_or_path: str 模块名称或路由路径（单参形态）
         :param path: str | None 路由路径（双参形态时传入）
+        :param kwargs: 透传 :meth:`http` 的可选路由参数
         :return: Callable 装饰器
         """
         namespace, resolved_path = self._resolve_namespace(module_name_or_path, path)
         return self.http(namespace, resolved_path, methods=["DELETE"], **kwargs)
 
-    def ws(self, module_name_or_path: str, path: str | None = None, **kwargs) -> Callable:
+    def ws(self, module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable:
         """
         WebSocket 路由装饰器
 
@@ -1661,10 +1767,9 @@ class RouterManager:
 
         :param module_name_or_path: str 模块名称或 WebSocket 路径（单参形态）
         :param path: str | None WebSocket 路径（双参形态时传入）
-        :param auth_handler: Callable 认证函数 (可选)
-        :param auto_accept: bool 是否自动 accept (默认: True)
-        :param track: bool 是否将连接自动登记进连接池 (默认: True；
-                      登记后 handler 内 ``ws.id`` 可用，可 join_group / 被广播)
+        :param kwargs: WebSocket 注册参数：auth_handler (Callable 认证函数, 可选)、
+                       auto_accept (bool 是否自动 accept, 默认: True)
+        :return: Callable 装饰器
 
         {!--< tips >!--}
         推荐单参注册与 auth_handler 进行连接确认，而非关闭 auto_accept。
@@ -1687,7 +1792,7 @@ class RouterManager:
         full_path = self._normalize_path(namespace, resolved_path)
         return self._ws_decorate(full_path, namespace, **kwargs)
 
-    def sse(self, module_name_or_path: str, path: str | None = None, **kwargs) -> Callable:
+    def sse(self, module_name_or_path: str, path: str | None = None, **kwargs: Any) -> Callable:
         """
         SSE (Server-Sent Events) 路由装饰器
 
@@ -1696,10 +1801,11 @@ class RouterManager:
 
         :param module_name_or_path: str 模块名称或 SSE 端点路径（单参形态）
         :param path: str | None SSE 端点路径（双参形态时传入）
-        :param track: bool 是否将连接自动登记进连接池 (默认: True)
-        :param summary: str API 摘要 (可选)
-        :param description: str API 描述 (可选)
-        :param tags: list[str] API 标签 (可选)
+        :param kwargs: SSE 注册参数：track (bool 连接登记, 默认: True)、
+                       summary (str API 摘要)、description (str API 描述)、
+                       tags (list[str] API 标签)、response_model (type 响应模型)、
+                       deprecated (bool 是否废弃)
+        :return: Callable 装饰器
 
         :example:
         >>> # 单参（推荐）：自动归属 模块名/events
@@ -1722,9 +1828,14 @@ class RouterManager:
         full_path = self._normalize_path(namespace, resolved_path)
         return self._sse_decorate(full_path, namespace, **kwargs)
 
-    def _sse_decorate(self, full_path: str, module_name: str, **kwargs):
+    def _sse_decorate(self, full_path: str, module_name: str, **kwargs: Any) -> Callable:
         """
         SSE 路由装饰器内部实现
+
+        :param full_path: str 完整路由路径
+        :param module_name: str 命名空间
+        :param kwargs: SSE 注册参数，透传 :meth:`_register_sse_endpoint`
+        :return: Callable 装饰器（注册路由后原样返回被装饰函数）
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -1758,13 +1869,14 @@ class RouterManager:
         :param module_name: str 模块名称
         :param path: str 路由路径
         :param handler: Callable 处理函数
-        :param methods: list[str] HTTP方法列表(默认["POST"])
-        :param rate_limit: str|dict|None 限流规则 (可选, 如 "10/minute")
-        :param summary: str API 摘要 (可选)
-        :param description: str API 描述 (可选)
-        :param tags: list[str] API 标签 (可选)
-        :param response_model: type 响应模型 (可选)
-        :param deprecated: bool 是否废弃 (可选)
+        :param methods: list[str] | None HTTP方法列表(默认["POST"])
+        :param rate_limit: str | dict | None 限流规则 (可选, 如 "10/minute")
+        :param summary: str | None API 摘要 (可选)
+        :param description: str | None API 描述 (可选)
+        :param tags: list[str] | None API 标签 (可选)
+        :param response_model: type | None 响应模型 (可选)
+        :param deprecated: bool | None 是否废弃 (可选)
+        :return: None 无返回值
 
         :raises ValueError: 当路径和方法都已注册时抛出
         """
@@ -1833,9 +1945,15 @@ class RouterManager:
             )
         )
 
-    def register_webhook(self, *args, **kwargs) -> None:
+    def register_webhook(self, *args: Any, **kwargs: Any) -> None:
         """
-        兼容性方法：注册HTTP路由（适配器旧接口）
+        注册 HTTP 路由（适配器旧接口别名，原样转发 :meth:`register_http_route`）
+
+        :param args: 位置参数，同 :meth:`register_http_route`（module_name, path, handler, ...）
+        :param kwargs: 关键字参数，同 :meth:`register_http_route`
+        :return: None 无返回值
+
+        :raises ValueError: 当路径和方法都已注册时抛出
         """
         return self.register_http_route(*args, **kwargs)
 
@@ -1844,8 +1962,8 @@ class RouterManager:
         """
         取消注册HTTP路由
 
-        :param module_name: 模块名称
-        :param path: 路由路径
+        :param module_name: str 模块名称
+        :param path: str 路由路径
         :return: bool 是否成功取消注册
         """
         try:
@@ -1868,7 +1986,7 @@ class RouterManager:
             del http_routes[full_path]
 
             # 从路由列表中移除匹配的路由（有对象索引时按对象同一性精确删除，
-            # 避免误删其它命名空间 / SSE 的同 path 路由）
+            # 无索引条目时按 path 过滤兜底）
             saved_ids = {id(r) for r in self._take_saved_routes(module_name, full_path, "http")}
             if saved_ids:
                 self.app.router.routes = [
@@ -1902,13 +2020,13 @@ class RouterManager:
         {!--< internal-use >!--}
         构建 WebSocket 端点处理函数（注册与恢复路由共用同一实现）
 
-        :param full_path: 完整路由路径
-        :param module_name: 模块名
-        :param wrapped_handler: 已包装的 WebSocket 处理器
-        :param wrapped_auth: 已包装的鉴权处理器（可为 None）
-        :param auto_accept: 是否自动 accept 连接
-        :param track: 是否将连接自动登记进连接池（ErisPulse.connections）
-        :return: WebSocket 端点协程函数
+        :param full_path: str 完整路由路径
+        :param module_name: str 模块名
+        :param wrapped_handler: Callable 已包装的 WebSocket 处理器
+        :param wrapped_auth: Callable | None 已包装的鉴权处理器（可为 None）
+        :param auto_accept: bool 是否自动 accept 连接
+        :param track: bool 是否将连接自动登记进连接池（ErisPulse.connections）
+        :return: Callable[[WebSocket], Awaitable[None]] WebSocket 端点协程函数
         {!--< /internal-use >!--}
         """
 
@@ -1918,8 +2036,7 @@ class RouterManager:
 
             ws_conn = WebSocketConnection(websocket)
             if track:
-                # 服务端连接的 owner 即注册路由的模块名：请求期无 owner 上下文，
-                # 必须显式传入，否则权限模型与卸载回收都无法归因
+                # 服务端连接 owner 为注册路由的模块名（请求期无 owner 上下文，显式传入）
                 connections.register(
                     ws_conn, namespace=module_name, kind="server", owner=module_name
                 )
@@ -2008,6 +2125,15 @@ class RouterManager:
         """
         WebSocket 路由注册内部实现
 
+        :param full_path: str 完整路由路径
+        :param module_name: str 命名空间
+        :param handler: Callable 用户 WebSocket 处理函数
+        :param auth_handler: Callable | None 认证函数（返回 False 时关闭连接）
+        :param auto_accept: bool 是否自动 accept 连接
+        :param track: bool 是否将连接登记进连接池
+        :return: None 无返回值
+        :raises ValueError: 路径已注册时
+
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
         """
@@ -2064,10 +2190,11 @@ class RouterManager:
         :param module_name: str 模块名称
         :param path: str WebSocket路径
         :param handler: Callable[[WebSocket], Awaitable[Any]] 主处理函数
-        :param auth_handler: Optional[Callable[[WebSocket], Awaitable[bool]]] 认证函数
+        :param auth_handler: Callable[[WebSocket], Awaitable[bool]] | None 认证函数
         :param auto_accept: bool 是否自动调用 websocket.accept()，默认 True
         :param track: bool 是否将连接自动登记进连接池（默认 True；
                       登记后可经 ``connections`` 广播 / 分组 / 跨模块查看）
+        :return: None 无返回值
 
         {!--< tips >!--}
         推荐使用 auth_handler 进行连接确认，而非关闭 auto_accept。
@@ -2087,8 +2214,8 @@ class RouterManager:
         """
         取消注册WebSocket路由
 
-        :param module_name: 模块名称
-        :param path: WebSocket路径
+        :param module_name: str 模块名称
+        :param path: str WebSocket路径
         :return: bool 是否成功取消注册
         """
         try:
@@ -2124,7 +2251,7 @@ class RouterManager:
         module_name: str,
         path: str,
         handler: Callable,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         注册 SSE (Server-Sent Events) 路由
@@ -2136,7 +2263,9 @@ class RouterManager:
         :param module_name: str 模块名称
         :param path: str SSE 端点路径
         :param handler: Callable 事件处理器, 签名: ``async def handler(sse)`` 或 ``async def handler(request, sse)``
-        :param track: bool 是否将连接自动登记进连接池（默认 True）
+        :param kwargs: SSE 注册参数：track (bool 连接登记, 默认: True)、
+                       summary / description / tags / response_model / deprecated
+        :return: None 无返回值
 
         :raises ValueError: 当路径已注册时抛出
 
@@ -2155,8 +2284,8 @@ class RouterManager:
         """
         取消注册 SSE 路由
 
-        :param module_name: 模块名称
-        :param path: SSE 路径
+        :param module_name: str 模块名称
+        :param path: str SSE 路径
         :return: bool 是否成功取消注册
         """
         try:
@@ -2202,13 +2331,13 @@ class RouterManager:
         """
         清理指定命名空间下的所有路由
 
-        :param namespace: 命名空间（适配器名或模块名）
+        :param namespace: str 命名空间（适配器名或模块名）
         :return: dict 清理统计 {"http_count": int, "websocket_count": int, "sse_count": int}
         """
         result = {"http_count": 0, "websocket_count": 0, "sse_count": 0}
 
-        # 清理 HTTP 路由（有对象索引时按对象同一性精确删除，避免误删
-        # 其它命名空间 / SSE 的同 path 路由；无索引的历史路由按 path 兜底）
+        # 清理 HTTP 路由（有对象索引时按对象同一性精确删除，
+        # 无索引条目时按 path 过滤兜底）
         if namespace in self._http_routes:
             paths = list(self._http_routes[namespace].keys())
             for path in paths:
@@ -2319,7 +2448,7 @@ class RouterManager:
         的适配器热重载场景，也用于模块卸载时的兜底清理（覆盖中间件与
         首页入口等不携带命名空间的资源）。
 
-        :param owner: 归属者（适配器平台名或模块名）
+        :param owner: str 归属者（适配器平台名或模块名）
         :return: dict 清理统计 {"http_count", "websocket_count", "sse_count", "middleware_count", "home_entry_count"}
         """
         result = {"http_count": 0, "websocket_count": 0, "sse_count": 0}
@@ -2402,7 +2531,7 @@ class RouterManager:
         - WebSocket 路由包含路径和是否需要认证
         - SSE 路由包含路径和流式标记
 
-        :param module_name: 模块/平台名称
+        :param module_name: str 模块/平台名称
         :return: {"http": [...], "websocket": [...], "sse": [...]}
            http: [{"path": str, "methods": [str]}]
            websocket: [{"path": str, "auth": bool}]
@@ -2449,7 +2578,7 @@ class RouterManager:
         HTTP 路由使用 base_url 前缀，WebSocket 路由自动将 http/https 转换为 ws/wss，
         SSE 路由使用 base_url 前缀（HTTP）。
 
-        :param module_name: 模块/平台名称
+        :param module_name: str 模块/平台名称
         :return: {
             "base_url": str,
             "http": [{"path": str, "method": str, "url": str}],
@@ -2527,7 +2656,7 @@ class RouterManager:
         适配器多账户场景下，路由可能注册为 ``yunhu_bot1``、``yunhu_bot2`` 等命名空间。
         此方法按前缀匹配聚合所有相关命名空间的路由信息。
 
-        :param prefix: 命名空间前缀（如 "yunhu"）
+        :param prefix: str 命名空间前缀（如 "yunhu"，匹配 prefix 本身及 prefix_* 命名空间）
         :return: {
             "base_url": str,
             "http": [{"path": str, "method": str, "url": str, "namespace": str}],
@@ -2597,15 +2726,14 @@ class RouterManager:
 
     # 路由分组
 
-    def group(self, module_name: str, prefix: str, **kwargs) -> RouteGroup:
+    def group(self, module_name: str, prefix: str, **kwargs: Any) -> RouteGroup:
         """
         创建路由分组
 
         :param module_name: str 模块名称 (必填)
         :param prefix: str 路由前缀
-        :param version: str 版本号 (可选)
-        :param tags: list[str] API 标签 (可选)
-        :param middlewares: list 分组中间件 (可选)
+        :param kwargs: 分组可选参数：version (str 版本号)、tags (list[str] API 标签)、
+                       middlewares (list 分组中间件)，透传 :class:`RouteGroup`
         :return: RouteGroup 路由分组实例
 
         :example:
@@ -2627,7 +2755,7 @@ class RouterManager:
         ``ErisPulse.router.rate_limit_trust_proxy`` 为 true 后取
         ``X-Forwarded-For`` 首个地址（仅在可信反向代理后启用，避免伪造）。
 
-        :param request: 请求对象
+        :param request: Request 请求对象
         :return: str 用于限流键的客户端地址
         """
         from .config import config as config_mgr
@@ -2640,9 +2768,13 @@ class RouterManager:
                     return first
         return request.client.host if request.client else "unknown"
 
-    def _apply_rate_limit(self, full_path: str, limit: str | dict):
+    def _apply_rate_limit(self, full_path: str, limit: str | dict) -> None:
         """
-        为路由应用限流
+        为路由应用限流（以路径级前置中间件实现，超限返回 429）
+
+        :param full_path: str 完整路由路径
+        :param limit: str | dict 限流规则（见 :meth:`_parse_rate_limit`）
+        :return: None 无返回值
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -2693,8 +2825,8 @@ class RouterManager:
         """
         解析限流规则
 
-        :param limit: str|dict 限流规则
-        :return: tuple[int, int] (max_requests, window_seconds)
+        :param limit: str|dict 限流规则（"10/minute" 形式或 {"requests": int, "window": 秒}）
+        :return: tuple[int, int] (max_requests, window_seconds)；未识别的时间单位按 60 秒处理
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -2735,12 +2867,13 @@ class RouterManager:
         """
         配置 CORS
 
-        :param allow_origins: list[str] 允许的来源 (默认: ["*"])
-        :param allow_methods: list[str] 允许的方法 (默认: ["*"])
-        :param allow_headers: list[str] 允许的头 (默认: ["*"])
+        :param allow_origins: list[str] | None 允许的来源 (默认: ["*"])
+        :param allow_methods: list[str] | None 允许的方法 (默认: ["*"])
+        :param allow_headers: list[str] | None 允许的头 (默认: ["*"])
         :param allow_credentials: bool 允许凭据 (默认: False)
-        :param max_age: int 预检缓存时间 (默认: 600)
-        :param expose_headers: list[str] 暴露的响应头 (可选)
+        :param max_age: int 预检缓存时间秒数 (默认: 600)
+        :param expose_headers: list[str] | None 暴露的响应头 (可选)
+        :return: None 无返回值
 
         :example:
         >>> sdk.router.setup_cors(
@@ -2766,7 +2899,8 @@ class RouterManager:
         """
         配置安全响应头
 
-        :param headers: dict[str, str] 自定义安全头 (可选, 会合并默认值)
+        :param headers: dict[str, str] | None 自定义安全头 (可选, 会合并默认值)
+        :return: None 无返回值
 
         :example:
         >>> sdk.router.setup_security_headers({
@@ -2789,6 +2923,8 @@ class RouterManager:
         """
         关闭 API 文档端点（生产环境推荐）
 
+        :return: None 无返回值
+
         :example:
         >>> sdk.router.disable_docs()
         """
@@ -2800,17 +2936,20 @@ class RouterManager:
         """
         更新 API 文档信息
 
-        :param title: str 文档标题 (可选)
-        :param description: str 文档描述 (可选)
+        :param title: str | None 文档标题 (可选)
+        :param description: str | None 文档描述 (可选)
+        :return: None 无返回值
         """
         if title:
             self.app.title = title
         if description:
             self.app.description = description
 
-    def _apply_config(self):
+    def _apply_config(self) -> None:
         """
-        从配置文件自动应用 CORS 和安全头
+        从配置文件自动应用 CORS 和安全头（失败记 warning，不中断启动）
+
+        :return: None 无返回值
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -2835,7 +2974,12 @@ class RouterManager:
             logger.warning(i18n.t("core.router.apply_config_failed", error=e))
 
     def _on_router_config_changed(self, _data: dict) -> None:
-        """router 中间件配置变更回调：CORS/安全头需重启进程才能生效"""
+        """
+        router 中间件配置变更回调：CORS/安全头需重启进程才能生效，变化时告警
+
+        :param _data: dict 配置事件数据（未使用）
+        :return: None 无返回值
+        """
         try:
             from .config import config
 
@@ -2872,7 +3016,9 @@ class RouterManager:
 
     def _get_local_ips(self) -> None:
         """
-        获取本机局域网IP地址
+        获取本机局域网IP地址（写入 _local_ips；失败仅记日志）
+
+        :return: None 无返回值
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -2908,17 +3054,17 @@ class RouterManager:
             logger.trace(i18n.t("core.router.get_local_ip_failed", error=e))
 
     @staticmethod
-    def _build_ssl_context_from_pem(cert_pem: str, key_pem: str):
+    def _build_ssl_context_from_pem(cert_pem: str, key_pem: str) -> ssl.SSLContext:
         """
         {!--< internal-use >!--}
         从 PEM 文本内容构建 SSLContext
 
-        将证书/密钥写入临时文件（load_cert_chain 需要文件路径），加载完成后
+        证书/密钥写入临时文件（load_cert_chain 需要文件路径），加载完成后
         立即删除临时文件——PEM 内容不落盘残留。
 
-        :param cert_pem: 证书 PEM 文本
-        :param key_pem: 密钥 PEM 文本
-        :return: ssl.SSLContext
+        :param cert_pem: str 证书 PEM 文本
+        :param key_pem: str 密钥 PEM 文本
+        :return: ssl.SSLContext 已加载证书链的 TLS 服务端上下文
         """
         import ssl
         import tempfile
@@ -2954,21 +3100,18 @@ class RouterManager:
         构建 uvicorn.Server 并解析内嵌启动入口（私有接口缺失时告警回退）
 
         {!--< internal-use >!--}
-        内嵌启动优先调用私有方法 ``Server._serve()``（跳过 ``serve()`` 的
-        ``capture_signals``——后者会抢注进程信号并在退出时重抛，与 SDK 的
-        信号管理冲突），该接口自 uvicorn 0.34.0 引入且属私有 API。
-
-        兼容性按**能力探测**判定（仅检查接口是否存在、不比较版本）：
-        接口存在即直接使用，上游大版本更新若保留该接口则无需跟进发版；
-        缺失时仅告警并回退公开 ``serve()``（服务期间进程信号由 uvicorn
-        暂时接管，属可接受的降级），建议用户前往 uvicorn 仓库确认其正式
-        支持情况。已验证范围见 :data:`UVICORN_COMPAT_RANGE`（与
+        内嵌启动优先调用私有方法 ``Server._serve()``（不执行 ``serve()`` 的
+        ``capture_signals``，进程信号仍由 SDK 管理），该接口自 uvicorn
+        0.34.0 引入且属私有 API。兼容性按能力探测判定（仅检查接口是否存在、
+        不比较版本）；缺失时告警并回退公开 ``serve()``（服务期间进程信号由
+        uvicorn 暂时接管）。已验证范围见 :data:`UVICORN_COMPAT_RANGE`（与
         pyproject.toml 锁定一致）。
         {!--< /internal-use >!--}
 
-        :param config: 已构建的 :class:`uvicorn.Config`
-        :return: ``(server, serve_entry)`` 二元组——Server 实例与启动协程
-                 工厂（调用即返回待调度协程，供 ``asyncio.create_task`` 使用）
+        :param config: uvicorn.Config 已构建的服务器配置
+        :return: tuple[uvicorn.Server, Callable[[], Any]] ``(server, serve_entry)``
+                 二元组——Server 实例与启动协程工厂（调用即返回待调度协程，
+                 供 ``asyncio.create_task`` 使用）
         """
         server = uvicorn.Server(config)
         serve_entry = getattr(server, "_serve", None)
@@ -3009,6 +3152,7 @@ class RouterManager:
         :param ssl_keyfile: str | None SSL密钥路径
         :param ssl_cert: str | None SSL证书 PEM 文本内容（优先于 ssl_certfile）
         :param ssl_key: str | None SSL密钥 PEM 文本内容（优先于 ssl_keyfile）
+        :return: None 无返回值
 
         :raises RuntimeError: 当服务器已在运行时抛出
 
@@ -3033,10 +3177,8 @@ class RouterManager:
                 "ssl_key": ssl_key,
             }
 
-            # 同步探测端口是否可用。uvicorn 在端口被占用时会执行 sys.exit(3)，
-            # 其 SystemExit 会被事件循环重新抛出并取消所有任务，导致进程异常退出并
-            # 刷屏大量 "Task was destroyed but it is pending"。此处先同步探测，
-            # 端口被占用时跳过服务器启动。
+            # 先同步探测端口是否可用；被占用时跳过服务器启动
+            # （uvicorn 绑定失败会执行 sys.exit(3)，SystemExit 会经事件循环取消所有任务）
             try:
                 self._check_port_available(host, port)
             except RuntimeError:
@@ -3143,6 +3285,8 @@ class RouterManager:
         与 :meth:`stop` 的区别：stop 面向完整关停（路由 / 限流任务 / 命名
         空间一并清理），本方法只停服务器进程本体，模块注册的路由全部保留。
 
+        :return: None 无返回值
+
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
         """
@@ -3175,7 +3319,7 @@ class RouterManager:
         内联 PEM 优先于证书路径（与 :meth:`start` 同口径）；启动后等待
         uvicorn 完成监听绑定，启动失败（端口被抢占、绑定异常）返回 False。
 
-        :param params: 服务器参数（host / port / ssl_certfile / ssl_keyfile
+        :param params: dict[str, Any] 服务器参数（host / port / ssl_certfile / ssl_keyfile
                        / ssl_cert / ssl_key）
         :return: bool 服务器是否成功进入监听状态
 
@@ -3311,12 +3455,11 @@ class RouterManager:
         """
         检测端口是否被占用（有进程正在监听）
 
-        使用 ``connect`` 而非 ``bind`` 探测：``bind`` 会因上次进程退出后的
-        ``TIME_WAIT`` 残留而误判端口被占用，导致重启死循环；``connect`` 只在
-        端口有活跃监听者时才成功，能准确区分"真正占用"与"TIME_WAIT 残留"。
+        以 ``connect`` 探测端口是否有活跃监听者；``TIME_WAIT`` 残留不视为占用。
 
         :param host: str 监听地址
         :param port: int 监听端口
+        :return: None 无返回值
 
         :raises RuntimeError: 当端口被占用时抛出，携带友好的错误提示
         """
@@ -3342,12 +3485,13 @@ class RouterManager:
         {!--< internal-use >!--}
         启动限流存储的定期清理后台任务
 
-        定期扫描 _rate_limit_store，移除窗口已过期的 IP 记录，防止长期运行时无限增长。
+        定期扫描 _rate_limit_store，移除窗口已过期的 IP 记录。
+
+        :return: None 无返回值
         """
         self._stop_rate_limit_cleanup()
 
-        # 无运行中事件循环（同步上下文/测试）时静默跳过：先判定再建协程，
-        # 避免 coroutine 对象被创建后无法调度而产生 never-awaited 警告
+        # 无运行中事件循环（同步上下文/测试）时跳过，不创建协程
         try:
             asyncio.get_running_loop()
         except RuntimeError:
@@ -3373,7 +3517,9 @@ class RouterManager:
     def _stop_rate_limit_cleanup(self) -> None:
         """
         {!--< internal-use >!--}
-        停止限流存储定期清理任务
+        停止限流存储定期清理任务（幂等）
+
+        :return: None 无返回值
         """
         if (
             self._rate_limit_cleanup_task is not None
@@ -3397,7 +3543,7 @@ class RouterManager:
         removed = 0
         for key in list(self._rate_limit_store.keys()):
             timestamps = self._rate_limit_store[key]
-            # 按该 key 所属路由的实际限流窗口清理，而非固定默认值
+            # 按 key 所属路由的限流窗口清理
             window = self._rate_limit_windows.get(key, DEFAULT_RATE_LIMIT_WINDOW_SECS)
             # 仅保留窗口内的时间戳
             fresh = [t for t in timestamps if now - t < window]
@@ -3412,6 +3558,8 @@ class RouterManager:
     async def stop(self) -> None:
         """
         停止服务器并清理所有路由
+
+        :return: None 无返回值
         """
         if hasattr(self, "_uvicorn_server") and self._uvicorn_server:
             self._uvicorn_server.should_exit = True
@@ -3435,9 +3583,7 @@ class RouterManager:
                     pass
                 logger.warning(i18n.t("core.router.stop_timeout"))
             except Exception as e:
-                # websockets.exceptions.InvalidState is a known race condition during shutdown:
-                # uvicorn tries to send a WebSocket close frame on connections that are already closing.
-                # This is harmless and expected — log at debug level only.
+                # websockets InvalidState：uvicorn 关停时对已关闭连接发送 close 帧的已知竞态，记 debug
                 if type(e).__module__ == "websockets.exceptions" and type(e).__qualname__ == "InvalidState":
                     logger.debug(i18n.t("core.router.stop_ws_close_race", error=str(e)))
                 else:
