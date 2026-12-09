@@ -1332,3 +1332,16 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 **严重性**: 🟡 中等（数据静默丢失，消息收发不受影响；仅 postgres 后端）
 **类型**: 存储
+
+### [BUG-063] SendDSL 出站消息不进会话收件箱（async def 方法 / 具名调用 / 私聊会话键）
+
+**问题**: 经 `adapter.Send.To(...).Text(...)` 发出的消息不出现在会话收件箱，面板只见入站不见出站；`async def` 形态发送方法上挂载的发送规则（重试 / 限流）同样不生效。同一会话的入站消息记录正常。
+**原因**: 三处叠加——① 发送包装器只对返回 `asyncio.Task` 的方法挂钩子，`async def` 方法调用返回的是 coroutine，在钩子挂接前提前返回；② 消息预览只取首个位置参数，具名调用（`Text(text=...)`）预览为空串，收件箱对空预览直接丢弃；③ 出站会话键用发送侧类型（私聊为 `user`）拼接，与入站的 `private` 键不一致，即使记录也落在另一个会话。
+**影响版本**: 2.10.0 起
+**修复版本**: 2.13.0
+**修复内容**: 发送包装器把 coroutine 包装为委托标记内的 Task（方法体执行期间保持标记，内部 Text → Raw_ob12 委托不重复触发钩子，钩子与发送规则路径统一）；预览回退首个字符串型关键字参数；出站会话键经 `convert_to_receive_type` 归一为接收侧类型。
+**修复日期**: 2026/12/09
+**回归测试**: tests/unit/test_unit_send_rules.py::TestRealAdapterPatternIntegration::test_async_def_send_method_fires_lifecycle_with_preview、tests/unit/test_unit_transcript.py::TestOutboundHook::test_ctx_key_normalizes_send_type
+
+**严重性**: 🟡 中等（出站记录全部缺失，收发功能不受影响；Dashboard 的调用侧兜底在框架修复后自动退化为去重守护）
+**类型**: 收件箱

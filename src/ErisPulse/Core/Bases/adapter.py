@@ -276,6 +276,25 @@ def _wrap_send_method(method_name: str, original_method: Callable, send_dsl: "Se
         if isinstance(result, SendDSL):
             return result
 
+        def _ensure_marked_task(call_result):
+            """{!--< internal-use >!--}
+            协程（async def 发送方法）包装为委托标记内的 Task：方法体执行期间
+            内部委托（Text → Raw_ob12）不重复包装，钩子 / 规则路径与 Task 返回共用
+            """
+            if not asyncio.iscoroutine(call_result):
+                return call_result
+
+            async def _await_in_wrap():
+                send_dsl._in_rule_wrap = True
+                try:
+                    return await call_result
+                finally:
+                    send_dsl._in_rule_wrap = False
+
+            return asyncio.ensure_future(_await_in_wrap())
+
+        result = _ensure_marked_task(result)
+
         # 非 Task 同步返回值：直接记入消息事务账本后原样返回
         if not isinstance(result, asyncio.Task):
             from ...runtime.context import send_receipts as _sr
@@ -304,12 +323,18 @@ def _wrap_send_method(method_name: str, original_method: Callable, send_dsl: "Se
         # 消息事务账本：仅在 message_tx 事务内记账（None = 事务外零开销）
         _ledger = send_receipts.get()
 
-        # 消息文本预览（截断）：供收件箱（transcript）/ 审计类钩子使用
+        # 消息文本预览（截断）：供收件箱（transcript）/ 审计类钩子使用；
+        # 具名调用（无位置参数）回退到首个字符串型关键字参数
         _preview = ""
         if args:
             _preview = str(args[0])
-            if len(_preview) > LOG_MESSAGE_TRUNCATE_CHARS:
-                _preview = _preview[:LOG_MESSAGE_TRUNCATE_CHARS] + "..."
+        else:
+            for _arg_value in kwargs.values():
+                if isinstance(_arg_value, str):
+                    _preview = _arg_value
+                    break
+        if len(_preview) > LOG_MESSAGE_TRUNCATE_CHARS:
+            _preview = _preview[:LOG_MESSAGE_TRUNCATE_CHARS] + "..."
 
         send_ctx = {
             "platform": platform,
@@ -389,6 +414,7 @@ def _wrap_send_method(method_name: str, original_method: Callable, send_dsl: "Se
                     retry_result = original_method(*call_args[0], **call_args[1])
                 finally:
                     send_dsl._in_rule_wrap = False
+                retry_result = _ensure_marked_task(retry_result)
                 if not isinstance(retry_result, asyncio.Task):
                     retry_result = asyncio.ensure_future(_wrap_to_task(retry_result))
                 return retry_result
