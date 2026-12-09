@@ -436,7 +436,8 @@ TRANSLATIONS = {
     "core.storage.set_config_failed": "Не удалось установить элемент конфигурации {key}: {error}",
     # Серверные части хранилища и синхронный мост
     "core.storage.backend_init": "Инициализация серверной части хранилища: {backend}",
-    "core.storage.backend_unknown": "Неизвестная серверная часть хранилища: {backend} (доступны: sqlite / mysql / postgres)",
+    "core.storage.backend_unknown": "Неизвестная серверная часть хранилища: {backend} (доступны: {available})",
+    "core.storage.backend_package_missing": "Для серверной части хранилища {backend} требуется отдельный пакет {package}, выполните: pip install {package} (или pip install ErisPulse[{extra}])",
     "core.storage.driver_missing": "Для серверной части {backend} отсутствует драйвер, выполните: pip install ErisPulse[{extra}]",
     "core.storage.pool_init_failed": "Не удалось инициализировать пул соединений {backend}: {error}",
     "core.storage.pool_retry": "Не удалось создать пул соединений {backend} (попытка {attempt}), повтор с задержкой: {error}",

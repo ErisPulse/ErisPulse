@@ -2,19 +2,21 @@
 ErisPulse 存储管理模块
 
 提供键值存储、通用 SQL 链式查询和事务支持，用于管理框架运行时数据。
-内置三种异步原生后端，通过 ``ErisPulse.storage.backend`` 配置项选择：
-1. sqlite（默认）：aiosqlite，项目目录 config/config.db
-2. mysql：aiomysql，配置见 ``ErisPulse.storage.mysql``
-3. postgres：asyncpg，配置见 ``ErisPulse.storage.postgres``
+内置 sqlite 异步原生后端（aiosqlite，项目目录 config/config.db，默认）；
+mysql / postgres 由独立官方后端包提供（ErisPulse-Storage-MySQL /
+ErisPulse-Storage-Postgres，兼容入口 ``pip install ErisPulse[mysql]`` /
+``ErisPulse[postgres]``），配置取值不变：
+``ErisPulse.storage.backend`` 选后端，连接参数见 ``ErisPulse.storage.<后端名>``。
 
-三种后端 API 完全一致，切换后端无需修改调用代码。
+各后端 API 完全一致，切换后端无需修改调用代码。
 
 后端可插拔：外部包经 entry-points 组 ``erispulse.driver.storage`` 注册
 （旧组 ``erispulse.storage.backends`` 兼容扫描）
 （模块导入时调用 :func:`register_storage_backend`，声明自己的驱动依赖与
-ConfigClass），``ErisPulse.storage.backend`` 填注册名即启用——驱动自动
-安装、报错指引、线程桥接、配置默认值合并与表单渲染等行为整套继承。
+ConfigClass），``ErisPulse.storage.backend`` 填注册名即启用——报错指引、
+线程桥接、配置默认值合并与表单渲染等行为整套继承。
 mysql / postgres 连接失败时快速失败（冷却后自动重连），不影响框架运行。
+后端包未安装时明确报错并附安装指引，不静默回落 sqlite。
 
 {!--< tips >!--}
 1. 支持JSON序列化存储复杂数据类型
@@ -25,6 +27,7 @@ mysql / postgres 连接失败时快速失败（冷却后自动重连），不影
 
 import importlib.metadata
 from dataclasses import is_dataclass
+from typing import Any
 
 from ..Bases.config_schema import dataclass_to_defaults_dict, get_config_schema
 from ..Bases.sql_base import (
@@ -41,14 +44,12 @@ from ..constants import (
 )
 from ..i18n import i18n
 from ..logger import logger
-from .mysql import MySQLDialect, MySQLStorage
-from .postgres import PostgresDialect, PostgresStorage
 from .sqlite import SQLiteDialect, SQLiteStorage
 
 # 后端别名（配置容错）
 _BACKEND_ALIASES = {"postgresql": "postgres"}
 
-# 后端注册表：名称 -> 存储类（内置三后端 + 外部包经 entry-points 注册）
+# 后端注册表：名称 -> 存储类（内置 sqlite + 外部包经 entry-points 注册）
 _REGISTRY: "dict[str, type[SQLStorageBase]]" = {}
 _ENTRYPOINTS_LOADED = False
 # 注册表版本号：每次注册自增。runtime.frame_config 的配置合并快照以它判定重建
@@ -186,10 +187,8 @@ def _load_entrypoint_backends() -> None:
                 )
 
 
-# 内置三后端自注册（外部包经 entry-points 组 erispulse.driver.storage 同款注册）
+# 内置 sqlite 自注册（mysql / postgres 等外部包经 entry-points 组 erispulse.driver.storage 同款注册）
 register_storage_backend("sqlite", SQLiteStorage)
-register_storage_backend("mysql", MySQLStorage)
-register_storage_backend("postgres", PostgresStorage)
 
 
 def create_storage() -> SQLStorageBase:
@@ -218,12 +217,11 @@ def create_storage() -> SQLStorageBase:
     if storage_cls is None:
         available = ", ".join(sorted(_REGISTRY))
         logger.error(
-            i18n.t(
-                "core.storage.backend_unknown",
-                backend=f"{backend}（可用: {available}）",
-            )
+            i18n.t("core.storage.backend_unknown", backend=backend, available=available)
         )
-        raise ValueError(i18n.t("core.storage.backend_unknown", backend=backend))
+        raise ValueError(
+            i18n.t("core.storage.backend_unknown", backend=backend, available=available)
+        )
     return storage_cls()
 
 
@@ -232,11 +230,45 @@ storage: SQLStorageBase = create_storage()
 # 向后兼容别名：多后端重构前 SQLite 实现的原类名
 StorageManager = SQLiteStorage
 
+# mysql / postgres 旧导出符号：实现位于独立后端包，按需惰性 re-export
+# 符号名 -> (包导入名, 后端注册名, 发行版名)
+_LAZY_BACKEND_EXPORTS: dict[str, tuple[str, str, str]] = {
+    "MySQLConfig": ("erispulse_storage_mysql", "mysql", "ErisPulse-Storage-MySQL"),
+    "MySQLDialect": ("erispulse_storage_mysql", "mysql", "ErisPulse-Storage-MySQL"),
+    "MySQLStorage": ("erispulse_storage_mysql", "mysql", "ErisPulse-Storage-MySQL"),
+    "PostgresConfig": ("erispulse_storage_postgres", "postgres", "ErisPulse-Storage-Postgres"),
+    "PostgresDialect": ("erispulse_storage_postgres", "postgres", "ErisPulse-Storage-Postgres"),
+    "PostgresStorage": ("erispulse_storage_postgres", "postgres", "ErisPulse-Storage-Postgres"),
+}
+
+
+def __getattr__(name: str) -> Any:
+    """{!--< internal-use >!--} mysql / postgres 旧符号的惰性 re-export（独立包未安装时抛带安装指引的 ImportError）"""
+    target = _LAZY_BACKEND_EXPORTS.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    module_name, backend, package = target
+    try:
+        module = importlib.import_module(module_name)
+    except ImportError as e:
+        raise ImportError(
+            i18n.t(
+                "core.storage.backend_package_missing",
+                backend=backend,
+                package=package,
+                extra=backend,
+            )
+        ) from e
+    return getattr(module, name)
+
+
 __all__ = [
     "AlterTableBuilder",
     "BaseStorage",
+    "MySQLConfig",
     "MySQLDialect",
     "MySQLStorage",
+    "PostgresConfig",
     "PostgresDialect",
     "PostgresStorage",
     "SQLDialect",

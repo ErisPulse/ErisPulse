@@ -436,7 +436,8 @@ TRANSLATIONS = {
     "core.storage.set_config_failed": "Failed to set config item {key}: {error}",
     # Storage backends and sync bridge
     "core.storage.backend_init": "Initializing storage backend: {backend}",
-    "core.storage.backend_unknown": "Unknown storage backend: {backend} (available: sqlite / mysql / postgres)",
+    "core.storage.backend_unknown": "Unknown storage backend: {backend} (available: {available})",
+    "core.storage.backend_package_missing": "Storage backend {backend} requires the separate package {package}, run: pip install {package} (or pip install ErisPulse[{extra}])",
     "core.storage.driver_missing": "Storage backend {backend} is missing its driver dependency, run: pip install ErisPulse[{extra}]",
     "core.storage.pool_init_failed": "Failed to initialize the {backend} connection pool: {error}",
     "core.storage.pool_retry": "{backend} connection pool creation failed (attempt {attempt}), retrying with backoff: {error}",
