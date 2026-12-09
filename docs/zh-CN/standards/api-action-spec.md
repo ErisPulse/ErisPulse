@@ -7,13 +7,14 @@
 
 > **覆盖范围**：OneBot12 标准动作中，`ApiDSL` 提供用户 / 群组 / 频道（Guild）/
 > 消息管理 / 元（Meta）常规接口的强类型方法（`send_message` 由
-> `SendDSL.Raw_ob12` 承担）。文件资源动作（`upload_file` / `get_file` / 分片）仅作
-> 降级透传保留，见 §3.5 说明。平台扩展动作经 `Api.call("prefix.action", ...)`
-> 逃生舱调用。动作参数与返回结构以 OneBot12 规范（仓库内 `onebot/specs/interface/`）为准。
+> `SendDSL.Raw_ob12` 承担）。文件资源动作具有调用入口，但框架尚无统一默认实现，见 §3.5。
+> 平台扩展动作经 `Api.call("prefix.action", ...)` 调用。
+> 规范中的 31 个动作均有 SDK 调用入口：用户 3、群组 6、频道 12、消息 2、文件 4、元动作 4；
+> 两个分片动作按阶段拆成 Python 方法。入口存在不代表具体适配器支持，必须核对实际实现与 `get_supported_actions`。
 
 ## 1. 设计背景
 
-在 ErisPulse 中，消息段（消息收发）和事件格式已经完全遵循 OneBot12 标准，但 **API 动作调用**（如获取用户信息、获取群列表、撤回消息等）此前未统一——模块开发者必须为每个平台写不同的 `call_api` 调用。
+ErisPulse 以 OneBot12 为消息、事件和动作的协议基线，并提供框架便利接口与扩展；各适配器的实际覆盖需要分别验证，不能由 SDK 存在方法推断为全面兼容。
 
 `ApiDSL` 通过提供强类型的标准动作方法，解决这一问题：
 
@@ -96,16 +97,12 @@ OneBot12 频道体系分两级：**频道（guild）** 与 **子频道（channel
 ### 3.5 文件资源操作
 
 > [!WARNING]
-> **文件资源模型（file_id 两段式）在 ErisPulse 属"降级可用"**：
-> ErisPulse 的文件收发不走"先上传拿 file_id 再引用"模型——模块发文件用
-> `SendDSL.File(file, filename)`（URL / 路径 / 字节**发送时直传**，见
-> [发送方法规范](send-method-spec.md)）。
-> 本节 `upload_file` / `get_file` / 分片动作依赖平台特有的 `file_id` 文件资源
-> 能力，**通用性不足**；仅当适配器后端天然具备该能力时才可透传，框架内置
-> 适配器**不实现也不建议实现**，调用时通常返回 `retcode=10002`。
-> 模块需要跨平台传文件时，请使用 `SendDSL.File`，勿依赖 file_id。
+> **当前实现边界**：文件模型是 OneBot12 基线的一部分，SDK 已提供调用入口，默认委托适配器实现；框架尚无统一的默认文件资源后端。
+> `file_id` 必须交给产生该引用的实现解析，不能仅凭消息段里存在这个字段，就认定当前适配器可以下载或跨账户复用该资源。
+> 适配器可以实现原生文件动作；未实现动作时返回 `10002 Unsupported Action`。
+> 动作已实现但不支持所请求的获取方式时，按规范返回 `10004 Unsupported Param`，不要返回不可访问的 URL 或路径。
 >
-> **展望**：`file_id` 资源模型标准化到框架层是未来的方向，当前版本不提供。
+> `SendDSL.File(file, filename)` 仍是 URL / 路径 / 字节的直传便利入口（见[发送方法规范](send-method-spec.md)），不等同于 `upload_file` 已完成资源登记。
 
 整包传输（小文件）：
 
@@ -119,11 +116,11 @@ OneBot12 频道体系分两级：**频道（guild）** 与 **子频道（channel
 - `"path"`：通过本地路径上传（需提供 `path`）
 - `"data"`：通过二进制数据上传（需提供 `data`）
 
-#### 3.5.1 分片传输（大文件，属上述降级范围）
+#### 3.5.1 分片传输（大文件）
 
-OneBot12 分片动作按 `stage` 区分阶段。`ApiDSL` 将同一动作的三/两阶段拆分为独立方法
-（`offset` 为字节偏移，`data` 在 JSON 中为 Base64）；下表仅为查阅保留，
-适配器无需也不应强制实现：
+OneBot12 的 `upload_file_fragmented` / `get_file_fragmented` 按 `stage` 区分阶段。
+`ApiDSL` 将同一动作的三/两阶段拆分为独立方法（`offset` 为字节偏移，`data` 在 JSON 中为 Base64）；
+适配器需要实际实现或委托支持这些动作的后端，不能因 SDK 有阶段方法就声明已经支持：
 
 **分片上传三步**：`prepare` → `transfer`（循环逐片）→ `finish`
 
@@ -338,8 +335,9 @@ if result["retcode"] == 10002:
 - [ ] 返回值遵循标准 API 响应格式
 - [ ] `data` 字段包含 OB12 标准定义的字段
 - [ ] 频道平台需实现 `get_guild_*` / `get_channel_*` / `leave_guild` / `leave_channel`
-- [ ] 元动作（`get_status` / `get_version` / `get_supported_actions`）建议实现
-- [ ] **文件收发用 `SendDSL.File`（直传）**；文件资源动作（upload_file/get_file/分片）**不强制实现**，仅当后端具备 `file_id` 资源能力时才需透传
+- [ ] 按 OneBot12 实现要求提供标准元动作；`get_latest_events` 仅 HTTP 通信方式必须支持
+- [ ] `get_supported_actions` 的 data 是动作名数组；列出所有已实现动作（可不包含 `get_latest_events`），不是 SDK 方法列表
+- [ ] 文件动作的支持情况、获取方式和 file_id 有效范围已说明；直传 `SendDSL.File` 不作为文件资源动作已实现的证据
 
 ### 扩展动作
 - [ ] 平台扩展动作使用 `{prefix}.{action}` 命名
