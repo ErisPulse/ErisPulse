@@ -4,9 +4,9 @@
 
 # ErisPulse
 
-**1 回のコード記述で、QQ / Telegram / Kook / 云湖 / 微信公众号 / OneBot12 / ... といった複数プラットフォームにデプロイ。**
+**一次書き込み、QQ / Telegram / Kook / 雲湖 / 微信公式アカウント / OneBot12 / ... など、複数プラットフォームにデプロイ。**
 
-OneBot12 標準インターフェースを基にした、イベント駆動型のモジュール化された非同期ロボットフレームワークです。ビジネスロジックは 1 回だけ記述し、アダプタが各プラットフォームの差異を隠蔽します。プラグインシステム、ホットリロード、および完全な開発者ツールチェーンがすぐに使用可能です。
+OneBot12 標準インターフェースを基盤とした、イベント駆動型のモジュール化された非同期ロボットフレームワーク。ビジネスロジックは一度だけ記述し、アダプターが各プラットフォームの差異を抽象化する。プラグインシステム、ホットリロード、および完全な開発者ツールチェーンがすぐに使用可能。
 
 <p>
   <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/pypi/v/ErisPulse?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
@@ -19,10 +19,10 @@ OneBot12 標準インターフェースを基にした、イベント駆動型�
   <a href="https://github.com/ErisPulse/ErisPulse/stargazers"><img src="https://img.shields.io/github/stars/ErisPulse/ErisPulse?style=for-the-badge&logo=github&color=yellow" alt="Stars"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=for-the-badge" alt="Ruff"></a>
   <a href="https://socket.dev/pypi/package/erispulse"><img src="https://img.shields.io/badge/Socket-Secure-2ea043?style=for-the-badge&logo=socket&logoColor=white" alt="Socket"></a>
-  <a href="https://www.erisdev.com"><img src="https://img.shields.io/badge/文档-erisdev.com-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="文档"></a>
+  <a href="https://www.erisdev.com"><img src="https://img.shields.io/badge/ドキュメント-erisdev.com-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ドキュメント"></a>
   <a href="https://deepwiki.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/DeepWiki-ErisPulse-8A2BE2?style=for-the-badge&logo=readthedocs&logoColor=white" alt="DeepWiki"></a>
-  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/模块市场-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="模块市场"></a>
-  <a href="https://github.com/ErisPulse/ErisPulse/discussions"><img src="https://img.shields.io/badge/GitHub-Discussions-181717?style=for-the-badge&logo=github" alt="讨论"></a>
+  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/モジュール市場-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="モジュール市場"></a>
+  <a href="https://github.com/ErisPulse/ErisPulse/discussions"><img src="https://img.shields.io/badge/GitHub-ディスカッション-181717?style=for-the-badge&logo=github" alt="ディスカッション"></a>
 </p>
 
 <br clear="both">
@@ -44,7 +44,7 @@ OneBot12 標準インターフェースを基にした、イベント駆動型�
 
 ### イベント駆動アーキテクチャ
 
-OneBot12 の統一イベントモデルに基づき、1 つのハンドラで全てのアダプタに対応
+OneBot12 の統一イベントモデルに基づき、1 つのハンドラで全てのアダプターに対応
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -54,7 +54,7 @@ OneBot12 の統一イベントモデルに基づき、1 つのハンドラで全
 
 ### クロスプラットフォーム互換性
 
-QQ / Telegram / Kook / 云湖 など 15 以上のプラットフォームに対応し、ビジネスロジックは変更なし
+QQ / Telegram / Kook / 雲湖 など 15 以上のプラットフォームに対応、ビジネスロジックは変更なし
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -64,7 +64,7 @@ QQ / Telegram / Kook / 云湖 など 15 以上のプラットフォームに対�
 
 ### モジュール化設計
 
-プラグインのホットプラグインが可能で、再起動不要。作用域はプラットフォーム / Bot / 会話ごとに管理
+プラグインのホットプラグイン/プラグアウトが可能で、再起動不要、作用域はプラットフォーム / Bot / 会話単位で管理
 
 </td>
 </tr>
@@ -76,15 +76,15 @@ QQ / Telegram / Kook / 云湖 など 15 以上のプラットフォームに対�
 
 ### ホットリロード
 
-保存すると即座に有効化され、軽量で無感覚なホットリロード
+保存すると即座に有効化、ホットリロードは軽量で無感覚
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<table align="center"><tr><td><img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI アシスタント" /></td><td width="12"></td><td><img src=".github/assets/eris/ai-assist.gif" width="64" alt="" /></td></tr></table>
+<table align="center"><tr><td><img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI補助" /></td><td width="12"></td><td><img src=".github/assets/eris/ai-assist.gif" width="64" alt="" /></td></tr></table>
 
-### AI アシスタント
+### AI補助
 
 自然言語で要件を記述し、直接使用可能なモジュールを生成
 
@@ -92,9 +92,9 @@ QQ / Telegram / Kook / 云湖 など 15 以上のプラットフォームに対�
 <td width="33%" align="center" valign="top">
 <br/>
 
-<table align="center"><tr><td><img src=".github/assets/icon/icon_lightweight.png" width="50" alt="簡潔でエレガント" /></td><td width="12"></td><td><img src=".github/assets/eris/lightweight.gif" width="64" alt="" /></td></tr></table>
+<table align="center"><tr><td><img src=".github/assets/icon/icon_lightweight.png" width="50" alt="シンプルでエレガント" /></td><td width="12"></td><td><img src=".github/assets/eris/lightweight.gif" width="64" alt="" /></td></tr></table>
 
-### 簡潔でエレガント
+### シンプルでエレガント
 
 チェーン式 API：@ユーザー、返信、再試行、一括送信を 1 行で完了
 
@@ -106,31 +106,29 @@ QQ / Telegram / Kook / 云湖 など 15 以上のプラットフォームに対�
 
 ## 動作原理
 
-ErisPulse はアダプタ層を介してプラットフォームの差異を隠蔽し、業務コードはイベント自体のみを意識するようにします：
+ErisPulse はアダプタ層を介してプラットフォームの差異を抽象化し、ビジネスコードはイベント自体のみを意識するようにします。
 
 ```mermaid
 graph LR
-    P["15+ プラットフォーム<br/>QQ · Telegram · Kook · 雲湖 · 微信公衆号 · 郵便 · Webhook ..."]
+    P["15+ プラットフォーム<br/>QQ · Telegram · Kook · 雲湖 · 微信公眾號 · メール · Webhook ..."]
     A["アダプタ層<br/>ネイティブプロトコル → OneBot12 標準イベント"]
-    Event["Event イベントバス<br/>ミドルウェア → 分類 command/message/notice/request/meta"]
-    M["業務モジュール<br/>@command / @message ハンドラ · あなたのモジュール"]
+    Event["Event イベントバス<br/>ミドルウェア → 分散 command/message/notice/request/meta"]
+    M["ビジネスモジュール<br/>@command / @message ハンドラ · あなたのモジュール"]
     P --> A --> Event --> M
     M -.->|"event.reply() / SendDSL"| Event
 ```
 
-- **アダプタ層**は各プラットフォームのネイティブプロトコルを OneBot12 標準イベントに変換し、業務モジュールはプラットフォームの差異を見ません
-- **Event イベントバス**はまずミドルウェアチェーンを実行し、次にイベントの種類に応じて5種類のハンドラに分類します
-- **あなたのコード**はデコレータを使ってイベントをサブスクライブし、`event.reply()` または SendDSL を使って返信します——返信メッセージは同じ経路を逆流してプラットフォームに戻ります
+- **アダプタ層**は各プラットフォームのネイティブプロトコルを OneBot12 標準イベントに変換し、ビジネスモジュールはプラットフォームの差異を見えなくします。
+- **Event バス**はミドルウェアチェーンを実行した後、イベントの種類に応じて5種類のハンドラに分散します。
+- **あなたのコード**はデコレータを使ってイベントをサブスクライブし、`event.reply()` または SendDSL を使って返信します。返信メッセージは同じ経路を逆流してプラットフォームに送り返されます。
 
-モジュールの完全な構成、初期化の流れ、ライフサイクルイベントなどの設計詳細は、[アーキテクチャ概要](docs/ja/architecture.md)をご覧ください。
-
----
+モジュールの構成、初期化プロセス、ライフサイクルイベントなどの設計詳細については、[アーキテクチャ概要](docs/ja/architecture.md)をご覧ください。
 
 ## 快速開始
 
 ### 一鍵インストールスクリプト（推奨）
 
-インストールスクリプトは、Docker、Python、uv などの環境を自動的に検出し、最適なインストール方法を選択します。多言語（中国語/English/日本語/Русский/繁體中文）に対応しています。
+インストールスクリプトは、環境（Docker、Python、uv）を自動的に検出し、最適なインストール方法を選択し、多言語（中国語/English/日本語/Русский/繁體中文）に対応しています。
 
 Windows (PowerShell):
 ```powershell
@@ -146,14 +144,14 @@ curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.
 <tr>
 <td align="center" width="50%">
 
-**Docker インストールのデモ**
+**Docker インストールデモ**
 
 <video src="https://github.com/user-attachments/assets/a367a466-4678-46a9-b101-073a86388ede" controls width="100%"></video>
 
 </td>
 <td align="center" width="50%">
 
-**pip インストールのデモ**
+**pip インストールデモ**
 
 <video src="https://github.com/user-attachments/assets/a2df4009-dba6-411e-b79d-4454a168d063" controls width="100%"></video>
 
@@ -170,13 +168,13 @@ docker pull erispulse/erispulse:latest
 <details>
 <summary>Docker Hub が利用できない場合</summary>
 
-Docker Hub にアクセスできない場合は、GitHub Container Registry を使用できます。
+Docker Hub にアクセスできない場合は、GitHub Container Registry を使用してください。
 
 ```bash
 docker pull ghcr.io/erispulse/erispulse:latest
 ```
 
-ghcr.io のイメージを使用する場合は、`docker-compose.yml` の image を変更する必要があります。
+ghcr.io のイメージを使用する場合は、`docker-compose.yml` の image を変更する必要があります：
 ```yaml
 image: ghcr.io/erispulse/erispulse:latest
 ```
@@ -194,11 +192,11 @@ curl -O https://raw.githubusercontent.com/ErisPulse/ErisPulse/main/docker-compos
 ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 ```
 
-起動後、`http://<host>:8000/Dashboard` にアクセスし、設定したトークンで Dashboard 管理パネルにログインします。
+起動後、`http://<host>:8000/Dashboard` にアクセスし、設定したトークンでログインして Dashboard 管理パネルにアクセスしてください。
 
 > イメージには ErisPulse フレームワークと Dashboard 管理パネルが内蔵されており、`linux/amd64` および `linux/arm64` アーキテクチャをサポートしています。
 >
-> **永続化**：設定ファイルやインストール済みのモジュール/アダプターは、ホストにマウントされたボリュームを通じて永続化され、コンテナの再起動後も失われません。フレームワーク自体のアップデートは、Dashboard からホットアップデートで完了します。
+> **永続化**：設定ファイルとインストールされたモジュール/アダプターはホストにマウントされたボリュームを通じて永続化され、コンテナの再起動後も失われません。フレームワーク自体の更新は Dashboard でホットアップデートが可能です。
 
 </details>
 
@@ -209,17 +207,17 @@ ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 |------|--------|------|
 | `ERISPULSE_DASHBOARD_TOKEN` | 空 | Dashboard のログイントークン（設定すると自動的に設定ファイルに書き込まれます） |
 | `ERISPULSE_PORT` | `8000` | Dashboard のポートマッピング |
-| `ERISPULSE_TAG` | `latest` | イメージのタグ、`dev` に設定するとプレリリースイメージを使用できます |
+| `ERISPULSE_TAG` | `latest` | イメージタグ、`dev` に設定するとプレリリースイメージを使用します |
 | `CONTAINER_NAME` | `erispulse` | コンテナ名 |
 | `TZ` | `Asia/Shanghai` | コンテナのタイムゾーン |
 | `LANG` | `en_US.UTF-8` | システム言語、起動時のインターフェース言語を自動検出します |
-| `ERISPULSE_LANG` | 空 | 起動時のインターフェース言語を強制指定：`zh` / `zh_TW` / `en` / `ja` / `ru`（`LANG` を上書きします） |
+| `ERISPULSE_LANG` | 空 | 起動時のインターフェース言語を強制設定：`zh` / `zh_TW` / `en` / `ja` / `ru`（`LANG` を上書きします） |
 
 </details>
 
 ### 1Panel アプリストア
 
-[1Panel](https://1panel.cn) アプリストアから ErisPulse をワンクリックインストールできます。詳しくは [ErisPulse-1Panel](https://github.com/ErisPulse/ErisPulse-1Panel) を参照してください。
+[1Panel](https://1panel.cn) アプリストアから ErisPulse をワンクリックでインストールできます。詳しくは [ErisPulse-1Panel](https://github.com/ErisPulse/ErisPulse-1Panel) を参照してください。
 
 ```bash
 bash <(curl -sL https://get-1panel.erisdev.com/install.sh)
@@ -233,13 +231,13 @@ ErisPulse は 1Panel のサードパーティアプリストアに登録され�
 pip install ErisPulse
 ```
 
-`epsdk` をグローバルなコマンドラインツールとして使用したい場合、仮想環境にインストールせず、`uv tool install` を推奨します。
+`epsdk` をグローバルなコマンドラインツールとして使用したい場合、仮想環境外で使用するには `uv tool install` を推奨します：
 
 ```bash
 uv tool install ErisPulse
 ```
 
-> 上記の一鍵インストールスクリプトを使用することもできます。環境を自動的に検出し、設定を誘導します（スクリプトメニューには「グローバル CLI インストール（uv tool）」の方法も用意されています）。
+> 上記の一鍵インストールスクリプトを使用することもできます。環境を自動的に検出し、設定を誘導します（スクリプトメニューには「グローバル CLI インストール（uv tool）」も提供されています）。
 
 ### プロジェクトの初期化
 
@@ -247,7 +245,7 @@ uv tool install ErisPulse
 # インタラクティブな初期化
 epsdk init
 
-# ファスト初期化（プロジェクト名を指定）
+# プロジェクト名を指定したクイック初期化
 epsdk init -q -n my_bot
 ```
 
@@ -259,18 +257,18 @@ epsdk init -q -n my_bot
 <tr>
 <td width="50%" valign="top">
 
-**コマンドハンドラー**
+**コマンドハンドラ**
 
 ```python
 from ErisPulse import sdk
 from ErisPulse.Core.Event import command
 
-@command("hello", help="挨拶メッセージを送信")
+@command("hello", help="挨拶メッセージを送信します")
 async def hello_handler(event):
     user_name = event.get_user_nickname() or "友達"
     await event.reply(f"こんにちは、{user_name}！")
 
-@command("ping", help="ロボットがオンラインかどうかをテスト")
+@command("ping", help="ロボットがオンラインかどうかをテストします")
 async def ping_handler(event):
     await event.reply("Pong！ロボットは正常に動作しています。")
 
@@ -286,17 +284,17 @@ if __name__ == "__main__":
 
 `/hello` を送信
 
-ロボットは `こんにちは、{ユーザー名}！` と返信します。
+ロボットの返信：`こんにちは、{ユーザー名}！`
 
 ---
 
 `/ping` を送信
 
-ロボットは `Pong！ロボットは正常に動作しています。` と返信します。
+ロボットの返信：`Pong！ロボットは正常に動作しています。`
 
 ---
 
-**実行方法**
+**起動方法**
 
 ```bash
 epsdk run main.py
@@ -308,7 +306,7 @@ epsdk run main.py --reload
 </tr>
 </table>
 
-詳細な説明は以下のドキュメントをご覧ください：
+詳細な説明については、以下を参照してください：
 - [クイックスタートガイド](docs/ja/quick-start.md)
 - [入門ガイド](docs/ja/getting-started/)
 
@@ -316,7 +314,7 @@ epsdk run main.py --reload
 
 ## 同じコード。複数のプラットフォーム。
 
-*まったく同じコマンドハンドラ。異なるプラットフォーム。業務ロジックを一切変更せずに利用可能。*
+*まったく同じコマンドハンドラ。異なるプラットフォーム。ビジネスロジックを一切変更することなく。*
 
 <table>
 <tr>
@@ -344,29 +342,29 @@ epsdk run main.py --reload
 </tr>
 </table>
 
-## エコシステムモジュール
+## 生態系モジュール
 
-公式およびコミュニティが共同で維持するモジュールエコシステム —— [Dashboard](https://github.com/ErisPulse/ErisPulse-Dashboard) 管理パネル、[MyServer](https://github.com/wsu2059q/ErisPulse-MyServer) チャット内の AI 原生コンピューティングリソース、[QvQChat](https://github.com/wsu2059q/ErisPulse-QvQChat) AI エージェントモジュール、および数十のコミュニティが提供する機能モジュール：
+公式とコミュニティが共同でメンテナンスしているモジュールエコシステム——[Dashboard](https://github.com/ErisPulse/ErisPulse-Dashboard) 管理パネル、[MyServer](https://github.com/wsu2059q/ErisPulse-MyServer) チャット内のAI原生のサーバールーム、[QvQChat](https://github.com/wsu2059q/ErisPulse-QvQChat) AIエージェントモジュール、および数十のコミュニティが提供する機能モジュール：
 
 <table>
 <tr>
 <td align="center" width="33%">
 
-**Dashboard** — Web 管理パネル
+**Dashboard** — Web管理パネル
 
 <img src="https://raw.githubusercontent.com/ErisPulse/ErisPulse-Dashboard/main/.github/assets/overview.png" alt="Dashboard" />
 
 </td>
 <td align="center" width="33%">
 
-**MyServer** — チャット内の AI 原生コンピューティングリソース
+**MyServer** — チャット内のAI原生のサーバールーム
 
 <img src="https://raw.githubusercontent.com/wsu2059q/ErisPulse-MyServer/main/.github/assets/console.png" alt="MyServer" />
 
 </td>
 <td align="center" width="33%">
 
-**QvQChat** — AI エージェントモジュール
+**QvQChat** — AIエージェントモジュール
 
 <img src="https://raw.githubusercontent.com/wsu2059q/ErisPulse-QvQChat/main/.github/assets/fleet-demo.png" alt="QvQChat" />
 
@@ -380,7 +378,7 @@ epsdk run main.py --reload
 
 ## 鏈式送信 DSL
 
-@ ユーザー、返信、再試行、タイムアウト、成功コールバック——複雑な送信ロジックを、1 つのチェーンで完結：
+@ ユーザー、返信、再試行、タイムアウト、成功コールバック — 複雑な送信ロジックを、1 つのチェーンで完結：
 
 ```python
 yunhu = sdk.adapter.get("yunhu")
@@ -390,7 +388,7 @@ await (yunhu.Send.To("group", "123").At("456").Reply("msg_789")
        .Retry(3).Timeout(10)
        .Hook(lambda r: print("送信成功！")).Text("你好"))
 
-# バッチ送信：1 つのチェーンで複数メッセージを送信
+# バッチ送信：1 つのチェーンで複数のメッセージを送信
 results = await (yunhu.Send.To("user", "123").Build()
                  .Text("通知一").Image("pic.jpg").Retry(2).send_all())
 ```
@@ -401,7 +399,7 @@ results = await (yunhu.Send.To("user", "123").Build()
 
 ## 複数ラウンドの対話の例
 
-情報を収集し、入力を検証し、確認を提出する際、対話の状態を自分で管理する必要はありません。
+会話の状態を自分で管理することなく、情報を収集、入力の検証、送信の確認が可能です。
 
 ```python
 from ErisPulse.Core.Event import command
@@ -411,22 +409,22 @@ async def register_handler(event):
     conv = event.conversation(timeout=60)
     await conv.say("ようこそ登録へ！")
     data = await conv.collect([
-        {"key": "name", "prompt": "お名前を入力してください"},
+        {"key": "name", "prompt": "名前を入力してください"},
         {"key": "age", "prompt": "年齢を入力してください",
          "validator": lambda e: e.get_text().strip().isdigit(),
-         "retry_prompt": "年齢は数字でなければなりません。再度入力してください"},
+         "retry_prompt": "年齢は数字でなければなりません。もう一度入力してください"},
     ])
-    if data and await conv.confirm(f"登録を確認しますか？お名前: {data['name']}, 年齢: {data['age']}"):
-        await event.reply(f"登録が完了しました！{data['name']}さん、ようこそ！")
+    if data and await conv.confirm(f"登録を確認しますか？名前: {data['name']}, 年齢: {data['age']}"):
+        await event.reply(f"登録に成功しました！{data['name']}さん、ようこそ！")
 ```
 
-> オプションの選択（choose）、分岐のジャンプ（branch / goto）、永続化などの完全な機能については、[Conversation 複数ラウンド対話](docs/ja/advanced/conversation.md)をご覧ください。
+> 選択肢による質問（choose）、分岐およびジャンプ（branch / goto）、永続化など、完全な機能については、[Conversation 複数ラウンドの対話](docs/ja/advanced/conversation.md) を参照してください。
 
 ---
 
 ## コアモジュール
 
-`sdk` のエントリーポイントであり、すべてのコア機能を統合します。
+`sdk` のエントリーポイントで、すべてのコア機能を統合します：
 
 ```mermaid
 graph LR
@@ -436,68 +434,67 @@ graph LR
 
 | モジュール | 説明 |
 |------|------|
-| **Event** | イベントシステム。command / message / notice / request / meta の 5 種類のイベントと Conversation モジュールによるマルチホップ対話機能を提供します。|
-| **Adapter** | アダプタ管理。BaseAdapter 基底クラスによりイベントの変換と SendDSL の送信を統一し、QQ / Telegram / Kook / 雲湖 / 微信公式アカウントなど 15 以上のプラットフォームをサポートします。|
-| **Module** | モジュール管理。BaseModule 基底クラスと依存関係の宣言、トポロジカルソートによるロードを提供します。|
-| **SendDSL** | チェーン式送信。@/返信/再試行/タイムアウト/一括送信などの複雑な処理を 1 行で実現します。|
+| **Event** | イベントシステムで、command / message / notice / request / meta の 5 種類のイベントと Conversation 多段対話機能を提供します |
+| **Adapter** | アダプタ管理、BaseAdapter 基底クラスでイベントの変換と SendDSL 送信を統一し、QQ / Telegram / Kook / 雲湖 / 微信公式アカウントなど 15+ のプラットフォームをサポートします |
+| **Module** | モジュール管理、BaseModule 基底クラスと依存関係の宣言、トポロジカルソートによるロード |
+| **SendDSL** | 鏈式送信、@/返信/再試行/タイムアウト/一括送信などの複雑なロジックを 1 行で完了します |
 | **Router** | HTTP/WebSocket ルーティングシステム（FastAPI + Uvicorn）|
-| **Storage** | SQLite をベースとしたキー/値ストアと一般的な SQL チェーン式クエリを提供します。|
-| **Config** | TOML 形式の設定管理 |
+| **Storage** | SQLite をベースとしたキー値ストアと一般的な SQL 鏈式クエリ |
+| **Config** | TOML による設定管理 |
 | **Lifecycle** | ライフサイクルイベントフック（core.init / adapter.* / module.*）|
-| **Logger** | モジュール化されたロギングシステム。サブロギング機能をサポートします。|
-| **HttpClient** | 統一された HTTP/WS クライアント（aiohttp をベース）。内部にリトライ機構と ErisPulse の例外体系を備えています。|
+| **Logger** | モジュール化されたロギングシステムで、サブロガーをサポートします |
+| **HttpClient** | 統一された HTTP/WS クライアント（aiohttp をベース）、内部的にリトライと ErisPulse 異常体系を備えています |
 
-初期化プロセス、ライフサイクルイベント、モジュールのロード戦略などの詳細設計については、[アーキテクチャ概要](docs/ja/architecture.md)をご覧ください。
+詳細な設計内容（初期化プロセス、ライフサイクルイベント、モジュールのロード戦略）は、[アーキテクチャ概要](docs/ja/architecture.md)をご覧ください。
 
 ---
 
-## スコープ（Scope）—— 3次元の権限制御
+## スコープ（Scope）—— 3次元の権限制御面
 
-モジュールのコードを一切変更せずに、設定で「どの範囲で有効か」を一括で宣言：
+モジュールのコードを一切変更せず、設定で「どの範囲で有効か」を一括で宣言：
 
 ```toml
 [ErisPulse.scope.platforms.onebot11]
-modules = ["Chat", "Tool*"]           # ① モジュール次元：このプラットフォームではこれらのモジュールのみを開放（glob / 正規表現）
+modules = ["Chat", "Tool*"]           # ① モジュール次元：このプラットフォームではこれらのモジュールのみ有効（glob / 正規表現）
 
 [ErisPulse.scope.identity.users.onebot11]
-deny = ["u_bad", "spam_*"]            # ② 身元次元：ブラックリストに登録されたユーザーのイベントは直接破棄
+deny = ["u_bad", "spam_*"]            # ② 身元次元：ブラックリストのユーザーのイベントは直接破棄
 
 [ErisPulse.scope.actions.MyModule]
-send = { allow = ["Text"] }           # ③ 出力次元：このモジュールではテキストのみ送信を許可
-api = { deny = ["set_*", "leave_*"] } #    管理系のAPIは禁止
+send = { allow = ["Text"] }           # ③ 出力次元：このモジュールはテキストのみ送信可能
+api = { deny = ["set_*", "leave_*"] } #    管理系APIは禁止
 ```
 
 ```python
-# 実行時にも呼び出し可能で、即座に有効（ドット区切りパスの辞書式読み書きに対応）
+# 実行時にも呼び出し可能で、即座に有効（ドット区切りパスの辞書式読み書きが可能）
 sdk.scope.set_action("MyModule", "api", deny=["set_*"])
 ```
 
-> 詳細は [作用域（scope）](docs/ja/advanced/scope.md) を参照
+> 詳しくは [作用域（scope）](docs/ja/advanced/scope.md) を参照
 
 ---
 
-## イベントのオーバーライド —— モジュールのコードを変更せずに、任意のイベントタイプの動作を上書き
+## イベントオーバーライド —— モジュールのコードを変更せず、任意のイベントタイプの動作を上書き
 
 トリガーの単語を変更したり、コマンドに管理者制限を追加したり、モジュールのソースコードを変更せずに、設定を反映させることができます：
 
 ```toml
-# メッセージハンドラのトリガー条件を上書き（コード内の条件と AND 演算）
-# meta/message/notice/request/command すべてのタイプに対応
+# メッセージハンドラのトリガー条件を上書き（コード内の条件とANDで結合；meta/message/notice/request/commandの全タイプをサポート）
 [ErisPulse.event.overrides.message.ChatModule]
 pattern = "闲聊*"
 
-# コマンド実装のパラメータを上書き（master / hidden / aliases / prefix など、ユーザーの設定が優先）
+# コマンド実装のパラメータを上書き（master / hidden / aliases / prefixなど、ユーザーの設定が優先）
 [ErisPulse.event.overrides.command.MyModule.restart]
 master = true
 ```
 
-> 詳細は [イベントのオーバーライド](docs/ja/getting-started/event-handling.md) を参照してください。
+> 詳細は [イベント覆写](docs/ja/getting-started/event-handling.md) を参照してください。
 
 ---
 
 ## エコシステム
 
-ErisPulse は単なるフレームワークではありません。ゼロから車輪を再発明する必要なく、インストールしてすぐに始められます。
+ErisPulse は単なるフレームワークではありません。インストール後すぐに始められ、ゼロから車輪を作らなくても済みます。
 
 <table>
 <tr>
@@ -507,7 +504,7 @@ ErisPulse は単なるフレームワークではありません。ゼロから�
 
 コアランタイム
 
-イベント & メッセージモデルの統一
+イベントとメッセージの統一モデル
 
 </td>
 <td align="center" width="25%">
@@ -516,14 +513,14 @@ ErisPulse は単なるフレームワークではありません。ゼロから�
 
 可視化管理
 
-プラグイン · ログ · 設定
+プラグイン・ログ・設定
 
 [オンラインデモ →](https://dashdemo.erisdev.com/)
 
 </td>
 <td align="center" width="25%">
 
-**AI Builder**
+**AI ビルダー**
 
 自然言語 → 使用可能なモジュール
 
@@ -534,7 +531,7 @@ ErisPulse は単なるフレームワークではありません。ゼロから�
 
 **モジュールマーケット**
 
-すぐに使えるプラグイン
+即座に使用可能なプラグイン
 
 [モジュールを閲覧 →](https://www.erisdev.com/#market)
 
@@ -545,18 +542,18 @@ ErisPulse は単なるフレームワークではありません。ゼロから�
 
 **アダプター**
 
-15+ のプラットフォーム接続
+15 以上のプラットフォーム接続
 
 </td>
 <td align="center" width="25%">
 
 **ErisPulse-App**
 
-公式のマルチデバイスクライアント
+公式のマルチエンドクライアント
 
-スマートフォンで直接実行 · デスクトップのトレイに常駐
+スマートフォンで直接実行・デスクトップのトレイに常駐
 
-[ダウンロード & インストール →](https://github.com/ErisPulse/ErisPulse-App/releases)
+[ダウンロード・インストール →](https://github.com/ErisPulse/ErisPulse-App/releases)
 
 </td>
 <td align="center" width="25%">
@@ -584,35 +581,36 @@ ErisPulse は単なるフレームワークではありません。ゼロから�
 
 ## サポートされているプラットフォーム
 
-アダプターの貢献を歓迎します！どこから始めたらよいか分からないですか？ [貢献ガイド](docs/ja/contributing/README.md) をご覧ください。
+アダプターの貢献を歓迎します！どこから始めたらよいかわからない場合は、[貢献ガイド](docs/ja/contributing/README.md) をご覧ください。
 
 | アダプター | 説明 |
 |--------|------|
 | <img src=".github/assets/adapter_logo/kook.svg" height="20" alt="Kook" /> [Kook](https://github.com/shanfishapp/ErisPulse-KookAdapter) | Kook（開黑啦）即時メッセージングプラットフォーム |
-| <img src=".github/assets/adapter_logo/matrix.svg" height="20" alt="Matrix" /> [Matrix](https://github.com/ErisPulse/ErisPulse-MatrixAdapter) | Matrix ディセントラライズドコミュニケーションプロトコル |
+| <img src=".github/assets/adapter_logo/matrix.svg" height="20" alt="Matrix" /> [Matrix](https://github.com/ErisPulse/ErisPulse-MatrixAdapter) | Matrix 去中心化コミュニケーションプロトコル |
 | <img src=".github/assets/adapter_logo/onebot.png" height="20" alt="OneBot" /> [OneBot11](https://github.com/ErisPulse/ErisPulse-OneBot11Adapter) | OneBot v11 一般的なロボットプロトコル |
 | <img src=".github/assets/adapter_logo/onebot.png" height="20" alt="OneBot" /> [OneBot12](https://github.com/ErisPulse/ErisPulse-OneBot12Adapter) | OneBot v12 標準プロトコル |
 | <img src=".github/assets/adapter_logo/onebot.png" height="20" alt="OneBot" /> [SnowLuma](https://github.com/ErisPulse/ErisPulse-SnowLumaAdapter) | SnowLuma バックエンド（NTQQ hook）を基にした OneBot v11 アダプター |
 | <img src=".github/assets/adapter_logo/qqbot.svg" height="20" alt="QQ" /> [QQ](https://github.com/ErisPulse/ErisPulse-QQBotAdapter) | QQ 公式ロボットプラットフォーム |
-| <img src=".github/assets/adapter_logo/sandbox.png" height="20" alt="Sandbox" /> [サンドボックス](https://github.com/ErisPulse/ErisPulse-SandboxAdapter) | ウェブ端末でのデバッグ、実際のプラットフォームに接続する必要なし |
-| <img src=".github/assets/adapter_logo/terminal.svg" height="20" alt="Terminal" /> [ターミナル](https://github.com/ErisPulse/ErisPulse-TerminalAdapter) | コマンドラインでチャット、ゼロ設定で開発・デバッグ |
+| <img src=".github/assets/adapter_logo/sandbox.png" height="20" alt="Sandbox" /> [Sandbox](https://github.com/ErisPulse/ErisPulse-SandboxAdapter) | ウェブベースのデバッグ環境、実際のプラットフォームに接続する必要なし |
+| <img src=".github/assets/adapter_logo/terminal.svg" height="20" alt="Terminal" /> [Terminal](https://github.com/ErisPulse/ErisPulse-TerminalAdapter) | コマンドライン上でチャット、ゼロ設定で開発・デバッグ |
 | <img src=".github/assets/adapter_logo/telegram.svg" height="20" alt="Telegram" /> [Telegram](https://github.com/ErisPulse/ErisPulse-TelegramAdapter) | グローバルな即時メッセージングプラットフォーム |
 | [Bilibili](https://github.com/ErisPulse/ErisPulse-BilibiliAdapter) | B 站のプライベートメッセージ、Cookie / スキャンログインの両方をサポート |
-| <img src=".github/assets/adapter_logo/email.svg" height="20" alt="Email" /> [メール](https://github.com/ErisPulse/ErisPulse-EmailAdapter) | メールプロトコルによる送受信アダプター |
-| <img src=".github/assets/adapter_logo/yunhu.png" height="20" alt="Yunhu" /> [雲湖](https://github.com/ErisPulse/ErisPulse-YunhuAdapter) | 企業向け即時メッセージングプラットフォーム（ロボット接続） |
-| <img src=".github/assets/adapter_logo/yunhu.png" height="20" alt="Yunhu" /> [雲湖人](https://github.com/wsu2059q/ErisPulse-YunhuUserAdapter) | 雲湖人プロトコルに基づく接続アダプター |
-| [Oopz](https://github.com/ErisPulse/ErisPulse-OopzAdapter) | Oopz 音声コミュニティ（コミュニティプロトコル、ユーザーアカウント接続、サブアカウントの使用を推奨） |
-| [花楓カフェ](https://github.com/ErisPulse/ErisPulse-Ideaura/) | Allons! \(・ω・) / |
+| <img src=".github/assets/adapter_logo/email.svg" height="20" alt="Email" /> [Email](https://github.com/ErisPulse/ErisPulse-EmailAdapter) | メールプロトコルの送受信アダプター |
+| <img src=".github/assets/adapter_logo/yunhu.png" height="20" alt="Yunhu" /> [Yunhu](https://github.com/ErisPulse/ErisPulse-YunhuAdapter) | 企業向け即時メッセージングプラットフォーム（ロボット接続） |
+| <img src=".github/assets/adapter_logo/yunhu.png" height="20" alt="Yunhu" /> [Yunhu User](https://github.com/wsu2059q/ErisPulse-YunhuUserAdapter) | Yunhu ユーザプロトコルに基づく接続アダプター |
+| [Oopz](https://github.com/ErisPulse/ErisPulse-OopzAdapter) | Oopz 音声コミュニティ（コミュニティプロトコル、ユーザアカウント接続、サブアカウントの使用が推奨） |
+| [花枫咖啡馆](https://github.com/ErisPulse/ErisPulse-Ideaura/) | Allons! \(・ω・) / |
 | <img src=".github/assets/adapter_logo/discord.svg" height="20" alt="Discord" /> [Discord](https://github.com/ErisPulse/ErisPulse-DiscordAdapter) | グローバルなコミュニティコミュニケーションプラットフォーム、サーバー、チャンネル、プライベートメッセージをサポート |
-| [Minecraft](https://github.com/ErisPulse/ErisPulse-MinecraftAdapter) | Minecraft Java 版サーバー（RCON）、コマンドの実行とログの監視 |
+| [Minecraft](https://github.com/ErisPulse/ErisPulse-MinecraftAdapter) | Minecraft Java 版サーバー（RCON）、コマンド実行とログの監視 |
 | <img src=".github/assets/adapter_logo/webhook.svg" height="20" alt="Webhook" /> [Webhook](https://github.com/ErisPulse/ErisPulse-WebhookAdapter) | 一般的な HTTP ブリッジアダプター、任意のシステムと接続 |
 | <img src=".github/assets/adapter_logo/wechatmp.svg" height="20" alt="WechatMp" /> [WeChat 公衆号](https://github.com/ErisPulse/ErisPulse-WechatMpAdapter) | WeChat 公式の公衆号プラットフォーム |
-| [企業 WeChat](https://github.com/ErisPulse/ErisPulse-WeComAdapter) | 企業 WeChat 自建アプリのロボット、コールバック受信と自動メッセージ |
-| [WeChat ClawBot](https://github.com/ErisPulse/ErisPulse-WechatClaw) | WeChat 公式の ClawBot チャネル（iLink Bot API）、スキャンで個人アカウントをバインド |
+| [企業WeChat](https://github.com/ErisPulse/ErisPulse-WeComAdapter) | 企業WeChat 自作アプリのロボット、コールバック受信と自動メッセージ送信 |
+| [WeChat ClawBot](https://github.com/ErisPulse/ErisPulse-WechatClaw) | WeChat 公式 ClawBot チャネル（iLink Bot API）、スキャンログインで個人アカウントと接続 |
 
-アダプターの詳細については [アダプター詳細](docs/ja/platform-guide/README.md) をご覧ください。
+アダプターの詳細については、[アダプター詳細](docs/ja/platform-guide/README.md) をご覧ください。
 
 ---
+
 
 ## コミュニティ
 
@@ -622,21 +620,19 @@ ErisPulse は単なるフレームワークではありません。ゼロから�
 - QQ グループ: <https://qm.qq.com/q/TOwnCmypcy>
 - 雲湖グループ: <https://yhfx.jwznb.com/share?key=VWJL4fTWXepa&ts=1781889199>
 
-プロジェクトが役立つと思われましたら、ぜひ[愛发电](https://ifdian.net/a/YingXinche)で継続的な開発を支援してください！
-
----
+このプロジェクトが役立つと思われますか？開発を継続するために[愛发电](https://ifdian.net/a/YingXinche)で私たちをサポートしてください！
 
 ## 賛助
 
-ErisPulse は MIT ライセンスのオープンソースプロジェクトです。すべてのコードとドキュメントは常に無料でオープンソースであり、賛助によってこの状態が変わることはありません。
+ErisPulse は MIT ライセンスのオープンソースプロジェクトです。すべてのコードとドキュメントは永遠に無料でオープンソースであり、賛助はこの点を絶対に変えません。
 
 [![ErisPulse Sponsors](https://raw.githubusercontent.com/ErisPulse/ErisPulse/Develop/v2/.github/assets/sponsors/sponsor-card.png)](https://ifdian.net/a/YingXinche)
 
 ---
 
-## スター履歴
+## Star History
 
-ErisPulse が役立ったなら、ぜひスター ⭐ を押してください。これは他の開発者がプロジェクトを知る最も直接的な方法です。
+ErisPulse が役立った場合は、Star ⭐ を押していただければ幸いです。これは、他の開発者がプロジェクトに気づくための最も直接的な方法です。
 
 [![Star History Chart](https://api.star-history.com/svg?repos=ErisPulse/ErisPulse&type=Date)](https://star-history.com/#ErisPulse/ErisPulse&Date)
 
@@ -644,28 +640,28 @@ ErisPulse が役立ったなら、ぜひスター ⭐ を押してください�
 
 ### 貢献ガイド
 
-ErisPulse プロジェクトの健全性は、皆様の貢献によってさらに発展します！私たちはあらゆる形態の貢献を歓迎します：
+ErisPulse プロジェクトの健全性は、皆様の貢献によって支えられています！私たちはあらゆる形態の貢献を歓迎します：
 
-1. **問題の報告** — [GitHub Issues](https://github.com/ErisPulse/ErisPulse/issues) にバグ報告を投稿
-2. **機能リクエスト** — [コミュニティ討議](https://github.com/ErisPulse/ErisPulse/discussions) で新アイデアを提案
-3. **コードの貢献** — PR を提出する前に [コードスタイル](docs/ja/styleguide/) と [貢献ガイド](CONTRIBUTING.md) をご確認ください
-4. **ドキュメントの改善** — ドキュメントやサンプルコードの充実を支援
+1. **問題の報告** — [GitHub Issues](https://github.com/ErisPulse/ErisPulse/issues) でバグ報告を投稿してください
+2. **機能リクエスト** — [コミュニティの議論](https://github.com/ErisPulse/ErisPulse/discussions)を通じて新しいアイデアを提案してください
+3. **コードの貢献** — PR を送る前に [コードスタイル](docs/ja/styleguide/) および [貢献ガイド](CONTRIBUTING.md) をご確認ください
+4. **ドキュメントの改善** — ドキュメントとサンプルコードの充実を支援してください
 
-**初めて貢献しますか？** ここから始めましょう 👉 [初めての貢献](docs/ja/contributing/first-contribution.md)
+**初めての貢献ですか？** ここから始めましょう 👉 [初めての貢献の実践](docs/ja/contributing/first-contribution.md)
 
-[コミュニティ討議に参加](https://github.com/ErisPulse/ErisPulse/discussions)
+[コミュニティの議論に参加する](https://github.com/ErisPulse/ErisPulse/discussions)
 
 ---
 
 <div align="center">
 
-### 感謝
+### 謝辞
 
 <img src=".github/assets/thanks.png" width="200" alt="感謝" />
 
-コアアダプタ標準化層は、[OneBot12 規格](https://12.onebot.dev/) を参考にし、その恩恵を受けています。
+コアアダプタの標準化層は、[OneBot12 規格](https://12.onebot.dev/)を参考にしており、その恩恵を受けています。
 
-ErisPulse の初期の探求と成長は、雲湖開発者コミュニティの支援に欠かせませんでした。多くのアイデア、アダプタ、実践的な経験がここから生まれました。
+ErisPulse の初期の探求と成長は、雲湖開発者コミュニティの支援に深く支えられています。多くのアイデア、アダプタ、実践的な経験は、ここから生まれました。
 
 また、ErisPulse、OneBot エコシステム、およびオープンソースコミュニティに貢献してくださったすべての開発者とプロジェクト作者に感謝いたします。
 

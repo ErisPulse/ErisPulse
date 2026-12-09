@@ -1,20 +1,20 @@
 # ErisPulse Session Type Standard
 
 > [!TIP]
-> **When to read this**: When mapping platform-native session types to standard types (private/group/channel/guild/thread) in an adapter, or when unsure what target type to pass to `Send.To()` in a module, or to understand the automatic conversion of `event.reply()` — refer to this document. Skip it otherwise.
+> **When to read this**: When you are mapping platform-native sessions to standard types (private/group/channel/guild/thread) in an adapter, or when you are unsure which target type to pass to `Send.To()` in a module and want to understand the automatic conversion of `event.reply()`. Skip if not needed.
 
-This document defines the session type standard supported by ErisPulse, covering receive event types and send target types.
+This document defines the session type standards supported by ErisPulse, including receive event types and send target types.
 
 ## 1. Core Concepts
 
-### 1.1 Receive Types && Send Types
+### 1.1 Receive Type vs. Send Type
 
-ErisPulse distinguishes between two session types:
+ErisPulse distinguishes two session types:
 
-- **Receive Type**: The `detail_type` field of received events
-- **Send Type**: The target type of the `Send.To()` method when sending messages
+- **Receive Type**: The `detail_type` field of events for receiving
+- **Send Type**: The target type for the `Send.To()` method when sending messages
 
-### 1.2 Type Mapping Relationships
+### 1.2 Type Mapping Relationship
 
 ```
 Receive Type (detail_type)     Send Type (Send.To)
@@ -28,10 +28,10 @@ user                    →        user
 ```
 
 **Key Points**:
-- `private` is the receive-time type; the standard send type is `user`
-- `group`, `channel`, `guild`, and `thread` use the same type for both receiving and sending
-- **Recommended path**: Use `event.reply()` directly — it automatically completes type conversion and target inference, with no manual handling needed (the `private` → `user` automatic conversion happens here)
-- **For manual sending**: Pass the send type directly (e.g., `Send.To("user", ...)`); manually passing a receive type such as `Send.To("private", ...)` can still be auto-converted, but is not recommended (see §6.1)
+- `private` is the receive type for OB12 private messages and `send_message.detail_type`; `user` is the convenient target name for ErisPulse `Send.To()`, and when the protocol adapter sends to an OB12 backend, it must map back to `private`
+- `group`, `channel`, `guild`, `thread` have the same types for receiving and sending
+- **Recommended Path**: Use `event.reply()` directly — it automatically completes type conversion and target inference, no manual handling required (the automatic conversion from `private` to `user` happens here)
+- **When sending manually**: Pass the send type directly (e.g., `Send.To("user", ...)`); manually passing the receive type with `Send.To("private", ...)` can also be automatically converted, but it is not recommended (see §6.1)
 
 ## 2. Standard Session Types
 
@@ -40,7 +40,7 @@ user                    →        user
 #### private
 - **Receive Type**: `private`
 - **Send Type**: `user`
-- **Description**: One-to-one private chat messages
+- **Description**: One-on-one private chat messages
 - **ID Field**: `user_id`
 - **Applicable Platforms**: All platforms supporting private chats
 
@@ -51,33 +51,33 @@ user                    →        user
 - **ID Field**: `group_id`
 - **Applicable Platforms**: All platforms supporting group chats
 
-#### user
-- **Receive Type**: `user`
-- **Send Type**: `user`
-- **Description**: User type; some platforms (e.g., Telegram) represent private chats as user instead of private
-- **ID Field**: `user_id`
-- **Applicable Platforms**: Telegram and similar platforms
-
-### 2.2 ErisPulse Extension Types
-
 #### channel
 - **Receive Type**: `channel`
 - **Send Type**: `channel`
-- **Description**: Channel messages, supporting broadcast-style messages to multiple users
-- **ID Field**: `channel_id`
-- **Applicable Platforms**: Discord, Telegram, Line, etc.
+- **Description**: OneBot12 standard channel messages, including the associated guild and channel identifiers
+- **Event ID Fields**: `guild_id`, `channel_id`, `user_id`
+- **Send Location Fields**: `guild_id`, `channel_id`
+- **Applicable Platforms**: Platforms with corresponding channel models; if standard fields are not available, keep corresponding type empty values as per specification
+
+### 2.2 ErisPulse Extended Types
+
+#### user
+- **Receive Type**: `user` (an extended type accepted by the framework; OB12 private chat events use `private`)
+- **Send Type**: `user` (the convenient target name for `Send.To()`)
+- **Description**: Not a standard OneBot12 detail_type; OB12 protocol senders should convert to `private`
+- **ID Field**: `user_id`
 
 #### guild
 - **Receive Type**: `guild`
 - **Send Type**: `guild`
 - **Description**: Server/community messages, typically used for Discord Guild-level events
 - **ID Field**: `guild_id`
-- **Applicable Platforms**: Discord, etc.
+- **Applicable Platforms**: Discord and others
 
 #### thread
 - **Receive Type**: `thread`
 - **Send Type**: `thread`
-- **Description**: Thread/sub-channel messages, used for sub-discussion areas within a community
+- **Description**: Topic/sub-channel messages, used for sub-discussion areas in communities
 - **ID Field**: `thread_id`
 - **Applicable Platforms**: Discord Threads, Telegram Topics, etc.
 
@@ -85,7 +85,7 @@ user                    →        user
 
 ### 3.1 Mapping Principles
 
-Adapters are responsible for mapping platform-native types to ErisPulse standard types:
+Adapters are responsible for mapping native platform types to ErisPulse standard types:
 
 ```
 Platform Native Type → ErisPulse Standard Type → Send Type
@@ -131,7 +131,7 @@ Adapters can register custom session types:
 ```python
 from ErisPulse.Core.Event import register_custom_type
 
-# Register a custom type
+# Register custom type
 register_custom_type(
     receive_type="my_custom_type",
     send_type="custom",
@@ -142,7 +142,7 @@ register_custom_type(
 
 ### 4.2 Using Custom Types
 
-After registration, the system automatically handles conversion and inference for that type:
+After registration, the system automatically handles conversion and inference for this type:
 
 ```python
 # Automatic inference
@@ -153,7 +153,7 @@ receive_type = infer_receive_type(event, platform="MyPlatform")
 send_type = convert_to_send_type(receive_type, platform="MyPlatform")
 # Returns: "custom"
 
-# Get the corresponding ID
+# Get corresponding ID
 target_id = get_target_id(event, platform="MyPlatform")
 # Returns: event["custom_id"]
 ```
@@ -168,15 +168,15 @@ unregister_custom_type("my_custom_type", platform="MyPlatform")
 
 ## 5. Automatic Type Inference
 
-When an event has no explicit `detail_type` field, the system automatically infers the type based on existing ID fields:
+When an event does not have an explicit `detail_type` field, the system infers the type based on the available ID fields:
 
 > [!NOTE]
-> **2.7.0+ Behavior Change**: `detail_type` is adopted directly only when it is a **known session type** (standard or custom). The `detail_type` of notice/request events (such as `group_member_increase` and `friend_increase`) are **semantic subtypes** rather than session types, so the correct session type is instead inferred from ID fields.
+> **Behavior Change in 2.7.0+**: `detail_type` is only directly used if it is a **known session type** (standard or custom). For `notice`/`request` events, `detail_type` (e.g., `group_member_increase`, `friend_increase`) is a **semantic subtype** rather than a session type, and the correct session type is inferred from the ID fields instead.
 
 ### 5.1 Inference Priority
 
 ```
-Priority (high to low):
+Priority (from high to low):
 1. group_id     → group
 2. channel_id   → channel
 3. guild_id     → guild
@@ -187,17 +187,17 @@ Priority (high to low):
 ### 5.2 Usage Examples
 
 ```python
-# Event has only group_id
+# Event only has group_id
 event = {"group_id": "123", "user_id": "456"}
 receive_type = infer_receive_type(event)
-# Returns: "group" (group_id takes priority)
+# Returns: "group" (group_id is prioritized)
 
-# Event has only user_id
+# Event only has user_id
 event = {"user_id": "123"}
 receive_type = infer_receive_type(event)
 # Returns: "private"
 
-# A notice event's detail_type is a semantic subtype; 2.7.0+ infers from ID fields
+# For notice events, detail_type is a semantic subtype; in 2.7.0+ it is inferred from ID fields
 event = {"type": "notice", "detail_type": "group_member_increase", "group_id": "123"}
 receive_type = infer_receive_type(event)
 # Returns: "group" (not "group_member_increase")
@@ -210,16 +210,16 @@ receive_type = infer_receive_type(event)
 ```python
 from ErisPulse import adapter
 
-# Send to a user
+# Send to user
 await adapter.myplatform.Send.To("user", "123").Text("Hello")
 
-# Send to a group
+# Send to group
 await adapter.myplatform.Send.To("group", "456").Text("Hello")
 
-# Automatic private → user conversion: manually passing a receive type is not recommended (may cause compatibility issues)
+# Automatic conversion private → user: manually passing receive type is not recommended (may have compatibility issues)
 await adapter.myplatform.Send.To("private", "789").Text("Hello")
-# Internally auto-converted to: Send.To("user", "789")
-# Recommended practice: use the send type user directly for manual sending, or use event.reply() to complete the conversion automatically (see 6.2)
+# Internally automatically converted to: Send.To("user", "789")
+# Recommended approach: when sending manually, use the send type directly (e.g., user), or use event.reply() to automatically complete the conversion (see 6.2)
 ```
 
 ### 6.2 Event Reply
@@ -227,9 +227,9 @@ await adapter.myplatform.Send.To("private", "789").Text("Hello")
 ```python
 from ErisPulse.Core.Event import Event
 
-# Event.reply() automatically handles type conversion (recommended path)
+# Event.reply() automatically handles type conversion (recommended approach)
 await event.reply("Reply content")
-# Internally uses the correct send type automatically (conversions like private → user happen here)
+# Internally automatically uses the correct send type (automatic conversion from private → user happens here)
 ```
 
 ### 6.3 Command Handling
@@ -239,8 +239,8 @@ from ErisPulse.Core.Event import command
 
 @command(name="test")
 async def handle_test(event):
-    # The system automatically handles session types
-    # No need to manually check whether it is group_id or user_id
+    # System automatically handles session types
+    # No need to manually determine whether to use group_id or user_id
     await event.reply("Command executed successfully")
 ```
 
@@ -272,7 +272,7 @@ get_receive_type("group_id")  # → "group"
 get_receive_type("user_id")   # → "private"
 ```
 
-### 7.3 One-Step Send Information Retrieval
+### 7.3 One-step Get Send Information
 
 ```python
 from ErisPulse.Core.Event import get_send_type_and_target_id
@@ -281,11 +281,11 @@ event = {"detail_type": "private", "user_id": "123"}
 send_type, target_id = get_send_type_and_target_id(event)
 # send_type = "user", target_id = "123"
 
-# Use directly with Send.To()
+# Directly used with Send.To()
 await adapter.Send.To(send_type, target_id).Text("Hello")
 ```
 
-### 7.4 Getting the Target ID
+### 7.4 Get Target ID
 
 ```python
 from ErisPulse.Core.Event import get_target_id
@@ -315,59 +315,59 @@ get_standard_types()  # {"private", "group", "channel", "guild", "thread", "user
 get_send_types()      # {"user", "group", "channel", "guild", "thread"}
 
 clear_custom_types()                # Clear all
-clear_custom_types(platform="discord")  # Clear only those for the specified platform
+clear_custom_types(platform="discord")  # Clear only for specified platform
 ```
 
 ## 9. Best Practices
 
 ### 7.1 Adapter Developers
 
-1. **Use standard mappings**: Map to standard types whenever possible, rather than creating new types
-2. **Convert correctly**: Ensure the mapping relationship between receive and send types is correct
-3. **Preserve original data**: Keep original event types in `{platform}_raw`
-4. **Document it**: Describe the type mapping relationships in the adapter documentation
+1. **Use Standard Mapping**: Map to standard types as much as possible, rather than creating new types
+2. **Correct Conversion**: Ensure the mapping relationship between receive types and send types is correct
+3. **Preserve Original Data**: Keep the original event type in `{platform}_raw`
+4. **Document**: Explain the type mapping relationship in the adapter documentation
 
 ### 7.2 Module Developers
 
-1. **Use utility methods**: Use utility methods such as `get_send_type_and_target_id()`
-2. **Avoid hardcoding**: Do not write code like `if group_id else "private"`
-3. **Consider all types**: Code should support all standard types, not just private/group
-4. **Design flexibly**: Use event wrapper methods instead of accessing fields directly
+1. **Use Utility Methods**: Use utility methods like `get_send_type_and_target_id()`
+2. **Avoid Hardcoding**: Do not write code like `if group_id else "private"`
+3. **Consider All Types**: Code should support all standard types, not just private/group
+4. **Flexible Design**: Use event wrapper methods rather than directly accessing fields
 
 ### 7.3 Type Inference
 
-- **Prefer detail_type**: If an explicit field exists, do not perform inference
-- **Use inference sensibly**: Only use it when there is no explicit type
-- **Mind the priority**: Understand the inference priority to avoid unexpected results
+- **Prefer detail_type**: If there is an explicit field, do not infer
+- **Reasonable Use of Inference**: Only use inference when there is no explicit type
+- **Pay Attention to Priority**: Understand the inference priority to avoid unexpected results
 
-## 10. FAQ
+## 10. Common Questions
 
-### Q1: Why is private converted to user when sending?
+### Q1: Why does private need to be converted to user when sending?
 
-A: This is required by the OneBot12 standard. `private` is a receive-time concept; `user` is more semantically appropriate when sending.
+A: This is a requirement of the OneBot12 standard. `private` is a concept for receiving, and `user` is more semantically appropriate for sending.
 
-### Q2: How do I support new session types?
+### Q2: How to support new session types?
 
-A: Register custom types via `register_custom_type()`, or directly use standard types such as `channel` and `guild`.
+A: Register custom types using `register_custom_type()`, or directly use standard types such as `channel`, `guild`, etc.
 
-### Q3: What if an event has no detail_type?
+### Q3: What to do if the event does not have detail_type?
 
-A: The system automatically infers it based on existing ID fields. Priority: group > channel > guild > thread > user.
+A: The system will automatically infer based on the available ID fields. The priority is: group > channel > guild > thread > user.
 
 ### Q4: How should adapters map Telegram supergroup?
 
 A: In the adapter's conversion logic, map `supergroup` to the standard `group` type.
 
-### Q5: How are special platforms like email handled?
+### Q5: How to handle special platforms like email?
 
-A: For non-universal or platform-specific types, use `{platform}_raw` and `{platform}_raw_type` to preserve the original data, and let the adapter handle them itself.
+A: For uncommon or platform-specific types, use `{platform}_raw` and `{platform}_raw_type` to preserve original data, and let the adapter handle it.
 
-## 11. Related Documentation
+## 11. Related Documents
 
-**Adapter side (mapping and conversion)**:
+**Adapter Side (Mapping and Conversion)**:
 - [Event Conversion Standard](event-conversion.md) - Complete event conversion specification
-- [Send Method Specification](send-method-spec.md) - Send class method naming and parameter specifications
-- [Adapter Development Guide](../developer-guide/adapters/) - Complete guide to adapter development
+- [Send Method Specification](send-method-spec.md) - Naming and parameter specification for Send methods
+- [Adapter Development Guide](../developer-guide/adapters/) - Complete adapter development guide
 
-**Module side (avoiding manual type conversion)**:
-- Use `event.reply()` to automatically complete type conversion and target inference; see [Event Wrapper Class Explained](../developer-guide/modules/event-wrapper.md) for details
+**Module Side (Don't want to manually handle type conversion)**:
+- Using `event.reply()` automatically completes type conversion and target inference; see [Event Wrapper Class Details](../developer-guide/modules/event-wrapper.md)

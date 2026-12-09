@@ -129,77 +129,77 @@ MYMODULE_API_KEY=sk-xxx docker compose up -d
 
 ## 配置熱更新
 
-從 2.7.0 起，框架對配置熱更新做了**系統化支援**。外部修改 `config.toml` 後（後台 watcher 每 5 秒檢測一次），或程式碼呼叫 `setConfig()` 後，各元件自動響應：
+從 2.7.0 開始，框架對配置熱更新做了**系統化支援**。外部修改 `config.toml` 後（背景 watcher 每 5 秒偵測一次），或程式碼呼叫 `setConfig()` 後，各組件自動回應：
 
-| 元件 | 支援熱更新的配置 | 行為 |
+| 組件 | 支援熱更新的配置 | 行為 |
 |------|----------------|------|
-| **日誌 Logger** | `logger.level` / `log_files` / `log_dir`（含分段參數）/ `memory_limit` / `total_memory_limit` / `format` / `exclude_levels` | 自動重新應用（帶變更檢測） |
+| **日誌 Logger** | `logger.level` / `log_files` / `log_dir`（含分段參數）/ `memory_limit` / `total_memory_limit` / `format` / `exclude_levels` | 自動重新應用（帶變更偵測） |
 | **命令系統 CommandHandler** | `event.command.prefix` / `case_sensitive` / `allow_space_prefix` / `must_at_bot` / `ignore_other_mentions` | 下一條訊息即生效 |
-| **適配器併發** | `framework.handler_max_concurrency` | 失效快取信號量，按新值重建 |
-| **主動 GC** | `framework.proactive_gc_*` | 配置變更即時重啟 GC 任務，支援運行時調整/禁用/重新啟用 |
-| **事件去重/跨帳號** | `framework.event_dedupe` / `cross_account_policy` | 慵惰快取失效，下一次事件按新值重讀 |
-| **會話帳號綁定** | `framework.session_accounts` | 每事件實時讀取，變更即時生效 |
-| **記憶體追蹤** | `framework.memory_tracing` | 下一次主動 GC 輪生效（tracemalloc 無法安全熱重置幀數） |
-| **主人系統 Master** | `master.users` | 每次 `is_master()` 檢查實時讀取，無需重啟 |
-| **模組/適配器配置** | 各自的配置項 | 觸發 `on_config_update(old, new)` 回調 |
+| **適配器併發** | `framework.handler_max_concurrency` | 失效緩存信號量，按新值重建 |
+| **主動 GC** | `framework.proactive_gc_*` | 配置變更即時重啟 GC 任務，支援執行時調整/停用/重新啟用 |
+| **事件去重/跨帳戶** | `framework.event_dedupe` / `cross_account_policy` | 慣性緩存失效，下一次事件按新值重讀 |
+| **會話帳戶綁定** | `framework.session_accounts` | 每事件即時讀取，變更即時生效 |
+| **記憶體追蹤** | `framework.memory_tracing` | 下一次主動 GC 輪生效（tracemalloc 無法安全熱重設幀數） |
+| **主人系統 Master** | `master.users` | 每次 `is_master()` 檢查即時讀取，無需重啟 |
+| **模組/適配器配置** | 各自的配置項 | 觸發 `on_config_update(old, new)` 回呼 |
 
-**需重啟的配置**（無法安全熱切換，變更時會輸出警告"需重啟進程後生效"）：
+**需重啟的配置**（無法安全熱切換，變更時會輸出警示「需重啟進程後生效」）：
 
 | 配置 | 原因 |
 |------|------|
-| `router.cors.*` / `router.security.*` | 中間件在服務啟動時寫入 FastAPI，運行時無法安全熱切換 |
-| `storage.use_global_db` | SQLite 檔案句柄已在運行時打開，切換路徑不安全 |
-| `storage.sqlite.busy_timeout` | busy_timeout 經 PRAGMA 應用於連接建立時，已打開的連接不隨配置刷新 |
+| `router.cors.*` / `router.security.*` | 中間件在服務啟動時寫入 FastAPI，執行時無法安全熱切換 |
+| `storage.use_global_db` | SQLite 檔案句柄已在執行時開啟，切換路徑不安全 |
+| `storage.sqlite.journal_mode` / `synchronous_mode` / `busy_timeout` | 經 PRAGMA 應用於連接建立時：之後新建的連接按新值，已開啟的連接不隨配置刷新 |
 
-> **中途編輯保存出錯？** 若編輯 `config.toml` 時出現瞬時語法錯誤，框架會**保留上次有效配置**並輸出診斷日誌，不會把空配置廣播給各元件（避免 `on_config_update` 收到空值誤回退預設）。
+> **中途編輯儲存出錯？** 若編輯 `config.toml` 時出現瞬間語法錯誤，框架會**保留上次有效配置**並輸出診斷日誌，不會把空配置廣播給各組件（避免 `on_config_update` 收到空值誤回退預設）。
 
 ### 熱更新鏈路內部拆解
 
-「改了配置，各元件怎麼知道的？」——背後是一條檢測 → 重載 → 廣播的鏈路：
+「改了配置，各組件怎麼知道的？」——背後是一條偵測 → 重載 → 廣播的鏈路：
 
 ```mermaid
 flowchart TD
     A["外部編輯 config.toml"] --> B{"誰先發現？"}
-    B -->|"後台 watcher 線程<br/>每 5 秒輪詢 mtime"| C["_check_file_change 判定變更"]
-    B -->|"程式碼讀取配置時<br/>快取超過 60 秒"| C
+    B -->|"背景 watcher 線程<br/>每 5 秒輪詢 mtime"| C["_check_file_change 判定變更"]
+    B -->|"程式碼讀取配置時<br/>緩存超過 60 秒"| C
     C --> D["_load_config 重新解析 TOML"]
     D --> E{"解析成功？"}
     E -->|"否（語法錯誤）"| F["保留上次有效配置<br/>不廣播，打診斷日誌"]
     E -->|"是"| G["lifecycle.emit config.updated<br/>攜帶 old_config / new_config"]
-    G --> H["各元件監聽者響應<br/>（logger / scope / 命令 / GC ...）"]
+    G --> H["各組件監聽者回應<br/>（logger / scope / 命令 / GC ...）"]
 ```
 
-**兩條檢測路徑**（取其一即可，均能兜底）：
+**兩條偵測路徑**（取其一即可，均能兜底）：
 
 | 路徑 | 機制 | 觸發時機 |
 |------|------|---------|
-| 後台 watcher | daemon 線程 `config-watcher` 每 **5 秒** `wait` 輪詢檔案 `mtime` | 外部改檔案後最多 5 秒內 |
-| 慵惰檢測 | 任何 `getConfig()` 讀取時，若快取超過 **60 秒**則先查檔案 | 下次讀配置時 |
+| 背景 watcher | daemon 線程 `config-watcher` 每 **5 秒** `wait` 輪詢檔案 `mtime` | 外部改檔案後最多 5 秒內 |
+| 慣性偵測 | 任何 `getConfig()` 讀取時，若緩存超過 **60 秒**則先查檔案 | 下次讀配置時 |
 
 > **框架不會誤傷自己**：`setConfig()` 寫盤時會記錄「自身寫入的 mtime」，watcher 對比時把它排除，只把**外部編輯**視為變更。
 
 **兩類配置變更事件：**
 
-| 事件 | 觸發者 | 資料 | 典型場景 |
+| 事件 | 觸發者 | 數據 | 典型場景 |
 |------|--------|------|---------|
-| `config.set` | 程式碼 / Dashboard 調 `setConfig()` | `{key, old_value, new_value}` | 單鍵寫入（範本生成、狀態記錄、運行時改配置） |
-| `config.updated` | 外部編輯後 watcher/慳惰檢測捕獲 | `{old_config, new_config, config_file}` | 手改 `config.toml` |
+| `config.set` | 程式碼 / Dashboard 調 `setConfig()` | `{key, old_value, new_value}` | 單鍵寫入（模板生成、狀態記錄、執行時改配置） |
+| `config.updated` | 外部編輯後 watcher/慣性偵測捕獲 | `{old_config, new_config, config_file}` | 手改 `config.toml` |
 
-> `setConfig()` 預設**延遲 5 秒落盤**（合併多次寫入），`immediate=True` 立即寫。watcher 檢測到外部修改後只更新記憶體快取，**不會**把外部改變回寫檔案。
+> `setConfig()` 預設**延遲 5 秒落盤**（合併多次寫入），`immediate=True` 立即寫。watcher 檢測到外部修改後只更新記憶體緩存，**不會**把外部變動回寫檔案。
 
-**自動響應方清單**（兩類事件通常會都訂閱，響應內容一致）：
+**自動回應方清單**（兩類事件通常會都訂閱，回應內容一致）：
 
-| 元件 | 監聽 | 回應 |
+| 組件 | 監聽 | 回應 |
 |------|------|------|
-| Logger | `config.set` + `config.updated` | 等級/檔案/目錄分段/記憶體上限/格式/屏蔽等級重新應用（帶變更檢測，無變化不動） |
-| Scope | `config.updated` | 作用域綁定快取重建 |
+| Logger | `config.set` + `config.updated` | 級別/檔案/目錄分段/記憶體上限/格式/屏蔽等級重新應用（帶變更偵測，無變化不動） |
+| Scope | `config.updated` | 作用域綁定緩存重建 |
 | 命令系統 | `config.updated` | 前綴/大小寫/空格前綴/點名歸屬（`must_at_bot`、`ignore_other_mentions`）解析參數刷新，下一條訊息生效 |
 | 適配器併發 | `config.set` + `config.updated` | `handler_max_concurrency` 失效重建信號量 |
 | 主動 GC | `config.set` + `config.updated` | `proactive_gc_*` 即時重啟 GC 後台任務 |
-| 適配器 | 路由到 `on_config_update` | 各適配器 `on_config_update(old, new)` 回調 |
-| 模組 | 路由到 `on_config_update` | 各模組 `on_config_update(old, new)` 回調 |
-| 存儲 | `config.updated` | `use_global_db` 變更**僅告警**（需重啟） |
-| 路由 | `config.updated` | `cors.*` / `security.*` 變更**僅告警**（需重啟） |
+| 適配器 | 路由到 `on_config_update` | 各適配器 `on_config_update(old, new)` 回呼 |
+| 模組 | 路由到 `on_config_update` | 各模組 `on_config_update(old, new)` 回呼 |
+| 存儲 | `config.updated` | `use_global_db` 變更**僅警示**（需重啟） |
+| 路由 | `config.updated` | `cors.*` / `security.*` 變更**僅警示**（需重啟） |
 
 ## 配置讀取與刪除 API
 
@@ -229,7 +229,7 @@ sdk.config.delConfig("OneBot.deprecated_key", immediate=True)         # 立即�
 - 復用 `config.set` 事件廣播（`new_value=None`）：適配器 / 模組的
   `on_config_update` 等現有監聽方零改動即可感知刪除
 
-## 完整配置範例
+## 完整配置示例
 
 ```toml
 [ErisPulse.server]
@@ -240,7 +240,7 @@ ssl_certfile = ""
 ssl_keyfile = ""
 
 [ErisPulse.master]
-# users 支援兩種寫法（二選一）：
+# users 支持兩種寫法（二選一）：
 #   全局主人（所有平台生效）：users = ["123456", "789012"]
 #   按平台指定主人：users = { yunhu = ["123456"], telegram = ["789012"] }
 users = {}
@@ -275,7 +275,7 @@ prefix = "/"
 case_sensitive = true
 allow_space_prefix = false
 must_at_bot = false
-ignore_other_mentions = false
+ignore_other_mentions = true
 
 [ErisPulse.event.message]
 ignore_self = true
@@ -543,21 +543,23 @@ adapters = ["OldAdapter"]
 
 ## 存儲配置
 
-2.8.0 起存儲引擎支援三種異步後端，**API 完全一致、配置一鍵切換**：
+2.8.0 起存儲引擎支援三種非同步後端，**API 完全一致、配置一鍵切換**：
 
 | 後端 | 驅動 | 安裝 | 特點 |
 |------|------|------|------|
-| SQLite（預設） | aiosqlite | 開箱即用 | 零配置、單檔案、WAL 併發 |
+| SQLite（預設） | aiosqlite | 開箱即用 | 零設定、單檔案、WAL 併發 |
 | MySQL / MariaDB | aiomysql | `pip install ErisPulse[mysql]` | 已有 MySQL 基礎設施、多實例共享 |
 | PostgreSQL | asyncpg | `pip install ErisPulse[postgres]` | 事務能力強、高併發 |
 
 ```toml
 [ErisPulse.storage]
-backend = "sqlite"        # "sqlite"（預設）/ "mysql" / "postgres"
-use_global_db = false     # 僅 SQLite：使用包內全局資料庫 data/config.db
+backend = "sqlite"        # "sqlite"（預設）/ "mysql" / "postgres" / 已安裝的外部存儲後端
+use_global_db = false     # 僅 SQLite：使用套件內全域資料庫 data/config.db
 
 [ErisPulse.storage.sqlite]     # 僅 backend = "sqlite" 時生效
-busy_timeout = 5000       # 寫鎖等待上限（毫秒，PRAGMA busy_timeout）
+journal_mode = "WAL"           # 日誌模式：WAL / DELETE / TRUNCATE / PERSIST / MEMORY / OFF
+synchronous_mode = "NORMAL"    # 同步等級：NORMAL / FULL / EXTRA / OFF
+busy_timeout = 5000            # 寫鎖等待上限（毫秒，PRAGMA busy_timeout）
 
 [ErisPulse.storage.mysql]      # backend = "mysql" 時生效
 host = "127.0.0.1"
@@ -565,9 +567,9 @@ port = 3306
 user = "erispulse"
 password = ""
 database = "erispulse"
-# charset = "utf8mb4"
-# pool_min = 1
-# pool_max = 10
+charset = "utf8mb4"
+pool_min = 1
+pool_max = 10
 
 [ErisPulse.storage.postgres]   # backend = "postgres" 時生效
 host = "127.0.0.1"
@@ -575,24 +577,28 @@ port = 5432
 user = "erispulse"
 password = ""
 database = "erispulse"
-# pool_min = 1
-# pool_max = 10
+pool_min = 1
+pool_max = 10
 ```
 
-| 配置項目 | 類型 | 預設值 | 說明 |
+各後端的設定項由後端自身宣告，未設定的項目取預設值；連線參數的逐項說明見[存儲後端](../advanced/storage-backends.md#連線參數)。
+
+| 設定項 | 類型 | 預設值 | 說明 |
 |---------|------|---------|------|
-| backend | string | sqlite | 存儲後端：`sqlite` / `mysql` / `postgres`，切換零程式碼改動 |
-| use_global_db | boolean | false | 僅 SQLite：是否使用包內全局資料庫而非專案獨立資料庫 |
-| storage.sqlite.busy_timeout | int | 5000 | 僅 SQLite：寫鎖等待上限（毫秒，PRAGMA busy_timeout）；調大延長寫鎖排隊耐心，改動需重啟生效 |
-| storage.mysql.* | table | 見上 | MySQL 連接參數（host / port / user / password / database / charset / pool） |
-| storage.postgres.* | table | 見上 | PostgreSQL 連接參數（host / port / user / password / database / pool） |
+| backend | string | sqlite | 存儲後端註冊名：內建 `sqlite` / `mysql` / `postgres`，或已安裝的外部存儲後端；切換零程式碼變動 |
+| use_global_db | boolean | false | 僅 SQLite：是否使用套件內全域資料庫而非專案獨立資料庫 |
+| storage.sqlite.journal_mode | string | WAL | 僅 SQLite：日誌模式（不區分大小寫），`WAL` 支援併發讀寫；其餘取值與風險見[存儲後端](../advanced/storage-backends.md#連線參數) |
+| storage.sqlite.synchronous_mode | string | NORMAL | 僅 SQLite：同步等級（不區分大小寫），`NORMAL` 兼顧速度與安全 |
+| storage.sqlite.busy_timeout | int | 5000 | 僅 SQLite：寫鎖等待上限（毫秒，PRAGMA busy_timeout）；調大延長寫鎖排隊耐心，變動需重啟生效 |
+| storage.mysql.* | table | 見上 | MySQL 連線參數（host / port / user / password / database / charset / pool_min / pool_max） |
+| storage.postgres.* | table | 見上 | PostgreSQL 連線參數（host / port / user / password / database / pool_min / pool_max） |
 
 也支援環境變數覆蓋（Docker / 12-factor）：`ErisPulse.storage.postgres.host` → `ERISPULSE_STORAGE_POSTGRES_HOST`。
 
 > [!TIP]
-> - 連接參數變更後需重啟框架生效；連接池建立瞬時失敗會自動指數退避重試
+> - 連線參數變更後需重啟框架生效；連線池建立瞬時失敗會自動指數退避重試
 > - 切換後端前可用驗證腳本自檢：`python tests/devs/test_storage_backend_verify.py --backend mysql`
-> - 事務 / 方言差異 / 自定義後端等完整說明見[存儲後端](../advanced/storage-backends.md)
+> - 事務 / 方言差異 / 自訂後端等完整說明見[存儲後端](../advanced/storage-backends.md)
 
 ## Web 服務與路由配置
 
@@ -612,16 +618,16 @@ prefix = "/"
 case_sensitive = true
 allow_space_prefix = false
 must_at_bot = false
-ignore_other_mentions = false
+ignore_other_mentions = true
 ```
 
-| 配置項目 | 類型 | 預設值 | 說明 |
+| 配置項 | 類型 | 默認值 | 說明 |
 |---------|------|---------|------|
 | prefix | string | / | 命令前綴 |
 | case_sensitive | boolean | true | 是否區分大小寫（`/Help` 與 `/help` 是否為不同命令） |
 | allow_space_prefix | boolean | false | 是否允許空格作為前綴 |
 | must_at_bot | boolean | false | 是否必須@機器人才能觸發命令（私聊不受限制） |
-| ignore_other_mentions | boolean | false | 消息點名了其它帳號時是否不匹配命令。判定本帳號取 `self.user_id` 與 `self.account_id` 兩個口徑；點名集合只含帶 `user_id` 的 mention 段（`@全體成員` 等廣播式 @ 不計入），未點名、點名本帳號的訊息照常匹配；私聊不受限制 |
+| ignore_other_mentions | boolean | true | 消息以 @ 其它帳戶開頭時不匹配命令，只看消息開頭的 @（首個文本段之前的 mention 段）：`@實例B /help` 不觸發本實例，而 `/ban @某人` 這類把 @ 當命令參數的消息不受影響。判定本帳戶取 `self.user_id` 與 `self.account_id` 兩個身份；點名集合只含帶 `user_id` 的 mention 段（`@全體成員` 等廣播式 @ 不計入），未點名、點名本帳戶的消息照常匹配；事件未攜帶 `self` 字段（適配器未產出）時不做此判定，保持放行；私聊不受限制 |
 
 ### 消息配置
 
@@ -630,11 +636,11 @@ ignore_other_mentions = false
 ignore_self = true
 ```
 
-| 配置項目 | 類型 | 預設值 | 說明 |
+| 配置項 | 類型 | 默認值 | 說明 |
 |---------|------|---------|------|
-| ignore_self | boolean | true | 是否忽略機器人的自己的訊息 |
+| ignore_self | boolean | true | 是否忽略機器人自己的消息 |
 
-> 事件去重共三層，各管一類重複：`event_dedupe`（framework，相同事件 id 的重複投遞）→ `ignore_self`（本節，機器人自身訊息）→ `cross_account_policy`（framework，多帳號同群的內容級副本）。分層職責詳見[適配器核心概念](../developer-guide/adapters/core-concepts.md)。
+> 事件去重共三層，各管一類重複：`event_dedupe`（framework，相同事件 id 的重複投遞）→ `ignore_self`（本節，機器人自身消息）→ `cross_account_policy`（framework，多帳戶同群的內容級副本）。分層職責詳見[適配器核心概念](../developer-guide/adapters/core-concepts.md)。
 
 ## 會話收件箱配置（transcript）
 
@@ -654,6 +660,31 @@ self_echo = "bot"
 | self_echo | string | bot | 入站 bot 回聲（`self.user_id == user_id`，如 OneBot `report-self-message`）處理：`bot` = 記為 bot 並標記 `meta.self_echo`；`skip` = 不記錄；`user` = 記為 user（旧行為） |
 
 > 保留策略的風險與審計見 [會話收件箱](../advanced/transcript.md)；歸因字段（`sender` / `meta`）與出站歸屬（`meta.module`）同見該文件。
+
+## 事件日誌配置（records）
+
+```toml
+[ErisPulse.records]
+enabled = true
+api = true
+connection = true
+events = true
+meta_events = false
+max_rows = 5000
+ttl_hours = 72.0
+```
+
+| 配置項目 | 類型 | 預設值 | 說明 |
+|---------|------|---------|------|
+| enabled | boolean | true | 事件日誌總開關（關閉後 API / 連接 / 入站事件均不寫入資料庫） |
+| api | boolean | true | 適配器 API 呼叫記錄（動作 / 狀態 / 耗時 / 脫敏參數摘要） |
+| connection | boolean | true | 連接狀態記錄（適配器與 Bot 上下線、WebSocket 連線斷開） |
+| events | boolean | true | 入站非訊息事件記錄（notice / request 等；訊息正文在收件箱） |
+| meta_events | boolean | false | meta 心跳類事件歸檔（資料量大，預設關閉） |
+| max_rows | int | 5000 | 全表保留行數上限（保留最新；0 = 不按筆數裁剪） |
+| ttl_hours | float | 72.0 | 全局過期時長（小時，0 = 永不過期） |
+
+> 表結構、脫敏契約與面板時間線對接見 [事件日誌](../advanced/records.md)。
 
 ## 國際化配置
 

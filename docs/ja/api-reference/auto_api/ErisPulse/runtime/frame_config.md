@@ -101,6 +101,36 @@ framework 节默认值（FrameworkConfig 声明折叠，结果缓存）
 ---
 
 
+### `_loaded_storage_package() -> ModuleType | None`
+
+**内部方法** 已导入的 Core.storage 包；未导入时返回 None（不触发导入）
+
+---
+
+
+### `_backend_registry_revision() -> int`
+
+**内部方法** 存储后端注册表版本号（Core.storage 未导入时为 0）
+
+---
+
+
+### `_fold_backend_defaults(storage_section: dict[str, Any]) -> dict[str, Any]`
+
+**内部方法**
+storage 节并入已注册后端声明的配置默认值（已有值优先，仅补缺失项）
+
+每个后端的字段默认值落在 ``storage.<后端名>`` 子表：子表不存在时整表补入，
+已存在时逐字段补缺失项。只读取已导入的 ``Core.storage`` 包，不触发其导入
+——包未导入（Core 装配窗口内）或尚无后端声明时只返回节级键。
+
+- **storage_section** (`storage`): 节（节级键 + 已有的后端子表）
+
+**返回值**: 新字典
+
+---
+
+
 ### `_invalidate_merged_snapshot() -> None`
 
 **内部方法** 配置变更时失效合并快照模板（下次调用重建）
@@ -112,7 +142,7 @@ framework 节默认值（FrameworkConfig 声明折叠，结果缓存）
 
 **内部方法**
 订阅配置变更事件失效快照模板（外部经 config.setConfig 写入框架节时，
-update/set_erispulse 系列函数之外的写路径由此兜底失效）
+update/set_erispulse 系列函数之外的写路径由此兜底失效）；幂等
 
 ---
 

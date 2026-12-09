@@ -84,12 +84,35 @@ PostgreSQL 方言实现
 ---
 
 
+### `class PostgresConfig(BaseConfig)`
+
+PostgreSQL 连接参数（声明式）
+
+配置节 ``[ErisPulse.storage.postgres]``；字段即表单，Dashboard / CLI
+按本类渲染，框架按本类合并默认值。
+
+
 ### `class PostgresStorage(_SingletonMixin, SQLStorageBase)`
 
 PostgresStorage 类提供相关功能。
 
 
+#### 嵌套类
+
+
+##### `class I18nClass(BaseI18n)`
+
+PostgreSQL 后端配置项描述（``core.storage.cfg.postgres.*``，属性名即字段名）
+
+
 #### 方法列表
+
+
+##### `_connection_params(cfg: PostgresConfig) -> dict[str, Any]`（staticmethod）
+
+**内部方法** 由配置实例取建连参数（数值字段转 int）
+
+---
 
 
 ##### `_check_config_changed() -> str | None`
@@ -165,6 +188,23 @@ PostgresStorage 类提供相关功能。
 ##### `async _rollback_txn(conn: Any, handle: Any = None) -> None`
 
 **内部方法** ROLLBACK
+
+---
+
+
+##### `_sanitize_params(params: Any) -> Any`（staticmethod）
+
+**内部方法**
+剥离字符串参数中的 NUL 字节（0x00）
+
+PostgreSQL 的 text/varchar 不接受 0x00，收到即整条语句报
+``invalid byte sequence for encoding "UTF8": 0x00``；而同一条消息
+写入 sqlite / mysql 正常。协议侧透传的原始内容（如个别平台的二进制
+残片）可能带 NUL，在进入驱动前统一剥除，避免整行业务数据写失败。
+
+- **params**: 参数列表，或 ``dml_multi`` 的参数行列表
+
+**返回值**: 清理后的参数（无 NUL 时原对象返回，避免多余分配）
 
 ---
 

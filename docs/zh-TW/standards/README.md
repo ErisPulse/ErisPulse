@@ -1,11 +1,11 @@
 # 技術標準
 
 > [!TIP]
-> **什麼時候需要讀這篇**：當你在開發或修改適配器，需要確認事件轉換、API 回應、傳送方法等是否符合 ErisPulse 跨平台標準時，從本目錄找對應規範對照。不確定從哪篇開始時，先讀下方總綱。
+> **什麼時候需要閱讀這篇**：當你在開發或修改適配器，需要確認事件轉換、API 回應、發送方法等是否符合 ErisPulse 跨平台標準時，從本目錄找對應規範對照。不確定從哪篇開始時，先讀下方總綱。
 
-> **總綱**：[適配器標準化指南](standardization-guide.md) —— 標準化原則、標準地圖、命名規則、差異處理模式與開發者 Checklist。新適配器/新能力請先讀它。
+> **總綱**：[適配器標準化指南](standardization-guide.md) —— OB12 基線、共享擴展與平台擴展的分層，擴展宣告、發布和演進流程，以及開發者 Checklist。新適配器/新能力請先讀它。
 
-本文件包含 ErisPulse 的技術標準規範，確保各元件間的一致性和相容性。
+本文檔包含 ErisPulse 的技術標準規範，確保各組件間的一致性和相容性。
 
 ## 標準文件列表
 
@@ -87,20 +87,20 @@ ErisPulse 採用 OneBot12 作為核心事件標準，並在此基礎上進行了
 
 - [ ] 所有標準字段已正確映射
 - [ ] 平台特有字段已添加前綴
-- [ ] 時間戳已轉換為10位秒級
+- [ ] 時間戳以秒為單位並保留小數精度，不按十位整數截斷
 - [ ] 原始數據保存在 {platform}_raw
 - [ ] 原始事件類型保存在 {platform}_raw_type
 - [ ] 消息段的 alt_message 已生成
 - [ ] 請求事件包含 request_id 字段
 
-### API 响應
+### API 回應
 
 - [ ] 包含 status 字段
 - [ ] 包含 retcode 字段
 - [ ] 包含 data 字段
 - [ ] 包含 message_id 字段
 - [ ] 包含 message 字段
-- [ ] 返回碼遵循 OneBot12 規範
+- [ ] 回傳碼遵循 OneBot12 規範
 
 ### 發送方法命名
 
@@ -112,19 +112,19 @@ ErisPulse 採用 OneBot12 作為核心事件標準，並在此基礎上進行了
 ### 媒體發送（Image / Voice / Video / File）
 
 - [ ] `file` 參數必須形態全部支援：HTTP(S) URL / 本地路徑 / `bytes`
-- [ ] `file` 參數應當形態盡量支援：`file://` URI / Base64 / Data URI（無法支援時按降級階梯返回 `retcode=10002`）
+- [ ] `file` 參數應當形態盡量支援：`file://` URI / Base64 / Data URI（無法支援時按降級階梯回傳 `retcode=10002`）
 - [ ] 形態判定順序符合規範（bytes → URL → `file://` → 路徑）
 - [ ] `File` 的檔案名按推導順序生成（顯式 `filename` > URL basename > 路徑 basename > 平台預設）
 - [ ] 平台媒體限制已在適配器文件中聲明
 - [ ] 不支援的媒體類型按降級階梯處理（近緣類型降級或 `retcode=10002`，不拋異常、不靜默丟棄）
 
-> 詳細協議見 [發送方法規範 §2.1](send-method-spec.md#21-%E5%AA%92%E9%AB%94%E6%B6%88%E6%81%AF%E5%8F%91%E9%80%81%E5%8D%8F%E8%AE%AEimage--voice--video--file)
+> 詳細協議見 [發送方法規範 §2.1](send-method-spec.md#21-媒體消息發送協議image--voice--video--file)
 
 ### 請求操作
 
 - [ ] Request 內部類已重寫 _do_accept / _do_reject（公開入口 accept()/reject() 勿重寫）
-- [ ] 操作返回標準 API 响應格式
-- [ ] 不支援的操作返回 retcode=10002
+- [ ] 操作回傳標準 API 回應格式
+- [ ] 不支援的操作回傳 retcode=10002
 
 ## 相關文件
 

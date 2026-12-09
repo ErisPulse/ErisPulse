@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2073,
+  "total_keywords": 2086,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -18,6 +18,14 @@
         "title": "0. Keyword Conventions"
       }
     ],
+    "1. BaseAdapter Layer (Most Cases Do Not Need to Override)": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 447,
+        "level": 3,
+        "title": "1. BaseAdapter Layer (Most Cases Do Not Need to Override)"
+      }
+    ],
     "1. Basic Information Section": [
       {
         "document": "platform-guide/maintain-notes.md",
@@ -26,12 +34,12 @@
         "title": "1. Basic Information Section"
       }
     ],
-    "1. CLI run command (development/simple deployment, recommended)": [
+    "1. CLI run Command (Development/Simple Deployment, Recommended)": [
       {
         "document": "advanced/startup.md",
-        "line": 421,
+        "line": 420,
         "level": 4,
-        "title": "1. CLI run command (development/simple deployment, recommended)"
+        "title": "1. CLI run Command (Development/Simple Deployment, Recommended)"
       }
     ],
     "1. Categorized Exception Handling": [
@@ -88,12 +96,12 @@
         "title": "1. Create Dockerfile"
       }
     ],
-    "1. Create a Project": [
+    "1. Create Project": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 50,
         "level": 3,
-        "title": "1. Create a Project"
+        "title": "1. Create Project"
       }
     ],
     "1. Declarative Configuration (Recommended)": [
@@ -107,7 +115,7 @@
     "1. Design Background": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 14,
+        "line": 15,
         "level": 2,
         "title": "1. Design Background"
       }
@@ -152,14 +160,6 @@
         "title": "1. Health Check (GET)"
       }
     ],
-    "1. I Want to Use a Robot": [
-      {
-        "document": "README.md",
-        "line": 20,
-        "level": 3,
-        "title": "1. I Want to Use a Robot"
-      }
-    ],
     "1. Implementing Connection Retry": [
       {
         "document": "developer-guide/adapters/best-practices.md",
@@ -176,12 +176,12 @@
         "title": "1. Maintain Platform Feature Documentation"
       }
     ],
-    "1. Missing the `{platform}_raw` Field": [
+    "1. Missing `{platform}_raw` Field": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 350,
+        "line": 366,
         "level": 3,
-        "title": "1. Missing the `{platform}_raw` Field"
+        "title": "1. Missing `{platform}_raw` Field"
       }
     ],
     "1. Must Return a Task Object": [
@@ -251,7 +251,7 @@
     "1. Standardization Principles": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 13,
+        "line": 10,
         "level": 2,
         "title": "1. Standardization Principles"
       }
@@ -270,14 +270,6 @@
         "line": 259,
         "level": 3,
         "title": "1. Strictly Follow the OneBot12 Standard"
-      }
-    ],
-    "1. The BaseAdapter Level (No Override Needed in Most Cases)": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 455,
-        "level": 3,
-        "title": "1. The BaseAdapter Level (No Override Needed in Most Cases)"
       }
     ],
     "1. Unit Tests": [
@@ -358,12 +350,20 @@
         "title": "1. When to Send Meta Events"
       }
     ],
-    "1.1 Receive Types && Send Types": [
+    "1.1 Contract Layering": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 19,
+        "level": 3,
+        "title": "1.1 Contract Layering"
+      }
+    ],
+    "1.1 Receive Type vs. Send Type": [
       {
         "document": "standards/session-types.md",
         "line": 10,
         "level": 3,
-        "title": "1.1 Receive Types && Send Types"
+        "title": "1.1 Receive Type vs. Send Type"
       }
     ],
     "1.1 Standard Send Methods": [
@@ -382,12 +382,12 @@
         "title": "1.2 Chained Modifier Methods"
       }
     ],
-    "1.2 Type Mapping Relationships": [
+    "1.2 Type Mapping Relationship": [
       {
         "document": "standards/session-types.md",
         "line": 17,
         "level": 3,
-        "title": "1.2 Type Mapping Relationships"
+        "title": "1.2 Type Mapping Relationship"
       }
     ],
     "1.3 Protocol Methods": [
@@ -414,26 +414,26 @@
         "title": "10. Adapter Implementation Checklist"
       }
     ],
-    "10. FAQ": [
+    "10. Common Questions": [
       {
         "document": "standards/session-types.md",
         "line": 343,
         "level": 2,
-        "title": "10. FAQ"
+        "title": "10. Common Questions"
       }
     ],
-    "10. Related Documentation": [
+    "10. Related Documents": [
       {
         "document": "standards/event-conversion.md",
-        "line": 580,
+        "line": 597,
         "level": 2,
-        "title": "10. Related Documentation"
+        "title": "10. Related Documents"
       }
     ],
     "10. SSE (Server-Sent Events) Support": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 573,
+        "line": 565,
         "level": 3,
         "title": "10. SSE (Server-Sent Events) Support"
       }
@@ -446,12 +446,12 @@
         "title": "11. MessageBuilder — Adapter-Side Notes"
       }
     ],
-    "11. Related Documentation": [
+    "11. Related Documents": [
       {
         "document": "standards/session-types.md",
         "line": 365,
         "level": 2,
-        "title": "11. Related Documentation"
+        "title": "11. Related Documents"
       }
     ],
     "12. Related Documents": [
@@ -537,7 +537,7 @@
     "2. Create pyproject.toml": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 80,
+        "line": 78,
         "level": 3,
         "title": "2. Create pyproject.toml"
       }
@@ -558,18 +558,10 @@
         "title": "2. Event Object"
       }
     ],
-    "2. I Want to Develop Modules / Adapters": [
-      {
-        "document": "README.md",
-        "line": 35,
-        "level": 3,
-        "title": "2. I Want to Develop Modules / Adapters"
-      }
-    ],
     "2. Incorrect Timestamp Format": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 359,
+        "line": 375,
         "level": 3,
         "title": "2. Incorrect Timestamp Format"
       }
@@ -690,6 +682,14 @@
         "title": "2. Response Standardization"
       }
     ],
+    "2. Send Inner Class (Most Cases Do Not Need to Override)": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 478,
+        "level": 3,
+        "title": "2. Send Inner Class (Most Cases Do Not Need to Override)"
+      }
+    ],
     "2. Sending Meta Events": [
       {
         "document": "developer-guide/adapters/best-practices.md",
@@ -709,7 +709,7 @@
     "2. Standard Field Requirements": [
       {
         "document": "standards/event-conversion.md",
-        "line": 13,
+        "line": 14,
         "level": 2,
         "title": "2. Standard Field Requirements"
       }
@@ -717,7 +717,7 @@
     "2. Standard Map": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 28,
+        "line": 30,
         "level": 2,
         "title": "2. Standard Map"
       }
@@ -762,18 +762,10 @@
         "title": "2. Supported Message Sending Types"
       }
     ],
-    "2. The Send Inner Class (No Override Needed in Most Cases)": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 486,
-        "level": 3,
-        "title": "2. The Send Inner Class (No Override Needed in Most Cases)"
-      }
-    ],
     "2. Three Parallel DSL Layers": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 28,
+        "line": 29,
         "level": 2,
         "title": "2. Three Parallel DSL Layers"
       }
@@ -802,12 +794,12 @@
         "title": "2. Use Decorator to Register a Single Method"
       }
     ],
-    "2. systemd (Linux servers)": [
+    "2. systemd (Linux Server)": [
       {
         "document": "advanced/startup.md",
-        "line": 448,
+        "line": 447,
         "level": 4,
-        "title": "2. systemd (Linux servers)"
+        "title": "2. systemd (Linux Server)"
       }
     ],
     "2.0.x → 2.5.0 (Production Readiness Threshold)": [
@@ -816,6 +808,14 @@
         "line": 8,
         "level": 2,
         "title": "2.0.x → 2.5.0 (Production Readiness Threshold)"
+      }
+    ],
+    "2.1 Basic Fields": [
+      {
+        "document": "standards/event-conversion.md",
+        "line": 16,
+        "level": 3,
+        "title": "2.1 Basic Fields"
       }
     ],
     "2.1 Media Message Sending Protocol (`Image` / `Voice` / `Video` / `File`)": [
@@ -832,14 +832,6 @@
         "line": 38,
         "level": 3,
         "title": "2.1 OneBot12 Standard Types"
-      }
-    ],
-    "2.1 Required Fields": [
-      {
-        "document": "standards/event-conversion.md",
-        "line": 15,
-        "level": 3,
-        "title": "2.1 Required Fields"
       }
     ],
     "2.1 Standard Fields": [
@@ -930,18 +922,18 @@
         "title": "2.2 @User Parameter Specification"
       }
     ],
-    "2.2 ErisPulse Extension Types": [
+    "2.2 ErisPulse Extended Types": [
       {
         "document": "standards/session-types.md",
-        "line": 61,
+        "line": 62,
         "level": 3,
-        "title": "2.2 ErisPulse Extension Types"
+        "title": "2.2 ErisPulse Extended Types"
       }
     ],
     "2.2 Message Event Fields": [
       {
         "document": "standards/event-conversion.md",
-        "line": 35,
+        "line": 38,
         "level": 3,
         "title": "2.2 Message Event Fields"
       }
@@ -957,7 +949,7 @@
     "2.3 Notice Event Fields": [
       {
         "document": "standards/event-conversion.md",
-        "line": 44,
+        "line": 47,
         "level": 3,
         "title": "2.3 Notice Event Fields"
       }
@@ -989,7 +981,7 @@
     "2.4 Request Event Fields": [
       {
         "document": "standards/event-conversion.md",
-        "line": 51,
+        "line": 54,
         "level": 3,
         "title": "2.4 Request Event Fields"
       }
@@ -1074,18 +1066,18 @@
         "title": "3. Conditional Handling"
       }
     ],
-    "3. Create the Adapter Main Class": [
+    "3. Create Adapter Main Class": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 103,
+        "line": 101,
         "level": 3,
-        "title": "3. Create the Adapter Main Class"
+        "title": "3. Create Adapter Main Class"
       }
     ],
     "3. Docker / docker-compose": [
       {
         "document": "advanced/startup.md",
-        "line": 461,
+        "line": 460,
         "level": 4,
         "title": "3. Docker / docker-compose"
       }
@@ -1093,7 +1085,7 @@
     "3. Event Format Examples": [
       {
         "document": "standards/event-conversion.md",
-        "line": 65,
+        "line": 71,
         "level": 2,
         "title": "3. Event Format Examples"
       }
@@ -1138,14 +1130,6 @@
         "title": "3. Heartbeat Keepalive and Meta Heartbeat"
       }
     ],
-    "3. I Want to Deeply Understand the Principles": [
-      {
-        "document": "README.md",
-        "line": 47,
-        "level": 3,
-        "title": "3. I Want to Deeply Understand the Principles"
-      }
-    ],
     "3. Improve Code Quality": [
       {
         "document": "standards/README.md",
@@ -1154,12 +1138,12 @@
         "title": "3. Improve Code Quality"
       }
     ],
-    "3. Missing the `self` Field": [
+    "3. Missing `self` Field": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 373,
+        "line": 389,
         "level": 3,
-        "title": "3. Missing the `self` Field"
+        "title": "3. Missing `self` Field"
       }
     ],
     "3. Outbound Action Rejected When Troubleshooting": [
@@ -1210,6 +1194,14 @@
         "title": "3. Request DSL"
       }
     ],
+    "3. Request Inner Class (Most Cases Do Not Need to Override)": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 502,
+        "level": 3,
+        "title": "3. Request Inner Class (Most Cases Do Not Need to Override)"
+      }
+    ],
     "3. Resource Management": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -1229,7 +1221,7 @@
     "3. Standard Action List": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 45,
+        "line": 46,
         "level": 2,
         "title": "3. Standard Action List"
       }
@@ -1237,7 +1229,7 @@
     "3. Standardization Workflow (How New Capabilities Enter the Standard)": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 40,
+        "line": 42,
         "level": 2,
         "title": "3. Standardization Workflow (How New Capabilities Enter the Standard)"
       }
@@ -1256,14 +1248,6 @@
         "line": 349,
         "level": 3,
         "title": "3. Support Platform-Specific Methods"
-      }
-    ],
-    "3. The Request Inner Class (No Override Needed in Most Cases)": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 510,
-        "level": 3,
-        "title": "3. The Request Inner Class (No Override Needed in Most Cases)"
       }
     ],
     "3. Trigger Build": [
@@ -1301,7 +1285,7 @@
     "3.1 Message Event (message)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 67,
+        "line": 73,
         "level": 3,
         "title": "3.1 Message Event (message)"
       }
@@ -1309,17 +1293,17 @@
     "3.1 Naming Rules": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 62,
+        "line": 60,
         "level": 3,
         "title": "3.1 Naming Rules"
       }
     ],
-    "3.1 User-Related": [
+    "3.1 User-related": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 47,
+        "line": 48,
         "level": 3,
-        "title": "3.1 User-Related"
+        "title": "3.1 User-related"
       }
     ],
     "3.2 Common Platform Mapping Examples": [
@@ -1330,12 +1314,12 @@
         "title": "3.2 Common Platform Mapping Examples"
       }
     ],
-    "3.2 Group-Related": [
+    "3.2 Group-related": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 55,
+        "line": 56,
         "level": 3,
-        "title": "3.2 Group-Related"
+        "title": "3.2 Group-related"
       }
     ],
     "3.2 Method List": [
@@ -1349,7 +1333,7 @@
     "3.2 Notice Event (notice)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 100,
+        "line": 108,
         "level": 3,
         "title": "3.2 Notice Event (notice)"
       }
@@ -1357,7 +1341,7 @@
     "3.2 Parameter and Return Rules": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 74,
+        "line": 73,
         "level": 3,
         "title": "3.2 Parameter and Return Rules"
       }
@@ -1370,10 +1354,18 @@
         "title": "3.2 Return Code Specification"
       }
     ],
+    "3.3 Extension Declaration and Evolution": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 80,
+        "level": 3,
+        "title": "3.3 Extension Declaration and Evolution"
+      }
+    ],
     "3.3 Message Management": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 66,
+        "line": 67,
         "level": 3,
         "title": "3.3 Message Management"
       }
@@ -1381,7 +1373,7 @@
     "3.3 Request Event (request)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 121,
+        "line": 130,
         "level": 3,
         "title": "3.3 Request Event (request)"
       }
@@ -1394,12 +1386,12 @@
         "title": "3.3 Return Value Format"
       }
     ],
-    "3.4 Guild-Related": [
+    "3.4 Guild-related": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 74,
+        "line": 75,
         "level": 3,
-        "title": "3.4 Guild-Related"
+        "title": "3.4 Guild-related"
       }
     ],
     "3.5 File Resource Operations": [
@@ -1410,28 +1402,28 @@
         "title": "3.5 File Resource Operations"
       }
     ],
-    "3.5.1 Fragmented Transfer (Large Files, Within the Degraded Scope Above)": [
+    "3.5.1 Fragmented Transfer (for large files)": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 122,
+        "line": 116,
         "level": 4,
-        "title": "3.5.1 Fragmented Transfer (Large Files, Within the Degraded Scope Above)"
+        "title": "3.5.1 Fragmented Transfer (for large files)"
       }
     ],
     "3.6 Meta Actions": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 156,
+        "line": 149,
         "level": 3,
         "title": "3.6 Meta Actions"
       }
     ],
-    "3.7 Generic Extension Actions": [
+    "3.7 General Extension Actions": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 167,
+        "line": 160,
         "level": 3,
-        "title": "3.7 Generic Extension Actions"
+        "title": "3.7 General Extension Actions"
       }
     ],
     "3xxxx Execution Error": [
@@ -1477,17 +1469,9 @@
     "4. Difference Handling Patterns (Adapter Layer)": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 81,
+        "line": 100,
         "level": 2,
         "title": "4. Difference Handling Patterns (Adapter Layer)"
-      }
-    ],
-    "4. Ecosystem and Official Client": [
-      {
-        "document": "README.md",
-        "line": 94,
-        "level": 3,
-        "title": "4. Ecosystem and Official Client"
       }
     ],
     "4. Event Convenience Methods": [
@@ -1509,7 +1493,7 @@
     "4. Implement Required Methods": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 151,
+        "line": 145,
         "level": 3,
         "title": "4. Implement Required Methods"
       }
@@ -1533,7 +1517,7 @@
     "4. Message Segment Standard": [
       {
         "document": "standards/event-conversion.md",
-        "line": 142,
+        "line": 152,
         "level": 2,
         "title": "4. Message Segment Standard"
       }
@@ -1546,12 +1530,12 @@
         "title": "4. Modules"
       }
     ],
-    "4. PM2 (Node ecosystem operations)": [
+    "4. PM2 (Node Ecosystem Operations)": [
       {
         "document": "advanced/startup.md",
-        "line": 474,
+        "line": 473,
         "level": 4,
-        "title": "4. PM2 (Node ecosystem operations)"
+        "title": "4. PM2 (Node Ecosystem Operations)"
       }
     ],
     "4. Parameter Naming Convention": [
@@ -1589,23 +1573,23 @@
     "4. Usage": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 173,
+        "line": 166,
         "level": 2,
         "title": "4. Usage"
       }
     ],
-    "4. Using Non-Standard Values for detail_type": [
+    "4. Using Non-standard `detail_type` Values": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 384,
+        "line": 400,
         "level": 3,
-        "title": "4. Using Non-Standard Values for detail_type"
+        "title": "4. Using Non-standard `detail_type` Values"
       }
     ],
     "4.1 Basic Calls": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 175,
+        "line": 168,
         "level": 3,
         "title": "4.1 Basic Calls"
       }
@@ -1637,23 +1621,23 @@
     "4.1 Standard Message Segments": [
       {
         "document": "standards/event-conversion.md",
-        "line": 144,
+        "line": 154,
         "level": 3,
         "title": "4.1 Standard Message Segments"
       }
     ],
-    "4.1.1 keyboard Button/Inline Keyboard Segment (Cross-Platform Universal)": [
+    "4.1.1 Keyboard / Inline Keyboard Segment (Cross-platform Universal)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 192,
+        "line": 201,
         "level": 3,
-        "title": "4.1.1 keyboard Button/Inline Keyboard Segment (Cross-Platform Universal)"
+        "title": "4.1.1 Keyboard / Inline Keyboard Segment (Cross-platform Universal)"
       }
     ],
     "4.2 Platform Extension Message Segments": [
       {
         "document": "standards/event-conversion.md",
-        "line": 230,
+        "line": 239,
         "level": 3,
         "title": "4.2 Platform Extension Message Segments"
       }
@@ -1661,7 +1645,7 @@
     "4.2 Specifying a Bot Account (Multi-Account Mode)": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 194,
+        "line": 187,
         "level": 3,
         "title": "4.2 Specifying a Bot Account (Multi-Account Mode)"
       }
@@ -1677,7 +1661,7 @@
     "4.3 Platform Extension Actions": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 201,
+        "line": 194,
         "level": 3,
         "title": "4.3 Platform Extension Actions"
       }
@@ -1693,7 +1677,7 @@
     "4.4 Using in Event Handlers": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 211,
+        "line": 204,
         "level": 3,
         "title": "4.4 Using in Event Handlers"
       }
@@ -1701,7 +1685,7 @@
     "5. Adapter Implementation": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 228,
+        "line": 221,
         "level": 2,
         "title": "5. Adapter Implementation"
       }
@@ -1720,6 +1704,14 @@
         "line": 169,
         "level": 2,
         "title": "5. Automatic Type Inference"
+      }
+    ],
+    "5. Bidirectional Consistency": [
+      {
+        "document": "developer-guide/adapters/converter.md",
+        "line": 404,
+        "level": 3,
+        "title": "5. Bidirectional Consistency"
       }
     ],
     "5. Bot Status Query": [
@@ -1757,25 +1749,17 @@
     "5. Handling Unknown Events": [
       {
         "document": "standards/event-conversion.md",
-        "line": 247,
+        "line": 256,
         "level": 2,
         "title": "5. Handling Unknown Events"
       }
     ],
-    "5. I Want to Contribute to ErisPulse": [
-      {
-        "document": "README.md",
-        "line": 109,
-        "level": 3,
-        "title": "5. I Want to Contribute to ErisPulse"
-      }
-    ],
-    "5. Implement the Send Class": [
+    "5. Implement Send Class": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 208,
+        "line": 202,
         "level": 3,
-        "title": "5. Implement the Send Class"
+        "title": "5. Implement Send Class"
       }
     ],
     "5. Initialize Modules": [
@@ -1786,12 +1770,12 @@
         "title": "5. Initialize Modules"
       }
     ],
-    "5. Interactive Component Standards": [
+    "5. Interaction Component Standard": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 96,
+        "line": 115,
         "level": 2,
-        "title": "5. Interactive Component Standards"
+        "title": "5. Interaction Component Standard"
       }
     ],
     "5. Return Value Convention": [
@@ -1800,14 +1784,6 @@
         "line": 287,
         "level": 2,
         "title": "5. Return Value Convention"
-      }
-    ],
-    "5. Round-Trip Consistency": [
-      {
-        "document": "developer-guide/adapters/converter.md",
-        "line": 388,
-        "level": 3,
-        "title": "5. Round-Trip Consistency"
       }
     ],
     "5. User Usage": [
@@ -1821,17 +1797,17 @@
     "5. supervisord": [
       {
         "document": "advanced/startup.md",
-        "line": 482,
+        "line": 481,
         "level": 4,
         "title": "5. supervisord"
       }
     ],
-    "5.1 Component Inventory and Status": [
+    "5.1 Component List and Status": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 98,
+        "line": 117,
         "level": 3,
-        "title": "5.1 Component Inventory and Status"
+        "title": "5.1 Component List and Status"
       }
     ],
     "5.1 Converter Requirements": [
@@ -1845,7 +1821,7 @@
     "5.1 Default Behavior (Zero Configuration)": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 230,
+        "line": 223,
         "level": 3,
         "title": "5.1 Default Behavior (Zero Configuration)"
       }
@@ -1869,7 +1845,7 @@
     "5.2 Overriding Standard Methods (Mapping to Platform-Native APIs)": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 245,
+        "line": 238,
         "level": 3,
         "title": "5.2 Overriding Standard Methods (Mapping to Platform-Native APIs)"
       }
@@ -1901,7 +1877,7 @@
     "5.2 keyboard Buttons/Inline Keyboard": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 110,
+        "line": 128,
         "level": 3,
         "title": "5.2 keyboard Buttons/Inline Keyboard"
       }
@@ -1914,12 +1890,12 @@
         "title": "5.3 Framework Extension Return Codes (Customization of Last Three Digits in 34xxx Platform Error Segment)"
       }
     ],
-    "5.3 Interaction Callback Events (After a Button Click)": [
+    "5.3 Interaction Callback Events (After Button Click)": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 152,
+        "line": 170,
         "level": 3,
-        "title": "5.3 Interaction Callback Events (After a Button Click)"
+        "title": "5.3 Interaction Callback Events (After Button Click)"
       }
     ],
     "5.3 Request Type Context Retention (Required for Heterogeneous Endpoints)": [
@@ -1933,7 +1909,7 @@
     "5.3 Unsupported Actions": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 287,
+        "line": 280,
         "level": 3,
         "title": "5.3 Unsupported Actions"
       }
@@ -1994,12 +1970,12 @@
         "title": "5.4 Platform Does Not Support Request Operations"
       }
     ],
-    "5.4 select Dropdown (Reserved)": [
+    "5.4 select Dropdown Selection (Reserved)": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 188,
+        "line": 206,
         "level": 3,
-        "title": "5.4 select Dropdown (Reserved)"
+        "title": "5.4 select Dropdown Selection (Reserved)"
       }
     ],
     "5.5 Summary: Send and Request in Parallel": [
@@ -2010,12 +1986,12 @@
         "title": "5.5 Summary: Send and Request in Parallel"
       }
     ],
-    "5.5 card Card (Reserved, Standardization Deferred)": [
+    "5.5 card Cards (Reserved, Postponed Standardization)": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 209,
+        "line": 225,
         "level": 3,
-        "title": "5.5 card Card (Reserved, Standardization Deferred)"
+        "title": "5.5 card Cards (Reserved, Postponed Standardization)"
       }
     ],
     "5.6 Adapter `__init__` Considerations": [
@@ -2045,7 +2021,7 @@
     "6. Extension Naming Convention": [
       {
         "document": "standards/event-conversion.md",
-        "line": 265,
+        "line": 278,
         "level": 2,
         "title": "6. Extension Naming Convention"
       }
@@ -2053,17 +2029,17 @@
     "6. Future Candidates (Roadmap)": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 219,
+        "line": 236,
         "level": 2,
         "title": "6. Future Candidates (Roadmap)"
       }
     ],
-    "6. Implement the Converter": [
+    "6. Implement Converter": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 266,
+        "line": 260,
         "level": 3,
-        "title": "6. Implement the Converter"
+        "title": "6. Implement Converter"
       }
     ],
     "6. Notes": [
@@ -2077,7 +2053,7 @@
     "6. Pure Python Custom Supervisor": [
       {
         "document": "advanced/startup.md",
-        "line": 491,
+        "line": 490,
         "level": 4,
         "title": "6. Pure Python Custom Supervisor"
       }
@@ -2085,7 +2061,7 @@
     "6. Response Format": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 306,
+        "line": 299,
         "level": 2,
         "title": "6. Response Format"
       }
@@ -2098,12 +2074,12 @@
         "title": "6. Reverse Conversion Convention (OneBot12 → Platform)"
       }
     ],
-    "6. Start Routing Server": [
+    "6. Start Router Server": [
       {
         "document": "advanced/startup.md",
         "line": 198,
         "level": 3,
-        "title": "6. Start Routing Server"
+        "title": "6. Start Router Server"
       }
     ],
     "6.1 Conversion Model": [
@@ -2117,7 +2093,7 @@
     "6.1 Field Naming": [
       {
         "document": "standards/event-conversion.md",
-        "line": 267,
+        "line": 284,
         "level": 3,
         "title": "6.1 Field Naming"
       }
@@ -2141,7 +2117,7 @@
     "6.2 Message Segment Type Naming": [
       {
         "document": "standards/event-conversion.md",
-        "line": 286,
+        "line": 303,
         "level": 3,
         "title": "6.2 Message Segment Type Naming"
       }
@@ -2173,7 +2149,7 @@
     "6.3 Raw Data Field Naming": [
       {
         "document": "standards/event-conversion.md",
-        "line": 292,
+        "line": 309,
         "level": 3,
         "title": "6.3 Raw Data Field Naming"
       }
@@ -2205,7 +2181,7 @@
     "6.4 Platform-Specific Field Examples": [
       {
         "document": "standards/event-conversion.md",
-        "line": 306,
+        "line": 323,
         "level": 3,
         "title": "6.4 Platform-Specific Field Examples"
       }
@@ -2229,7 +2205,7 @@
     "6.5 Nested Extension Fields": [
       {
         "document": "standards/event-conversion.md",
-        "line": 323,
+        "line": 340,
         "level": 3,
         "title": "6.5 Nested Extension Fields"
       }
@@ -2237,7 +2213,7 @@
     "6.6 `self` Field Extension": [
       {
         "document": "standards/event-conversion.md",
-        "line": 346,
+        "line": 363,
         "level": 3,
         "title": "6.6 `self` Field Extension"
       }
@@ -2266,12 +2242,12 @@
         "title": "7. Error Code Extension"
       }
     ],
-    "7. Implement the Request Class (Request Actions)": [
+    "7. Implement Request Class (Request Operations)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 308,
+        "line": 302,
         "level": 3,
-        "title": "7. Implement the Request Class (Request Actions)"
+        "title": "7. Implement Request Class (Request Operations)"
       }
     ],
     "7. Method Discovery": [
@@ -2285,7 +2261,7 @@
     "7. Relationship with SendDSL / RequestDSL": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 323,
+        "line": 316,
         "level": 2,
         "title": "7. Relationship with SendDSL / RequestDSL"
       }
@@ -2293,7 +2269,7 @@
     "7. Session Type Extension": [
       {
         "document": "standards/event-conversion.md",
-        "line": 362,
+        "line": 379,
         "level": 2,
         "title": "7. Session Type Extension"
       }
@@ -2301,7 +2277,7 @@
     "7. Standard Checklist for New Adapter Developers": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 234,
+        "line": 251,
         "level": 2,
         "title": "7. Standard Checklist for New Adapter Developers"
       }
@@ -2338,12 +2314,12 @@
         "title": "7.2 Module Developers"
       }
     ],
-    "7.3 One-Step Send Information Retrieval": [
+    "7.3 One-step Get Send Information": [
       {
         "document": "standards/session-types.md",
         "line": 275,
         "level": 3,
-        "title": "7.3 One-Step Send Information Retrieval"
+        "title": "7.3 One-step Get Send Information"
       }
     ],
     "7.3 Type Inference": [
@@ -2354,34 +2330,34 @@
         "title": "7.3 Type Inference"
       }
     ],
-    "7.4 Getting the Target ID": [
+    "7.4 Get Target ID": [
       {
         "document": "standards/session-types.md",
         "line": 288,
         "level": 3,
-        "title": "7.4 Getting the Target ID"
+        "title": "7.4 Get Target ID"
       }
     ],
     "8. Adapter Implementation Checklist": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 333,
+        "line": 326,
         "level": 2,
         "title": "8. Adapter Implementation Checklist"
       }
     ],
-    "8. Create the Package Entry": [
+    "8. Create Package Entry": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 374,
+        "line": 367,
         "level": 3,
-        "title": "8. Create the Package Entry"
+        "title": "8. Create Package Entry"
       }
     ],
     "8. Module Developer Guide": [
       {
         "document": "standards/event-conversion.md",
-        "line": 398,
+        "line": 415,
         "level": 2,
         "title": "8. Module Developer Guide"
       }
@@ -2397,7 +2373,7 @@
     "8. Related Documents": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 255,
+        "line": 271,
         "level": 2,
         "title": "8. Related Documents"
       }
@@ -2413,7 +2389,7 @@
     "8.1 Accessing Extension Fields": [
       {
         "document": "standards/event-conversion.md",
-        "line": 400,
+        "line": 417,
         "level": 3,
         "title": "8.1 Accessing Extension Fields"
       }
@@ -2421,7 +2397,7 @@
     "8.2 Handling Extension Message Segments": [
       {
         "document": "standards/event-conversion.md",
-        "line": 429,
+        "line": 446,
         "level": 3,
         "title": "8.2 Handling Extension Message Segments"
       }
@@ -2429,7 +2405,7 @@
     "8.3 Best Practices": [
       {
         "document": "standards/event-conversion.md",
-        "line": 450,
+        "line": 467,
         "level": 3,
         "title": "8.3 Best Practices"
       }
@@ -2437,7 +2413,7 @@
     "8.4 Request Event Handling": [
       {
         "document": "standards/event-conversion.md",
-        "line": 466,
+        "line": 483,
         "level": 3,
         "title": "8.4 Request Event Handling"
       }
@@ -2458,18 +2434,18 @@
         "title": "9. Best Practices"
       }
     ],
-    "9. Connection Info and Route Discovery": [
+    "9. Connection Information and Route Discovery": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 532,
+        "line": 524,
         "level": 3,
-        "title": "9. Connection Info and Route Discovery"
+        "title": "9. Connection Information and Route Discovery"
       }
     ],
     "9. Related Documents": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 348,
+        "line": 342,
         "level": 2,
         "title": "9. Related Documents"
       }
@@ -2477,7 +2453,7 @@
     "9. Session Type Inference for notice / request Events": [
       {
         "document": "standards/event-conversion.md",
-        "line": 513,
+        "line": 530,
         "level": 2,
         "title": "9. Session Type Inference for notice / request Events"
       }
@@ -2485,7 +2461,7 @@
     "9.1 Problem Background": [
       {
         "document": "standards/event-conversion.md",
-        "line": 515,
+        "line": 532,
         "level": 3,
         "title": "9.1 Problem Background"
       }
@@ -2493,7 +2469,7 @@
     "9.2 Inference Rules": [
       {
         "document": "standards/event-conversion.md",
-        "line": 530,
+        "line": 547,
         "level": 3,
         "title": "9.2 Inference Rules"
       }
@@ -2501,7 +2477,7 @@
     "9.3 `event.reply()` Target Inference": [
       {
         "document": "standards/event-conversion.md",
-        "line": 543,
+        "line": 560,
         "level": 3,
         "title": "9.3 `event.reply()` Target Inference"
       }
@@ -2509,7 +2485,7 @@
     "9.4 Adapter Development Recommendations": [
       {
         "document": "standards/event-conversion.md",
-        "line": 565,
+        "line": 582,
         "level": 3,
         "title": "9.4 Adapter Development Recommendations"
       }
@@ -2555,7 +2531,7 @@
     "API Error Handling": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1201,
+        "line": 1246,
         "level": 3,
         "title": "API Error Handling"
       }
@@ -2627,7 +2603,7 @@
       },
       {
         "document": "standards/README.md",
-        "line": 89,
+        "line": 87,
         "level": 3,
         "title": "API Response"
       }
@@ -2635,7 +2611,7 @@
     "API Response Standard": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1063,
+        "line": 1108,
         "level": 2,
         "title": "API Response Standard"
       },
@@ -2741,7 +2717,7 @@
     "Account Configuration File": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1125,
+        "line": 1170,
         "level": 3,
         "title": "Account Configuration File"
       }
@@ -2834,6 +2810,14 @@
         "title": "Account and Multi-account"
       }
     ],
+    "AccountAdapter (Connection Type Organized by Account)": [
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 987,
+        "level": 4,
+        "title": "AccountAdapter (Connection Type Organized by Account)"
+      }
+    ],
     "Accounts & Multi-Accounts": [
       {
         "document": "platform-guide/wecom.md",
@@ -2880,14 +2864,6 @@
         "title": "Activate the Virtual Environment"
       }
     ],
-    "Active GC Configuration": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 472,
-        "level": 3,
-        "title": "Active GC Configuration"
-      }
-    ],
     "Active State Management": [
       {
         "document": "advanced/conversation.md",
@@ -2896,12 +2872,12 @@
         "title": "Active State Management"
       }
     ],
-    "Actively Sending Meta Events": [
+    "Actively Send Meta Events": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 181,
+        "line": 175,
         "level": 4,
-        "title": "Actively Sending Meta Events"
+        "title": "Actively Send Meta Events"
       }
     ],
     "Adapter": [
@@ -2961,7 +2937,7 @@
     "Adapter Hot Start/Stop": [
       {
         "document": "advanced/startup.md",
-        "line": 300,
+        "line": 299,
         "level": 3,
         "title": "Adapter Hot Start/Stop"
       }
@@ -3017,25 +2993,25 @@
     "Adapter Sending Meta Events": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1259,
+        "line": 1304,
         "level": 3,
         "title": "Adapter Sending Meta Events"
       }
     ],
-    "Adapter Standardization Guide (Master Outline)": [
-      {
-        "document": "standards/standardization-guide.md",
-        "line": 1,
-        "level": 1,
-        "title": "Adapter Standardization Guide (Master Outline)"
-      }
-    ],
-    "Adapter Standardization Specification": [
+    "Adapter Standardization Conversion Specification": [
       {
         "document": "standards/event-conversion.md",
         "line": 1,
         "level": 1,
-        "title": "Adapter Standardization Specification"
+        "title": "Adapter Standardization Conversion Specification"
+      }
+    ],
+    "Adapter Standardization Guide (Overview)": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 1,
+        "level": 1,
+        "title": "Adapter Standardization Guide (Overview)"
       }
     ],
     "Adapter System API": [
@@ -3068,22 +3044,6 @@
         "line": 8,
         "level": 2,
         "title": "Adding Type Annotations for the event Parameter"
-      }
-    ],
-    "Additional Fields for Message Events": [
-      {
-        "document": "developer-guide/adapters/converter.md",
-        "line": 125,
-        "level": 3,
-        "title": "Additional Fields for Message Events"
-      }
-    ],
-    "Additional Fields for Notice Events": [
-      {
-        "document": "developer-guide/adapters/converter.md",
-        "line": 133,
-        "level": 3,
-        "title": "Additional Fields for Notice Events"
       }
     ],
     "Additional Operation Methods": [
@@ -3158,20 +3118,20 @@
         "title": "After Completing the Adapter"
       }
     ],
+    "After Getting the Skeleton Running": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 650,
+        "level": 3,
+        "title": "After Getting the Skeleton Running"
+      }
+    ],
     "After Writing": [
       {
         "document": "developer-guide/modules/getting-started.md",
         "line": 211,
         "level": 3,
         "title": "After Writing"
-      }
-    ],
-    "After the Skeleton Works": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 658,
-        "level": 3,
-        "title": "After the Skeleton Works"
       }
     ],
     "After upgrading, writing reports a `StorageOperationError`?": [
@@ -3311,7 +3271,7 @@
     "Asynchronous Native API": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 99,
+        "line": 118,
         "level": 2,
         "title": "Asynchronous Native API"
       }
@@ -3441,7 +3401,7 @@
     "Automatic Discovery Mechanism": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1233,
+        "line": 1278,
         "level": 3,
         "title": "Automatic Discovery Mechanism"
       }
@@ -3505,7 +3465,7 @@
     "Backend Registration (Pluggable)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 167,
+        "line": 186,
         "level": 2,
         "title": "Backend Registration (Pluggable)"
       }
@@ -3899,7 +3859,7 @@
       },
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 577,
+        "line": 569,
         "level": 4,
         "title": "Basic Usage"
       },
@@ -4025,7 +3985,7 @@
       },
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 392,
+        "line": 408,
         "level": 2,
         "title": "Best Practices"
       },
@@ -4133,7 +4093,7 @@
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1229,
+        "line": 1274,
         "level": 2,
         "title": "Bot Status Management"
       }
@@ -4163,7 +4123,7 @@
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1274,
+        "line": 1319,
         "level": 3,
         "title": "Bot Status Query"
       },
@@ -4193,7 +4153,7 @@
     "Boundaries with Other Mechanisms": [
       {
         "document": "advanced/transcript.md",
-        "line": 205,
+        "line": 215,
         "level": 2,
         "title": "Boundaries with Other Mechanisms"
       }
@@ -4548,6 +4508,12 @@
     ],
     "Chained Modifier Methods": [
       {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 744,
+        "level": 3,
+        "title": "Chained Modifier Methods"
+      },
+      {
         "document": "platform-guide/bilibili.md",
         "line": 101,
         "level": 3,
@@ -4606,14 +4572,6 @@
         "line": 21,
         "level": 3,
         "title": "Chaining Mode (Instance)"
-      }
-    ],
-    "Chaining Modifier Methods": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 744,
-        "level": 3,
-        "title": "Chaining Modifier Methods"
       }
     ],
     "Check Installation": [
@@ -4795,7 +4753,7 @@
     "Command Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 583,
+        "line": 590,
         "level": 3,
         "title": "Command Configuration"
       }
@@ -4926,12 +4884,12 @@
         "title": "Command dict Declaration Parameters"
       }
     ],
-    "Comment Preservation and Minimal Disk Write": [
+    "Comment Retention and Minimal Disk Write": [
       {
         "document": "user-guide/configuration.md",
         "line": 52,
         "level": 2,
-        "title": "Comment Preservation and Minimal Disk Write"
+        "title": "Comment Retention and Minimal Disk Write"
       }
     ],
     "Common CSS Class Names": [
@@ -5007,7 +4965,7 @@
     "Common Pitfalls": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 348,
+        "line": 364,
         "level": 2,
         "title": "Common Pitfalls"
       }
@@ -5087,7 +5045,7 @@
     "Complete Example": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 217,
+        "line": 233,
         "level": 2,
         "title": "Complete Example"
       },
@@ -5142,12 +5100,12 @@
         "title": "Complete Module Example"
       }
     ],
-    "Complete the Adapter's Three Core Components": [
+    "Complete the Three Core Components of the Adapter": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 652,
+        "line": 644,
         "level": 3,
-        "title": "Complete the Adapter's Three Core Components"
+        "title": "Complete the Three Core Components of the Adapter"
       }
     ],
     "Component Relationships": [
@@ -5217,7 +5175,7 @@
     "Configuration": [
       {
         "document": "advanced/transcript.md",
-        "line": 46,
+        "line": 38,
         "level": 2,
         "title": "Configuration"
       },
@@ -5280,6 +5238,14 @@
         "line": 21,
         "level": 2,
         "title": "Configuration"
+      }
+    ],
+    "Configuration (`[ErisPulse.records]`)": [
+      {
+        "document": "advanced/records.md",
+        "line": 20,
+        "level": 2,
+        "title": "Configuration (`[ErisPulse.records]`)"
       }
     ],
     "Configuration Changes": [
@@ -5374,12 +5340,12 @@
         "title": "Configuration File"
       }
     ],
-    "Configuration File Guide": [
+    "Configuration File Documentation": [
       {
         "document": "user-guide/configuration.md",
         "line": 1,
         "level": 1,
-        "title": "Configuration File Guide"
+        "title": "Configuration File Documentation"
       }
     ],
     "Configuration File Location": [
@@ -5573,7 +5539,7 @@
     "Connection Failure Behavior": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 74,
+        "line": 93,
         "level": 2,
         "title": "Connection Failure Behavior"
       }
@@ -5612,14 +5578,6 @@
         "title": "Connection Management"
       }
     ],
-    "Connection Mode Semi-finished Base Classes": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 925,
-        "level": 3,
-        "title": "Connection Mode Semi-finished Base Classes"
-      }
-    ],
     "Connection Parameters": [
       {
         "document": "advanced/storage-backends.md",
@@ -5647,7 +5605,7 @@
     "Connection Retry": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1177,
+        "line": 1222,
         "level": 3,
         "title": "Connection Retry"
       }
@@ -5716,6 +5674,14 @@
         "title": "Context and Persistence"
       }
     ],
+    "Continue Adapter Development Path": [
+      {
+        "document": "developer-guide/adapters/converter.md",
+        "line": 418,
+        "level": 3,
+        "title": "Continue Adapter Development Path"
+      }
+    ],
     "Continue Your Learning Path": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -5730,14 +5696,6 @@
         "line": 444,
         "level": 3,
         "title": "Continue on Failure and Retry"
-      }
-    ],
-    "Continue the Adapter Development Path": [
-      {
-        "document": "developer-guide/adapters/converter.md",
-        "line": 402,
-        "level": 3,
-        "title": "Continue the Adapter Development Path"
       }
     ],
     "Continue the Learning Path": [
@@ -5828,14 +5786,6 @@
         "title": "Core API"
       }
     ],
-    "Core Adapter Concepts": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1,
-        "level": 1,
-        "title": "Core Adapter Concepts"
-      }
-    ],
     "Core Capabilities": [
       {
         "document": "ecosystem/qvqchat.md",
@@ -5858,6 +5808,14 @@
         "line": 109,
         "level": 2,
         "title": "Core Concepts"
+      }
+    ],
+    "Core Concepts of Adapters": [
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 1,
+        "level": 1,
+        "title": "Core Concepts of Adapters"
       }
     ],
     "Core Design Principles": [
@@ -6134,12 +6092,12 @@
         "title": "Custom Fonts"
       }
     ],
-    "Custom Identity Source (Provider)": [
+    "Custom Identity Source (provider)": [
       {
         "document": "user-guide/configuration.md",
         "line": 347,
         "level": 3,
-        "title": "Custom Identity Source (Provider)"
+        "title": "Custom Identity Source (provider)"
       }
     ],
     "Custom Menu / Command Panel (new in v5)": [
@@ -6161,7 +6119,7 @@
     "Custom SQL Backend": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 187,
+        "line": 208,
         "level": 2,
         "title": "Custom SQL Backend"
       }
@@ -6188,6 +6146,14 @@
         "line": 97,
         "level": 2,
         "title": "Dashboard Management Panel"
+      }
+    ],
+    "Data Masking Contract": [
+      {
+        "document": "advanced/records.md",
+        "line": 32,
+        "level": 2,
+        "title": "Data Masking Contract"
       }
     ],
     "Data Model Layer (ORM)": [
@@ -6228,12 +6194,12 @@
         "title": "Debugging Tips"
       }
     ],
-    "Decision Chain and Runtime Add/Delete": [
+    "Decision Chain and Runtime Add/Remove": [
       {
         "document": "user-guide/configuration.md",
         "line": 333,
         "level": 3,
-        "title": "Decision Chain and Runtime Add/Delete"
+        "title": "Decision Chain and Runtime Add/Remove"
       }
     ],
     "Declaration": [
@@ -6255,7 +6221,7 @@
     "Declarative Configuration (Recommended)": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1099,
+        "line": 1144,
         "level": 3,
         "title": "Declarative Configuration (Recommended)"
       },
@@ -6391,7 +6357,7 @@
     "Dependency Declaration (Optional, 2.8.0+)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 415,
+        "line": 408,
         "level": 2,
         "title": "Dependency Declaration (Optional, 2.8.0+)"
       }
@@ -6559,7 +6525,7 @@
     "Dialect Behavior Differences": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 136,
+        "line": 155,
         "level": 2,
         "title": "Dialect Behavior Differences"
       }
@@ -7078,12 +7044,12 @@
         "title": "Environment Variables"
       }
     ],
-    "ErisPulse API Action Standard": [
+    "ErisPulse API Action Standards": [
       {
         "document": "standards/api-action-spec.md",
         "line": 1,
         "level": 1,
-        "title": "ErisPulse API Action Standard"
+        "title": "ErisPulse API Action Standards"
       }
     ],
     "ErisPulse Adapter Standard Return Specification": [
@@ -7389,7 +7355,7 @@
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1175,
+        "line": 1220,
         "level": 2,
         "title": "Error Handling"
       },
@@ -7426,14 +7392,6 @@
         "title": "Escape Hatch: router.app"
       }
     ],
-    "Event Account Identifier and Its Relationship with Using": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1152,
-        "level": 3,
-        "title": "Event Account Identifier and Its Relationship with Using"
-      }
-    ],
     "Event Basic Information": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
@@ -7459,9 +7417,17 @@
     "Event Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 581,
+        "line": 588,
         "level": 2,
         "title": "Event Configuration"
+      }
+    ],
+    "Event Contract for Mentioning Identity Determination": [
+      {
+        "document": "developer-guide/adapters/converter.md",
+        "line": 140,
+        "level": 2,
+        "title": "Event Contract for Mentioning Identity Determination"
       }
     ],
     "Event Convenience Methods": [
@@ -7477,12 +7443,6 @@
         "document": "developer-guide/adapters/best-practices.md",
         "line": 257,
         "level": 2,
-        "title": "Event Conversion"
-      },
-      {
-        "document": "standards/README.md",
-        "line": 78,
-        "level": 3,
         "title": "Event Conversion"
       }
     ],
@@ -7838,6 +7798,22 @@
         "title": "Event Reception (WebSocket, protobuf encoding)"
       }
     ],
+    "Event Records (records)": [
+      {
+        "document": "advanced/records.md",
+        "line": 1,
+        "level": 1,
+        "title": "Event Records (records)"
+      }
+    ],
+    "Event Records Configuration (records)": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 641,
+        "level": 2,
+        "title": "Event Records Configuration (records)"
+      }
+    ],
     "Event Reply Methods": [
       {
         "document": "getting-started/basic-concepts.md",
@@ -7884,6 +7860,14 @@
         "line": 1,
         "level": 1,
         "title": "Event System API"
+      }
+    ],
+    "Event Transformation": [
+      {
+        "document": "standards/README.md",
+        "line": 77,
+        "level": 3,
+        "title": "Event Transformation"
       }
     ],
     "Event Type Mapping": [
@@ -8089,7 +8073,7 @@
     "Exception List": [
       {
         "document": "user-guide/configuration.md",
-        "line": 504,
+        "line": 505,
         "level": 4,
         "title": "Exception List"
       }
@@ -8113,7 +8097,7 @@
     "Exit Code 42 Contract": [
       {
         "document": "advanced/startup.md",
-        "line": 406,
+        "line": 405,
         "level": 3,
         "title": "Exit Code 42 Contract"
       }
@@ -8140,6 +8124,14 @@
         "line": 76,
         "level": 3,
         "title": "Extended Action Standardization (0.1.2)"
+      }
+    ],
+    "Extended Actions": [
+      {
+        "document": "standards/api-action-spec.md",
+        "line": 338,
+        "level": 3,
+        "title": "Extended Actions"
       }
     ],
     "Extended Field Description": [
@@ -8176,14 +8168,6 @@
         "line": 256,
         "level": 3,
         "title": "Extended Fields"
-      }
-    ],
-    "Extension Actions": [
-      {
-        "document": "standards/api-action-spec.md",
-        "line": 344,
-        "level": 3,
-        "title": "Extension Actions"
       }
     ],
     "Extension Field Description": [
@@ -8267,7 +8251,7 @@
     "Failure Semantics (from 2.12)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 89,
+        "line": 108,
         "level": 2,
         "title": "Failure Semantics (from 2.12)"
       }
@@ -8340,10 +8324,18 @@
         "title": "Filtering Conditions"
       }
     ],
+    "Filtering recent by session": [
+      {
+        "document": "advanced/transcript.md",
+        "line": 132,
+        "level": 3,
+        "title": "Filtering recent by session"
+      }
+    ],
     "Fine-Grained Reload Determination (2.12+)": [
       {
         "document": "advanced/startup.md",
-        "line": 431,
+        "line": 430,
         "level": 4,
         "title": "Fine-Grained Reload Determination (2.12+)"
       }
@@ -8420,12 +8412,12 @@
         "title": "Fluent Modifier Methods (return self to support fluent chaining)"
       }
     ],
-    "Follow the Formal Specifications": [
+    "Follow Official Specifications": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 407,
+        "line": 423,
         "level": 3,
-        "title": "Follow the Formal Specifications"
+        "title": "Follow Official Specifications"
       }
     ],
     "Following the Formal Specifications": [
@@ -8535,7 +8527,7 @@
     "Framework Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 436,
+        "line": 437,
         "level": 2,
         "title": "Framework Configuration"
       }
@@ -8656,12 +8648,12 @@
         "title": "Friend Request Handling"
       }
     ],
-    "From Local Plugin to Publishing": [
+    "From Local Plugin to Release": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 402,
+        "line": 395,
         "level": 3,
-        "title": "From Local Plugin to Publishing"
+        "title": "From Local Plugin to Release"
       }
     ],
     "Fundamentals": [
@@ -8867,7 +8859,7 @@
     "Graceful Shutdown": [
       {
         "document": "advanced/startup.md",
-        "line": 333,
+        "line": 332,
         "level": 2,
         "title": "Graceful Shutdown"
       }
@@ -9357,7 +9349,7 @@
       },
       {
         "document": "advanced/transcript.md",
-        "line": 13,
+        "line": 10,
         "level": 2,
         "title": "How It Works"
       },
@@ -9422,6 +9414,14 @@
         "title": "How long does the review take?"
       }
     ],
+    "How to Choose the Four Patterns": [
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 1033,
+        "level": 4,
+        "title": "How to Choose the Four Patterns"
+      }
+    ],
     "How to change the command prefix?": [
       {
         "document": "getting-started/first-bot.md",
@@ -9446,6 +9446,14 @@
         "title": "HttpResponse"
       }
     ],
+    "I. I Want to Use a Robot": [
+      {
+        "document": "README.md",
+        "line": 20,
+        "level": 3,
+        "title": "I. I Want to Use a Robot"
+      }
+    ],
     "I18nClass Key Path Rules": [
       {
         "document": "advanced/i18n.md",
@@ -9460,6 +9468,30 @@
         "line": 430,
         "level": 3,
         "title": "I18nManager"
+      }
+    ],
+    "II. I Want to Develop Modules / Adapters": [
+      {
+        "document": "README.md",
+        "line": 35,
+        "level": 3,
+        "title": "II. I Want to Develop Modules / Adapters"
+      }
+    ],
+    "III. I Want to Deeply Understand the Principles": [
+      {
+        "document": "README.md",
+        "line": 47,
+        "level": 3,
+        "title": "III. I Want to Deeply Understand the Principles"
+      }
+    ],
+    "IV. Ecosystem and Official Clients": [
+      {
+        "document": "README.md",
+        "line": 94,
+        "level": 3,
+        "title": "IV. Ecosystem and Official Clients"
       }
     ],
     "Image Processing": [
@@ -9486,12 +9518,12 @@
         "title": "Immediate Loading"
       }
     ],
-    "Implementation Level Deep Dive": [
+    "Implementation-Level Deep Dive": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1284,
+        "line": 1329,
         "level": 3,
-        "title": "Implementation Level Deep Dive"
+        "title": "Implementation-Level Deep Dive"
       }
     ],
     "Import Methods": [
@@ -9521,7 +9553,7 @@
     "Inbound Bot Echo (self_echo)": [
       {
         "document": "advanced/transcript.md",
-        "line": 101,
+        "line": 82,
         "level": 3,
         "title": "Inbound Bot Echo (self_echo)"
       }
@@ -9753,7 +9785,7 @@
     "Integration with CLI": [
       {
         "document": "user-guide/configuration.md",
-        "line": 516,
+        "line": 517,
         "level": 4,
         "title": "Integration with CLI"
       }
@@ -9783,7 +9815,7 @@
     "Interaction Session Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 577,
+        "line": 584,
         "level": 2,
         "title": "Interaction Session Configuration"
       }
@@ -9917,7 +9949,7 @@
     "Internationalization Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 634,
+        "line": 666,
         "level": 2,
         "title": "Internationalization Configuration"
       }
@@ -10008,6 +10040,22 @@
         "line": 57,
         "level": 2,
         "title": "Language Detection Mechanism"
+      }
+    ],
+    "Launch Chain Overview": [
+      {
+        "document": "advanced/startup.md",
+        "line": 26,
+        "level": 2,
+        "title": "Launch Chain Overview"
+      }
+    ],
+    "Launch Process and Manual Control": [
+      {
+        "document": "advanced/startup.md",
+        "line": 1,
+        "level": 1,
+        "title": "Launch Process and Manual Control"
       }
     ],
     "Lazy Loading Mechanism": [
@@ -10207,7 +10255,7 @@
     "Listening to Bot Lifecycle": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1278,
+        "line": 1323,
         "level": 3,
         "title": "Listening to Bot Lifecycle"
       }
@@ -10253,7 +10301,7 @@
     "Local Development (No Packaging)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 381,
+        "line": 374,
         "level": 2,
         "title": "Local Development (No Packaging)"
       }
@@ -10353,7 +10401,7 @@
     "Logging Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 375,
+        "line": 376,
         "level": 2,
         "title": "Logging Configuration"
       }
@@ -10472,12 +10520,12 @@
         "title": "Mandatory Fields"
       }
     ],
-    "Manual Archiving and Disk Persistence (append / flush)": [
+    "Manual Archiving and Flushing (append / flush)": [
       {
         "document": "advanced/transcript.md",
-        "line": 153,
+        "line": 168,
         "level": 3,
-        "title": "Manual Archiving and Disk Persistence (append / flush)"
+        "title": "Manual Archiving and Flushing (append / flush)"
       }
     ],
     "Manual Config Reading (Deprecated)": [
@@ -10520,14 +10568,6 @@
         "title": "Manual Request DSL Calls"
       }
     ],
-    "Manual Response Construction (Old Style Still Compatible)": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1083,
-        "level": 3,
-        "title": "Manual Response Construction (Old Style Still Compatible)"
-      }
-    ],
     "Manual Resume (Without Automatic Mechanism)": [
       {
         "document": "advanced/conversation.md",
@@ -10542,6 +10582,14 @@
         "line": 283,
         "level": 3,
         "title": "Manually Calling Request DSL"
+      }
+    ],
+    "Manually Construct Response (Old Method Still Compatible)": [
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 1128,
+        "level": 3,
+        "title": "Manually Construct Response (Old Method Still Compatible)"
       }
     ],
     "Markdown / Ark / Embed / Keyboard": [
@@ -10633,7 +10681,7 @@
     "Media Sending (Image / Voice / Video / File)": [
       {
         "document": "standards/README.md",
-        "line": 107,
+        "line": 103,
         "level": 3,
         "title": "Media Sending (Image / Voice / Video / File)"
       }
@@ -10694,18 +10742,18 @@
         "title": "Merged Forward"
       }
     ],
-    "Message Attribution (sender and meta)": [
+    "Message Attribution (sender & meta)": [
       {
         "document": "advanced/transcript.md",
-        "line": 67,
+        "line": 54,
         "level": 2,
-        "title": "Message Attribution (sender and meta)"
+        "title": "Message Attribution (sender & meta)"
       }
     ],
     "Message Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 602,
+        "line": 609,
         "level": 3,
         "title": "Message Configuration"
       }
@@ -10756,6 +10804,14 @@
         "line": 359,
         "level": 3,
         "title": "Message Encryption and Decryption"
+      }
+    ],
+    "Message Event Additional Fields": [
+      {
+        "document": "developer-guide/adapters/converter.md",
+        "line": 125,
+        "level": 3,
+        "title": "Message Event Additional Fields"
       }
     ],
     "Message Event Completion: message_id": [
@@ -10937,7 +10993,7 @@
     "Message Segment Conversion": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 140,
+        "line": 156,
         "level": 2,
         "title": "Message Segment Conversion"
       }
@@ -10958,12 +11014,12 @@
         "title": "Message Segment Standard"
       }
     ],
-    "Message Segment Structure (Send Direction)": [
+    "Message Segment Structure (Sending Direction)": [
       {
         "document": "standards/standardization-guide.md",
-        "line": 112,
+        "line": 130,
         "level": 4,
-        "title": "Message Segment Structure (Send Direction)"
+        "title": "Message Segment Structure (Sending Direction)"
       }
     ],
     "Message Segment Types": [
@@ -11147,7 +11203,7 @@
     "Meta Event Types": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1251,
+        "line": 1296,
         "level": 3,
         "title": "Meta Event Types"
       }
@@ -11413,7 +11469,7 @@
     "Module Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 645,
+        "line": 677,
         "level": 2,
         "title": "Module Configuration"
       }
@@ -11545,7 +11601,7 @@
     "Module On-Demand Loading": [
       {
         "document": "advanced/startup.md",
-        "line": 326,
+        "line": 325,
         "level": 3,
         "title": "Module On-Demand Loading"
       }
@@ -11686,6 +11742,12 @@
         "line": 425,
         "level": 2,
         "title": "Multi-Account Support"
+      },
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 1142,
+        "level": 2,
+        "title": "Multi-Account Support"
       }
     ],
     "Multi-Bot Configuration": [
@@ -11704,12 +11766,12 @@
         "title": "Multi-Instance Deployment"
       }
     ],
-    "Multi-Instance Notes and Lock Files": [
+    "Multi-Instance Notes and Lock File": [
       {
         "document": "user-guide/configuration.md",
         "line": 21,
         "level": 3,
-        "title": "Multi-Instance Notes and Lock Files"
+        "title": "Multi-Instance Notes and Lock File"
       }
     ],
     "Multi-Platform Adaptation": [
@@ -11742,14 +11804,6 @@
         "line": 599,
         "level": 2,
         "title": "Multi-account Configuration"
-      }
-    ],
-    "Multi-account Support": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1097,
-        "level": 2,
-        "title": "Multi-account Support"
       }
     ],
     "Multi-element Message": [
@@ -11795,7 +11849,7 @@
     "MySQL (`ErisPulse.storage.mysql`)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 43,
+        "line": 62,
         "level": 3,
         "title": "MySQL (`ErisPulse.storage.mysql`)"
       }
@@ -11806,6 +11860,14 @@
         "line": 529,
         "level": 2,
         "title": "Naming Conventions"
+      }
+    ],
+    "Native Message Segments (meta.message)": [
+      {
+        "document": "advanced/transcript.md",
+        "line": 94,
+        "level": 3,
+        "title": "Native Message Segments (meta.message)"
       }
     ],
     "Native Renderer": [
@@ -11824,20 +11886,20 @@
         "title": "Nearest Mapping Principle"
       }
     ],
-    "Nested Configuration (v2.8.0+)": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 501,
-        "level": 4,
-        "title": "Nested Configuration (v2.8.0+)"
-      }
-    ],
     "Nested Lifetimes (ownership.nest)": [
       {
         "document": "advanced/ownership.md",
         "line": 171,
         "level": 2,
         "title": "Nested Lifetimes (ownership.nest)"
+      }
+    ],
+    "Nested configuration (v2.8.0+)": [
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 501,
+        "level": 4,
+        "title": "Nested configuration (v2.8.0+)"
       }
     ],
     "Network Client": [
@@ -11879,7 +11941,7 @@
       },
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 650,
+        "line": 642,
         "level": 2,
         "title": "Next Steps"
       },
@@ -12005,7 +12067,7 @@
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 762,
+        "line": 795,
         "level": 2,
         "title": "Next Steps"
       },
@@ -12058,12 +12120,12 @@
         "title": "Node Tree Example"
       }
     ],
-    "Non-persisted example fields (v2.8.0+)": [
+    "Non-persistent example fields (v2.8.0+)": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 538,
         "level": 4,
-        "title": "Non-persisted example fields (v2.8.0+)"
+        "title": "Non-persistent example fields (v2.8.0+)"
       }
     ],
     "Not Waiting for the Result": [
@@ -12130,6 +12192,14 @@
         "line": 367,
         "level": 2,
         "title": "Notes"
+      }
+    ],
+    "Notice Event Additional Fields": [
+      {
+        "document": "developer-guide/adapters/converter.md",
+        "line": 133,
+        "level": 3,
+        "title": "Notice Event Additional Fields"
       }
     ],
     "Notice Event Methods": [
@@ -12487,7 +12557,7 @@
     "Outbound Attribution (meta.module)": [
       {
         "document": "advanced/transcript.md",
-        "line": 88,
+        "line": 70,
         "level": 3,
         "title": "Outbound Attribution (meta.module)"
       }
@@ -12580,14 +12650,6 @@
         "title": "Overview"
       }
     ],
-    "Overview of SDK Top-Level Entry Points": [
-      {
-        "document": "advanced/startup.md",
-        "line": 12,
-        "level": 2,
-        "title": "Overview of SDK Top-Level Entry Points"
-      }
-    ],
     "Overview of the 17 Tools": [
       {
         "document": "ecosystem/apimcp.md",
@@ -12642,6 +12704,14 @@
         "line": 12,
         "level": 2,
         "title": "Package Management Commands"
+      }
+    ],
+    "Panel Integration": [
+      {
+        "document": "advanced/records.md",
+        "line": 61,
+        "level": 2,
+        "title": "Panel Integration"
       }
     ],
     "Parallel Event Processing": [
@@ -12706,22 +12776,6 @@
         "title": "Path Handling"
       }
     ],
-    "Per-Platform Callback Event Mapping": [
-      {
-        "document": "standards/standardization-guide.md",
-        "line": 178,
-        "level": 4,
-        "title": "Per-Platform Callback Event Mapping"
-      }
-    ],
-    "Per-Platform Mapping Comparison": [
-      {
-        "document": "standards/standardization-guide.md",
-        "line": 122,
-        "level": 4,
-        "title": "Per-Platform Mapping Comparison"
-      }
-    ],
     "Performance Benchmarking and Tuning": [
       {
         "document": "advanced/performance.md",
@@ -12760,6 +12814,14 @@
         "line": 88,
         "level": 3,
         "title": "Placeholder Command help Fallback Chain"
+      }
+    ],
+    "Platform Callback Event Mapping": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 196,
+        "level": 4,
+        "title": "Platform Callback Event Mapping"
       }
     ],
     "Platform Capabilities Already Integrated": [
@@ -12827,7 +12889,7 @@
     "Platform Extension Fields": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 194,
+        "line": 210,
         "level": 2,
         "title": "Platform Extension Fields"
       },
@@ -12896,6 +12958,14 @@
         "line": 71,
         "level": 2,
         "title": "Platform Limitations"
+      }
+    ],
+    "Platform Mapping Comparison": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 140,
+        "level": 4,
+        "title": "Platform Mapping Comparison"
       }
     ],
     "Platform Method Isolation": [
@@ -13083,7 +13153,7 @@
     "PollingAdapter (HTTP Polling Type)": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 929,
+        "line": 932,
         "level": 4,
         "title": "PollingAdapter (HTTP Polling Type)"
       }
@@ -13091,7 +13161,7 @@
     "PostgreSQL (`ErisPulse.storage.postgres`)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 57,
+        "line": 76,
         "level": 3,
         "title": "PostgreSQL (`ErisPulse.storage.postgres`)"
       }
@@ -13144,10 +13214,18 @@
         "title": "Private Message Sending"
       }
     ],
+    "Proactive GC Configuration": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 473,
+        "level": 3,
+        "title": "Proactive GC Configuration"
+      }
+    ],
     "Process Exit": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 85,
+        "line": 104,
         "level": 2,
         "title": "Process Exit"
       }
@@ -13278,28 +13356,28 @@
         "title": "Publishing and Module Store Guide"
       }
     ],
-    "Q1: Why is private converted to user when sending?": [
+    "Q1: Why does private need to be converted to user when sending?": [
       {
         "document": "standards/session-types.md",
         "line": 345,
         "level": 3,
-        "title": "Q1: Why is private converted to user when sending?"
+        "title": "Q1: Why does private need to be converted to user when sending?"
       }
     ],
-    "Q2: How do I support new session types?": [
+    "Q2: How to support new session types?": [
       {
         "document": "standards/session-types.md",
         "line": 349,
         "level": 3,
-        "title": "Q2: How do I support new session types?"
+        "title": "Q2: How to support new session types?"
       }
     ],
-    "Q3: What if an event has no detail_type?": [
+    "Q3: What to do if the event does not have detail_type?": [
       {
         "document": "standards/session-types.md",
         "line": 353,
         "level": 3,
-        "title": "Q3: What if an event has no detail_type?"
+        "title": "Q3: What to do if the event does not have detail_type?"
       }
     ],
     "Q4: How should adapters map Telegram supergroup?": [
@@ -13310,12 +13388,12 @@
         "title": "Q4: How should adapters map Telegram supergroup?"
       }
     ],
-    "Q5: How are special platforms like email handled?": [
+    "Q5: How to handle special platforms like email?": [
       {
         "document": "standards/session-types.md",
         "line": 361,
         "level": 3,
-        "title": "Q5: How are special platforms like email handled?"
+        "title": "Q5: How to handle special platforms like email?"
       }
     ],
     "QQ Zone": [
@@ -13356,6 +13434,14 @@
         "line": 115,
         "level": 2,
         "title": "Quality Checklist"
+      }
+    ],
+    "Query (Module API)": [
+      {
+        "document": "advanced/records.md",
+        "line": 40,
+        "level": 2,
+        "title": "Query (Module API)"
       }
     ],
     "Query Methods": [
@@ -13782,6 +13868,12 @@
         "title": "Related Documentation"
       },
       {
+        "document": "advanced/records.md",
+        "line": 65,
+        "level": 2,
+        "title": "Related Documentation"
+      },
+      {
         "document": "advanced/router.md",
         "line": 501,
         "level": 2,
@@ -13801,19 +13893,19 @@
       },
       {
         "document": "advanced/startup.md",
-        "line": 509,
+        "line": 508,
         "level": 2,
         "title": "Related Documentation"
       },
       {
         "document": "advanced/storage-backends.md",
-        "line": 212,
+        "line": 252,
         "level": 2,
         "title": "Related Documentation"
       },
       {
         "document": "advanced/transcript.md",
-        "line": 212,
+        "line": 221,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -13855,13 +13947,13 @@
       },
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 400,
+        "line": 416,
         "level": 2,
         "title": "Related Documentation"
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1282,
+        "line": 1327,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -13885,7 +13977,7 @@
       },
       {
         "document": "standards/README.md",
-        "line": 126,
+        "line": 120,
         "level": 2,
         "title": "Related Documentation"
       }
@@ -13954,6 +14046,14 @@
         "line": 177,
         "level": 2,
         "title": "Relationship Mapping (relationship)"
+      }
+    ],
+    "Relationship between Event Account Identifier and Using": [
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 1197,
+        "level": 3,
+        "title": "Relationship between Event Account Identifier and Using"
       }
     ],
     "Relationship with CLI i18n": [
@@ -14225,7 +14325,7 @@
     "Request Operations": [
       {
         "document": "standards/README.md",
-        "line": 119,
+        "line": 114,
         "level": 3,
         "title": "Request Operations"
       },
@@ -14355,7 +14455,7 @@
     "Restart": [
       {
         "document": "advanced/startup.md",
-        "line": 373,
+        "line": 372,
         "level": 2,
         "title": "Restart"
       }
@@ -14480,12 +14580,12 @@
         "title": "Review Prerequisites"
       }
     ],
-    "Revisit Getting Started Steps": [
+    "Reviewing the Starting Steps": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1289,
+        "line": 1334,
         "level": 3,
-        "title": "Revisit Getting Started Steps"
+        "title": "Reviewing the Starting Steps"
       }
     ],
     "Rich Media": [
@@ -14499,7 +14599,7 @@
     "Rich Media Message Conversion Example": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 299,
+        "line": 315,
         "level": 2,
         "title": "Rich Media Message Conversion Example"
       }
@@ -14512,12 +14612,12 @@
         "title": "Rich Text Card Methods"
       }
     ],
-    "Risks and Auditing: Must-Read Before Lifting Limits": [
+    "Risks and Audits: Read Before Relaxing Limits": [
       {
         "document": "advanced/transcript.md",
-        "line": 174,
+        "line": 189,
         "level": 2,
-        "title": "Risks and Auditing: Must-Read Before Lifting Limits"
+        "title": "Risks and Audits: Read Before Relaxing Limits"
       }
     ],
     "Room Invitations": [
@@ -14539,7 +14639,7 @@
     "Route Discovery": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 630,
+        "line": 622,
         "level": 4,
         "title": "Route Discovery"
       }
@@ -14584,12 +14684,12 @@
         "title": "Router Module"
       }
     ],
-    "Routing Server": [
+    "Router Server": [
       {
         "document": "advanced/startup.md",
-        "line": 316,
+        "line": 315,
         "level": 3,
-        "title": "Routing Server"
+        "title": "Router Server"
       }
     ],
     "Rule Form (Inline Table)": [
@@ -14683,7 +14783,7 @@
     "Runtime Override API": [
       {
         "document": "advanced/transcript.md",
-        "line": 131,
+        "line": 146,
         "level": 2,
         "title": "Runtime Override API"
       }
@@ -14718,6 +14818,14 @@
         "title": "SDK Object"
       }
     ],
+    "SDK Top-Level Entry Points Overview": [
+      {
+        "document": "advanced/startup.md",
+        "line": 12,
+        "level": 2,
+        "title": "SDK Top-Level Entry Points Overview"
+      }
+    ],
     "SQL Chainable Queries": [
       {
         "document": "api-reference/core-modules.md",
@@ -14734,12 +14842,12 @@
         "title": "SQL Query Builder"
       }
     ],
-    "SQLite \"database is locked\" Troubleshooting": [
+    "SQLite (`ErisPulse.storage.sqlite`)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 149,
-        "level": 2,
-        "title": "SQLite \"database is locked\" Troubleshooting"
+        "line": 45,
+        "level": 3,
+        "title": "SQLite (`ErisPulse.storage.sqlite`)"
       }
     ],
     "SVG Output Example": [
@@ -14809,7 +14917,7 @@
     "Scope Configuration (scope)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 674,
+        "line": 706,
         "level": 2,
         "title": "Scope Configuration (scope)"
       }
@@ -14908,20 +15016,20 @@
         "title": "Semantics and Boundaries"
       }
     ],
+    "Semi-finished Base Classes for Connection Patterns": [
+      {
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 928,
+        "level": 3,
+        "title": "Semi-finished Base Classes for Connection Patterns"
+      }
+    ],
     "Send Chainable Calls": [
       {
         "document": "platform-guide/README.md",
         "line": 47,
         "level": 3,
         "title": "Send Chainable Calls"
-      }
-    ],
-    "Send Decorators (Implemented by Each Adapter's Send Class)": [
-      {
-        "document": "standards/standardization-guide.md",
-        "line": 132,
-        "level": 4,
-        "title": "Send Decorators (Implemented by Each Adapter's Send Class)"
       }
     ],
     "Send Inherits BaseAdapter.Send": [
@@ -14951,7 +15059,7 @@
     "Send Method Naming": [
       {
         "document": "standards/README.md",
-        "line": 99,
+        "line": 96,
         "level": 3,
         "title": "Send Method Naming"
       }
@@ -15024,6 +15132,14 @@
         "line": 511,
         "level": 3,
         "title": "Send Methods"
+      }
+    ],
+    "Send Modifiers (Implemented in Each Adapter's Send Class)": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 150,
+        "level": 4,
+        "title": "Send Modifiers (Implemented in Each Adapter's Send Class)"
       }
     ],
     "Send Query Methods (Deprecated)": [
@@ -15228,12 +15344,12 @@
         "title": "Sending to Different Targets"
       }
     ],
-    "Sensitive Configuration Not in Database": [
+    "Sensitive Configuration Not in Repository": [
       {
         "document": "user-guide/configuration.md",
         "line": 25,
         "level": 3,
-        "title": "Sensitive Configuration Not in Database"
+        "title": "Sensitive Configuration Not in Repository"
       }
     ],
     "Server Configuration": [
@@ -15284,14 +15400,6 @@
         "title": "Service Directory: services()"
       }
     ],
-    "Session Account Binding (Precise Assignment Declaration)": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 801,
-        "level": 4,
-        "title": "Session Account Binding (Precise Assignment Declaration)"
-      }
-    ],
     "Session Identifier": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
@@ -15300,18 +15408,10 @@
         "title": "Session Identifier"
       }
     ],
-    "Session Inbox (Transcript)": [
-      {
-        "document": "advanced/transcript.md",
-        "line": 1,
-        "level": 1,
-        "title": "Session Inbox (Transcript)"
-      }
-    ],
     "Session Inbox Configuration (transcript)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 615,
+        "line": 622,
         "level": 2,
         "title": "Session Inbox Configuration (transcript)"
       }
@@ -15348,12 +15448,12 @@
         "title": "Session Timers: remind / escalate"
       }
     ],
-    "Session-Filtered recent": [
+    "Session-Account Binding (Precise Assignment Declaration)": [
       {
-        "document": "advanced/transcript.md",
-        "line": 116,
-        "level": 3,
-        "title": "Session-Filtered recent"
+        "document": "developer-guide/adapters/core-concepts.md",
+        "line": 801,
+        "level": 4,
+        "title": "Session-Account Binding (Precise Assignment Declaration)"
       }
     ],
     "Severity Classification": [
@@ -15497,7 +15597,7 @@
     "Specify Account for Sending": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1139,
+        "line": 1184,
         "level": 3,
         "title": "Specify Account for Sending"
       }
@@ -15521,7 +15621,7 @@
     "SseEmitter API": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 611,
+        "line": 603,
         "level": 4,
         "title": "SseEmitter API"
       }
@@ -15599,7 +15699,7 @@
     "Standard Actions": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 335,
+        "line": 328,
         "level": 3,
         "title": "Standard Actions"
       }
@@ -15626,6 +15726,14 @@
         "line": 63,
         "level": 2,
         "title": "Standard Api Actions (Api DSL)"
+      }
+    ],
+    "Standard Compliance Checklist": [
+      {
+        "document": "standards/README.md",
+        "line": 75,
+        "level": 2,
+        "title": "Standard Compliance Checklist"
       }
     ],
     "Standard Documentation List": [
@@ -15892,36 +16000,12 @@
         "title": "Standardized Response"
       }
     ],
-    "Standards Compliance Checklist": [
-      {
-        "document": "standards/README.md",
-        "line": 75,
-        "level": 2,
-        "title": "Standards Compliance Checklist"
-      }
-    ],
-    "Startup Adapter": [
+    "Start Adapter": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 88,
         "level": 4,
-        "title": "Startup Adapter"
-      }
-    ],
-    "Startup Flow Overview": [
-      {
-        "document": "advanced/startup.md",
-        "line": 26,
-        "level": 2,
-        "title": "Startup Flow Overview"
-      }
-    ],
-    "Startup Flow and Manual Control": [
-      {
-        "document": "advanced/startup.md",
-        "line": 1,
-        "level": 1,
-        "title": "Startup Flow and Manual Control"
+        "title": "Start Adapter"
       }
     ],
     "Startup Time": [
@@ -16023,7 +16107,7 @@
     "Storage Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 520,
+        "line": 521,
         "level": 2,
         "title": "Storage Configuration"
       }
@@ -16101,7 +16185,7 @@
     "Strict Mode": [
       {
         "document": "user-guide/configuration.md",
-        "line": 487,
+        "line": 488,
         "level": 3,
         "title": "Strict Mode"
       }
@@ -16141,7 +16225,7 @@
     "Success Response": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1067,
+        "line": 1112,
         "level": 3,
         "title": "Success Response"
       }
@@ -16157,7 +16241,7 @@
     "Summary": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 523,
+        "line": 515,
         "level": 3,
         "title": "Summary"
       }
@@ -16181,7 +16265,7 @@
     "Supervisor Guide": [
       {
         "document": "advanced/startup.md",
-        "line": 417,
+        "line": 416,
         "level": 3,
         "title": "Supervisor Guide"
       }
@@ -16443,7 +16527,7 @@
     "Synchronous Methods (Use with Caution)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 120,
+        "line": 139,
         "level": 2,
         "title": "Synchronous Methods (Use with Caution)"
       }
@@ -16668,14 +16752,6 @@
         "title": "The cancellation chain (task registry)"
       }
     ],
-    "The convert() Method": [
-      {
-        "document": "developer-guide/adapters/converter.md",
-        "line": 70,
-        "level": 2,
-        "title": "The convert() Method"
-      }
-    ],
     "The owner Context Mechanism": [
       {
         "document": "advanced/ownership.md",
@@ -16716,12 +16792,12 @@
         "title": "Three layers of resource governance"
       }
     ],
-    "Three-tier Deduplication Mechanism Division of Labor": [
+    "Three-Tier Deduplication Mechanism Division": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 820,
         "level": 4,
-        "title": "Three-tier Deduplication Mechanism Division of Labor"
+        "title": "Three-Tier Deduplication Mechanism Division"
       }
     ],
     "Timeout and Retry": [
@@ -16796,6 +16872,14 @@
         "title": "Transactions"
       }
     ],
+    "Transcript Inbox": [
+      {
+        "document": "advanced/transcript.md",
+        "line": 1,
+        "level": 1,
+        "title": "Transcript Inbox"
+      }
+    ],
     "Transcript Session Inbox": [
       {
         "document": "api-reference/core-modules.md",
@@ -16826,6 +16910,14 @@
         "line": 378,
         "level": 3,
         "title": "Triggering"
+      }
+    ],
+    "Troubleshooting SQLite \"database is locked\"": [
+      {
+        "document": "advanced/storage-backends.md",
+        "line": 168,
+        "level": 2,
+        "title": "Troubleshooting SQLite \"database is locked\""
       }
     ],
     "Troubleshooting approach": [
@@ -16911,7 +17003,7 @@
     "Unified Event Override Configuration (event.overrides)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 720,
+        "line": 753,
         "level": 2,
         "title": "Unified Event Override Configuration (event.overrides)"
       }
@@ -16973,7 +17065,7 @@
     "Unload Process": [
       {
         "document": "advanced/startup.md",
-        "line": 355,
+        "line": 354,
         "level": 2,
         "title": "Unload Process"
       }
@@ -17184,14 +17276,6 @@
         "title": "Usage Instructions"
       }
     ],
-    "Usage in RouteGroup": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 620,
-        "level": 4,
-        "title": "Usage in RouteGroup"
-      }
-    ],
     "Use event.reply() for automatic reply (it automatically selects the correct send method based on the platform)": [
       {
         "document": "platform-guide/yunhu.md",
@@ -17224,12 +17308,12 @@
         "title": "User Guide"
       }
     ],
-    "User Priority: Master Effect Range Decided by User": [
+    "User Priority: Master Scope Decided by User": [
       {
         "document": "user-guide/configuration.md",
         "line": 371,
         "level": 3,
-        "title": "User Priority: Master Effect Range Decided by User"
+        "title": "User Priority: Master Scope Decided by User"
       }
     ],
     "User Status Change Event": [
@@ -17299,7 +17383,7 @@
     "Using Request Parameters": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 593,
+        "line": 585,
         "level": 4,
         "title": "Using Request Parameters"
       }
@@ -17364,6 +17448,14 @@
         "title": "Using in Module Class"
       }
     ],
+    "Using in RouteGroup": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 612,
+        "level": 4,
+        "title": "Using in RouteGroup"
+      }
+    ],
     "Using in Transactions": [
       {
         "document": "advanced/sql-builder.md",
@@ -17410,6 +17502,14 @@
         "line": 241,
         "level": 2,
         "title": "Utility Modules: Handle \"Unload Notifications\" When Managing Other Modules' Resources"
+      }
+    ],
+    "V. I Want to Contribute to ErisPulse": [
+      {
+        "document": "README.md",
+        "line": 109,
+        "level": 3,
+        "title": "V. I Want to Contribute to ErisPulse"
       }
     ],
     "Value Shape (`value_type`, used for `multiselect`)": [
@@ -17583,7 +17683,7 @@
     "Web Service and Routing Configuration": [
       {
         "document": "user-guide/configuration.md",
-        "line": 573,
+        "line": 580,
         "level": 2,
         "title": "Web Service and Routing Configuration"
       }
@@ -17591,7 +17691,7 @@
     "WebHook Connection": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1035,
+        "line": 1080,
         "level": 3,
         "title": "WebHook Connection"
       }
@@ -17621,7 +17721,7 @@
       },
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1001,
+        "line": 1046,
         "level": 3,
         "title": "WebSocket Connection"
       },
@@ -17702,14 +17802,6 @@
         "title": "WebhookAdapter (HTTP Callback Type)"
       }
     ],
-    "What Is an Adapter": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 10,
-        "level": 3,
-        "title": "What Is an Adapter"
-      }
-    ],
     "What if event handlers frequently timeout / the bot intermittently stops responding?": [
       {
         "document": "user-guide/faq.md",
@@ -17724,6 +17816,14 @@
         "line": 43,
         "level": 3,
         "title": "What if memory usage keeps increasing?"
+      }
+    ],
+    "What is an Adapter": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 10,
+        "level": 3,
+        "title": "What is an Adapter"
       }
     ],
     "What's Next": [
@@ -17753,7 +17853,7 @@
     "When to Use Hard Restart?": [
       {
         "document": "advanced/startup.md",
-        "line": 396,
+        "line": 395,
         "level": 3,
         "title": "When to Use Hard Restart?"
       }
@@ -18142,12 +18242,12 @@
         "title": "[BUG-033] wait_reply suspended replies starved by high-priority processors"
       }
     ],
-    "[BUG-034] Scope persist=False runtime binding silently overwritten by any subsequent config write": [
+    "[BUG-034] Persist=False scope runtime bindings silently overwritten by arbitrary subsequent config writes": [
       {
         "document": "bug-tracker.md",
         "line": 880,
         "level": 3,
-        "title": "[BUG-034] Scope persist=False runtime binding silently overwritten by any subsequent config write"
+        "title": "[BUG-034] Persist=False scope runtime bindings silently overwritten by arbitrary subsequent config writes"
       }
     ],
     "[BUG-035] Configuration panel select options and dict fields render as [object Object]": [
@@ -18158,12 +18258,12 @@
         "title": "[BUG-035] Configuration panel select options and dict fields render as [object Object]"
       }
     ],
-    "[BUG-036] Configuration write failures when multiple instances share the same configuration directory (ENOENT)": [
+    "[BUG-036] Configuration write failures when multiple instances share the configuration directory (ENOENT)": [
       {
         "document": "bug-tracker.md",
         "line": 918,
         "level": 3,
-        "title": "[BUG-036] Configuration write failures when multiple instances share the same configuration directory (ENOENT)"
+        "title": "[BUG-036] Configuration write failures when multiple instances share the configuration directory (ENOENT)"
       }
     ],
     "[BUG-037] Commands with space-separated names registered as subcommands are never triggered": [
@@ -18174,92 +18274,92 @@
         "title": "[BUG-037] Commands with space-separated names registered as subcommands are never triggered"
       }
     ],
-    "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, resurrecting after module unload": [
+    "[BUG-038] Persist=False runtime bindings are written to disk along with persistent writes, reviving after module unloading": [
       {
         "document": "bug-tracker.md",
         "line": 968,
         "level": 3,
-        "title": "[BUG-038] Runtime bindings with persist=False are written to disk along with persistent writes, resurrecting after module unload"
+        "title": "[BUG-038] Persist=False runtime bindings are written to disk along with persistent writes, reviving after module unloading"
       }
     ],
-    "[BUG-039] Inconsistent read-write behavior when whole-section write and dot-write coexist (dot-write lost)": [
+    "[BUG-039] Inconsistent read/write when whole-section write and dot-write coexist (dot-write lost)": [
       {
         "document": "bug-tracker.md",
         "line": 992,
         "level": 3,
-        "title": "[BUG-039] Inconsistent read-write behavior when whole-section write and dot-write coexist (dot-write lost)"
+        "title": "[BUG-039] Inconsistent read/write when whole-section write and dot-write coexist (dot-write lost)"
       }
     ],
-    "[BUG-040] Silent loss of command tail parameters in segmented platform messages": [
+    "[BUG-040] Command tail parameters are silently lost when platform segments messages": [
       {
         "document": "bug-tracker.md",
         "line": 1014,
         "level": 3,
-        "title": "[BUG-040] Silent loss of command tail parameters in segmented platform messages"
+        "title": "[BUG-040] Command tail parameters are silently lost when platform segments messages"
       }
     ],
-    "[BUG-041] Repeated replies and permission function side effects when denied commands are rerun via alt_message": [
+    "[BUG-041] Rejected commands via alt_message chain rerun: duplicate reply and permission function side effects both triggered": [
       {
         "document": "bug-tracker.md",
         "line": 1026,
         "level": 3,
-        "title": "[BUG-041] Repeated replies and permission function side effects when denied commands are rerun via alt_message"
+        "title": "[BUG-041] Rejected commands via alt_message chain rerun: duplicate reply and permission function side effects both triggered"
       }
     ],
-    "[BUG-042] wait_reply registered inside command handler is immediately consumed by the same trigger message": [
+    "[BUG-042] wait_reply registered within command handler is immediately consumed by the same triggering message": [
       {
         "document": "bug-tracker.md",
         "line": 1038,
         "level": 3,
-        "title": "[BUG-042] wait_reply registered inside command handler is immediately consumed by the same trigger message"
+        "title": "[BUG-042] wait_reply registered within command handler is immediately consumed by the same triggering message"
       }
     ],
-    "[BUG-043] Multiple wait paths for the same key in select() silently cancel the earlier one": [
+    "[BUG-043] Multiple paths with the same select() key silently cancel the first": [
       {
         "document": "bug-tracker.md",
         "line": 1050,
         "level": 3,
-        "title": "[BUG-043] Multiple wait paths for the same key in select() silently cancel the earlier one"
+        "title": "[BUG-043] Multiple paths with the same select() key silently cancel the first"
       }
     ],
-    "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, all framework mention detection does not recognize": [
+    "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, whole framework mention detection does not recognize": [
       {
         "document": "bug-tracker.md",
         "line": 1062,
         "level": 3,
-        "title": "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, all framework mention detection does not recognize"
+        "title": "[BUG-044] BaseConverter.at() produces OB11 legacy \"at\" segment, whole framework mention detection does not recognize"
       }
     ],
-    "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing": [
+    "[BUG-045] Interaction primitives fail to timeout and commands fail to penetrate without alt_message": [
       {
         "document": "bug-tracker.md",
         "line": 1074,
         "level": 3,
-        "title": "[BUG-045] Interaction primitives permanently timeout and command penetration fail when alt_message is missing"
+        "title": "[BUG-045] Interaction primitives fail to timeout and commands fail to penetrate without alt_message"
       }
     ],
-    "[BUG-046] Nested subtable headers drift to top level in declarative configuration templates": [
+    "[BUG-046] Nested sub-table headers drift to top-level table in declarative configuration templates": [
       {
         "document": "bug-tracker.md",
         "line": 1086,
         "level": 3,
-        "title": "[BUG-046] Nested subtable headers drift to top level in declarative configuration templates"
+        "title": "[BUG-046] Nested sub-table headers drift to top-level table in declarative configuration templates"
       }
     ],
-    "[BUG-047] Full enumeration of service directory skips lazy-loaded modules": [
+    "[BUG-047] Service directory enumeration misses lazy-loaded modules": [
       {
         "document": "bug-tracker.md",
         "line": 1100,
         "level": 3,
-        "title": "[BUG-047] Full enumeration of service directory skips lazy-loaded modules"
+        "title": "[BUG-047] Service directory enumeration misses lazy-loaded modules"
       }
     ],
-    "[BUG-048] Message inbox query API loses message attribution (sender and event metadata)": [
+    "[BUG-048] Inbox query API loses message attribution (sender and event metadata)": [
       {
         "document": "bug-tracker.md",
         "line": 1112,
         "level": 3,
-        "title": "[BUG-048] Message inbox query API loses message attribution (sender and event metadata)"
+        "title": "[BUG-048] Inbox query API loses message attribution (sender and event metadata)"
       }
     ],
     "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution": [
@@ -18270,100 +18370,116 @@
         "title": "[BUG-049] Inbound bot self-message echo recorded as user, polluting inbox attribution"
       }
     ],
-    "[BUG-050] Container execution of epsdk restart directly exits container": [
+    "[BUG-050] Container execution of epsdk restart exits container directly": [
       {
         "document": "bug-tracker.md",
         "line": 1138,
         "level": 3,
-        "title": "[BUG-050] Container execution of epsdk restart directly exits container"
+        "title": "[BUG-050] Container execution of epsdk restart exits container directly"
       }
     ],
-    "[BUG-051] Duplicate receipt (drop) of cross-account messages mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment": [
+    "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mentioned messages, multi-account deployment causes random message loss": [
       {
         "document": "bug-tracker.md",
         "line": 1150,
         "level": 3,
-        "title": "[BUG-051] Duplicate receipt (drop) of cross-account messages mistakenly injures at-mentioned messages, causing random message loss in multi-account deployment"
+        "title": "[BUG-051] Cross-account duplicate receipt (drop) mistakenly injures at-mentioned messages, multi-account deployment causes random message loss"
       }
     ],
-    "[BUG-052] Concurrent storage first access deadlocks freeze event loop, web site hangs and continuously database is locked": [
+    "[BUG-052] Storage concurrent first access deadlock freezes event loop, web site hangs and continues database is locked": [
       {
         "document": "bug-tracker.md",
         "line": 1162,
         "level": 3,
-        "title": "[BUG-052] Concurrent storage first access deadlocks freeze event loop, web site hangs and continuously database is locked"
+        "title": "[BUG-052] Storage concurrent first access deadlock freezes event loop, web site hangs and continues database is locked"
       }
     ],
-    "[BUG-053] Storage connection not closed before process exit hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)": [
+    "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)": [
       {
         "document": "bug-tracker.md",
         "line": 1176,
         "level": 3,
-        "title": "[BUG-053] Storage connection not closed before process exit hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)"
+        "title": "[BUG-053] Storage connection not closed when process exits hangs (aiosqlite 0.22 connection thread is no longer a daemon thread)"
       }
     ],
-    "[BUG-054] Zombie child processes left by long-running deployment components continuously occupy process table": [
+    "[BUG-054] Zombie child processes left by in-process ecosystem components in long-running deployments continuously occupy process table": [
       {
         "document": "bug-tracker.md",
         "line": 1189,
         "level": 3,
-        "title": "[BUG-054] Zombie child processes left by long-running deployment components continuously occupy process table"
+        "title": "[BUG-054] Zombie child processes left by in-process ecosystem components in long-running deployments continuously occupy process table"
       }
     ],
-    "[BUG-055] Shadow module loading phase without shadow mark: gray-scale period overwrites online same-name command, route mounted by true": [
+    "[BUG-055] Shadow module loading phase without shadow mark: gray-scale period overwrites online same-name command, route mounted to real": [
       {
         "document": "bug-tracker.md",
         "line": 1204,
         "level": 3,
-        "title": "[BUG-055] Shadow module loading phase without shadow mark: gray-scale period overwrites online same-name command, route mounted by true"
+        "title": "[BUG-055] Shadow module loading phase without shadow mark: gray-scale period overwrites online same-name command, route mounted to real"
       }
     ],
-    "[BUG-056] Gray-scale of uploading and installed package with same name silently loads old version, fake success in promotion": [
+    "[BUG-056] Uploading and gray-scale testing a whl with the same name as an installed package silently loads the old version, fake successful turn-in": [
       {
         "document": "bug-tracker.md",
         "line": 1219,
         "level": 3,
-        "title": "[BUG-056] Gray-scale of uploading and installed package with same name silently loads old version, fake success in promotion"
+        "title": "[BUG-056] Uploading and gray-scale testing a whl with the same name as an installed package silently loads the old version, fake successful turn-in"
       }
     ],
-    "[BUG-057] Orphan owner audit after any module unload always reports transcript orphan": [
+    "[BUG-057] Any module unloading reports orphan owner(s) of transcript": [
       {
         "document": "bug-tracker.md",
         "line": 1235,
         "level": 3,
-        "title": "[BUG-057] Orphan owner audit after any module unload always reports transcript orphan"
+        "title": "[BUG-057] Any module unloading reports orphan owner(s) of transcript"
       }
     ],
-    "[BUG-058] User-level identity configuration example in scope documentation silently fails": [
+    "[BUG-058] Scope documentation's user-level identity configuration example silently fails": [
       {
         "document": "bug-tracker.md",
         "line": 1250,
         "level": 3,
-        "title": "[BUG-058] User-level identity configuration example in scope documentation silently fails"
+        "title": "[BUG-058] Scope documentation's user-level identity configuration example silently fails"
       }
     ],
-    "[BUG-059] Projects started with `await sdk.init()` are not registered in the main event loop: bare tasks have no owner, background thread initiated tasks do not execute": [
+    "[BUG-059] `await sdk.init()` started projects not registered main event loop: bare tasks have no owner, background thread initiated tasks do not execute": [
       {
         "document": "bug-tracker.md",
         "line": 1265,
         "level": 3,
-        "title": "[BUG-059] Projects started with `await sdk.init()` are not registered in the main event loop: bare tasks have no owner, background thread initiated tasks do not execute"
+        "title": "[BUG-059] `await sdk.init()` started projects not registered main event loop: bare tasks have no owner, background thread initiated tasks do not execute"
       }
     ],
-    "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute": [
+    "[BUG-060] Synchronous lifecycle dispatch with `Depends.module` hooks does not execute": [
       {
         "document": "bug-tracker.md",
-        "line": 1284,
+        "line": 1285,
         "level": 3,
-        "title": "[BUG-060] Hooks with `Depends.module` in synchronous lifecycle do not execute"
+        "title": "[BUG-060] Synchronous lifecycle dispatch with `Depends.module` hooks does not execute"
       }
     ],
-    "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors": [
+    "[BUG-061] User code errors are incorrectly diagnosed as internal framework errors": [
       {
         "document": "bug-tracker.md",
-        "line": 1299,
+        "line": 1300,
         "level": 3,
-        "title": "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors"
+        "title": "[BUG-061] User code errors are incorrectly diagnosed as internal framework errors"
+      }
+    ],
+    "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1316,
+        "level": 3,
+        "title": "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte"
+      }
+    ],
+    "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1329,
+        "level": 3,
+        "title": "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)"
       }
     ],
     "__init__.py": [
@@ -18377,7 +18493,7 @@
     "`__init__` Notes": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 451,
+        "line": 443,
         "level": 2,
         "title": "`__init__` Notes"
       }
@@ -18433,7 +18549,7 @@
     "`self` Field Extended Information": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
-        "line": 1263,
+        "line": 1308,
         "level": 3,
         "title": "`self` Field Extended Information"
       }
@@ -18454,12 +18570,12 @@
         "title": "access_token Management"
       }
     ],
-    "alt_message Rendering Conventions": [
+    "alt_message Rendering Convention": [
       {
         "document": "developer-guide/adapters/converter.md",
-        "line": 172,
+        "line": 188,
         "level": 2,
-        "title": "alt_message Rendering Conventions"
+        "title": "alt_message Rendering Convention"
       }
     ],
     "bind_owner: Stitching Ownership into Callbacks and Thread Entry Points": [
@@ -18495,7 +18611,7 @@
     "channel": [
       {
         "document": "standards/session-types.md",
-        "line": 63,
+        "line": 54,
         "level": 4,
         "title": "channel"
       }
@@ -18554,6 +18670,14 @@
         "line": 246,
         "level": 3,
         "title": "conv.start(name=None)"
+      }
+    ],
+    "convert() Method": [
+      {
+        "document": "developer-guide/adapters/converter.md",
+        "line": 70,
+        "level": 2,
+        "title": "convert() Method"
       }
     ],
     "copy()": [
@@ -18620,12 +18744,12 @@
         "title": "docker-compose.yml"
       }
     ],
-    "docstring Auto-generates Field Descriptions (v2.8.0+)": [
+    "docstring automatically generates field descriptions (v2.8.0+)": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 476,
         "level": 4,
-        "title": "docstring Auto-generates Field Descriptions (v2.8.0+)"
+        "title": "docstring automatically generates field descriptions (v2.8.0+)"
       }
     ],
     "doctor": [
@@ -18941,7 +19065,7 @@
     "user": [
       {
         "document": "standards/session-types.md",
-        "line": 54,
+        "line": 64,
         "level": 4,
         "title": "user"
       }
@@ -19114,14 +19238,6 @@
         "line": 146,
         "level": 2,
         "title": "③ Outbound Dimension (Limit Module Outbound Calls)"
-      }
-    ],
-    "三种模式怎么选": [
-      {
-        "document": "developer-guide/adapters/core-concepts.md",
-        "line": 990,
-        "level": 4,
-        "title": "三种模式怎么选"
       }
     ]
   }

@@ -190,9 +190,29 @@ target 语义与交互会话等待键一致（复用 session_type 的目标推�
 ---
 
 
-##### `_ctx_key(ctx: dict) -> str`（staticmethod）
+##### `_ctx_key(ctx: dict[str, Any]) -> str`（staticmethod）
 
-**内部方法** 从 message.sent 发送上下文推导会话键
+**内部方法** 从 message.sent 发送上下文推导会话键（发送侧类型归一为接收侧，与入站同键）
+
+---
+
+
+##### `_bound_segments(segments: Any) -> list[dict[str, Any]]`（staticmethod）
+
+**内部方法**
+入站原生消息段的有界形态（``meta.message`` 契约）
+
+段结构与键名保持 OneBot12 原生形态（``[{"type": ..., "data": {...}}]``，
+媒体段以 ``file_id`` 引用资源，``file_id`` 的解析走标准 ``get_file``），
+仅做入库约束：非 dict 段或无 ``type`` 的段丢弃；``base64://`` 字符串只留
+scheme（载荷不入库）；bytes 等不可序列化值丢弃；序列化后超过
+:data:`TRANSCRIPT_MESSAGE_MAX_CHARS` 时先去掉文本段（全文在 ``text`` 列），
+仍超则自尾部丢弃至达标。任何输入形态异常按空列表处理（不影响消息文本
+记录）。
+
+- **segments**: 事件的 ``message`` 数组
+
+**返回值**: 可直接入库的原生消息段列表（可能为空）
 
 ---
 
@@ -355,8 +375,8 @@ transcript.flush()
 - **sender**: 发送者标识（user_id，可选，回放时还原消息来源）
 - **meta**: 记录时刻的归因元数据（可选，白名单契约；如入站的
 
-             nickname/self_id/sub_type/message_id、出站的 module），
-             非法输入按空元数据处理
+             nickname/self_id/sub_type/message_id、原生消息段 message、
+             出站的 module），非法输入按空元数据处理
 **返回值**: 是否接受（未启用时返回 False；缓冲超限时淘汰最旧行）
 
 **示例**:
