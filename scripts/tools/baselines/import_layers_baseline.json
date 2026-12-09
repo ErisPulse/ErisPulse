@@ -1,5 +1,5 @@
 {
- "lazy_total": 564,
+ "lazy_total": 563,
  "by_file": {
   "CLI/cli.py": 9,
   "CLI/commands/config.py": 1,
@@ -58,7 +58,7 @@
   "Core/shadow.py": 4,
   "Core/storage/__init__.py": 1,
   "Core/storage/sqlite.py": 3,
-  "Core/transcript.py": 5,
+  "Core/transcript.py": 4,
   "loaders/adapter.py": 4,
   "loaders/bases/loader.py": 2,
   "loaders/module.py": 18,

@@ -61,6 +61,7 @@ from .constants import (
     TRANSCRIPT_TABLE,
     TRANSCRIPT_TEXT_MAX_CHARS,
 )
+from .Event.session_type import convert_to_receive_type, get_target_id
 from .i18n import i18n
 from .logger import logger
 from .storage import storage
@@ -292,8 +293,6 @@ class TranscriptManager:
         :param event: 事件数据（Event 或 dict）
         :return: 会话键字符串
         """
-        from .Event.session_type import get_target_id
-
         platform = str(event.get("platform") or "")
         detail_type = str(event.get("detail_type") or "")
         target_id = str(get_target_id(event, event.get("platform")) or "")
@@ -301,11 +300,11 @@ class TranscriptManager:
 
     @staticmethod
     def _ctx_key(ctx: dict) -> str:
-        """{!--< internal-use >!--} 从 message.sent 发送上下文推导会话键"""
-        return (
-            f"{ctx.get('platform') or ''}:{ctx.get('detail_type') or ''}:"
-            f"{ctx.get('target_id') or ''}"
-        )
+        """{!--< internal-use >!--} 从 message.sent 发送上下文推导会话键（发送侧类型归一为接收侧，与入站同键）"""
+        detail_type = str(ctx.get("detail_type") or "")
+        if detail_type:
+            detail_type = convert_to_receive_type(detail_type)
+        return f"{ctx.get('platform') or ''}:{detail_type}:{ctx.get('target_id') or ''}"
 
     # ==================== 存储 ====================
 

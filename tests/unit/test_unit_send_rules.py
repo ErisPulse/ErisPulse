@@ -863,3 +863,50 @@ class TestRealAdapterPatternIntegration:
                 lifecycle._hooks[hook_name] = [
                     item for item in handlers if item[1] is not handler
                 ]
+
+    @pytest.mark.asyncio
+    async def test_async_def_send_method_fires_lifecycle_with_preview(self):
+        """async def 发送方法（返回 coroutine）同样挂钩子；具名调用 preview 回退首个字符串 kwarg"""
+        from ErisPulse.Core.lifecycle import lifecycle
+
+        adapter, state = make_real_pattern_adapter()
+
+        class _AsyncDefSend(SendDSL):
+            """Text 以 async def 实现（返回 coroutine 而非 Task）的适配器形态"""
+
+            def Raw_ob12(self, message, **kwargs):
+                async def _do_send():
+                    segments = self._apply_modifiers(message)
+                    return await self._adapter.call_api(
+                        endpoint="/send_message",
+                        message=segments,
+                        **self.send_context,
+                        **kwargs,
+                    )
+
+                return asyncio.ensure_future(_do_send())
+
+            async def Text(self, text: str):
+                return self.Raw_ob12([{"type": "text", "data": {"text": text}}])
+
+        adapter.Send = _AsyncDefSend(adapter)
+        events_fired = []
+
+        async def on_sent(data):
+            events_fired.append(dict(data))
+
+        lifecycle.on("message.sent")(on_sent)
+        try:
+            await adapter.Send.To("group", "88").Text(text="具名调用")
+            # done_callback 里的 message.sent 是异步调度的，让事件循环跑一轮
+            await asyncio.sleep(0.05)
+            assert state["calls"] == 1
+            assert len(events_fired) == 1
+            sent = events_fired[0]
+            assert sent["preview"] == "具名调用"
+            assert sent["target_id"] == "88"
+        finally:
+            handlers = lifecycle._hooks.get("message.sent", [])
+            lifecycle._hooks["message.sent"] = [
+                item for item in handlers if item[1] is not on_sent
+            ]

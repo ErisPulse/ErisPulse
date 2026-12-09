@@ -164,6 +164,12 @@ class TestOutboundHook:
         await transcript._on_message_sent({"platform": "p", "detail_type": "d", "target_id": "t"})
         assert transcript.get("p:d:t", 10) == []
 
+    def test_ctx_key_normalizes_send_type(self):
+        """发送侧类型归一为接收侧：user → private，与入站会话同键；空类型不归一"""
+        assert transcript._ctx_key({"platform": "p", "detail_type": "user", "target_id": "1"}) == "p:private:1"
+        assert transcript._ctx_key({"platform": "p", "detail_type": "group", "target_id": "1"}) == "p:group:1"
+        assert transcript._ctx_key({"platform": "p", "detail_type": "", "target_id": "1"}) == "p::1"
+
 
 # ==================== 保留策略 ====================
 
