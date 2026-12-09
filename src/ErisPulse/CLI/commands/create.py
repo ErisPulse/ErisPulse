@@ -1205,7 +1205,7 @@ class {converter_name}(BaseConverter):
     and message-segment helpers (text/at/image).
     \"\"\"
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(platform="{entry_key}")
 
     def convert(self, raw_event: dict) -> dict | None:
@@ -1224,7 +1224,10 @@ class {converter_name}(BaseConverter):
         if event_type == "message":
             base["type"] = "message"
             base["detail_type"] = "private" if raw_event.get("is_private") else "group"
+            base["message_id"] = str(raw_event.get("message_id", ""))
             base["user_id"] = str(raw_event.get("sender_id", ""))
+            if base["detail_type"] == "group":
+                base["group_id"] = str(raw_event.get("group_id", ""))
             base["message"] = [self.text(raw_event.get("content", ""))]
             base["alt_message"] = raw_event.get("content", "")
             return base
@@ -1308,62 +1311,6 @@ token = ""
 """
 
 
-def _camel_to_snake(name: str) -> str:
-    """
-    将 PascalCase/CamelCase 名称转换为 snake_case
-
-    :param name: [str] 原始名称
-    :return: [str] 转换后的 snake_case 名称
-    """
-    import re
-
-    s = re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", name)
-    s = re.sub(r"(?<=[A-Z])([A-Z])(?=[a-z])", r"_\1", s)
-    return s.lower().lstrip("_")
-
-
-def _to_converter_name(name: str) -> str:
-    """
-    根据适配器名称生成转换器类名
-
-    :param name: [str] 适配器名称
-    :return: [str] 转换器类名（名称后追加 Converter）
-    """
-    return f"{name}Converter"
-
-
-def _validate_name(name: str) -> bool:
-    """
-    校验项目/模块/适配器名称是否合法
-
-    名称必须以字母开头，且只能包含字母、数字和下划线。
-
-    :param name: [str] 待校验的名称
-    :return: [bool] 合法返回 True，否则 False
-    """
-    if not name:
-        return False
-    if not name[0].isalpha():
-        return False
-    return all(c.isalnum() or c == "_" for c in name)
-
-
-def _copy_erispulse_logo(project_dir: Path) -> None:
-    """
-    将 ErisPulseLogo.png 拷贝到项目的 .github/assets/ 目录
-
-    :param project_dir: [Path] 项目根目录
-    """
-    import shutil
-
-    logo_src = Path(__file__).parent.parent / "assets" / "ErisPulseLogo.png"
-    if not logo_src.exists():
-        return
-    dest = project_dir / ".github" / "assets" / "ErisPulseLogo.png"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(logo_src, dest)
-
-
 _PROJECT_GITIGNORE = (
     "# Python\n"
     "__pycache__/\n"
@@ -1405,35 +1352,6 @@ _PROJECT_GITIGNORE = (
 )
 
 
-def _write_project_gitignore(project_dir: Path) -> None:
-    """
-    为可发布项目写入 .gitignore（已存在则跳过）
-
-    排除运行时产物（config/data/logs）、lockfile 与缓存；
-    config.example.toml 等模板文件不在排除范围。
-
-    :param project_dir: [Path] 项目根目录
-    """
-    gitignore_file = project_dir / ".gitignore"
-    if gitignore_file.exists():
-        return
-    gitignore_file.write_text(_PROJECT_GITIGNORE, encoding="utf-8")
-
-
-def _scaffold_text(name: str) -> dict:
-    """
-    构建当前语言的脚手架文案映射，并预填充 {name} 占位符
-
-    :param name: [str] 模块/适配器名称
-    :return: [dict] ScaffoldText.all() 的文案字典（含占位符替换）
-    """
-    st = ScaffoldText()
-    return {
-        key: (value.replace("{name}", name) if value else value)
-        for key, value in st.all().items()
-    }
-
-
 class CreateCommand(Command):
     """
     create 命令
@@ -1446,7 +1364,45 @@ class CreateCommand(Command):
     aliases = ["c", "new"]
     category = "project"
 
+    @staticmethod
+    def _camel_to_snake(name: str) -> str:
+        """{!--< internal-use >!--} 将 PascalCase/CamelCase 名称转换为 snake_case。"""
+        import re
+
+        s = re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", name)
+        s = re.sub(r"(?<=[A-Z])([A-Z])(?=[a-z])", r"_\1", s)
+        return s.lower().lstrip("_")
+
+    @staticmethod
+    def _to_converter_name(name: str) -> str:
+        """{!--< internal-use >!--} 根据适配器名称生成转换器类名。"""
+        return f"{name}Converter"
+
+    @staticmethod
+    def _validate_name(name: str) -> bool:
+        """{!--< internal-use >!--} 名称以字母开头，仅含字母、数字和下划线。"""
+        return bool(name) and name[0].isalpha() and all(c.isalnum() or c == "_" for c in name)
+
+    @staticmethod
+    def _write_project_gitignore(project_dir: Path) -> None:
+        """{!--< internal-use >!--} 写入项目忽略规则，保留已有文件。"""
+        gitignore_file = project_dir / ".gitignore"
+        if not gitignore_file.exists():
+            gitignore_file.write_text(_PROJECT_GITIGNORE, encoding="utf-8")
+
+    @staticmethod
+    def _scaffold_text(name: str) -> dict[str, str]:
+        """{!--< internal-use >!--} 获取当前语言文案并替换组件名称占位符。"""
+        return {
+            key: (value.replace("{name}", name) if value else value)
+            for key, value in ScaffoldText().all().items()
+        }
+
     def add_arguments(self, parser: ArgumentParser) -> None:
+        """注册脚手架命令参数。
+        :param parser: [ArgumentParser] 当前命令的参数解析器。
+        :return: [None] 无返回值。
+        """
         parser.add_argument(
             "create_type",
             nargs="?",
@@ -1486,6 +1442,10 @@ class CreateCommand(Command):
         )
 
     def execute(self, args: Namespace) -> None:
+        """创建模块、适配器或可发布插件项目。
+        :param args: [Namespace] 已解析的脚手架命令参数。
+        :return: [None] 无返回值。
+        """
         create_type = getattr(args, "create_type", None)
         if not create_type:
             create_type = self._interactive_select_type()
@@ -1498,11 +1458,11 @@ class CreateCommand(Command):
         default_name = "MyModule" if create_type == "module" else "MyAdapter"
         name = args.name
         # 名称校验：非法时保留输入并重新提示，而非直接退出
-        if not (name and _validate_name(name)):
+        if not (name and self._validate_name(name)):
             name = prompt_validated(
                 i18n.t("cli.create.name_prompt"),
                 default=name or default_name,
-                validate=_validate_name,
+                validate=self._validate_name,
                 error_msg=i18n.t("cli.create.name_error"),
             )
 
@@ -1631,7 +1591,7 @@ class CreateCommand(Command):
         project_name = prompt_validated(
             i18n.t("cli.create.pack_project_prompt"),
             default=plugin_name,
-            validate=_validate_name,
+            validate=self._validate_name,
             error_msg=i18n.t("cli.create.name_error"),
         )
         description = self._ask_missing(
@@ -1648,7 +1608,7 @@ class CreateCommand(Command):
             i18n.t("cli.create.homepage_prompt"),
             f"https://github.com/{author}/{project_name}",
         )
-        entry_key = _camel_to_snake(project_name)
+        entry_key = self._camel_to_snake(project_name)
 
         output = Path(args.output)
         project_dir = output / project_name
@@ -1706,7 +1666,7 @@ class CreateCommand(Command):
                 readme_tpl.format(**readme_kwargs),
                 encoding="utf-8",
             )
-            _write_project_gitignore(project_dir)
+            self._write_project_gitignore(project_dir)
 
             console.print()
             console.print(
@@ -1779,7 +1739,7 @@ class CreateCommand(Command):
 
             (pkg_dir / "__init__.py").write_text(_MODULE_INIT, encoding="utf-8")
             (pkg_dir / "Core.py").write_text(
-                _MODULE_CORE.format(name=name, text=_scaffold_text(name), min_sdk=_TEMPLATE_MIN_SDK_VERSION),
+                _MODULE_CORE.format(name=name, text=self._scaffold_text(name), min_sdk=_TEMPLATE_MIN_SDK_VERSION),
                 encoding="utf-8",
             )
             (project_dir / "pyproject.toml").write_text(
@@ -1802,7 +1762,7 @@ class CreateCommand(Command):
                 _README_MODULE.format(name=name, description=description),
                 encoding="utf-8",
             )
-            _write_project_gitignore(project_dir)
+            self._write_project_gitignore(project_dir)
 
             console.print()
             console.print(
@@ -1854,7 +1814,7 @@ class CreateCommand(Command):
 
             (plugin_dir / "__init__.py").write_text(_MODULE_INIT, encoding="utf-8")
             (plugin_dir / "Core.py").write_text(
-                _MODULE_CORE.format(name=name, text=_scaffold_text(name), min_sdk=_TEMPLATE_MIN_SDK_VERSION),
+                _MODULE_CORE.format(name=name, text=self._scaffold_text(name), min_sdk=_TEMPLATE_MIN_SDK_VERSION),
                 encoding="utf-8",
             )
 
@@ -1901,8 +1861,8 @@ class CreateCommand(Command):
         try:
             plugin_dir.mkdir(parents=True, exist_ok=True)
 
-            converter_name = _to_converter_name(name)
-            entry_key = _camel_to_snake(name)
+            converter_name = self._to_converter_name(name)
+            entry_key = self._camel_to_snake(name)
             template = getattr(args, "template", None) or "ws-server"
             core_template = _ADAPTER_CORE_TEMPLATES[template]
 
@@ -1915,7 +1875,7 @@ class CreateCommand(Command):
                     name=name,
                     converter_name=converter_name,
                     entry_key=entry_key,
-                    text=_scaffold_text(name),
+                    text=self._scaffold_text(name),
                     min_sdk=_TEMPLATE_MIN_SDK_VERSION,
                 ),
                 encoding="utf-8",
@@ -1925,7 +1885,7 @@ class CreateCommand(Command):
                     name=name,
                     converter_name=converter_name,
                     entry_key=entry_key,
-                    text=_scaffold_text(name),
+                    text=self._scaffold_text(name),
                 ),
                 encoding="utf-8",
             )
@@ -1991,8 +1951,8 @@ class CreateCommand(Command):
             f"https://github.com/{author}/{name}",
         )
 
-        converter_name = _to_converter_name(name)
-        entry_key = _camel_to_snake(name)
+        converter_name = self._to_converter_name(name)
+        entry_key = self._camel_to_snake(name)
         template = getattr(args, "template", None) or "ws-server"
         core_template = _ADAPTER_CORE_TEMPLATES[template]
         output = Path(args.output)
@@ -2018,7 +1978,7 @@ class CreateCommand(Command):
                     name=name,
                     converter_name=converter_name,
                     entry_key=entry_key,
-                    text=_scaffold_text(name),
+                    text=self._scaffold_text(name),
                     min_sdk=_TEMPLATE_MIN_SDK_VERSION,
                 ),
                 encoding="utf-8",
@@ -2028,7 +1988,7 @@ class CreateCommand(Command):
                     name=name,
                     converter_name=converter_name,
                     entry_key=entry_key,
-                    text=_scaffold_text(name),
+                    text=self._scaffold_text(name),
                 ),
                 encoding="utf-8",
             )
@@ -2055,7 +2015,7 @@ class CreateCommand(Command):
                 ),
                 encoding="utf-8",
             )
-            _write_project_gitignore(project_dir)
+            self._write_project_gitignore(project_dir)
 
             console.print()
             console.print(

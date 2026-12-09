@@ -73,6 +73,43 @@ class TestTemplateRenderAndCompile:
         for sym in imported:
             assert hasattr(ErisPulse, sym), f"模板导入了根包不存在的符号: {sym}"
 
+    @pytest.mark.parametrize("lang", ["en", "zh-CN", "zh-TW", "ja", "ru"])
+    @pytest.mark.parametrize("is_private", [True, False])
+    def test_converter_emits_required_message_fields(self, lang, is_private):
+        code = create_cmd._ADAPTER_CONVERTER.format(
+            name="MyAdapter",
+            converter_name="MyAdapterConverter",
+            entry_key="myadapter",
+            text=ScaffoldText(lang).all(),
+        )
+        namespace = {}
+        exec(compile(code, f"<converter:{lang}>", "exec"), namespace)
+        converter = namespace["MyAdapterConverter"]()
+        raw = {
+            "type": "message",
+            "event_id": "event1",
+            "message_id": "message1",
+            "sender_id": "user1",
+            "bot_id": "bot1",
+            "group_id": "group1",
+            "is_private": is_private,
+            "content": "hello",
+        }
+
+        event = converter.convert(raw)
+
+        assert event["message_id"] == "message1"
+        assert event["sub_type"] == ""
+        assert event["detail_type"] == ("private" if is_private else "group")
+        assert event["self"] == {"platform": "myadapter", "user_id": "bot1"}
+        assert event["user_id"] == "user1"
+        assert event["myadapter_raw"] == raw
+        assert event["myadapter_raw"] is not raw
+        if is_private:
+            assert "group_id" not in event
+        else:
+            assert event["group_id"] == "group1"
+
     def test_template_map_covers_choices(self):
         """--template 的 choices 与模板映射表一致"""
         assert set(create_cmd._ADAPTER_CORE_TEMPLATES) == {
@@ -90,6 +127,32 @@ class TestTemplateRenderAndCompile:
             code = _render(template)
             assert "async def start(" not in code
             assert "async def shutdown(" not in code
+
+
+class TestCreateCommandHelpers:
+    @pytest.mark.parametrize("name, expected", [("MyAdapter", "my_adapter"), ("HTTPBot", "http_bot"), ("My2Bot", "my2_bot")])
+    def test_platform_name_conversion(self, name, expected):
+        assert create_cmd.CreateCommand._camel_to_snake(name) == expected
+
+    @pytest.mark.parametrize("name, expected", [("", False), ("1Bot", False), ("My-Bot", False), ("My_Bot2", True)])
+    def test_project_name_validation(self, name, expected):
+        assert create_cmd.CreateCommand._validate_name(name) is expected
+
+    def test_converter_name(self):
+        assert create_cmd.CreateCommand._to_converter_name("MyAdapter") == "MyAdapterConverter"
+
+    def test_scaffold_text_substitutes_component_name(self):
+        text = create_cmd.CreateCommand._scaffold_text("TestAdapter")
+        assert "TestAdapter" in text["adapter.converter_doc"]
+        assert "{name}" not in text["adapter.converter_doc"]
+
+    def test_gitignore_preserves_existing_file(self, tmp_path):
+        path = tmp_path / ".gitignore"
+        create_cmd.CreateCommand._write_project_gitignore(tmp_path)
+        assert path.read_text(encoding="utf-8") == create_cmd._PROJECT_GITIGNORE
+        path.write_text("custom\n", encoding="utf-8")
+        create_cmd.CreateCommand._write_project_gitignore(tmp_path)
+        assert path.read_text(encoding="utf-8") == "custom\n"
 
 
 # ==================== 生成包干跑（FakeSDK） ====================

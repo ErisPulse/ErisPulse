@@ -50,6 +50,7 @@ def test_example_adapter_converter_inherits_base_converter():
     raw = {
         "type": "message",
         "event_id": "e1",
+        "message_id": "m1",
         "sender_id": "u1",
         "group_id": "g1",
         "content": "hello",
@@ -58,6 +59,10 @@ def test_example_adapter_converter_inherits_base_converter():
     assert event["type"] == "message"
     assert event["detail_type"] == "group"
     assert event["user_id"] == "u1"
+    assert event["message_id"] == "m1"
+    assert event["group_id"] == "g1"
+    assert event["sub_type"] == ""
+    assert event["myplatform_raw"] is not raw
     assert event["message"][0]["type"] == "text"
     assert event["alt_message"] == "hello"
     assert event["myplatform_raw"] == raw  # 原始数据按扩展命名保留
