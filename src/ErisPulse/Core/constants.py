@@ -298,6 +298,7 @@ DEFAULT_USE_GLOBAL_DB: Final[bool] = False
 DEFAULT_STORAGE_BACKEND: Final[str] = "sqlite"
 
 # MySQL 后端默认连接参数（ErisPulse.storage.mysql 配置节）。
+# 使用位置: ErisPulse-Storage-MySQL 后端包（erispulse_storage_mysql）ConfigClass 声明。
 # 修改影响: 未显式配置时使用的连接默认值。
 DEFAULT_STORAGE_MYSQL_HOST: Final[str] = "127.0.0.1"
 DEFAULT_STORAGE_MYSQL_PORT: Final[int] = 3306
@@ -309,6 +310,7 @@ DEFAULT_STORAGE_MYSQL_POOL_MIN: Final[int] = 1
 DEFAULT_STORAGE_MYSQL_POOL_MAX: Final[int] = 10
 
 # PostgreSQL 后端默认连接参数（ErisPulse.storage.postgres 配置节）。
+# 使用位置: ErisPulse-Storage-Postgres 后端包（erispulse_storage_postgres）ConfigClass 声明。
 # 修改影响: 未显式配置时使用的连接默认值。
 DEFAULT_STORAGE_PG_HOST: Final[str] = "127.0.0.1"
 DEFAULT_STORAGE_PG_PORT: Final[int] = 5432

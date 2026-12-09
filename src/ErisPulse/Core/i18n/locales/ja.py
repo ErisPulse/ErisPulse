@@ -436,7 +436,8 @@ TRANSLATIONS = {
     "core.storage.set_config_failed": "設定項目 {key} の設定に失敗しました: {error}",
     # ストレージバックエンドと同期ブリッジ
     "core.storage.backend_init": "ストレージバックエンドを初期化しています: {backend}",
-    "core.storage.backend_unknown": "不明なストレージバックエンド: {backend}（選択肢: sqlite / mysql / postgres）",
+    "core.storage.backend_unknown": "不明なストレージバックエンド: {backend}（利用可能: {available}）",
+    "core.storage.backend_package_missing": "ストレージバックエンド {backend} には独立パッケージ {package} が必要です。実行してください: pip install {package}（または pip install ErisPulse[{extra}]）",
     "core.storage.driver_missing": "ストレージバックエンド {backend} にドライバー依存がありません。実行してください: pip install ErisPulse[{extra}]",
     "core.storage.pool_init_failed": "{backend} 接続プールの初期化に失敗しました: {error}",
     "core.storage.pool_retry": "{backend} 接続プールの作成に失敗しました（{attempt} 回目）、バックオフして再試行します: {error}",

@@ -4,19 +4,22 @@
 > **什么时候需要读这篇**：切换 sqlite / mysql / postgres 或自定义存储后端时。不需要则跳过，不影响其它功能的使用。
 
 
-ErisPulse 内置三种异步原生存储后端，通过配置一键切换，**API 完全一致、切换零代码改动**：
+ErisPulse 内置 SQLite 异步原生存储后端；MySQL / PostgreSQL 由独立官方后端包提供（2.13 起），安装后经 entry-points 自动发现。各后端**API 完全一致、切换零代码改动**：
 
 | 后端 | 驱动 | 安装 | 特点 |
 |------|------|------|------|
-| SQLite（默认） | aiosqlite | 开箱即用 | 零配置、单文件、WAL 并发 |
-| MySQL / MariaDB | aiomysql | `pip install ErisPulse[mysql]` | 适合已有 MySQL 基础设施、多实例共享 |
-| PostgreSQL | asyncpg | `pip install ErisPulse[postgres]` | 事务能力强、JSONB 生态、高并发 |
+| SQLite（默认） | aiosqlite | 开箱即用（内置） | 零配置、单文件、WAL 并发 |
+| MySQL / MariaDB | aiomysql | `pip install ErisPulse-Storage-MySQL`（兼容入口 `pip install ErisPulse[mysql]`） | 适合已有 MySQL 基础设施、多实例共享 |
+| PostgreSQL | asyncpg | `pip install ErisPulse-Storage-Postgres`（兼容入口 `pip install ErisPulse[postgres]`） | 事务能力强、JSONB 生态、高并发 |
 
 {!--< tips >!--}
 1. 异步是原生主接口（`aget/aset/atransaction/aExecute`），同步 API 为兼容层
 2. 框架自身的配置持久化、会话收件箱、对话检查点等全部走同一存储后端——切换后端即整体迁移
-3. `[mysql]` extra 已包含 `cryptography`——MySQL 8 默认的 `caching_sha2_password` 认证必需，缺失时连接池初始化会失败
+3. MySQL 后端包依赖已包含 `cryptography`——MySQL 8 默认的 `caching_sha2_password` 认证必需，缺失时连接池初始化会失败
 {!--< /tips >!--}
+
+> [!IMPORTANT]
+> `backend = "mysql"` / `"postgres"` 需要安装对应独立包。未安装时框架**明确报错并附安装指引，不会静默回落 sqlite**；配置取值与内置时期完全一致，已用 mysql / postgres 的用户升级后补装包即可，配置无需改动。旧导入路径 `ErisPulse.Core.storage.mysql` / `ErisPulse.Core.storage.postgres` 保留为兼容垫片（re-export 独立包符号，未安装时抛带安装指引的 ImportError）。
 
 ## 后端选择
 
@@ -41,7 +44,7 @@ ERISPULSE_STORAGE_POSTGRES_PASSWORD=secret
 
 ## 连接参数
 
-各后端的配置项由后端的 `ConfigClass` 声明，配置里没写的项取声明默认值；完整带注释的各后端段见项目内的 `config/config.full.example`。
+各后端的配置项由后端的 `ConfigClass` 声明，配置里没写的项取声明默认值；完整带注释的各后端段见项目内的 `config/config.full.example`（只生成已安装后端的段）。MySQL / PostgreSQL 段需安装对应独立包后出现。
 
 ### SQLite（`ErisPulse.storage.sqlite`）
 
@@ -192,7 +195,7 @@ async with sdk.storage.atransaction():
 ```python
 from ErisPulse.Core.storage import get_registered_backends
 
-print(get_registered_backends())   # ['mysql', 'postgres', 'sqlite', ...外部注册的后端]
+print(get_registered_backends())   # ['sqlite'] + 已安装后端包注册名（装齐官方包时 ['mysql', 'postgres', 'sqlite']）
 ```
 
 | Item / 项 | Description / 说明 |
@@ -205,7 +208,7 @@ print(get_registered_backends())   # ['mysql', 'postgres', 'sqlite', ...外部�
 | 翻译声明 / I18nClass | 后端以类属性 `I18nClass`（`BaseI18n` 子类）声明翻译键，注册时自动登记——未显式指定 `key` 的键取 `core.storage.cfg.<注册名>.<属性名>` 路径，i18n 域为 `storage.<注册名>`；`ConfigClass` 字段描述引用的键在此声明（与模块的 I18nClass 声明方式一致） |
 | 未注册的后端 | 报错并列出当前可用后端 |
 
-内置后端同样走这套注册表（`sqlite` / `mysql` / `postgres` 在导入时自注册），外部后端与内置后端地位相同。注册名须与方言名（`dialect.name`）一致：后端按方言名读取自己的配置节。
+内置 sqlite 同样走这套注册表（导入时自注册）；mysql / postgres 由独立官方包（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）经 entry-points 同款注册，外部后端与内置后端地位相同。注册名须与方言名（`dialect.name`）一致：后端按方言名读取自己的配置节。
 
 ## 自定义 SQL 后端
 
