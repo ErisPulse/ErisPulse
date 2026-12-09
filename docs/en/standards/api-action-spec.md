@@ -1,24 +1,25 @@
-# ErisPulse API Action Standard
+# ErisPulse API Action Standards
 
-> [!TIP]
-> **When to read this**: When you are implementing Api DSL standard actions (get_user_info / delete_message, etc.) in an adapter, or calling these standard actions across platforms from a module and need to confirm parameters and `data` fields, refer to this document. Skip it otherwise.
+> [!TIP]  
+> **When to read this**: When you are implementing standard API DSL actions (such as `get_user_info`, `delete_message`, etc.) in an adapter, or when calling these standard actions across platforms in a module and need to confirm parameters and data fields, refer to this document. If not needed, you can skip it.
 
-This document defines the unified interface specification for **OneBot12 standard API actions** in ErisPulse adapters, allowing module developers to program against standard interfaces while adapters are responsible for mapping to platform-native APIs.
+This document defines the unified interface specification for **OneBot12 standard API actions** within ErisPulse adapters, enabling module developers to program against standard interfaces, with adapters responsible for mapping these to native platform APIs.
 
-> **Coverage**: Among OneBot12 standard actions, `ApiDSL` provides strongly-typed methods for the user / group / guild /
-> message management / Meta regular interfaces (`send_message` is handled by
-> `SendDSL.Raw_ob12`). File resource actions (`upload_file` / `get_file` / fragmented transfer) are kept only as
-> degraded pass-through; see the notes in §3.5. Platform extension actions are invoked via the `Api.call("prefix.action", ...)`
-> escape hatch. Action parameters and return structures follow the OneBot12 specification (`onebot/specs/interface/` in the repository).
+> **Scope covered**: In the OneBot12 standard actions, `ApiDSL` provides strongly-typed methods for user/group/guild/message management and meta (Meta) regular interfaces (`send_message` is handled by `SendDSL.Raw_ob12`). File resource actions have entry points, but the framework does not yet have a unified default implementation; see §3.5. Platform extension actions are called via `Api.call("prefix.action", ...)`. The specification includes 31 actions with SDK entry points: 3 user actions, 6 group actions, 12 guild actions, 2 message actions, 4 file actions, and 4 meta actions; two sharded actions are split into Python methods by stage. The existence of an entry point does not mean specific adapter support; always verify actual implementation and `get_supported_actions`.
+
+---
+
+> [!NOTE]  
+> **适配器开发者指南**：本文档为适配器开发者提供 OneBot12 标准 API 动作的实现指引，涵盖参数校验、返回值结构、异常处理等。
 
 ## 1. Design Background
 
-In ErisPulse, message segments (message sending/receiving) and event formats already fully follow the OneBot12 standard, but **API action calls** (such as getting user info, getting the group list, recalling messages, etc.) were previously not unified—module developers had to write different `call_api` calls for each platform.
+ErisPulse uses OneBot12 as the protocol baseline for messages, events, and actions, and provides framework convenience interfaces and extensions. The actual coverage of each adapter must be verified separately, and the existence of SDK methods cannot be used to infer full compatibility.
 
-`ApiDSL` solves this problem by providing strongly-typed standard action methods:
+The `ApiDSL` addresses this issue by providing strongly-typed standard action methods:
 
 ```
-Module code (cross-platform unified)       Adapter implementation (platform-specific)
+Module code (cross-platform uniform)     Adapter implementation (platform-specific)
 ─────────────────              ──────────────────
 adapter.Api.get_user_info("123")  →  Adapter call_api / override
 adapter.Api.get_group_list()      →  Adapter call_api / override
@@ -44,17 +45,17 @@ BaseAdapter
 
 ## 3. Standard Action List
 
-### 3.1 User-Related
+### 3.1 User-related
 
-| Method | OB12 Action | Parameters | data Returns |
+| Method | OB12 Action | Parameters | data Return |
 |------|----------|------|----------|
 | `get_self_info()` | `get_self_info` | None | `user_id`, `user_name`, `user_displayname` |
 | `get_user_info(user_id)` | `get_user_info` | `user_id: str` | `user_id`, `user_name`, `user_displayname`, `user_remark` |
 | `get_friend_list()` | `get_friend_list` | None | `list[get_user_info response]` |
 
-### 3.2 Group-Related
+### 3.2 Group-related
 
-| Method | OB12 Action | Parameters | data Returns |
+| Method | OB12 Action | Parameters | data Return |
 |------|----------|------|----------|
 | `get_group_info(group_id)` | `get_group_info` | `group_id: str` | `group_id`, `group_name` |
 | `get_group_list()` | `get_group_list` | None | `list[get_group_info response]` |
@@ -67,15 +68,15 @@ BaseAdapter
 
 | Method | OB12 Action | Parameters | Description |
 |------|----------|------|------|
-| `delete_message(message_id)` | `delete_message` | `message_id: str` | Recall/delete a message |
+| `delete_message(message_id)` | `delete_message` | `message_id: str` | Recall/Delete message |
 
-> **Sending messages** (`send_message`) is handled by `SendDSL`'s `Raw_ob12` and is not duplicated in `ApiDSL`.
+> **Sending Messages** (handled by `SendDSL.Raw_ob12`) are not duplicated in `ApiDSL`.
 
-### 3.4 Guild-Related
+### 3.4 Guild-related
 
-The OneBot12 guild system has two levels: **guild** and **channel**.
+OneBot12's guild system is hierarchical, consisting of **Guilds** and **Channels**.
 
-| Method | OB12 Action | Parameters | data Returns |
+| Method | OB12 Action | Parameters | data Return |
 |------|----------|------|----------|
 | `get_guild_info(guild_id)` | `get_guild_info` | `guild_id: str` | `guild_id`, `guild_name` |
 | `get_guild_list()` | `get_guild_list` | None | `list[get_guild_info response]` |
@@ -90,48 +91,40 @@ The OneBot12 guild system has two levels: **guild** and **channel**.
 | `get_channel_member_list(guild_id, channel_id)` | `get_channel_member_list` | `guild_id`, `channel_id` | `list[get_channel_member_info response]` |
 | `leave_channel(guild_id, channel_id)` | `leave_channel` | `guild_id`, `channel_id` | None |
 
-> The guild system and groups are independent of each other: platforms such as Discord / QQ Guild / Kook implement the guild interfaces,
-> while traditional QQ / WeChat implement the group interfaces; the two may coexist or only one of them may exist.
+> The guild system is independent of the group system: platforms such as Discord, QQ Guild, and Kook implement the guild interface, while traditional platforms like QQ and WeChat implement the group interface. Both can exist simultaneously or only one may be present.
 
 ### 3.5 File Resource Operations
 
-> [!WARNING]
-> **The file resource model (two-stage file_id) is "degraded availability" in ErisPulse**:
-> File sending/receiving in ErisPulse does not follow the "upload first to get a file_id, then reference it" model—modules send files with
-> `SendDSL.File(file, filename)` (URL / path / bytes are **transmitted directly at send time**, see the
-> [Send Method Specification](send-method-spec.md)).
-> The `upload_file` / `get_file` / fragmented transfer actions in this section depend on the platform-specific `file_id` file resource
-> capability, which is **not universally applicable**; they may only be passed through when the adapter backend natively provides this capability. Built-in framework
-> adapters **do not implement and are not recommended to implement** them, and calls typically return `retcode=10002`.
-> When a module needs to transfer files across platforms, use `SendDSL.File` and do not rely on file_id.
->
-> **Outlook**: Standardizing the `file_id` resource model at the framework layer is a future direction; the current version does not provide it.
+> **Current Implementation Boundary**: The file model is part of the OneBot12 baseline. The SDK provides an entry point for calling it, delegating to the adapter implementation by default. The framework does not yet have a unified default backend for file resources.  
+> `file_id` must be parsed by the implementation that generated the reference; it cannot be assumed that the current adapter can download or reuse the resource just because this field exists in the message segment.  
+> Adapters can implement native file actions; if an action is not implemented, return `10002 Unsupported Action`.  
+> If an action is implemented but does not support the requested retrieval method, return `10004 Unsupported Param` as per the specification, and do not return an inaccessible URL or path.  
+> `SendDSL.File(file, filename)` remains a convenient entry point for direct transmission of URLs/paths/bytes (see [Send Method Specification](send-method-spec.md)), which is not equivalent to `upload_file` completing resource registration.
 
-Whole-file transfer (small files):
+**Bulk Transfer (for small files):**
 
-| Method | OB12 Action | Parameters | data Returns |
+| Method | OB12 Action | Parameters | data Return |
 |------|----------|------|----------|
 | `upload_file(*, type, name, ...)` | `upload_file` | `type`, `name`, `url`/`path`/`data`, `headers?`, `sha256?` | `file_id` |
 | `get_file(file_id, type)` | `get_file` | `file_id: str`, `type: str` | `name`, `url`/`path`/`data` |
 
-The `type` parameter of `upload_file`:
-- `"url"`: Upload via URL (`url` must be provided)
-- `"path"`: Upload via local path (`path` must be provided)
-- `"data"`: Upload via binary data (`data` must be provided)
+The `type` parameter for `upload_file`:
+- `"url"`: Upload via URL (requires `url`)
+- `"path"`: Upload via local path (requires `path`)
+- `"data"`: Upload via binary data (requires `data`)
 
-#### 3.5.1 Fragmented Transfer (Large Files, Within the Degraded Scope Above)
+#### 3.5.1 Fragmented Transfer (for large files)
 
-OneBot12 fragmented actions distinguish phases by `stage`. `ApiDSL` splits the three/two phases of the same action into separate methods
-(`offset` is the byte offset, and `data` is Base64 in JSON); the tables below are kept for reference only.
-Adapters do not need to and should not force-implement them:
+OneBot12's `upload_file_fragmented` / `get_file_fragmented` distinguish stages by `stage`.  
+`ApiDSL` splits the three/ two stages of the same action into separate methods (`offset` is byte offset, `data` is Base64 in JSON); adapters must actually implement or delegate these actions to a supported backend, and cannot claim support just because the SDK has stage methods.
 
-**Fragmented upload in three steps**: `prepare` → `transfer` (looping chunk by chunk) → `finish`
+**Three-step fragmented upload**: `prepare` → `transfer` (loop through fragments) → `finish`
 
-| Method | Corresponding stage | Parameters | data Returns |
+| Method | Corresponding stage | Parameters | data Return |
 |------|-----------|------|----------|
-| `upload_file_fragmented_prepare(name, total_size)` | `prepare` | `name: str`, `total_size: int` | `file_id` (for use during transfer) |
+| `upload_file_fragmented_prepare(name, total_size)` | `prepare` | `name: str`, `total_size: int` | `file_id` (used during transfer) |
 | `upload_file_fragmented_transfer(file_id, offset, data)` | `transfer` | `file_id`, `offset: int`, `data: bytes` | None |
-| `upload_file_fragmented_finish(file_id, sha256)` | `finish` | `file_id`, `sha256: str` (whole-file checksum) | `file_id` |
+| `upload_file_fragmented_finish(file_id, sha256)` | `finish` | `file_id`, `sha256: str` (full file checksum) | `file_id` |
 
 ```python
 total = os.path.getsize(path)
@@ -146,29 +139,29 @@ sha256 = hashlib.sha256(open(path, "rb").read()).hexdigest()
 await adapter.Api.upload_file_fragmented_finish(fid, sha256)
 ```
 
-**Fragmented download in two steps**: `prepare` → `transfer` (looping to fetch chunks)
+**Two-step fragmented download**: `prepare` → `transfer` (loop through fragments)
 
-| Method | Corresponding stage | Parameters | data Returns |
+| Method | Corresponding stage | Parameters | data Return |
 |------|-----------|------|----------|
 | `get_file_fragmented_prepare(file_id)` | `prepare` | `file_id` | `name`, `total_size`, `sha256` |
-| `get_file_fragmented_transfer(file_id, offset, size)` | `transfer` | `file_id`, `offset: int`, `size: int` | `data` (bytes of the current chunk) |
+| `get_file_fragmented_transfer(file_id, offset, size)` | `transfer` | `file_id`, `offset: int`, `size: int` | `data` (bytes of this fragment) |
 
 ### 3.6 Meta Actions
 
-Meta actions do not target a specific account and do not require `Using()` to specify a Bot.
+Meta actions are not specific to individual accounts and do not require `Using()` to specify a Bot.
 
-| Method | OB12 Action | Parameters | data Returns |
+| Method | OB12 Action | Parameters | data Return |
 |------|----------|------|----------|
 | `get_latest_events(limit, timeout)` | `get_latest_events` | `limit: int=0`, `timeout: int=0` | Array of event objects (excluding meta events) |
-| `get_supported_actions()` | `get_supported_actions` | None | `list[str]` of supported action names |
+| `get_supported_actions()` | `get_supported_actions` | None | `list[str]` supported action names |
 | `get_status()` | `get_status` | None | `good: bool`, `bots: list[{self, online, ...}]` |
 | `get_version()` | `get_version` | None | `impl`, `version`, `onebot_version` |
 
-### 3.7 Generic Extension Actions
+### 3.7 General Extension Actions
 
 | Method | Description |
 |------|------|
-| `call(action, **params)` | Escape hatch for platform extension actions, following the OB12 extension naming rule `{prefix}.{action}` |
+| `call(action, **params)` | Escape hatch for platform extension actions, following the OB12 extension naming convention `{prefix}.{action}` |
 
 ## 4. Usage
 
@@ -333,17 +326,18 @@ All `ApiDSL` methods return the standard API response format (see the [API Respo
 ## 8. Adapter Implementation Checklist
 
 ### Standard Actions
-- [ ] `call_api` can handle standard action names (or the corresponding `ApiDSL` methods are overridden)
+- [ ] `call_api` can handle standard action names (or override the corresponding `ApiDSL` methods)
 - [ ] Unsupported actions return `retcode=10002`
 - [ ] Return values follow the standard API response format
-- [ ] The `data` field contains the fields defined by the OB12 standard
-- [ ] Guild platforms need to implement `get_guild_*` / `get_channel_*` / `leave_guild` / `leave_channel`
-- [ ] Meta actions (`get_status` / `get_version` / `get_supported_actions`) are recommended to be implemented
-- [ ] **Use `SendDSL.File` (direct transfer) for file sending/receiving**; file resource actions (upload_file/get_file/fragmented transfer) are **not required to be implemented**; pass-through is only needed when the backend has the `file_id` resource capability
+- [ ] The `data` field contains fields defined by the OB12 standard
+- [ ] Channel platforms must implement `get_guild_*` / `get_channel_*` / `leave_guild` / `leave_channel`
+- [ ] Standard meta-actions are provided as required by OneBot12 implementation; `get_latest_events` must be supported only for HTTP communication methods
+- [ ] `get_supported_actions`'s `data` is an array of action names; list all implemented actions (may not include `get_latest_events`), not a list of SDK methods
+- [ ] The support status, retrieval method, and valid scope of `file_id` for file actions are explained; direct upload `SendDSL.File` is not considered evidence that file resource actions are implemented
 
-### Extension Actions
-- [ ] Platform extension actions use the `{prefix}.{action}` naming
-- [ ] Extension action parameters and responses still follow the OB12 action request/response structure
+### Extended Actions
+- [ ] Platform extension actions use the `{prefix}.{action}` naming convention
+- [ ] Parameters and responses for extended actions still follow the OB12 action request/response structure
 
 ## 9. Related Documents
 

@@ -1,215 +1,225 @@
-# Session Inbox (Transcript)
+# Transcript Inbox
 
 > [!TIP]
-> **When to read this**: When you need message history, conversation resume, or to adjust inbox retention policies. Skip it otherwise; it won't affect the use of other features.
+> **When to read this**: When you need message history, conversation recovery, or want to adjust the retention policy of the inbox. Skip this if you don't need these features; it won't affect the use of other functions.
 
+The transcript inbox automatically records messages sent and received by the bot (organized by session key `platform:detail_type:target_id`), providing historical data for conversation recovery (`event.history`), shadow module diff, and cold start replay. This document explains its **storage model, what each retention policy knob protects**, and the real cost of runtime overrides and relaxed limits.
 
-The session inbox automatically records messages sent and received by the bot (organized by conversation key `platform:detail_type:target_id`),
-providing historical data for conversation resume (`event.history`), shadow module diffs, cold-start replay, and more.
-This document explains its **storage model and what each retention-policy knob protects**, as well as the runtime override API and the real cost of lifting limits.
-
-> Before changing any limits, read through the "Risks and Auditing" section first — every knob exists for a reason.
+> Please read the "Risks and Audits" section before changing limits—each knob exists for a reason.
 
 ## How It Works
 
 ```
-Message ──append()──▶ Write buffer (in-memory deque, hard cap of 4096 rows)
-                        │  Batched flush to disk every 1 second (≤64 rows per batch, single transaction)
+Message ──append()──▶ Write Buffer (in-memory deque, hard limit 4096 rows)
+                        │  Batched to disk every 1 second (≤64 rows per batch, per transaction)
                         ▼
-              transcript table in the storage backend (sqlite by default)
-                        │  Lazy retention cleanup triggered every ~32 appends
+              Storage Backend's transcript table (default sqlite)
+                        │  Lazy-triggered retention cleanup after ~32 appends
                         ▼
-              ┌─ Per-session FIFO trimming (max_per_session, default 50 entries)
+              ┌─ FIFO trimming per session (max_per_session, default 50 rows)
               └─ Global TTL deletion (ttl_hours, default 168 = 7 days)
 ```
 
-Three layers of protection, each guarding against a different risk:
+Three layers of protection guard against different risks:
 
-| Knob | Default | What It Protects | Consequence of Disabling (=0) |
-|------|--------|----------|------------------|
-| Write buffer cap | 4096 rows (constant, not configurable) | **Memory**: backlog accumulated while storage is unavailable won't blow up RAM | Cannot be disabled — this is the memory defense line |
-| Per-message text truncation | 2000 characters (constant, not configurable) | Memory/disk footprint of a single message | Cannot be disabled |
-| `max_per_session` | 50 per session | **Disk growth**: unbounded accumulation of a single session's history | That session's history grows without bound |
-| `ttl_hours` | 168 (7 days) | **Disk growth**: long-term accumulation across all sessions | The `transcript` table grows without bound |
+| Knob | Default | Protects | Consequence of disabling (set to 0) |
+|------|---------|----------|-------------------------------------|
+| Write buffer limit | 4096 rows (constant, not configurable) | **Memory**: Prevents RAM explosion during storage unavailability | Cannot be disabled—this is the memory defense |
+| Single message truncation | 2000 characters (constant, not configurable) | Memory/disk usage per single message | Cannot be disabled |
+| `max_per_session` | 50 rows per session | **Disk growth**: Prevents infinite accumulation of session history | Session history grows infinitely |
+| `ttl_hours` | 168 (7 days) | **Disk growth**: Prevents infinite accumulation of global session history | `transcript` table grows infinitely |
 
-Key insight: **the write buffer has a hard cap, so lifting retention policies won't directly blow up memory**;
-the real risk lies in the storage layer and downstream consumers (see the next section).
+Key insight: **The write buffer has a hard limit, so relaxing retention policies won't directly explode memory**; the real risk lies in the storage layer and downstream consumers (see next section).
 
 > [!TIP]
-> **Applications that don't need conversation memory can disable it entirely**: setting
-> `ErisPulse.transcript.enabled = false` stops automatic recording of inbound/outbound
-> messages — nothing is written to the memory buffer or to storage, saving resident memory
-> and continuous storage-layer IO. The session inbox mainly serves two needs: AI context
-> injection and repeat-message prevention. Deployments that use neither (e.g., purely
-> command-driven bots) are advised to disable it.
+> **Applications that don't need session memory can disable it entirely**: `ErisPulse.transcript.enabled = false`
+> This stops automatic recording of inbound/outbound messages—neither memory buffers nor storage are written, saving constant memory usage and ongoing storage layer I/O. The transcript inbox mainly serves AI context injection and anti-repetition needs. For deployments (like purely command-based bots) that don't use either, it's recommended to disable it.
 
 ## Configuration
 
 ```toml
 [ErisPulse.transcript]
-enabled = true          # Whether to record automatically
-max_per_session = 50    # Entries retained per session (0 = disable per-session trimming)
+enabled = true          # Whether to automatically record
+max_per_session = 50    # Number of rows to retain per session (0 = disable session trimming)
 ttl_hours = 168.0       # Global retention duration (hours, 0 = never clean up)
 self_echo = "bot"       # Inbound bot echo handling: bot / skip / user
 ```
 
-Environment variable overrides work as well: `ERISPULSE_TRANSCRIPT_MAX_PER_SESSION`, `ERISPULSE_TRANSCRIPT_TTL_HOURS`,
-`ERISPULSE_TRANSCRIPT_SELF_ECHO`.
-Configuration changes take effect hot (within the write buffer's flush cadence, at most ~1 second delay).
+Environment variables also override these settings: `ERISPULSE_TRANSCRIPT_MAX_PER_SESSION`, `ERISPULSE_TRANSCRIPT_TTL_HOURS`, `ERISPULSE_TRANSCRIPT_SELF_ECHO`.
+Configuration changes take effect hot (within the write buffer flushing rhythm, with a maximum delay of ~1 second).
 
 > [!TIP]
-> **Disable it if you don't need conversation memory**: the inbox's only consumers are
-> conversation resume / shadow diff / cold-start replay. If your bot (or the modules you
-> deploy) doesn't use these capabilities at all, setting `enabled = false`
-> saves the inbox's memory buffer and background batch-flush IO — message sending/receiving
-> and command handling are completely unaffected.
+> **Disable it if you don't need session memory**: The only consumers of the inbox are conversation recovery, shadow diff, and cold start replay. If your bot (or deployed module) doesn't use these capabilities at all, setting `enabled = false` saves the inbox's memory buffer and background batch flushing I/O—message handling and command processing are completely unaffected.
 
-## Message Attribution (sender and meta)
+## Message Attribution (sender & meta)
 
-Every record from all query interfaces (`get` / `recent` / `get_by_trace` / `event.history`)
-uniformly carries attribution fields, used to distinguish "who said it / which module sent it":
+All query interfaces (`get` / `recent` / `get_by_trace` / `event.history`) return each record with attribution fields to distinguish "who said it / which module sent it":
 
 | Field | Meaning |
-|------|------|
-| `sender` | Sender identity: `user_id` for inbound; the bot account, or `self.user_id` in the echo case, for outbound |
-| `meta` | Metadata captured at record time (whitelist contract, not the full raw event) |
+|-------|---------|
+| `sender` | Sender identifier: inbound is `user_id`, outbound is bot account / `self.user_id` during echo |
+| `meta` | Metadata at record time (whitelist contract, not full raw event) |
 
-The `meta` whitelist:
+`meta` whitelist:
 
-- **Inbound**: `nickname` (nickname at event time; a later lookup yields the "current nickname"),
-  `self_id` (bot account), `sub_type`, `message_id`; echo messages additionally carry `self_echo: true`;
-- **Outbound**: sending context (`platform` / `method` / `detail_type` / `target_id` /
-  `bot_id` / `trace_id` / `preview`) and `module` (the module attributed as sender, see below).
+- **Inbound**: `nickname` (nickname at event time, later lookup gets "current nickname"), `self_id` (bot account), `sub_type`, `message_id`; echo messages additionally carry `self_echo: true`; when `message` array is present, original native message segment `message` is additionally saved (see below);
+- **Outbound**: sending context (`platform` / `method` / `detail_type` / `target_id` / `bot_id` / `trace_id` / `preview`) and `module` (sending module, see below).
 
-For records from older versions (from the era before the meta column), `meta` is `{}`,
-so a caller's `meta.get("nickname", "")` degrades gracefully; when the storage backend
-doesn't support ALTER, it likewise silently falls back to `{}`.
+For old records (before `meta` column era), `meta` is `{}`; calling code `meta.get("nickname", "")` naturally degrades; if the storage backend doesn't support ALTER, it silently reverts to `{}`.
 
 ### Outbound Attribution (meta.module)
 
-Multiple modules on the same instance may send messages (chat, management, scheduled reminders). The `meta.module`
-of outbound records identifies the sending attribution, with value priority `current_owner > current_caller > ""`:
+Multiple modules on the same instance may send messages (chat, management, scheduled reminders). Outbound records' `meta.module` identifies the sending module, with priority `current_owner > current_caller > ""`:
 
-| Sending Scenario | module Value |
-|----------|-----------|
-| During module code invoked via `module.call` | Target module name |
-| Sent inside a module's event handler | Name of the module that registered the handler (auto-injected during dispatch) |
+| Sending Scenario | module value |
+|------------------|--------------|
+| Module code called via `module.call` | Target module name |
+| Module event handler | Module name that registered the handler (automatically injected during dispatch) |
 | Framework itself / no module context | `""` |
 
-The `message.sent` / `message.sending` hook payloads (send_ctx) also carry the `module` field.
+`message.sent` / `message.sending` hook payloads (send_ctx) also carry the `module` field.
 
 ### Inbound Bot Echo (self_echo)
 
-Some platforms/protocol implementations report messages sent by the bot itself back as
-message events (e.g., OneBot v11's `report-self-message`, Telegram outgoing messages).
-Before recording an inbound message, the framework identifies echoes by
-`self.user_id == user_id` and handles them according to the `self_echo` configuration:
+Some platforms/protocols echo bot-sent messages as message events (e.g., OneBot v11's `report-self-message`, Telegram outgoing message). The framework identifies echoes before recording inbound events by `self.user_id == user_id`, and processes them according to the `self_echo` setting:
 
 | Value | Behavior |
-|------|------|
-| `"bot"` (default) | Still recorded, but with `role="bot"`, `sender=self_id`, `meta.self_echo=true` |
-| `"skip"` | Not recorded (when the adapter also triggers `message.sent`, an outbound record exists naturally) |
-| `"user"` | Recorded with `role="user"` (legacy behavior, a compatibility escape hatch) |
+|-------|----------|
+| `"bot"` (default) | Still records, but `role="bot"`, `sender=self_id`, `meta.self_echo=true` |
+| `"skip"` | Doesn't record (adapter triggers `message.sent` naturally when there's an outbound record) |
+| `"user"` | Records as `role="user"` (legacy behavior, compatibility escape hatch) |
 
-On platforms that don't echo (`self.user_id != user_id` always holds), the behavior is exactly the same as having this feature disabled.
+Platforms that don't echo (where `self.user_id != user_id` always holds) behave exactly as if this feature is disabled.
 
-### Session-Filtered recent
+### Native Message Segments (meta.message)
+
+When inbound messages contain media, the inbox saves the event's `message` array in `meta.message`—**native OneBot12 message segments, with structure and keys preserved**, not a separate media vocabulary:
+
+```python
+{
+    "message": [
+        {"type": "text", "data": {"text": "Look at this "}},
+        {"type": "image", "data": {"file_id": "AgACAgUAAxk...", "url": "https://..."}},
+        {"type": "telegram_sticker", "data": {"file_id": "CAACAgIAAxkBAA...", "emoji": "😂"}},
+    ]
+}
+```
+
+Media segments reference resources by `file_id` (OneBot12 baseline form), and parsing content follows the standard action `adapter.Api.get_file(file_id)`; if the adapter provides `url` (for receiving backlinks, a superset extension), it's preserved, and the panel can directly render it. Platform extension segments (like `telegram_sticker`) are also stored as-is.
+
+Only storage constraints are applied, not segment structure changes:
+
+| Rule | Behavior |
+|------|----------|
+| Binary not stored | `base64://` strings only keep the scheme (payload discarded); bytes values discarded |
+| Invalid segments | Segments that aren't dict or lack `type` are discarded |
+| Volume limit | If serialized exceeds 4000 characters, text segments are removed first (full text in `text`), and if still exceeds, segments are removed from the end |
+| Exception isolation | If input shape is abnormal, `meta.message` is omitted, but message text is still recorded |
+
+Message text remains in `text` (i.e., `alt_message`, like `[image]`), and `meta.message` is its native segment form. When modules manually archive messages with media, put the event's `message` array into `meta` (volume constraints are the caller's responsibility—don't put inline binary into `meta`):
+
+```python
+from ErisPulse.Core.transcript import transcript
+
+transcript.append(
+    event, "user", event.get("alt_message", ""),
+    meta={"message": event.get("message")},
+)
+```
+
+> Outbound messages currently don't save message segments—they will be designed together with the file resource model (`file_id` upload and parsing).
+
+### Filtering recent by session
 
 ```python
 from ErisPulse import transcript
 
-# Global time window across sessions (cold-start replay semantics, default)
+# Global time window across sessions (cold start replay semantics, default)
 transcript.recent(3600)
 
-# Restricted to a single session: server-side filtering, avoiding client-side
-# per-entry session_key comparison after a global fetch
+# Limit to single session: server-side filtering, avoiding global pull and client-side session_key comparison
 transcript.recent(3600, session_key="onebot11:group:123")
 ```
 
-`session_key=None` keeps the cross-session semantics; an empty string `""` is equivalent to no filtering (fault tolerant).
+`session_key=None` maintains cross-session semantics; empty string `""` is equivalent to no filtering (for fault tolerance).
 
 ## Runtime Override API
 
-When dynamic adjustment is needed during runtime (e.g., temporarily extending retention for a specific scenario):
+When dynamic adjustment is needed at runtime (e.g., temporarily extending retention for a specific scenario):
 
 ```python
 from ErisPulse import transcript
 
-# Override (overrides configuration; only in-memory, resets to config values after restart)
+# Override (overrides configuration; only in-memory, restored to config values after restart)
 transcript.set_retention(max_per_session=500, ttl_hours=24 * 30)
 
 # Query effective values and their sources
 transcript.get_retention()
 # {'max_per_session': 500, 'ttl_hours': 720.0, 'overridden': ['max_per_session', 'ttl_hours']}
 
-# Restore configuration-based behavior
+# Restore to configuration values
 transcript.reset_retention()
 ```
 
-- Passing `0` disables the corresponding policy (a warning log is recorded); negative numbers raise `ValueError`;
-- The override takes effect during the next retention cleanup (lazy, with a maximum delay of ~32 appended entries);
-- The `transcript` singleton can be imported from the root package or via `sdk.transcript`.
+- Passing `0` disables the corresponding policy (logs a warning); negative values raise `ValueError`;
+- The override takes effect at the next retention cleanup (lazy, with a maximum delay of ~32 appends);
+- The `transcript` singleton can be imported from the root package or `sdk.transcript`.
 
-### Manual Archiving and Disk Persistence (append / flush)
+### Manual Archiving and Flushing (append / flush)
 
-Message records are automatically written by the framework pipeline; non-message interactions (button clicks, payment callbacks, external webhook) can also be archived into the same session timeline, allowing custom events to be diagnosed via `explain_trace` with `get_by_trace`:
+Message recording is handled automatically by the framework pipeline; non-message interactions (button clicks, payment callbacks, external webhook) can also be archived into the same session timeline, paired with `get_by_trace` to make custom events diagnosable by `explain_trace`:
 
 ```python
 from ErisPulse import transcript
 
 transcript.append(
-    "onebot11:12345",                 # Event object / dict / session key string are all acceptable
+    "onebot11:12345",                 # Event object / dict / session key string all work
     role="bot",
     text="User clicked button: pay_ok",
     event_id="evt_click_1024",
     meta={"order_id": "A-1024"},      # Attribution metadata (whitelist contract)
 )
 
-await transcript.aflush()             # Asynchronously force disk persistence (call before assertions in scripts/tests)
+await transcript.aflush()             # Asynchronous forced flush (call before assertions in scripts/tests)
 ```
 
-- `append` returns immediately after entering the memory buffer (microsecond level), and is cleaned up according to the retention policy; `flush` / `aflush` immediately writes to storage, and query interfaces automatically merge unflushed buffer entries
-- `session` must match the target session (reusing the session key from message events), otherwise the archive is placed in a separate session timeline
+- `append` returns immediately after entering the memory buffer (microsecond level), and is cleaned up according to the retention policy; `flush` / `aflush` writes immediately to storage, and query interfaces automatically merge unflushed buffer rows
+- `session` must match the target session (reuse the session key from the message event), otherwise the archive falls into a separate session timeline
 
-## Risks and Auditing: Must-Read Before Lifting Limits
+## Risks and Audits: Read Before Relaxing Limits
 
-After disabling `max_per_session` / `ttl_hours` (or greatly increasing them), the `transcript` table
-**grows without bound** along with message volume. The chain of consequences:
+Disabling `max_per_session` / `ttl_hours` (or significantly increasing them) causes the `transcript` table to grow **indefinitely** with message volume. The consequences chain:
 
-1. **Disk exhaustion** — the sqlite single file keeps swelling; once disk runs out, the framework's storage layer becomes unavailable;
-2. **Query degradation** — the scan costs of `get()` / `recent()` / `get_by_trace()` grow with the table;
-3. **Downstream memory pressure (the real source of OOM)** — consumers that load entire stretches of history into memory
-   (conversation resume with history, full panel fetches, your business code calling `get(session, n)` with a large n)
-   eat more memory as the table grows, and in extreme cases trigger an OOM kill.
+1. **Disk full**—sqlite single file grows continuously, exhausting disk space, making the framework's storage layer unavailable;
+2. **Query degradation**—the scan cost of `get()` / `recent()` / `get_by_trace()` increases with table growth;
+3. **Downstream memory pressure (real source of OOM)**—consumers that load entire history into memory (conversation recovery with history, panel full fetch, your business code `get(session, n)` with large n) will consume memory as the table grows, potentially triggering OOM kill in extreme cases.
 
-**Ask yourself three things before lifting limits**: How far back do you need history? How much of it? Who does the cleanup?
-If the answer relies on "never delete anything", the right approach is usually external archiving
-(periodically moving old data to a dedicated database), not letting the inbox retain everything indefinitely.
+**Before relaxing limits, ask yourself three things**: How long of history do you need? How large? Who will clean it up? If the answer depends on "never deleting," the correct approach is usually external archiving (regularly moving old data to a dedicated database), rather than letting the inbox retain indefinitely.
 
-Auditing measures (periodically check table size):
+Audit methods (regularly check table size):
 
 ```python
-# Query row count and size via the ORM/SQL builder (sqlite as an example)
+# Query row count and volume via ORM/SQL builder (example for sqlite)
 from ErisPulse import storage
 
 row = storage.Table("transcript").raw_sql("SELECT COUNT(*) AS n FROM transcript")
 ```
 
 ```sql
--- Query the sqlite file directly (table size)
+-- Direct query on sqlite file (table volume)
 SELECT COUNT(*) FROM transcript;
 ```
 
-Receiving a warning log of `Retention policy has been disabled` = someone disabled a policy with 0; please confirm it was your own action.
+A "retention policy has been disabled" warning log indicates someone set the policy to 0—please confirm it was your operation.
 
 ## Boundaries with Other Mechanisms
 
-- **Interactive session timers / wait_reply**: see [Interactive Session System](interaction.md); unrelated to the inbox;
-- **History restoration for conversation resume**: `resume(with_history=N)` fetches the most recent N entries from the inbox —
-  once the inbox has been trimmed, less history can be restored (increasing `max_per_session` extends the recoverable window);
-- **Shadow module diff**: relies on `get_by_trace` chain queries; an inbox with too short a TTL shortens the diffable window.
+- **Interactive session timers / wait_reply**: See [Interactive Session System](docs/en/quick-start.md), unrelated to the inbox;
+- **Conversation recovery with history**: `resume(with_history=N)` retrieves the most recent N rows from the inbox—after the inbox is trimmed, the recoverable history shortens (increasing `max_per_session` extends the recoverable window);
+- **Shadow module diff**: Relies on `get_by_trace` trace queries; a short TTL inbox shortens the diff window.
 
 ## Related Documentation
 
-- **Where inbox history is consumed**: conversation resume [Conversation](conversation.md), event-level reading [event.history](interaction.md#session-inboxeventhistory), shadow diff [Shadow Modules and Gray-Release Promotion](shadow.md)
-- **Storage interfaces used for auditing table size** → [Storage Backends](storage-backends.md) and [SQL Query Builder](sql-builder.md)
+- **Places that consume inbox history**: Conversation recovery [Conversation](docs/en/quick-start.md), event-level reading [event.history](docs/en/quick-start.md#transcript-inbox-eventhistory), shadow diff [Shadow Modules and Gradual Promotion](docs/en/quick-start.md#shadow-modules-and-gradual-promotion)
+- **Events other than messages (API calls / connection status / inbound non-message events)** → [Event Ledger](docs/en/quick-start.md#event-ledger)
+- **Storage interfaces used for auditing table size** → [Storage Backend](docs/en/quick-start.md#storage-backend) and [SQL Query Builder](docs/en/quick-start.md#sql-query-builder)

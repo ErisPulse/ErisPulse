@@ -6,114 +6,114 @@ ErisPulse はイベント駆動型のモジュラーアシンクロナスなロ�
 
 ---
 
-## 道を選びましょう
+## あなたの道を選ぶ
 
-目的に応じて、適切な学習経路を選択してください。各経路は難易度の順に並んでいます。
+目的に応じて、適切な学習パスを選択してください。各パスは、基本から応用へと順序が整っています。
 
 > [!IMPORTANT]
-> **すべてのドキュメントを読む必要はありません。** 大多数の開発者は、**L1 コア5編**（約1–2時間）を順に読めば、90%の機能を独自に開発できます。残りのドキュメントは、特定の状況で必要なときに参照するためのものであり、各編の冒頭に「このドキュメントを読む必要があるのはいつか」が明記されています。
+> **すべてのドキュメントを読む必要はありません。** 大多数の開発者は、**L1 核心五篇**（約1〜2時間）を順番に読めば、90%の機能を独自に開発できます。残りのドキュメントは、特定の状況での参照資料です。必要に応じて、各ページの冒頭に「このページを読む必要があるのはいつか」が明記されています。
 >
-> **L1 コア5編**：[モジュール開発入門](developer-guide/modules/getting-started.md) → [基本概念](getting-started/basic-concepts.md) → [Event 包装クラス](developer-guide/modules/event-wrapper.md) → [設定ファイルの説明](user-guide/configuration.md) → [例外のキャッチ](advanced/errors.md)
+> **L1 核心五篇**：[モジュール開発入門](developer-guide/modules/getting-started.md) → [基礎概念](getting-started/basic-concepts.md) → [Event 包装クラス](developer-guide/modules/event-wrapper.md) → [設定ファイルの説明](user-guide/configuration.md) → [例外のキャッチ](advanced/errors.md)
 >
-> アダプタ開発者は、さらに：[アダプタ開発入門](developer-guide/adapters/getting-started.md) → [イベント変換器](developer-guide/adapters/converter.md) → [SendDSL 詳解](developer-guide/adapters/send-dsl.md) を読む必要があります。
+> また、アダプタ開発者は追加で：[アダプタ開発入門](developer-guide/adapters/getting-started.md) → [イベント変換器](developer-guide/adapters/converter.md) → [SendDSL 詳解](developer-guide/adapters/send-dsl.md) を読む必要があります。
 
-### 一、私はロボットを使いたい
+### 1. ロボットを使いたい
 
-ロボットを起動し、モジュールをインストールし、設定を行います。
+ロボットを起動し、モジュールをインストール、設定を行う。
 
 | 進捗 | ドキュメント | 説明 |
 |------|------|------|
-| **① 入門** | [5分で始める](quick-start.md) | インストール、初期化、実行 —— 唯一の出発点 |
-| App 直接インストール | [ErisPulse-App クライアント](ecosystem/app.md) | 公式の全プラットフォームクライアント：スマートフォン / PC グラフィカルインターフェースで直接実行・管理、ターミナル不要 |
-| ② 深入 | [最初のロボットを作成する](getting-started/first-bot.md) | 最初のコマンドハンドラの作成 |
-| ③ 概念 | [基本概念](getting-started/basic-concepts.md) | アダプタ/モジュール/イベントの設計を理解する |
-| ④ 実践 | [一般的なタスクの例](getting-started/common-tasks.md) | ストレージ、定時タスク、権限制御 |
-| 参考 | [設定ファイルの説明](user-guide/configuration.md) · [CLI コマンド](user-guide/cli-reference.md) · [デプロイガイド](user-guide/deployment.md) · [アップグレードと移行ガイド](user-guide/migration.md) · [FAQ](user-guide/faq.md) | アップグレード前に移行操作を確認する；トラブルシューティングはまずFAQを参照 |
-| 参考 | [プラットフォームの特徴ガイド](platform-guide/README.md) | 各プラットフォーム（雲湖/QQ/Telegram…）の違い |
-| 選択 | [選択ガイド](showcase/README.md) | NoneBot2 / AstrBot / LangBot との比較と移行 |
+| **① 入門** | [5 分鐘で始める](quick-start.md) | インストール、初期化、実行 —— すべての出発点 |
+| App 直接インストール | [ErisPulse-App クライアント](ecosystem/app.md) | 公式の全プラットフォーム対応クライアント：スマホ / PC でグラフィカルインターフェースで直接実行・管理、ターミナル不要 |
+| ② 深入 | [最初のロボットを作成する](getting-started/first-bot.md) | 最初のコマンドハンドラを書く |
+| ③ 概念 | [基礎概念](getting-started/basic-concepts.md) | アダプタ / モジュール / イベントの設計を理解する |
+| ④ 実践 | [よくあるタスクの例](getting-started/common-tasks.md) | ストレージ、タイマー、権限制御 |
+| 参考 | [設定ファイルの説明](user-guide/configuration.md) · [CLI コマンド](user-guide/cli-reference.md) · [デプロイガイド](user-guide/deployment.md) · [アップグレード・移行ガイド](user-guide/migration.md) · [よくある質問](user-guide/faq.md) | アップグレード前に移行作業を確認する；トラブルシューティングはまず FAQ を確認 |
+| 参考 | [プラットフォーム特性ガイド](platform-guide/README.md) | 各プラットフォーム（云湖 / QQ / Telegram…）の違い |
+| 選定 | [選定ガイド](showcase/README.md) | NoneBot2 / AstrBot / LangBot との比較と移行 |
 
-### 二、私はモジュールまたはアダプタを開発したい
+### 2. モジュール / アダプタを開発したい
 
-ErisPulse 用に配布可能な拡張機能を開発します。
+ErisPulse 用の拡張機能を開発する。
 
 | タイプ | 入門 | 深入 |
 |------|------|------|
-| **モジュール開発**（推奨） | [モジュール開発入門](developer-guide/modules/getting-started.md) | [基本概念](developer-guide/modules/core-concepts.md) · [Event 包装クラス](developer-guide/modules/event-wrapper.md) · [ベストプラクティス](developer-guide/modules/best-practices.md) |
-| **アダプタ開発** | [アダプタ開発入門](developer-guide/adapters/getting-started.md) | [基本概念](developer-guide/adapters/core-concepts.md) · [SendDSL 詳解](developer-guide/adapters/send-dsl.md) · [イベント変換器](developer-guide/adapters/converter.md) · [ベストプラクティス](developer-guide/adapters/best-practices.md) |
-| **技術規格** | [規格の概要](standards/README.md) | アダプタ開発に必須の [会話タイプ](standards/session-types.md) · [イベント変換](standards/event-conversion.md) · [送信メソッド](standards/send-method-spec.md) · [API レスポンス](standards/api-response.md) · [リクエスト操作](standards/request-action-spec.md) 規格 |
-| **テストとトラブルシューティング** | [モジュールテスト（ErisPulse-Testing）](developer-guide/testing.md) | デプロイの決定に役立つ「コマンドがなぜトリガーされないか」のトラブルシューティング |
+| **モジュール開発**（推奨） | [モジュール開発入門](developer-guide/modules/getting-started.md) | [コアコンセプト](developer-guide/modules/core-concepts.md) · [Event 包装クラス](developer-guide/modules/event-wrapper.md) · [ベストプラクティス](developer-guide/modules/best-practices.md) |
+| **アダプタ開発** | [アダプタ開発入門](developer-guide/adapters/getting-started.md) | [コアコンセプト](developer-guide/adapters/core-concepts.md) · [SendDSL 詳解](developer-guide/adapters/send-dsl.md) · [イベント変換器](developer-guide/adapters/converter.md) · [ベストプラクティス](developer-guide/adapters/best-practices.md) |
+| **技術標準** | [標準規格概要](standards/README.md) | [OB12 基準と拡張リリースプロセス](standards/standardization-guide.md) · [セッションタイプ](standards/session-types.md) · [イベント変換](standards/event-conversion.md) · [API アクション](standards/api-action-spec.md) · [送信メソッド](standards/send-method-spec.md) · [API 応答](standards/api-response.md) · [リクエスト操作](standards/request-action-spec.md) |
+| **テストとトラブルシューティング** | [モジュールテスト（ErisPulse-Testing）](developer-guide/testing.md) | モジュールがなぜトリガーされないかを分離して確認する |
 | **公開** | [公開とモジュールストア](developer-guide/publishing.md) | 作品を PyPI とモジュールストアに公開する |
 
-### 三、私は内部の仕組みを理解したい
+### 3. フレームワークの内部を詳しく知りたい
 
-フレームワークの内部がどのように動作するかを理解します。まずアーキテクチャと API リファレンスを見て、次に下記の対照表に従って各トピックに進んでください。
+フレームワークの内部動作を理解する。まずアーキテクチャと API リファレンスを読む。その後、以下の対照表を参照して、各トピックに進む。
 
 **アーキテクチャと API リファレンス**
 
 | ドキュメント | 説明 |
 |------|------|
-| [アーキテクチャ概要](architecture.md) | 可視化された図表：コアアーキテクチャ、初期化プロセス、イベント処理、ライフサイクル、モジュールのロード戦略（`activate_on` イベント駆動による遅延起動）、ローカルプラグインフォルダとモジュールのホットリロードアーキテクチャ（すべてのモジュールソースをサポート） |
-| [イベントシステム](api-reference/event-system.md) | 5つのイベントタイプの完全な API |
-| [アダプタシステム](api-reference/adapter-system.md) | アダプタの登録、起動・停止、API の呼び出し |
+| [アーキテクチャ概要](architecture.md) | 可視化図：コアアーキテクチャ、初期化プロセス、イベント処理、ライフサイクル、モジュールロード戦略（`activate_on` イベント駆動のラグジュアリー起動）、ローカルプラグインフォルダとモジュールのホットリロードアーキテクチャ（すべてのモジュールソースをサポート） |
+| [イベントシステム](api-reference/event-system.md) | 5大イベントの完全な API |
+| [アダプタシステム](api-reference/adapter-system.md) | アダプタの登録、起動・停止、API 呼び出し |
 | [コアモジュール](api-reference/core-modules.md) | Storage / Config / Logger / Router などの基本機能 |
 
-**L2 必読（プロダクションレベルのモジュールを開発するには避けて通れない）**
+**L2 必読（プロダクションモジュールを開発するには避けて通れない）**
 
 | ドキュメント | 説明 |
 |------|------|
-| [スコープ](advanced/scope.md) | 3次元のスコープ制御：モジュールの可用性 / イベントのアクセス制限 / 出力アクションの制限（メソッドレベルの細かいルール、バインディング継承 merge を含む） |
-| [所有権（owner）システム](advanced/ownership.md) | リソースの所有と自動回収：owner コンテキスト、所有リソースの全貌、アンロード時のクリーンアップ、設計の境界とモジュール開発者向けガイド |
+| [スコープ（scope）](advanced/scope.md) | 3次元スコープ制御：モジュールの可用性 / イベントのアクセス制限 / 出力アクションの制限（メソッドレベルの細かいルール、バインディング継承 merge 含む） |
+| [所有権（owner）システム](advanced/ownership.md) | リソースの所有と自動回収：owner コンテキスト、所有リソースの全体像、アンロード時のクリーンアップ、設計の境界とモジュール開発者ガイド |
 | [ライフサイクル管理](advanced/lifecycle.md) | ライフサイクルイベントシステム：モジュール / アダプタのロード、アンロード、リロード、無効化時のそれぞれの処理 |
-| [対話セッションシステム](advanced/interaction.md) | wait_reply の全解説、セッションタイマー（remind/escalate）、マルチウェイテイング（select）、セッションの排他リース、受信箱、メッセージトランザクション、リンク追跡 |
+| [対話セッションシステム](advanced/interaction.md) | wait_reply の全解説、セッションタイマー（remind/escalate）、多路待ち（select）、セッション排他リース、受信箱、メッセージトランザクション、リンク追跡 |
 
-**シーン別分類（必要に応じて参照）**
+**状況別分類（必要に応じて参照）**
 
-| 分類 | ドキュメント | 1編目が分からないとハマるポイント |
+| 分類 | ドキュメント | 1番目のドキュメントを理解しないと陥る落とし穴 |
 |------|------|------|
-| 実行と起動 | [起動プロセスと手動制御](advanced/startup.md) · [遅延ロード](advanced/lazy-loading.md) | 起動の流れ（Finder / Loader / Manager / Router）が分からないと、モジュールのロード失敗時にログを見ていても意味不明 |
-| 通信と接続 | [モジュール間通信](advanced/module-communication.md) · [接続プールとブロードキャスト](advanced/connections.md) · [ルーティングシステム](advanced/router.md) | サービス契約（`meta.services`）のホワイトリストが分からないと、`module.call` が `ServiceNotProvidedError` で拒否され、原因が分からない |
-| データ保存 | [ストレージバックエンド](advanced/storage-backends.md) · [SQL ビルダー](advanced/sql-builder.md) · [ネットワーククライアント](advanced/client.md) | 接続失敗の冷却期間の意味が分からないと、データベースの不安定が発生したときに「フレームワークが落ちた」と誤解してしまう（実際はストレージ操作が失敗し、冷却後に自動的に再接続される） |
-| メッセージと会話 | [Conversation 多段会話](advanced/conversation.md) · [会話受信箱](advanced/transcript.md) · [MessageBuilder](advanced/message-builder.md) · [国際化](advanced/i18n.md) | 会話の排他リースが分からないと、2つのモジュールが同じユーザーの返信を同時に待つと、お互いにキャンセルしてしまう |
-| パフォーマンス観測 | [パフォーマンスのベンチマークとチューニング](advanced/performance.md) | 部署前にベンチマークの数値を確認しないと、容量計画がすべて推測になる；アップグレード後に回帰テストをしないと、パフォーマンスの低下が発見できない |
-| グレーディングと影モジュール | [影モジュールとグレーディングの転正](advanced/shadow.md) | 5つの隔離ゲートを知らないまま転正すると、影モジュールの出力が本番ユーザーに漏洩してしまう |
+| 実行と起動 | [起動プロセスと手動制御](advanced/startup.md) · [ラグジュアリー起動](advanced/lazy-loading.md) | 起動の流れ（Finder / Loader / Manager / Router）を理解していないと、モジュールのロード失敗時にログを眺めるだけになってしまう |
+| 通信と接続 | [モジュール間通信](advanced/module-communication.md) · [接続プールとブロードキャスト](advanced/connections.md) · [ルーティングシステム](advanced/router.md) | サービス契約（`meta.services`）ホワイトリストを理解していないと、`module.call` が `ServiceNotProvidedError` で拒否され、原因が分からないままになる |
+| データストレージ | [ストレージバックエンド](advanced/storage-backends.md) · [SQL ビルダー](advanced/sql-builder.md) · [ネットワーククライアント](advanced/client.md) | 接続失敗のクールダウンの意味を理解していないと、データベースの不安定時に「フレームワークが落ちた」と誤解してしまう（実際はストレージ操作が失敗し、クールダウン後に自動的に再接続される） |
+| メッセージと会話 | [Conversation 多輪対話](advanced/conversation.md) · [セッション受信箱](advanced/transcript.md) · [イベント台帳](advanced/records.md) · [MessageBuilder](advanced/message-builder.md) · [国際化](advanced/i18n.md) | 会話排他リースを理解していないと、2つのモジュールが同じユーザーの返信を同時に待つと、お互いにキャンセルしてしまう |
+| パフォーマンス観測 | [パフォーマンスベンチマークとチューニング](advanced/performance.md) | 部署前にベンチマークの数値を見ないで容量計画を行うと、すべてが推測になる；アップグレード後に回帰テストを行わないと、パフォーマンスの低下に気づかない |
+| グレーディングと影 | [影モジュールとグレーディングの転正](advanced/shadow.md) | 5つの隔離ゲートを理解せずに転正すると、影モジュールの出力が本物のユーザーに外漏れしてしまう |
 
 **概念関係表**
 
-どのサブシステムが何を担当しているか分からないときは、この表で確認してください：
+どのサブシステムが何を担当しているか分からない場合は、この表を参照してください。
 
-| サブシステム | 回答する問題 | 一言口訣 |
+| サブシステム | 回答する問題 | 一言で覚える口訣 |
 |--------|------------|-----------|
-| [通信](advanced/module-communication.md)（module-communication） | モジュール間でどのように相互に呼び出し、どのようにイベントを送信するか？ | 跨モジュールは `module.call` を使う；相手が `meta.services` を宣言していると、ホワイトリスト内のメソッドしか呼び出せない |
-| [権限](advanced/scope.md)（scope） | 誰がこのモジュールを使えるか、誰がイベントをトリガーできるか、どのアクションを実行できるか？ | 3つのゲート——モジュールのバインディング、アイデンティティのアクセス制限、出力の制限、すべてユーザーの設定で決まる |
-| [所有](advanced/ownership.md)（ownership） | モジュールのアンロード後、開いた接続、タイマー、サブスクリプションはどこに行くのか？ | 誰が登録したかが所有者となり、アンロード時にリソースを回収する、ホルダーが残らないようにする |
-| [遅延ロードと休眠](advanced/lazy-loading.md)（lazy-loading） | モジュールはいつ実際にロードされるのか、無駄なときはどこに行くのか？ | `activate_on` で使用されるときに起動し、`dormant_after` で無駄なときは休眠する |
-| [対話](advanced/interaction.md)（interaction） | ユーザーの次の返信をどのように待つのか、複数段の収集はどのように書くのか？ | `wait_reply` で1つを待つ、`.got()` で連鎖的に複数段を収集、リースで競合を防ぐ |
-| [影モジュールとグレーディング](advanced/shadow.md)（shadow） | 新しいモジュールをどのようにして本番に影響を与えることなく試運転するのか？ | 影モジュールはコピーを受け取り、出力は記録するだけ、`promote` で人間が確認して転正する |
-| [ストレージ](advanced/storage-backends.md)（storage-backends） | データはどこに保存され、バックエンドはどのように切り替えるのか？ | 一貫したストレージ API で、sqlite / mysql / postgres は設定で切り替えられる |
+| [通信](advanced/module-communication.md)（module-communication） | モジュール間でどのように相互に呼び出し、イベントを送信するか？ | 跨モジュールは `module.call` を使う；相手が `meta.services` を宣言している場合は、ホワイトリスト内のメソッドのみを呼び出せる |
+| [権限](advanced/scope.md)（scope） | 誰がこのモジュールを使えるか、誰がイベントをトリガーできるか、どのアクションが実行できるか？ | 3つのゲート——モジュールのバインディング、アイデンティティのアクセス、出力制限、すべてはユーザー設定で決定される |
+| [所有](advanced/ownership.md)（ownership） | モジュールがアンロードされた後、その開いた接続、タイマー、サブスクリプションはどこに行くのか？ | 誰が登録したかが所有者となり、アンロード時にリソースは回収され、残りのリソースは残らない |
+| [ラグジュアリー起動と休眠](advanced/lazy-loading.md)（lazy-loading） | モジュールはいつ実際のロードが行われ、無駄な状態になったらどこに行くのか？ | `activate_on` で使用されるまで起動せず、`dormant_after` で無駄な状態になったら休眠する |
+| [対話](advanced/interaction.md)（interaction） | ユーザーからの次の返信を待つにはどうすればいいか、多輪の収集はどのように書くか？ | `wait_reply` で1つを待つ、`.got()` で連鎖的に複数を収集し、リースにより競合を防ぐ |
+| [影とグレーディング](advanced/shadow.md)（shadow） | 新しいモジュールを本番環境に影響を与えることなく試行するにはどうすればいいか？ | 影モジュールはコピーを受け取り、出力は記録のみ、`promote` で人間が確認して転正する |
+| [ストレージ](advanced/storage-backends.md)（storage-backends） | データはどこに保存され、バックエンドはどのように切り替えるか？ | 同じストレージ API を使用し、sqlite / mysql / postgres は設定で切り替えられる |
 
-### 四、エコシステムと公式クライアント
+### 4. エコシステムと公式クライアント
 
-公式クライアント + 必要に応じてインストール可能なエコシステムモジュール（フレームワークの内蔵機能ではありません）。
+公式クライアント + 必要に応じてインストール、すぐに使えるエコシステムモジュール（フレームワークの内蔵機能ではない）。
 
 | ドキュメント | 説明 |
 |------|------|
-| [エコシステム概要](ecosystem/README.md) | エコシステムモジュールのインストール方法、なぜこれが内蔵機能ではないのか |
-| [ErisPulse-QvQChat](ecosystem/qvqchat.md) | 一般的なインテリジェントエージェントモジュール：ツールループ / MCP / 長期記憶 / 知識ベース、サービスを宣言したモジュールは自動的にAIツールになる |
-| [ErisPulse-ApiMCP](ecosystem/apimcp.md) | ロボットをMCPツールとして公開し、ClaudeなどのAIクライアントが直接操作できるようにする |
-| [ErisPulse-App](ecosystem/app.md) | 公式の全プラットフォームクライアント（Android / Windows / Linux / macOS）：ネイティブインターフェースで複数のインスタンスを管理、**スマートフォンで直接実行**、デスクトップトレイに常駐 |
-| [ErisPulse ワークベンチ](ecosystem/workbench.md) | 統一されたアカウントセンター：モジュールの収録と認証、`plugin-xxx.erisdev.com` のホストドメイン、アクセストークンとOAuthログインの接続（オンラインサービス、インストール不要） |
-| [ErisPulse ダッシュボード](ecosystem/dashboard.md) | Web管理パネル + ウィンドウのAPI登録（モジュールはサイドバーにカスタムページを登録できる） |
-| [ErisPulse クロン](ecosystem/cron.md) | 定時タスクスケジューラモジュール：一回限り / 間隔 / Cron式、コールバックに引数を渡す、SQLiteで永続化、他のモジュールが定時コールバックを委託できる |
+| [エコシステム概要](ecosystem/README.md) | エコシステムモジュールのインストール方法、なぜこれらの機能が内蔵されていないか |
+| [ErisPulse-QvQChat](ecosystem/qvqchat.md) | 一般的なインテリジェントエージェントモジュール：ツールループ / MCP / 長期記憶 / 知識ベース、サービスを宣言したモジュールは自動的に AI ツールとなる |
+| [ErisPulse-ApiMCP](ecosystem/apimcp.md) | ロボットを逆方向に MCP ツールとして公開し、Claude などの AI クライアントが直接操作できるようにする |
+| [ErisPulse-App](ecosystem/app.md) | 公式の全プラットフォーム対応クライアント（Android / Windows / Linux / macOS）：ネイティブインターフェースで複数のインスタンスを管理、**スマホで直接実行**、デスクトップのトレイに常駐 |
+| [ErisPulse ワークベンチ](ecosystem/workbench.md) | 統一されたアカウントセンター：モジュールの収録と認証、`plugin-xxx.erisdev.com` のホストドメイン、アクセストークンと OAuth ログインの統合（オンラインサービス、インストール不要） |
+| [ErisPulse ダッシュボード](ecosystem/dashboard.md) | Web 管理パネル + ウィンドウ登録 API（モジュールはサイドバーにカスタムページを登録できる） |
+| [ErisPulse クロン](ecosystem/cron.md) | タイマーのスケジューラモジュール：1回限り / 間隔 / Cron 表式、コールバックに引数を渡す、SQLite で永続化、他のモジュールがタイマーのコールバックを委託できる |
 | [ErisPulse タクミ](ecosystem/takumi.md) | 画像レンダリング（HTML / ノードツリー / SVG / アニメーション、内蔵中英文字体） |
 
-### 五、私はErisPulseに貢献したい
+### 5. ErisPulse に貢献したい
 
 フレームワークをより良くする
 
 | ドキュメント | 説明 |
 |------|------|
-| [ErisPulseへの貢献](contributing/README.md) | 貢献方法の概要：ドキュメント / i18n / バグ / モジュール / アダプタ |
-| [初めての貢献](contributing/first-contribution.md) | fork からPRの提出まで |
+| [ErisPulse への貢献](contributing/README.md) | 貢献方法の概要：ドキュメント / i18n / Bug / モジュール / アダプタ |
+| [初めての貢献](contributing/first-contribution.md) | fork から PR への流れ |
 
 ---
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md)

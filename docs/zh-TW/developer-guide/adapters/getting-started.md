@@ -47,29 +47,30 @@ MyAdapter/
 
 ## 快速開始
 
-### 1. 建立專案
+### 1. 建立項目
 
-建議直接使用腳手架生成完整骨架（含 pyproject、主類、轉換器）：
+建議直接使用腳手架生成完整的骨架（包含 pyproject、主類別、轉換器）：
 
 ```bash
-# 標準專案（打包發佈用）
+# 標準項目（打包發布用）
 epsdk create adapter -n MyAdapter
 
 # 本地適配器插件（免打包，放入 plugins/ 目錄即可被自動加載，見下方"本地開發"）
 epsdk create adapter -n MyAdapter --local
 ```
 
-腳手架預設生成 WebSocket 服務器骨架；平台連接方式不同時可經 `--template`
-選擇通訊模式模板（生成即用對應的半成品基類，`start`/`shutdown` 都不需要自己寫）：
+腳手架預設生成 WebSocket 服務端骨架；平台連接方式不同時可透過 `--template` 選擇通訊模式模板（生成即用對應的半成品基類，`start`/`shutdown` 都不需要自己寫）：
 
 ```bash
 epsdk create adapter -n MyAdapter --template polling   # HTTP 輪詢型（getUpdates 拉取）
 epsdk create adapter -n MyAdapter --template webhook   # HTTP 回調型（平台推送）
+epsdk create adapter -n MyAdapter --template account   # 按帳戶連接型（每帳戶一條連接）
 ```
 
-> 三種連接模式的差異與半成品基類的最小實現面見
+> 四種連接模式的差異與半成品基類的最小實現面見
 > [適配器核心概念 - 連接模式半成品基類](core-concepts.md#連接模式半成品基類)。
-> 完整可運行示例參考倉庫 `examples/example-adapter-polling/` 與 `examples/example-adapter-webhook/`。
+> 完整可運行示例參考倉庫 `examples/example-adapter-polling/`、
+> `examples/example-adapter-webhook/` 與 `examples/example-adapter-account/`。
 
 也可以手動建立：
 
@@ -102,7 +103,7 @@ dependencies = [
 
 ### 3. 建立適配器主類
 
-框架提供了 `ConfigClass` / `AccountConfigClass` 宣告式配置管理，適配器只需宣告配置類即可自動加載、校驗和生成配置範本。
+框架提供了 `ConfigClass` / `AccountConfigClass` 宣告式配置管理，適配器只需宣告配置類即可自動加載、校驗和產生配置範本。
 
 ```python
 # MyAdapter/Core.py
@@ -211,7 +212,7 @@ class MyAdapter(BaseAdapter):
 
 框架提供兩個關鍵輔助方法：
 - `self._apply_modifiers(message)` — 自動合併 At/AtAll/Reply 修飾器到訊息段
-- `self.send_context` — 獲取發送上下文字典（`target_type`、`target_id`、`account_id`）
+- `self.send_context` — 取得發送上下文字典（`target_type`、`target_id`、`account_id`）
 
 ```python
 import asyncio
@@ -226,7 +227,7 @@ class MyAdapter(BaseAdapter):
             發送 OneBot12 格式訊息（必須實現）
 
             使用 _apply_modifiers 自動合併修飾器狀態，
-            使用 send_context 獲取發送上下文。
+            使用 send_context 取得發送上下文。
             """
             async def _do_send():
                 segments = self._apply_modifiers(message)
@@ -239,7 +240,7 @@ class MyAdapter(BaseAdapter):
             return asyncio.create_task(_do_send())
 
         # Text/Image/Voice/Video/File/Location 已從 SendDSL 基類繼承，
-        # 預設委派給 Raw_ob12，無需重複實現。
+        # 預設委託給 Raw_ob12，無需重複實現。
         # 如需平台特定邏輯，可覆蓋單個方法：
         # def Text(self, text: str):
         #     return self.Raw_ob12([{"type": "text", "data": {"text": text}}])
@@ -248,9 +249,9 @@ class MyAdapter(BaseAdapter):
 **媒體類發送方法（Image/Video/File）實現要點：**
 
 - 基類的預設實現會將 `file` 參數封裝為 OneBot12 訊息段傳給 `Raw_ob12`，適配器需在 `Raw_ob12` 中處理下載/上傳
-- `file` 參數應同時支援 `bytes` 二進制資料和 `str` URL 兩種類型
+- `file` 參數應同時支援 `bytes` 二進位資料和 `str` URL 兩種類型
 - 當傳入 URL 時，需先下載檔案再上傳到平台
-- 平台通常需要先呼叫上傳介面獲取檔案標識，再呼叫發送介面
+- 平台通常需要先呼叫上傳接口取得檔案標識，再呼叫發送接口
 
 **`__getattr__` 魔術方法：**
 
@@ -261,7 +262,7 @@ class MyAdapter(BaseAdapter):
 
 - 將 OneBot12 標準訊息格式轉換為平台格式發送
 - 使用 `self._apply_modifiers(message)` 自動處理 At/AtAll/Reply 修飾器
-- 使用 `**self.send_context` 傳遞發送目標資訊和帳號資訊
+- 使用 `**self.send_context` 傳遞發送目標資訊和帳戶資訊
 
 ### 6. 實現轉換器
 
@@ -362,13 +363,13 @@ from ErisPulse import request
 
 @request.on_friend_request()
 async def handle_friend_request(event):
-    # 通過 Event 便捷方法
+    # 透過 Event 便捷方法
     await event.approve()
-    # 或通過適配器直接操作
+    # 或透過適配器直接操作
     await adapter.myplatform.Request("req_id").accept()
 ```
 
-> 如果平台不支援請求操作，可以不實現 `Request` 內部類。基類預設返回 `retcode=10002`（不支援的操作）。詳見 [請求操作規範](../../standards/request-action-spec.md)。
+> 如果平台不支援請求操作，可以不實現 `Request` 內部類。基類預設回傳 `retcode=10002`（不支援的操作）。詳見 [請求操作規範](../../standards/request-action-spec.md)。
 
 ### 8. 建立包入口
 

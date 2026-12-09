@@ -1,12 +1,12 @@
 {
   "version": "1.0",
   "total_categories": 1,
-  "total_documents": 149,
+  "total_documents": 150,
   "categories": {
     "自动生成 API": {
       "description": "核心 API 和接口文档",
       "icon": "fa-microchip",
-      "count": 149,
+      "count": 150,
       "documents": [
         {
           "title": "`ErisPulse.__init__` 模块",
@@ -383,6 +383,12 @@
             {
               "title": "`ErisPulse.Core.ownership` 模块",
               "path": "api-reference/auto_api/ErisPulse/Core/ownership.md",
+              "level": 1,
+              "icon": "fa-book"
+            },
+            {
+              "title": "`ErisPulse.Core.records` 模块",
+              "path": "api-reference/auto_api/ErisPulse/Core/records.md",
               "level": 1,
               "icon": "fa-book"
             },

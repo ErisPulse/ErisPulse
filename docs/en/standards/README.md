@@ -1,11 +1,11 @@
 # Technical Standards
 
 > [!TIP]
-> **When to read this**: When you are developing or modifying an adapter and need to confirm whether event transformations, API responses, send methods, etc. comply with ErisPulse's cross-platform standards, refer to the corresponding specifications in this section. If you're unsure where to start, read the overview below first.
+> **When to read this**: When you are developing or modifying an adapter and need to confirm that event conversion, API responses, send methods, etc. conform to ErisPulse's cross-platform standards, consult the corresponding specifications in this directory. If you are unsure where to start, begin with the overview below.
 
-> **Overview**: [Adapter Standardization Guide](standardization-guide.md) —— Standardization principles, standard map, naming conventions, difference handling patterns, and developer Checklist. Please read it first for new adapters or new capabilities.
+> **Overview**: [Adapter Standardization Guide](standardization-guide.md) —— OB12 baseline, shared extensions, and platform extensions in layers, extension declaration, publishing, and evolution processes, as well as the developer Checklist. New adapters/new capabilities should read it first.
 
-This document contains the technical standards of ErisPulse to ensure consistency and compatibility among components.
+This document contains the technical standards of ErisPulse, ensuring consistency and compatibility among components.
 
 ## Standard Documentation List
 
@@ -72,55 +72,49 @@ Standardized specifications help:
 - Uniform message format
 - Good compatibility
 
-## Standards Compliance Checklist
+## Standard Compliance Checklist
 
+### Event Transformation
 
-### Event Conversion
-
-
-- [ ] All standard fields are correctly mapped
-- [ ] Platform-specific fields are prefixed
-- [ ] Timestamps are converted to 10-digit second-level values
+- [ ] All standard fields have been correctly mapped
+- [ ] Platform-specific fields have been prefixed
+- [ ] Timestamps are in seconds and retain decimal precision, not truncated to multiples of ten
 - [ ] Raw data is saved in {platform}_raw
-- [ ] Raw event types are saved in {platform}_raw_type
-- [ ] alt_message has been generated for message segments
+- [ ] Raw event type is saved in {platform}_raw_type
+- [ ] alt_message for message segments has been generated
 - [ ] Request events include the request_id field
 
 ### API Response
 
-
-- [ ] Contains the status field
-- [ ] Contains the retcode field
-- [ ] Contains the data field
-- [ ] Contains the message_id field
-- [ ] Contains the message field
-- [ ] Return codes follow the OneBot 12 specification
+- [ ] Includes the status field
+- [ ] Includes the retcode field
+- [ ] Includes the data field
+- [ ] Includes the message_id field
+- [ ] Includes the message field
+- [ ] Return codes follow the OneBot12 specification
 
 ### Send Method Naming
-
 
 - [ ] Uses PascalCase naming convention
 - [ ] Returns a Task object
 - [ ] Modifier methods return self
-- [ ] Parameter naming follows the specification
+- [ ] Parameter names conform to the specification
 
 ### Media Sending (Image / Voice / Video / File)
 
-
 - [ ] The `file` parameter must support all forms: HTTP(S) URL / local path / `bytes`
-- [ ] The `file` parameter should support as many forms as possible: `file://` URI / Base64 / Data URI (when a form cannot be supported, return `retcode=10002` following the fallback ladder)
-- [ ] The form detection order follows the specification (bytes → URL → `file://` → path)
-- [ ] The `File` filename is generated following the derivation order (explicit `filename` > URL basename > path basename > platform default)
-- [ ] Platform media limitations are declared in the adapter documentation
-- [ ] Unsupported media types are handled per the fallback ladder (fall back to a closely-related type or return `retcode=10002`; no exceptions thrown, no silent drops)
+- [ ] The `file` parameter should ideally support as many forms as possible: `file://` URI / Base64 / Data URI (if not supported, return `retcode=10002` in a fallback order)
+- [ ] Form determination order follows the specification (bytes → URL → `file://` → path)
+- [ ] The filename for `File` is generated in the following order (explicit `filename` > URL basename > path basename > platform default)
+- [ ] Platform media limits are declared in the adapter documentation
+- [ ] Unsupported media types are handled in a fallback order (nearby types are downgraded or `retcode=10002`, without throwing exceptions or silently discarding)
 
-> For the detailed protocol, see [Send Method Specification §2.1](send-method-spec.md#21-media-message-send-protocol-image--voice--video--file)
+> For detailed protocol, see [Send Method Specification §2.1](send-method-spec.md#21-media-message-send-protocolimage--voice--video--file)
 
 ### Request Operations
 
-
-- [ ] The Request inner class has overridden _do_accept / _do_reject (do not override the public entry points accept()/reject())
-- [ ] Operations return the standard API response format
+- [ ] The Request inner class has overridden _do_accept / _do_reject (do not override the public entry accept()/reject())
+- [ ] The operation returns the standard API response format
 - [ ] Unsupported operations return retcode=10002
 
 ## Related Documentation

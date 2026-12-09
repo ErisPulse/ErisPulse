@@ -128,7 +128,7 @@
           "icon": "fa-download"
         },
         {
-          "title": "Configuration File Guide",
+          "title": "Configuration File Documentation",
           "path": "user-guide/configuration.md",
           "level": 1,
           "icon": "fa-sliders"
@@ -238,7 +238,7 @@
               "icon": "fa-network-wired"
             },
             {
-              "title": "Core Adapter Concepts",
+              "title": "Core Concepts of Adapters",
               "path": "developer-guide/adapters/core-concepts.md",
               "level": 1,
               "icon": "fa-microchip"
@@ -446,7 +446,7 @@
     "Advanced Topics": {
       "description": "Deep dive into advanced framework features",
       "icon": "fa-fire",
-      "count": 21,
+      "count": 22,
       "documents": [
         {
           "title": "Advanced Topics",
@@ -557,19 +557,25 @@
           "icon": "fa-fire"
         },
         {
+          "title": "Event Records (records)",
+          "path": "advanced/records.md",
+          "level": 1,
+          "icon": "fa-fire"
+        },
+        {
           "title": "The runtime Toolbelt",
           "path": "advanced/runtime.md",
           "level": 1,
           "icon": "fa-fire"
         },
         {
-          "title": "Startup Flow and Manual Control",
+          "title": "Launch Process and Manual Control",
           "path": "advanced/startup.md",
           "level": 1,
           "icon": "fa-fire"
         },
         {
-          "title": "Session Inbox (Transcript)",
+          "title": "Transcript Inbox",
           "path": "advanced/transcript.md",
           "level": 1,
           "icon": "fa-fire"
@@ -671,7 +677,7 @@
           "icon": "fa-arrow-right-arrow-left"
         },
         {
-          "title": "Adapter Standardization Specification",
+          "title": "Adapter Standardization Conversion Specification",
           "path": "standards/event-conversion.md",
           "level": 1,
           "icon": "fa-shuffle"
@@ -689,13 +695,13 @@
           "icon": "fa-hand-paper"
         },
         {
-          "title": "ErisPulse API Action Standard",
+          "title": "ErisPulse API Action Standards",
           "path": "standards/api-action-spec.md",
           "level": 1,
           "icon": "fa-bolt"
         },
         {
-          "title": "Adapter Standardization Guide (Master Outline)",
+          "title": "Adapter Standardization Guide (Overview)",
           "path": "standards/standardization-guide.md",
           "level": 1,
           "icon": "fa-gavel"

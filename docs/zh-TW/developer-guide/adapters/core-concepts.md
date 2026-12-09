@@ -879,22 +879,22 @@ class MyPlatformConverter:
         return onebot_event
 ```
 
-## 連線管理
+## 連接管理
 
 ### start() 的兩種正確寫法
 
 客戶端模式的適配器（WebSocket 客戶端、HTTP 輪詢等）需要在 `start()` 裡拉起一個
-常駐連線循環。框架支援兩種寫法，**都正確，但只能二選一**：
+常駐連接循環。框架支援兩種寫法，**都正確，但只能二選一**：
 
 **寫法一：spawn-返回式（推薦）**——經 `spawn_client_loop()` 把循環調度為歸屬本平台
-的背景任務，`start()` 立即返回：
+的後台任務，`start()` 立即返回：
 
 ```python
 class MyAdapter(BaseAdapter):
     async def start(self):
         # 循環任務歸屬 self._platform：shutdown 時框架自動取消
         self.spawn_client_loop(self._connect_loop())
-        # start 到這裡就結束——"啟動即成功"，連線失敗由循環內重試
+        # start 到這裡就結束——"啟動即成功"，連接失敗由循環內重試
 
     async def _connect_loop(self):
         while True:
@@ -906,7 +906,7 @@ class MyAdapter(BaseAdapter):
                 await asyncio.sleep(5)              # 循環內自行退避重連
 ```
 
-**寫法二：常駐式**——`start()` 直接 `await` 連線循環，永不返回：
+**寫法二：常駐式**——`start()` 直接 `await` 連接循環，永不返回：
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -918,22 +918,22 @@ class MyAdapter(BaseAdapter):
 
 | | spawn-返回式 | 常駐式 |
 |---|---|---|
-| `start()` 返回時機 | 拉起循環後立即返回 | 連線循環退出/失敗時（框架按退避策略重試） |
-| 連線失敗處理 | 循環內自行捕獲退避 | 異常上拋，交給框架的重試鏈 |
-| 適用場景 | 需要快速返回啟動確認（多連線、註冊路由後還要拉起其它任務） | "連線即啟動"語義的簡單實現 |
+| `start()` 返回時機 | 拉起循環後立即返回 | 連接循環退出/失敗時（框架按退避策略重試） |
+| 連接失敗處理 | 循環內自行捕獲退避 | 異常上拋，交給框架的重試鏈 |
+| 適用場景 | 需要快速返回啟動確認（多連接、註冊路由後還要拉起其它任務） | "連接即啟動"語義的簡單實現 |
 
 `spawn_client_loop(coro, *, name="client_loop")` 是寫法一的調度入口：任務按
-`self._platform` 歸屬登記，適配器 `shutdown()` 時框架按歸屬自動取消，無需自己
-管理任務句柄；循環內未捕獲的異常會自動留痕（預期的斷連重連請在循環內自行捕獲）。
+`self._platform` 归属登记，适配器 `shutdown()` 时框架按归属自动取消，无需自己
+管理任务句柄；循环内未捕获的异常会自动留痕（预期的断连重连请在循环内自行捕获）。
 
 > **唯一錯誤寫法是混用**：spawn 之後又 `await` 同一個循環——這會讓 `start()`
 > 失去立即返回語義，任務取消路徑也會變得不可預測。
 
-### 連線模式半成品基類
+### 連接模式半成品基類
 
-上一節的兩種寫法之外，最常見的兩類連線模式框架直接提供了「半成品」基類
+上一節的兩種寫法之外，最常見的三類連接模式框架直接提供了「半成品」基類
 （`ErisPulse.Core.Bases.adapter_patterns`，根包可直接導入）：`start` / `shutdown`
-的生命週期編排全部由基類完成，子類只實現業務鈎子。
+的生命周期編排全部由基類完成，子類只實現業務鈎子。
 
 #### PollingAdapter（HTTP 輪詢型）
 
@@ -946,7 +946,7 @@ spawn-返回式拉起常駐輪詢循環，拉取失敗自動留痕並指數退�
 from ErisPulse import PollingAdapter
 
 class MyAdapter(PollingAdapter):
-    # 輪詢間隔預設 5 秒；ConfigClass 聲明 poll_interval 欄位後以配置值為準（熱更新生效）
+    # 輪詢間隔預設 5 秒；ConfigClass 聲明 poll_interval 字段後以配置值為準（熱更新生效）
     poll_interval = 5.0
 
     async def fetch_events(self):
@@ -956,7 +956,7 @@ class MyAdapter(PollingAdapter):
         return data.get("result", [])
 
     def convert_one(self, raw):
-        """單條原生事件轉 OneBot12；回傳 None 跳過"""
+        """單條原生事件轉 OneBot12；返回 None 跳過"""
         return self.converter.convert(raw)
 
     async def call_api(self, endpoint: str, **params):
@@ -964,7 +964,7 @@ class MyAdapter(PollingAdapter):
 ```
 
 最小實現面：`fetch_events` / `convert_one` / `call_api`。`start()` 拉起循環後立即
-返回；`shutdown()` 無需子類處理（輪詢循環按 owner 歸屬自動取消）。
+返回；`shutdown()` 無需子類處理（輪詢循環按 owner 归属自动取消）。
 
 #### WebhookAdapter（HTTP 回調型）
 
@@ -977,7 +977,7 @@ from ErisPulse import WebhookAdapter
 
 class MyAdapter(WebhookAdapter):
     def verify_request(self, request) -> bool:
-        """可選鈎子：回調校驗（預設放行；回傳 False 時基類以 403 回絕）"""
+        """可選鈎子：回調校驗（預設放行；返回 False 時基類以 403 回絕）"""
         cfg = self.cfg
         if not cfg.token:
             return True
@@ -985,7 +985,7 @@ class MyAdapter(WebhookAdapter):
         return auth == f"Bearer {cfg.token}"
 
     def convert(self, payload):
-        """回調載荷轉 OneBot12；回傳 None 跳過"""
+        """回調載荷轉 OneBot12；返回 None 跳過"""
         return self.converter.convert(payload)
 
     async def call_api(self, endpoint: str, **params):
@@ -994,20 +994,79 @@ class MyAdapter(WebhookAdapter):
 
 最小實現面：`convert` / `call_api`（`verify_request` 可選）。回調地址經
 `sdk.adapter.get_connection_info(platform)` 查詢後填到平台後台；校驗失敗的請求
-回傳 403、載荷解析失敗回傳 400、正常回傳 `{"status": "ok"}`。
+返回 403、載荷解析失敗返回 400、正常返回 `{"status": "ok"}`。
 
-#### 三種模式怎麼選
+#### AccountAdapter（按帳戶組織的連接型）
+
+適用於「每個機器人帳戶各自建立連接」的平台（Telegram / Discord / Kook 型，
+無論底層是長連接還是長輪詢）。每個啟用的帳戶對應一條連接與一個接收任務：
+
+```python
+from ErisPulse import AccountAdapter
+
+class MyAdapter(AccountAdapter):
+    def account_ready(self, account) -> bool:
+        """可選鈎子：帳戶是否具備啟動條件；返回 False 時留痕並跳過"""
+        return bool(account.config.token)
+
+    async def open_account(self, account):
+        """為帳戶建連：登入、探測 bot_id、上報上線。拋出異常表示本次建連失敗"""
+        me = await self.call_api("/me", _account=account)
+        account.set_bot_id(str(me["id"]))
+        await self.emit_meta("connect", account.bot_id)
+
+    async def run_account(self, account):
+        """在連接上接收事件；連接斷開時返回或拋出異常即可，不寫重試"""
+        while True:
+            for raw in await self.call_api("/events", _account=account):
+                event = self.converter.convert(raw)
+                if event is not None:
+                    await account.emit(event)
+
+    async def close_account(self, account):
+        """可選鈎子：帳戶收尾（關閉帳戶級連接）"""
+        ...
+
+    async def call_api(self, endpoint: str, **params):
+        ...  # 與普通適配器相同；_account_id 取發送側 DSL 傳入的帳戶
+```
+
+最小實現面：`open_account` / `run_account` / `call_api`（`account_ready` /
+`close_account` 可選）。`start()` / `shutdown()` 無需子類實現。
+
+基類負責的部分：
+
+- **重連**：`run_account` 返回或拋出異常後，按指數退避重新調用 `open_account`
+  與 `run_account`（基數 1 秒、上限 60 秒；連接保持超過 30 秒後斷開視為正常
+  斷線，退避歸零；常量 `ACCOUNT_ADAPTER_RECONNECT_*` / `ACCOUNT_ADAPTER_STABLE_SECS`）
+- **下線上報**：帳戶任務結束時上報 `disconnect`；`open_account` 未成功的重試不上報
+- **事件所屬帳戶**：`account.emit(event)` 補全事件的 `platform`（取適配器註冊的
+  平台名，覆蓋轉換器填寫的值）與 `self`（`self.user_id` 取經 `account.set_bot_id()`
+  登記的 bot_id，`self.account_id` 取帳戶名；事件自帶的 `self` 值保留）。轉換器
+  不需要填寫 `self`
+- **帳戶狀態**：`adapter.account_states()` 返回 `{帳戶名: 狀態}`，狀態為
+  `connecting` / `online` / `reconnecting` / `offline` / `failed`（對應根包導出的
+  `ACCOUNT_CONNECTING` 等常量）
+
+平台自身的事件（含機器人自己發出的消息）由轉換器原樣轉換後提交，是否響應由
+框架入口按 `ErisPulse.event.message.ignore_self` 統一判定，適配器不做過濾。
+平台不推送機器人自身消息的，模組不會收到這類事件——需要監聽機器人自身消息
+的模組須自行確認所用平台是否支援。
+
+#### 四種模式怎麼選
 
 | 平台協議 | 繼承 | 腳手架 |
 |---|---|---|
 | 平台連過來（WebSocket 服務端） | `BaseAdapter` | `epsdk create adapter`（預設 ws-server） |
 | 我們去拉（HTTP 輪詢） | `PollingAdapter` | `epsdk create adapter --template polling` |
 | 平台推過來（HTTP 回調） | `WebhookAdapter` | `epsdk create adapter --template webhook` |
+| 每個帳戶各自連接（長連接 / 長輪詢） | `AccountAdapter` | `epsdk create adapter --template account` |
 
-完整可運行範例見倉庫 `examples/example-adapter/`（ws-server）、
-`examples/example-adapter-polling/`、`examples/example-adapter-webhook/`。
+完整可執行示例見倉庫 `examples/example-adapter/`（ws-server）、
+`examples/example-adapter-polling/`、`examples/example-adapter-webhook/`、
+`examples/example-adapter-account/`。
 
-### WebSocket 連線
+### WebSocket 連接
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -1021,7 +1080,7 @@ class MyAdapter(BaseAdapter):
         )
     
     async def _ws_handler(self, websocket):
-        """WebSocket 連線處理器"""
+        """WebSocket 連接處理器"""
         self.connection = websocket
         
         try:
@@ -1031,7 +1090,7 @@ class MyAdapter(BaseAdapter):
                 if onebot_event:
                     await self.adapter.emit(onebot_event)
         except WebSocketDisconnect:
-            self.logger.info("連線已斷開")
+            self.logger.info("連接已斷開")
         finally:
             self.connection = None
     
@@ -1041,7 +1100,7 @@ class MyAdapter(BaseAdapter):
         return token == "valid_token"
 ```
 
-### WebHook 連線
+### WebHook 連接
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -1067,7 +1126,7 @@ class MyAdapter(BaseAdapter):
 > [`WebhookAdapter` 半成品基類](#連接模式半成品基類)，只實現 `convert`
 > （可選覆寫 `verify_request`）即可。
 
-> **路由資訊查詢**：適配器註冊的路由（HTTP、WebSocket、SSE）可以透過 `sdk.adapter.get_connection_info(platform)` 和 `sdk.router.get_module_urls(module_name)` 查詢完整連線位址（包含 `base_url` + 路徑）。詳見 [適配器開發入門 - 連線資訊與路由發現](getting-started.md#9-連線資訊與路由發現) 和 [SSE 支援](getting-started.md#10-sse-server-sent-events-支援)。
+> **路由資訊查詢**：適配器註冊的路由（HTTP、WebSocket、SSE）可以透過 `sdk.adapter.get_connection_info(platform)` 和 `sdk.router.get_module_urls(module_name)` 查詢完整連接地址（包含 `base_url` + 路徑）。詳見 [適配器開發入門 - 連接資訊與路由發現](getting-started.md#9-連接資訊與路由發現) 和 [SSE 支援](getting-started.md#10-sse-server-sent-events-支援)。
 
 ## API 回應標準
 

@@ -128,7 +128,7 @@
           "icon": "fa-download"
         },
         {
-          "title": "Файл конфигурации",
+          "title": "Конфигурационный файл",
           "path": "user-guide/configuration.md",
           "level": 1,
           "icon": "fa-sliders"
@@ -446,7 +446,7 @@
     "Продвинутые темы": {
       "description": "Глубокое изучение продвинутых функций фреймворка",
       "icon": "fa-fire",
-      "count": 21,
+      "count": 22,
       "documents": [
         {
           "title": "Расширенные темы",
@@ -557,6 +557,12 @@
           "icon": "fa-fire"
         },
         {
+          "title": "Журнал событий (records)",
+          "path": "advanced/records.md",
+          "level": 1,
+          "icon": "fa-fire"
+        },
+        {
           "title": "Инструментарий runtime",
           "path": "advanced/runtime.md",
           "level": 1,
@@ -569,7 +575,7 @@
           "icon": "fa-fire"
         },
         {
-          "title": "Входящие диалога (Transcript)",
+          "title": "Ящик с транскриптами сессий (Transcript)",
           "path": "advanced/transcript.md",
           "level": 1,
           "icon": "fa-fire"
@@ -671,7 +677,7 @@
           "icon": "fa-arrow-right-arrow-left"
         },
         {
-          "title": "Спецификация стандартизированной конвертации адаптеров",
+          "title": "Стандартизированные правила преобразования адаптеров",
           "path": "standards/event-conversion.md",
           "level": 1,
           "icon": "fa-shuffle"
@@ -689,13 +695,13 @@
           "icon": "fa-hand-paper"
         },
         {
-          "title": "Стандартные действия ErisPulse API",
+          "title": "Стандартные действия API ErisPulse",
           "path": "standards/api-action-spec.md",
           "level": 1,
           "icon": "fa-bolt"
         },
         {
-          "title": "Руководство по стандартизации адаптеров (общий план)",
+          "title": "Руководство по стандартизации адаптеров (общее руководство)",
           "path": "standards/standardization-guide.md",
           "level": 1,
           "icon": "fa-gavel"

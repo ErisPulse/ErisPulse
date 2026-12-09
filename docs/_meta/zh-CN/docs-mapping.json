@@ -446,7 +446,7 @@
     "高级主题": {
       "description": "深入理解框架的高级特性",
       "icon": "fa-fire",
-      "count": 21,
+      "count": 22,
       "documents": [
         {
           "title": "高级主题",
@@ -553,6 +553,12 @@
         {
           "title": "性能基准与调优",
           "path": "advanced/performance.md",
+          "level": 1,
+          "icon": "fa-fire"
+        },
+        {
+          "title": "事件台账（records）",
+          "path": "advanced/records.md",
           "level": 1,
           "icon": "fa-fire"
         },
