@@ -475,6 +475,20 @@ False
 ---
 
 
+##### `leading_mention_ids_from_event(event: dict[str, Any]) -> list[str]`（staticmethod）
+
+从事件数据提取**前导**被 @ 的用户 ID（首个非空文本段之前的 mention 段）
+
+消息开头的 @ 是称呼形态（说给被点名者听）；命令文本开始后出现的 @ 是
+参数形态，不在返回值内。``reply`` / 图片等非文本段不终止前导扫描。
+
+- **event**: 事件数据（dict 或 Event 包装对象）
+
+**返回值**: 前导被 @ 的用户 ID 列表（str 归一；无时为空列表）
+
+---
+
+
 ##### `_put_cache(cache: OrderedDict, key: tuple, value: bool) -> None`
 
 **内部方法** 写入 LRU 缓存（超过容量时淘汰最旧）

@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "26050d5e8390366dfed069f3f417cf86",
-  "file_hash": "26050d5e8390366dfed069f3f417cf86",
-  "translated_at": "2026-11-11T15:25:46.821854",
+  "hash": "db9cfdf1231e6835974ae4af3896c514",
+  "file_hash": "db9cfdf1231e6835974ae4af3896c514",
+  "translated_at": "2026-12-09T13:07:04.801272",
   "target_lang": "ja",
   "chunks": [
     {
@@ -22,8 +22,8 @@
       "translation": "## 開発タイプの選択\n\nニーズに応じて適切な開発タイプを選択してください：\n\n| 開発タイプ | 適用シーン | 入門ガイド |\n|---------|---------|---------|\n| **モジュール開発** | ボット機能の拡張、ビジネスロジックの実装、コマンドとメッセージ処理の提供 | [モジュール開発入門](modules/getting-started.md) |\n| **アダプター開発** | 新しいメッセージプラットフォームへの接続、クロスプラットフォーム通信の実現、プラットフォーム固有機能の提供 | [アダプター開発入門](adapters/getting-started.md) |\n\n> ボットの機能を拡張したい場合（コマンドの追加やメッセージ処理など）は、**モジュール開発**を選択してください。ボットを新しいプラットフォームに接続する必要がある場合は、**アダプター開発**を選択してください。"
     },
     {
-      "hash": "4ea6d33598a6f50b1c26861ad4db3410",
-      "translation": "## 開発ツール\n\n### プロジェクトテンプレート\n\nErisPulse は参考としてサンプルプロジェクトを提供しています：\n\n- [モジュールサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module) - モジュールの完全なプロジェクト構造（コマンド / 設定 / ORM / 依存性注入）\n- [Web 機能サンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - ルーティングデコレーター / ミドルウェア / WebSocket フック / router.app エスケープハッチ\n- [インタラクション応用サンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - メッセージトランザクションと受領確認 / ORM 複合一意制約とトランザクション / リクエスト承認 / 送信チェーン\n- [運用ガバナンスサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - スレッドタスクの帰属 / 遅延タスク / メモリチェック / プライバシースイッチ\n- [アダプターサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - アダプターの完全なプロジェクト構造（[ポーリング](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [Webhook](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook) バリアントもあり）\n\n### 開発モード\n\nホットリロードモードで開発すると、コード変更後に自動的にリロードされます：\n\n```bash\nepsdk run main.py --reload\n```\n\n### デバッグのコツ\n\n`config/config.toml` で DEBUG または TRACE レベルのログを有効にします：\n\n```toml\n[ErisPulse.logger]\n# DEBUG: モジュールのロード、ルート登録などの開発デバッグ情報を出力\n# TRACE: 最低レベル。イベントディスパッチ、ストレージへの書き込み、遅延ロードなどフレームワーク内部の詳細な流れを出力\nlevel = \"DEBUG\"\n```"
+      "hash": "d9071b15ffceb5411150c24bdafef685",
+      "translation": "## 開発ツール\n\n### プロジェクトテンプレート\n\nErisPulse は参考用のサンプルプロジェクトを提供しています：\n\n- [モジュールのサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module) - コマンド / 設定 / ORM / 依存性注入を含むモジュールの完全なプロジェクト構造\n- [Web 機能のサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - ルーティングデコレータ / ミドルウェア / WebSocket フック / router.app エスケープ\n- [対話機能の高度なサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - メッセージトランザクションと受領証 / ORM の一意制約とトランザクション / 要求承認 / 送信チェーン\n- [運用管理のサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - スレッドタスクの所有 / 遅延タスク / メモリ診断 / プライバシースイッチ\n- [アダプターのサンプル](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - アダプターの完全なプロジェクト構造（[ポーリング](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [Webhook](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook) / [アカウント接続](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-account) などのバリエーションあり）\n\n### 開発モード\n\nコードの変更を検知して自動的に再ロードするホットリロードモードで開発を行います：\n\n```bash\nepsdk run main.py --reload\n```\n\n### デバッグのコツ\n\n`config/config.toml` で DEBUG または TRACE レベルのログを有効化します：\n\n```toml\n[ErisPulse.logger]\n# DEBUG: モジュールのロード、ルーティングの登録などの開発用デバッグ情報を出力\n# TRACE: 最低レベルで、イベントの配信、ストレージへの書き込み、遅延ロードなどのフレームワーク内部の詳細なフローを出力\nlevel = \"DEBUG\"\n```"
     },
     {
       "hash": "786840a3da60cbc55439693abdaaedee",

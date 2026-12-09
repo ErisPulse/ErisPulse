@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "ed1b83b05f85521ac22053467b226c86",
-  "file_hash": "ed1b83b05f85521ac22053467b226c86",
-  "translated_at": "2026-10-22T12:57:10.087249",
+  "hash": "6fe89e21b6de45aa607f9552ef2c69c7",
+  "file_hash": "6fe89e21b6de45aa607f9552ef2c69c7",
+  "translated_at": "2026-12-09T13:07:11.319331",
   "target_lang": "zh-TW",
   "chunks": [
     {
@@ -10,12 +10,12 @@
       "translation": "# ErisPulse 會話類型標準\n\n> [!TIP]\n> **何時需要閱讀本文**：當你在適配器中將平台原生會話映射到標準類型（private/group/channel/guild/thread），或在模組中不確定 `Send.To()` 應傳入什麼目標類型、想釐清 `event.reply()` 的自動轉換時對照本文。不需要則跳過。\n\n本文檔定義了 ErisPulse 支援的會話類型標準，包括接收事件類型和發送目標類型。"
     },
     {
-      "hash": "b234f78d19e2f7b363bf0fdb505851b7",
-      "translation": "## 1. 核心概念\n\n### 1.1 接收類型 && 發送類型\n\nErisPulse 區分兩種會話類型：\n\n- **接收類型（Receive Type）**：用於接收的事件的 `detail_type` 欄位\n- **發送類型（Send Type）**：用於發送訊息時 `Send.To()` 方法的目標類型\n\n### 1.2 類型對應關係\n\n```\n接收類型 (detail_type)     發送類型 (Send.To)\n─────────────────        ────────────────\nprivate                 →        user\ngroup                   →        group\nchannel                 →        channel\nguild                   →        guild\nthread                  →        thread\nuser                    →        user\n```\n\n**關鍵點**：\n- `private` 是接收時的類型，發送時的標準類型是 `user`\n- `group`、`channel`、`guild`、`thread` 在接收和發送時類型相同\n- **推薦路徑**：直接使用 `event.reply()`——自動完成類型轉換與目標推斷，無需手動處理（`private` → `user` 的自動轉換即在此發生）\n- **手動發送時**：請直接傳發送類型（如 `Send.To(\"user\", ...)`）；手動 `Send.To(\"private\", ...)` 傳接收類型雖也能被自動轉換，但不推薦（見 §6.1）"
+      "hash": "e8a1017e7c3d5d4427f395f968794aa3",
+      "translation": "## 1. 核心概念\n\n### 1.1 接收類型 && 發送類型\n\nErisPulse 區分兩種會話類型：\n\n- **接收類型（Receive Type）**：用於接收的事件的 `detail_type` 欄位\n- **發送類型（Send Type）**：用於發送訊息時 `Send.To()` 方法的目標類型\n\n### 1.2 類型映射關係\n\n```\n接收類型 (detail_type)     發送類型 (Send.To)\n─────────────────        ────────────────\nprivate                 →        user\ngroup                   →        group\nchannel                 →        channel\nguild                   →        guild\nthread                  →        thread\nuser                    →        user\n```\n\n**關鍵點**：\n- `private` 是 OB12 私聊訊息的接收類型與 `send_message.detail_type`；`user` 是 ErisPulse `Send.To()` 的便利目標名，協定適配器發送到 OB12 後端時須映射回 `private`\n- `group`、`channel`、`guild`、`thread` 在接收和發送時類型相同\n- **推薦路徑**：直接使用 `event.reply()`——自動完成類型轉換與目標推斷，無需手動處理（`private` → `user` 的自動轉換即在此發生）\n- **手動發送時**：請直接傳發送類型（如 `Send.To(\"user\", ...)`）；手動 `Send.To(\"private\", ...)` 傳接收類型雖也能被自動轉換，但不推薦（見 §6.1）"
     },
     {
-      "hash": "4eb0f514717513a28e6c8762528d86e6",
-      "translation": "## 2. 標準會話類型\n\n### 2.1 OneBot12 標準類型\n\n#### private\n- **接收類型**：`private`\n- **發送類型**：`user`\n- **說明**：一對一私聊訊息\n- **ID 欄位**：`user_id`\n- **適用平台**：所有支援私聊的平台\n\n#### group\n- **接收類型**：`group`\n- **發送類型**：`group`\n- **說明**：群聊訊息，包括各種形式的群組（如 Telegram supergroup）\n- **ID 欄位**：`group_id`\n- **適用平台**：所有支援群聊的平台\n\n#### user\n- **接收類型**：`user`\n- **發送類型**：`user`\n- **說明**：使用者類型，某些平台（如 Telegram）將私聊表示為 user 而非 private\n- **ID 欄位**：`user_id`\n- **適用平台**：Telegram 等平台\n\n### 2.2 ErisPulse 擴展類型\n\n#### channel\n- **接收類型**：`channel`\n- **發送類型**：`channel`\n- **說明**：頻道訊息，支援多個使用者的廣播式訊息\n- **ID 欄位**：`channel_id`\n- **適用平台**：Discord, Telegram, Line 等\n\n#### guild\n- **接收類型**：`guild`\n- **發送類型**：`guild`\n- **說明**：伺服器/社群訊息，通常用於 Discord Guild 級別的事件\n- **ID 欄位**：`guild_id`\n- **適用平台**：Discord 等\n\n#### thread\n- **接收類型**：`thread`\n- **發送類型**：`thread`\n- **說明**：主題/子頻道訊息，用於社群中的子討論區\n- **ID 欄位**：`thread_id`\n- **適用平台**：Discord Threads, Telegram Topics 等"
+      "hash": "12c025fb565f7107c807b83f6a53b2f1",
+      "translation": "## 2. 標準會話類型\n\n### 2.1 OneBot12 標準類型\n\n#### private\n- **接收類型**：`private`\n- **發送類型**：`user`\n- **說明**：一對一私聊訊息\n- **ID 欄位**：`user_id`\n- **適用平台**：所有支援私聊的平台\n\n#### group\n- **接收類型**：`group`\n- **發送類型**：`group`\n- **說明**：群聊訊息，包括各種形式的群組（如 Telegram supergroup）\n- **ID 欄位**：`group_id`\n- **適用平台**：所有支援群聊的平台\n\n#### channel\n- **接收類型**：`channel`\n- **發送類型**：`channel`\n- **說明**：OneBot12 標準頻道訊息，包含所屬 guild 與 channel 標識\n- **事件 ID 欄位**：`guild_id`、`channel_id`、`user_id`\n- **發送定位欄位**：`guild_id`、`channel_id`\n- **適用平台**：具有對應頻道模型的平台；無法提供的標準欄位依規範保留對應類型空值\n\n### 2.2 ErisPulse 擴展類型\n\n#### user\n- **接收類型**：`user`（框架接受的擴展類型，OB12 私聊事件使用 `private`）\n- **發送類型**：`user`（`Send.To()` 的便利目標名）\n- **說明**：不是 OneBot12 標準 detail_type；OB12 協定發送端應轉換為 `private`\n- **ID 欄位**：`user_id`\n\n#### guild\n- **接收類型**：`guild`\n- **發送類型**：`guild`\n- **說明**：伺服器/社群訊息，通常用於 Discord Guild 級別的事件\n- **ID 欄位**：`guild_id`\n- **適用平台**：Discord 等\n\n#### thread\n- **接收類型**：`thread`\n- **發送類型**：`thread`\n- **說明**：話題/子頻道訊息，用於社群中的子討論區\n- **ID 欄位**：`thread_id`\n- **適用平台**：Discord Threads, Telegram Topics 等"
     },
     {
       "hash": "2b9cd943f7fa2739eac6e0d78408869a",

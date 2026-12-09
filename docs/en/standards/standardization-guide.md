@@ -1,191 +1,209 @@
-# Adapter Standardization Guide (Master Outline)
+# Adapter Standardization Guide (Overview)
 
 > [!TIP]
-> **When to read this**: Read this document first when you are developing a new adapter, or adding a new capability for a platform and need to decide "whether it goes into the standard or becomes a `{platform}_` extension", how to name it, and how to handle platform differences. If you are only looking up a specific specification for one domain, you can jump directly to the corresponding document in the §2 Standard Map.
+> **When to read this**: When developing a new adapter or adding new capabilities to a platform, and you need to decide whether to enter the standard or use a `{platform}_` extension, how to name things, and how to handle platform differences. If you're just looking up a specific domain's specification, you can directly jump to §2 corresponding to the standard map.
 
-This document is the **master outline** of ErisPulse adapter standardization: it establishes the principles of cross-platform standardization, the standard map,
-difference-handling patterns, and the process for promoting new capabilities into standards, and provides complete definitions of the **interactive component standards** (buttons/keyboards, select dropdowns, etc.)
-and **interaction callback events**. Any adapter developer implementing new features should **prioritize standard definitions**,
-so that module developers can get a consistent experience on any platform with the same codebase — consistent naming, consistent parameters, consistent returns.
+This document is the **overview** of ErisPulse adapter standardization: it establishes cross-platform standardization principles, standard maps, difference handling patterns, the process for new capabilities to enter the standard, and provides the complete definition of **standard interaction components** (buttons/keyboard, dropdown selection, etc.) and **interaction callback events**. Any adapter developer should **prioritize using the standard definitions** when implementing new features, so that module developers can use the same code to achieve consistent experiences across any platform—consistent naming, consistent parameters, and consistent returns.
 
 ---
 
 ## 1. Standardization Principles
 
-1. **Consistent naming**: The same concept uses the same naming on all platforms (e.g., retraction is uniformly `delete_message`,
-   and the button segment is uniformly `keyboard`), regardless of platform
-2. **Consistent parameters**: The parameter structures of standard actions/segments/methods stay the same on all platforms; platform-specific parameters
-   are provided as **optional extension parameters** or **extension fields**, without polluting the standard signature
-3. **Consistent returns**: All API/send calls return the standard response structure (`status/retcode/data/message_id/message`);
-   the standard fields within `data` (e.g., `user_id/user_name`) have consistent semantics; platform raw data goes into `{platform}_raw`
-4. **Grounded extensions**: Platform-specific capabilities are named with the `{platform}_` prefix (segment: `yunhu_form`;
-   action: `yunhu.board`; event field: `qqbot_button_id`), clearly marked as non-cross-platform
-5. **Differences absorbed at the adapter layer**: Module code is written against the standard; platform differences are converted by the adapter
-   (parameter mapping, field normalization, capability degradation); modules are not required to write platform-specific branches
-6. **Capability degradation raises no errors**: When a platform does not support a standard capability, degrade gracefully (return `retcode=10002`,
-   textualize components into `alt_message`) instead of throwing exceptions that interrupt module logic
+1. **Consistent Naming**: The same concept uses the same name across all platforms (e.g., delete_message for message deletion, keyboard for button segments), not varying by platform.
+2. **Consistent Parameters**: The parameter structure of standard actions/segments/methods remains consistent across all platforms; platform-specific parameters are provided as **optional extended parameters** or **extended fields**, without polluting the standard signature.
+3. **Consistent Returns**: All API/send calls return a standard response structure (`status/retcode/data/message_id/message`), with standard fields in `data` (e.g., `user_id/user_name`) having consistent semantics; platform raw data is placed in `{platform}_raw`.
+4. **Reasonable Extension**: Distinguish between the OB12 baseline, framework shared extensions, and platform extensions; published names remain stable, and new extensions are recommended to use a dot prefix, with field definitions and capability boundaries released with versions.
+5. **Differences Absorbed at Adapter Layer**: Module code is programmed against the standard, and platform differences are handled by adapters (parameter mapping, field standardization, capability degradation), without requiring modules to write platform-specific branches.
+6. **Clear Failure Semantics**: OB12 actions do not support returning `10002`, parameters do not support returning `10004`, message segments do not support returning `10005`, and segment parameters do not support returning `10007`. Inbound `alt_message` can provide reading alternatives but does not indicate successful outbound sending.
+
+### 1.1 Contract Layering
+
+| Layer | Defined By | Example |
+|------|--------|------|
+| OneBot12 Baseline | OneBot12 Original Specification | `message.private`, `message.channel`, `image.data.file_id`, `get_file` |
+| ErisPulse Shared Extension | Framework and Ecosystem Commonly Maintained | `keyboard`, `face`, `self.account_id`, Request DSL |
+| Platform Extension | Corresponding Adapter | Platform stickers, forms, interaction callback specific fields |
+| SDK Convenience Interface | ErisPulse Python Interface | `Send.To("user", ...)`; direct upload `File(file)`, not directly equivalent to OB12 line protocol |
+
+This document's "shared standard" refers to the ErisPulse extension contract, not changing the OneBot12 baseline. Extensions must not overwrite the meaning of standard fields; the private chat type in the line protocol remains `private`, and media resources still use `file_id`.
 
 ## 2. Standard Map
 
-| Domain | Standard Document | Coverage |
+| Domain | Standard Document | Covered Content |
 |------|---------|---------|
-| Event conversion | [Event Conversion Standard](event-conversion.md) | Event structure, standard message segments (text/image/mention/reply/keyboard, etc.), platform extension segment specifications |
-| Interactive components | **This document §5** | Buttons/keyboards, select dropdowns, cards, interaction callback event standard fields, decorator conventions, per-platform mappings |
-| API actions | [API Action Standard](api-action-spec.md) | Unified interfaces for OneBot12 standard actions (user/group/channel/message management/meta actions) and `ApiDSL` |
-| Request operations | [Request Action Specification](request-action-spec.md) | Request event fields (request_id), Request DSL (approve/reject), and request-type context retention |
-| Send methods | [Send Method Specification](send-method-spec.md) | Send class method naming, parameters, decorators, reverse conversion (OB12→platform) |
-| Session types | [Session Types Standard](session-types.md) | Definitions and mappings of session types such as user/group/channel/guild/dms |
-| API responses | [API Response Standard](api-response.md) | Standard response structure and retcode conventions |
+| Event Conversion | [Event Conversion Standard](event-conversion.md) | Event structure, standard message segments (text/image/mention/reply/keyboard, etc.), platform extension segment specifications |
+| Interaction Components | **This Document §5** | Button/keyboard, dropdown selection, cards, standard fields for interaction callback events, modifier conventions, mapping to each platform |
+| API Actions | [API Action Standard](api-action-spec.md) | Unified interface and `ApiDSL` for OneBot12 standard actions (user/group/channel/message management/meta actions) |
+| Request Actions | [Request Action Specification](request-action-spec.md) | Request event fields (`request_id`), Request DSL (`approve/reject`), and request type context retention |
+| Send Methods | [Send Method Specification](send-method-spec.md) | Send class method naming, parameters, modifiers, reverse conversion (OB12→platform) |
+| Session Types | [Session Type Standard](session-types.md) | Definition and mapping of session types (user/group/channel/guild/dms, etc.) |
+| API Response | [API Response Standard](api-response.md) | Standard response structure and retcode conventions |
 
 ## 3. Standardization Workflow (How New Capabilities Enter the Standard)
 
 ```
-Platform-specific capability ({platform}_ prefix)
-        │  Similar capability appears on ≥2 platforms
-        ▼
-Identify commonalities (extract the common concept and parameter subset)
-        │
-        ▼
-Standard draft (naming + parameters + returns + per-platform mapping tables)
-        │  Review
-        ▼
-Write into this master outline / domain standard documents + framework base classes / adapters implement compatibility layers
-        │
-        ▼
-Standard segment/action (no prefix) — usable cross-platform by modules
+Search for OneBot12 Baseline and Existing Extensions
+        ↓
+Define Extension Name, Fields, Applicable Conditions, and Version
+        ↓
+Publish Declaration with Adapter Release, Conversion Testing, and Usage Instructions
+        ↓
+When Multiple Platforms Have Semantically Consistent Capabilities, Review Shared Contract
+        ↓
+Release ErisPulse Shared Extension, Preserve Platform Differences and Migration Instructions
 ```
 
-**Example**: Buttons were originally implemented independently per platform (`telegram_inline_keyboard` / Yunhu buttons /
-QQBot keyboard) → appeared on ≥3 platforms → common structure extracted (`label/type/data` + rows)
-→ standard `keyboard` segment published → each adapter implements a compatibility layer (decorators accept the common structure + standard segment conversion + native segment passthrough).
+Platform-specific extensions are maintained by adapters and do not require central approval for each item; shared extensions require review of semantics, failure behavior, and platform mappings. The presence of a feature in multiple platforms does not mean it has become an official OneBot12 standard.
+
+**Example**: `keyboard` is an existing shared extension of ErisPulse, reusing the established name; its generic structure and platform mapping are defined by this guide, but it is not included in the OB12 baseline.
 
 ### 3.1 Naming Rules
 
 | Object | Rule | Example |
 |------|------|------|
-| Standard message segments | lowercase, no prefix for common concepts | `keyboard`, `select`, `mention` |
-| Platform extension segments | `{platform}_` prefix | `telegram_sticker`, `yunhu_form` |
-| Standard API actions | OB12 standard names (snake_case) | `get_group_info`, `delete_message` |
-| Platform extension actions | `{platform}.` prefix or protocol-common name | `yunhu.board`, `send_poke` (OB11 extension) |
-| Decorators | PascalCase, common capabilities go into framework base classes | `.Keyboard(rows)`, `.At(uid)` |
-| Standard event fields | no prefix for common concepts | `interaction_id`, `button_data`, `request_id` |
-| Platform event fields | `{platform}_` prefix | `qqbot_event_id`, `telegram_chat_id` |
+| OB12 Standard Message Segment | Name Defined by Original Specification | `text`, `image`, `mention` |
+| ErisPulse Shared Extension Segment | Published Names Remain Stable; New Recommendations Use Framework Namespace | `keyboard`, `select`, `face` |
+| Platform Extension Segment | Existing Names Remain; New Recommendations Use `<prefix>.` Prefix | Existing `telegram_sticker`, `yunhu_form` |
+| Standard API Action | OB12 Standard Name (snake_case) | `get_group_info`, `delete_message` |
+| Platform Extension Action | `{platform}.` Prefix or Protocol-Common Name | `yunhu.board`, `send_poke` (OB11 Extension) |
+| Modifier | PascalCase, General Capabilities Enter Framework Base Class | `.Keyboard(rows)`, `.At(uid)` |
+| ErisPulse Event Extension Field | Existing Names Follow Published Contract | `interaction_id`, `button_data`, `request_id` |
+| Event Platform Field | Existing Names Remain; New Recommendations Use `<prefix>.` Prefix | Existing `qqbot_event_id`, `telegram_chat_id` |
 
 ### 3.2 Parameter and Return Rules
 
-- Standard parameters are **same name, same semantics** on all platforms; units/formats are explicit in the standard documents (e.g., second-level timestamps, string IDs)
-- Required parameters take the **common subset** of all platform capabilities; platform-enhanced capabilities become optional parameters
-- Platform hard constraints (e.g., QQBot rich media cannot be mixed with event_id) are handled/degraded automatically by the adapter and are not exposed to modules
-- The standard fields in the returned `data` are identical across all platforms; extra platform information goes into platform-named fields within `data` or `{platform}_raw`
+- Standard parameters are **name and meaning consistent** across all platforms; units/format are explicitly stated in the standard document (e.g., second-level timestamps, string IDs)
+- Required parameters are taken from the **common subset** of platform capabilities; platform-enhanced capabilities are optional parameters
+- Platform strong constraints (e.g., QQBot rich media cannot be mixed with event_id) are handled/ degraded automatically by the adapter, not exposed to the module
+- The standard fields in the returned `data` are consistent across all platforms; platform-specific additional information is placed in platform-named fields within `data` or in `{platform}_raw`
+
+### 3.3 Extension Declaration and Evolution
+
+The values of extensions are filled by the adapter at runtime, and the field contract should be released with the adapter version, not inferred by consumers reading the source code.
+
+| Declaration Item | Must Specify Content |
+|--------|----------------|
+| Identity | Full Name, Namespace, Maintainer, Extension Version |
+| Location | Event Field, Event detail_type, Message Segment, Action Parameter or Response Field |
+| Data | Type, Unit, Enum, Required Conditions, Null Value Semantics and Direction of Transmission |
+| Capability | Conditions for Availability, Account or Platform Restrictions, Behavior When Unknown or Unsupported |
+| Data Protection | Sensitive Fields, Whether Recording Is Allowed, Retention Boundary Between Raw Data and Summary |
+| Evolution | Introduction Version, Deprecation Notice, Replacement Fields and Compatibility Scope |
+| Validation | Sample and Test Cases for Normal, Missing, Unknown Extension, and Unsupported Scenarios |
+
+- Declaration and implementation, adapter documentation are released synchronously; the meaning of the same-named field cannot silently change in version upgrades.
+- New extensions are recommended to use OneBot12's dot prefix, with the prefix conforming to `[_a-z]+`; the official specification does not force all extensions to use a prefix.
+- Unknown inbound extensions can be retained and diagnosed, not deleted just because consumers don't recognize them; outbound unsupported actions or message segments should report corresponding OB12 return codes and cannot pretend to be successfully sent.
+- `get_supported_actions` only discovers action names, does not describe field structures, and does not equal the current account's permission to execute.
+- This section is an extension release requirement, not implying that the framework already provides a unified extension schema registration, automatic validation, or discovery API.
 
 ## 4. Difference Handling Patterns (Adapter Layer)
 
 | Pattern | Description | Example |
 |------|------|------|
-| **Parameter mapping** | standard parameters → platform native parameters | `delete_message(message_id)` → TG `deleteMessage(chat_id, message_id)` (chat_id filled in from the registry) |
-| **Structure conversion** | standard segments → platform native structures | `keyboard` segment → `inline_keyboard` / buttons / QQBot keyboard |
-| **Action mapping** | standard action names → platform action names | `get_self_info` → `get_login_info` (OB11) |
-| **Field normalization** | platform responses → standard fields | `getMe()` → `{user_id, user_name, user_displayname}` |
-| **Synthetic identifiers** | generate deterministic IDs when the platform has no native one | TG join request has no ID → `tjr_{chat}_{user}_{date}` |
-| **Capability degradation** | textualize/return 10002 when unsupported | Kook has no keyboard → textualize into alt_message; `get_friend_list` → 10002 |
-| **Normalization** | platform dirty data → standard format | QQBot @mention markup openid → bot_id (name normalization) |
-| **Dual-track compatibility** | accept both standard structures and platform native structures | `.Keyboard()` accepts common rows or native structures |
+| **Parameter Mapping** | Standard Parameter → Platform Native Parameter | `delete_message(message_id)` → TG `deleteMessage(chat_id, message_id)` (chat_id filled from registry) |
+| **Structure Conversion** | Standard Segment → Platform Native Structure | `keyboard` segment → `inline_keyboard` / buttons / QQBot keyboard |
+| **Action Mapping** | Standard Action Name → Platform Action Name | `get_self_info` → `get_login_info` (OB11) |
+| **Field Standardization** | Platform Response → Standard Field | `getMe()` → `{user_id, user_name, user_displayname}` |
+| **Synthetic Identifier** | Generate Deterministic ID When Platform Has No Native Identifier | TG join request has no ID → `tjr_{chat}_{user}_{date}` |
+| **Capability Degradation** | Textualize/Return 10002 When Not Supported | Kook has no keyboard → alt_message textualization; `get_friend_list` → 10002 |
+| **Normalization** | Platform Dirty Data → Standard Format | QQBot @ tag openid → bot_id (name normalization) |
+| **Dual Compatibility** | Accept Both Standard Structure and Platform Native Structure | `.Keyboard()` accepts generic rows or native structure |
 
 ---
 
-## 5. Interactive Component Standards
+## 5. Interaction Component Standard
 
-### 5.1 Component Inventory and Status
+### 5.1 Component List and Status
 
-| Component | Standard segment type | Status | Supported Platforms |
+| Component | Standard Segment type | Status | Supported Platforms |
 |------|------------|------|-----------|
-| Buttons/Keyboard (keyboard) | `keyboard` | ✅ Standardized | Telegram / Yunhu / QQBot |
-| Select dropdown (select) | `select` | 📋 Reserved (structure in §5.4) | Discord / Telegram(bot) |
+| Button/Keyboard (keyboard) | `keyboard` | ✅ Standardized | Telegram / Yunhu / QQBot |
+| Dropdown Selection (select) | `select` | 📋 Reserved (structure in §5.4) | Discord / Telegram(bot) |
 | Card (card) | `card` | 📋 Reserved (see §5.5) | Kook / Yunhu(html) |
 | Modal (modal) | `modal` | 📋 Reserved | Discord |
 
-> Decorator layering convention: Send decorators for common interactive components are **implemented by the adapter's Send class** (not built into the
-> framework base class); naming follows the §5.2 convention, and parameters follow the standard structures in this document.
+> Modifier Hierarchy Convention: The Send modifiers for general interaction components are implemented by the **adapter's Send class** (the framework base class does not include them by default), with naming following the conventions in §5.2, and parameters following the standard structure in this document.
 
 ### 5.2 keyboard Buttons/Inline Keyboard
 
-#### Message Segment Structure (Send Direction)
+#### Message Segment Structure (Sending Direction)
 
-The standard `keyboard` segment is a `rows` two-dimensional array, where each button is
-`{"label": "display text", "type": "callback" | "link", "data": "callback data or link address"}`;
-platform-specific optional fields are also allowed (adapters map or ignore them according to capability).
+The standard `keyboard` segment = `rows` 2D array, each button is
+`{"label": "display text", "type": "callback" | "link", "data": "callback data or redirect address"}`,
+with additional platform-specific optional fields (adapter maps or ignores as capabilities allow).
 
-> **Authoritative structure definition**: For the complete message segment JSON, field tables, and field semantics, see
-> [Event Conversion Standard §4.1.1 keyboard Buttons/Inline Keyboard Segment](event-conversion.md#411-keyboard-按钮内联键盘段跨平台通用);
-> this section does not repeat them.
+> **Authoritative Structure Definition**: The complete message segment JSON, field table, and field semantics are available in
+> [Event Conversion Standard §4.1.1 keyboard Buttons/Inline Keyboard Segment](event-conversion.md#411-keyboard-按钮内联键盘段跨平台通用),
+> this section does not repeat.
 
-#### Per-Platform Mapping Comparison
+#### Platform Mapping Comparison
 
-| Platform | Standard segment → native structure | Native structure reference |
+| Platform | Standard Segment → Native Structure | Native Structure Reference |
 |------|------------------|-------------|
 | Telegram | `reply_markup.inline_keyboard`: `[{text, callback_data \| url}]` | callback→`callback_data` (≤64 bytes), link→`url` |
 | Yunhu | `content.buttons`: `[{label, action_type}]` | callback→`action_type:2` + `action` + `value`, link→`action_type:1` + `url` |
-| QQBot | `keyboard.content.rows`: `[{label, type, data}]` | callback→`type:2` + `data`, link→`type:0` + `data` (message must be of markdown type) |
-| Kook | card `action-group` module: `[{type, text, value, click}]` | callback→`click:return` + `value`, link→`click:link` + `url` |
+| QQBot | `keyboard.content.rows`: `[{label, type, data}]` | callback→`type:2` + `data`, link→`type:0` + `data` (message must be markdown type) |
+| Kook | `action-group` module of card: `[{type, text, value, click}]` | callback→`click:return` + `value`, link→`click:link` + `url` |
 | Discord | `components[].components`: `[{label, style, custom_id \| url}]` | callback→`style:1` + `custom_id`, link→`style:5` + `url` |
 
-#### Send Decorators (Implemented by Each Adapter's Send Class)
+#### Send Modifiers (Implemented in Each Adapter's Send Class)
 
-Common decorators are **implemented by each adapter in its own Send class** (without modifying the framework base class):
+General modifiers are implemented by **each adapter in their own Send class** (without modifying the framework base class):
 
-- `.Keyboard(rows)`: standard naming, accepts the §5.2 common rows structure, internally generates the standard `keyboard`
-  message segment (or directly converts it into the platform native structure); handled uniformly by `Raw_ob12`
-- `.Buttons(rows)`: optional semantic alias with identical behavior
-- **Backward compatibility**: platform native structures are passed through directly when detected (no error, no conversion)
-- Platform native extension segments (e.g., `telegram_inline_keyboard`) continue to be passed through, unaffected
+- `.Keyboard(rows)`: Standard naming, accepts the generic rows structure in §5.2, internally generates the standard `keyboard`
+  message segment (or directly converts to platform-native structure), handled uniformly by `Raw_ob12`
+- `.Buttons(rows)`: Optional semantic alias, behavior is consistent
+- **Backward Compatibility**: Directly pass through when platform-native structure is detected (no error, no conversion)
+- Platform-native extension segments (e.g., `telegram_inline_keyboard`) continue to pass through, unaffected
 
 ```python
-# The same code, any platform (each adapter provides decorators and conversion)
+# Same code, any platform (each adapter provides modifier and conversion)
 rows = [[{"label": "Like", "type": "callback", "data": "like:1"},
-         {"label": "Home", "type": "link", "data": "https://example.com"}]]
-await adapter.Send.To("group", gid).Keyboard(rows).Text("Please choose")
+         {"label": "Homepage", "type": "link", "data": "https://example.com"}]]
+await adapter.Send.To("group", gid).Keyboard(rows).Text("Please select")
 ```
 
-> Adapter compatibility list: QQBot / Telegram / Yunhu are implemented (decorators + standard segment conversion);
-> new adapters can simply implement per this document (see §7 Checklist).
+> Adapter Compatibility List: QQBot / Telegram / Yunhu have implemented (modifier + standard segment conversion);
+> New adapters can implement according to this document (see §7 Checklist).
 
-### 5.3 Interaction Callback Events (After a Button Click)
+### 5.3 Interaction Callback Events (After Button Click)
 
-After a user clicks a button, the event pushed by the platform **must** provide the following standard fields (detail_type may keep platform naming):
+The events pushed by the platform after the user clicks a button **must** provide the following standard fields (detail_type can retain platform naming):
 
 | Standard Field | Type | Required | Description |
 |---------|------|------|------|
-| `interaction_id` | str | Yes | ID of this interaction (usable for responding, e.g., loading spinner/toast) |
-| `button_data` | str | Yes | Data passed back by the button (i.e., the `data` from §5.2) |
+| `interaction_id` | str | Yes | ID of this interaction (can be used for response, such as spinning/loading) |
+| `button_data` | str | Yes | Button return data (i.e., `data` in §5.2) |
 | `button_label` | str | No | Button display text |
-| `user_id` | str | Yes | The user who clicked |
-| `message_id` | str | No | The message containing the button |
+| `user_id` | str | Yes | Clicker |
+| `message_id` | str | No | Message where the button is located |
 | `group_id` / `channel_id` | str | No | Source session |
 
-**detail_type convention**: keep each platform's existing naming (`qqbot_interaction` / `telegram_callback_query` /
-`yunhu_a2ui_button`, etc.), but **all standard fields must be present** — modules can read values cross-platform via `event.get("button_data")`.
+**detail_type Convention**: Retain existing platform naming (`qqbot_interaction` / `telegram_callback_query` /
+`yunhu_a2ui_button`, etc.), but **standard fields must be complete**—modules can use `event.get("button_data")` to retrieve values across platforms.
 
-**Recommended Event extension methods** (provided by the adapter EventMixin):
+**Recommended Event Extension Methods** (provided by adapter EventMixin):
 
 ```python
 def get_button_data(self) -> str: ...     # button_data
 def get_interaction_id(self) -> str: ...  # interaction_id
 ```
 
-**Responding to interactions** (depending on platform capability): `adapter.reply_interaction(interaction_id, code=0)` (QQBot) /
-`answerCallbackQuery` (Telegram), etc.; naming follows the platform method family and is not forcibly unified.
+**Respond to Interaction** (according to platform capability): `adapter.reply_interaction(interaction_id, code=0)` (QQBot) /
+`answerCallbackQuery` (Telegram), etc., with naming following the platform method family, not forcibly unified.
 
-#### Per-Platform Callback Event Mapping
+#### Platform Callback Event Mapping
 
-| Platform | Native event | detail_type | interaction_id source | button_data source |
+| Platform | Native Event | detail_type | interaction_id Source | button_data Source |
 |------|---------|-------------|--------------------|-----------------|
 | Telegram | `callback_query` | `telegram_callback_query` (notice) | `callback_query.id` | `callback_query.data` |
-| Yunhu | button click event | `yunhu_button_click` / `yunhu_a2ui_button` | `buttonId` / `sourceComponentId` | `value` / `actionName` |
+| Yunhu | Button Click Event | `yunhu_button_click` / `yunhu_a2ui_button` | `buttonId` / `sourceComponentId` | `value` / `actionName` |
 | QQBot | `INTERACTION_CREATE` | `qqbot_interaction` | `interaction.id` | `data.resolved.button_data` |
-| Kook | button click event | `kook_button_click` | `msg_id`+`value` | `value` |
+| Kook | Button Click Event | `kook_button_click` | `msg_id`+`value` | `value` |
 | Discord | `INTERACTION_CREATE` | `discord_interaction` | `interaction.id` | `data.custom_id` |
 
-### 5.4 select Dropdown (Reserved)
+### 5.4 select Dropdown Selection (Reserved)
 
 ```json
 {
@@ -202,57 +220,55 @@ def get_interaction_id(self) -> str: ...  # interaction_id
 }
 ```
 
-Callback events reuse the §5.3 fields (`button_data` = the selected `data`; a JSON array for multi-select). First platforms to implement:
-Discord (select menu), Telegram (keyboard switching). Platforms without an implementation should degrade this segment into a text list
-in `alt_message` when receiving it.
+Callback events reuse the fields from §5.3 (`button_data` = selected `data`, as a JSON array for multi-selection). The first platforms to implement: Discord (select menu), Telegram (keyboard switching). Platforms that do not implement this segment should degrade it to a text list in `alt_message`.
 
-### 5.5 card Card (Reserved, Standardization Deferred)
+### 5.5 card Cards (Reserved, Postponed Standardization)
 
-Card structures vary enormously (Kook full-featured card modules vs Yunhu html vs QQ markdown+keyboard), so no strict standard is imposed for now. Recommendations:
+The card structure varies greatly (Kook full-function card module vs Yunhu html vs QQ markdown+keyboard),
+not strongly standardized for now. It is recommended:
 
-- Express rich-text cards with a `text` + `keyboard` combination (sufficient for most scenarios)
-- Platform full-featured cards continue to use the `{platform}_card` extension segment (e.g., `kook_card`)
-- Re-review and promote once isomorphic card capabilities appear on ≥2 platforms
+- Use `text` + `keyboard` combination to express rich text cards (sufficient for most scenarios)
+- Continue using `{platform}_card` extension segments for full-function platform cards (e.g., `kook_card`)
+- Wait for at least two platforms to have isomorphic card capabilities before reviewing and upgrading
 
 ---
 
 ## 6. Future Candidates (Roadmap)
 
-The following capabilities have already appeared on ≥2 platforms or are expected to appear; standardization proceeds by priority:
+The following capabilities have appeared in ≥2 platforms or are expected to appear, and are prioritized for standardization:
 
-| Candidate | Platforms Involved | Priority | Notes |
+| Candidate | Involved Platforms | Priority | Notes |
 |------|---------|--------|------|
-| select dropdown | Discord / Telegram | High | Structure draft in §5.4 |
-| Emoji reactions (reactions) | QQBot / Telegram / Discord / Kook | High | Standardize both the action and event sides |
-| Group management actions (mute/kick/approval) | QQBot / Yunhu / OB11 | High | Most already implemented as platform actions; standard signatures pending extraction |
-| Announcements/boards | Yunhu / Telegram / Discord | Medium | `set_announcement`-type actions |
-| File resource model (two-part file_id) | All platforms | Low (deferred) | Direct sending via `SendDSL.File(file, filename)` is already the standard path (direct pass-through of URL/path/bytes, see [Send Method Specification §2.1](send-method-spec.md)); the file_id model is passed through only when the backend natively provides it, see [API Action Standard §3.5](api-action-spec.md) |
-| Card (card) | Kook / Yunhu | Low | Structures vary greatly, see §5.5 |
-| Form (form) | Yunhu | Low | Platform-specific; keep the `{platform}_` prefix |
-| Media transcoding/size detection | All platforms | Low | Implemented inside adapters; not standardized externally |
+| select Dropdown Selection | Discord / Telegram | High | Structure draft in §5.4 |
+| Reactions/Emoticons (reactions) | QQBot / Telegram / Discord / Kook | High | Standardization of actions and events on both sides |
+| Group Management Actions (Mute/Kick/Approval) | QQBot / Yunhu / OB11 | High | Most have been implemented as platform actions, awaiting extraction of standard signature |
+| Announcements/Boards | Yunhu / Telegram / Discord | Medium | `set_announcement`-like actions |
+| File Resource Model (file_id two-part) | All Platforms | High (OB12 Baseline) | SDK has file action entry points, currently implemented or passed through by adapters; unified default file backend and complete resource lifecycle尚待补齐, direct upload File cannot replace resource registration, see [API Action Standard §3.5](api-action-spec.md) |
+| Cards card | Kook / Yunhu | Low | Large structural differences, see §5.5 |
+| Forms form | Yunhu | Low | Platform-specific, keep `{platform}_` prefix |
+| Media Transcoding/Size Detection | All Platforms | Low | Implemented internally by adapters, not standardized externally |
 
 ## 7. Standard Checklist for New Adapter Developers
 
-When developing a new adapter, implement against this checklist (★ = required; the rest are recommended):
+When developing a new adapter, follow this checklist for implementation (★ for must, others recommended):
 
-- [ ] ★ Convert events into OneBot12 standard structures, inheriting `BaseConverter`
-- [ ] ★ Support sending and receiving standard message segments (text/image/mention/reply/keyboard…; media segments handled per the
-      form classification and degradation ladder in [Send Method Specification §2.1](send-method-spec.md))
-- [ ] ★ Implement `Raw_ob12` (including standard segment → platform structure conversion; the standard `keyboard` segment is mandatory)
-- [ ] ★ Return standard response structures (`make_response`/`make_error`)
-- [ ] ★ Multiple accounts: `AccountConfigClass(BotAccountConfig)` + account resolution (account name / `bot_id` matching)
-- [ ] ★ Send class inherits `BaseAdapter.Send`, using `_apply_modifiers`/`send_context`
-- [ ] ☆ Api DSL: map standard actions to platform APIs (see the API Action Standard)
-- [ ] ☆ Request DSL: request events include `request_id` + `accept/reject` (heterogeneous-endpoint platforms include request-type context retention)
-- [ ] ☆ Interactive components: `keyboard` segment conversion + interaction callback standard fields + `.Keyboard()`/`.Buttons()` decorators (implemented by the adapter Send class)
-- [ ] ☆ EventMixin: platform extension methods such as `get_raw_event()` / `get_button_data()`
-- [ ] ☆ Use `runtime.spawn_background` for lifecycle tasks
-- [ ] ☆ Use `self.cfg` for configuration reading
-- [ ] ☆ Framework soft dependency: no declared hard dependency on ErisPulse + runtime version detection
-- [ ] ☆ i18n: multilingual configuration fields and logs
-- [ ] ☆ platform-guide platform documentation + platform-features.md in the adapter repository
+- [ ] ★ Event conversion to OneBot12 standard structure, inherit `BaseConverter`
+- [ ] ★ Support for standard message segment sending and receiving (text/image/mention/reply/keyboard...; media segments handled according to the grading and degradation ladder in [Send Method Specification §2.1](send-method-spec.md))
+- [ ] ★ Implement `Raw_ob12` (including standard segment → platform structure conversion; standard `keyboard` segment must be done)
+- [ ] ★ Return standard response structure (`make_response`/`make_error`)
+- [ ] ★ Multi-account: `AccountConfigClass(BotAccountConfig)` + account parsing (account name / `bot_id` matching)
+- [ ] ★ Send class inherits `BaseAdapter.Send`, uses `_apply_modifiers`/`send_context`
+- [ ] ☆ Api DSL: Standard action mapping to platform API (see API Action Standard)
+- [ ] ☆ Request DSL: Request event contains `request_id` + `accept/reject` (heterogeneous endpoint platforms retain request type context)
+- [ ] ☆ Interaction Components: `keyboard` segment conversion + standard interaction callback fields + `.Keyboard()`/.Buttons() modifiers (implemented in adapter's Send class)
+- [ ] ☆ EventMixin: `get_raw_event()` / `get_button_data()` and other platform extension methods
+- [ ] ☆ Lifecycle tasks use `runtime.spawn_background`
+- [ ] ☆ Configuration reading uses `self.cfg`
+- [ ] ☆ Framework soft dependency: Do not declare hard dependency on ErisPulse + runtime version detection
+- [ ] ☆ i18n: Multilingual configuration fields and logs
+- [ ] ☆ platform-guide platform documentation + adapter repository platform-features.md
 
 ## 8. Related Documents
 
-- Domain standards are listed in the §2 Standard Map
-- The framework's built-in adapters can serve as reference implementations: QQBot (full v5 paradigm), OneBot11 (Api DSL mapping), Yunhu (BaseConverter + Web API extension)
+- See §2 Standard Map for standard documents for each domain.
+- Framework built-in adapters can serve as reference implementations: QQBot (v5范式全量), OneBot11 (Api DSL mapping), Yunhu (BaseConverter + Web API extension).

@@ -59,17 +59,17 @@ Choose the appropriate development type based on your needs:
 
 ### Project Templates
 
-ErisPulse provides example projects for reference:
+ErisPulse provides sample projects for reference:
 
-- [Module Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module) - Complete project structure for a module (Commands / Config / ORM / Dependency Injection)
-- [Web Capability Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - Route decorators / Middleware / WebSocket hooks / router.app escape hatch
-- [Advanced Interaction Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - Message transactions and receipts / ORM composite unique constraints and transactions / Request approval / Send chains
-- [Ops Governance Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - Thread task ownership / Delayed tasks / Memory health checks / Privacy switches
-- [Adapter Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - Complete project structure for an adapter (also available: [Polling](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [Webhook](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook) variants)
+- [Module Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module) - Complete project structure for modules (commands / configurations / ORM / dependency injection)
+- [Web Capabilities Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - Route decorators / middleware / WebSocket hooks / router.app escape hatch
+- [Advanced Interactions Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - Message transactions and receipts / ORM joint uniqueness and transactions / request approval / message chains
+- [Operations & Governance Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - Thread task ownership / delayed tasks / memory inspection / privacy toggles
+- [Adapter Example](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - Complete project structure for adapters (additional variants for [polling](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [webhook](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook) / [account-based connections](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-account))
 
 ### Development Mode
 
-Use hot-reload mode for development, which automatically reloads after code changes:
+Use hot-reload mode for development, where code changes are automatically reloaded:
 
 ```bash
 epsdk run main.py --reload
@@ -81,8 +81,8 @@ Enable DEBUG or TRACE level logging in `config/config.toml`:
 
 ```toml
 [ErisPulse.logger]
-# DEBUG: Outputs development debugging information such as module loading and route registration
-# TRACE: Lowest level, outputs detailed internal framework processes such as event dispatching, storage writes, and lazy loading
+# DEBUG: Outputs development and debugging information such as module loading and route registration
+# TRACE: Lowest level, outputs detailed framework internal processes such as event dispatching, storage writes, and lazy loading
 level = "DEBUG"
 ```
 

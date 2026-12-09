@@ -98,12 +98,35 @@ MySQL 方言实现
 ---
 
 
+### `class MySQLConfig(BaseConfig)`
+
+MySQL 连接参数（声明式）
+
+配置节 ``[ErisPulse.storage.mysql]``；字段即表单，Dashboard / CLI
+按本类渲染，框架按本类合并默认值。
+
+
 ### `class MySQLStorage(_SingletonMixin, SQLStorageBase)`
 
 MySQLStorage 类提供相关功能。
 
 
+#### 嵌套类
+
+
+##### `class I18nClass(BaseI18n)`
+
+MySQL 后端配置项描述（``core.storage.cfg.mysql.*``，属性名即字段名）
+
+
 #### 方法列表
+
+
+##### `_connection_params(cfg: MySQLConfig) -> dict[str, Any]`（staticmethod）
+
+**内部方法** 由配置实例取建连参数（数值字段转 int）
+
+---
 
 
 ##### `_check_config_changed() -> str | None`

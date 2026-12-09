@@ -327,6 +327,18 @@ async def old(event): ...
 ---
 
 
+##### `_self_identity_ids(event: 'Event') -> 'set[str] | None'`（staticmethod）
+
+**内部方法**
+本账户身份 ID 集合（``self.user_id`` / ``self.account_id`` 双口径，str 归一）
+
+- **event**: 消息事件数据
+
+**返回值**: 身份 ID 集合；``self`` 字段缺失或非 dict 时为 None
+
+---
+
+
 ##### `_mention_state(event: 'Event') -> tuple[bool, bool]`
 
 **内部方法**
@@ -339,6 +351,23 @@ async def old(event): ...
 - **event**: 消息事件数据
 
 **返回值**: ``(是否存在点名, 点名是否命中本账户)``
+
+---
+
+
+##### `_leading_mention_hits_other(event: 'Event') -> bool`
+
+**内部方法**
+判定消息是否以点名非本账户开头
+
+前导点名取 :meth:`Event.get_leading_mentions`（首个非空文本段之前的
+mention 段）；开头点名中任一命中本账户即视为对我说话。事件未携带
+``self`` 字段（适配器未产出）时本账户身份未知，无法断言消息说给
+他人，返回 False（与 at 点名优待的缺失口径一致）。
+
+- **event**: 消息事件数据
+
+**返回值**: 消息以 @ 开头、且开头被点名的都不是本账户时为 True；``self`` 缺失时恒为 False
 
 ---
 

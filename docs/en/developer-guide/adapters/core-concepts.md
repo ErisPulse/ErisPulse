@@ -1,9 +1,9 @@
-# Core Adapter Concepts
+# Core Concepts of Adapters
 
 > [!TIP]
-> **When to read this**: Mandatory for adapter development path (complete explanation of BaseAdapter/SendDSL/lifecycle core mechanisms). For quick start, read [Adapter Development Introduction](getting-started.md) first, and return here when encountering "why" level questions.
+> **When to read this**: This is essential reading for adapter development paths (complete explanations of core mechanisms such as BaseAdapter, SendDSL, and lifecycle). If you only want to get started, you can first read [Getting Started with Adapter Development](getting-started.md), and return to this article to look up any "why" questions that arise.
 
-This document explains the adapter's runtime mechanism: how AdapterManager registers and distributes events, what `BaseAdapter` does for you during initialization, how to declare configurations and multiple accounts—when you encounter "why should it be written this way" questions while writing adapters, refer here.
+This document explains the adapter's operational mechanism: how the `AdapterManager` registers and distributes events, what `BaseAdapter` does for you during initialization, how to declare configurations and multiple accounts—any time you have a question about "why you write code this way" when developing adapters, look here.
 
 ## Adapter Architecture
 
@@ -14,14 +14,14 @@ Forward Conversion (Receiving Direction)                           Reverse Conve
 ─────────────────                           ─────────────────
                                              
 ┌──────────────────┐                        ┌──────────────────┐
-│ Platform Native Event     │                        │ Module Message     │
+│ Platform Native Events     │                        │ Module-Built Message     │
 └────────┬─────────┘                        └────────┬─────────┘
          │                                           │
          ↓                                           ↓
 ┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐
-│                  │   │  Adapter (MyAdapter) │   │ Send.Raw_ob12()  │
-│  Converter       │   │ ┌──────────────┐ │   │ (Reverse Conversion Entry)   │
-│  (Event Converter)    │──→│ │              │ │   │                  │
+│                  │   │  Adapter (MyAdapter) │   │                  │
+│  Converter       │   │ ┌──────────────┐ │   │ Send.Raw_ob12()  │
+│  (Event Converter)    │──→│ │              │ │   │ (Reverse Conversion Entry)   │
 │                  │   │ │              │ │   │                  │
 └──────────────────┘   │ └──────────────┘ │   └────────┬─────────┘
                        └──────────────────┘            │
@@ -43,19 +43,19 @@ Forward Conversion (Receiving Direction)                           Reverse Conve
 ```
 
 **Core Symmetry**:
-- **Forward Conversion** (Converter): Platform native event → OneBot12 standard event, original data preserved in `{platform}_raw`
-- **Reverse Conversion** (Raw_ob12): OneBot12 message segment → Platform API call, returns standard response format
+- **Forward Conversion** (Converter): Platform native events → OneBot12 standard events, with original data preserved in `{platform}_raw`
+- **Reverse Conversion** (Raw_ob12): OneBot12 message segments → Platform API calls, returning standard response format
 
 ## AdapterManager Adapter Manager
 
-`AdapterManager` is the core component of ErisPulse's adapter system, responsible for managing all platform adapters' registration, startup, shutdown, and event distribution.
+`AdapterManager` is the core component of the ErisPulse adapter system, responsible for managing all platform adapters' registration, startup, shutdown, and event distribution.
 
 ### Core Functions
 
 - **Adapter Registration**: Register and manage multiple platform adapters
-- **Lifecycle Management**: Control adapter startup and shutdown
+- **Lifecycle Management**: Control the startup and shutdown of adapters
 - **Event Distribution**: Distribute OneBot12 standard events and platform native events
-- **Configuration Management**: Manage adapter enable/disable status
+- **Configuration Management**: Manage the enable/disable status of adapters
 - **Middleware Support**: Support OneBot12 event middleware
 
 ### Basic Usage
@@ -63,15 +63,15 @@ Forward Conversion (Receiving Direction)                           Reverse Conve
 ```python
 from ErisPulse import sdk
 
-# Register adapter (usually automatically done by Loader)
+# Register adapter (usually done automatically by Loader)
 sdk.adapter.register("myplatform", MyPlatformAdapter)
 
-# Startup all adapters
+# Start all adapters
 await sdk.adapter.startup()
 
-# Startup specified adapter
+# Start specified adapter
 await sdk.adapter.startup(["myplatform"])
-# Startup all adapters
+# Start all adapters
 await sdk.adapter.startup()
 
 # Get adapter instance
@@ -85,13 +85,13 @@ await sdk.adapter.shutdown()
 
 ### Startup and Shutdown
 
-#### Startup Adapter
+#### Start Adapter
 
 ```python
-# Startup all registered adapters
+# Start all registered adapters
 await sdk.adapter.startup()
 
-# Startup specified platform
+# Start specific platform
 await sdk.adapter.startup(["platform1", "platform2"])
 ```
 
@@ -100,7 +100,7 @@ await sdk.adapter.startup(["platform1", "platform2"])
 1. Submit `adapter.start` lifecycle event
 2. Submit `adapter.status.change` event (starting)
 3. Parallel startup of each adapter
-4. If startup fails, automatic retry (exponential backoff strategy)
+4. If startup fails, automatically retry (exponential backoff strategy)
 5. After successful startup, submit `adapter.status.change` event (started)
 
 **Retry Mechanism**:
@@ -160,7 +160,7 @@ enabled_platforms = [p for p, enabled in status_dict.items() if enabled]
 ```python
 from ErisPulse import sdk
 
-# Listen to all platforms' standard message events
+# Listen to standard message events from all platforms
 @sdk.adapter.on("message")
 async def handle_message(data):
     print(f"Received OneBot12 message: {data}")
@@ -220,8 +220,8 @@ async def filter_middleware(data):
     """Event filtering middleware"""
     # Filter out unwanted events
     if data.get("type") == "notice":
-        return None  # Returning None means the middleware chain will ignore this return value, retaining the original data for further passing
-    return data  # Must return data to continue passing
+        return None  # Returning None means the middleware chain will ignore this return value, retaining the original data for further propagation
+    return data  # Must return data to continue propagation
 ```
 
 #### Middleware Return Contract
@@ -229,10 +229,10 @@ async def filter_middleware(data):
 | Return Value | Behavior |
 |--------|------|
 | `dict` | Rewrite event payload (subsequent handlers receive the rewritten event) |
-| `None` | Allow passage, payload unchanged (outputs WARNING prompt—recommended to explicitly `return data`) |
+| `None` | Allow passage, payload unchanged (outputs WARNING prompt—explicit `return data` is recommended) |
 | `False` | **Reject**: Event is discarded, not entering any handler, no outbound side effects |
 
-Rejection is suitable for firewall, rate limiting, blacklist scenarios that "discard at the event level" (previously only achievable via high-priority event handlers). When rejected, the framework outputs TRACE log and triggers the `adapter.event.blocked` lifecycle hook (carrying `middleware` middleware name, complete `event`, `platform` / `event_type` / `detail_type`), facilitating troubleshooting for "why an event didn't respond":
+Rejection is suitable for scenarios like firewalls, rate limiting, blacklists, etc., where events are discarded at the event level (previously only achievable via high-priority event handlers). When rejection occurs, the framework outputs a TRACE log and triggers the `adapter.event.blocked` lifecycle hook (carrying `middleware` middleware name, complete `event`, `platform` / `event_type` / `detail_type`), facilitating troubleshooting for "why events are not responded to":
 
 ```python
 @sdk.adapter.middleware
@@ -245,20 +245,20 @@ async def rate_limit_middleware(data):
 
 @sdk.lifecycle.on("adapter.event.blocked")
 async def on_event_blocked(data):
-    print(f"Event rejected by {data['middleware']}: {data['event_type']}")
+    print(f"Event blocked by {data['middleware']}: {data['event_type']}")
 ```
 
 #### Middleware Execution Order
 
-Middlewares execute in registration order, with later registered middlewares executing first.
+Middlewares are executed in the order they are registered, with later-registered middlewares executed first.
 
-> **Note**: If a middleware returns `None` (e.g., forgetting `return data`), the framework will ignore this return value and retain the original data for further passing, while outputting a warning-level log. This ensures that a single middleware mistake does not interrupt the entire event chain.
+> **Note**: If a middleware returns `None` (e.g., forgetting to `return data`), the framework will ignore the return value and retain the original data for further propagation, while outputting a warning-level log. This ensures that a single middleware's mistake does not interrupt the entire event chain.
 
 ```python
 # Registration order
-sdk.adapter.middleware(middleware1)  # Last executed
-sdk.adapter.middleware(middleware2)  # Middle executed
-sdk.adapter.middleware(middleware3)  # First executed
+sdk.adapter.middleware(middleware1)  # Last to execute
+sdk.adapter.middleware(middleware2)  # Middle execution
+sdk.adapter.middleware(middleware3)  # First to execute
 
 # Execution order: middleware3 -> middleware2 -> middleware1
 ```
@@ -292,7 +292,7 @@ from ErisPulse.Core.Bases import BaseConfig, BotAccountConfig
 
 @dataclass
 class MyConfig(BaseConfig):
-    """Adapter Configuration (declared, framework automatically manages)"""
+    """Adapter Configuration (automatically managed by framework after declaration)"""
     token: str = field(
         default="",
         metadata={
@@ -306,7 +306,7 @@ class MyConfig(BaseConfig):
 class MyAdapter(BaseAdapter):
     ConfigClass = MyConfig  # Declare configuration class
     
-    # No need to override __init__, framework automatically handles:
+    # No need to override __init__, framework handles automatically:
     # - self.sdk, self.logger
     # - self.cfg (type-safe configuration instance, real-time reading)
     # - self.Send, self.Request
@@ -327,7 +327,7 @@ class MyAdapter(BaseAdapter):
 
 ### Configuration Management
 
-The framework provides declarative configuration management, defining configuration structures through dataclasses, and the framework automatically handles loading, validation, and template generation.
+The framework provides declarative configuration management, allowing configuration structures to be defined using dataclasses, with the framework automatically handling loading, validation, and template generation.
 
 #### Single Account Configuration
 
@@ -344,7 +344,7 @@ class TelegramConfig(BaseConfig):
         "ui": {"widget": "password", "group": "basic", "order": 1},
     })
     proxy: str = field(default="", metadata={
-        "description": {"i18n": "telegram.proxy", "default": "Proxy Address"},
+        "description": {"i18n": "telegram.proxy", "default": "Proxy address"},
         "ui": {"widget": "text", "group": "advanced", "order": 10},
     })
 
@@ -366,7 +366,7 @@ The `BotAccountConfig` base class provides `enabled` and `name` fields. Most ada
 from dataclasses import dataclass, field
 from ErisPulse.Core.Bases import BotAccountConfig
 
-# Most adapters: bot_id is automatically obtained at runtime, no need to configure
+# Most adapters: bot_id is obtained at runtime, no need to configure
 @dataclass
 class MyBotConfig(BotAccountConfig):
     token: str = field(default="", metadata={
@@ -374,7 +374,7 @@ class MyBotConfig(BotAccountConfig):
         "required": True,
     })
 
-# If bot_id cannot be obtained during login, let the user fill it in the configuration
+# If bot_id cannot be obtained during login, allow users to fill it in the configuration
 @dataclass
 class YunhuBotConfig(BotAccountConfig):
     bot_id: str = field(default="", metadata={
@@ -402,25 +402,25 @@ Field metadata serves both TOML comment generation and WebUI form rendering:
 ```python
 metadata = {
     "description": str | dict,  # Field description (supports i18n)
-    "required": bool,         # Whether required (validation + WebUI required mark)
-    "secret": bool,           # Whether sensitive (WebUI displays as ***, logs are masked)
-    "example": bool,          # Not persisted flag: not written to config.toml (default values/templates excluded),
+    "required": bool,         # Whether it is required (validation + WebUI required marker)
+    "secret": bool,           # Whether it is sensitive (WebUI displays as ***, masked in logs)
+    "example": bool,          # Not persisted flag: not written to config.toml (default value/template excluded),
                               # only rendered into config.full.example; schema with "example": true marked,
-                              # CLI configuration wizard defaults skip; after user manually sets, normal persistence
-    "min": number, "max": number,  # Numeric range validation
-    "ui": {                   # WebUI control configuration (old name "webui" still compatible)
+                              # CLI configuration wizard defaults to skip; after user manually sets, normal persistence
+    "min": number, "max": number,  # Numerical range validation
+    "ui": {                   # WebUI control configuration (old name "webui" is still compatible)
         "widget": str,        # Control type: "text" | "switch" | "select" | "number" | "password"
         "group": str,         # Group: "basic" | "advanced" | "connection" etc.
-        "order": int,         # Sorting weight (smaller values appear earlier)
+        "order": int,         # Sorting weight (smaller values come first)
         "options": list,      # Options for select control [{label, value}], label supports i18n
         "placeholder": str | dict,  # Input box placeholder (supports i18n)
     },
-    "extra": dict,            # Additional extended fields (passed through to schema)
+    "extra": dict,            # Extra extended fields (passed through to schema)
 }
 ```
 
 All user-visible text fields support i18n, uniformly using the `{"i18n": "key", "default": "text"}` format,
-pure strings are passed through as is (backward compatibility). Supported i18n fields:
+pure strings are passed through as-is (backward compatibility). Supported i18n fields:
 
 | Field | Location | Description |
 |------|------|------|
@@ -429,9 +429,9 @@ pure strings are passed through as is (backward compatibility). Supported i18n f
 | `placeholder` | `ui.placeholder` | Input box placeholder |
 | `group_labels` | `_schema_meta` | Group display name (Dashboard partition title) |
 
-When using i18n, you need to register the translation key in the i18n system in advance (see [i18n documentation](../../advanced/i18n.md#configuration-field-multilingual) for details).
+When using i18n, you need to register the translation keys in the i18n system in advance (see [i18n documentation](../../advanced/i18n.md#configuration-field-multilingual)).
 
-**description / placeholder / options label** Example:
+**description / placeholder / options label** example:
 
 ```python
 token: str = field(
@@ -440,7 +440,7 @@ token: str = field(
         "description": {"i18n": "my_adapter.token", "default": "Bot Token"},
         "ui": {
             "widget": "text",
-            "placeholder": {"i18n": "my_adapter.token.ph", "default": "Please enter Token"},
+            "placeholder": {"i18n": "my_adapter.token.ph", "default": "Enter Token"},
         },
     },
 )
@@ -452,14 +452,14 @@ mode: str = field(
             "widget": "select",
             "options": [
                 {"label": {"i18n": "my_adapter.mode.a", "default": "Option A"}, "value": "a"},
-                {"label": "Plain string label", "value": "b"},  # Plain string passed through as is
+                {"label": "Plain string label", "value": "b"},  # Pure string passed through as-is
             ],
         },
     },
 )
 ```
 
-**group_labels** Example (declared after configuration class definition):
+**group_labels** example (declared after configuration class definition):
 
 ```python
 MyConfig._schema_meta = {
@@ -470,12 +470,12 @@ MyConfig._schema_meta = {
 }
 ```
 
-The framework's `resolve_config_schema()` automatically resolves the above fields' i18n keys according to the current language;
-`get_config_schema()` passes the i18n dictionary as is, and the frontend parses it itself.
+The framework's `resolve_config_schema()` automatically resolves the above fields' i18n keys based on the current language;
+`get_config_schema()` passes through the i18n dictionary as-is, to be resolved by the frontend.
 
-#### docstring Auto-generates Field Descriptions (v2.8.0+)
+#### docstring automatically generates field descriptions (v2.8.0+)
 
-Fields without `description` declared in metadata, the framework automatically extracts field descriptions from the configuration class docstring as a fallback, supporting two common styles (can be mixed):
+Fields without a `description` declared in metadata, the framework will automatically extract field descriptions from the configuration class docstring as a fallback, supporting two common styles (can be mixed):
 
 ```python
 @dataclass
@@ -483,33 +483,33 @@ class MyConfig(BaseConfig):
     """
     MyAdapter Configuration
 
-    :ivar endpoint: Platform API Address        # reST style
+    :ivar endpoint: Platform API address        # reST style
     :ivar timeout: Request timeout in seconds
     """
 
     endpoint: str = "https://api.example.com"   # No metadata description → comment/description from docstring
     timeout: int = 30
 
-    # Google style also supported (Attributes: section):
+    # Google style is also supported (Attributes: section):
     # Attributes:
-    #     endpoint: Platform API Address
+    #     endpoint: Platform API address
 ```
 
 Priority: **metadata description > docstring field description > empty**.
 i18n dictionary form of description is unaffected (always prioritized).
 
-#### Nested Configuration (v2.8.0+)
+#### Nested configuration (v2.8.0+)
 
-When the field type is a nested dataclass, the framework recursively processes it: schema uses `"type": "table"` +
+When a field type is a nested dataclass, the framework recursively processes it: the schema uses `"type": "table"` +
 `"fields"` subtree (WebUI renders as collapsible nested groups), TOML template renders as `[sub-table]` section,
-default values / filling / validation / i18n parsing all recursively take effect.
+default values / filling / validation / i18n resolution all recursively take effect.
 
 ```python
 @dataclass
 class RetryConfig(BaseConfig):
     """Retry Strategy
 
-    :ivar max_retries: Maximum retry attempts
+    :ivar max_retries: Maximum number of retries
     """
     max_retries: int = 3
     backoff: float = 0.5
@@ -527,15 +527,15 @@ Generated TOML template:
 endpoint = "https://api.example.com"
 
 [retry]
-# Maximum retry attempts
+# Maximum number of retries
 max_retries = 3
 backoff = 0.5
 ```
 
 > For nested types, it is recommended to use direct type annotations; string annotations (e.g., for delayed evaluation scenarios) must ensure
-> the type is globally resolvable from the configuration class's module, `__qualname__` outer class namespace, or class attribute by name.
+> the type is globally resolvable from the configuration class's module, `__qualname__` outer class namespace, or class attribute.
 
-#### Non-persisted example fields (v2.8.0+)
+#### Non-persistent example fields (v2.8.0+)
 
 ```python
 gc_interval: int = field(default=300, metadata={"example": True})
@@ -543,21 +543,21 @@ gc_interval: int = field(default=300, metadata={"example": True})
 
 Fields with `example: True`:
 
-- Not written to config.toml (adapter/module configuration template and default values excluded, runtime uses code default values)
-- Only rendered into project's `config.full.example` (for user reference, manually copy to config.toml as needed)
-- Schema includes `"example": true` marker (panel can decide display strategy), CLI configuration wizard defaults skip
-- After user manually sets this key, it persists normally, hot-updates normally (user's explicit intent takes precedence)
+- Not written to config.toml (adapter/module configuration template and default values are excluded, runtime uses code default values)
+- Only rendered into project内的 config.full.example (for user reference, copy to config.toml as needed manually)
+- Schema with `"example": true` marked (panel can decide display strategy), CLI configuration wizard defaults to skip
+- After user manually sets this key, it persists normally, normal hot update (user's explicit intent takes precedence)
 
-Suitable for "complex and rarely touched" advanced configuration items, keeping the user's config.toml minimal.
+Suitable for "complex but rarely touched" advanced configuration items, keeping the user's config.toml minimal.
 
 > ⚠️ `_schema_meta` is class-level metadata (not a configuration field). If declared inside the dataclass class body,
 > it must be annotated with `ClassVar` (`_schema_meta: ClassVar[dict] = {...}`), otherwise it will be
 > treated as a regular field by dataclass. The framework defensively excludes fields with leading underscores from any
-> schema/template/default/valid output, but it is still recommended to declare them properly.
+> schema / template / default value / validation output, but it is still recommended to declare it properly.
 
 ### Declarative Translation Keys (v2.7.0+)
 
-Adapters can declare translation keys like `ConfigClass` by nesting the `I18nClass` class, and the framework automatically registers all declared translation keys during `__init__` (before configuration template generation), ensuring that referenced i18n keys in configuration descriptions are available when generating templates.
+Adapters can declare translation keys in the same way as `ConfigClass` by embedding them in the `I18nClass` nested class. The framework automatically registers all declared translation keys during the `__init__` phase (before configuration template generation), ensuring that i18n keys referenced in configuration descriptions are available when generating the template.
 
 ```python
 from ErisPulse.Core.Bases import BaseAdapter, BaseI18n, I18nKey
@@ -582,14 +582,14 @@ class MyAdapter(BaseAdapter):
         )
 ```
 
-> ``I18nKey.default`` is a language-agnostic fallback text and will not be registered in any language.
-> To make the translation effective, at least one language parameter must be explicitly passed.
+> ``I18nKey.default`` is a language-agnostic fallback text and is not registered for any language.
+> To make the translation effective, at least one language parameter must be explicitly provided.
 
-For detailed usage (key path rules, explicit key parameter, etc.), see [i18n documentation](../../advanced/i18n.md#recommended-usage-declaring-translation-keys-via-i18nclass-v270).
+For detailed usage (key path rules, explicit key parameters, etc.), see [i18n documentation](../../advanced/i18n.md#recommended-usage-declaring-translation-keys-via-i18nclass).
 
 ### Declarative Event Extension Methods (v2.7.0+)
 
-Adapters can declare platform-specific event extension methods through `EventMixin` to centrally declare, and the framework automatically registers them to the current platform.
+Adapters can declare platform-specific event extension methods in `EventMixin` to centrally declare them, and the framework automatically registers them to the current platform.
 
 ```python
 from ErisPulse.Core import BaseAdapter
@@ -601,7 +601,7 @@ class MyAdapter(BaseAdapter):
             return self.get("myplatform_raw", {}).get("chat", {}).get("name", "")
 
         def is_official_message(self):
-            """Check if it's an official message"""
+            """Check if it is an official message"""
             raw = self.get("myplatform_raw", {})
             return raw.get("sender", {}).get("is_official", False)
 ```
@@ -616,34 +616,34 @@ async def handler(event):
         await event.reply(f"[{chat_name}] Official message received")
 ```
 
-> Adapter's event extension methods are registered to its own platform (``self._platform``).
-> Modules needing cross-platform event extensions should use the original ``register_event_mixin()`` API.
+> Event extension methods of adapters are registered to their own platform (`self._platform`).
+> If modules need cross-platform event extensions, please use the original `register_event_mixin()` API.
 
 #### Account Resolution
 
-When adapters implement `call_api`, they need to resolve the account identifier into a specific account configuration. The framework passes the account binding (result of `Using()` or automatic binding result from the event chain) to `call_api` as a standard field `account_id`, and automatically adapts it according to the adapter's actual consumption method—three consumption forms are available, and the framework detects them via signature parameter names and function body constants, independent of parameter position:
+When adapters implement `call_api`, they need to resolve the account identifier into a specific account configuration. The framework passes the account binding (`Using()` or the result of automatic binding in the event chain) as the standard field `account_id` to `call_api`, and adapts it to the adapter's actual consumption method—three consumption forms can be chosen, and the framework detects them via signature parameter names and function body constants, independent of parameter position:
 
 ```python
-# Form 1 (Recommended): Declare standard names in signature
+# Form 1 (Recommended): Signature declares standard name
 async def call_api(self, endpoint: str, account_id: str | None = None, **params):
     name, account = self._resolve_account(account_id)
     # name: account name, account: configuration instance
 
-# Form 2 (Legacy Compatibility): Old name _account_id, framework automatically rewrites account_id to old name for dispatch
+# Form 2 (Legacy compatibility): Old name _account_id, framework automatically rewrites account_id to old name for dispatch
 async def call_api(self, endpoint: str, _account_id: str | None = None, **params):
     name, account = self._resolve_account(_account_id)
 
-# Form 3: Function body retrieves from params (recognized by constant detection)
+# Form 3: Function body retrieves from params (detected by constant recognition)
 async def call_api(self, endpoint: str, **params):
     account_id = params.pop("account_id", None)
     name, account = self._resolve_account(account_id)
 ```
 
-> When the adapter does not consume the account field, the framework removes the field (to avoid leaking into platform parameters) and issues a single WARNING; single-account adapters can omit consumption (resolution falls back to the first enabled account).
+> When adapters do not consume the account field, the framework removes this field (to avoid leaking into platform parameters) and issues a WARNING prompt once; single-account adapters can ignore it (resolution falls back to the first enabled account).
 
 Resolution strategy: account name match → `bot_id` field match → other str field match → first enabled account.
 
-**Runtime Identification and Persistence** (2.12+): When the adapter establishes a connection / event arrival, it calls `self.update_bot_id(account_name, bot_id)`—the framework maintains a bot_id → account registration table (first priority in resolution chain), and writes `accounts.<account name>.bot_id` to the configuration store when the value changes: after restart, the account instance is reconstructed with its own bot_id, and for second accounts, etc., the resolution no longer depends on account activity backfilling (eliminating the restart window).
+**Runtime Recognition and Persistence** (2.12+): Adapters call `self.update_bot_id(account_name, bot_id)` when establishing a connection / receiving an event—the framework maintains a bot_id → account registration table (first priority for resolution), and writes `accounts.<account name>.bot_id` to the configuration storage when the value changes: after restart, the account instance is rebuilt with its own bot_id, eliminating the need for account activity backfill in second account scenarios (removing the restart window).
 
 #### Configuration Hot Update
 
@@ -664,11 +664,11 @@ The framework automatically performs the following tasks in `BaseAdapter.__init_
 
 1. **SDK Reference**: Set `self.sdk`, `self.logger`
 2. **Send/Request Factory**: Create `self.Send` and `self.Request`
-3. **Configuration Template**: If `ConfigClass` is declared, automatically generate a default configuration template (first time)
-4. **Account Template**: If `AccountConfigClass` is declared, automatically generate a default account template (first time)
+3. **Configuration Template**: If `ConfigClass` is declared, automatically generate the default configuration template (first time)
+4. **Account Template**: If `AccountConfigClass` is declared, automatically generate the default account template (first time)
 5. **EventMixin Registration**: If `EventMixin` is declared, automatically register it in `AdapterManager` after injecting the platform name
 
-Configuration is read in real-time via `self.cfg` / `self.accounts` (each access reads the latest value from the configuration store). `self.config` as a compatibility alias for `self.cfg` is still usable.
+Configuration is read in real-time via `self.cfg` / `self.accounts` (each access reads the latest value from the configuration storage). `self.config` as a compatibility alias for `self.cfg` is still available.
 
 Most adapters do not need to override `__init__`. If custom initialization is required:
 
@@ -677,7 +677,7 @@ class MyAdapter(BaseAdapter):
     ConfigClass = MyConfig
     
     def __init__(self, sdk=None):
-        super().__init__(sdk)  # Pass in sdk
+        super().__init__(sdk)  # Pass sdk
         self.converter = self._setup_converter()
         self.convert = self.converter.convert
 ```
@@ -706,25 +706,25 @@ class MyAdapter(BaseAdapter):
 | `_adapter` | Adapter Instance | Automatically set |
 | `_at_user_ids` | @ User List | `At(user_id)` |
 | `_reply_message_id` | Reply Message ID | `Reply(message_id)` |
-| `_at_all` | Whether @ All | `AtAll()` |
+| `_at_all` | Whether to @ All | `AtAll()` |
 
-> **Recommended**: Use `self.send_context` property to get `target_type`, `target_id`, `account_id` at once, which is clearer than directly accessing instance variables.
+> **Recommended**: Use `self.send_context` property to get `target_type`, `target_id`, `account_id` in one go, which is clearer than directly accessing instance variables.
 
 ### Framework Helper Methods
 
 | Method/Property | Description |
 |-----------|------|
 | `self._apply_modifiers(message)` | Merge At/AtAll/Reply modifier states into message segment list |
-| `self.send_context` | Returns `{target_type, target_id, account_id}` dictionary; `account_id` falls back to the triggering account of the event distribution chain if not explicitly specified |
+| `self.send_context` | Return `{target_type, target_id, account_id}` dictionary; `account_id` defaults to the triggering account in the event dispatch chain if not explicitly specified |
 
 ### Basic Methods
 
-Adapters only need to implement `Raw_ob12`, standard methods (Text/Image/Voice/Video/File) are inherited from the `SendDSL` base class and default to delegating it:
+Adapters only need to implement `Raw_ob12`, standard methods (Text/Image/Voice/Video/File) are inherited from the `SendDSL` base class and default to delegating to it:
 
 ```python
 class Send(BaseAdapter.Send):
     def Raw_ob12(self, message, **kwargs):
-        """Must implement: OneBot12 message segment → Platform API"""
+        """Must implement: OneBot12 message segments → Platform API"""
         async def _do_send():
             segments = self._apply_modifiers(message)
             return await self._adapter.call_api(
@@ -735,13 +735,13 @@ class Send(BaseAdapter.Send):
             )
         return asyncio.create_task(_do_send())
 
-    # Text/Image/Voice/Video/File are inherited from base class, automatically delegate Raw_ob12, no need to reimplement
+    # Text/Image/Voice/Video/File are inherited from the base class and automatically delegate to Raw_ob12, no need to implement repeatedly
     # If platform-specific logic is needed, override individual methods:
     # def Text(self, text: str):
     #     return self.Raw_ob12([{"type": "text", "data": {"text": text}}])
 ```
 
-### Chaining Modifier Methods
+### Chained Modifier Methods
 
 ```python
 class Send(BaseAdapter.Send):
@@ -773,12 +773,12 @@ All converted events must include:
 
 ```python
 {
-    "id": "Unique Event ID",          # Same event must have the same ID for the same account (framework uses this for deduplication)
+    "id": "Unique Event Identifier",          # Same event re-sent from the same account must have the same id (framework deduplicates based on this)
     "time": 1234567890,           # 10-digit Unix timestamp
     "type": "message/notice/request/meta",
     "detail_type": "Detailed Event Type",
     "platform": "Platform Name",
-    "message_id": "Message ID",        # Required for message-type events
+    "message_id": "Message ID",        # Must for message-type events
     "self": {
         "platform": "Platform Name",
         "user_id": "Bot ID"     # Must match bot_id
@@ -788,53 +788,53 @@ All converted events must include:
 }
 ```
 
-> Event `id` must be account-scoped: Same event must have the same `id` for the same account, different accounts receiving the same group message must have different `id` (e.g., `f"{self.user_id}:{post_type}:{message_id}"`).
+> Event `id` must include account dimension: Same event re-sent from the same account must have the same `id`, different accounts receiving the same group/message must have different `id` (e.g., `f"{self.user_id}:{post_type}:{message_id}"`).
 
 ### Cross-Account Duplicate Handling (Framework Injected Fields)
 
-For multi-account adapters, the same physical message arrives at different accounts in the same group/session. The framework automatically performs content-level association when `ErisPulse.framework.cross_account_policy != "off"` (adapters do not participate):
+For multi-account adapters, the same physical message arrives at multiple accounts in the same group/session. The framework automatically performs content-level association (same platform + same session + same sender + same `alt_message` within a short window) when `ErisPulse.framework.cross_account_policy != "off"`, and adapters do not need to participate:
 
-- `mark`: Subsequent copies inject the top-level field `"multi_receipt": {"event_id": first-handled event id, "self_id": first-handled account}` and distribute normally, modules read this field to decide
-- `drop`: Subsequent copies are directly discarded at the distribution entrance
-- **Mention Point Exception**: If the `message` segment's mention target matches the receiving account's own identity (`self.user_id` / `self.account_id`), the copy is exempt from association (`mark` / `drop` both exempt) — the mentioned account must receive its own event, `drop` does not mistakenly discard @-driven multi-account modules; @ messages may be distributed once per account, @-driven modules naturally only respond once via `on_at_message` condition
+- `mark`: Subsequent duplicates inject the top-level field `"multi_receipt": {"event_id": first-handled event id, "self_id": first-handled account}` before normal distribution; modules read this field to make their own decisions
+- `drop`: Subsequent duplicates are discarded directly at the distribution entry
+- **Mentioning Privilege**: If the `message` segment's mention target matches the receiving account's own identity (`self.user_id` / `self.account_id`), the duplicate is exempt from association (`mark` / `drop` both exempt) — the mentioned account will definitely receive its own event, `drop` will not mistakenly drop the @-driven multi-account module; @ messages may be distributed once per account, and @-driven modules naturally only respond once using the `on_at_message` condition
 
-#### Session Account Binding (Precise Assignment Declaration)
+#### Session-Account Binding (Precise Assignment Declaration)
 
 Content-level association relies on heuristic judgment ("who arrives first wins"); when **precise assignment of session ownership** is needed, use `ErisPulse.framework.session_accounts` configuration to bind the session to a single account:
 
 ```toml
 [ErisPulse.framework.session_accounts.snowluma]
-"group:643319481" = "1325859446"   # Recommended prefix key: session type:session ID → assigned account
-"643319481" = "1325859446"         # Bare key compatible write: binds all sessions of this session ID
+"group:643319481" = "1325859446"   # Recommended prefix key: session type: session ID → assigned account
+"643319481" = "1325859446"         # Bare key compatible writing: matches all session types with this session ID
 ```
 
-> Prefix keys isolate same-numbered different-type sessions (group `group:123` and private chat `user:123` do not interfere); bare keys are compatible writes, binding means the session is exclusively assigned.
+> Prefix keys isolate sessions of the same numerical value but different types (group `group:123` and private chat `user:123` do not interfere with each other); bare keys are compatible writing, binding means the session ID's group chat and private chat are both assigned.
 
-- Binding **takes effect independently of `cross_account_policy`** (configuration binding equals enabling deduplication for this session): The assigned account's events are distributed normally, other account copies are discarded at the distribution entrance
-- **Mention point exception still applies**: Non-assigned account copies that are mentioned are still allowed
-- Binding reads configuration in real-time, hot updates take effect; sessions not configured with binding are unaffected
-- Suitable for "single session, multiple accounts, only one account responds" deployment: More precise than content-level association, no 3-second window and content comparison heuristic errors
+- Binding **independent of `cross_account_policy`** (configuration binding equals enabling deduplication for this session): The assigned account's event is distributed normally, other account duplicates are discarded at the distribution entry
+- **Mentioning privilege still applies**: Duplicates from non-assigned accounts that mention the account are still allowed
+- Binding is read in real-time from the configuration, hot updates take effect; sessions without binding configuration are completely unaffected
+- Suitable for "single session, multiple accounts, only one account responds" deployment: more precise than content-level association, no 3-second window and content comparison heuristic errors
 
-`multi_receipt` is an optional field injected by the framework, the adapter Converter does not produce or consume it; the policy is `off` by default, the event structure is consistent with the existing contract.
+`multi_receipt` is an optional field injected by the framework, the adapter Converter does not produce or consume it; the strategy is `off` by default, the event structure is consistent with the existing contract.
 
-#### Three-tier Deduplication Mechanism Division of Labor
+#### Three-Tier Deduplication Mechanism Division
 
-| Mechanism | Configuration | What to Intercept | Determination Basis |
+| Mechanism | Configuration | What is Intercepted | Judgment Basis |
 |------|------|----------|----------|
-| Event Idempotency Deduplication | `ErisPulse.framework.event_dedupe` (default on) | Same event id's reconnection/repush (same connection) | Event `id` |
-| Self-message Echo Filtering | `ErisPulse.event.message.ignore_self` (default on) | Receiving the account's own message (sender == receiving account) | `self.user_id` vs `user_id` |
-| Cross-account Duplicate Handling | `ErisPulse.framework.cross_account_policy` (default `off`, `drop` enabled) | **Physical message received by other accounts**—when multiple accounts are in the same group, bot A speaks, bot B also receives a copy (mention-targeted copies exempt) | Content-level association (same platform + same session + same sender + same content, short window), key does not contain self_id |
+| Event Idempotency Deduplication | `ErisPulse.framework.event_dedupe` (default on) | Same event id from the same connection | Event `id` |
+| Self Message Echo Filtering | `ErisPulse.event.message.ignore_self` (default on) | Messages from the receiving account itself (sender == receiving account) | `self.user_id` vs `user_id` |
+| Cross-Account Duplicate Handling | `ErisPulse.framework.cross_account_policy` (default `off`, `drop` enabled) | **Duplicates from other accounts for the same physical message**—when bot A posts in a group, other accounts (bot B) also receive a copy (duplicates from accounts that mention the account are exempt) | Content-level association (same platform + same session + same sender + same content, short window), key does not contain self_id |
 
-**Typical Scenario—Multiple Accounts Repeating in Same Group**: Bot A speaks, other accounts (bot B) in the same group also receive a copy, causing repeat modules to see the same content twice. Enabling `cross_account_policy = "drop"` discards subsequent account copies at the distribution entrance, ensuring any module sees it at most once. **Exception: At-mention Messages**—The account copy that is mentioned is always allowed (modules driven by @ depend on it for response), other account copies are deduplicated as usual.
+**Typical Scenario - Multi-Account Group Repetition**: Bot A posts, other accounts (bot B) in the same group also receive a copy, the repetition module sees the same content twice. After enabling `cross_account_policy = "drop"`, duplicates from subsequent accounts are discarded at the distribution entry, any module sees it at most once. **Exception: Mentioned Messages** — Duplicates from accounts that mention the account are always allowed (modules driven by @ rely on it to respond), other account duplicates are deduplicated as usual.
 
-The semantics of `ignore_self` are orthogonal, and the combination of the two determines the visibility count:
+The semantics of `ignore_self` are orthogonal to this, and their combination determines the number of visible times:
 
-| Combination | Repeat Module Sees Bot A's Message |
+| Combination | Repetition Module Sees Bot A's Message |
 |------|--------------------------|
-| `drop` + `ignore_self = true` (default) | 0 or 1 times (if the first copy from A's own connection is intercepted by `ignore_self`) — **Never 2 times** |
+| `drop` + `ignore_self = true` (default) | 0 or 1 time (the first duplicate, if from A's own connection, is intercepted by `ignore_self`) — **Never 2 times** |
 | `drop` + `ignore_self = false` | Exactly 1 time |
 
-> It is not recommended to extend the semantics of `ignore_self` to "exclude all local accounts": This determination depends on the `self.user_id` of the event being received (the binding is ineffective during the unestablished window, see above "Runtime Identification and Persistence"), and cross-account association is content-level determination, independent of self information; and "receiving one account at a time" is an existing dependency of cross-account logging/synchronization modules, narrowing the semantics is an implicit destruction. Cross-account deduplication is left to `cross_account_policy`.
+> It is not recommended to extend the semantics of `ignore_self` to "exclude all local accounts": This judgment depends on the `self.user_id` of the event being received (the window of unestablished binding will fail, see the above "Runtime Recognition and Persistence"), while cross-account association is content-level judgment, not dependent on self information; and "receiving per account" is an existing dependency of cross-account logging / synchronization modules, narrowing the semantics is an implicit destruction. Cross-account deduplication is left to `cross_account_policy`.
 
 ### Converter Example
 
@@ -881,94 +881,93 @@ class MyPlatformConverter:
 
 ### Two Correct Ways to Write start()
 
-Adapters that are client-mode (WebSocket client, HTTP polling, etc.) need to start a persistent connection loop in `start()`. The framework supports two ways, **both are correct, but only one can be chosen**:
+Client-mode adapters (WebSocket client, HTTP polling, etc.) need to initiate a
+persistent connection loop in `start()`. The framework supports two ways, **both are correct, but only one can be chosen**:
 
-**Way 1: spawn-return style (Recommended)**—Use `spawn_client_loop()` to schedule the loop as a background task belonging to the current platform, `start()` returns immediately:
+**Way 1: spawn-return style (Recommended)**—The loop is scheduled as a background task belonging to the platform via `spawn_client_loop()`, and `start()` returns immediately:
 
 ```python
 class MyAdapter(BaseAdapter):
     async def start(self):
-        # The loop task belongs to self._platform: automatically cancelled by framework when shutdown
+        # The loop task belongs to self._platform: the framework automatically cancels it during shutdown
         self.spawn_client_loop(self._connect_loop())
-        # start ends here — "startup is successful", connection failure handled within the loop
+        # start ends here — "start is successful", connection failure is handled within the loop
 
     async def _connect_loop(self):
         while True:
             try:
-                await self._connect_and_receive()   # Disconnect throws exception → below backoff
+                await self._connect_and_receive()   # Disconnect throws an exception → below backoff
             except asyncio.CancelledError:
                 raise
             except Exception:
-                await asyncio.sleep(5)              # Loop handles backoff and reconnection itself
+                await asyncio.sleep(5)              # Loop handles backoff and reconnects internally
 ```
 
-**Way 2: Persistent Style**—`start()` directly `await` the connection loop, which never returns:
+**Way 2: Persistent style**—`start()` directly `await` the connection loop, never returning:
 
 ```python
 class MyAdapter(BaseAdapter):
     async def start(self):
-        await self._connect_loop()   # Persistent and never returns; loop throws exception = start failure
+        await self._connect_loop()   # Persistent and never returns; loop throws an exception = start failure
 ```
 
 Differences and common points between the two ways:
 
 | | spawn-return style | Persistent style |
 |---|---|---|
-| `start()` return timing | Immediately returns after launching the loop | When the loop exits/fails (framework retries according to backoff strategy) |
-| Connection failure handling | Handled within the loop, with self-backoff | Exception thrown, handed over to the framework's retry chain |
-| Applicable scenarios | Need to return startup confirmation quickly (multiple connections, register routes and then launch other tasks) | "Connection is startup" semantic simple implementation |
+| `start()` return timing | Immediately returns after launching the loop | Returns when the connection loop exits/fails (the framework retries according to the backoff strategy) |
+| Connection failure handling | The loop internally catches and handles backoff | Exception thrown, handed over to the framework's retry chain |
+| Applicable scenarios | Need to return startup confirmation quickly (multiple connections, registering routes, then launching other tasks) | "Connection is startup" semantics for simple implementation |
 
-`spawn_client_loop(coro, *, name="client_loop")` is the dispatch entry for way one: the task is registered under `self._platform`, and the framework automatically cancels it when the adapter `shutdown()` is called, without needing to manage task handles yourself; unhandled exceptions in the loop are automatically logged (expected disconnects and reconnects should be caught within the loop).
+`spawn_client_loop(coro, *, name="client_loop")` is the scheduling entry for way one: the task is registered according to
+`self._platform` ownership, and the framework automatically cancels it during adapter `shutdown()` without needing to manage task handles yourself; exceptions not caught in the loop are automatically logged (expected disconnection and reconnection should be caught within the loop).
 
-> **The only incorrect way is mixing**—spawning and then awaiting the same loop—this causes `start()` to lose its immediate return semantics, and the task cancellation path becomes unpredictable.
+> **The only incorrect way is to mix them**: Spawning and then `await`ing the same loop—this makes `start()`
+> lose its immediate return semantics, and the task cancellation path becomes unpredictable.
 
-### Connection Mode Semi-finished Base Classes
+### Semi-finished Base Classes for Connection Patterns
 
-In addition to the two ways above, the most common connection modes have direct "semi-finished" base classes provided by the framework (`ErisPulse.Core.Bases.adapter_patterns`, root package can be directly imported): `start` / `shutdown` lifecycle orchestration is fully handled by the base class, and subclasses only implement business hooks.
+In addition to the two ways mentioned in the previous section, the most common three connection patterns are directly provided by the framework as "semi-finished" base classes (`ErisPulse.Core.Bases.adapter_patterns`, the root package can be directly imported): `start` / `shutdown` lifecycle orchestration is fully completed by the base class, and subclasses only implement business hooks.
 
 #### PollingAdapter (HTTP Polling Type)
 
-适用于「客户端定时拉取事件」的平台（Telegram getUpdates型）。基类以
-spawn-返回式拉起常驻轮询循环，拉取失败自动留痕并指数退避（基数 1 秒、上限
-60 秒，成功后归零；常量 `POLLING_ADAPTER_BACKOFF_BASE_SECS` /
-`POLLING_ADAPTER_BACKOFF_MAX_SECS` 可在 `Core/constants.py` 调整）：
+Applicable to platforms that "periodically pull events from the client" (Telegram getUpdates type). The base class uses a spawn-return style to launch a constant polling loop, and automatically logs failures and exponentially backs off (base 1 second, maximum 60 seconds, reset to zero on success; constants `POLLING_ADAPTER_BACKOFF_BASE_SECS` /
+`POLLING_ADAPTER_BACKOFF_MAX_SECS` can be adjusted in `Core/constants.py`):
 
 ```python
 from ErisPulse import PollingAdapter
 
 class MyAdapter(PollingAdapter):
-    # 轮询间隔默认 5 秒；ConfigClass 声明 poll_interval 字段后以配置值为准（热更新生效）
+    # Polling interval defaults to 5 seconds; if ConfigClass declares poll_interval field, use the configuration value (hot update takes effect)
     poll_interval = 5.0
 
     async def fetch_events(self):
-        """拉一批平台原生事件（异常由基类统一退避，无需 try/except）"""
+        """Pull a batch of platform native events (failure handled by base class, no need for try/except)"""
         resp = await self.sdk.client.get(f"{self.cfg.endpoint}/getUpdates")
         data = await resp.json()
         return data.get("result", [])
 
     def convert_one(self, raw):
-        """单条原生事件转 OneBot12；返回 None 跳过"""
+        """Convert a single native event to OneBot12; return None to skip"""
         return self.converter.convert(raw)
 
     async def call_api(self, endpoint: str, **params):
-        ...  # 与普通适配器相同
+        ...  # Same as ordinary adapter
 ```
 
-最小实现面：`fetch_events` / `convert_one` / `call_api`。`start()` 拉起循环后立即
-返回；`shutdown()` 无需子类处理（轮询循环按 owner 归属自动取消）。
+Minimum implementation surface: `fetch_events` / `convert_one` / `call_api`. `start()` launches the loop and returns immediately; `shutdown()` does not need subclass handling (the polling loop is automatically canceled according to owner ownership).
 
 #### WebhookAdapter (HTTP Callback Type)
 
-适用于「平台主动推送回调」的平台。基类的 `start()` 在 framework router 上注册接收路由
-（最终路径 `/{平台名}/webhook`，POST 方法），注册包在 `owner_scope` 中——适配器
-卸载时按 owner 自动清理，无需手动注销：
+Applicable to platforms that "push callbacks from the platform." The base class's `start()` registers the receiving route in the framework router (final path `/{platform}/webhook`, POST method), registered in `owner_scope`—the adapter
+unloads automatically clean up by owner without manual unregistration:
 
 ```python
 from ErisPulse import WebhookAdapter
 
 class MyAdapter(WebhookAdapter):
     def verify_request(self, request) -> bool:
-        """可选钩子：回调校验（默认放行；返回 False 时基类以 403 回绝）"""
+        """Optional hook: callback verification (default allows; return False to reject by base class)"""
         cfg = self.cfg
         if not cfg.token:
             return True
@@ -976,27 +975,73 @@ class MyAdapter(WebhookAdapter):
         return auth == f"Bearer {cfg.token}"
 
     def convert(self, payload):
-        """回调载荷转 OneBot12；返回 None 跳过"""
+        """Convert callback payload to OneBot12; return None to skip"""
         return self.converter.convert(payload)
 
     async def call_api(self, endpoint: str, **params):
-        ...  # 与普通适配器相同
+        ...  # Same as ordinary adapter
 ```
 
-最小实现面：`convert` / `call_api`（`verify_request` 可选）。回调地址经
-`sdk.adapter.get_connection_info(platform)` 查询后填到平台后台；校验失败的请求
-返回 403、载荷解析失败返回 400、正常返回 `{"status": "ok"}`。
+Minimum implementation surface: `convert` / `call_api` (`verify_request` is optional). The callback address is queried via `sdk.adapter.get_connection_info(platform)` and filled into the platform backend; requests with failed verification return 403, payload parsing failures return 400, normal returns `{"status": "ok"}`.
 
-#### 三种模式怎么选
+#### AccountAdapter (Connection Type Organized by Account)
 
-| 平台协议 | 继承 | 脚手架 |
+Applicable to platforms that "establish connections individually for each robot account" (Telegram / Discord / Kook type, regardless of whether the underlying is long connection or long polling). Each enabled account corresponds to one connection and one receiving task:
+
+```python
+from ErisPulse import AccountAdapter
+
+class MyAdapter(AccountAdapter):
+    def account_ready(self, account) -> bool:
+        """Optional hook: whether the account meets startup conditions; return False to log and skip"""
+        return bool(account.config.token)
+
+    async def open_account(self, account):
+        """Establish a connection for the account: login, detect bot_id, report online. Throws an exception if this connection attempt fails"""
+        me = await self.call_api("/me", _account=account)
+        account.set_bot_id(str(me["id"]))
+        await self.emit_meta("connect", account.bot_id)
+
+    async def run_account(self, account):
+        """Receive events on the connection; returns or throws an exception when disconnected, no retry needed"""
+        while True:
+            for raw in await self.call_api("/events", _account=account):
+                event = self.converter.convert(raw)
+                if event is not None:
+                    await account.emit(event)
+
+    async def close_account(self, account):
+        """Optional hook: account cleanup (close account-level connection)"""
+        ...
+
+    async def call_api(self, endpoint: str, **params):
+        ...  # Same as ordinary adapter; _account_id takes the account from the sending side DSL
+```
+
+Minimum implementation surface: `open_account` / `run_account` / `call_api` (`account_ready` /
+`close_account` are optional). `start()` / `shutdown()` do not need subclass implementation.
+
+The base class is responsible for:
+
+- **Reconnection**: After `run_account` returns or throws an exception, it is re-called with exponential backoff (base 1 second, maximum 60 seconds; if the connection stays connected for more than 30 seconds, disconnection is considered normal, and backoff resets to zero; constants `ACCOUNT_ADAPTER_RECONNECT_*` / `ACCOUNT_ADAPTER_STABLE_SECS`)
+- **Online/Offline Reporting**: When the account task ends, it reports `disconnect`; failed `open_account` retries do not report
+- **Event Account Assignment**: `account.emit(event)` completes the event's `platform` (taking the platform name registered by the adapter, overriding the value filled in by the converter) and `self` (`self.user_id` takes the bot_id registered by `account.set_bot_id()`, `self.account_id` takes the account name; the event's own `self` value is retained). The converter does not need to fill in `self`
+- **Account Status**: `adapter.account_states()` returns `{account name: status}`, status is `connecting` / `online` / `reconnecting` / `offline` / `failed` (corresponding to constants exported by the root package `ACCOUNT_CONNECTING` etc.)
+
+Platform-native events (including messages sent by the bot itself) are converted as-is by the converter and submitted; whether to respond is determined uniformly by the framework entrance based on `ErisPulse.event.message.ignore_self`; adapters do not filter. If the platform does not push messages sent by the bot itself, modules will not receive such events — modules that need to listen to messages sent by the bot itself must confirm whether the platform they use supports it.
+
+#### How to Choose the Four Patterns
+
+| Platform Protocol | Inherit | Scaffold |
 |---|---|---|
-| 平台连过来（WebSocket 服务端） | `BaseAdapter` | `epsdk create adapter`（默认 ws-server） |
-| 我们去拉（HTTP 轮询） | `PollingAdapter` | `epsdk create adapter --template polling` |
-| 平台推过来（HTTP 回调） | `WebhookAdapter` | `epsdk create adapter --template webhook` |
+| Platform connects (WebSocket server) | `BaseAdapter` | `epsdk create adapter` (default ws-server) |
+| We pull (HTTP polling) | `PollingAdapter` | `epsdk create adapter --template polling` |
+| Platform pushes (HTTP callback) | `WebhookAdapter` | `epsdk create adapter --template webhook` |
+| Each account connects individually (long connection / long polling) | `AccountAdapter` | `epsdk create adapter --template account` |
 
-完整可运行示例见仓库 `examples/example-adapter/`（ws-server）、
-`examples/example-adapter-polling/`、`examples/example-adapter-webhook/`。
+Complete runnable examples are available in the repository `examples/example-adapter/` (ws-server), 
+`examples/example-adapter-polling/`, `examples/example-adapter-webhook/`, 
+`examples/example-adapter-account/`.
 
 ### WebSocket Connection
 
@@ -1054,15 +1099,15 @@ class MyAdapter(BaseAdapter):
         return {"status": "ok"}
 ```
 
-> 纯回调型平台不必手写上面这套注册/校验/清理编排——直接继承
-> [`WebhookAdapter` 半成品基类](#连接模式半成品基类)，只实现 `convert`
-> （可选覆写 `verify_request`）即可。
+> Pure callback-type platforms do not need to write the above registration/verification/cleanup orchestration manually—simply inherit from the
+> [`WebhookAdapter` semi-finished base class](#connection-pattern-semi-finished-base-class), and implement `convert`
+> (optionally override `verify_request`).
 
-> **路由信息查询**：适配器注册的路由（HTTP、WebSocket、SSE）可以通过 `sdk.adapter.get_connection_info(platform)` 和 `sdk.router.get_module_urls(module_name)` 查询完整连接地址（包含 `base_url` + 路径）。详见 [适配器开发入门 - 连接信息与路由发现](getting-started.md#9-连接信息与路由发现) 和 [SSE 支持](getting-started.md#10-sse-server-sent-events-支持)。
+> **Route information query**: The routes registered by the adapter (HTTP, WebSocket, SSE) can be queried with `sdk.adapter.get_connection_info(platform)` and `sdk.router.get_module_urls(module_name)` to get the complete connection address (including `base_url` + path). See [Adapter Development Guide - Connection Information and Route Discovery](getting-started.md#9-connection-information-and-route-discovery) and [SSE Support](getting-started.md#10-sse-server-sent-events-support).
 
 ## API Response Standard
 
-The framework provides `make_response()` and `make_error()` methods to construct standardized responses, without manually building response dictionaries.
+The framework provides `make_response()` and `make_error()` methods to construct standardized responses, eliminating the need to manually build response dictionaries.
 
 ### Success Response
 
@@ -1080,7 +1125,7 @@ async def call_api(self, endpoint: str, **params):
         return self.make_error(message=str(e), raw=None)
 ```
 
-### Manual Response Construction (Old Style Still Compatible)
+### Manually Construct Response (Old Method Still Compatible)
 
 ```python
 async def call_api(self, endpoint: str, **params):
@@ -1094,7 +1139,7 @@ async def call_api(self, endpoint: str, **params):
     }
 ```
 
-## Multi-account Support
+## Multi-Account Support
 
 ### Declarative Configuration (Recommended)
 
@@ -1119,7 +1164,7 @@ class MyAdapter(BaseAdapter):
     
     async def call_api(self, endpoint: str, account_id: str | None = None, **params):
         name, account = self._resolve_account(account_id)
-        # Use account.token, account.bot_id, etc. fields
+        # Use account.token, account.bot_id, etc.
 ```
 
 ### Account Configuration File
@@ -1142,35 +1187,35 @@ enabled = true
 # Use Using method to specify account
 my_adapter = adapter.get("myplatform")
 
-# Use self.user_id from event (recommended, most universal)
+# Through event's self.user_id (recommended, most universal)
 await my_adapter.Send.Using(event["self"]["user_id"]).To("user", "123").Text("Hello")
 
-# Use account name
+# Through account name
 await my_adapter.Send.Using("account1").To("user", "123").Text("Hello")
 ```
 
-### Event Account Identifier and Its Relationship with Using
+### Relationship between Event Account Identifier and Using
 
-The framework's event reply mechanism automatically extracts account identifiers (prioritizing `account_id`, otherwise `user_id`) from the event's `self` field and injects them into `Using`. Adapter developers must ensure that the Converter produces account identifiers that match the account configurations (account name or `bot_id` fields).
+The framework's event reply mechanism automatically extracts the account identifier (account_id as a substitute, otherwise user_id) from the event's `self` field and injects it into `Using`. Adapter developers need to ensure that the account identifier produced by the Converter matches the account configuration (account name or bot_id, etc.).
 
 **Framework Injection Behavior**:
 
 ```python
-# Framework extracts account identifier logic (account_id prioritized, otherwise user_id as fallback)
+# Framework extracts account identifier logic (account_id as a substitute has priority, user_id as a fallback)
 account = self.get("self", {}).get("account_id", "") or self.get("self", {}).get("user_id", "")
 
-# Only inject Using if identifier is non-empty
+# Only inject Using if identifier is not empty
 if account:
     send_chain = send_chain.Using(account)
 ```
 
-> **Key Point**: Even if the adapter only uses a single Bot configuration, as long as the Converter correctly sets the account identifier, the framework will inject it into `Using`. The adapter must ensure that this identifier matches the account name or `bot_id` fields in the `AccountConfigClass` to resolve to the correct account. If the identifier is empty, the framework does not inject `Using`, and sending proceeds without specifying an account—falling back to the first enabled account.
+> **Key Point**: Even if the adapter only uses a single Bot configuration, as long as the Converter correctly sets the account identifier, the framework will inject it into `Using`. The adapter needs to ensure that this identifier matches the account name or `bot_id` fields in `AccountConfigClass`, thus resolving to the correct account. If the identifier is empty, the framework does not inject `Using`, and the sending is handled without specifying an account—falling back to the first enabled account.
 
-If the explicitly passed `account_id` cannot be resolved, the framework logs a WARNING and falls back to the first enabled account; the WARNING includes `platform` / `account_id` / `account` to locate the source of events not belonging to an account.
+If the explicitly passed `account_id` cannot be resolved, the framework logs a WARNING and falls back to the first enabled account; the WARNING includes `platform` / `account_id` / `account` to locate the source of events not assigned to an account.
 
-**Automatic Binding in Event Dispatch Chain**: When calling send methods within the event handling chain, **explicit `Using()` is not required**—the framework injects the account identifier from the triggering event into the call context at the event dispatch entrance, and `Send` / `Api` / `Request` chains use this as a fallback binding if no account is explicitly specified (explicit `Using()` always takes precedence; timers / startup tasks without event context maintain default account semantics). Automatic binding in the event chain requires ErisPulse **2.12+**.
+**Automatic Binding in Event Dispatch Chain**: When calling the send method within the event dispatch chain, there is **no need to explicitly `Using()`**—the framework injects the account identifier from the triggering event into the context, and `Send` / `Api` / `Request` chains automatically bind to it by default if no account is explicitly specified (explicit `Using()` always takes precedence; scenarios like timers / startup tasks without event context maintain the default account semantics). Automatic binding in the event chain requires ErisPulse **2.12+**.
 
-> The `self.user_id` / `self.account_id` field in events is part of the output contract for automatic discovery; this field must always exist as the basis for fallback account resolution—if missing, it falls back to the first enabled account, and in multi-account scenarios, it means "sent from the default account."
+> The output contract of event `self.user_id` / `self.account_id` substitution is detailed in [Event Conversion Standard](../../standards/event-conversion.md); the constant presence of this field is a prerequisite for the fallback semantics of account resolution—when missing, it falls back to the first enabled account, and in multi-account scenarios, it means "sent from the default account."
 
 ## Error Handling
 
@@ -1203,7 +1248,7 @@ class MyAdapter(BaseAdapter):
 ```python
 async def call_api(self, endpoint: str, **params):
     try:
-        # Recommended to use SDK built-in client
+        # Recommended to use SDK's built-in client
         from ErisPulse.Core import client
         from ErisPulse.Core.Bases.errors import ClientError, ClientTimeoutError
         resp = await client.post(
@@ -1214,8 +1259,8 @@ async def call_api(self, endpoint: str, **params):
         response = await resp.json()
         return self._standardize_response(response)
     except ClientTimeoutError:
-        self.logger.error(f"Request timed out: {endpoint}")
-        return self._error_response("Request timed out", 32000)
+        self.logger.error(f"Request timeout: {endpoint}")
+        return self._error_response("Request timeout", 32000)
     except ClientError as e:
         self.logger.error(f"Network error: {e}")
         return self._error_response("Network request failed", 33000)
@@ -1224,18 +1269,18 @@ async def call_api(self, endpoint: str, **params):
         return self._error_response(str(e), 34000)
 ```
 
-> **Backward Compatibility**: Code using `aiohttp.ClientSession` from old adapters is unaffected and can still catch `aiohttp.ClientError`. Both approaches can coexist. New code is recommended to use `sdk.client` + ErisPulse exception system.
+> **Backward Compatibility**: Code using `aiohttp.ClientSession` from old adapters is unaffected and can still catch `aiohttp.ClientError`. Both methods can coexist. New code is recommended to use `sdk.client` + ErisPulse exception system.
 
 ## Bot Status Management
 
-AdapterManager includes a built-in Bot status tracking system that automatically maintains the online status, active time, and metadata of all registered Bots.
+The `AdapterManager` built-in Bot status tracking system automatically maintains the online status, active time, and metadata of all registered Bots.
 
 ### Automatic Discovery Mechanism
 
 When the adapter emits an event via `adapter.emit()`, the framework automatically checks the event's `self` field:
 
-- **meta events**: Perform corresponding operations based on `detail_type` (register on connect, mark as offline on disconnect, update active time on heartbeat)
-- **regular events** (message/notice/request): Automatically discover Bots and update active time
+- **Meta Events**: Perform corresponding operations based on `detail_type` (register on connect, mark offline on disconnect, update active time on heartbeat)
+- **Regular Events** (message/notice/request): Automatically discover Bots and update active time
 
 ```python
 # All events containing self field trigger automatic discovery
@@ -1258,11 +1303,11 @@ await self.adapter.emit({
 
 ### Adapter Sending Meta Events
 
-Sending method (`emit_meta()` one-line send, heartbeat event and manual construction format) see [Adapter Best Practices - Bot Status Management and Meta Events](best-practices.md#bot-状态管理与-meta-事件).
+Sending methods (`emit_meta()` for single-line sending, heartbeat events and manually constructed formats) are detailed in [Adapter Best Practices - Bot Status Management and Meta Events](best-practices.md#bot-status-management-and-meta-events).
 
 ### `self` Field Extended Information
 
-Besides the required `platform` and `user_id`, the `self` field supports the following optional fields:
+The `self` field, besides the required `platform` and `user_id`, supports the following optional fields:
 
 | Field | Description |
 |---|---|
@@ -1273,19 +1318,19 @@ Besides the required `platform` and `user_id`, the `self` field supports the fol
 
 ### Bot Status Query
 
-Query APIs (`get_bot_info()` / `list_bots()` / `is_bot_online()` / `get_status_summary()`) see [Adapter System API - Bot Status Management](../../api-reference/adapter-system.md#bot-状态管理).
+Query APIs (`get_bot_info()` / `list_bots()` / `is_bot_online()` / `get_status_summary()`) are detailed in [Adapter System API - Bot Status Management](../../api-reference/adapter-system.md#bot-status-management).
 
 ### Listening to Bot Lifecycle
 
-`adapter.bot.online` / `adapter.bot.offline` lifecycle event table and listening examples see [Adapter System API - Bot Status Management](../../api-reference/adapter-system.md#bot-状态管理).
+Event tables and listening examples for `adapter.bot.online` / `adapter.bot.offline` lifecycle events are detailed in [Adapter System API - Bot Status Management](../../api-reference/adapter-system.md#bot-status-management).
 
 ## Related Documentation
 
-### Implementation Level Deep Dive
+### Implementation-Level Deep Dive
 
-- [SendDSL Detailed Explanation](send-dsl.md) - Learn message sending
+- [SendDSL Detailed Explanation](send-dsl.md) - Learn about message sending
 - [Adapter Best Practices](best-practices.md) - Develop high-quality adapters
 
-### Revisit Getting Started Steps
+### Reviewing the Starting Steps
 
-- [Adapter Development Introduction](getting-started.md) - Create your first adapter
+- [Getting Started with Adapter Development](getting-started.md) - Create your first adapter

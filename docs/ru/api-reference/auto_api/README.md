@@ -19,10 +19,10 @@
 
 ## 统计信息
 
-- **模块总数**: 148
-- **类总数**: 209（包括 5 个嵌套类）
-- **函数总数**: 451
-- **方法总数**: 1871
+- **模块总数**: 149
+- **类总数**: 215（包括 8 个嵌套类）
+- **函数总数**: 452
+- **方法总数**: 1935
 
 ---
 
@@ -56,7 +56,7 @@
 
 ### [ErisPulse.CLI.commands.create](ErisPulse/CLI/commands/create.md)
 
-1 个类 | 7 个方法 | 6 个函数
+1 个类 | 14 个方法
 
 
 ### [ErisPulse.CLI.commands.doctor](ErisPulse/CLI/commands/doctor.md)
@@ -236,12 +236,12 @@
 
 ### [ErisPulse.Core.Bases.adapter_patterns](ErisPulse/Core/Bases/adapter_patterns.md)
 
-2 个类 | 11 个方法
+4 个类 | 26 个方法
 
 
 ### [ErisPulse.Core.Bases.api_dsl](ErisPulse/Core/Bases/api_dsl.md)
 
-1 个类 | 39 个方法 | 4 个函数
+1 个类 | 41 个方法 | 4 个函数
 
 
 ### [ErisPulse.Core.Bases.client](ErisPulse/Core/Bases/client.md)
@@ -256,7 +256,7 @@
 
 ### [ErisPulse.Core.Bases.converter](ErisPulse/Core/Bases/converter.md)
 
-1 个类 | 5 个方法
+1 个类 | 6 个方法
 
 
 ### [ErisPulse.Core.Bases.errors](ErisPulse/Core/Bases/errors.md)
@@ -306,7 +306,7 @@
 
 ### [ErisPulse.Core.Bases.sql_base](ErisPulse/Core/Bases/sql_base.md)
 
-5 个类 | 76 个方法 | 3 个函数
+5 个类 | 77 个方法 | 3 个函数
 
 
 ### [ErisPulse.Core.Bases.storage](ErisPulse/Core/Bases/storage.md)
@@ -331,7 +331,7 @@
 
 ### [ErisPulse.Core.Event.command](ErisPulse/Core/Event/command.md)
 
-1 个类 | 39 个方法
+1 个类 | 41 个方法
 
 
 ### [ErisPulse.Core.Event.command_args](ErisPulse/Core/Event/command_args.md)
@@ -406,7 +406,7 @@
 
 ### [ErisPulse.Core.Event.wrapper](ErisPulse/Core/Event/wrapper.md)
 
-3 个类 | 79 个方法 | 16 个函数
+3 个类 | 81 个方法 | 16 个函数
 
 
 ### [ErisPulse.Core.__init__](ErisPulse/Core/__init__.md)
@@ -514,6 +514,11 @@
 1 个类 | 17 个方法 | 1 个函数
 
 
+### [ErisPulse.Core.records](ErisPulse/Core/records.md)
+
+1 个类 | 26 个方法
+
+
 ### [ErisPulse.Core.router](ErisPulse/Core/router.md)
 
 3 个类 | 85 个方法 | 3 个函数
@@ -521,7 +526,7 @@
 
 ### [ErisPulse.Core.scope](ErisPulse/Core/scope.md)
 
-1 个类 | 58 个方法
+1 个类 | 59 个方法
 
 
 ### [ErisPulse.Core.shadow](ErisPulse/Core/shadow.md)
@@ -531,22 +536,22 @@
 
 ### [ErisPulse.Core.storage.__init__](ErisPulse/Core/storage/__init__.md)
 
-4 个函数
+7 个函数
 
 
 ### [ErisPulse.Core.storage.mysql](ErisPulse/Core/storage/mysql.md)
 
-2 个类 | 22 个方法
+3 个类 | 23 个方法
 
 
 ### [ErisPulse.Core.storage.postgres](ErisPulse/Core/storage/postgres.md)
 
-2 个类 | 20 个方法
+3 个类 | 22 个方法
 
 
 ### [ErisPulse.Core.storage.sqlite](ErisPulse/Core/storage/sqlite.md)
 
-2 个类 | 21 个方法
+3 个类 | 24 个方法
 
 
 ### [ErisPulse.Core.text_match](ErisPulse/Core/text_match.md)
@@ -556,7 +561,7 @@
 
 ### [ErisPulse.Core.transcript](ErisPulse/Core/transcript.md)
 
-1 个类 | 36 个方法
+1 个类 | 37 个方法
 
 
 ### [ErisPulse.__init__](ErisPulse/__init__.md)
@@ -656,7 +661,7 @@
 
 ### [ErisPulse.runtime.example_config](ErisPulse/runtime/example_config.md)
 
-4 个函数
+5 个函数
 
 
 ### [ErisPulse.runtime.exceptions](ErisPulse/runtime/exceptions.md)
@@ -671,7 +676,7 @@
 
 ### [ErisPulse.runtime.frame_config](ErisPulse/runtime/frame_config.md)
 
-24 个函数
+27 个函数
 
 
 ### [ErisPulse.runtime.frame_config_schema](ErisPulse/runtime/frame_config_schema.md)

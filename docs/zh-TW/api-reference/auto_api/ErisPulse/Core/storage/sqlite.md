@@ -13,7 +13,8 @@ ErisPulse SQLite 存储后端（aiosqlite 异步原生实现）
 > **提示**
 > 1. 非事务操作复用每事件循环的单个共享连接（autocommit 模式）
 > 2. 事务使用专用连接（BEGIN/COMMIT/ROLLBACK），与共享连接互不干扰
-> 3. WAL 日志模式 + busy_timeout，支持多事件循环（如同步桥接循环）并发访问
+> 3. 默认 WAL 日志模式 + NORMAL 同步级别 + busy_timeout（三项均可经
+> ``ErisPulse.storage.sqlite`` 配置），支持多事件循环（如同步桥接循环）并发访问
 
 ---
 
@@ -49,6 +50,14 @@ SQLite 方言实现
 ---
 
 
+### `class SQLiteConfig(BaseConfig)`
+
+SQLite 后端参数（声明式）
+
+配置节 ``[ErisPulse.storage.sqlite]``。三项均为建连接时应用的 PRAGMA：
+改动对之后新建的连接生效，已打开的连接不随配置刷新。
+
+
 ### `class SQLiteStorage(_SingletonMixin, SQLStorageBase)`
 
 SQLite 存储管理器（aiosqlite 异步原生实现）
@@ -65,7 +74,22 @@ SQLite 存储管理器（aiosqlite 异步原生实现）
 > 3. 使用 transaction/atransaction 上下文管理事务
 
 
+#### 嵌套类
+
+
+##### `class I18nClass(BaseI18n)`
+
+SQLite 后端翻译键：配置项描述（``core.storage.cfg.sqlite.*``）与运行时消息
+
+
 #### 方法列表
+
+
+##### `_check_pragma_changed() -> str | None`
+
+**内部方法** journal_mode / synchronous_mode 变更检查（新连接按新值应用）
+
+---
 
 
 ##### `_check_use_global_db_changed() -> str | None`
@@ -83,6 +107,33 @@ SQLite 存储管理器（aiosqlite 异步原生实现）
 - **storage_config**: ``ErisPulse.storage`` 配置节
 
 **返回值**: 校验后的毫秒数（非法值回落默认并告警）
+
+---
+
+
+##### `_resolve_pragmas(cfg: SQLiteConfig) -> tuple[str, str]`（classmethod）
+
+**内部方法**
+由配置实例解析 (journal_mode, synchronous_mode)，非法值回落默认并告警
+
+- **cfg**: 本后端的配置实例
+
+**返回值**: 归一化（去空白、转大写）后的两个 PRAGMA 取值
+
+---
+
+
+##### `_normalize_pragma(pragma: str, raw: Any, allowed: tuple[str, ...], fallback: str) -> str`（staticmethod）
+
+**内部方法**
+归一化单个 PRAGMA 取值（去空白、转大写；非法值回落默认并告警）
+
+- **pragma**: 配置项名（``storage.sqlite`` 节内，告警定位用）
+- **raw**: 配置原始值
+- **allowed**: 合法取值域（大写）
+- **fallback**: 非法时回落值
+
+**返回值**: 合法取值
 
 ---
 
@@ -113,7 +164,7 @@ SQLite 存储管理器（aiosqlite 异步原生实现）
 
 ##### `async _apply_pragmas(conn: aiosqlite.Connection) -> None`
 
-**内部方法** 应用标准 PRAGMA（WAL/synchronous/busy_timeout，后者来自配置）
+**内部方法** 应用 PRAGMA（journal_mode / synchronous_mode / busy_timeout 均来自配置）
 
 ---
 

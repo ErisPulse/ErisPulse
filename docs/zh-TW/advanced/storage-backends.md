@@ -23,8 +23,8 @@ ErisPulse 內建三種異步原生存儲後端，透過配置即可一鍵切換�
 
 ```toml
 [ErisPulse.storage]
-backend = "sqlite"        # "sqlite"（預設）/ "mysql" / "postgres"
-use_global_db = false     # 僅 SQLite：使用套件內的全域資料庫 data/config.db
+backend = "sqlite"        # "sqlite"（預設）/ "mysql" / "postgres" / 已安裝的外部存儲後端
+use_global_db = false     # 僅 SQLite：使用套件內全域資料庫 data/config.db
 ```
 
 也支援環境變數覆蓋（Docker / 12-factor）：
@@ -39,6 +39,25 @@ ERISPULSE_STORAGE_POSTGRES_PASSWORD=secret
 （`ErisPulse.storage.postgres.host` → `ERISPULSE_STORAGE_POSTGRES_HOST`）。
 
 ## 連接參數
+
+各後端的配置項由後端的 `ConfigClass` 聲明，配置裡沒寫的項取聲明預設值；完整帶註釋的各後端段見專案內的 `config/config.full.example`。
+
+### SQLite（`ErisPulse.storage.sqlite`）
+
+```toml
+[ErisPulse.storage.sqlite]
+journal_mode = "WAL"         # 日誌模式：WAL / DELETE / TRUNCATE / PERSIST / MEMORY / OFF
+synchronous_mode = "NORMAL"  # 同步等級：NORMAL / FULL / EXTRA / OFF
+busy_timeout = 5000          # 寫鎖等待上限（毫秒，PRAGMA busy_timeout）
+```
+
+| 配置項 | 預設值 | 說明 |
+|--------|--------|------|
+| `journal_mode` | `WAL` | 日誌模式（不區分大小寫）。`WAL` 支援併發讀寫；`DELETE` / `TRUNCATE` / `PERSIST` 為回滾日誌，讀寫互斥；`MEMORY` / `OFF` 在進程崩潰時可能損壞資料庫 |
+| `synchronous_mode` | `NORMAL` | 同步等級（不區分大小寫）。`NORMAL` 兼顧速度與安全；`FULL` / `EXTRA` 每次提交落盤，更安全但更慢；`OFF` 最快，斷電可能損壞資料庫 |
+| `busy_timeout` | `5000` | 寫鎖等待上限（毫秒），調大可延長寫鎖排隊耐心 |
+
+三項均為建立連接時應用的 PRAGMA：變動對之後新建的連接生效，已打開的連接保持舊值，配置熱更新時輸出重啟提醒日誌。
 
 ### MySQL（`ErisPulse.storage.mysql`）
 
@@ -69,7 +88,7 @@ pool_max = 10
 
 > [!NOTE]
 > 連接參數變更後需重啟框架生效（配置熱更新時會輸出重啟提醒日誌）。
-> 連接池按事件循環惰性建立，建立瞬時失敗（網路抖動 / 資料庫重啟窗口）會自動指數退避重試。
+> 連接池按事件循環惰性建立，建立瞬時失敗（網路抖動 / 資料庫重啟窗口）自動指數退避重試。
 
 ## 連接失敗行為
 
@@ -147,23 +166,23 @@ async with sdk.storage.atransaction():
 建表欄位類型統一使用 SQLite 風格定義（如 `"INTEGER PRIMARY KEY AUTOINCREMENT"`、
 `"TEXT NOT NULL"`、`"DOUBLE DEFAULT 0.0"`），由方言自動翻譯為目標後端等價寫法。
 
-## SQLite "database is locked" 排查
+## SQLite "資料庫已鎖定" 排查
 
-框架 SQLite 後端已內建：**WAL 日誌模式**（讀寫不互斥）+ **busy_timeout**（寫鎖競爭自動等待，預設 5000ms，配置項見下）+ autocommit 連接 + 多事件循環各持共享連接 + **事務 `BEGIN IMMEDIATE`**（2.12 起——事務開始即取得寫鎖，消除 deferred 事務「先讀後寫」升級時的 `SQLITE_BUSY_SNAPSHOT`，該 busy 不重試、`busy_timeout` 無法緩解，是高頻讀寫混合下間歇性 locked 的框架內根因）。
+框架 SQLite 後端預設啟用：**WAL 日誌模式**（讀取與寫入不互斥）+ **busy_timeout**（寫鎖競爭自動等待，預設 5000ms，設定項目見下）+ autocommit 連接 + 多事件循環各持共享連接 + **事務 `BEGIN IMMEDIATE`**（2.12 起——事務開始即取得寫鎖，消除 deferred 事務「先讀後寫」升級時的 `SQLITE_BUSY_SNAPSHOT`，該 busy 不重試、`busy_timeout` 無法緩解，是高頻讀寫混合下間歇性 locked 的框架內根本原因）。
 
-2.12+ 純框架使用（儲存 / ORM / 混合雙路徑交錯寫）不應再出現 locked；仍遇到時按以下順序排查：
+2.12+ 純框架使用（儲存 / ORM / 混合雙路徑交錯寫）不應再出現 locked；仍遇到時請依以下順序排查：
 
 | 場景 | 判定 | 處置 |
 |------|------|------|
 | 事務內慢操作 | `atransaction` 塊內有慢活（外部 HTTP、大計算），持鎖超過 busy_timeout——框架對持鎖超過 1s（`STORAGE_TXN_SLOW_WARN_SECS`）的事務輸出告警並附開啟位置，可據此直接定位 | 事務塊內只做庫操作，慢操作移出 |
 | 同步 API 阻塞事件循環 | 事件 handler 大量超時 + 按調用點的「儲存同步 API 在異步上下文調用」告警 | 告警指出的調用點遷移為 a 前綴異步方法（`set` → `aset` 等） |
 | 混用第二套 ORM | 同一進程內 sqlmodel / SQLAlchemy / 裸 sqlite3 自開連接寫同一個庫檔案 | **同一庫檔案只用一套 ORM**（內建本就是異步原生），不要混用過渡 |
-| 多進程同檔案 | 多實例 / Dashboard / 資料庫工具打開同一 sqlite | 各實例獨立 `config/` 目錄；管理工具用只讀模式打開；高頻寫場景切 mysql / postgres（配置一改零程式碼遷移） |
+| 多進程同檔案 | 多實例 / Dashboard / 資料庫工具開啟同一 sqlite | 各實例獨立 `config/` 目錄；管理工具用只讀模式開啟；高頻寫場景切 mysql / postgres（設定一改零程式碼遷移） |
 | 舊版本框架 | `<2.12` 的 deferred 事務升級問題 | 升級框架 |
 
-鎖互斥矩陣（WAL 模式）：**讀與讀、讀與寫不互斥**；互斥只發生在**寫與寫**之間——事務專用連接（`BEGIN IMMEDIATE` 持鎖至提交）與各事件循環的共享連接寫操作競爭同一把寫鎖，長事務是寫等待超時的首要嫌疑。
+鎖互斥矩陣（WAL 模式）：**讀取與讀取、讀取與寫入不互斥**；互斥只發生在**寫入與寫入**之間——事務專用連接（`BEGIN IMMEDIATE` 持鎖至提交）與各事件循環的共享連接寫操作競爭同一把寫鎖，長事務是寫等待超時的首要嫌疑。
 
-> `busy_timeout` 經 `ErisPulse.storage.sqlite.busy_timeout` 配置（毫秒，預設 5000）；調大可延長寫鎖排隊耐心，變動需重啟生效（PRAGMA 應用於連接建立時）。
+> `busy_timeout` 經 `ErisPulse.storage.sqlite.busy_timeout` 配置（毫秒，預設 5000）；調大可延長寫鎖排隊耐心，變動需重啟生效（PRAGMA 應用於連接建立時）。日誌模式與同步級別分別經同節的 `journal_mode` / `synchronous_mode` 配置，見[連接參數](#連接參數)。
 
 ## 後端註冊（可插拔）
 
@@ -175,22 +194,37 @@ from ErisPulse.Core.storage import get_registered_backends
 print(get_registered_backends())   # ['mysql', 'postgres', 'sqlite', ...外部註冊的後端]
 ```
 
-| 項目 / 項 | 說明 / Description |
+| 項目 / 项 | 說明 / 说明 |
 |---|---|
-| 註冊 / Register | 外部套件在模組導入時調用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填寫註冊名即啟用 |
-| 發現 / Discovery | 外部套件在 `pyproject.toml` 聲明 entry-points 組 `erispulse.storage.backends`，框架在建立儲存實例前掃描並載入 |
-| 驅動聲明 / Driver | 方言以 `driver_module` 聲明驅動導入名（空 = 零依賴內建驅動）。**驅動依賴由後端套件自身的 `pyproject.toml` 聲明、隨套件安裝**——框架不在執行時安裝任何依賴，缺少時直接報錯並附安裝指引 |
-| 能力聲明 / Capability | 後端以類屬性聲明能力，框架據此路由：`_SUPPORTS_THREAD_BRIDGE`（真並發後端，sync-in-async 走有界線程池）、`_SUPPORTS_CONN_ROUTING`（同步事務連接路由） |
-| 未註冊的後端 | 報錯並列出目前可用的後端 |
+| 注册 / Register | 外部套件在模組導入時調用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填註冊名即啟用 |
+| 發現 / Discovery | 外部套件在 `pyproject.toml` 聲明 entry-points 組 `erispulse.storage.backends`，框架建立儲存實例前掃描並加載 |
+| 驅動聲明 / Driver | 方言以 `driver_module` 聲明驅動導入名（空 = 零依賴內建驅動）。**驅動依賴由後端套件自身的 `pyproject.toml` 聲明、隨套件安裝**——框架不在執行時安裝任何依賴，缺失時直接報錯並附安裝指引 |
+| 能力聲明 / Capability | 後端以類屬性聲明能力，框架據此路由：`_SUPPORTS_THREAD_BRIDGE`（真併發後端，sync-in-async 走有界線程池）、`_SUPPORTS_CONN_ROUTING`（同步事務連接路由） |
+| 配置聲明 / ConfigClass | 後端以類屬性 `ConfigClass`（`BaseConfig` 子類）聲明配置項，配置節為 `ErisPulse.storage.<註冊名>`：框架據此補預設值、在 `config.full.example` 生成後端段，面板與 CLI 經 `get_backend_schema(name)` / `get_backend_config_class(name)` 取聲明渲染表單；未聲明的後端沒有配置項 |
+| 翻譯聲明 / I18nClass | 後端以類屬性 `I18nClass`（`BaseI18n` 子類）聲明翻譯鍵，註冊時自動登記——未顯式指定 `key` 的鍵取 `core.storage.cfg.<註冊名>.<屬性名>` 路徑，i18n 域為 `storage.<註冊名>`；`ConfigClass` 字段描述引用的鍵在此聲明（與模組的 I18nClass 聲明方式一致） |
+| 未註冊的後端 | 報錯並列出目前可用後端 |
 
-內建後端同樣走這套註冊表（`sqlite` / `mysql` / `postgres` 在導入時自動註冊），外部後端與內建後端地位相同。
+內建後端同樣走這套註冊表（`sqlite` / `mysql` / `postgres` 在導入時自註冊），外部後端與內建後端地位相同。註冊名須與方言名（`dialect.name`）一致：後端按方言名讀取自己的配置節。
 
 ## 自訂 SQL 後端
 
 純 SQL 後端可繼承共享基類，只需提供連接管理與方言執行漏斗：
 
 ```python
+from dataclasses import dataclass, field
+
+from ErisPulse.Core.Bases.config_schema import BaseConfig
+from ErisPulse.Core.Bases.i18n_schema import BaseI18n, I18nKey
 from ErisPulse.Core.Bases.sql_base import SQLDialect, SQLStorageBase
+
+@dataclass
+class MyStorageConfig(BaseConfig):
+    """ErisPulse.storage.mydb 配置節：字段即配置項，配置里沒寫的項取字段默認值"""
+    host: str = field(
+        default="127.0.0.1",
+        metadata={"description": {"i18n": "core.storage.cfg.mydb.host", "default": "主機地址"}},
+    )
+    port: int = 5432
 
 class MyDialect(SQLDialect):
     name = "mydb"
@@ -198,6 +232,12 @@ class MyDialect(SQLDialect):
 
 class MyStorage(SQLStorageBase):
     dialect = MyDialect()
+    ConfigClass = MyStorageConfig    # 註冊名須與方言名一致，配置節按方言名讀取
+
+    class I18nClass(BaseI18n):       # 聲明即註冊：屬性名 → core.storage.cfg.mydb.<屬性名>
+        host = I18nKey(default="主機地址", zh_CN="主機地址", zh_TW="主機位址", en="Host", ja="ホスト", ru="Хост")
+
+    # __init__ 內讀取配置：cfg = self._load_backend_config()  →  MyStorageConfig 實例
 
     async def _create_loop_resource(self): ...   # 連接池
     async def _destroy_loop_resource(self, r): ...
@@ -208,8 +248,8 @@ class MyStorage(SQLStorageBase):
     async def _exec_query_on(self, kind, sql, params, conn): ...  # 執行漏斗
 ```
 
-非 SQL 後端（如 Redis）繼承 `BaseStorage` 實現 KV 異步介面後，
-可直接使用 `KVQueryBuilder` 獲得鏈式表查詢能力（記憶體過濾，適合中小數據量）。
+非 SQL 後端（如 Redis）繼承 `BaseStorage` 實現 KV 異步接口後，
+可直接使用 `KVQueryBuilder` 獲得鏈式表查詢能力（內存過濾，適合中小數據量）。
 
 ## 相關文件
 

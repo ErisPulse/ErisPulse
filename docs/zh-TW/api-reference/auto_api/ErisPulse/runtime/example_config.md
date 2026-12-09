@@ -8,8 +8,9 @@
 config.full.example 完整配置参考生成器（runtime / CLI 共用）
 
 框架运行（``sdk.run`` / ``epsdk run``）与 ``epsdk init`` 都通过本模块
-生成 ``config/config.full.example``：静态框架配置段 + 已安装适配器/模块的
-声明式配置段（含 ``example`` 字段），为用户提供完整配置参考。
+生成 ``config/config.full.example``：静态框架配置段 + 已注册存储后端的
+声明式配置段 + 已安装适配器/模块的声明式配置段（含 ``example`` 字段），
+为用户提供完整配置参考。
 
 文件自维护约定（首行标记控制刷新）：
 - 首行为本模块写出的 ``gen=`` 标记行 → 每次框架启动检测到生成器版本变化时
@@ -43,6 +44,21 @@ config.full.example 完整配置参考生成器（runtime / CLI 共用）
 - **st** (`ScaffoldText`): 实例（None 时按当前语言构造）
 
 **返回值**: 完整配置示例字符串
+
+---
+
+
+### `_storage_backend_sections(st: Any) -> list[str]`
+
+渲染已注册存储后端的声明式配置段（内置后端 + entry-points 装载的外部后端）
+
+每个声明了 ``ConfigClass`` 的后端输出一个 ``[ErisPulse.storage.<后端名>]``
+段：字段、默认值与注释均来自声明，字段注释按当前语言解析。框架默认
+后端排在最前，其余按名称排序。
+
+- **st** (`ScaffoldText`): 文案工具实例
+
+**返回值**: 行列表（无已注册后端声明时为空）
 
 ---
 
