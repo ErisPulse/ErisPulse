@@ -417,7 +417,7 @@ DEFAULT_RATE_LIMIT_MAX_REQUESTS: Final[int] = 10
 DEFAULT_HTTP_METHODS: Final[list] = ["POST"]
 
 # WebSocket 路由是否默认自动接受连接。
-# 使用位置: Core/router.py -> register_ws()
+# 使用位置: Core/router.py -> register_websocket(), _register_ws_endpoint(), _ws_decorate()
 # 修改影响: 设为 False 则需在 handler 中手动 accept。
 DEFAULT_WS_AUTO_ACCEPT: Final[bool] = True
 
