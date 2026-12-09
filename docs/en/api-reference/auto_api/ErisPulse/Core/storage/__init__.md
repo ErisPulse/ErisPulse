@@ -15,7 +15,8 @@ ErisPulse 存储管理模块
 
 三种后端 API 完全一致，切换后端无需修改调用代码。
 
-后端可插拔：外部包经 entry-points 组 ``erispulse.storage.backends`` 注册
+后端可插拔：外部包经 entry-points 组 ``erispulse.driver.storage`` 注册
+（旧组 ``erispulse.storage.backends`` 兼容扫描）
 （模块导入时调用 :func:`register_storage_backend`，声明自己的驱动依赖与
 ConfigClass），``ErisPulse.storage.backend`` 填注册名即启用——驱动自动
 安装、报错指引、线程桥接、配置默认值合并与表单渲染等行为整套继承。
@@ -122,7 +123,7 @@ get_backend_schema("sqlite")["fields"]["busy_timeout"]["widget"]
 
 ### `_load_entrypoint_backends() -> None`
 
-**内部方法** 扫描 entry-points 组并加载外部后端包（幂等）
+**内部方法** 扫描驱动组与旧组 entry-points 并加载外部后端包（幂等）
 
 ---
 

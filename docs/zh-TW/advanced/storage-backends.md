@@ -194,10 +194,10 @@ from ErisPulse.Core.storage import get_registered_backends
 print(get_registered_backends())   # ['mysql', 'postgres', 'sqlite', ...外部註冊的後端]
 ```
 
-| 項目 / 项 | 說明 / 说明 |
+| 項目 / Item | 說明 / Description |
 |---|---|
-| 注册 / Register | 外部套件在模組導入時調用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填註冊名即啟用 |
-| 發現 / Discovery | 外部套件在 `pyproject.toml` 聲明 entry-points 組 `erispulse.storage.backends`，框架建立儲存實例前掃描並加載 |
+| 註冊 / Register | 外部套件在模組導入時調用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填寫註冊名即啟用 |
+| 發現 / Discovery | 外部套件在 `pyproject.toml` 聲明 entry-points 組 `erispulse.driver.storage`（驅動層命名規範：第二字段 driver、第三字段類目；舊組 `erispulse.storage.backends` 兼容掃描），框架建立儲存實例前掃描並載入 |
 | 驅動聲明 / Driver | 方言以 `driver_module` 聲明驅動導入名（空 = 零依賴內建驅動）。**驅動依賴由後端套件自身的 `pyproject.toml` 聲明、隨套件安裝**——框架不在執行時安裝任何依賴，缺失時直接報錯並附安裝指引 |
 | 能力聲明 / Capability | 後端以類屬性聲明能力，框架據此路由：`_SUPPORTS_THREAD_BRIDGE`（真併發後端，sync-in-async 走有界線程池）、`_SUPPORTS_CONN_ROUTING`（同步事務連接路由） |
 | 配置聲明 / ConfigClass | 後端以類屬性 `ConfigClass`（`BaseConfig` 子類）聲明配置項，配置節為 `ErisPulse.storage.<註冊名>`：框架據此補預設值、在 `config.full.example` 生成後端段，面板與 CLI 經 `get_backend_schema(name)` / `get_backend_config_class(name)` 取聲明渲染表單；未聲明的後端沒有配置項 |

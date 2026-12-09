@@ -185,7 +185,7 @@ Locking Mutual Exclusion Matrix (WAL mode): **Read and read, read and write are 
 
 ## Backend Registration (Pluggable)
 
-Backends are discovered through a registry and are not limited to the three built-in types:
+Backends are discovered through a registry, not limited to the three built-in types:
 
 ```python
 from ErisPulse.Core.storage import get_registered_backends
@@ -193,17 +193,17 @@ from ErisPulse.Core.storage import get_registered_backends
 print(get_registered_backends())   # ['mysql', 'postgres', 'sqlite', ... external registered backends]
 ```
 
-| Item / Item | Description / Description |
+| Item / Field | Description / Explanation |
 |---|---|
-| Register | External packages call `register_storage_backend(name, cls)` during module import; `ErisPulse.storage.backend` is enabled by filling in the registered name |
-| Discovery | External packages declare entry-points group `erispulse.storage.backends` in `pyproject.toml`; the framework scans and loads before creating a storage instance |
-| Driver Declaration | Dialects declare the driver import name with `driver_module` (empty = no dependency for built-in driver). **Driver dependencies are declared in the backend package's `pyproject.toml` and installed with the package**—the framework does not install any dependencies at runtime, and reports errors with installation instructions if missing |
-| Capability Declaration | Backends declare capabilities with class attributes, and the framework routes based on these: `_SUPPORTS_THREAD_BRIDGE` (true concurrent backend, sync-in-async goes through a bounded thread pool), `_SUPPORTS_CONN_ROUTING` (synchronous transaction connection routing) |
-| Configuration Declaration | Backends declare configuration items with the class attribute `ConfigClass` (subclass of `BaseConfig`); the configuration section is `ErisPulse.storage.<registered name>`: the framework uses this to fill default values, generate the backend section in `config.full.example`, and the panel and CLI use `get_backend_schema(name)` / `get_backend_config_class(name)` to retrieve the declaration for form rendering; backends without a declaration have no configuration items |
-| Translation Declaration | Backends declare translation keys with the class attribute `I18nClass` (subclass of `BaseI18n`), which are automatically registered on registration—keys without an explicit `key` use the path `core.storage.cfg.<registered name>.<attribute name>`, and the i18n domain is `storage.<registered name>`; `ConfigClass` field descriptions reference keys declared here (same as the module's `I18nClass` declaration method) |
-| Unregistered Backend | Errors are reported and the currently available backends are listed |
+| Register / 注册 | External packages call `register_storage_backend(name, cls)` during module import; use `ErisPulse.storage.backend` to specify the registered name to enable it |
+| Discovery / 发现 | External packages declare entry-points group `erispulse.driver.storage` (driver layer naming convention: second field driver, third field category; old group `erispulse.storage.backends` is compatible for scanning) in `pyproject.toml`, and the framework scans and loads before creating storage instances |
+| Driver Declaration / 驱动声明 | Dialects declare the driver import name via `driver_module` (empty string means no dependency, built-in driver). **Driver dependencies are declared in the backend package's own `pyproject.toml` and installed with the package**—the framework does not install any dependencies at runtime, and will report an error and provide installation instructions if dependencies are missing |
+| Capability Declaration / 能力声明 | Backends declare capabilities via class attributes, which the framework uses for routing: `_SUPPORTS_THREAD_BRIDGE` (true for concurrent backends, sync-in-async runs through a bounded thread pool), `_SUPPORTS_CONN_ROUTING` (synchronous transaction connection routing) |
+| Configuration Declaration / 配置声明 | Backends declare configuration items via the class attribute `ConfigClass` (a subclass of `BaseConfig`), with the configuration section being `ErisPulse.storage.<registered name>`: the framework uses this to fill default values, generate backend sections in `config.full.example`, and render forms in the panel and CLI via `get_backend_schema(name)` / `get_backend_config_class(name)`; backends without a declaration have no configuration items |
+| Translation Declaration / 翻译声明 | Backends declare translation keys via the class attribute `I18nClass` (a subclass of `BaseI18n`), which are automatically registered upon registration—keys without an explicit `key` are taken from the path `core.storage.cfg.<registered name>.<attribute name>`, and the i18n domain is `storage.<registered name>`; `ConfigClass` field descriptions reference keys declared here (consistent with the module's `I18nClass` declaration method) |
+| Unregistered Backend / 未注册的后端 | Error is reported and a list of available backends is shown |
 
-The built-in backends also follow this registry (sqlite / mysql / postgres are self-registered on import), and external backends have the same status as built-in backends. The registered name must match the dialect name (`dialect.name`): backends read their own configuration section by dialect name.
+The built-in backends also follow this registration system (`sqlite` / `mysql` / `postgres` are self-registered upon import), and external backends have the same status as built-in backends. The registered name must match the dialect name (`dialect.name`): backends read their own configuration section by dialect name.
 
 ## Custom SQL Backend
 
