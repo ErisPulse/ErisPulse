@@ -1726,6 +1726,14 @@ MODULE_ENTRY_POINT_GROUP: Final[str] = "erispulse.module"
 # 使用位置: loaders/adapter.py / finders/adapter.py / CLI/commands/create.py / CLI/commands/types.py
 ADAPTER_ENTRY_POINT_GROUP: Final[str] = "erispulse.adapter"
 
+# 存储驱动入口点组名（驱动层命名规范：第二字段 driver，第三字段类目）。
+# 使用位置: Core/storage/__init__.py _load_entrypoint_backends
+STORAGE_DRIVER_ENTRY_POINT_GROUP: Final[str] = "erispulse.driver.storage"
+
+# 存储后端旧入口点组名（兼容扫描，新包一律用 STORAGE_DRIVER_ENTRY_POINT_GROUP）。
+# 使用位置: Core/storage/__init__.py _load_entrypoint_backends
+STORAGE_LEGACY_ENTRY_POINT_GROUP: Final[str] = "erispulse.storage.backends"
+
 # WebSocket 正常关闭码（RFC 6455）。
 WS_CLOSE_NORMAL: Final[int] = 1000
 
@@ -1777,6 +1785,8 @@ __all__ = [
     "SCOPE_DEFAULT_CACHE_SIZE",
     "ADAPTER_ENTRY_POINT_GROUP",
     "MODULE_ENTRY_POINT_GROUP",
+    "STORAGE_DRIVER_ENTRY_POINT_GROUP",
+    "STORAGE_LEGACY_ENTRY_POINT_GROUP",
     "PYPI_PACKAGE_JSON_URL_TEMPLATE",
     "DEFAULT_COMMAND_BLOCK",
     "DEFAULT_WAIT_REPLY_BLOCK",

@@ -82,12 +82,12 @@ Finder 的发现协议就是 Python 的 entry-points：任何已安装的包在 
 |------|--------|----------|
 | `erispulse.adapter` | `AdapterFinder`（加载期读取） | 适配器类 |
 | `erispulse.module` | `ModuleFinder`（加载期读取） | 模块类 |
-| `erispulse.storage.backends` | `create_storage()`（创建存储实例前扫描） | 存储后端类 |
+| `erispulse.driver.storage` | `create_storage()`（创建存储实例前扫描；旧组 `erispulse.storage.backends` 兼容扫描） | 存储后端类 |
 
 以自定义存储后端为例，包只需声明分组与导入路径：
 
 ```toml
-[project.entry-points."erispulse.storage.backends"]
+[project.entry-points."erispulse.driver.storage"]
 mydb = "my_erispulse_backend:MyStorage"
 ```
 
