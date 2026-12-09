@@ -252,7 +252,10 @@ class RouteGroup:
         :param prefix: str 路由前缀
         :param version: str | None 版本号 (可选, 如 "1")
         :param tags: list[str] | None API 文档标签 (可选)
-        :param middlewares: list | None 分组级中间件 (可选)
+        :param middlewares: list | None 分组级中间件 (可选)；元素为前置/后置
+                            中间件函数或 FuncMiddleware 实例，组内 HTTP 路由注册时
+                            按传入顺序登记到各路由完整路径；路由显式传入
+                            middlewares 时以路由级为准（替换而非合并）
         :param router: RouterManager | None 路由管理器实例
         :return: None 无返回值
         """
@@ -293,8 +296,8 @@ class RouteGroup:
         :param methods: list[str] | None HTTP 方法列表 (默认: ["POST"])
         :param kwargs: 可选路由参数，透传 :meth:`RouterManager.http`
                        (summary / description / tags / response_model /
-                       deprecated / rate_limit)；tags 与 middlewares
-                       未显式传入时自动补充分组值
+                       deprecated / rate_limit / middlewares)；tags 与 middlewares
+                       未显式传入时自动补充分组值，显式传入时以路由级为准
         :return: Callable 装饰器
         """
         resolved = self._resolve_path(path)
@@ -352,7 +355,8 @@ class RouteGroup:
 
         :param path: str 路由路径
         :param kwargs: WebSocket 注册参数：auth_handler (Callable 认证函数, 可选)、
-                       auto_accept (bool 是否自动 accept, 默认: True)
+                       auto_accept (bool 是否自动 accept, 默认: True)、
+                       track (bool 连接登记, 默认: True；False 时连接不登记进连接池)
         :return: Callable 装饰器
         """
         resolved = self._resolve_path(path)
@@ -1577,7 +1581,10 @@ class RouterManager:
         :param full_path: str 完整路由路径
         :param module_name: str 命名空间
         :param methods: list[str] | None HTTP 方法列表（默认: ["POST"]）
-        :param kwargs: 可选路由参数（summary / description / tags / response_model / deprecated / rate_limit，其余键忽略）
+        :param kwargs: 可选路由参数（summary / description / tags / response_model /
+                       deprecated / rate_limit / middlewares，其余键忽略）；
+                       middlewares 为前置/后置中间件函数或 FuncMiddleware 实例列表，
+                       按传入顺序登记到本路由完整路径（走既有路径中间件管线）
         :return: Callable 装饰器（注册路由后原样返回被装饰函数）
 
         {!--< internal-use >!--}
@@ -1606,6 +1613,14 @@ class RouterManager:
 
             self._track_owner_namespace(module_name)
 
+            middlewares = kwargs.get("middlewares")
+            if middlewares:
+                for item in middlewares:
+                    if isinstance(item, FuncMiddleware):
+                        self.add_middleware(item._before, item._after, full_path)
+                    else:
+                        self.middleware(full_path)(item)
+
             rate_limit = kwargs.get("rate_limit")
             if rate_limit:
                 self._apply_rate_limit(full_path, rate_limit)
@@ -1628,7 +1643,7 @@ class RouterManager:
 
         :param full_path: str 完整路由路径
         :param module_name: str 命名空间
-        :param kwargs: WebSocket 注册参数（auth_handler / auto_accept，其余键忽略）
+        :param kwargs: WebSocket 注册参数（auth_handler / auto_accept / track，其余键忽略）
         :return: Callable 装饰器（注册路由后原样返回被装饰函数）
 
         {!--< internal-use >!--}
@@ -1638,8 +1653,9 @@ class RouterManager:
         def decorator(func):
             auth_handler = kwargs.get("auth_handler")
             auto_accept = kwargs.get("auto_accept", DEFAULT_WS_AUTO_ACCEPT)
+            track = kwargs.get("track", True)
             self._register_ws_endpoint(
-                full_path, module_name, func, auth_handler, auto_accept
+                full_path, module_name, func, auth_handler, auto_accept, track
             )
             return func
 
@@ -1689,7 +1705,9 @@ class RouterManager:
         :param kwargs: 可选路由参数，支持键：rate_limit (str|dict 限流规则)、
                        summary (str API 摘要)、description (str API 描述)、
                        tags (list[str] API 标签)、response_model (type 响应模型)、
-                       deprecated (bool 是否废弃)
+                       deprecated (bool 是否废弃)、middlewares (list 路由级中间件，
+                       元素为前置/后置中间件函数或 FuncMiddleware 实例，
+                       按传入顺序登记到本路由完整路径)
         :return: Callable 装饰器
 
         :example:
@@ -1768,7 +1786,8 @@ class RouterManager:
         :param module_name_or_path: str 模块名称或 WebSocket 路径（单参形态）
         :param path: str | None WebSocket 路径（双参形态时传入）
         :param kwargs: WebSocket 注册参数：auth_handler (Callable 认证函数, 可选)、
-                       auto_accept (bool 是否自动 accept, 默认: True)
+                       auto_accept (bool 是否自动 accept, 默认: True)、
+                       track (bool 连接登记, 默认: True；False 时连接不登记进连接池)
         :return: Callable 装饰器
 
         {!--< tips >!--}
@@ -2181,7 +2200,7 @@ class RouterManager:
         path: str,
         handler: Callable[[WebSocket], Awaitable[Any]],
         auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None,
-        auto_accept: bool = True,
+        auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT,
         track: bool = True,
     ) -> None:
         """
@@ -2214,6 +2233,9 @@ class RouterManager:
         """
         取消注册WebSocket路由
 
+        有对象索引时按对象同一性精确删除并回收索引条目，
+        无索引条目时按 path 过滤兜底。
+
         :param module_name: str 模块名称
         :param path: str WebSocket路径
         :return: bool 是否成功取消注册
@@ -2229,13 +2251,25 @@ class RouterManager:
                 del ws_routes[full_path]
 
                 # 从 FastAPI 路由列表中移除对应的 WebSocket 路由
-                self.app.router.routes = [
-                    route
-                    for route in self.app.router.routes
-                    if not (
-                        isinstance(route, WebSocketRoute) and route.path == full_path
-                    )
-                ]
+                saved_ids = {
+                    id(r) for r in self._take_saved_routes(module_name, full_path, "ws")
+                }
+                if saved_ids:
+                    self.app.router.routes = [
+                        route
+                        for route in self.app.router.routes
+                        if not (
+                            isinstance(route, WebSocketRoute) and id(route) in saved_ids
+                        )
+                    ]
+                else:
+                    self.app.router.routes = [
+                        route
+                        for route in self.app.router.routes
+                        if not (
+                            isinstance(route, WebSocketRoute) and route.path == full_path
+                        )
+                    ]
                 return True
 
             logger.trace(
@@ -3555,6 +3589,38 @@ class RouterManager:
                 removed += 1
         return removed
 
+    def _clear_registration_state(self) -> None:
+        """
+        {!--< internal-use >!--}
+        清空服务端连接登记与路由 / 中间件 / 归属注册表
+
+        各步独立容错：单步失败记 warning 并继续后续步骤。
+        客户端出站连接不受影响（仅清 kind="server" / "sse"）。
+
+        :return: None 无返回值
+        {!--< /internal-use >!--}
+        """
+        steps: tuple[tuple[str, Callable[[], Any]], ...] = (
+            ("connections.server", lambda: connections.clear(kind="server")),
+            ("connections.sse", lambda: connections.clear(kind="sse")),
+            ("http_routes", self._http_routes.clear),
+            ("websocket_routes", self._websocket_routes.clear),
+            ("sse_routes", self._sse_routes.clear),
+            ("route_objects", self._route_objects.clear),
+            ("owner_namespaces", self._owner_namespaces.clear),
+            ("rate_limit_store", self._rate_limit_store.clear),
+            ("rate_limit_windows", self._rate_limit_windows.clear),
+            ("route_middlewares", self._route_middlewares.clear),
+            ("global_middlewares", self._global_middlewares.clear),
+            ("middleware_records", self._middleware_records.clear),
+            ("home_entries", self._home_entries.clear),
+        )
+        for name, step in steps:
+            try:
+                step()
+            except Exception as e:
+                logger.warning(f"router stop cleanup step failed ({name}): {e}")
+
     async def stop(self) -> None:
         """
         停止服务器并清理所有路由
@@ -3595,18 +3661,8 @@ class RouterManager:
         logger.debug(i18n.t("core.router.clearing_routes"))
         # 停止限流清理任务
         self._stop_rate_limit_cleanup()
-        # 服务端连接随服务器终止，清空其登记防止悬挂条目（客户端出站连接不受影响）
-        connections.clear(kind="server")
-        connections.clear(kind="sse")
-        self._http_routes.clear()
-        self._websocket_routes.clear()
-        self._owner_namespaces.clear()
-        self._rate_limit_store.clear()
-        self._rate_limit_windows.clear()
-        self._route_middlewares.clear()
-        self._global_middlewares.clear()
-        self._middleware_records.clear()
-        self._home_entries.clear()
+        # 服务端连接登记与注册表回收（含 SSE 记录与路由对象索引），各步独立容错
+        self._clear_registration_state()
         self._middleware_installed = False
 
         self.app.router.routes.clear()
