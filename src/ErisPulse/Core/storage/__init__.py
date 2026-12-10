@@ -168,31 +168,12 @@ def backend_config_defaults() -> "dict[str, dict]":
 
 
 def _load_entrypoint_backends() -> None:
-    """{!--< internal-use >!--} 经 DriverFinder 扫描驱动组与旧组并加载外部后端包（幂等）"""
+    """{!--< internal-use >!--} 经统一驱动发现扫描驱动组与旧组并加载外部后端包（幂等）"""
     global _ENTRYPOINTS_LOADED
     if _ENTRYPOINTS_LOADED:
         return
     _ENTRYPOINTS_LOADED = True
-    from ...finders.driver import DriverFinder
-
-    for ep in DriverFinder("storage").find_all():
-        try:
-            ep.load()
-        except Exception as e:
-            logger.warning(
-                i18n.t("core.storage.backend_plugin_failed", name=ep.name, error=e)
-            )
-    try:
-        legacy = importlib.metadata.entry_points(group=STORAGE_LEGACY_ENTRY_POINT_GROUP)
-    except Exception:
-        legacy = []
-    for ep in legacy:
-        try:
-            ep.load()
-        except Exception as e:
-            logger.warning(
-                i18n.t("core.storage.backend_plugin_failed", name=ep.name, error=e)
-            )
+    drivers.discover("storage", legacy_groups=(STORAGE_LEGACY_ENTRY_POINT_GROUP,))
 
 
 # 内置 sqlite 后端注册
