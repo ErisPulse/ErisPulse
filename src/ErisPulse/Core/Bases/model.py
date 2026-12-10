@@ -34,8 +34,8 @@ ErisPulse 数据模型层（ORM）—— 声明式模型与 Active Record CRUD
 9. 类型检查友好：条件入口（``where`` / ``count`` / ``delete_all`` /
    ``update_all`` 等）同时接受 ``Condition`` 与 ``bool``——字段按值类型注解
    （``age: int = Field(...)``）声明时，类访问比较（``User.age > 18``）在
-   类型检查器视角为 ``bool``（注解类型屏蔽描述符协议，SQLModel 同款的
-   "虚拟类型"现象），运行时实际产物是 :class:`Condition`；框架拒绝真
+   类型检查器视角为 ``bool``（注解类型屏蔽描述符协议），运行时实际产物是
+   :class:`Condition`；框架拒绝真
    ``bool`` 入参（无法编译为 SQL 条件）。IN 条件用 :meth:`Model.where_in`
    （``Field.in_`` 挂在运行时列表达式上，值注解风格下静态不可达）
 {!--< /tips >!--}
@@ -137,9 +137,8 @@ class Field:
 
         类体声明 ``name: str = Field(...)`` 的赋值侧类型检查：Field 是声明
         哨兵（类属性由 Model 机制消费、实例属性由 ``__init__`` 写入真实值），
-        哨兵本身与声明类型不匹配——返回 ``Any`` 让类型检查器跳过赋值侧检查
-        （pydantic v2 ``Field() -> Any`` 同款口径）；实例属性读取类型由
-        声明注解（``str`` / ``int``）提供。
+        哨兵本身与声明类型不匹配——返回 ``Any`` 让类型检查器跳过赋值侧检查；
+        实例属性读取类型由声明注解（``str`` / ``int``）提供。
         """
         return super().__new__(cls)
 
@@ -163,7 +162,30 @@ class Field:
         on_delete: str | None = None,
         auto_now_add: bool = False,
         auto_now: bool = False,
-    ):
+    ) -> None:
+        """
+        初始化字段声明
+
+        :param default: [Any] 默认值（未提供且非自增主键 → 必填 NOT NULL）
+        :param default_factory: [Any | None] 默认值工厂（default 未提供时调用取默认值）
+        :param primary_key: [bool] 是否主键（多个主键字段组成复合主键）
+        :param autoincrement: [bool] 是否自增主键（隐含 primary_key，单列主键专用）
+        :param max_length: [int | None] 字符串最大长度（生成 VARCHAR(n)，参与写入校验）
+        :param nullable: [bool] 是否允许 NULL（默认 False → NOT NULL）
+        :param index: [bool] 是否生成普通索引
+        :param unique: [bool] 是否唯一约束
+        :param choices: [list | tuple | None] 枚举选项（写入校验）
+        :param ge: [int | float | None] 数值下界（写入校验）
+        :param le: [int | float | None] 数值上界（写入校验）
+        :param description: [dict | None] 字段描述（i18n 字典格式，与配置类一致）
+        :param column_type: [str | None] 覆写 SQL 列类型定义（默认按类型注册表派生）
+        :param foreign_key: [str | None] 列级外键约束（``"表.列"``，如 ``"users.id"``）
+        :param on_delete: [str | None] 外键删除动作（``"CASCADE"`` / ``"SET NULL"`` /
+            ``"RESTRICT"`` / ``"NO ACTION"`` / ``"SET DEFAULT"``）
+        :param auto_now_add: [bool] 插入时自动写入当前时间戳（``time.time()`` 浮点纪秒）
+        :param auto_now: [bool] 插入与实例 ``save()`` 更新时均自动写入当前时间戳
+        :raises ValueError: ``on_delete`` 不在允许动作集合内时
+        """
         if autoincrement:
             primary_key = True
         action = (on_delete or "").strip().upper()
@@ -285,8 +307,7 @@ class Field:
         if self.default is not _UNSET and not self.autoincrement:
             parts.append(f"DEFAULT {self._sql_literal(self.default)}")
         if self.foreign_key:
-            # 关系映射基础（EPRFC-2026-001 阶段二）：列级外键约束
-            # 格式 "表.列"（如 "users.id"）→ REFERENCES users(id)
+            # 列级外键约束：格式 "表.列"（如 "users.id"）→ REFERENCES users(id)
             ref_table, _, ref_col = (self.foreign_key or "").partition(".")
             if ref_table and ref_col:
                 parts.append(f"REFERENCES {ref_table}({ref_col})")
@@ -338,7 +359,13 @@ class ColumnExpr:
     # __eq__ 被重载为条件构造（返回 Condition），本对象不支持哈希
     __hash__ = None  # type: ignore[assignment]
 
-    def __init__(self, column: str, category: str = "str"):
+    def __init__(self, column: str, category: str = "str") -> None:
+        """
+        绑定列名与类型类别
+
+        :param column: [str] 列名
+        :param category: [str] 类型类别（``python_type_category`` 口径，默认 ``"str"``）
+        """
         self.column = column
         self.category = category
 
@@ -379,7 +406,17 @@ class Condition:
         combinator: str | None = None,
         left: Condition | None = None,
         right: Condition | None = None,
-    ):
+    ) -> None:
+        """
+        构造条件节点（叶子比较或 AND-OR 组合）
+
+        :param column: [str | None] 叶子节点列名
+        :param op: [str | None] 比较运算符（``=`` / ``!=`` / ``>`` / ``>=`` / ``<`` / ``<=`` / ``IN``）
+        :param value: [Any] 比较值
+        :param combinator: [str | None] 组合运算符（``"AND"`` / ``"OR"``）
+        :param left: [Condition | None] 组合左子节点
+        :param right: [Condition | None] 组合右子节点
+        """
         self.column = column
         self.op = op
         self.value = value
@@ -481,7 +518,13 @@ class QuerySet(Generic[ModelT]):
     {!--< /internal-use >!--}
     """
 
-    def __init__(self, model: type[ModelT], condition: Condition | None = None):
+    def __init__(self, model: type[ModelT], condition: Condition | None = None) -> None:
+        """
+        绑定目标模型与初始条件
+
+        :param model: [type[ModelT]] 目标模型类
+        :param condition: [Condition | None] 初始查询条件（None 为无条件）
+        """
         self._model = model
         self._condition = condition
         self._order: list[str] = []
@@ -494,10 +537,22 @@ class QuerySet(Generic[ModelT]):
         return self
 
     def limit(self, n: int) -> Self:
+        """
+        限制返回行数（就地修改并返回自身）
+
+        :param n: [int] 最大返回行数
+        :return: [Self] 查询集自身
+        """
         self._limit = n
         return self
 
     def offset(self, n: int) -> Self:
+        """
+        设置结果偏移行数（就地修改并返回自身）
+
+        :param n: [int] 跳过的行数
+        :return: [Self] 查询集自身
+        """
         self._offset = n
         return self
 
@@ -611,7 +666,16 @@ class _RelatedMany(QuerySet[ModelT]):
     附带 ``create`` 自动回填本表主键到对方外键列
     """
 
-    def __init__(self, model: type[ModelT], condition: Condition | None, instance: Model, fk: str):
+    def __init__(self, model: type[ModelT], condition: Condition | None, instance: Model, fk: str) -> None:
+        """
+        {!--< internal-use >!--}
+        绑定 has-many 关系查询上下文
+
+        :param model: [type[ModelT]] 对方模型类
+        :param condition: [Condition | None] 外键等值条件
+        :param instance: [Model] 本表实例（``create`` 回填主键的来源）
+        :param fk: [str] 对方表外键列名
+        """
         super().__init__(model, condition)
         self._owner = instance
         self._fk = fk
@@ -670,7 +734,14 @@ class _RelatedOne(Generic[ModelT]):
 
     __slots__ = ("_query", "_short_circuit")
 
-    def __init__(self, query: QuerySet[ModelT], short_circuit: bool = False):
+    def __init__(self, query: QuerySet[ModelT], short_circuit: bool = False) -> None:
+        """
+        {!--< internal-use >!--}
+        绑定 belongs-to 单条查询
+
+        :param query: [QuerySet[ModelT]] 对方表查询集
+        :param short_circuit: [bool] 短路模式（await 直接返回 None，不发起查询）
+        """
         self._query = query
         self._short_circuit = short_circuit
 
@@ -716,7 +787,7 @@ class Relationship:
     {!--< /tips >!--}
     """
 
-    def __init__(self, related: str | type[Model], foreign_key: str):
+    def __init__(self, related: str | type[Model], foreign_key: str) -> None:
         """
         声明模型关系
 
@@ -752,8 +823,8 @@ class Relationship:
         related = self._related_model(host)
         fk = self._foreign_key
 
-        # 跨后端关系告警（方向四）：两侧模型绑定不同存储后端时，外键值
-        # 对不上会静默产生空/错误结果——尽早提醒
+        # 跨后端关系告警：两侧模型绑定不同存储后端时记录 warning
+        # （外键值可能不匹配，查询结果为空或不一致）
         try:
             _host_storage = host._get_storage()
             _related_storage = related._get_storage()
@@ -783,8 +854,7 @@ class Relationship:
             related_pk = related_pks[0]
             own_value = instance.__dict__.get(fk)
             if own_value is None:
-                # 外键为 None：对方主键不可能匹配，短路返回 None 不发起查询
-                # （docstring 承诺的行为；此前会执行一遍 pk IS NULL 查询）
+                # 外键为 None：短路返回 None，不发起查询
                 return _RelatedOne(
                     QuerySet(related, ColumnExpr(related_pk.name)._cond("=", None)),
                     short_circuit=True,
@@ -870,8 +940,7 @@ class Model:
         cls._unique_groups = cls._normalize_unique_together(
             getattr(cls, "__unique_together__", None)
         )
-        # 只认子类自身声明的 __tablename__（cls.__tablename__ 会取到父类已
-        # 固化的表名，导致子类静默共享父表）；未声明时按本类名 snake 派生
+        # 表名只取子类自身声明的 __tablename__；未声明时按本类名 snake_case 派生
         table = cls.__dict__.get("__tablename__") or _SNAKE_RE.sub("_", cls.__name__).lower()
         if not _IDENTIFIER_RE.fullmatch(table):
             raise ValueError(f"invalid table name: {table!r}")
@@ -952,7 +1021,13 @@ class Model:
 
     # ---- 实例化 ----
 
-    def __init__(self, **kwargs: Any):
+    def __init__(self, **kwargs: Any) -> None:
+        """
+        以字段关键字初始化实例（未提供的字段取 ``effective_default()``）
+
+        :param kwargs: [Any] 字段名到初始值的映射
+        :raises TypeError: 含未在模型中声明的字段名时
+        """
         for name, field_obj in self._fields.items():
             if name in kwargs:
                 setattr(self, name, kwargs.pop(name))
@@ -1124,14 +1199,13 @@ class Model:
         """
         existing = set(await storage.aGetTableColumns(cls.table_name()))
         if not existing:
-            return []  # 列举失败（存储未就绪等）：跳过迁移避免误加重复列
+            return []  # 列列举失败（存储未就绪等）时跳过迁移
         operations = []
         added: list[str] = []
         for name, field_obj in cls._fields.items():
             if name in existing or getattr(field_obj, "primary_key", False):
                 continue
-            # 自动迁移强制可空（存量行回填 NULL），经参数化生成 DDL
-            # （勿用字符串替换改写——列类型覆写可能包含任意子串）
+            # 迁移列强制可空（nullable_override=True），DDL 由 column_definition 生成
             ddl = field_obj.column_definition(nullable_override=True)
             operations.append(("add_column", (name, ddl)))
             added.append(name)
@@ -1160,9 +1234,9 @@ class Model:
 
         条件同时接受 ``bool`` 注解形态：字段按值类型注解（``age: int =
         Field(...)``）声明时，类访问比较（``User.age > 18``）在类型检查器视角
-        为 ``bool``，运行时实际产物是 :class:`Condition`（SQLModel 同款"虚拟
-        类型"边界）；运行时收到真 ``bool``（携带不了列信息、无法编译为 SQL）
-        时抛出 :exc:`TypeError`。IN 条件请用 :meth:`where_in`。
+        为 ``bool``，运行时实际产物是 :class:`Condition`；运行时收到真
+        ``bool``（携带不了列信息、无法编译为 SQL）时抛出 :exc:`TypeError`。
+        IN 条件请用 :meth:`where_in`。
         """
         return QuerySet(cls, _combine(conditions))
 
@@ -1244,9 +1318,8 @@ class Model:
             if field_obj.autoincrement and value is None:
                 continue
             if value is None:
-                # 声明了非 None 运行默认值：客户端应用后随 INSERT 提交，保证
-                # 插入后实例与行一致（省列交 DB 默认会让实例 __dict__ 停留在
-                # None）；仅可空 / 无默认时才省列交数据库 NULL 默认
+                # 值为 None 且存在非 None 运行默认值：应用默认值并随 INSERT 写入；
+                # 仅可空 / 无默认时省列交数据库 NULL 默认
                 fallback = field_obj.effective_default()
                 if fallback is not None:
                     setattr(instance, name, fallback)
@@ -1258,7 +1331,7 @@ class Model:
 
         if not cols:
             # 全默认行（所有可写列均缺省）：空列 INSERT 各后端语法不一
-            # （sqlite/pg 的 DEFAULT VALUES、mysql 的 () VALUES ()），统一显式 NULL 最稳
+            # （sqlite/pg 的 DEFAULT VALUES、mysql 的 () VALUES ()），统一显式写 NULL
             for name, field_obj in cls._fields.items():
                 if field_obj.autoincrement:
                     continue
@@ -1461,9 +1534,7 @@ class Model:
         return int(await storage._execute_query("dml", sql, [v for _, v in pk_values]))
 
 
-# 条件入口的 bool 拒绝文案：字段按值类型注解声明时，比较表达式在类型检查器
-# 视角为 bool（虚拟类型），运行时产物必为 Condition——运行时收到真 bool 只
-# 可能来自误用的普通布尔值（携带不了列信息、无法编译为 SQL 条件）
+# 条件入口的 bool 拒绝文案（真 bool 不携带列信息，无法编译为 SQL 条件）
 _BOOL_CONDITION_ERROR = (
     "query condition must be an inline column comparison "
     "(e.g. User.where(User.age > 18)), not a plain bool: "
