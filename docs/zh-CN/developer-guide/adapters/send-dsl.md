@@ -48,7 +48,7 @@ flowchart LR
 
 ### 基本方法（基类内置）
 
-以下标准方法已由 `SendDSL` 基类内置实现，**默认委托给 `Raw_ob12`**，适配器子类无需重复实现即可直接使用，且 IDE 能补全：
+以下标准方法已由 `SendDSL` 基类内置实现，适配器子类无需重复实现即可直接使用，且 IDE 能补全。文本 / 位置直接委托 `Raw_ob12`；媒体四方法经媒体中间层（见下节）。
 
 | 方法名 | 说明 | 返回值 |
 |--------|------|---------|
@@ -58,6 +58,18 @@ flowchart LR
 | `Video(file: bytes \| str)` | 发送视频 | `asyncio.Task` |
 | `File(file: bytes \| str, filename: str = None)` | 发送文件 | `asyncio.Task` |
 | `Location(latitude: float, longitude: float, title: str = "", content: str = "")` | 发送位置消息（OneBot12 `location` 段） | `asyncio.Task` |
+
+### 媒体源与文件映射边界
+
+`Image` / `Voice` / `Video` / `File` 的 `file` 接受四种源：URL、本地路径、二进制、`ep:` 框架 file_id（`sdk.file` 或 `upload_file` 兜底签发）。
+
+文件子系统只持有 **id 到具体资源的映射**（store / resolve），不参与发送编排：
+
+1. 基类默认发 `data.file` 直传扩展段；`ep:` 源经 `sdk.file.resolve` 归一为本地资源后入段
+2. `ep:` 解析失败返回 `10001` 失败响应、不发起发送；URL / 路径 / 二进制原样透传
+3. 上传与平台媒体语义归适配器：要发 OB12 基线 `file_id` 资源段的适配器自行实现 `upload_file` 与转换器消费，或覆盖标准发送方法
+
+业务代码不接触平台 file_id：平台 id 只在签发它的适配器域内有效，`ep:` id 只在框架域内有效。
 
 适配器可覆盖单个标准方法以提供平台特定逻辑：
 
