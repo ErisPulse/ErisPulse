@@ -109,11 +109,11 @@ class BaseHttpResponse:
         """
         raise NotImplementedError
 
-    async def json(self, **kwargs) -> Any:
+    async def json(self, **kwargs: Any) -> Any:
         """
         解析响应体为 JSON
 
-        :param kwargs: 传递给解析器的额外参数
+        :param kwargs: [Any] 传递给解析器的额外参数
         :return: Any 解析后的数据
         """
         raise NotImplementedError
@@ -142,15 +142,15 @@ class BaseClientWebSocket(WebSocketConnectionBase):
 
     def __init__(
         self,
-        ws,
+        ws: Any,
         *,
         connection_id: str = "",
         namespace: str = "",
         owner: str = "",
         kind: str = "client",
-    ):
+    ) -> None:
         """
-        :param ws: object 底层框架 WebSocket 对象
+        :param ws: [Any] 底层框架 WebSocket 对象
         :param connection_id: str 连接池分配的连接 id（未登记时为空串）
         :param namespace: str 服务端路由命名空间（客户端出站连接为空）
         :param owner: str 归属 owner（模块名 / 平台名），拥有关闭权
