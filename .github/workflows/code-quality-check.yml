@@ -164,7 +164,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install project dependencies
-        run: uv sync --extra test
+        run: uv sync --extra test --extra mysql --extra postgres
 
       - name: Run tests
         id: pytest-check
@@ -321,7 +321,7 @@ jobs:
           enable-cache: true
 
       - name: Install project dependencies
-        run: uv sync --extra test
+        run: uv sync --extra test --extra mysql --extra postgres
 
       - name: Run integration tests
         run: uv run pytest tests/integration -p no:cacheprovider -n auto --tb=short -q --no-cov
