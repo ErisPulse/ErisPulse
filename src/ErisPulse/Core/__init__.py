@@ -89,6 +89,7 @@ from .scope import scope, ScopeManager
 from .text_match import compile_entry_matcher, compile_text_matcher, extract_text
 from .transcript import transcript, TranscriptManager
 from .records import records, RecordsManager
+from .drivers import drivers, DriverRegistry
 
 from . import Event
 from .Event.message_builder import MessageBuilder
@@ -230,6 +231,8 @@ __all__ = [
     "storage",  # 存储模块单例
     "transcript",  # 会话收件箱模块单例
     "records",  # 事件台账模块单例
+    "drivers",  # 统一驱动注册表单例
+    "DriverRegistry",  # 驱动注册表类
     "PollingAdapter",  # 轮询型适配器半成品基类
     "AccountAdapter",    "ACCOUNT_CONNECTING",
     "ACCOUNT_FAILED",

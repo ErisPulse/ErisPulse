@@ -23,7 +23,6 @@ TTL 过期惰性清理、原子写。后端注册表为框架内部接缝，不�
 
 import asyncio
 import hashlib
-import importlib.metadata
 import json
 import os
 import re

@@ -14,9 +14,11 @@ ErisPulse 发现器模块
 from .bases.finder import BaseFinder
 from .module import ModuleFinder
 from .adapter import AdapterFinder
+from .driver import DriverFinder
 
 __all__ = [
     "AdapterFinder",
     "BaseFinder",
+    "DriverFinder",
     "ModuleFinder",
 ]
