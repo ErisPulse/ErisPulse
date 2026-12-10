@@ -703,10 +703,10 @@ class ApiDSL:
         """
         上传文件到资源库（OB12 文件资源模型）
 
-        适配器声明原生文件能力（``_SUPPORTS_NATIVE_FILE = True``）时透传
-        适配器实现；否则由框架默认文件后端（``sdk.file``）存储，返回
-        ``ep:<sha256>`` 形态的 file_id（同内容同 id）。
-        ``ErisPulse.file.enabled = false`` 时回到适配器透传。
+        先透传适配器实现；适配器返回 ``10002 Unsupported Action`` 时由框架
+        默认文件后端（``sdk.file``）兜底存储，返回 ``ep:<sha256>`` 形态的
+        file_id（同内容同 id）。无需任何能力声明标记。
+        ``ErisPulse.file.enabled = false`` 时仅透传适配器。
 
         :param type: 上传方式（``url`` / ``path`` / ``data``）
         :param name: 文件名（如 ``foo.jpg``）
@@ -733,18 +733,21 @@ class ApiDSL:
         if sha256 is not None:
             params["sha256"] = sha256
         merged = self._merge_context(params)
-        if getattr(self._adapter, "_SUPPORTS_NATIVE_FILE", False) or not file_manager.enabled:
+        if not file_manager.enabled:
             return await self._api_call("upload_file", **merged)
-        return await self._api_call("upload_file", _default=self._upload_file_default, **merged)
+        response = await self._api_call("upload_file", **merged)
+        if isinstance(response, dict) and response.get("retcode") == RETCODE_NOT_IMPLEMENTED:
+            return await self._upload_file_default(merged)
+        return response
 
     async def get_file(self, file_id: str, type: str = "url") -> dict[str, Any]:
         """
         从资源库获取文件（OB12 文件资源模型）
 
         ``ep:`` 前缀的框架 file_id 由框架默认文件后端解析（不论当前适配器）；
-        平台原生 id 透传产生它的适配器实现，适配器未声明原生文件能力时
-        返回 10002。不支持指定获取方式时返回 10004（不产出不可访问的
-        URL / 路径；框架本地后端支持 ``path`` / ``data``）。
+        平台原生 id 透传产生它的适配器实现，适配器不支持时返回 10002
+        （框架无法解析平台 id，不兜底）。不支持指定获取方式时返回 10004
+        （不产出不可访问的 URL / 路径；框架本地后端支持 ``path`` / ``data``）。
 
         :param file_id: 文件 ID
         :param type: 获取方式（``url`` / ``path`` / ``data``），默认 ``url``
@@ -758,16 +761,7 @@ class ApiDSL:
         merged = self._merge_context({"file_id": fid, "type": type})
         if fid.startswith(FILE_ID_PREFIX):
             return await self._api_call("get_file", _default=self._get_file_default, **merged)
-        if getattr(self._adapter, "_SUPPORTS_NATIVE_FILE", False):
-            return await self._api_call("get_file", **merged)
-
-        async def _unsupported(params: dict[str, Any]) -> dict[str, Any]:
-            return self._adapter.make_error(
-                retcode=RETCODE_NOT_IMPLEMENTED,
-                message=i18n.t("core.file.action_unsupported", action="get_file"),
-            )
-
-        return await self._api_call("get_file", _default=_unsupported, **merged)
+        return await self._api_call("get_file", **merged)
 
     async def _upload_file_default(self, params: dict[str, Any]) -> dict[str, Any]:
         """

@@ -34,6 +34,8 @@ class _PlainAdapter(BaseAdapter):
 
     async def call_api(self, endpoint: str, **params):
         self.calls.append((endpoint, params))
+        if endpoint in ("upload_file", "get_file"):
+            return self.make_error(retcode=10002, message="unsupported")
         return self.make_response(data={"echo": endpoint})
 
     async def start(self) -> None:
@@ -44,9 +46,8 @@ class _PlainAdapter(BaseAdapter):
 
 
 class _NativeAdapter(_PlainAdapter):
-    """声明原生文件能力的适配器（透传守护）"""
+    """原生文件能力适配器（call_api 返回成功即透传，无需声明标记）"""
 
-    _SUPPORTS_NATIVE_FILE = True
     _platform = "native"
 
     async def call_api(self, endpoint: str, **params):
@@ -92,7 +93,7 @@ class TestUploadResolveLoop:
         assert r["status"] == "ok"
         fid = r["data"]["file_id"]
         assert fid == "ep:" + hashlib.sha256(payload).hexdigest()
-        assert plain.calls == []  # 默认实现不触适配器 call_api
+        assert plain.calls and plain.calls[0][0] == "upload_file"  # 先试适配器，10002 后兜底
 
         g = await plain.Api.get_file(fid, "data")
         assert g["status"] == "ok"
@@ -202,7 +203,7 @@ class TestRouting:
         r = await plain.Api.get_file("platform_abc", "url")
         assert r["status"] == "failed"
         assert r["retcode"] == 10002
-        assert plain.calls == []
+        assert plain.calls[-1][0] == "get_file"
 
     async def test_ep_id_resolved_even_on_native_adapter(self, file_cfg, native):
         r = await file_manager.store(type="data", name="e.bin", data=b"ep-native")
@@ -243,7 +244,7 @@ class TestRouting:
         file_cfg["enabled"] = False
         r = await plain.Api.upload_file(type="data", name="x", data=b"off")
         assert plain.calls[-1][0] == "upload_file"
-        assert r["data"] == {"echo": "upload_file"}
+        assert r["retcode"] == 10002  # 禁用时不兜底，返回适配器自身结果
         fid = "ep:" + hashlib.sha256(b"off").hexdigest()
         g = await plain.Api.get_file(fid, "data")
         assert g["status"] == "failed"
