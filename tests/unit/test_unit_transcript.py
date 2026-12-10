@@ -259,7 +259,14 @@ class TestBufferedFlush:
             if not transcript._buffer:
                 break
         assert len(transcript._buffer) == 0
-        assert [m["text"] for m in transcript.get(evt, 10)] == ["auto1"]
+        # 落盘经异步存储桥，缓冲清空与读可见之间存在调度间隙
+        texts: list = []
+        for _ in range(100):
+            texts = [m["text"] for m in transcript.get(evt, 10)]
+            if texts:
+                break
+            await asyncio.sleep(0.1)
+        assert texts == ["auto1"]
 
     def test_aflush_empty_is_noop(self, temp_sm):
         assert asyncio.run(transcript.aflush()) == 0
