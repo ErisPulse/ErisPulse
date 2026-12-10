@@ -34,18 +34,23 @@ async def test_created_and_deleted_events_fire(tmp_path):
     observer.schedule(rec, str(tmp_path), recursive=False)
     observer.start()
     try:
+        # FS 通知在负载 runner 下延迟抖动，用 deadline 轮询替代固定等待窗
+        async def _until(pred) -> bool:
+            for _ in range(100):
+                if pred():
+                    return True
+                await asyncio.sleep(0.05)
+            return False
+
         target = tmp_path / "new_mod.py"
         target.write_text("x = 1\n", encoding="utf-8")
-        await asyncio.sleep(0.2)
-        assert any(p.endswith("new_mod.py") for p in rec.created)
+        assert await _until(lambda: any(p.endswith("new_mod.py") for p in rec.created))
 
         target.write_text("x = 2\n", encoding="utf-8")
-        await asyncio.sleep(0.2)
-        assert any(p.endswith("new_mod.py") for p in rec.modified)
+        assert await _until(lambda: any(p.endswith("new_mod.py") for p in rec.modified))
 
         target.unlink()
-        await asyncio.sleep(0.2)
-        assert any(p.endswith("new_mod.py") for p in rec.deleted)
+        assert await _until(lambda: any(p.endswith("new_mod.py") for p in rec.deleted))
     finally:
         observer.stop()
         observer.join()
