@@ -37,23 +37,26 @@ def test_driver_group_constants_declared():
 
 
 def test_scan_covers_driver_and_legacy_groups(scan_env, monkeypatch):
-    from ErisPulse.finders.driver import DriverFinder
+    drivers_mod = importlib.import_module("ErisPulse.Core.drivers")
 
     seen = []
     monkeypatch.setattr(
-        DriverFinder, "find_all", lambda self: seen.append(self.category) or []
+        drivers_mod.drivers, "discover", lambda cat, legacy_groups=(): seen.append((cat, legacy_groups))
     )
     storage_pkg._load_entrypoint_backends()
-    assert "storage" in seen  # 主组经 DriverFinder("storage")
-    assert "erispulse.storage.backends" in scan_env  # 旧组兼容扫描
+    assert seen and seen[0][0] == "storage"
+    assert "erispulse.storage.backends" in seen[0][1]
 
 
 def test_driver_group_entrypoint_loaded(scan_env, monkeypatch):
-    from ErisPulse.finders.driver import DriverFinder
+    drivers_mod = importlib.import_module("ErisPulse.Core.drivers")
 
     ep = MagicMock()
     ep.name = "fake-driver-backend"
-    monkeypatch.setattr(DriverFinder, "find_all", lambda self: [ep])
+    monkeypatch.setattr(
+        drivers_mod._metadata, "entry_points",
+        lambda group: [ep] if group == "erispulse.driver.storage" else [],
+    )
     storage_pkg._load_entrypoint_backends()
     ep.load.assert_called_once()
 

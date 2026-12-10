@@ -23,6 +23,7 @@ TTL 过期惰性清理、原子写。后端注册表为框架内部接缝，不�
 
 import asyncio
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -562,8 +563,7 @@ class FileManager:
 
     async def _download(self, url: str, headers: dict[str, str] | None) -> bytes:
         """{!--< internal-use >!--} 经框架 HTTP 客户端下载 URL 内容（非 2xx / 客户端异常转 FileError）"""
-        from . import client
-
+        client = importlib.import_module("ErisPulse.Core").client
         try:
             resp = await client.get(url, headers=headers, timeout=FILE_DOWNLOAD_TIMEOUT_SECS)
             if resp.status >= 400:
