@@ -30,6 +30,7 @@ import re
 import tempfile
 import threading
 import time
+import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, is_dataclass
 from pathlib import Path
@@ -46,6 +47,8 @@ from .constants import (
     DEFAULT_FILE_QUOTA_MB,
     DEFAULT_FILE_TTL_HOURS,
     FILE_DOWNLOAD_TIMEOUT_SECS,
+    FILE_FRAG_MAX_SESSIONS,
+    FILE_FRAG_SESSION_TTL_SECS,
     FILE_ID_PREFIX,
 )
 from .i18n import i18n
@@ -441,6 +444,8 @@ class FileManager:
     def __init__(self) -> None:
         """初始化文件管理器（无 I/O；后端在首次操作时实例化）"""
         self._backend_instance: BaseFileBackend | None = None
+        self._frag_sessions: dict[str, dict[str, Any]] = {}
+        self._frag_lock = threading.Lock()
 
     @property
     def enabled(self) -> bool:
@@ -513,6 +518,135 @@ class FileManager:
         :raises FileError: 后端不可用
         """
         return await self._backend().cleanup()
+
+    def frag_prepare(self, name: str, total_size: int) -> str:
+        """
+        创建分片上传会话并返回会话 id
+
+        :param name: 文件名
+        :param total_size: 完整文件大小（字节）
+        :return: 会话 id（``epfrag:<hex>``，仅供 transfer / finish 使用）
+        :raises FileError: 后端禁用
+        :raises ValueError: name 为空或 total_size 为负
+        """
+        if not self.enabled:
+            raise FileError(i18n.t("core.file.disabled"))
+        if not str(name):
+            raise ValueError("upload_file_fragmented requires a non-empty name")
+        if int(total_size) < 0:
+            raise ValueError("total_size must be non-negative")
+        with self._frag_lock:
+            self._evict_frag_sessions()
+            if len(self._frag_sessions) >= FILE_FRAG_MAX_SESSIONS:
+                oldest = min(self._frag_sessions, key=lambda k: self._frag_sessions[k]["created"])
+                del self._frag_sessions[oldest]
+            session = "epfrag:" + uuid.uuid4().hex
+            self._frag_sessions[session] = {
+                "name": str(name),
+                "total_size": int(total_size),
+                "buf": bytearray(),
+                "created": time.time(),
+            }
+        return session
+
+    def frag_transfer(self, session: str, offset: int, data: bytes) -> None:
+        """
+        向分片会话按偏移追加一片（偏移须与已接收字节连续）
+
+        :param session: prepare 返回的会话 id
+        :param offset: 本次分片字节偏移
+        :param data: 本次分片数据
+        :raises FileError: 会话未知/过期、偏移不连续、超出声明总大小
+        """
+        with self._frag_lock:
+            sess = self._frag_session(session)
+            received = len(sess["buf"])
+            if int(offset) != received:
+                raise FileError(
+                    i18n.t("core.file.frag_offset_invalid", offset=offset, received=received)
+                )
+            sess["buf"].extend(data)
+            if len(sess["buf"]) > sess["total_size"]:
+                raise FileError(
+                    i18n.t(
+                        "core.file.frag_size_mismatch",
+                        actual=len(sess["buf"]),
+                        expected=sess["total_size"],
+                    )
+                )
+
+    async def frag_finish(self, session: str, sha256: str) -> str:
+        """
+        结束分片会话：校验总大小与 SHA256 后存储并签发框架 file_id
+
+        :param session: prepare 返回的会话 id
+        :param sha256: 整个文件的 SHA256（全小写十六进制）
+        :return: 框架 file_id（``ep:<sha256>``）
+        :raises FileError: 会话未知/过期、总大小不符、校验和不匹配、存储失败
+        """
+        with self._frag_lock:
+            sess = self._frag_session(session)
+            if len(sess["buf"]) != sess["total_size"]:
+                raise FileError(
+                    i18n.t(
+                        "core.file.frag_size_mismatch",
+                        actual=len(sess["buf"]),
+                        expected=sess["total_size"],
+                    )
+                )
+            payload = bytes(sess["buf"])
+            name = sess["name"]
+            del self._frag_sessions[session]
+        return await self.store(type="data", name=name, data=payload, sha256=sha256)
+
+    async def frag_get_prepare(self, file_id: str) -> "dict[str, Any]":
+        """
+        分片下载准备：返回框架文件的 name / total_size / sha256
+
+        :param file_id: 框架 file_id（``ep:<sha256>``）
+        :return: ``{name, total_size, sha256}``
+        :raises FileError: 后端禁用 / 非框架 id
+        :raises FileNotFoundError: file_id 未登记或已被清理
+        """
+        info = await self.resolve(file_id, "data")
+        return {"name": info["name"], "total_size": len(info["data"]), "sha256": info["sha256"]}
+
+    async def frag_get_transfer(self, file_id: str, offset: int, size: int) -> bytes:
+        """
+        分片下载传输：按偏移取一片（最后一片可小于 size）
+
+        :param file_id: 框架 file_id
+        :param offset: 字节偏移
+        :param size: 本次请求字节数
+        :return: 本次分片字节
+        :raises FileError: 后端禁用 / 非框架 id / 偏移越界
+        :raises FileNotFoundError: file_id 未登记或已被清理
+        """
+        info = await self.resolve(file_id, "data")
+        payload = info["data"]
+        start = int(offset)
+        if start < 0 or start > len(payload):
+            raise FileError(
+                i18n.t("core.file.frag_offset_invalid", offset=start, received=len(payload))
+            )
+        return payload[start : start + max(0, int(size))]
+
+    def _frag_session(self, session: str) -> "dict[str, Any]":
+        """{!--< internal-use >!--} 取未过期分片会话（调用方持锁）"""
+        self._evict_frag_sessions()
+        sess = self._frag_sessions.get(str(session))
+        if sess is None:
+            raise FileError(i18n.t("core.file.frag_session_unknown", session=session))
+        return sess
+
+    def _evict_frag_sessions(self) -> None:
+        """{!--< internal-use >!--} 淘汰过期分片会话（调用方持锁）"""
+        now = time.time()
+        expired = [
+            k for k, v in self._frag_sessions.items() if now - v["created"] > FILE_FRAG_SESSION_TTL_SECS
+        ]
+        for key in expired:
+            del self._frag_sessions[key]
 
     def _backend(self) -> BaseFileBackend:
         """{!--< internal-use >!--} 取默认文件后端实例（首次调用时从注册表实例化）"""

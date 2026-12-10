@@ -816,7 +816,7 @@ class ApiDSL:
 
     async def upload_file_fragmented_prepare(self, name: str, total_size: int) -> dict[str, Any]:
         """
-        分片上传 · 准备阶段（OB12 文件资源模型，委托适配器实现）
+        分片上传 · 准备阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
         分片上传三步：``prepare`` → ``transfer``（循环，逐片调用）→ ``finish``。
         本方法为第一阶段，创建传输会话并返回 ``file_id``（后续阶段使用）。
@@ -829,14 +829,15 @@ class ApiDSL:
         >>> r = await adapter.Api.upload_file_fragmented_prepare("foo.jpg", 1048576)
         >>> file_id = r["data"]["file_id"]
         """
-        return await self._api_call(
-            "upload_file_fragmented",
-            **self._merge_context({"stage": "prepare", "name": name, "total_size": int(total_size)}),
-        )
+        merged = self._merge_context({"stage": "prepare", "name": name, "total_size": int(total_size)})
+        response = await self._api_call("upload_file_fragmented", **merged)
+        if response.get("retcode") == RETCODE_NOT_IMPLEMENTED:
+            return await self._upload_file_fragmented_default(merged)
+        return response
 
     async def upload_file_fragmented_transfer(self, file_id: str, offset: int, data: bytes) -> dict[str, Any]:
         """
-        分片上传 · 传输阶段（OB12 文件资源模型，委托适配器实现）
+        分片上传 · 传输阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
         将文件按字节偏移逐片写入：``offset`` 从 0 开始，每片长度为 ``len(data)``。
 
@@ -849,14 +850,17 @@ class ApiDSL:
         >>> await adapter.Api.upload_file_fragmented_transfer(file_id, 0, chunk)
         >>> await adapter.Api.upload_file_fragmented_transfer(file_id, len(chunk), next_chunk)
         """
-        return await self._api_call(
-            "upload_file_fragmented",
-            **self._merge_context({"stage": "transfer", "file_id": file_id, "offset": int(offset), "data": data}),
+        merged = self._merge_context(
+            {"stage": "transfer", "file_id": file_id, "offset": int(offset), "data": data}
         )
+        response = await self._api_call("upload_file_fragmented", **merged)
+        if response.get("retcode") == RETCODE_NOT_IMPLEMENTED:
+            return await self._upload_file_fragmented_default(merged)
+        return response
 
     async def upload_file_fragmented_finish(self, file_id: str, sha256: str) -> dict[str, Any]:
         """
-        分片上传 · 完成阶段（OB12 文件资源模型，委托适配器实现）
+        分片上传 · 完成阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
         :param file_id: prepare 阶段返回的文件 ID
         :param sha256: **整个文件**的 SHA256（全小写十六进制）
@@ -865,14 +869,15 @@ class ApiDSL:
         :example:
         >>> await adapter.Api.upload_file_fragmented_finish(file_id, sha256_hex)
         """
-        return await self._api_call(
-            "upload_file_fragmented",
-            **self._merge_context({"stage": "finish", "file_id": file_id, "sha256": sha256}),
-        )
+        merged = self._merge_context({"stage": "finish", "file_id": file_id, "sha256": sha256})
+        response = await self._api_call("upload_file_fragmented", **merged)
+        if response.get("retcode") == RETCODE_NOT_IMPLEMENTED:
+            return await self._upload_file_fragmented_default(merged)
+        return response
 
     async def get_file_fragmented_prepare(self, file_id: str) -> dict[str, Any]:
         """
-        分片下载 · 准备阶段（OB12 文件资源模型，委托适配器实现）
+        分片下载 · 准备阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
         分片下载两步：``prepare``（获取文件元信息）→ ``transfer``（循环取片）。
 
@@ -883,13 +888,15 @@ class ApiDSL:
         >>> r = await adapter.Api.get_file_fragmented_prepare("file_abc")
         >>> meta = r["data"]
         """
-        return await self._api_call(
-            "get_file_fragmented", **self._merge_context({"stage": "prepare", "file_id": file_id})
-        )
+        merged = self._merge_context({"stage": "prepare", "file_id": file_id})
+        response = await self._api_call("get_file_fragmented", **merged)
+        if response.get("retcode") == RETCODE_NOT_IMPLEMENTED:
+            return await self._get_file_fragmented_default(merged)
+        return response
 
     async def get_file_fragmented_transfer(self, file_id: str, offset: int, size: int) -> dict[str, Any]:
         """
-        分片下载 · 传输阶段（OB12 文件资源模型，委托适配器实现）
+        分片下载 · 传输阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
         按 ``offset`` 取一片，``size`` 为本次请求的字节数（最后一片可小于 size）。
 
@@ -903,10 +910,52 @@ class ApiDSL:
         ...     r = await adapter.Api.get_file_fragmented_transfer(file_id, offset, 65536)
         ...     offset += len(r["data"]["data"])
         """
-        return await self._api_call(
-            "get_file_fragmented",
-            **self._merge_context({"stage": "transfer", "file_id": file_id, "offset": int(offset), "size": int(size)}),
+        merged = self._merge_context(
+            {"stage": "transfer", "file_id": file_id, "offset": int(offset), "size": int(size)}
         )
+        response = await self._api_call("get_file_fragmented", **merged)
+        if response.get("retcode") == RETCODE_NOT_IMPLEMENTED:
+            return await self._get_file_fragmented_default(merged)
+        return response
+
+    async def _upload_file_fragmented_default(self, params: "dict[str, Any]") -> "dict[str, Any]":
+        """{!--< internal-use >!--} 分片上传的框架默认实现（会话缓冲 + 内容寻址存储）"""
+        stage = params.get("stage")
+        try:
+            if stage == "prepare":
+                session = file_manager.frag_prepare(params.get("name", ""), params.get("total_size", 0))
+                return self._adapter.make_response(data={"file_id": session})
+            if stage == "transfer":
+                file_manager.frag_transfer(
+                    params.get("file_id", ""), params.get("offset", 0), params.get("data", b"")
+                )
+                return self._adapter.make_response(data={})
+            if stage == "finish":
+                fid = await file_manager.frag_finish(params.get("file_id", ""), params.get("sha256", ""))
+                return self._adapter.make_response(data={"file_id": fid})
+        except (ValueError, FileError, FileNotFoundError) as e:
+            return self._adapter.make_error(retcode=RETCODE_BAD_REQUEST, message=str(e))
+        return self._adapter.make_error(
+            retcode=RETCODE_UNSUPPORTED_PARAM, message=f"unknown stage: {stage!r}"
+        )
+
+    async def _get_file_fragmented_default(self, params: "dict[str, Any]") -> "dict[str, Any]":
+        """{!--< internal-use >!--} 分片下载的框架默认实现（仅解析框架 ep: id）"""
+        fid = str(params.get("file_id", ""))
+        if not fid.startswith(FILE_ID_PREFIX):
+            return self._adapter.make_error(
+                retcode=RETCODE_NOT_IMPLEMENTED,
+                message=i18n.t("core.file.action_unsupported", action="get_file_fragmented"),
+            )
+        try:
+            if params.get("stage") == "prepare":
+                return self._adapter.make_response(data=await file_manager.frag_get_prepare(fid))
+            chunk = await file_manager.frag_get_transfer(
+                fid, params.get("offset", 0), params.get("size", 0)
+            )
+            return self._adapter.make_response(data={"data": chunk})
+        except (FileError, FileNotFoundError) as e:
+            return self._adapter.make_error(retcode=RETCODE_BAD_REQUEST, message=str(e))
 
     # ==================== 元（Meta）动作 ====================
 

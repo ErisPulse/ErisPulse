@@ -108,7 +108,7 @@
   - `收件箱` 入站消息的 OneBot12 原生消息段随记录保存（`meta.message`）：媒体段以 `file_id` 引用资源，平台扩展段原样保留，二进制载荷不入库
   - `CLI` 外部命令扩展：entry-points 组 `erispulse.cli.commands`，外部包声明 `Command` 子类安装后自动注册为 `epsdk` 子命令（内置命令发现保留）
   - `运行时` 统一驱动层：`Core/drivers.py` 按类目组织的驱动注册表 + `finders/driver.py` `DriverFinder(category)` + `loaders/driver.py` `DriverLoader`；存储注册表收敛为注册表类目视图（`erispulse.driver.<类目>`），门面 `sdk.drivers`
-  - `文件` OneBot12 文件模型框架默认可用：适配器无原生文件能力时 upload_file / get_file 由框架本地文件后端兜底（内容寻址去重、配额上限 + TTL 过期清理、原子写），签发 `ep:` 前缀 file_id 且跨适配器可解析；原生实现返回成功则照旧透传；发送媒体段（Image / Voice / Video / File）的 `ep:` 源经框架文件映射归一为本地资源，上传与平台媒体语义归适配器；新增 `sdk.file` 门面、`[ErisPulse.file]` 配置节；分片动作仍委托适配器实现
+  - `文件` OneBot12 文件模型框架默认可用：适配器无原生文件能力时 upload_file / get_file 由框架本地文件后端兜底（内容寻址去重、配额上限 + TTL 过期清理、原子写），签发 `ep:` 前缀 file_id 且跨适配器可解析；原生实现返回成功则照旧透传；发送媒体段（Image / Voice / Video / File）的 `ep:` 源经框架文件映射归一为本地资源，上传与平台媒体语义归适配器；新增 `sdk.file` 门面、`[ErisPulse.file]` 配置节；分片上传 / 下载同口径 10002 兜底（会话缓冲、偏移连续性与总大小校验、SHA256 校验后内容寻址存储）
 
 ### 变更
 
