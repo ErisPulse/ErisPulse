@@ -74,9 +74,9 @@ class HttpResponse(BaseHttpResponse):
 
     __slots__ = ("_body", "_body_read", "_released", "_response")
 
-    def __init__(self, response):
+    def __init__(self, response: Any) -> None:
         """
-        :param response: object 底层框架 Response 对象
+        :param response: [Any] 底层框架 Response 对象
         """
         self._response = response
         self._body: bytes | None = None
@@ -158,28 +158,52 @@ class HttpResponse(BaseHttpResponse):
         assert self._body is not None
         return self._body
 
-    async def _eager_read(self):
+    async def _eager_read(self) -> None:
+        """{!--< internal-use >!--} 预读响应体入缓存（不重复读取）"""
         if not self._body_read:
             self._body = await self._response.read()
             self._body_read = True
 
     async def text(self, encoding: str | None = None) -> str:
+        """
+        解码响应体为文本
+
+        :param encoding: [str | None] 指定编码；缺省用响应自身编码，再缺省 utf-8
+        :return: [str] 响应体文本
+        """
         if encoding:
             body = await self.read()
             return body.decode(encoding)
         body = await self.read()
         return body.decode(self._response.get_encoding() or "utf-8")
 
-    async def json(self, **kwargs) -> Any:
+    async def json(self, **kwargs: Any) -> Any:
+        """
+        解析响应体为 JSON
+
+        :param kwargs: [Any] 透传 json.loads 的关键字参数
+        :return: [Any] 解析结果
+        """
         import json as _json
 
         body = await self.read()
         return _json.loads(body, **kwargs)
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> HttpResponse:
+        """
+        异步上下文入口
+
+        :return: [HttpResponse] 自身
+        """
         return self
 
-    async def __aexit__(self, *args):
+    async def __aexit__(self, *args: Any) -> None:
+        """
+        异步上下文出口：释放底层响应连接（幂等）
+
+        :param args: [Any] 上下文异常信息（不使用）
+        :return: [None] 无返回值
+        """
         if not self._released:
             self._response.release()
             self._released = True
@@ -206,9 +230,9 @@ class ClientWebSocket(BaseClientWebSocket):
 
     __slots__ = ("_recv_lock",)
 
-    def __init__(self, ws):
+    def __init__(self, ws: Any) -> None:
         """
-        :param ws: aiohttp.ClientWebSocketResponse 底层 aiohttp WS 对象
+        :param ws: [Any] 底层 aiohttp WS 对象
         """
         super().__init__(ws)
         self._recv_lock = asyncio.Lock()
@@ -229,6 +253,8 @@ class ClientWebSocket(BaseClientWebSocket):
         发送文本消息
 
         :param data: str 文本内容
+        :return: [None] 无返回值
+        :raises WebSocketError: 连接已关闭
         """
         if self._ws.closed:
             raise WebSocketError(i18n.t("core.client.ws_closed"))
@@ -239,6 +265,8 @@ class ClientWebSocket(BaseClientWebSocket):
         发送二进制消息
 
         :param data: bytes 二进制内容
+        :return: [None] 无返回值
+        :raises WebSocketError: 连接已关闭
         """
         if self._ws.closed:
             raise WebSocketError(i18n.t("core.client.ws_closed"))
@@ -250,6 +278,8 @@ class ClientWebSocket(BaseClientWebSocket):
 
         :param data: Any 要序列化的数据
         :param mode: str 发送模式 ("text" 或 "binary") (默认: "text")
+        :return: [None] 无返回值
+        :raises WebSocketError: 连接已关闭
         """
         if self._ws.closed:
             raise WebSocketError(i18n.t("core.client.ws_closed"))
@@ -261,11 +291,13 @@ class ClientWebSocket(BaseClientWebSocket):
 
     # ---- Receive ----
 
-    def _convert_ws_msg(self, msg) -> WSMessage:
+    def _convert_ws_msg(self, msg: Any) -> WSMessage:
         """
         转换 aiohttp WSMessage 为 ErisPulse WSMessage
 
         {!--< internal-use >!--}
+        :param msg: [Any] aiohttp WSMessage
+        :return: [WSMessage] 统一消息对象
         {!--< /internal-use >!--}
         """
         import aiohttp
@@ -437,7 +469,7 @@ class Client(BaseClient):
         headers: dict[str, str] | None = None,
         user_agent: str | None = None,
         proxy: str | None = None,
-    ):
+    ) -> None:
         """
         :param timeout: float | None 请求总超时 (秒) (默认: 30)
         :param connect_timeout: float | None 连接超时 (秒) (默认: 10)
@@ -534,6 +566,11 @@ class Client(BaseClient):
             return self._session
 
     async def close(self) -> None:
+        """
+        关闭 HTTP 与 WebSocket 会话并清空引用（幂等）
+
+        :return: [None] 无返回值
+        """
         async with self._session_lock:
             old_session = self._session
             old_ws = self._ws_session
@@ -546,7 +583,7 @@ class Client(BaseClient):
 
     # ---- 核心请求方法 ----
 
-    def _build_form_data(self, data: Any, files: dict[str, Any]):
+    def _build_form_data(self, data: Any, files: dict[str, Any]) -> Any:
         """
         从 data 和 files 构建 multipart/form-data 请求体
 
@@ -1027,10 +1064,21 @@ class Client(BaseClient):
 
     # ---- 上下文管理 ----
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> Client:
+        """
+        异步上下文入口
+
+        :return: [Client] 自身
+        """
         return self
 
-    async def __aexit__(self, *args):
+    async def __aexit__(self, *args: Any) -> None:
+        """
+        异步上下文出口：关闭会话
+
+        :param args: [Any] 上下文异常信息（不使用）
+        :return: [None] 无返回值
+        """
         await self.close()
 
 
