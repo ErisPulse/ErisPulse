@@ -640,7 +640,12 @@ class RecordsManager:
             if since_ts is not None and float(r.get("ts") or 0.0) <= since_ts:
                 continue
             merged.append(r)
-        merged.sort(key=lambda r: float(r.get("ts") or 0.0))
+        merged.sort(
+            key=lambda r: (
+                float(r.get("ts") or 0.0),
+                r.get("id") if r.get("id") is not None else float("inf"),
+            )
+        )
         if limit > 0 and len(merged) > limit:
             merged = merged[-limit:]
         return merged
@@ -685,7 +690,7 @@ class RecordsManager:
         if self._ensure_table():
             try:
                 query: Any = storage.Table(RECORDS_TABLE).Select(
-                    "kind", "direction", "platform", "name", "status",
+                    "id", "kind", "direction", "platform", "name", "status",
                     "duration_ms", "detail", "trace_id", "ts",
                 )
                 if kind is not None:
@@ -698,6 +703,7 @@ class RecordsManager:
                     query = query.Where("ts > ?", cutoff)
                 result: Any = (
                     query.OrderBy("ts", desc=True)
+                    .OrderBy("id", desc=True)
                     .Limit(max(1, int(limit)))
                     .ToDict()
                     .Execute()
