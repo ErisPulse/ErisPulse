@@ -55,6 +55,11 @@ ADAPTER_ENTRY_POINT_GROUP: str = "erispulse.adapter"
 # PyPI JSON API URL 模板（仅 CLI 做包查询 / 自更新检查时使用）。
 PYPI_PACKAGE_JSON_URL_TEMPLATE: str = "https://pypi.org/pypi/{package}/json"
 
+# 外部 CLI 扩展命令入口点组（第二字段 cli，第三字段 commands）。
+# 使用位置: CLI/cli.py -> _discover_external_commands。
+# 外部包声明 Command 子类，安装后 epsdk 自动发现注册。
+CLI_COMMANDS_ENTRY_POINT_GROUP: str = "erispulse.cli.commands"
+
 # run 命令子进程监督的退避参数。
 # 使用位置: CLI/commands/run.py -> 监督循环。
 # 修改影响: 每次崩溃的重试间隔 = min(MAX, PER_CRASH x 崩溃次数)；
@@ -161,6 +166,7 @@ __all__ = [
     "ENV_SCRIPT_RELOAD",
     "HARD_RESTART_EXIT_CODE",
     "MODULE_ENTRY_POINT_GROUP",
+    "CLI_COMMANDS_ENTRY_POINT_GROUP",
     "PYPI_PACKAGE_JSON_URL_TEMPLATE",
     "CLI_CHILD_TERMINATE_WAIT_SECS",
     "CHILD_REAP_SCAN_INTERVAL_SECS",
