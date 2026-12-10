@@ -97,10 +97,10 @@ OneBot12 频道体系分两级：**频道（guild）** 与 **子频道（channel
 ### 3.5 文件资源操作
 
 > [!TIP]
-> **框架默认可用**：`upload_file` / `get_file` 由框架默认文件后端（`sdk.file`，内置 local 后端）兜底——适配器未声明原生文件能力（`_SUPPORTS_NATIVE_FILE = False`，默认值）时零配置可用，收 / 取闭环。
-> 声明原生文件能力（`_SUPPORTS_NATIVE_FILE = True`）的适配器行为不变：动作透传适配器实现。
+> **框架默认可用**：`upload_file` / `get_file` 先透传适配器；适配器返回 `10002 Unsupported Action` 时由框架默认文件后端（`sdk.file`，内置 local 后端）兜底，零配置收 / 取闭环，无需能力声明标记。
+> 适配器原生实现返回成功时照旧透传，行为不变。
 > 框架签发的 `file_id` 形如 `ep:<sha256>`（内容寻址，同内容同 id）；`ep:` 前缀的 id 无论当前适配器是谁都由框架解析。平台原生 id 不带前缀，必须交给产生该引用的适配器解析，不能仅凭消息段里存在这个字段，就认定当前适配器可以下载或跨账户复用该资源。
-> 适配器未声明原生文件能力且收到非 `ep:` id 时返回 `10002 Unsupported Action`；动作已实现但不支持所请求的获取方式时，按规范返回 `10004 Unsupported Param`，不要返回不可访问的 URL 或路径（框架 local 后端支持 `path` / `data`，不产出 URL）。
+> 适配器对非 `ep:` id 不支持时返回 `10002 Unsupported Action`（框架不兜底平台 id）；动作已实现但不支持所请求的获取方式时，按规范返回 `10004 Unsupported Param`，不要返回不可访问的 URL 或路径（框架 local 后端支持 `path` / `data`，不产出 URL）。
 > 配置节 `[ErisPulse.file]`：`enabled`（默认 true，false 时回到适配器透传）/ `dir` / `quota_mb` / `ttl_hours` / `inbound_pin`（仅声明）。
 >
 > `SendDSL.File(file, filename)` 仍是 URL / 路径 / 字节的直传便利入口（见[发送方法规范](send-method-spec.md)），不等同于 `upload_file` 已完成资源登记。
