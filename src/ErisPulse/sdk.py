@@ -104,6 +104,7 @@ def _resolve_core(attr: str):
         "scope": ("ErisPulse.Core", "scope"),
         "transcript": ("ErisPulse.Core", "transcript"),
         "records": ("ErisPulse.Core", "records"),
+        "drivers": ("ErisPulse.Core", "drivers"),
         "interaction": ("ErisPulse.Core.Event", "interaction"),
         "context": ("ErisPulse.runtime", "context"),
         "BaseAdapter": ("ErisPulse.Core", "BaseAdapter"),

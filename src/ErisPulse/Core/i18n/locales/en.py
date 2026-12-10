@@ -460,6 +460,7 @@ TRANSLATIONS = {
     "runtime.package_reload.no_loop": "main event loop not ready, skipping auto-reload of distribution {dist}",
     "runtime.package_reload.snapshot_failed": "failed to build file signature for distribution {dist}, skipping this round: {error}",
     "core.storage.backend_plugin_failed": "storage backend plugin {name} failed to load: {error} (skipped; built-in backends unaffected)",
+    "core.driver.load_failed": "driver {name} failed to load: {error} (skipped)",
     "core.file.cfg.enabled": "enable the framework default file backend (false = file actions fall back to adapter passthrough)",
     "core.file.cfg.dir": "local backend storage directory (content-addressed sha256 dedup; relative to project root)",
     "core.file.cfg.quota_mb": "storage quota in MB (0 = unlimited; least-recently-accessed files evicted when exceeded)",

@@ -460,6 +460,7 @@ TRANSLATIONS = {
     "runtime.package_reload.no_loop": "メインイベントループが未準備のため、ディストリビューション {dist} の自動リロードをスキップしました",
     "runtime.package_reload.snapshot_failed": "ディストリビューション {dist} のファイル署名の構築に失敗、このラウンドの監視をスキップ: {error}",
     "core.storage.backend_plugin_failed": "ストレージバックエンドプラグイン {name} の読み込みに失敗: {error}（スキップ、内蔵バックエンドには影響なし）",
+    "core.driver.load_failed": "ドライバ {name} の読み込みに失敗: {error}（スキップ）",
     "core.file.cfg.enabled": "フレームワーク既定のファイルバックエンドを有効化（無効時はファイルアクションがアダプターへのパススルーに戻る）",
     "core.file.cfg.dir": "ローカルバックエンドの保存ディレクトリ（コンテンツアドレス sha256 重複排除；プロジェクトルートからの相対パス）",
     "core.file.cfg.quota_mb": "保存容量の上限（MB、0 = 無制限；超過時は最終アクセスが最も古いものから削除）",

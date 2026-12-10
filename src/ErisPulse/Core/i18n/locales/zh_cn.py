@@ -460,6 +460,7 @@ TRANSLATIONS = {
     "runtime.package_reload.no_loop": "主事件循环未就绪，跳过发行版 {dist} 的自动重载",
     "runtime.package_reload.snapshot_failed": "发行版 {dist} 文件签名构建失败，本轮监控跳过: {error}",
     "core.storage.backend_plugin_failed": "存储后端插件 {name} 加载失败: {error}（已跳过，不影响内置后端）",
+    "core.driver.load_failed": "驱动 {name} 加载失败: {error}（已跳过）",
     "core.file.cfg.enabled": "启用框架默认文件后端（关闭后文件动作回到适配器透传）",
     "core.file.cfg.dir": "本地后端存储目录（内容寻址 sha256 去重；相对项目根目录）",
     "core.file.cfg.quota_mb": "存储容量上限（MB，0 = 不限；超限按最久未访问淘汰）",

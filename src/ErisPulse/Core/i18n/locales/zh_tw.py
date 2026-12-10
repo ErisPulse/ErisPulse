@@ -460,6 +460,7 @@ TRANSLATIONS = {
     "runtime.package_reload.no_loop": "主事件循環未就緒，跳過發行版 {dist} 的自動重載",
     "runtime.package_reload.snapshot_failed": "發行版 {dist} 檔案簽章建構失敗，本輪監控跳過: {error}",
     "core.storage.backend_plugin_failed": "儲存後端外掛 {name} 載入失敗: {error}（已跳過，不影響內建後端）",
+    "core.driver.load_failed": "驅動 {name} 載入失敗: {error}（已跳過）",
     "core.file.cfg.enabled": "啟用框架預設檔案後端（關閉後檔案動作回到適配器透傳）",
     "core.file.cfg.dir": "本機後端儲存目錄（內容定址 sha256 去重；相對專案根目錄）",
     "core.file.cfg.quota_mb": "儲存容量上限（MB，0 = 不限；超限按最久未存取淘汰）",
