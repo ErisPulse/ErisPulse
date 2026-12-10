@@ -15,8 +15,7 @@ from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 if TYPE_CHECKING:
-    # Self 用于让链式方法返回子类类型，使 IDE 能补全平台特有方法
-    # typing.Self 仅在 3.11+ 提供，3.10 需 typing_extensions 兜底
+    # typing.Self 仅 3.11+ 提供，3.10 经 typing_extensions 导入
     from typing_extensions import Self
 
     from .send_builder import SendBuilder
@@ -41,7 +40,7 @@ from ..i18n import i18n
 from ..lifecycle import lifecycle
 from ..logger import EVENT, logger
 
-# ApiDSL 已拆分至独立模块，此处 re-export 保持既有导入路径不变
+# ApiDSL 定义于 .api_dsl，此处 re-export
 from .api_dsl import ApiDSL
 from .errors import FileError
 
@@ -229,7 +228,7 @@ def _wrap_send_method(method_name: str, original_method: Callable, send_dsl: "Se
         if not _scope.is_action_allowed(_owner or "", "send", name=method_name):
             return _action_denied_response(send_dsl._adapter, "send")
 
-        # 影子模块出站拦截（方向十一）：影子 owner 的发送不触网，记入影子
+        # 影子模块出站拦截：影子 owner 的发送不触网，记入影子
         # 账本供 diff 对比；返回成功形状的假响应（已完成 Task）保持 await 语义
         if _owner:
             from ..ownership import ownership as _ownership
@@ -370,8 +369,7 @@ def _wrap_send_method(method_name: str, original_method: Callable, send_dsl: "Se
             else:
                 _msg_logger.event(f"[Send] {platform}/{method_name} -> {log_target}{_trace_tag}")
 
-        # 预判是否有生命周期监听者：无监听时跳过 Task 创建与 emit 调度，
-        # 避免每条发送消息都无条件 spawn 两个后台任务
+        # 生命周期监听者预检：无监听时不创建钩子 Task、不调度 emit
 
         _has_sending_hooks = lifecycle.has_handlers("message.sending")
         _has_sent_hooks = lifecycle.has_handlers("message.sent")
@@ -389,7 +387,7 @@ def _wrap_send_method(method_name: str, original_method: Callable, send_dsl: "Se
             spawn_background(_emit_hooks())
 
         # 消息事务：发送完成（含重试终态）后从响应提取 message_id 记入账本
-        # （无条件定义避免 possibly-unbound；调用点与函数体均带 _ledger 非空守卫）
+        # （调用点与函数体均带 _ledger 非空守卫）
         def _record_receipt(t: "asyncio.Task") -> None:
             if _ledger is None:
                 return
@@ -402,8 +400,7 @@ def _wrap_send_method(method_name: str, original_method: Callable, send_dsl: "Se
         if _has_rules(send_dsl):
             from .send_rules import apply_send_rules
 
-            # base_task_factory 每次重试需要重新发起，因此返回 result（首次）或重新调用
-            # 这里使用工厂模式：首次返回已创建的 result，后续重试重新调用 original_method
+            # 任务工厂：首次返回已创建的 result，后续重试重新调用 original_method
             call_args = (args, kwargs)
             first_called = {"done": False}
 
@@ -429,7 +426,7 @@ def _wrap_send_method(method_name: str, original_method: Callable, send_dsl: "Se
                 send_ctx=send_ctx,
             )
             # message.sent 绑定到包装任务完成（覆盖整体重试流程），
-            # 不绑定到首次内部 result（避免失败重试时提前触发）
+            # 不绑定首次内部 result
             if _has_sent_hooks:
                 from ...runtime.tasks import spawn_background
 
@@ -440,7 +437,7 @@ def _wrap_send_method(method_name: str, original_method: Callable, send_dsl: "Se
                 wrapped.add_done_callback(_record_receipt)
             return wrapped
 
-        # 无规则：保持原有行为，message.sent 在单次发送完成后触发
+        # 无规则：message.sent 在单次发送完成后触发
         if _has_sent_hooks:
             from ...runtime.tasks import spawn_background
 
@@ -484,7 +481,7 @@ class SendDSL:
         target_id: str | None = None,
         account_id: str | None = None,
         rules: dict | None = None,
-    ):
+    ) -> None:
         """
         初始化DSL发送器
 
@@ -502,14 +499,14 @@ class SendDSL:
         self._at_user_ids: list[str] = []
         self._reply_message_id: str | None = None
         self._at_all: bool = False
-        # 发送规则（超时/重试/回调/延迟/优先级/进度上下文）
-        # 注意：hooks 为列表，必须深拷贝以避免多实例共享同一列表
+        # 发送规则字典（超时/重试/回调/延迟/优先级/进度上下文）；
+        # hooks 列表经 _copy_rules 深拷贝，实例间不共享
         self._rules: dict = _copy_rules(rules) if rules else {}
         # 防止嵌套方法委托（如 Text → Raw_ob12）重复应用规则的标记
         self._in_rule_wrap: bool = False
-        # 发送方法包装缓存（实例级）：同名 send 方法重复访问返回同一 wrapped
-        # callable，避免每次属性访问重建闭包（事件洪峰下的分配热点）；
-        # 缓存条目记录包装时的原方法，原方法变化（实例覆盖/热重载）时自动重建
+        # 发送方法包装缓存（实例级）：{方法名: (原方法, 包装方法)}；
+        # 同名方法重复访问返回同一 wrapped callable，
+        # 原方法变化（实例覆盖/热重载）时重建
         self._send_wrap_cache: dict = {}
 
     def _wrapped_send_method(self, name: str, attr: Callable) -> Callable:
@@ -716,7 +713,7 @@ class SendDSL:
             "account_id": account_id,
         }
 
-    def Raw_ob12(self, message: "dict | list[dict]", **kwargs) -> Awaitable[Any]:
+    def Raw_ob12(self, message: "dict | list[dict]", **kwargs: Any) -> Awaitable[Any]:
         """
         发送 OneBot12 格式消息段（必须由适配器子类重写）
 
@@ -1191,7 +1188,7 @@ class RequestDSL:
         adapter: "BaseAdapter",
         request_id: str | None = None,
         account_id: str | None = None,
-    ):
+    ) -> None:
         """
         初始化请求操作 DSL
 
@@ -1240,7 +1237,7 @@ class RequestDSL:
             return _action_denied_response(self._adapter, "request")
         return None
 
-    def accept(self, **kwargs) -> Awaitable[Any]:
+    def accept(self, **kwargs: Any) -> Awaitable[Any]:
         """
         同意请求
 
@@ -1256,7 +1253,7 @@ class RequestDSL:
             return denied
         return self._create_task(self._do_accept(**kwargs))
 
-    def reject(self, **kwargs) -> Awaitable[Any]:
+    def reject(self, **kwargs: Any) -> Awaitable[Any]:
         """
         拒绝请求
 
@@ -1514,15 +1511,20 @@ class BaseAdapter(ABC):
             except RuntimeError:
                 return asyncio.ensure_future(_send_raw())
 
-    def __init__(self, sdk=None):
+    def __init__(self, sdk: Any = None) -> None:
+        """
+        初始化适配器（绑定 SDK、实例化 Send/Request/Api、注册 i18n 键与配置模板）
+
+        :param sdk: [Any] ErisPulse SDK 实例（提供时注入 ``self.sdk`` 与
+            子 logger；None 用于无 SDK 场景）
+        """
         super().__init__()
         self._sdk = sdk
         if sdk:
             self.sdk = sdk
             self.logger = sdk.logger.get_child(self.__class__.__name__, relative=False)
 
-        # Send/Request/Api 在类上是嵌套类，实例化后替换为实例。
-        # pyright 无法识别这种"实例属性覆盖嵌套类属性"的模式，故显式 cast。
+        # Send/Request/Api 嵌套类实例化后绑定为同名实例属性（cast 标注实例类型）
         self.Send = cast("SendDSL", self.__class__.Send(self))  # pyright: ignore[reportAttributeAccessIssue]
         self.Request = cast("RequestDSL", self.__class__.Request(self))  # pyright: ignore[reportAttributeAccessIssue]
         self.Api = cast("ApiDSL", self.__class__.Api(self))  # pyright: ignore[reportAttributeAccessIssue]
@@ -1545,8 +1547,7 @@ class BaseAdapter(ABC):
             if custom_cfg is not None:
                 self._config_instance = custom_cfg
         if self.AccountConfigClass is not None:
-            # 不自动生成 "default" 账户：未添加账户时 accounts 为空字典，
-            # 由用户在 Dashboard 账户向导中自行创建（避免默认连接静默建立）
+            # 不自动生成 "default" 账户：未添加账户时 accounts 为空字典
             # 向后兼容：子类可覆写 _load_accounts() 实现自定义加载
             custom = self._load_accounts()
             if custom is not None:
@@ -1632,8 +1633,7 @@ class BaseAdapter(ABC):
 
         from .config_schema import dict_to_dataclass
 
-        # 适配器的 EventMixin 在 AdapterManager.register() 注入 _platform 后注册
-        # __init__ 阶段 _platform 尚未注入，因此不在此处调用
+        # EventMixin 注册由 AdapterManager.register() 在注入 _platform 后执行
 
         data = config_mgr.getConfig(self._get_config_key())
         if data is None:
@@ -1667,6 +1667,7 @@ class BaseAdapter(ABC):
 
     @config.setter
     def config(self, value: Any) -> None:
+        """``self.cfg`` 赋值的兼容别名（写入行为与 :meth:`cfg` setter 一致）"""
         self.cfg = value
 
     @property
@@ -1685,12 +1686,11 @@ class BaseAdapter(ABC):
         from .config_schema import dict_to_dataclass, validate_config
 
         key = f"{self._get_config_key()}.accounts"
-        # 未创建任何账户时返回空字典：账户由用户在 Dashboard 向导中自行添加，
-        # 不再自动生成 "default" 账户模板（避免默认配置静默建立连接）
+        # 未创建任何账户时返回空字典（不自动生成 "default" 账户模板）
         data = config_mgr.getConfig(key) or {}
 
-        # 旧版配置使用 .bots 键名：accounts 缺失而存量 .bots 非空时一次性迁移，
-        # 避免旧格式用户升级后账户全部丢失（表现为「保存成功但 0 账户」）
+        # 旧版配置 .bots 键名：accounts 缺失且存量 .bots 非空时
+        # 一次性迁移到 accounts 并清空 .bots
         if not data:
             legacy_key = f"{self._get_config_key()}.bots"
             legacy = config_mgr.getConfig(legacy_key)
@@ -1771,8 +1771,8 @@ class BaseAdapter(ABC):
         {!--< internal-use >!--}
         获取 logger，兼容 sdk 未注入的场景
 
-        此处刻意使用函数内导入：模块顶层已有 ``logger``，但函数内动态导入可让测试
-        通过 ``patch("ErisPulse.Core.logger.logger")`` 拦截日志输出。
+        logger 经函数内导入，``patch("ErisPulse.Core.logger.logger")``
+        可拦截其输出。
         """
         if hasattr(self, "logger"):
             return self.logger
@@ -1821,7 +1821,7 @@ class BaseAdapter(ABC):
         from .i18n_schema import BaseI18n
 
         if not isinstance(self.I18nClass, type) or not issubclass(self.I18nClass, BaseI18n):
-            # 非法声明静默跳过（避免影响适配器初始化流程）
+            # 非法声明静默跳过
             return
 
         prefix = f"{self._get_config_key()}."
@@ -1829,7 +1829,7 @@ class BaseAdapter(ABC):
         try:
             self.I18nClass.register(prefix=prefix, domain=domain)
         except Exception:
-            # i18n 注册失败不应中断适配器初始化
+            # i18n 注册失败记 debug 日志，不中断初始化
             self._get_logger().debug(
                 i18n.t("core.adapter.i18n_register_failed", adapter=self.__class__.__name__),
                 exc_info=True,
@@ -2004,9 +2004,8 @@ class BaseAdapter(ABC):
                     )
                 )
 
-        # owner=None 让 spawn_background 回退到当前 owner 上下文兜底：
-        # 空 platform（未经管理器注册的误用场景）不再产生无人回收的空
-        # owner 任务（与 WebhookAdapter.start 的 _platform 兜底口径一致）
+        # owner 取 self._platform；空 platform 时传 None，
+        # spawn_background 回退当前 owner 上下文
         return spawn_background(_guarded_loop(), owner=self._platform or None)
 
     async def emit_event(self, event: dict[str, Any]) -> None:
@@ -2026,13 +2025,14 @@ class BaseAdapter(ABC):
         event.setdefault("platform", self._platform or "unknown")
         await adapter.emit(event)
 
-    async def emit_meta(self, detail_type: str, bot_id: str, **extra_info) -> None:
+    async def emit_meta(self, detail_type: str, bot_id: str, **extra_info: Any) -> None:
         """
         发送 meta 事件的便捷方法
 
         :param detail_type: "connect" | "disconnect" | "heartbeat"
         :param bot_id: Bot 用户 ID
         :param extra_info: 扩展字段（user_name, nickname, avatar 等）
+        :raises RuntimeError: 平台名（_platform）未注入时
         """
         if not self._platform:
             raise RuntimeError(i18n.t("core.adapter.platform_not_injected"))
@@ -2142,7 +2142,14 @@ class BaseAdapter(ABC):
         :param module_name: 丢失的模块名
         """
 
-    async def emit(self, *args, **kwargs) -> Any:
+    async def emit(self, *args: Any, **kwargs: Any) -> Any:
+        """
+        已弃用的事件上报入口（请改用 :meth:`emit_event` / :meth:`emit_meta`）
+
+        :param args: [Any] 任意位置参数（不被消费）
+        :param kwargs: [Any] 任意关键字参数（不被消费）
+        :raises NotImplementedError: 任何调用均抛出
+        """
         raise NotImplementedError(i18n.t("core.adapter.emit_deprecated"))
 
     def send(self, target_type: str, target_id: str, message: Any, **kwargs: Any) -> asyncio.Task:
