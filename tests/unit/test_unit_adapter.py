@@ -2450,8 +2450,7 @@ class TestApiDSL:
         call_log = []
 
         class _ApiAdapter(BaseAdapter):
-            # 全部动作经 call_api 透传（含文件动作），声明原生文件能力
-            _SUPPORTS_NATIVE_FILE = True
+            # 全部动作经 call_api 透传（含文件动作，返回成功即视为原生支持）
 
             def __init__(self):
                 super().__init__()

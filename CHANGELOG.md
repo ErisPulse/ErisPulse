@@ -88,7 +88,7 @@
 - 重载失败不回滚签名快照——文件再次变化时自然重试，失败以 WARNING 留痕
 - 轮询为本地文件扫描（mtime/size 快扫 + sha256 确认），不产生任何网络请求；PyPI 远端检测归 CLI（后续版本）
 - 已用 mysql / postgres 存储的用户升级后需补装 ErisPulse-Storage-MySQL / ErisPulse-Storage-Postgres（或经 `ErisPulse[mysql]` / `[postgres]` 安装），配置取值不变；后端包未安装时明确报错并附安装指引，不静默回落 SQLite
-- 已实现原生文件动作的适配器需声明 `_SUPPORTS_NATIVE_FILE = True` 保持透传；未声明时文件动作改由框架默认文件后端接管
+- 文件动作零声明：先透传适配器，返回 `10002` 时框架默认文件后端兜底；原生实现返回成功则照旧透传
 
 ### 新增
 
