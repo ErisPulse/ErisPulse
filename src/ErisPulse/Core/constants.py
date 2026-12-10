@@ -364,6 +364,16 @@ DEFAULT_FILE_INBOUND_PIN: Final[bool] = False
 # 修改影响: 慢速源站的单次下载等待上限。
 FILE_DOWNLOAD_TIMEOUT_SECS: Final[float] = 30.0
 
+# 分片上传会话存活上限（秒，自创建起算；过期会话惰性淘汰）。
+# 使用位置: Core/file.py FileManager.frag_prepare / frag_transfer / frag_finish。
+# 修改影响: 大文件慢速传输的会话保留窗口；过短会使长传输中途失效。
+FILE_FRAG_SESSION_TTL_SECS: Final[float] = 3600.0
+
+# 分片上传并发会话上限（超限淘汰最旧会话）。
+# 使用位置: Core/file.py FileManager.frag_prepare。
+# 修改影响: 分片上传的内存驻留上限（会话缓冲计入进程内存）。
+FILE_FRAG_MAX_SESSIONS: Final[int] = 64
+
 # ==============================================================================
 # 存储连接失败重试与冷却
 #
@@ -1981,6 +1991,8 @@ __all__ = [
     "DEFAULT_FILE_TTL_HOURS",
     "DEFAULT_FILE_INBOUND_PIN",
     "FILE_DOWNLOAD_TIMEOUT_SECS",
+    "FILE_FRAG_SESSION_TTL_SECS",
+    "FILE_FRAG_MAX_SESSIONS",
     "DEFAULT_STORAGE_MYSQL_CHARSET",
     "DEFAULT_STORAGE_MYSQL_DATABASE",
     "DEFAULT_STORAGE_MYSQL_HOST",
