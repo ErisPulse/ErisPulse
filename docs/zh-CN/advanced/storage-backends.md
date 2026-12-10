@@ -188,75 +188,13 @@ async with sdk.storage.atransaction():
 
 > `busy_timeout` 经 `ErisPulse.storage.sqlite.busy_timeout` 配置（毫秒，默认 5000）；调大可延长写锁排队耐心，改动需重启生效（PRAGMA 应用于连接建立时）。日志模式与同步级别分别经同节的 `journal_mode` / `synchronous_mode` 配置，见[连接参数](#连接参数)。
 
-## 后端注册（可插拔）
+## 写自己的后端
 
-后端通过注册表发现，不限于内置三种：
-
-```python
-from ErisPulse.Core.storage import get_registered_backends
-
-print(get_registered_backends())   # ['sqlite'] + 已安装后端包注册名（装齐官方包时 ['mysql', 'postgres', 'sqlite']）
-```
-
-| Item / 项 | Description / 说明 |
-|---|---|
-| 注册 / Register | 外部包在模块导入时调用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填注册名即启用 |
-| 发现 / Discovery | 外部包在 `pyproject.toml` 声明 entry-points 组 `erispulse.driver.storage`（驱动层命名规范：第二字段 driver、第三字段类目；旧组 `erispulse.storage.backends` 兼容扫描），框架创建存储实例前扫描并加载 |
-| 驱动声明 / Driver | 方言以 `driver_module` 声明驱动导入名（空 = 零依赖内置驱动）。**驱动依赖由后端包自身的 `pyproject.toml` 声明、随包安装**——框架不在运行时安装任何依赖，缺失时直接报错并附安装指引 |
-| 能力声明 / Capability | 后端以类属性声明能力，框架据此路由：`_SUPPORTS_THREAD_BRIDGE`（真并发后端，sync-in-async 走有界线程池）、`_SUPPORTS_CONN_ROUTING`（同步事务连接路由） |
-| 配置声明 / ConfigClass | 后端以类属性 `ConfigClass`（`BaseConfig` 子类）声明配置项，配置节为 `ErisPulse.storage.<注册名>`：框架据此补默认值、在 `config.full.example` 生成后端段，面板与 CLI 经 `get_backend_schema(name)` / `get_backend_config_class(name)` 取声明渲染表单；未声明的后端没有配置项 |
-| 翻译声明 / I18nClass | 后端以类属性 `I18nClass`（`BaseI18n` 子类）声明翻译键，注册时自动登记——未显式指定 `key` 的键取 `core.storage.cfg.<注册名>.<属性名>` 路径，i18n 域为 `storage.<注册名>`；`ConfigClass` 字段描述引用的键在此声明（与模块的 I18nClass 声明方式一致） |
-| 未注册的后端 | 报错并列出当前可用后端 |
-
-内置 sqlite 同样走这套注册表（导入时自注册）；mysql / postgres 由独立官方包（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）经 entry-points 同款注册，外部后端与内置后端地位相同。注册名须与方言名（`dialect.name`）一致：后端按方言名读取自己的配置节。
-
-## 自定义 SQL 后端
-
-纯 SQL 后端可继承共享基类，只需提供连接管理与方言执行漏斗：
-
-```python
-from dataclasses import dataclass, field
-
-from ErisPulse.Core.Bases.config_schema import BaseConfig
-from ErisPulse.Core.Bases.i18n_schema import BaseI18n, I18nKey
-from ErisPulse.Core.Bases.sql_base import SQLDialect, SQLStorageBase
-
-@dataclass
-class MyStorageConfig(BaseConfig):
-    """ErisPulse.storage.mydb 配置节：字段即配置项，配置里没写的项取字段默认值"""
-    host: str = field(
-        default="127.0.0.1",
-        metadata={"description": {"i18n": "core.storage.cfg.mydb.host", "default": "主机地址"}},
-    )
-    port: int = 5432
-
-class MyDialect(SQLDialect):
-    name = "mydb"
-    # 覆写：占位符翻译 / 标识符引用 / UPSERT / 类型映射 ...
-
-class MyStorage(SQLStorageBase):
-    dialect = MyDialect()
-    ConfigClass = MyStorageConfig    # 注册名须与方言名一致，配置节按方言名读取
-
-    class I18nClass(BaseI18n):       # 声明即注册：属性名 → core.storage.cfg.mydb.<属性名>
-        host = I18nKey(default="主机地址", zh_CN="主机地址", zh_TW="主機位址", en="Host", ja="ホスト", ru="Хост")
-
-    # __init__ 内读取配置：cfg = self._load_backend_config()  →  MyStorageConfig 实例
-
-    async def _create_loop_resource(self): ...   # 连接池
-    async def _destroy_loop_resource(self, r): ...
-    async def _acquire_resource_conn(self, r): ...
-    async def _release_resource_conn(self, r, c): ...
-    async def _open_txn_conn(self): ...
-    async def _close_txn_conn(self, c): ...
-    async def _exec_query_on(self, kind, sql, params, conn): ...  # 执行漏斗
-```
-
-非 SQL 后端（如 Redis）继承 `BaseStorage` 实现 KV 异步接口后，
-可直接使用 `KVQueryBuilder` 获得链式表查询能力（内存过滤，适合中小数据量）。
+后端不限于内置三种：注册表与 entry-points 组 `erispulse.driver.storage`、四件套声明契约（`ConfigClass` / `I18nClass` / `Dialect` / `Storage`）、连接与执行漏斗、非 SQL 后端接法，见[存储驱动开发入门](../developer-guide/drivers/getting-started.md)与[驱动核心概念](../developer-guide/drivers/core-concepts.md)。
 
 ## 相关文档
 
 - [SQL 查询构建器](sql-builder.md) - 链式查询语法与异步 API 对照
+- [存储驱动开发](../developer-guide/drivers/getting-started.md) - 写自己的存储后端
 - [核心模块 API](../api-reference/core-modules.md) - Storage 模块完整 API
 - [存储基类 API](../api-reference/auto_api/ErisPulse/Core/Bases/sql_base.md) - SQLStorageBase / SQLDialect 抽象接口

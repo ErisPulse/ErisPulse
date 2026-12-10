@@ -441,6 +441,36 @@ PROMPT_SPECS: list[PromptSpec] = [
                 ],
             ),
             Section(
+                title="存储驱动开发",
+                subgroup="存储驱动开发",
+                entries=[
+                    DocEntry(
+                        "存储驱动开发入门", "developer-guide/drivers/getting-started.md"
+                    ),
+                    DocEntry(
+                        "驱动核心概念", "developer-guide/drivers/core-concepts.md"
+                    ),
+                    DocEntry(
+                        "驱动最佳实践", "developer-guide/drivers/best-practices.md"
+                    ),
+                ],
+            ),
+            Section(
+                title="CLI 扩展开发",
+                subgroup="CLI 扩展开发",
+                entries=[
+                    DocEntry(
+                        "CLI 扩展开发入门", "developer-guide/cli/getting-started.md"
+                    ),
+                    DocEntry(
+                        "CLI 扩展核心概念", "developer-guide/cli/core-concepts.md"
+                    ),
+                    DocEntry(
+                        "CLI 扩展最佳实践", "developer-guide/cli/best-practices.md"
+                    ),
+                ],
+            ),
+            Section(
                 title="",
                 entries=[
                     DocEntry("发布与模块商店指南", "developer-guide/publishing.md"),
@@ -524,8 +554,31 @@ SKILL_SPECS: list[SkillSpec] = [
             SkillDoc("发送 DSL", "developer-guide/adapters/send-dsl.md"),
             SkillDoc("转换器", "developer-guide/adapters/converter.md"),
             SkillDoc("适配器最佳实践", "developer-guide/adapters/best-practices.md"),
-            SkillDoc("适配器发布", "developer-guide/adapters/publishing.md"),
+            SkillDoc("适配器发布", "developer-guide/publishing.md"),
             SkillDoc("平台接入指南索引", "platform-guide/README.md"),
+        ],
+    ),
+    SkillSpec(
+        name="erispulse-storage-driver-dev",
+        title="存储驱动开发",
+        audience="要给 ErisPulse 接新的存储后端：注册表与 entry-points、四件套声明、方言与执行漏斗",
+        docs=[
+            SkillDoc("存储驱动开发入门", "developer-guide/drivers/getting-started.md"),
+            SkillDoc("驱动核心概念", "developer-guide/drivers/core-concepts.md"),
+            SkillDoc("驱动最佳实践", "developer-guide/drivers/best-practices.md"),
+            SkillDoc("存储后端", "advanced/storage-backends.md"),
+            SkillDoc("SQL 查询构建器", "advanced/sql-builder.md"),
+        ],
+    ),
+    SkillSpec(
+        name="erispulse-cli-dev",
+        title="CLI 扩展开发",
+        audience="要给 epsdk 加子命令：Command 契约、入口点发现、category 分组、软依赖与 i18n",
+        docs=[
+            SkillDoc("CLI 扩展开发入门", "developer-guide/cli/getting-started.md"),
+            SkillDoc("CLI 扩展核心概念", "developer-guide/cli/core-concepts.md"),
+            SkillDoc("CLI 扩展最佳实践", "developer-guide/cli/best-practices.md"),
+            SkillDoc("CLI 参考", "user-guide/cli-reference.md"),
         ],
     ),
     SkillSpec(
