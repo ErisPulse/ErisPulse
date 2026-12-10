@@ -26,6 +26,8 @@ def make_adapter(*, fail_methods=None, status="ok", delay=0.0, platform="test"):
     state = {
         "calls": {},  # {方法名: 调用次数}
         "fail_methods": fail_methods or {},
+        "inflight": 0,
+        "max_inflight": 0,
     }
 
     class _Adapter(BaseAdapter):
@@ -58,7 +60,10 @@ def make_adapter(*, fail_methods=None, status="ok", delay=0.0, platform="test"):
         def Text(self, text: str):
             async def _do():
                 if delay:
+                    state["inflight"] += 1
+                    state["max_inflight"] = max(state["max_inflight"], state["inflight"])
                     await asyncio.sleep(delay)
+                    state["inflight"] -= 1
                 self._record_and_maybe_fail("Text")
                 return await self._adapter.call_api("/send", text=text)
 
@@ -67,7 +72,10 @@ def make_adapter(*, fail_methods=None, status="ok", delay=0.0, platform="test"):
         def Image(self, file):
             async def _do():
                 if delay:
+                    state["inflight"] += 1
+                    state["max_inflight"] = max(state["max_inflight"], state["inflight"])
                     await asyncio.sleep(delay)
+                    state["inflight"] -= 1
                 self._record_and_maybe_fail("Image")
                 return await self._adapter.call_api("/send", file=file)
 
@@ -132,9 +140,7 @@ class TestBatchExecution:
     @pytest.mark.asyncio
     async def test_parallel_default(self):
         adapter, state = make_adapter(delay=0.1)
-        import time
 
-        start = time.monotonic()
         results = await (
             adapter.Send.To("user", "123")
             .Build()
@@ -143,9 +149,8 @@ class TestBatchExecution:
             .Text("c")
             .send_all()
         )
-        elapsed = time.monotonic() - start
-        # 并行：总耗时约 0.1s（而非 0.3s）
-        assert elapsed < 0.25
+        # 并行契约以并发度断言：壁钟上界在负载 runner 下不可靠
+        assert state["max_inflight"] >= 2
         assert len(results) == 3
         assert all(r["status"] == "ok" for r in results)
 
