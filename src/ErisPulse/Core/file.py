@@ -2,8 +2,8 @@
 ErisPulse 文件资源管理模块
 
 OneBot12 文件资源模型（upload_file / get_file）的框架默认实现：
-适配器未声明原生文件能力（``_SUPPORTS_NATIVE_FILE = False``）时，
-文件动作由本模块的 FileManager 接管，收 / 取闭环零配置可用。
+文件动作先透传适配器，适配器返回 ``10002 Unsupported Action`` 时由本模块
+FileManager 兜底，收 / 取闭环零配置可用（无需能力声明标记）。
 
 框架签发的 file_id 形如 ``ep:<sha256>``（内容寻址，同内容同 id）；
 平台原生 id 不带前缀，由产生它的适配器解析。``ep:`` 前缀的 id 无论
