@@ -148,9 +148,49 @@ class CLI:
                 f"[hint]{i18n.t('cli.discover.import_failed_hint')}[/]"
             )
 
+    def _discover_external_commands(self):
+        """
+        经 erispulse.cli.commands 入口点发现外部 CLI 扩展命令
+
+        外部包在 pyproject 声明 Command 子类，安装后自动注册为 epsdk 子命令。
+        入口点可指向 Command 子类或含 Command 子类的模块。
+        """
+        import importlib.metadata as _metadata
+
+        from .constants import CLI_COMMANDS_ENTRY_POINT_GROUP
+
+        try:
+            entry_points = _metadata.entry_points(group=CLI_COMMANDS_ENTRY_POINT_GROUP)
+        except Exception:
+            return
+        for ep in entry_points:
+            try:
+                loaded = ep.load()
+            except Exception as e:
+                console.print(
+                    f"[warning]{i18n.t('cli.discover.load_failed', name=ep.name, error=e)}[/]"
+                )
+                continue
+            candidates = [loaded] if isinstance(loaded, type) else [
+                getattr(loaded, name) for name in dir(loaded)
+            ]
+            for attr in candidates:
+                if (
+                    isinstance(attr, type)
+                    and issubclass(attr, Command)
+                    and attr is not Command
+                ):
+                    try:
+                        self.registry.register(attr())
+                    except Exception as e:
+                        console.print(
+                            f"[warning]{i18n.t('cli.discover.instantiate_failed', name=ep.name, error=e)}[/]"
+                        )
+
     def _register_builtin_commands(self):
         """注册所有内置命令（通过自动发现）"""
         self._auto_discover_commands()
+        self._discover_external_commands()
 
         # 添加所有命令的参数（同时注册命令别名）
         for command in self.registry.get_all():

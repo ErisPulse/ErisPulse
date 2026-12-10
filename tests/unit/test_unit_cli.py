@@ -1017,3 +1017,34 @@ class TestDoctorFix:
             ),
         )
         assert "network down" in capsys.readouterr().out
+
+
+class TestExternalCommandDiscovery:
+    """erispulse.cli.commands 入口点外部命令发现"""
+
+    def test_external_command_registered(self, monkeypatch):
+        import importlib.metadata as md
+        from argparse import ArgumentParser, Namespace
+
+        from ErisPulse.CLI.base import Command
+        from ErisPulse.CLI.cli import CLI
+
+        class ExtCommand(Command):
+            name = "extcmd"
+            description = "external"
+
+            def add_arguments(self, parser: ArgumentParser) -> None:
+                pass
+
+            def execute(self, args: Namespace) -> None:
+                pass
+
+        class _EP:
+            name = "extcmd"
+
+            def load(self):
+                return ExtCommand
+
+        monkeypatch.setattr(md, "entry_points", lambda group: [_EP()] if group == "erispulse.cli.commands" else [])
+        cli = CLI()
+        assert cli.registry.get("extcmd") is not None
