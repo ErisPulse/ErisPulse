@@ -88,7 +88,7 @@
 - 重载失败不回滚签名快照——文件再次变化时自然重试，失败以 WARNING 留痕
 - 轮询为本地文件扫描（mtime/size 快扫 + sha256 确认），不产生任何网络请求；PyPI 远端检测归 CLI（后续版本）
 - 已用 mysql / postgres 存储的用户升级后需补装 ErisPulse-Storage-MySQL / ErisPulse-Storage-Postgres（或经 `ErisPulse[mysql]` / `[postgres]` 安装），配置取值不变；后端包未安装时明确报错并附安装指引，不静默回落 SQLite
-- 文件动作零声明：先透传适配器，返回 `10002` 时框架默认文件后端兜底；原生实现返回成功则照旧透传
+- 文件动作零声明：先透传适配器，返回 `10002` 时框架默认文件后端兜底；原生实现返回成功则照旧透传；文件子系统只持有 id 到资源的映射，发送媒体段的 `ep:` 源仅经映射归一、不触发上传
 
 ### 新增
 
@@ -108,7 +108,7 @@
   - `收件箱` 入站消息的 OneBot12 原生消息段随记录保存（`meta.message`）：媒体段以 `file_id` 引用资源，平台扩展段原样保留，二进制载荷不入库
   - `CLI` 外部命令扩展：entry-points 组 `erispulse.cli.commands`，外部包声明 `Command` 子类安装后自动注册为 `epsdk` 子命令（内置命令发现保留）
   - `运行时` 统一驱动层：`Core/drivers.py` 按类目组织的驱动注册表 + `finders/driver.py` `DriverFinder(category)` + `loaders/driver.py` `DriverLoader`；存储注册表收敛为注册表类目视图（`erispulse.driver.<类目>`），门面 `sdk.drivers`
-  - `文件` OneBot12 文件模型框架默认可用：适配器无原生文件能力时 upload_file / get_file 由框架本地文件后端兜底（内容寻址去重、配额上限 + TTL 过期清理、原子写），签发 `ep:` 前缀 file_id 且跨适配器可解析；声明原生文件能力的适配器照旧透传；新增 `sdk.file` 门面、`[ErisPulse.file]` 配置节；分片动作仍委托适配器实现
+  - `文件` OneBot12 文件模型框架默认可用：适配器无原生文件能力时 upload_file / get_file 由框架本地文件后端兜底（内容寻址去重、配额上限 + TTL 过期清理、原子写），签发 `ep:` 前缀 file_id 且跨适配器可解析；原生实现返回成功则照旧透传；发送媒体段（Image / Voice / Video / File）的 `ep:` 源经框架文件映射归一为本地资源，上传与平台媒体语义归适配器；新增 `sdk.file` 门面、`[ErisPulse.file]` 配置节；分片动作仍委托适配器实现
 
 ### 变更
 

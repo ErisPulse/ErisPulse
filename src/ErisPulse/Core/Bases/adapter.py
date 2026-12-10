@@ -26,7 +26,9 @@ from ..config import config as config_mgr
 from ..constants import (
     DEFAULT_SEND_METHOD,
     DEFAULT_SEND_TARGET_TYPE,
+    FILE_ID_PREFIX,
     LOG_MESSAGE_TRUNCATE_CHARS,
+    RETCODE_BAD_REQUEST,
     RETCODE_NOT_IMPLEMENTED,
     RETCODE_OK,
     RETCODE_PERMISSION_DENIED,
@@ -34,12 +36,14 @@ from ..constants import (
     STATUS_FAILED,
     STATUS_OK,
 )
+from ..file import file as file_manager
 from ..i18n import i18n
 from ..lifecycle import lifecycle
 from ..logger import EVENT, logger
 
 # ApiDSL 已拆分至独立模块，此处 re-export 保持既有导入路径不变
 from .api_dsl import ApiDSL
+from .errors import FileError
 
 _CHAIN_MODIFIER_NAMES = frozenset(
     {
@@ -763,66 +767,90 @@ class SendDSL:
         """
         return self.Raw_ob12([{"type": "text", "data": {"text": text}}])
 
+    async def _send_direct(self, seg_type: str, file: str | bytes, name: str | None = None):
+        """
+        媒体直传段：ep: 源经框架文件映射归一为本地资源，其余源原样透传
+
+        上传与平台媒体语义归适配器；本方法只消费 id 到资源的映射。
+
+        {!--< internal-use >!--}
+        :param seg_type: OB12 消息段类型（image / audio / video / file）
+        :param file: 媒体源（URL、路径、二进制或 ep: 框架 file_id）
+        :param name: 文件名（可选）
+        :return: 发送结果协程
+        """
+        source: str | bytes = file
+        if isinstance(file, str) and file.startswith(FILE_ID_PREFIX):
+            try:
+                info = await file_manager.resolve(file, "path")
+            except FileError as e:
+                return self._adapter.make_error(retcode=RETCODE_BAD_REQUEST, message=str(e))
+            source = info["path"]
+        data: dict[str, Any] = {"file": source}
+        if name is not None:
+            data["filename"] = name
+        return await self.Raw_ob12([{"type": seg_type, "data": data}])
+
     def Image(self, file: str | bytes) -> Awaitable[Any]:
         """
         发送图片消息
 
-        默认实现委托给 :meth:`Raw_ob12`，适配器可覆盖以提供平台特定逻辑。
+        默认发 ``data.file`` 直传扩展段；``ep:`` 源经框架文件映射归一为本地资源。
+        上传与平台媒体语义归适配器，可覆盖本方法。
 
-        :param file: 图片文件（URL、路径或二进制数据）
+        :param file: 图片（URL、路径、二进制或 ep: 框架 file_id）
         :return: asyncio.Task，await 后返回标准响应格式
 
         :example:
         >>> await adapter.Send.To("user", "123").Image("https://example.com/img.png")
         """
-        return self.Raw_ob12([{"type": "image", "data": {"file": file}}])
+        return self._send_direct("image", file)
 
     def Voice(self, file: str | bytes) -> Awaitable[Any]:
         """
-        发送语音消息
+        发送语音消息（OneBot12 ``audio`` 段）
 
-        默认实现委托给 :meth:`Raw_ob12`（OneBot12 ``audio`` 段），
-        适配器可覆盖以提供平台特定逻辑。
+        默认发 ``data.file`` 直传扩展段；``ep:`` 源经框架文件映射归一为本地资源。
+        上传与平台媒体语义归适配器，可覆盖本方法。
 
-        :param file: 语音文件（URL、路径或二进制数据）
+        :param file: 语音（URL、路径、二进制或 ep: 框架 file_id）
         :return: asyncio.Task，await 后返回标准响应格式
 
         :example:
         >>> await adapter.Send.To("user", "123").Voice("https://example.com/voice.mp3")
         """
-        return self.Raw_ob12([{"type": "audio", "data": {"file": file}}])
+        return self._send_direct("audio", file)
 
     def Video(self, file: str | bytes) -> Awaitable[Any]:
         """
         发送视频消息
 
-        默认实现委托给 :meth:`Raw_ob12`，适配器可覆盖以提供平台特定逻辑。
+        默认发 ``data.file`` 直传扩展段；``ep:`` 源经框架文件映射归一为本地资源。
+        上传与平台媒体语义归适配器，可覆盖本方法。
 
-        :param file: 视频文件（URL、路径或二进制数据）
+        :param file: 视频（URL、路径、二进制或 ep: 框架 file_id）
         :return: asyncio.Task，await 后返回标准响应格式
 
         :example:
         >>> await adapter.Send.To("user", "123").Video("https://example.com/video.mp4")
         """
-        return self.Raw_ob12([{"type": "video", "data": {"file": file}}])
+        return self._send_direct("video", file)
 
     def File(self, file: str | bytes, filename: str | None = None) -> Awaitable[Any]:
         """
         发送文件
 
-        默认实现委托给 :meth:`Raw_ob12`，适配器可覆盖以提供平台特定逻辑。
+        默认发 ``data.file`` 直传扩展段；``ep:`` 源经框架文件映射归一为本地资源。
+        上传与平台媒体语义归适配器，可覆盖本方法。
 
-        :param file: 文件（URL、路径或二进制数据）
+        :param file: 文件（URL、路径、二进制或 ep: 框架 file_id）
         :param filename: 文件名（可选，部分平台需要）
         :return: asyncio.Task，await 后返回标准响应格式
 
         :example:
         >>> await adapter.Send.To("user", "123").File("https://example.com/doc.pdf")
         """
-        data = {"file": file}
-        if filename is not None:
-            data["filename"] = filename
-        return self.Raw_ob12([{"type": "file", "data": data}])
+        return self._send_direct("file", file, filename)
 
     def Location(
         self,
