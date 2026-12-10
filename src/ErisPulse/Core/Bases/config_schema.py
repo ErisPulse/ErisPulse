@@ -1376,10 +1376,27 @@ def _validate_config(instance, section_key: "str | None", prefix: str) -> list[s
             plain_opts = [
                 o.get("value") if isinstance(o, dict) else o for o in options
             ]
-            if value not in plain_opts:
-                errors.append(
-                    i18n.t("core.config.field_option_invalid", field=f.name, value=value)
+            if ui_meta.get("widget") == "multiselect":
+                # multiselect 值为选项集合：json 字符串 / 原生数组逐成员校验；
+                # mask 位掩码值无成员语义，不做枚举校验
+                if isinstance(value, list):
+                    members = value
+                elif isinstance(value, str):
+                    try:
+                        parsed = json.loads(value)
+                    except ValueError:
+                        parsed = None
+                    members = parsed if isinstance(parsed, list) else [value]
+                else:
+                    members = None
+            else:
+                members = [value]
+            if members is not None:
+                errors.extend(
+                    i18n.t("core.config.field_option_invalid", field=f.name, value=member)
                     + comment_suffix
+                    for member in members
+                    if member not in plain_opts
                 )
 
         # 4. 数值范围

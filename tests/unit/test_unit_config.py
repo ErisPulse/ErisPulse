@@ -778,6 +778,67 @@ class TestValidateConfig:
         # 合法值无错误
         assert validate_config(C(mode="a")) == []
 
+    def test_multiselect_json_string_members_validated(self):
+        from dataclasses import dataclass, field
+
+        from ErisPulse.Core.Bases.config_schema import BaseConfig, validate_config
+
+        @dataclass
+        class C(BaseConfig):
+            intents: str = field(
+                default="[0, 25]",
+                metadata={
+                    "ui": {
+                        "widget": "multiselect",
+                        "options": [{"label": "a", "value": 0}, {"label": "b", "value": 25}],
+                    }
+                },
+            )
+
+        assert validate_config(C(intents="[0, 25]")) == []
+        assert any("intents" in e and "99" in e for e in validate_config(C(intents="[0, 99]")))
+
+    def test_multiselect_array_value_requires_list_declaration(self):
+        from dataclasses import dataclass, field
+
+        from ErisPulse.Core.Bases.config_schema import BaseConfig, validate_config
+
+        @dataclass
+        class C(BaseConfig):
+            intents: str = field(
+                default="[0, 25]",
+                metadata={
+                    "ui": {
+                        "widget": "multiselect",
+                        "value_form": "array",
+                        "options": [{"label": "a", "value": 0}, {"label": "b", "value": 25}],
+                    }
+                },
+            )
+
+        # 值形态契约：array 形态须声明 list；str 声明持原生数组报类型不符
+        assert any("intents" in e and "str" in e for e in validate_config(C(intents=[0, 25])))
+
+    def test_multiselect_mask_skips_enum_members(self):
+        from dataclasses import dataclass, field
+
+        from ErisPulse.Core.Bases.config_schema import BaseConfig, validate_config
+
+        @dataclass
+        class C(BaseConfig):
+            intents: int = field(
+                default=0,
+                metadata={
+                    "ui": {
+                        "widget": "multiselect",
+                        "value_form": "mask",
+                        "options": [{"label": "a", "value": 0}, {"label": "b", "value": 25}],
+                    }
+                },
+            )
+
+        assert validate_config(C(intents=(1 << 0) | (1 << 25))) == []
+
     def test_range_min_max(self):
         from dataclasses import dataclass, field
 
