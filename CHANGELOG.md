@@ -107,6 +107,7 @@
   - `事件台账` 新增 `sdk.records`：适配器 API 调用（新增 `api.call` 生命周期事件，成功 / 失败 / 作用域拒绝均覆盖）、入站非消息事件、连接状态（适配器与 Bot 上下线、WebSocket 连接断开）统一落库到独立表，可按类别 / 平台 / 链路 ID / 时间窗查询；参数与详情以有界脱敏摘要入库（敏感键掩码），meta 心跳类事件默认不归档
   - `收件箱` 入站消息的 OneBot12 原生消息段随记录保存（`meta.message`）：媒体段以 `file_id` 引用资源，平台扩展段原样保留，二进制载荷不入库
   - `CLI` 外部命令扩展：entry-points 组 `erispulse.cli.commands`，外部包声明 `Command` 子类安装后自动注册为 `epsdk` 子命令（内置命令发现保留）
+  - `运行时` 统一驱动层：`Core/drivers.py` 按类目组织的驱动注册表 + `finders/driver.py` `DriverFinder(category)` + `loaders/driver.py` `DriverLoader`；存储注册表收敛为注册表类目视图（`erispulse.driver.<类目>`），门面 `sdk.drivers`
   - `文件` OneBot12 文件模型框架默认可用：适配器无原生文件能力时 upload_file / get_file 由框架本地文件后端兜底（内容寻址去重、配额上限 + TTL 过期清理、原子写），签发 `ep:` 前缀 file_id 且跨适配器可解析；声明原生文件能力的适配器照旧透传；新增 `sdk.file` 门面、`[ErisPulse.file]` 配置节；分片动作仍委托适配器实现
 
 ### 变更

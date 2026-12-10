@@ -39,9 +39,9 @@ from ..Bases.sql_base import (
 from ..Bases.storage import BaseStorage
 from ..constants import (
     DEFAULT_STORAGE_BACKEND,
-    STORAGE_DRIVER_ENTRY_POINT_GROUP,
     STORAGE_LEGACY_ENTRY_POINT_GROUP,
 )
+from ..drivers import drivers
 from ..i18n import i18n
 from ..logger import logger
 from .sqlite import SQLiteDialect, SQLiteStorage
@@ -49,8 +49,8 @@ from .sqlite import SQLiteDialect, SQLiteStorage
 # 后端别名（配置容错）
 _BACKEND_ALIASES = {"postgresql": "postgres"}
 
-# 后端注册表：名称 -> 存储类（内置 sqlite + 外部包经 entry-points 注册）
-_REGISTRY: "dict[str, type[SQLStorageBase]]" = {}
+# 后端注册表：统一驱动注册表 storage 类目视图（内置 sqlite + 外部包经 entry-points 注册）
+_REGISTRY: "dict[str, type[SQLStorageBase]]" = drivers.category("storage")
 _ENTRYPOINTS_LOADED = False
 # 注册表版本号：每次注册自增。runtime.frame_config 的配置合并快照以它判定重建
 _REGISTRY_REVISION = 0
@@ -168,23 +168,31 @@ def backend_config_defaults() -> "dict[str, dict]":
 
 
 def _load_entrypoint_backends() -> None:
-    """{!--< internal-use >!--} 扫描驱动组与旧组 entry-points 并加载外部后端包（幂等）"""
+    """{!--< internal-use >!--} 经 DriverFinder 扫描驱动组与旧组并加载外部后端包（幂等）"""
     global _ENTRYPOINTS_LOADED
     if _ENTRYPOINTS_LOADED:
         return
     _ENTRYPOINTS_LOADED = True
-    for group in (STORAGE_DRIVER_ENTRY_POINT_GROUP, STORAGE_LEGACY_ENTRY_POINT_GROUP):
+    from ...finders.driver import DriverFinder
+
+    for ep in DriverFinder("storage").find_all():
         try:
-            eps = importlib.metadata.entry_points(group=group)
-        except Exception:
-            continue
-        for ep in eps:
-            try:
-                ep.load()
-            except Exception as e:
-                logger.warning(
-                    i18n.t("core.storage.backend_plugin_failed", name=ep.name, error=e)
-                )
+            ep.load()
+        except Exception as e:
+            logger.warning(
+                i18n.t("core.storage.backend_plugin_failed", name=ep.name, error=e)
+            )
+    try:
+        legacy = importlib.metadata.entry_points(group=STORAGE_LEGACY_ENTRY_POINT_GROUP)
+    except Exception:
+        legacy = []
+    for ep in legacy:
+        try:
+            ep.load()
+        except Exception as e:
+            logger.warning(
+                i18n.t("core.storage.backend_plugin_failed", name=ep.name, error=e)
+            )
 
 
 # 内置 sqlite 后端注册
