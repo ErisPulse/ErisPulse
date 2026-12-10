@@ -55,7 +55,8 @@ async def test_runtime_loss_fails_fast_and_recovers(tmp_path, monkeypatch):
             return await super()._create_loop_resource()
 
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(_FlakySQLite, "_RESOURCE_FAIL_COOLDOWN_SECS", 0.05)
+    # 冷却窗须远大于调度抖动，保证"冷却期内"断言落在窗内
+    monkeypatch.setattr(_FlakySQLite, "_RESOURCE_FAIL_COOLDOWN_SECS", 5.0)
     backend = object.__new__(_FlakySQLite)
     _FlakySQLite.broken = False
     _FlakySQLite.__init__(backend)
@@ -74,7 +75,7 @@ async def test_runtime_loss_fails_fast_and_recovers(tmp_path, monkeypatch):
 
     # 数据库恢复 + 冷却结束：自动重连成功，冷却清零
     _FlakySQLite.broken = False
-    time.sleep(0.06)
+    backend._resource_failed_until = time.monotonic() - 1.0
     assert await backend.aset("k", "v2") is True
     assert await backend.aget("k") == "v2"
     assert backend._resource_failed_until == 0.0
