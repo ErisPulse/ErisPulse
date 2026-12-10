@@ -295,6 +295,21 @@ class TestSwitchesAndBuffer:
         names = [r["name"] for r in records.query(kind="api")]
         assert names == ["r3", "r4"]
 
+    def test_query_order_stable_when_ts_equal(self, temp_sm, monkeypatch):
+        """等 ts（Windows 时钟分辨率粗）时按插入序稳定排序，不翻车。"""
+        monkeypatch.setattr(records, "_config", lambda: {"max_rows": 100, "ttl_hours": 0})
+        import time as _time
+        monkeypatch.setattr(_time, "time", lambda: 1700000000.0)
+        for i in range(4):
+            records.record("api", f"e{i}")
+
+        async def _flush():
+            await records.aflush()
+
+        asyncio.run(_flush())
+        names = [r["name"] for r in records.query(kind="api")]
+        assert names == ["e0", "e1", "e2", "e3"]
+
 
 # ==================== config.full.example 的 records 段 ====================
 
