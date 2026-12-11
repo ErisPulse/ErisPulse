@@ -101,6 +101,7 @@
   - `脚手架` `epsdk create adapter --template account`：按账户连接模式模板（账户配置类 / 建连 / 收事件骨架，五语言文案）
   - `示例` 新增 `examples/example-adapter-account`：长轮询 + 游标 + 多账户 API 路由的完整可运行示例
   - `文档` 适配器核心概念新增 AccountAdapter 一节，连接模式选型扩为四种（ws-server / polling / webhook / account）
+  - `文档` 新增 `docs/zh-CN/standards/action-coverage.md`：OneBot12 31 标准动作逐适配器覆盖对照（N/P/U/? 矩阵、unsupported 摘要、无公开文档平台与签名偏离注记），并同步 AI 提示词 / 技能生成清单
   - `存储` 存储后端配置改为声明式：后端以 `ConfigClass` 声明配置项（字段 / 默认值 / 控件 / 多语言描述），框架据此补默认值并在 `config.full.example` 生成后端段，面板与 CLI 经统一入口取声明渲染表单；翻译键同走声明式（`I18nClass`，注册时自动登记，声明方式与模块一致）；外部后端包声明后同样生效
   - `存储` SQLite 后端新增 `journal_mode` / `synchronous_mode` 配置项（此前固定为 WAL + NORMAL）
   - `配置` TOML 模板渲染支持按当前语言解析 i18n 字典形式的字段描述（`dataclass_to_toml_with_comments` 的 `resolve_i18n` 选项，默认仍用兜底文本）

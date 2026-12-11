@@ -49,7 +49,7 @@ ErisPulse 是事件驱动的模块化异步机器人框架——业务代码只�
 | **适配器开发** | [适配器开发入门](developer-guide/adapters/getting-started.md) | [核心概念](developer-guide/adapters/core-concepts.md) · [SendDSL 详解](developer-guide/adapters/send-dsl.md) · [事件转换器](developer-guide/adapters/converter.md) · [最佳实践](developer-guide/adapters/best-practices.md) |
 | **存储驱动开发** | [存储驱动开发入门](developer-guide/drivers/getting-started.md) | [核心概念](developer-guide/drivers/core-concepts.md) · [最佳实践](developer-guide/drivers/best-practices.md) |
 | **CLI 扩展开发** | [CLI 扩展开发入门](developer-guide/cli/getting-started.md) | [核心概念](developer-guide/cli/core-concepts.md) · [最佳实践](developer-guide/cli/best-practices.md) |
-| **技术标准** | [标准规范总览](standards/README.md) | [OB12 基线与扩展发布流程](standards/standardization-guide.md) · [会话类型](standards/session-types.md) · [事件转换](standards/event-conversion.md) · [API 动作](standards/api-action-spec.md) · [发送方法](standards/send-method-spec.md) · [API 响应](standards/api-response.md) · [请求操作](standards/request-action-spec.md) |
+| **技术标准** | [标准规范总览](standards/README.md) | [OB12 基线与扩展发布流程](standards/standardization-guide.md) · [会话类型](standards/session-types.md) · [事件转换](standards/event-conversion.md) · [API 动作](standards/api-action-spec.md) · [动作覆盖对照](standards/action-coverage.md) · [发送方法](standards/send-method-spec.md) · [API 响应](standards/api-response.md) · [请求操作](standards/request-action-spec.md) |
 | **测试与排查** | [模块测试（ErisPulse-Testing）](developer-guide/testing.md) | 分发决策链排查"命令为什么没触发" |
 | **发布** | [发布与模块商店](developer-guide/publishing.md) | 将作品发布到 PyPI 和模块商店 |
 
