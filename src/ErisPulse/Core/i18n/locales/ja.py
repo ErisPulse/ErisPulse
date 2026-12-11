@@ -465,7 +465,7 @@ TRANSLATIONS = {
     "core.file.cfg.dir": "ローカルバックエンドの保存ディレクトリ（コンテンツアドレス sha256 重複排除；プロジェクトルートからの相対パス）",
     "core.file.cfg.quota_mb": "保存容量の上限（MB、0 = 無制限；超過時は最終アクセスが最も古いものから削除）",
     "core.file.cfg.ttl_hours": "ファイル有効期限（時間、最終アクセス起点；0 = 無期限、遅延クリーンアップ）",
-    "core.file.cfg.inbound_pin": "受信ファイルリソースを固定（event.get_file がバイト内容を解決した際にフレームワークのファイルバックエンドへ自動保存し ep: file_id を発行；既定はオフ、必要時のみ解決し自動保存しない）",
+    "core.file.cfg.inbound_pin": "受信メディアの到着時先読み（イベント構築時にメディアセグメントを解決してフレームワークのファイルバックエンドへ保存し ep: file_id を発行；既定はオフで、消費時に必要に応じて解決）",
     "core.file.disabled": "フレームワーク既定のファイルバックエンドは無効です（ErisPulse.file.enabled = false）",
     "core.file.action_unsupported": "アダプターがネイティブファイル機能を宣言していないため、アクション {action} は利用できません",
     "core.file.backend_unknown": "ファイルバックエンド {backend} は未登録です（利用可能: {available}）",
