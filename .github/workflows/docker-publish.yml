@@ -1,4 +1,4 @@
-name: 🐳 Docker Hub Publish
+name: Docker Publish / Docker 发布
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ on:
     # PyPI Publish 成功结束后才构建镜像：旧模式 tag 与 PyPI 上传并发，build-arg
     # pin 的版本尚未收录，pip 解析直接失败。workflow_run 事件运行在默认分支
     # 上下文，head_branch 携带触发 run 的 tag 名（如 v2.12.0），据其 pin 版本。
-    workflows: ["🎀 Eris PyPI Publish"]
+    workflows: ["PyPI Publish / PyPI 发布"]
     types: [completed]
 
 permissions:
