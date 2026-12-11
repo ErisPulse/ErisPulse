@@ -7,12 +7,25 @@
 在每个测试前后做快照 / 恢复，实现双向隔离。
 """
 
+import importlib.util
 import sys
 
 import pytest
 
 from ErisPulse.Core.Event import command as command_handler
 from ErisPulse.Core.Event import message, meta, notice, request
+
+# mysql/postgres 后端为可选独立包；缺包环境（如 free-threaded isolated）跳过依赖它们的测试文件
+_HAS_MYSQL = importlib.util.find_spec("erispulse_storage_mysql") is not None
+_HAS_POSTGRES = importlib.util.find_spec("erispulse_storage_postgres") is not None
+collect_ignore = [
+    name
+    for name, ok in (
+        ("test_unit_storage_failover.py", _HAS_MYSQL),
+        ("test_unit_storage_registry.py", _HAS_MYSQL and _HAS_POSTGRES),
+    )
+    if not ok
+]
 
 # 命令注册表上按"整表快照/恢复"处理的 dict/set 属性（含命令治理状态表）
 _COMMAND_DICTS = (
