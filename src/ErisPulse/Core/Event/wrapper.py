@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional, TypedDict
 
+from ...runtime.frame_config import get_file_config
 from ..adapter import adapter
 from ..constants import (
     CONFIRM_NO_WORDS,
@@ -42,6 +43,7 @@ from ..constants import (
     FILE_ID_PREFIX,
     TEXT_METHOD_INDICATORS,
 )
+from ..file import file as file_manager
 from ..i18n import i18n
 from ..logger import logger
 
@@ -918,8 +920,6 @@ class Event(dict):
         """{!--< internal-use >!--} 入站预取开关开启且存在运行中事件循环时调度后台预取"""
         if not self.files:
             return
-        from ...runtime.frame_config import get_file_config
-
         if not get_file_config().get("inbound_pin", DEFAULT_FILE_INBOUND_PIN):
             return
         try:
@@ -1024,8 +1024,6 @@ class Event(dict):
 
     async def _adopt_framework_file(self, record: dict[str, Any], file_id: str) -> None:
         """{!--< internal-use >!--} ``ep:`` 源经框架文件后端解析名称 / 摘要 / 大小"""
-        from ..file import file as file_manager
-
         info = await file_manager.resolve(file_id, "path")
         record["file_id"] = file_id
         record["name"] = str(info.get("name") or record["name"])
@@ -1079,8 +1077,6 @@ class Event(dict):
         self, record: dict[str, Any], content: bytes, name: str | None = None
     ) -> None:
         """{!--< internal-use >!--} 字节内容经 ``sdk.file.store`` 铸 ``ep:`` 资源并回填元数据"""
-        from ..file import file as file_manager
-
         final_name = name or record["name"] or record["segment_type"] or "file"
         file_id = await file_manager.store(type="data", name=final_name, data=content)
         record["file_id"] = file_id
@@ -1098,8 +1094,6 @@ class Event(dict):
         name: str | None = None,
     ) -> None:
         """{!--< internal-use >!--} url / path 来源经 ``sdk.file.store`` 落盘并回填元数据"""
-        from ..file import file as file_manager
-
         path_name = Path(path).name if type == "path" and path else ""
         final_name = name or record["name"] or path_name or record["segment_type"] or "file"
         file_id = await file_manager.store(type=type, name=final_name, url=url, path=path)
@@ -1151,8 +1145,6 @@ class Event(dict):
             else:
                 item["error"] = f"url is not available for {record['segment_type']!r} segment"
             return item
-        from ..file import file as file_manager
-
         try:
             info = await file_manager.resolve(record["file_id"], type)
             item[type] = info[type]
