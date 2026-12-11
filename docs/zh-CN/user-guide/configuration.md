@@ -611,6 +611,7 @@ OneBot12 文件模型（`upload_file` / `get_file`）的框架默认后端（`sd
 enabled = true
 dir = "config/files"
 quota_mb = 512
+max_file_mb = 64.0
 ttl_hours = 168
 inbound_pin = false
 ```
@@ -620,6 +621,7 @@ inbound_pin = false
 | enabled | boolean | true | 框架默认文件后端总开关（false 时文件动作回到适配器透传） |
 | dir | string | config/files | 本地后端存储目录（内容寻址 sha256 去重；相对项目根目录） |
 | quota_mb | int | 512 | 目录容量上限（MB，0 = 不限；超限按最久未访问淘汰） |
+| max_file_mb | float | 64.0 | 单文件大小上限（MB，0 = 不限；超限拒绝存储，防大附件 / 大媒体瞬间打满配额） |
 | ttl_hours | int | 168 | 文件过期时间（小时，自最后访问起算；0 = 永不过期，惰性清理） |
 | inbound_pin | boolean | false | 入站媒体到达预取（事件构造时后台解析全部媒体段并存入框架文件后端、签发 `ep:` file_id；默认关闭，关闭时在 `event.get_files()` / `event.get_file()` 消费时按需解析） |
 
