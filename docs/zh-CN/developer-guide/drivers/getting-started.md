@@ -5,6 +5,16 @@
 
 跟着这篇走完，你会得到一个装包即注册、改配置即启用的存储驱动。
 
+## 用 epsdk create 生成
+
+SDK 脚手架直接生成与模板仓同口径的骨架（ConfigClass / I18nClass / Dialect / Storage 四件套 + register、入口点声明与离线测试）：
+
+```bash
+epsdk create driver -n MyStorage --driver-category storage
+```
+
+交互模式 `epsdk create` 选 `4. Driver` 后再选 `1. Storage` 等效。驱动类目 `client` / `server` 规划中，选择后提示暂未开放、不生成项目。生成目录 `MyStorage/`：驱动实现在 `src/erispulse_my_storage/driver.py`，按下文改名清单替换注册名与方言细节即可。
+
 ## 从模板开始
 
 模板仓已备齐骨架、离线测试与 CI 门禁：
