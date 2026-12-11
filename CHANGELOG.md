@@ -100,6 +100,7 @@
   - `文档` 新增 `docs/zh-CN/ecosystem/workbench.md`：ErisPulse 工作台（账号、模块管理、托管域名、访问令牌与 OAuth 应用接入）使用指南，并同步 AI 提示词 / 技能生成清单
   - `适配器` 新增按账户组织的连接型基类 `AccountAdapter`（含 `AccountHandle` 与账户状态常量）：子类只实现 `open_account` / `run_account` / `call_api`，每账户一条连接一个任务；指数退避重连、启停、下线上报与事件 `self` 字段补全由基类负责，账户任务以平台名登记归属权、适配器关闭时随框架自动回收
   - `脚手架` `epsdk create adapter --template account`：按账户连接模式模板（账户配置类 / 建连 / 收事件骨架，五语言文案）
+  - `脚手架` `epsdk create` 新增 `cli` / `driver` 类型：CLI 扩展骨架（Command 子类 + `erispulse.cli.commands` 入口点 + 离线测试）；driver 二级类目选择，storage 生成存储驱动四件套骨架（`erispulse.driver.storage` 入口点 + 离线测试），client / server 规划中暂未开放
   - `示例` 新增 `examples/example-adapter-account`：长轮询 + 游标 + 多账户 API 路由的完整可运行示例
   - `文档` 适配器核心概念新增 AccountAdapter 一节，连接模式选型扩为四种（ws-server / polling / webhook / account）
   - `文档` 新增 `docs/zh-CN/standards/action-coverage.md`：OneBot12 31 标准动作逐适配器覆盖对照（N/P/U/? 矩阵、unsupported 摘要、无公开文档平台与签名偏离注记），并同步 AI 提示词 / 技能生成清单

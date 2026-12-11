@@ -405,7 +405,7 @@ epsdk restart
 | 命令 | 别名 | 参数 | 说明 |
 |------|------|------|------|
 | `init` | — | `[path] [--project-name/-n <name>] [--path <dir>] [--adapter/-a <name>] [--quick/-q] [--force/-f] [--here] [--no-uv] [--no-venv]` | 初始化 ErisPulse 项目 |
-| `create` | — | `{module,adapter,pack} [--name/-n <name>] [--description/-d <desc>] [--author/-a <name>] [--email/-e <mail>] [--homepage <url>] [--output/-o <dir>] [--force/-f] [--local]` | 创建模块/适配器脚手架；`pack` 将本地插件转换为可发布项目 |
+| `create` | — | `{module,adapter,cli,driver,pack} [--name/-n <name>] [--description/-d <desc>] [--author/-a <name>] [--email/-e <mail>] [--homepage <url>] [--output/-o <dir>] [--force/-f] [--local] [--driver-category <storage\|client\|server>]` | 创建模块/适配器/CLI 扩展/驱动脚手架；`pack` 将本地插件转换为可发布项目 |
 
 ### init
 
@@ -463,13 +463,13 @@ init 产物：`main.py`、`pyproject.toml`（依赖清单）、`config/config.to
 
 ### create
 
-创建 ErisPulse 模块或适配器的脚手架项目；`pack` 子命令将本地插件（`plugins/` 目录）转换为可发布的标准项目。
+创建 ErisPulse 模块、适配器、CLI 扩展或驱动的脚手架项目；`pack` 子命令将本地插件（`plugins/` 目录）转换为可发布的标准项目。`driver` 需二级选择驱动类目：`storage` 生成存储驱动骨架，`client` / `server` 规划中（提示暂未开放，不生成项目）。
 
 **参数：**
 
 | 参数 | 短参数 | 说明 |
 |------|--------|------|
-| `{module,adapter,pack}` | | 要创建的类型：`module` / `adapter` / `pack`（插件转项目）|
+| `{module,adapter,cli,driver,pack}` | | 要创建的类型：`module` / `adapter` / `cli`（CLI 扩展命令）/ `driver`（驱动）/ `pack`（插件转项目）|
 | `--name` | `-n` | 项目名称（PascalCase） |
 | `--description` | `-d` | 项目描述 |
 | `--author` | `-a` | 作者名称 |
@@ -478,6 +478,7 @@ init 产物：`main.py`、`pyproject.toml`（依赖清单）、`config/config.to
 | `--output` | `-o` | 输出目录（默认当前目录） |
 | `--force` | `-f` | 强制覆盖已存在的目录 |
 | `--local` | | 创建本地插件（`module` / `adapter` 可用）：生成 `plugins/<name>/` 包结构，免打包安装 |
+| `--driver-category` | | 驱动类目（`driver` 可用）：`storage`（可用）/ `client` / `server`（规划中）；缺省时交互选择 |
 
 **示例：**
 
@@ -496,6 +497,12 @@ epsdk create adapter -n MyAdapter --local
 
 # 直接创建 Adapter 项目
 epsdk create adapter -n MyAdapter
+
+# 创建 CLI 扩展项目（Command 子类 + erispulse.cli.commands 入口点 + 离线测试）
+epsdk create cli -n MyCommand
+
+# 创建存储驱动项目（四件套 + register + erispulse.driver.storage 入口点 + 离线测试）
+epsdk create driver -n MyStorage --driver-category storage
 
 # 将本地插件转换为可发布项目（交互选择插件 → 补全元信息 → 生成标准项目）
 epsdk create pack
@@ -782,6 +789,10 @@ epsdk create module -n MyModule
 
 # 直接创建 Adapter 项目
 epsdk create adapter -n MyAdapter
+
+# 创建 CLI 扩展 / 存储驱动项目
+epsdk create cli -n MyCommand
+epsdk create driver -n MyStorage --driver-category storage
 
 # 完整参数
 epsdk create module -n MyModule -d "模块描述" -a "作者" -e "mail@example.com"
