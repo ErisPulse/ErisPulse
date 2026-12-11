@@ -1,4 +1,4 @@
-name: 🎀 Eris PyPI Publish
+name: PyPI Publish / PyPI 发布
 
 on:
   workflow_dispatch: {}
