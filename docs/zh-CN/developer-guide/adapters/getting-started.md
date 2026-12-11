@@ -254,6 +254,13 @@ class MyAdapter(BaseAdapter):
 - 当传入 URL 时，需先下载文件再上传到平台
 - 平台通常需要先调用上传接口获取文件标识，再调用发送接口
 
+**文件动作（upload_file / get_file）与 ep: 资源：**
+
+- `Api` 内部类继承基类的 `upload_file` / `get_file`：默认先透传 `call_api`，适配器返回 `10002`（不支持的动作）时由框架默认文件后端（`sdk.file`）兜底——`upload_file` 存储并签发 `ep:<sha256>` file_id，`get_file` 解析 `ep:` 前缀 id（平台原生 id 不兜底，仍透传产生它的适配器）
+- 平台有原生文件接口时覆盖 `Api.upload_file` / `Api.get_file` 映射到平台 API；无原生接口则无需实现，走 `10002` 透传兜底
+- 媒体发送方法（Image/Voice/Video/File）的 `file` 参数支持 `ep:` 框架 file_id：基类经框架文件映射归一为本地资源后交适配器上传，适配器只处理平台上传语义
+- 事件附件直取（`event.get_files()` / `event.get_file()`）将媒体段解析为 `ep:` 资源，用法见 [模块开发入门](../modules/getting-started.md)
+
 **`__getattr__` 魔术方法：**
 
 - 实现方法名大小写不敏感（`Text`、`text`、`TEXT` 都能调用）

@@ -202,6 +202,28 @@ sdk.router     # 路由系统
 sdk.lifecycle  # 生命周期系统
 ```
 
+### 附件直取与文件动作
+
+> [!NOTE]
+> 本特性需要 ErisPulse **2.13.0+**。
+
+事件中的媒体段（图片 / 语音 / 视频 / 文件）经 Event 包装类直取，框架逐段解析为 `ep:` 规范资源（内容寻址存储）：
+
+```python
+# 取当前消息全部附件（data 字节载荷）；结果按事件实例缓存，重复调用不重复下载
+attachments = await event.get_files()
+# 取首个附件（无附件时返回 None），与 get_files() 共享同一份解析缓存
+first = await event.get_file()
+if first is not None:
+    # 每项恒含 segment_type / name / file_id（ep: 规范 id）/ sha256 / size
+    # 回发 ep: 资源：Send.Image 经框架文件映射归一为本地资源后交适配器上传
+    await event.send_chain().Image(first["file_id"])
+```
+
+- `type` 取 `data`（字节）/ `path`（本地路径）/ `url`（平台源 URL）/ `ref`（仅 id 与元数据），默认 `data`。
+- `ErisPulse.file.inbound_pin = true` 时事件构造即后台预取，直取优先复用预取结果；默认关闭，消费时按需解析。
+- 文件动作 `upload_file` / `get_file` 由适配器 `Api` 提供：适配器无原生文件能力时返回 `10002`，框架默认文件后端（`sdk.file`）兜底存储与解析。`[ErisPulse.file]` 配置节详见 [配置指南](../../user-guide/configuration.md)。
+
 ## 下一步
 
 ### 继续学习路径

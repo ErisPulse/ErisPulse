@@ -102,6 +102,7 @@
   - `脚手架` `epsdk create adapter --template account`：按账户连接模式模板（账户配置类 / 建连 / 收事件骨架，五语言文案）
   - `脚手架` `epsdk create` 新增 `cli` / `driver` 类型：CLI 扩展骨架（Command 子类 + `erispulse.cli.commands` 入口点 + 离线测试）；driver 二级类目选择，storage 生成存储驱动四件套骨架（`erispulse.driver.storage` 入口点 + 离线测试），client / server 规划中暂未开放
   - `示例` 新增 `examples/example-adapter-account`：长轮询 + 游标 + 多账户 API 路由的完整可运行示例
+  - `示例` 模块 / 适配器示例与入门文档补齐事件附件直取与文件动作（适配器无原生能力时框架兜底）用法，脚手架适配器骨架对齐模板仓补多账户配置类注释示例
   - `文档` 适配器核心概念新增 AccountAdapter 一节，连接模式选型扩为四种（ws-server / polling / webhook / account）
   - `文档` 新增 `docs/zh-CN/standards/action-coverage.md`：OneBot12 31 标准动作逐适配器覆盖对照（N/P/U/? 矩阵、unsupported 摘要、无公开文档平台与签名偏离注记），并同步 AI 提示词 / 技能生成清单
   - `存储` 存储后端配置改为声明式：后端以 `ConfigClass` 声明配置项（字段 / 默认值 / 控件 / 多语言描述），框架据此补默认值并在 `config.full.example` 生成后端段，面板与 CLI 经统一入口取声明渲染表单；翻译键同走声明式（`I18nClass`，注册时自动登记，声明方式与模块一致）；外部后端包声明后同样生效
