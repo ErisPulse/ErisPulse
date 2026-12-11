@@ -439,6 +439,21 @@ class {name}(BaseAdapter):
             zh_TW="權杖",
         )
 
+    # 多账户配置类以嵌套类形式声明（多账户时取消注释，并从 ErisPulse 导入 BotAccountConfig）
+    # @dataclass
+    # class AccountConfigClass(BotAccountConfig):
+    #     \"\"\"{name} 多账户配置（可选）\"\"\"
+    #     bot_id: str = field(
+    #         default="",
+    #         metadata={{"description": "Bot ID", "required": True,
+    #                   "ui": {{"widget": "text", "group": "basic", "order": 1}}}},
+    #     )
+    #     bot_token: str = field(
+    #         default="",
+    #         metadata={{"description": "Bot Token", "required": True, "secret": True,
+    #                   "ui": {{"widget": "password", "group": "basic", "order": 2}}}},
+    #     )
+
     def __init__(self, sdk=None):
         super().__init__(sdk=sdk)
         self.logger = self._get_logger()
