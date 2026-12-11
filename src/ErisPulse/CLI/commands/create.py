@@ -1,7 +1,7 @@
 """
 Create 命令实现
 
-脚手架工具，快速创建 Module / Adapter 项目模板
+脚手架工具，快速创建 Module / Adapter / CLI 扩展 / Driver 项目模板
 """
 
 import datetime
@@ -1311,6 +1311,573 @@ token = ""
 """
 
 
+# 存储驱动模板的最低 SDK 地板（与官方存储驱动包声明一致）
+_DRIVER_MIN_SDK_VERSION = "2.12.1"
+
+# 驱动类目：storage 已开放生成；client / server 保留选项，规划中
+_DRIVER_CATEGORIES = ("storage", "client", "server")
+
+_CLI_PYPROJECT = """[project]
+name = "ErisPulse-{name}"
+version = "1.0.0"
+description = "{description}"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {{ file = "LICENSE" }}
+authors = [ {{ name = "{author}", email = "{email}" }} ]
+
+# 软依赖：不硬绑定框架；运行时探测版本（见 command.py）
+dependencies = [
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "tomli>=2; python_version < '3.11'"]
+
+[project.urls]
+"homepage" = "{homepage}"
+
+[project.entry-points."erispulse.cli.commands"]
+# 安装后 epsdk 经入口点发现并注册该命令：epsdk {command}
+{command} = "{pkg}.command:{class_name}"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{pkg}"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "SIM", "RET", "PIE", "RUF", "PTH", "PERF", "FURB", "PL", "N"]
+# RUF001/002/003 把全角中文标点视为歧义字符，对中文项目纯误报
+# PLC0415 软依赖探测须函数内 import
+ignore = ["RUF001", "RUF002", "RUF003", "PLC0415", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"""
+
+_CLI_INIT = """\"\"\"{name} CLI 扩展包。\"\"\"
+
+__version__ = "1.0.0"
+
+__all__ = ["__version__"]
+"""
+
+_CLI_COMMAND = """\"\"\"{name} CLI 扩展命令（epsdk 经 erispulse.cli.commands 入口点发现并注册）。\"\"\"
+
+from __future__ import annotations
+
+import json
+from argparse import ArgumentParser, Namespace
+from typing import ClassVar
+
+from ErisPulse.CLI.base import Command
+
+_I18N = {{
+    "greeting": {{
+        "zh-CN": "你好，{{name}}",
+        "zh-TW": "你好，{{name}}",
+        "en": "Hello, {{name}}",
+        "ja": "こんにちは、{{name}}",
+        "ru": "Привет, {{name}}",
+    }},
+    "framework": {{
+        "zh-CN": "ErisPulse 版本",
+        "zh-TW": "ErisPulse 版本",
+        "en": "ErisPulse version",
+        "ja": "ErisPulse バージョン",
+        "ru": "Версия ErisPulse",
+    }},
+}}
+
+_LANGS = ("zh-CN", "zh-TW", "en", "ja", "ru")
+
+
+def _t(key: str, lang: str, **fmt: str) -> str:
+    table = _I18N.get(key, {{}})
+    text = table.get(lang) or table.get("en") or key
+    return text.format(**fmt) if fmt else text
+
+
+def _framework_version() -> str:
+    \"\"\"软依赖探测：ErisPulse 未安装时返回 unknown，不抛错。\"\"\"
+    try:
+        from ErisPulse import __version__ as fw_version
+    except ImportError:
+        return "unknown"
+    return str(fw_version)
+
+
+class {class_name}(Command):
+    \"\"\"{name} CLI 扩展命令。\"\"\"
+
+    name = "{command}"
+    description = "{name} CLI extension command"
+    aliases: ClassVar[list[str]] = []
+    category = "misc"
+
+    def add_arguments(self, parser: ArgumentParser) -> None:
+        \"\"\"
+        注册命令参数。
+
+        :param parser: [ArgumentParser] 该命令的解析器。
+        :return: [None] 无返回值。
+        \"\"\"
+        parser.add_argument("--name", default="ErisPulse", help="称呼")
+        parser.add_argument("--lang", default="zh-CN", choices=list(_LANGS), help="输出语言")
+        parser.add_argument("--json", action="store_true", help="以 JSON 输出")
+
+    def execute(self, args: Namespace) -> None:
+        \"\"\"
+        执行命令。
+
+        :param args: [Namespace] 解析后的参数。
+        :return: [None] 无返回值。
+        \"\"\"
+        payload = {{
+            "greeting": _t("greeting", args.lang, name=args.name),
+            "framework": _framework_version(),
+        }}
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False))
+            return
+        print(payload["greeting"])
+        print(f"{{_t('framework', args.lang)}}: {{payload['framework']}}")
+"""
+
+_CLI_TESTS = """\"\"\"{name} CLI 扩展命令离线单元测试。\"\"\"
+
+import importlib
+import json
+from argparse import ArgumentParser, Namespace
+from pathlib import Path
+
+from {pkg}.command import {class_name}
+
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+
+
+def test_metadata():
+    cmd = {class_name}()
+    assert cmd.name == "{command}"
+    assert cmd.description
+    assert cmd.category in {{"project", "components", "config", "misc"}}
+
+
+def test_add_arguments():
+    parser = ArgumentParser()
+    {class_name}().add_arguments(parser)
+    args = parser.parse_args(["--name", "world", "--lang", "en", "--json"])
+    assert args.name == "world"
+    assert args.lang == "en"
+    assert args.json is True
+
+
+def test_add_arguments_defaults():
+    parser = ArgumentParser()
+    {class_name}().add_arguments(parser)
+    args = parser.parse_args([])
+    assert args.name == "ErisPulse"
+    assert args.lang == "zh-CN"
+    assert args.json is False
+
+
+def test_execute_json_en(capsys):
+    {class_name}().execute(Namespace(name="world", lang="en", json=True))
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["greeting"] == "Hello, world"
+    assert payload["framework"]
+
+
+def test_execute_text_zh(capsys):
+    {class_name}().execute(Namespace(name="世界", lang="zh-CN", json=False))
+    out = capsys.readouterr().out
+    assert "你好，世界" in out
+    assert "ErisPulse 版本" in out
+
+
+def test_execute_lang_fallback(capsys):
+    {class_name}().execute(Namespace(name="world", lang="xx", json=True))
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["greeting"] == "Hello, world"
+
+
+def test_entry_point_declaration_resolves():
+    root = Path(__file__).resolve().parents[1]
+    with (root / "pyproject.toml").open("rb") as fh:
+        data = tomllib.load(fh)
+    eps = data["project"]["entry-points"]["erispulse.cli.commands"]
+    assert eps["{command}"] == "{pkg}.command:{class_name}"
+    module, _, attr = eps["{command}"].partition(":")
+    assert getattr(importlib.import_module(module), attr) is {class_name}
+"""
+
+_CLI_PREVIEW = """\"\"\"本地预览：模拟 epsdk 发现并运行 {class_name}（不依赖入口点扫描）。
+
+用法（SDK venv）：
+    PYTHONPATH=src python tests/manual/preview.py {command} --name 世界
+    PYTHONPATH=src python tests/manual/preview.py {command} --help
+\"\"\"
+
+import sys
+from argparse import ArgumentParser
+
+from {pkg}.command import {class_name}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = ArgumentParser(prog="epsdk (preview)")
+    sub = parser.add_subparsers(dest="command")
+
+    cmd = {class_name}()
+    cmd_parser = sub.add_parser(cmd.name, help=cmd.description, aliases=cmd.aliases)
+    cmd.add_arguments(cmd_parser)
+
+    args = parser.parse_args(argv)
+    if getattr(args, "command", None):
+        cmd.execute(args)
+    else:
+        parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
+"""
+
+_DRIVER_PYPROJECT = """[project]
+name = "ErisPulse-{name}"
+version = "1.0.0"
+description = "{description}"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {{ file = "LICENSE" }}
+authors = [ {{ name = "{author}", email = "{email}" }} ]
+
+# 驱动包依赖 ErisPulse（后端由框架加载，框架必在）；数据库客户端依赖随包声明
+dependencies = [
+    "ErisPulse>={min_sdk},<3",
+    # "your-db-client>=x.y.z",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "tomli>=2; python_version < '3.11'"]
+
+[project.urls]
+"homepage" = "{homepage}"
+
+[project.entry-points."erispulse.driver.storage"]
+# 注册名 = 方言名；配置 storage.backend 填此值启用
+{command} = "{pkg}"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{pkg}"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "SIM", "RET", "PIE", "RUF", "PTH", "PERF", "FURB", "PL", "N"]
+# RUF001/002/003 把全角中文标点视为歧义字符，对中文项目纯误报
+ignore = ["RUF001", "RUF002", "RUF003", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"""
+
+_DRIVER_INIT = """\"\"\"{name} 存储驱动包。
+
+导入即注册：框架经 entry-points 组 ``erispulse.driver.storage`` 加载本模块，
+模块内调用 ``register_storage_backend`` 完成自注册。
+\"\"\"
+
+from .driver import {name}Config, {name}Dialect, {name}I18nKeys, {name}Storage
+from .driver import register as _register
+
+__version__ = "1.0.0"
+
+_register()
+
+__all__ = [
+    "{name}Config",
+    "{name}Dialect",
+    "{name}I18nKeys",
+    "{name}Storage",
+    "__version__",
+]
+"""
+
+_DRIVER_CORE = """\"\"\"{name} 存储驱动：ConfigClass + I18nClass + Dialect + Storage + 注册。
+
+结构与官方 mysql/postgres 驱动一致，按注释替换方言与执行细节即可。
+\"\"\"
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import ClassVar
+
+from ErisPulse.Core.Bases.config_schema import BaseConfig
+from ErisPulse.Core.Bases.i18n_schema import BaseI18n, I18nKey
+from ErisPulse.Core.Bases.sql_base import SQLDialect, SQLStorageBase
+from ErisPulse.Core.storage import register_storage_backend
+
+
+class {name}I18nKeys(BaseI18n):
+    \"\"\"配置字段翻译键声明（注册时自动登记，键路径 core.storage.cfg.{command}.*）。\"\"\"
+
+    host: I18nKey = I18nKey(
+        default="Host", zh_CN="主机", zh_TW="主機", en="Host", ja="ホスト", ru="Хост"
+    )
+    port: I18nKey = I18nKey(
+        default="Port", zh_CN="端口", zh_TW="連接埠", en="Port", ja="ポート", ru="Порт"
+    )
+    database: I18nKey = I18nKey(
+        default="Database", zh_CN="数据库", zh_TW="資料庫", en="Database", ja="データベース", ru="База данных"
+    )
+
+
+@dataclass
+class {name}Config(BaseConfig):
+    \"\"\"后端配置声明：字段默认值/描述/控件由框架据此生成配置模板与面板表单。\"\"\"
+
+    _schema_meta: ClassVar[dict] = {{"title": "{name} Storage"}}
+
+    host: str = field(
+        default="127.0.0.1",
+        metadata={{
+            "description": {{"i18n": "core.storage.cfg.{command}.host", "default": "Host"}},
+            "required": False,
+            "ui": {{"widget": "text", "group": "connection", "order": 1}},
+        }},
+    )
+    port: int = field(
+        default=5432,
+        metadata={{
+            "description": {{"i18n": "core.storage.cfg.{command}.port", "default": "Port"}},
+            "required": False,
+            "ui": {{"widget": "number", "group": "connection", "order": 2}},
+        }},
+    )
+    database: str = field(
+        default="erispulse",
+        metadata={{
+            "description": {{"i18n": "core.storage.cfg.{command}.database", "default": "Database"}},
+            "required": False,
+            "ui": {{"widget": "text", "group": "basic", "order": 3}},
+        }},
+    )
+
+
+class {name}Dialect(SQLDialect):
+    \"\"\"方言声明：注册名、驱动导入名、参数占位风格、列类型。\"\"\"
+
+    name = "{command}"
+    extra_name = "{command}"
+    driver_module = "your_db_driver"  # 平台驱动导入名，缺失时框架报错并附安装指引
+    key_column_type = "VARCHAR(255)"
+    value_column_type = "TEXT"
+
+    def translate_sql(self, sql: str) -> str:
+        \"\"\"将通用 ``?`` 占位符转换为平台参数风格。
+
+        :param sql: [str] 通用 SQL。
+        :return: [str] 平台方言 SQL。
+        \"\"\"
+        return sql  # TODO: 按平台参数占位替换（如 %s / $1..$n）
+
+
+class {name}Storage(SQLStorageBase):
+    \"\"\"存储实现：继承 SQLStorageBase，声明 ConfigClass/I18nClass/dialect。
+
+    连接池创建、语句执行、事务等平台相关方法按后端实现（参照官方 mysql/postgres 驱动）。
+    \"\"\"
+
+    ConfigClass = {name}Config
+    I18nClass = {name}I18nKeys
+    dialect = {name}Dialect()
+
+
+def register() -> None:
+    \"\"\"向框架注册本驱动（注册名 = 方言名，须与 dialect.name 一致）。\"\"\"
+    register_storage_backend({name}Dialect.name, {name}Storage)
+"""
+
+_DRIVER_TESTS = """\"\"\"{name} 存储驱动骨架离线单元测试（不连数据库）。\"\"\"
+
+import importlib
+from pathlib import Path
+
+import {pkg} as tpl
+
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+
+# ErisPulse.Core.storage 属性被单例遮蔽，取真实子模块须 importlib
+storage_mod = importlib.import_module("ErisPulse.Core.storage")
+
+
+def test_registered():
+    assert "{command}" in storage_mod.get_registered_backends()
+
+
+def test_dialect_name_matches_registration():
+    assert tpl.{name}Dialect.name == "{command}"
+    assert tpl.{name}Storage.dialect.name == tpl.{name}Dialect.name
+
+
+def test_storage_declarations():
+    assert tpl.{name}Storage.ConfigClass is tpl.{name}Config
+    assert tpl.{name}Storage.I18nClass is tpl.{name}I18nKeys
+
+
+def test_config_defaults():
+    cfg = tpl.{name}Config()
+    assert cfg.host == "127.0.0.1"
+    assert cfg.port == 5432
+    assert cfg.database == "erispulse"
+
+
+def test_i18n_keys_cover_five_languages():
+    for attr in ("host", "port", "database"):
+        key = getattr(tpl.{name}I18nKeys, attr)
+        assert key.default
+        for lang in ("zh-CN", "zh-TW", "en", "ja", "ru"):
+            assert key.translations.get(lang), f"{{attr}} 缺 {{lang}}"
+
+
+def test_dialect_declares_driver_module():
+    assert tpl.{name}Dialect.driver_module
+
+
+def test_translate_sql_is_placeholder_passthrough():
+    dialect = tpl.{name}Dialect()
+    assert dialect.translate_sql("SELECT ?") == "SELECT ?"
+
+
+def test_entry_point_declaration_resolves():
+    root = Path(__file__).resolve().parents[1]
+    with (root / "pyproject.toml").open("rb") as fh:
+        data = tomllib.load(fh)
+    eps = data["project"]["entry-points"]["erispulse.driver.storage"]
+    assert eps["{command}"] == "{pkg}"
+    assert importlib.import_module(eps["{command}"]) is tpl
+"""
+
+_TESTS_CONFTEST = """\"\"\"测试收集配置：手工脚本不参与 CI。\"\"\"
+
+collect_ignore = ["manual"]
+"""
+
+_README_CLI = """<div align="center">
+
+<img src="https://raw.githubusercontent.com/ErisPulse/ErisPulse/main/.github/assets/ErisPulseLogo.png" width="180" alt="{name}" />
+
+# {name}
+
+**{description}**
+
+<p>
+  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/pypi/v/ErisPulse-{name}?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
+  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
+  <a href="https://github.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/Powered_by-ErisPulse-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ErisPulse"></a>
+</p>
+
+</div>
+
+---
+
+## 安装
+
+```bash
+pip install -e .
+```
+
+安装后 `epsdk` 经入口点组 `erispulse.cli.commands` 自动注册本命令：
+
+```bash
+epsdk {command} --name world
+epsdk {command} --help
+```
+
+## 测试
+
+```bash
+pip install -e .[test]
+pytest
+```
+
+框架为软依赖：未安装 ErisPulse 时命令仍可导入运行（版本探测返回 unknown）。
+"""
+
+_README_DRIVER = """<div align="center">
+
+<img src="https://raw.githubusercontent.com/ErisPulse/ErisPulse/main/.github/assets/ErisPulseLogo.png" width="180" alt="{name}" />
+
+# {name}
+
+**{description}**
+
+<p>
+  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/pypi/v/ErisPulse-{name}?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
+  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
+  <a href="https://github.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/Powered_by-ErisPulse-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ErisPulse"></a>
+</p>
+
+</div>
+
+---
+
+## 安装
+
+```bash
+pip install -e .
+```
+
+## 启用
+
+`config/config.toml`：
+
+```toml
+[ErisPulse.storage]
+backend = "{command}"
+
+[ErisPulse.storage.{command}]
+host = "127.0.0.1"
+port = 5432
+database = "erispulse"
+```
+
+配置项由 `ConfigClass` 声明；注册名 = 方言名 = entry-point 键 = `storage.backend` 取值。
+
+## 测试
+
+```bash
+pip install -e .[test]
+pytest
+```
+
+离线单元测试不连数据库；真机验证脚本放 `tests/manual/`（conftest 已排除收集）。
+"""
+
+
 _PROJECT_GITIGNORE = (
     "# Python\n"
     "__pycache__/\n"
@@ -1356,7 +1923,7 @@ class CreateCommand(Command):
     """
     create 命令
 
-    脚手架工具，快速创建 Module / Adapter 项目模板
+    脚手架工具，快速创建 Module / Adapter / CLI 扩展 / Driver 项目模板
     """
 
     name = "create"
@@ -1377,6 +1944,11 @@ class CreateCommand(Command):
     def _to_converter_name(name: str) -> str:
         """{!--< internal-use >!--} 根据适配器名称生成转换器类名。"""
         return f"{name}Converter"
+
+    @staticmethod
+    def _to_package_name(name: str) -> str:
+        """{!--< internal-use >!--} 根据组件名称生成 Python 包名（erispulse_<snake>）。"""
+        return f"erispulse_{CreateCommand._camel_to_snake(name)}"
 
     @staticmethod
     def _validate_name(name: str) -> bool:
@@ -1406,7 +1978,7 @@ class CreateCommand(Command):
         parser.add_argument(
             "create_type",
             nargs="?",
-            choices=["module", "adapter", "pack"],
+            choices=["module", "adapter", "cli", "driver", "pack"],
             help=i18n.t("cli.create.type_help"),
         )
         parser.add_argument("--name", "-n", help=i18n.t("cli.create.name_help"))
@@ -1440,9 +2012,15 @@ class CreateCommand(Command):
             default="ws-server",
             help=i18n.t("cli.create.adapter_template_help"),
         )
+        parser.add_argument(
+            "--driver-category",
+            choices=list(_DRIVER_CATEGORIES),
+            default=None,
+            help=i18n.t("cli.create.driver_category_help"),
+        )
 
     def execute(self, args: Namespace) -> None:
-        """创建模块、适配器或可发布插件项目。
+        """创建模块、适配器、CLI 扩展、驱动或可发布插件项目。
         :param args: [Namespace] 已解析的脚手架命令参数。
         :return: [None] 无返回值。
         """
@@ -1455,7 +2033,21 @@ class CreateCommand(Command):
             self._create_pack(args)
             return
 
-        default_name = "MyModule" if create_type == "module" else "MyAdapter"
+        # driver：二级类目选择；storage 之外的类目规划中，不生成项目
+        if create_type == "driver":
+            category = getattr(args, "driver_category", None) or self._select_driver_category()
+            if category != "storage":
+                console.print(
+                    f"[warning]  {i18n.t('cli.create.driver_planned', category=category)}"
+                )
+                sys.exit(0)
+
+        default_name = {
+            "module": "MyModule",
+            "adapter": "MyAdapter",
+            "cli": "MyCommand",
+            "driver": "MyStorage",
+        }[create_type]
         name = args.name
         # 名称校验：非法时保留输入并重新提示，而非直接退出
         if not (name and self._validate_name(name)):
@@ -1468,14 +2060,18 @@ class CreateCommand(Command):
 
         if create_type == "module":
             self._create_module(args, name)
-        else:
+        elif create_type == "adapter":
             self._create_adapter(args, name)
+        elif create_type == "cli":
+            self._create_cli(args, name)
+        else:
+            self._create_driver_storage(args, name)
 
     def _interactive_select_type(self) -> str:
         """
-        交互式选择创建类型（Module 或 Adapter）
+        交互式选择创建类型（Module / Adapter / CLI / Driver / Pack）
 
-        :return: [str] 返回 "module" 或 "adapter"
+        :return: [str] 返回 "module" / "adapter" / "cli" / "driver" / "pack"
         """
         section_header(i18n.t("cli.create.select_type_title"))
         console.print(
@@ -1485,14 +2081,43 @@ class CreateCommand(Command):
             f"    [bold]2.[/] Adapter  [dim]{i18n.t('cli.create.select_type_adapter')}[/]"
         )
         console.print(
-            f"    [bold]3.[/] Pack     [dim]{i18n.t('cli.create.select_type_pack')}[/]"
+            f"    [bold]3.[/] CLI      [dim]{i18n.t('cli.create.select_type_cli')}[/]"
+        )
+        console.print(
+            f"    [bold]4.[/] Driver   [dim]{i18n.t('cli.create.select_type_driver')}[/]"
+        )
+        console.print(
+            f"    [bold]5.[/] Pack     [dim]{i18n.t('cli.create.select_type_pack')}[/]"
+        )
+        console.print()
+        choice = IntPrompt.ask(
+            i18n.t("cli.create.select_prompt"), default=1, choices=["1", "2", "3", "4", "5"]
+        )
+        console.print()
+        return ("module", "adapter", "cli", "driver", "pack")[choice - 1]
+
+    def _select_driver_category(self) -> str:
+        """
+        交互式选择驱动类目（storage / client / server）
+
+        :return: [str] 返回 "storage" / "client" / "server"
+        """
+        section_header(i18n.t("cli.create.driver_category_title"))
+        console.print(
+            f"    [bold]1.[/] Storage  [dim]{i18n.t('cli.create.driver_category_storage')}[/]"
+        )
+        console.print(
+            f"    [bold]2.[/] Client   [dim]{i18n.t('cli.create.driver_category_client')}[/]"
+        )
+        console.print(
+            f"    [bold]3.[/] Server   [dim]{i18n.t('cli.create.driver_category_server')}[/]"
         )
         console.print()
         choice = IntPrompt.ask(
             i18n.t("cli.create.select_prompt"), default=1, choices=["1", "2", "3"]
         )
         console.print()
-        return ("module", "adapter", "pack")[choice - 1]
+        return _DRIVER_CATEGORIES[choice - 1]
 
     def _ask_missing(
         self, args, field_name: str, prompt_text: str, default: str = ""
@@ -2046,6 +2671,244 @@ class CreateCommand(Command):
             )
             console.print(f"    · {i18n.t('cli.create.install_dev')}")
             console.print(f"    · {i18n.t('cli.create.run_test')}")
+
+        except Exception as e:
+            console.print(f"[error]  {i18n.t('cli.create.failed', error=e)}")
+            sys.exit(1)
+
+    def _create_cli(self, args, name: str):
+        """
+        创建 CLI 扩展项目脚手架（Command 子类 + erispulse.cli.commands 入口点）
+
+        :param args: [Any] 解析后的命令参数对象
+        :param name: [str] 组件名称
+        :return: [None] 无返回值
+        """
+        description = self._ask_missing(
+            args,
+            "description",
+            i18n.t("cli.create.cli_desc_prompt"),
+            i18n.t("cli.create.cli_desc_placeholder", name=name),
+        )
+        author = self._ask_missing(
+            args, "author", i18n.t("cli.create.author_prompt"), "yourname"
+        )
+        email = self._ask_missing(
+            args, "email", i18n.t("cli.create.email_prompt"), "your@mail.com"
+        )
+        homepage = self._ask_missing(
+            args,
+            "homepage",
+            i18n.t("cli.create.homepage_prompt"),
+            f"https://github.com/{author}/{name}",
+        )
+
+        command = self._camel_to_snake(name)
+        pkg = self._to_package_name(name)
+        class_name = f"{name}Command"
+        output = Path(args.output)
+        project_dir = output / name
+
+        if project_dir.exists() and not args.force:
+            console.print(
+                f"[error]  {i18n.t('cli.create.dir_exists', dir=str(project_dir))}"
+            )
+            sys.exit(1)
+
+        try:
+            project_dir.mkdir(parents=True, exist_ok=True)
+            pkg_dir = project_dir / "src" / pkg
+            pkg_dir.mkdir(parents=True)
+            tests_dir = project_dir / "tests"
+            (tests_dir / "manual").mkdir(parents=True)
+
+            fmt = {
+                "name": name,
+                "pkg": pkg,
+                "command": command,
+                "class_name": class_name,
+            }
+            (pkg_dir / "__init__.py").write_text(
+                _CLI_INIT.format(name=name), encoding="utf-8"
+            )
+            (pkg_dir / "command.py").write_text(
+                _CLI_COMMAND.format(**fmt), encoding="utf-8"
+            )
+            (tests_dir / "conftest.py").write_text(_TESTS_CONFTEST, encoding="utf-8")
+            (tests_dir / "test_command.py").write_text(
+                _CLI_TESTS.format(**fmt), encoding="utf-8"
+            )
+            (tests_dir / "manual" / "preview.py").write_text(
+                _CLI_PREVIEW.format(**fmt), encoding="utf-8"
+            )
+            (project_dir / "pyproject.toml").write_text(
+                _CLI_PYPROJECT.format(
+                    name=name,
+                    description=description,
+                    author=author,
+                    email=email,
+                    homepage=homepage,
+                    pkg=pkg,
+                    command=command,
+                    class_name=class_name,
+                ),
+                encoding="utf-8",
+            )
+            (project_dir / "LICENSE").write_text(
+                _LICENSE_TEMPLATE.format(
+                    year=str(datetime.datetime.now().year), author=author
+                ),
+                encoding="utf-8",
+            )
+            (project_dir / "README.md").write_text(
+                _README_CLI.format(name=name, description=description, command=command),
+                encoding="utf-8",
+            )
+            self._write_project_gitignore(project_dir)
+
+            console.print()
+            console.print(
+                f"[success]  {i18n.t('cli.create.cli_created', name=name)}[/]"
+            )
+            console.print()
+            console.print(Text(i18n.t("cli.create.project_structure"), style="bold"))
+            console.print(f"    {name}/")
+            console.print("    ├── pyproject.toml")
+            console.print("    ├── LICENSE")
+            console.print("    ├── README.md")
+            console.print("    ├── .gitignore")
+            console.print(f"    ├── src/{pkg}/")
+            console.print("    │   ├── __init__.py")
+            console.print("    │   └── command.py")
+            console.print("    └── tests/")
+            console.print("        ├── conftest.py")
+            console.print("        ├── test_command.py")
+            console.print("        └── manual/preview.py")
+            console.print()
+            console.print(Text(i18n.t("cli.create.next_steps"), style="bold"))
+            console.print(f"    · {i18n.t('cli.create.cd_to', dir=name)}")
+            console.print(
+                f"    · {i18n.t('cli.create.edit_cli', file=f'src/{pkg}/command.py')}"
+            )
+            console.print(f"    · {i18n.t('cli.create.install_dev_test')}")
+            console.print(f"    · {i18n.t('cli.create.run_pytest')}")
+            console.print(f"    · {i18n.t('cli.create.cli_try_hint', command=command)}")
+
+        except Exception as e:
+            console.print(f"[error]  {i18n.t('cli.create.failed', error=e)}")
+            sys.exit(1)
+
+    def _create_driver_storage(self, args, name: str):
+        """
+        创建存储驱动项目脚手架（ConfigClass/I18nClass/Dialect/Storage + register）
+
+        :param args: [Any] 解析后的命令参数对象
+        :param name: [str] 组件名称
+        :return: [None] 无返回值
+        """
+        description = self._ask_missing(
+            args,
+            "description",
+            i18n.t("cli.create.driver_desc_prompt"),
+            i18n.t("cli.create.driver_desc_placeholder", name=name),
+        )
+        author = self._ask_missing(
+            args, "author", i18n.t("cli.create.author_prompt"), "yourname"
+        )
+        email = self._ask_missing(
+            args, "email", i18n.t("cli.create.email_prompt"), "your@mail.com"
+        )
+        homepage = self._ask_missing(
+            args,
+            "homepage",
+            i18n.t("cli.create.homepage_prompt"),
+            f"https://github.com/{author}/{name}",
+        )
+
+        registry = self._camel_to_snake(name)
+        pkg = self._to_package_name(name)
+        output = Path(args.output)
+        project_dir = output / name
+
+        if project_dir.exists() and not args.force:
+            console.print(
+                f"[error]  {i18n.t('cli.create.dir_exists', dir=str(project_dir))}"
+            )
+            sys.exit(1)
+
+        try:
+            project_dir.mkdir(parents=True, exist_ok=True)
+            pkg_dir = project_dir / "src" / pkg
+            pkg_dir.mkdir(parents=True)
+            tests_dir = project_dir / "tests"
+            tests_dir.mkdir()
+
+            fmt = {"name": name, "pkg": pkg, "command": registry}
+            (pkg_dir / "__init__.py").write_text(
+                _DRIVER_INIT.format(name=name), encoding="utf-8"
+            )
+            (pkg_dir / "driver.py").write_text(
+                _DRIVER_CORE.format(**fmt), encoding="utf-8"
+            )
+            (tests_dir / "conftest.py").write_text(_TESTS_CONFTEST, encoding="utf-8")
+            (tests_dir / "test_driver.py").write_text(
+                _DRIVER_TESTS.format(**fmt), encoding="utf-8"
+            )
+            (project_dir / "pyproject.toml").write_text(
+                _DRIVER_PYPROJECT.format(
+                    name=name,
+                    description=description,
+                    author=author,
+                    email=email,
+                    homepage=homepage,
+                    pkg=pkg,
+                    command=registry,
+                    min_sdk=_DRIVER_MIN_SDK_VERSION,
+                ),
+                encoding="utf-8",
+            )
+            (project_dir / "LICENSE").write_text(
+                _LICENSE_TEMPLATE.format(
+                    year=str(datetime.datetime.now().year), author=author
+                ),
+                encoding="utf-8",
+            )
+            (project_dir / "README.md").write_text(
+                _README_DRIVER.format(
+                    name=name, description=description, command=registry
+                ),
+                encoding="utf-8",
+            )
+            self._write_project_gitignore(project_dir)
+
+            console.print()
+            console.print(
+                f"[success]  {i18n.t('cli.create.driver_created', name=name)}[/]"
+            )
+            console.print()
+            console.print(Text(i18n.t("cli.create.project_structure"), style="bold"))
+            console.print(f"    {name}/")
+            console.print("    ├── pyproject.toml")
+            console.print("    ├── LICENSE")
+            console.print("    ├── README.md")
+            console.print("    ├── .gitignore")
+            console.print(f"    ├── src/{pkg}/")
+            console.print("    │   ├── __init__.py")
+            console.print("    │   └── driver.py")
+            console.print("    └── tests/")
+            console.print("        ├── conftest.py")
+            console.print("        └── test_driver.py")
+            console.print()
+            console.print(Text(i18n.t("cli.create.next_steps"), style="bold"))
+            console.print(f"    · {i18n.t('cli.create.cd_to', dir=name)}")
+            console.print(
+                f"    · {i18n.t('cli.create.edit_driver', file=f'src/{pkg}/driver.py')}"
+            )
+            console.print(f"    · {i18n.t('cli.create.install_dev_test')}")
+            console.print(f"    · {i18n.t('cli.create.run_pytest')}")
+            console.print(
+                f"    · {i18n.t('cli.create.driver_enable_hint', registry=registry)}"
+            )
 
         except Exception as e:
             console.print(f"[error]  {i18n.t('cli.create.failed', error=e)}")
