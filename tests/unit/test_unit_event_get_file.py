@@ -65,7 +65,7 @@ class _StubAdapter(BaseAdapter):
 
 @pytest.fixture
 def file_cfg(tmp_path, monkeypatch):
-    """隔离的文件配置（存储目录指向 tmp_path；file 模块与 frame_config 双点补丁）"""
+    """隔离的文件配置（存储目录指向 tmp_path；file / frame_config / wrapper 三点补丁）"""
     cfg = {
         "enabled": True,
         "dir": str(tmp_path / "files"),
@@ -77,6 +77,8 @@ def file_cfg(tmp_path, monkeypatch):
     monkeypatch.setattr(file_mod, "get_file_config", lambda: dict(cfg))
     frame_mod = importlib.import_module("ErisPulse.runtime.frame_config")
     monkeypatch.setattr(frame_mod, "get_file_config", lambda: dict(cfg))
+    wrapper_mod = importlib.import_module("ErisPulse.Core.Event.wrapper")
+    monkeypatch.setattr(wrapper_mod, "get_file_config", lambda: dict(cfg))
     return cfg
 
 
