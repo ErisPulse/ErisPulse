@@ -465,7 +465,7 @@ TRANSLATIONS = {
     "core.file.cfg.dir": "本地后端存储目录（内容寻址 sha256 去重；相对项目根目录）",
     "core.file.cfg.quota_mb": "存储容量上限（MB，0 = 不限；超限按最久未访问淘汰）",
     "core.file.cfg.ttl_hours": "文件过期时间（小时，自最后访问起算；0 = 永不过期，惰性清理）",
-    "core.file.cfg.inbound_pin": "钉住入站文件资源（本阶段仅声明，暂不实现钉住逻辑）",
+    "core.file.cfg.inbound_pin": "钉住入站文件资源（event.get_file 解析出字节内容时自动存入框架文件后端并签发 ep: file_id；默认关闭，按需解析不自动落盘）",
     "core.file.disabled": "框架默认文件后端已禁用（ErisPulse.file.enabled = false）",
     "core.file.action_unsupported": "适配器未声明原生文件能力，动作 {action} 不可用",
     "core.file.backend_unknown": "文件后端 {backend} 未注册（可用: {available}）",

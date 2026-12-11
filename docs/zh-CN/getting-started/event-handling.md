@@ -1089,6 +1089,61 @@ methods = get_platform_event_methods("telegram")
 
 > 各平台注册的专有方法请参阅对应的 [平台文档](../platform-guide/)。
 
+## 事件附件直取
+
+用户发来的图片 / 语音 / 视频 / 文件，一行 `await event.get_file()` 直接拿到——不需要自己遍历消息段、区分 file_id 与 URL、再桥接下载：
+
+```python
+from ErisPulse import sdk
+from ErisPulse.Core.Event import message, Event
+
+@message.on_message()
+async def handle_file(event: Event):
+    files = await event.get_file()          # 全部附件的字节内容
+    for f in files:
+        if "error" in f:                    # 单段解析失败不影响其余附件
+            sdk.logger.warning(f"附件解析失败: {f['error']}")
+            continue
+        sdk.logger.info(f"{f['segment_type']} {f['name']}: {len(f['data'])} 字节")
+
+    first = await event.get_file(index=0)   # 只取首个附件（无附件时 None）
+    urls = await event.get_file(type="url") # 全部附件的下载链接
+    paths = await event.get_file(type="path")  # 全部附件落盘为本地路径
+```
+
+框架收集 message 顶层的 `image` / `audio` / `video` / `file` 媒体段，逐段按来源解析：
+
+| 段来源 | 解析方式 |
+|--------|---------|
+| `data.file_id` 为 `ep:` 前缀 | 框架文件后端（`sdk.file`）解析，跨适配器可用 |
+| `data.file_id` 为平台 id | 本事件适配器 `adapter.Api.get_file`；适配器不支持（10002）时该项标 `error` |
+| `data.file` 为 bytes | 直接使用 |
+| `data.file` 为本地路径 | `path` 返回路径 / `data` 读字节 / `url` 不支持标 `error` |
+| `data.file` 为 URL | `url` 直接返回 / `data` 经框架 HTTP 客户端下载 / `path` 落盘返回路径 |
+
+每个附件项含 `segment_type` / `name` / `file_id`（`ep:` 或平台 id 或 `""`），按 `type` 含 `url` / `path` / `data` 之一，可得时含 `sha256`；解析失败的项以 `error` 留痕，**不会炸掉整批**。`index` 越界或事件无媒体段时返回 `None`（不抛异常）。
+
+只想看有哪些媒体段、不做任何解析与 I/O 时，用 `event.files` 属性拿原始消息段引用：
+
+```python
+for seg in event.files:      # 原始媒体段字典，零解析零 I/O
+    sdk.logger.debug(seg["type"])
+```
+
+需要把附件长期留存（跨事件、跨适配器引用）时，开启入站钉住或显式走 `sdk.file` 门面：
+
+```toml
+[ErisPulse.file]
+inbound_pin = true   # get_file 解析出字节内容时自动存入框架文件后端并签发 ep: file_id
+```
+
+```python
+fid = await sdk.file.store(type="data", name="photo.jpg", data=first["data"])
+info = await sdk.file.resolve(fid, "path")   # 之后任何适配器的事件里都能解析
+```
+
+> `inbound_pin` 默认关闭：`get_file()` 按需解析、不自动落盘（`type="path"` 的 URL 来源除外——落盘是返回路径的必要步骤）。文件后端的配额 / TTL / 目录配置见 [配置指南](../user-guide/configuration.md)。
+
 ## 事件处理最佳实践
 
 ### 1. 异常处理

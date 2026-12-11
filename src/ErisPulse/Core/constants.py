@@ -355,8 +355,10 @@ DEFAULT_FILE_QUOTA_MB: Final[int] = 512
 # 修改影响: 文件可解析的时间窗口。
 DEFAULT_FILE_TTL_HOURS: Final[int] = 168
 
-# 入站文件资源钉住开关（本阶段仅声明，不实现钉住逻辑）。
+# 入站文件资源钉住开关：event.get_file 解析出字节内容时自动存入框架文件后端，
+# 返回项 file_id 置为 ep: id；关闭时按需解析、不自动落盘。
 # 配置默认值，对应 ErisPulse.file.inbound_pin。
+# 使用位置: Core/Event/wrapper.py -> Event._pin_inbound_bytes()。
 DEFAULT_FILE_INBOUND_PIN: Final[bool] = False
 
 # URL 方式上传时的下载超时（秒）。
@@ -1040,6 +1042,11 @@ EVENT_TYPE_REQUEST: Final[str] = "request"
 
 # 元事件（连接、断开、心跳等适配器生命周期事件）。
 EVENT_TYPE_META: Final[str] = "meta"
+
+# 事件 message 顶层媒体段类型集合（事件附件直取的收集范围）。
+# 使用位置: Core/Event/wrapper.py -> Event.files / Event.get_file()。
+# 修改影响: 增减元素即改变事件附件直取覆盖的消息段类型。
+EVENT_MEDIA_SEGMENT_TYPES: Final[frozenset[str]] = frozenset({"image", "audio", "video", "file"})
 
 # ==============================================================================
 # OneBot12 事件 detail_type
@@ -2067,6 +2074,7 @@ __all__ = [
     "DETAIL_TYPE_USER",
     "ENV_SUPERVISED",
     "ENV_SCRIPT_RELOAD",
+    "EVENT_MEDIA_SEGMENT_TYPES",
     "EVENT_TYPE_MESSAGE",
     "EVENT_TYPE_META",
     "EVENT_TYPE_NOTICE",

@@ -465,7 +465,7 @@ TRANSLATIONS = {
     "core.file.cfg.dir": "本機後端儲存目錄（內容定址 sha256 去重；相對專案根目錄）",
     "core.file.cfg.quota_mb": "儲存容量上限（MB，0 = 不限；超限按最久未存取淘汰）",
     "core.file.cfg.ttl_hours": "檔案过期時間（小時，自最後存取起算；0 = 永不過期，惰性清理）",
-    "core.file.cfg.inbound_pin": "釘住入站檔案資源（本階段僅宣告，暫不實作釘住邏輯）",
+    "core.file.cfg.inbound_pin": "釘住入站檔案資源（event.get_file 解析出位元組內容時自動存入框架檔案後端並簽發 ep: file_id；預設關閉，按需解析不自動落盤）",
     "core.file.disabled": "框架預設檔案後端已停用（ErisPulse.file.enabled = false）",
     "core.file.action_unsupported": "適配器未宣告原生檔案能力，動作 {action} 不可用",
     "core.file.backend_unknown": "檔案後端 {backend} 未註冊（可用: {available}）",

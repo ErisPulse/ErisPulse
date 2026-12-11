@@ -13,15 +13,19 @@ ErisPulse 事件包装类
 """
 
 import asyncio
+import hashlib
+import importlib
 import inspect
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Optional, TypedDict
 
 from ..adapter import adapter
 from ..constants import (
     CONFIRM_NO_WORDS,
     CONFIRM_YES_WORDS,
+    DEFAULT_FILE_INBOUND_PIN,
     DEFAULT_MAX_RETRIES,
     DEFAULT_SEND_METHOD,
     DEFAULT_WAIT_TIMEOUT_SECS,
@@ -32,9 +36,12 @@ from ..constants import (
     DETAIL_TYPE_GROUP_MEMBER_DECREASE,
     DETAIL_TYPE_GROUP_MEMBER_INCREASE,
     DETAIL_TYPE_PRIVATE,
+    EVENT_MEDIA_SEGMENT_TYPES,
     EVENT_TYPE_MESSAGE,
     EVENT_TYPE_NOTICE,
     EVENT_TYPE_REQUEST,
+    FILE_DOWNLOAD_TIMEOUT_SECS,
+    FILE_ID_PREFIX,
     TEXT_METHOD_INDICATORS,
 )
 from ..i18n import i18n
@@ -828,6 +835,252 @@ class Event(dict):
         :return: 纯文本内容
         """
         return self.get_text()
+
+    # ==================== 事件附件直取 ====================
+
+    @property
+    def files(self) -> list[dict[str, Any]]:
+        """
+        当前事件 message 顶层媒体段的原始引用列表
+
+        收集 image / audio / video / file 四类媒体段（类型集合见
+        ``Core/constants.py`` 的 ``EVENT_MEDIA_SEGMENT_TYPES``）。
+        不解析、不产生任何 I/O；元素为事件消息段字典本身。
+
+        :return: 媒体段字典列表（无媒体段时为空列表）
+        """
+        return [
+            seg
+            for seg in self.get_message()
+            if isinstance(seg, dict) and seg.get("type") in EVENT_MEDIA_SEGMENT_TYPES
+        ]
+
+    async def get_file(
+        self, type: str = "data", index: int | None = None
+    ) -> dict[str, Any] | list[dict[str, Any]] | None:
+        """
+        直取当前事件的附件（零桥接解析 message 顶层媒体段）
+
+        逐段解析优先级：
+        1. ``data.file_id`` 为 ``ep:`` 前缀 → 框架文件后端（``sdk.file``）解析
+        2. ``data.file_id`` 为平台 id → 本事件适配器 ``adapter.Api.get_file``
+           （返回 10002 等失败时该项标 ``error``，不抛出）
+        3. ``data.file`` 为 bytes → 直接使用
+        4. ``data.file`` 为本地路径 → ``path`` 返回路径 / ``data`` 读字节 /
+           ``url`` 不支持标 ``error``
+        5. ``data.file`` 为 URL → ``url`` 直接返回 URL / ``data`` 经框架 HTTP
+           客户端下载 / ``path`` 经 ``sdk.file`` 落盘返回路径
+
+        ``ErisPulse.file.inbound_pin = true`` 时，解析出的字节内容自动存入
+        框架文件后端并将返回项 ``file_id`` 置为 ``ep:`` id；默认关闭，
+        按需解析不自动落盘。
+
+        :param type: 获取方式（``data`` = 字节内容 / ``path`` = 本地路径 /
+            ``url`` = 下载链接，默认 ``data``）
+        :param index: 媒体段下标（0 起，None = 全部；越界或无媒体段返回 None）
+        :return: 附件项列表（``index=None``）或单个附件项（指定 ``index``）。
+            每项含 ``segment_type`` / ``name`` / ``file_id``（``ep:`` 或平台
+            id 或 ``""``），按 ``type`` 含 ``url`` / ``path`` / ``data`` 之一，
+            可得时含 ``sha256``；解析失败的项以 ``error``（str）留痕，
+            不影响其余项
+        :raises ValueError: ``type`` 不在 ``data`` / ``path`` / ``url`` 内时
+
+        :example:
+        >>> files = await event.get_file()          # 全部附件的字节内容
+        >>> first = await event.get_file(index=0)   # 首个附件（无附件时 None）
+        >>> urls = await event.get_file(type="url") # 全部附件的下载链接
+        """
+        if type not in ("data", "path", "url"):
+            raise ValueError(f"unsupported get_file type: {type!r}")
+        segments = self.files
+        if index is not None:
+            if index < 0 or index >= len(segments):
+                return None
+            return await self._resolve_file_segment(segments[index], type)
+        return [await self._resolve_file_segment(seg, type) for seg in segments]
+
+    async def _resolve_file_segment(
+        self, segment: dict[str, Any], type: str
+    ) -> dict[str, Any]:
+        """
+        {!--< internal-use >!--}
+        解析单个媒体段为附件项（失败写入 ``error`` 字段，不抛出）
+
+        :param segment: 媒体段字典（type / data）
+        :param type: 获取方式（data / path / url）
+        :return: 附件项字典
+        """
+        from ..file import file as file_manager
+
+        seg_type = str(segment.get("type", ""))
+        raw_data = segment.get("data")
+        data = raw_data if isinstance(raw_data, dict) else {}
+        name = str(data.get("name") or "")
+        fid = str(data.get("file_id") or "")
+        item: dict[str, Any] = {"segment_type": seg_type, "name": name, "file_id": fid}
+        try:
+            if fid.startswith(FILE_ID_PREFIX):
+                info = await file_manager.resolve(fid, type)
+                item["name"] = str(info.get("name") or name)
+                if info.get("sha256"):
+                    item["sha256"] = info["sha256"]
+                item[type] = info[type]
+                return item
+            if fid:
+                await self._fill_item_from_adapter(item, fid, type)
+                if type == "data" and isinstance(item.get("data"), (bytes, bytearray)):
+                    await self._pin_inbound_bytes(item, bytes(item["data"]))
+                return item
+            payload = data.get("file")
+            if isinstance(payload, (bytes, bytearray, memoryview)):
+                content = bytes(payload)
+                item["sha256"] = hashlib.sha256(content).hexdigest()
+                if type == "data":
+                    item["data"] = content
+                    await self._pin_inbound_bytes(item, content)
+                elif type == "path":
+                    stored = await file_manager.store(
+                        type="data", name=name or seg_type, data=content
+                    )
+                    info = await file_manager.resolve(stored, "path")
+                    item["file_id"] = stored
+                    item["path"] = info["path"]
+                else:
+                    item["error"] = f"url is not available for inline bytes segment: {seg_type}"
+                return item
+            if isinstance(payload, str) and payload:
+                if payload.startswith(("http://", "https://")):
+                    await self._fill_item_from_url(item, payload, type, name or seg_type)
+                else:
+                    source = Path(payload).expanduser()
+                    if type == "path":
+                        item["path"] = str(source)
+                    elif type == "data":
+                        content = source.read_bytes()
+                        item["sha256"] = hashlib.sha256(content).hexdigest()
+                        item["data"] = content
+                        await self._pin_inbound_bytes(item, content)
+                    else:
+                        item["error"] = f"url is not available for local path segment: {seg_type}"
+                return item
+            item["error"] = "segment carries neither file_id nor file"
+        except Exception as e:
+            item["error"] = str(e)
+        return item
+
+    async def _fill_item_from_adapter(
+        self, item: dict[str, Any], fid: str, type: str
+    ) -> None:
+        """
+        {!--< internal-use >!--}
+        平台 file_id 经本事件适配器 ``Api.get_file`` 解析（失败写入 ``error`` 字段）
+
+        :param item: 附件项字典（原地填充）
+        :param fid: 平台原生 file_id
+        :param type: 获取方式（data / path / url）
+        """
+        platform = self.get_platform()
+        adapter_instance = getattr(adapter, platform, None) if platform else None
+        if adapter_instance is None:
+            available = list(adapter._adapters.keys()) if hasattr(adapter, "_adapters") else []
+            item["error"] = i18n.t(
+                "core.event.adapter_not_found", platform=platform, available=available
+            )
+            return
+        api = adapter_instance.Api
+        bot_id = self.get_self_account_id()
+        if bot_id:
+            api = api.Using(bot_id)
+        response = await api.get_file(fid, type)
+        if not isinstance(response, dict) or response.get("status") != "ok":
+            message = response.get("message") if isinstance(response, dict) else None
+            retcode = response.get("retcode") if isinstance(response, dict) else None
+            item["error"] = str(message or f"get_file failed (retcode={retcode})")
+            return
+        rdata = response.get("data") or {}
+        if type not in rdata:
+            item["error"] = f"adapter get_file response missing {type!r}"
+            return
+        item["name"] = str(rdata.get("name") or item["name"])
+        if rdata.get("sha256"):
+            item["sha256"] = rdata["sha256"]
+        item[type] = rdata[type]
+
+    async def _fill_item_from_url(
+        self, item: dict[str, Any], url: str, type: str, name: str
+    ) -> None:
+        """
+        {!--< internal-use >!--}
+        URL 来源按获取方式填充附件项（url 直返 / data 下载 / path 落盘）
+
+        :param item: 附件项字典（原地填充）
+        :param url: 文件 URL
+        :param type: 获取方式（data / path / url）
+        :param name: 落盘文件名（非空）
+        """
+        from ..file import file as file_manager
+
+        if type == "url":
+            item["url"] = url
+            return
+        if type == "path":
+            stored = await file_manager.store(type="url", name=name, url=url)
+            info = await file_manager.resolve(stored, "path")
+            item["file_id"] = stored
+            item["path"] = info["path"]
+            return
+        content = await self._download_file_bytes(url)
+        item["sha256"] = hashlib.sha256(content).hexdigest()
+        item["data"] = content
+        await self._pin_inbound_bytes(item, content)
+
+    async def _download_file_bytes(self, url: str) -> bytes:
+        """
+        {!--< internal-use >!--}
+        经框架 HTTP 客户端下载 URL 内容（非 2xx / 客户端异常转 FileError）
+
+        :param url: 文件 URL
+        :return: 文件字节内容
+        :raises FileError: HTTP 状态 >= 400 / 客户端异常
+        """
+        from ..Bases.errors import ClientError, FileError
+
+        client = importlib.import_module("ErisPulse.Core").client
+        try:
+            resp = await client.get(url, timeout=FILE_DOWNLOAD_TIMEOUT_SECS)
+            if resp.status >= 400:
+                raise FileError(
+                    i18n.t("core.file.download_failed", url=url, error=f"HTTP {resp.status}")
+                )
+            return await resp.read()
+        except ClientError as e:
+            raise FileError(i18n.t("core.file.download_failed", url=url, error=e)) from e
+
+    async def _pin_inbound_bytes(self, item: dict[str, Any], content: bytes) -> None:
+        """
+        {!--< internal-use >!--}
+        ``inbound_pin`` 开启时把解析出的字节存入框架文件后端并将 ``file_id`` 置为 ``ep:`` id
+
+        已为 ``ep:`` id 的项不重复存储；存储失败 warning 留痕，附件项保持原样。
+
+        :param item: 附件项字典（原地更新 file_id）
+        :param content: 已解析的文件字节内容
+        """
+        from ...runtime.frame_config import get_file_config
+        from ..file import file as file_manager
+
+        if not get_file_config().get("inbound_pin", DEFAULT_FILE_INBOUND_PIN):
+            return
+        if str(item.get("file_id", "")).startswith(FILE_ID_PREFIX):
+            return
+        try:
+            item["file_id"] = await file_manager.store(
+                type="data",
+                name=str(item.get("name") or item.get("segment_type") or "file"),
+                data=content,
+            )
+        except Exception as e:
+            logger.warning(f"inbound file pin failed: {e!r}")
 
     def has_mention(self) -> bool:
         """
