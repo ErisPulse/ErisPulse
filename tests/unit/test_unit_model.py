@@ -8,6 +8,7 @@ Record CRUD（create / get / where / save / delete / 批量操作）、查询表
 共享约束校验器引擎，以及 sqlite 内存/临时库全链路。
 """
 
+import importlib.util
 import os
 import sqlite3
 import tempfile
@@ -385,6 +386,13 @@ async def test_no_pk_model_requires_no_backfill(sm):
     assert (await Setting.get(key="k")).value == "v2"
 
 
+_HAS_OPTIONAL_BACKENDS = (
+    importlib.util.find_spec("erispulse_storage_mysql") is not None
+    and importlib.util.find_spec("erispulse_storage_postgres") is not None
+)
+
+
+@pytest.mark.skipif(not _HAS_OPTIONAL_BACKENDS, reason="mysql/postgres 后端为可选独立包，未安装")
 class TestDialectIndexSql:
     """索引 DDL 方言方法（纯 SQL 生成，无需真机后端）"""
 
