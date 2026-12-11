@@ -5,6 +5,16 @@
 
 跟着这篇走完，你会得到一个 `epsdk <你的命令>` 可用的外部命令。
 
+## 用 epsdk create 生成
+
+SDK 脚手架直接生成与模板仓同口径的骨架（Command 子类、入口点声明、离线测试与手工预览脚本）：
+
+```bash
+epsdk create cli -n MyCommand
+```
+
+交互模式 `epsdk create` 选 `3. CLI` 等效。生成目录 `MyCommand/`：命令实现在 `src/erispulse_my_command/command.py`，`pyproject.toml` 已声明 `erispulse.cli.commands` 入口点；按下文改名清单替换命令名与类路径即可。
+
 ## 从模板开始
 
 ```bash
