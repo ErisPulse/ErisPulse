@@ -106,7 +106,7 @@ class FileConfig(BaseConfig):
     inbound_pin: bool = field(
         default=DEFAULT_FILE_INBOUND_PIN,
         metadata={
-            "description": {"i18n": "core.file.cfg.inbound_pin", "default": "pin inbound file resources (declared only; pinning not implemented in this phase)"},
+            "description": {"i18n": "core.file.cfg.inbound_pin", "default": "pin inbound file resources (event.get_file stores resolved bytes into the framework file backend and mints an ep: file_id; off by default, resolve on demand without persisting)"},
             "required": False,
             "ui": {"widget": "switch", "group": "basic", "order": 5},
         },
