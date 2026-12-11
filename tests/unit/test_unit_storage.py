@@ -6,6 +6,7 @@
 
 import asyncio
 import importlib
+import importlib.util
 import os
 import sqlite3
 import tempfile
@@ -793,6 +794,13 @@ class TestStorageErrorLogging:
 # ==================== 长事务观测与 sync-in-async 调用点限频 ====================
 
 
+_HAS_OPTIONAL_BACKENDS = (
+    importlib.util.find_spec("erispulse_storage_mysql") is not None
+    and importlib.util.find_spec("erispulse_storage_postgres") is not None
+)
+
+
+@pytest.mark.skipif(not _HAS_OPTIONAL_BACKENDS, reason="mysql/postgres 后端为可选独立包，未安装")
 class TestStoragePluggable:
     """存储后端可插拔机制（注册表 / entry-points / 驱动声明化）"""
 
@@ -939,6 +947,7 @@ class TestStoragePluggable:
         assert calls == []
 
 
+@pytest.mark.skipif(not _HAS_OPTIONAL_BACKENDS, reason="mysql/postgres 后端为可选独立包，未安装")
 class TestThreadBridge:
     """真并发后端的线程桥接通道（_SUPPORTS_THREAD_BRIDGE）"""
 
