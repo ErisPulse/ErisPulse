@@ -355,10 +355,10 @@ DEFAULT_FILE_QUOTA_MB: Final[int] = 512
 # 修改影响: 文件可解析的时间窗口。
 DEFAULT_FILE_TTL_HOURS: Final[int] = 168
 
-# 入站文件资源钉住开关：event.get_file 解析出字节内容时自动存入框架文件后端，
-# 返回项 file_id 置为 ep: id；关闭时按需解析、不自动落盘。
+# 入站媒体到达预取开关：事件构造时若有运行中事件循环，后台解析全部媒体段
+# 并存入框架文件后端（ep: 资源），get_files / get_file 优先复用预取结果。
 # 配置默认值，对应 ErisPulse.file.inbound_pin。
-# 使用位置: Core/Event/wrapper.py -> Event._pin_inbound_bytes()。
+# 使用位置: Core/Event/wrapper.py -> Event._schedule_file_prefetch()。
 DEFAULT_FILE_INBOUND_PIN: Final[bool] = False
 
 # URL 方式上传时的下载超时（秒）。
