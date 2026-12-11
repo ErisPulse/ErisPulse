@@ -2,7 +2,7 @@
 OneBot12 文件模型框架默认实现单元测试
 
 覆盖：upload(bytes) → ep: id → get_file(data) 闭环、内容寻址去重、
-配额 / TTL 清理、ep: 解析与平台 id 透传分流、10002 / 10004 路径、
+配额 / 单文件大小上限 / TTL 清理、ep: 解析与平台 id 透传分流、10002 / 10004 路径、
 原生能力适配器透传守护、URL 下载桩 client（不触网）。
 """
 
@@ -336,7 +336,7 @@ class TestConfigIntegration:
 
         assert DEFAULT_ERISPULSE_CONFIG["file"]["enabled"] is True
         cfg = get_file_config()
-        for key in ("enabled", "dir", "quota_mb", "ttl_hours", "inbound_pin"):
+        for key in ("enabled", "dir", "quota_mb", "max_file_mb", "ttl_hours", "inbound_pin"):
             assert key in cfg
 
     def test_full_example_contains_file_section(self):
@@ -350,3 +350,35 @@ class TestConfigIntegration:
         from ErisPulse import sdk
 
         assert sdk.file is file_manager
+
+
+class TestMaxFileSize:
+    async def test_over_limit_rejected(self, file_cfg):
+        file_cfg["max_file_mb"] = 0.001  # 1048 字节
+        with pytest.raises(FileError):
+            await file_manager.store(type="data", name="big.bin", data=b"x" * 2048)
+
+    async def test_at_limit_passes(self, file_cfg):
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        fid = await file_manager.store(type="data", name="edge.bin", data=b"x" * 1024)
+        assert fid == "ep:" + hashlib.sha256(b"x" * 1024).hexdigest()
+
+    async def test_zero_means_unlimited(self, file_cfg):
+        file_cfg["max_file_mb"] = 0.001
+        with pytest.raises(FileError):
+            await file_manager.store(type="data", name="big.bin", data=b"x" * 2048)
+        file_cfg["max_file_mb"] = 0
+        fid = await file_manager.store(type="data", name="big.bin", data=b"x" * 2048)
+        assert fid.startswith("ep:")
+
+    async def test_default_64mb_applies_without_config_key(self, file_cfg):
+        file_cfg.pop("max_file_mb", None)
+        with pytest.raises(FileError):
+            await file_manager.store(
+                type="data", name="huge.bin", data=b"x" * (64 * 1024 * 1024 + 1)
+            )
+
+    async def test_adapter_upload_over_limit_failed(self, file_cfg, plain):
+        file_cfg["max_file_mb"] = 0.001
+        r = await plain.Api.upload_file(type="data", name="big", data=b"x" * 2048)
+        assert r["status"] == "failed"

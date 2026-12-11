@@ -875,7 +875,7 @@ class Event(dict):
         逐段来源解析：
         1. ``data.file_id`` 为 ``ep:`` 前缀 → 框架文件后端（``sdk.file``）解析
         2. ``data.file_id`` 为平台 id → 本事件适配器 ``adapter.Api.get_file``
-           （10002 等失败时该项标 ``error``，不抛出）
+           （失败时回退段内自带的 http(s) 源 URL；仍失败该项标 ``error``，不抛出）
         3. ``data.file`` 为 bytes → 直接存储
         4. ``data.file`` 为本地路径 → 读取后存储
         5. ``data.file`` 为 URL → 经框架 HTTP 客户端下载后存储
@@ -997,7 +997,15 @@ class Event(dict):
             if raw_file_id.startswith(FILE_ID_PREFIX):
                 await self._adopt_framework_file(record, raw_file_id)
             elif raw_file_id:
-                await self._adopt_platform_file(record, raw_file_id)
+                segment_url = record["url"]
+                try:
+                    await self._adopt_platform_file(record, raw_file_id)
+                except Exception:
+                    # 平台 id 解析失败时回退段内自带的 http(s) 源 URL
+                    if not segment_url:
+                        raise
+                    record["url"] = segment_url
+                    await self._adopt_segment_source(record, type="url", url=segment_url)
             else:
                 payload = data.get("file")
                 if isinstance(payload, (bytes, bytearray, memoryview)):
