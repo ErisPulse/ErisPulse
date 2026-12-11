@@ -1,20 +1,15 @@
-# ErisPulse API 動作標準
+# ErisPulse API アクション標準
 
 > [!TIP]
-> **このドキュメントを読むタイミング**：アダプターで Api DSL 標準アクション（get_user_info / delete_message など）を実装するとき、またはモジュールで複数のプラットフォームをまたいでこれらの標準アクションを呼び出すとき、パラメータや data フィールドを確認するために本文を参照してください。必要なければ飛ばしてください。
+> **この記事を読む必要があるとき**：アダプターで Api DSL 標準アクション（get_user_info / delete_message など）を実装するとき、またはモジュール内で標準アクションをプラットフォーム間で呼び出すときに、パラメータと data フィールドを確認するときに参照してください。必要なければスキップしてください。
 
-本文書では、ErisPulse アダプターにおける **OneBot12 標準 API 動作**の統一インターフェース仕様を定義し、モジュール開発者が標準インターフェースを対象にプログラミングできるようにし、アダプターがプラットフォームのネイティブ API にマッピングするようにします。
+本文書では、ErisPulse アダプターにおける **OneBot12 標準 API アクション**の統一インターフェース規格を定義し、モジュール開発者が標準インターフェースに従ってプログラミングできるようにし、アダプターがプラットフォーム固有の API にマッピングするようにします。
 
-> **対象範囲**：OneBot12 標準アクションのうち、`ApiDSL` はユーザー / グループ / チャンネル（Guild）/
-> メッセージ管理 / メタ（Meta）の一般的なインターフェースを強タイプのメソッドとして提供します（`send_message` は
-> `SendDSL.Raw_ob12` が担当します）。ファイルリソースのアクションは呼び出しエントリはありますが、フレームワークにはまだ統一されたデフォルト実装がありません。詳細は §3.5 を参照してください。
-> プラットフォーム拡張アクションは `Api.call("prefix.action", ...)` で呼び出されます。
-> 規格に定義された 31 個のアクションはすべて SDK に呼び出しエントリがあります：ユーザー 3、グループ 6、チャンネル 12、メッセージ 2、ファイル 4、メタアクション 4；
-> 2 つのスライスアクションは段階的に Python メソッドに分割されます。エントリが存在しても、具体的なアダプターがサポートしているかどうかは `get_supported_actions` で確認する必要があります。
+> **対象範囲**：OneBot12 標準アクションのうち、`ApiDSL` が提供するユーザー / グループ / チャンネル（Guild）/ メッセージ管理 / 元（Meta）の一般的なインターフェースの強タイプメソッド（`send_message` は `SendDSL.Raw_ob12` が担当）。ファイルリソースアクション（upload_file / get_file）はフレームワークでデフォルトで利用可能で、§3.5 を参照してください。プラットフォーム拡張アクションは `Api.call("prefix.action", ...)` で呼び出されます。規格に定められた 31 個のアクションにはすべて SDK の呼び出しエントリがあります：ユーザー 3、グループ 6、チャンネル 12、メッセージ 2、ファイル 4、メタアクション 4；2 つのスライスアクションは段階的に Python メソッドに分割されます。エントリが存在しても、具体的なアダプターがサポートしているとは限りません。必ず実際の実装と `get_supported_actions` を確認してください。
 
 ## 1. 設計背景
 
-ErisPulse は OneBot12 をメッセージ、イベント、アクションのプロトコルベースラインとして採用し、フレームワークの利便性インターフェースと拡張を提供します。各アダプターの実際のカバレッジは個別に検証する必要があります。SDK にメソッドがあるからといって、全面的に互換性があるとは限りません。
+ErisPulse は OneBot12 をメッセージ、イベント、アクションのプロトコルベースラインとして採用し、フレームワークの便利なインターフェースと拡張を提供します。各アダプターの実際のカバレッジは個別に検証する必要があり、SDK にメソッドが存在するからといって完全に互換性があるとは限りません。
 
 `ApiDSL` は強タイプの標準アクションメソッドを提供することで、この問題を解決します：
 
@@ -26,22 +21,22 @@ adapter.Api.get_group_list()      →  アダプター call_api / オーバー�
 adapter.Api.delete_message("id")  →  アダプター call_api / オーバーライド
 ```
 
-## 2. 3 層の DSL 並列構造
+## 2. 3層の DSL 並列構造
 
-ErisPulse アダプターには、それぞれ役割を分担する 3 つの並列 DSL 内部クラスがあります：
+ErisPulse アダプターには、それぞれ異なる役割を持つ 3 つの並列の DSL 内部クラスがあります：
 
 ```
 BaseAdapter
 ├── Send(SendDSL)       ← メッセージ送信（Text/Image/Raw_ob12）
 ├── Request(RequestDSL)  ← 要求操作（accept/reject）
-└── Api(ApiDSL)          ← 標準 API 動作（ユーザー/グループ/チャンネル/メッセージ管理/ファイル/メタ）★
+└── Api(ApiDSL)          ← 標準 API アクション（ユーザー/グループ/チャンネル/メッセージ管理/ファイル/メタ）★
 ```
 
 | DSL | 職責 | メソッドスタイル | 戻り値 |
 |-----|------|---------|--------|
 | `Send` | メッセージ送信 | チェーン + `asyncio.Task` | 標準レスポンス |
 | `Request` | 要求イベント処理 | `asyncio.Task` | 標準レスポンス |
-| `Api` | 情報取得/管理操作 | `async` メソッド | 標準レスポンス |
+| `Api` | 検索/管理操作 | `async` メソッド | 標準レスポンス |
 
 ## 3. 標準アクションリスト
 
@@ -95,39 +90,38 @@ OneBot12 のチャンネル体系は 2 段階です：**チャンネル（guild�
 
 ### 3.5 ファイルリソース操作
 
-> [!WARNING]
-> **現在の実装境界**：ファイルモデルは OneBot12 基準の一部であり、SDK は呼び出しエントリを提供していますが、デフォルトではアダプターに実装を委ねています。フレームワークにはまだ統一されたデフォルトのファイルリソースバックエンドがありません。
-> `file_id` は、その参照を生成した実装に解析させる必要があります。メッセージセグメントにこのフィールドが存在するからといって、現在のアダプターがそのリソースをダウンロードまたはアカウント間で再利用できるとは限りません。
-> アダプターはネイティブのファイルアクションを実装できます。未実装のアクションは `10002 Unsupported Action` を返します。
-> アクションは実装されているが、要求された取得方法をサポートしていない場合は、規格に従って `10004 Unsupported Param` を返し、アクセスできない URL やパスを返してはいけません。
+> [!TIP]
+> **フレームワークデフォルトで利用可能**：`upload_file` / `get_file` はまずアダプターに透過的に渡されます。アダプターが `10002 Unsupported Action` を返した場合は、フレームワークのデフォルトファイルバックエンド（`sdk.file`、内蔵の local バックエンド）がバックアップし、ゼロ構成で送受信の閉ループが完了します。能力宣言のマーキングは不要です。
+> アダプターのネイティブ実装が成功を返した場合はそのまま透過的に渡され、動作は変わりません。
+> フレームワークが発行する `file_id` は `ep:<sha256>` の形式（内容アドレス、同じ内容は同じ ID）です。`ep:` プレフィックスの ID は、現在のアダプターが何であってもフレームワークが解析します。プラットフォームネイティブの ID はプレフィックスがなく、その参照を生成したアダプターに解析を任せる必要があります。メッセージセグメントにこのフィールドが存在するからといって、現在のアダプターがそのリソースをダウンロードまたはアカウント間で再利用できると仮定してはなりません。
+> アダプターが `ep:` 以外の ID をサポートしない場合は `10002 Unsupported Action` を返します（フレームワークはプラットフォーム ID をバックアップしません）。アクションは実装されていますが、要求された取得方法をサポートしない場合は、規格に従って `10004 Unsupported Param` を返します。アクセスできない URL やパスを返してはいけません（フレームワークの local バックエンドは `path` / `data` をサポートし、URL を生成しません）。
+> 設定節 `[ErisPulse.file]`：`enabled`（デフォルト true、false の場合はアダプターに透過的に戻る）/ `dir` / `quota_mb` / `max_file_mb`（デフォルト 64.0、単ファイルサイズ上限 MB、0 = 無制限、超過は保存を拒否）/ `ttl_hours` / `inbound_pin`（デフォルト false、true の場合はイベント構築時にバックグラウンドで入力メディアセグメントを事前取得し、フレームワークファイルバックエンドに保存し、`ep:` file_id を発行）。
 >
-> `SendDSL.File(file, filename)` は URL / パス / バイトの直送便利エントリです（[送信メソッド規格](send-method-spec.md)を参照してください）。`upload_file` がリソース登録を完了したことを意味するわけではありません。
+> `SendDSL.File(file, filename)` は URL / パス / バイトの直送便利エントリです（[送信メソッド規格](send-method-spec.md)を参照してください）。`upload_file` がリソース登録を完了したとは限りません。
 
-整包転送（小ファイル）：
+**小ファイルの整包転送**：
 
 | メソッド | OB12 アクション | パラメータ | data 戻り値 |
 |------|----------|------|----------|
 | `upload_file(*, type, name, ...)` | `upload_file` | `type`, `name`, `url`/`path`/`data`, `headers?`, `sha256?` | `file_id` |
-| `get_file(file_id, type)` | `get_file` | `file_id: str`, `type: str` | `name`, `url`/`path`/`data` |
+| `get_file(file_id, type)` | `get_file` | `file_id: str`, `type: str` | `name`, `sha256`（フレームワークデフォルトバックエンド）, `url`/`path`/`data` |
 
 `upload_file` の `type` パラメータ：
-- `"url"`：URL を通じてアップロード（`url` を提供する必要がある）
-- `"path"`：ローカルパスを通じてアップロード（`path` を提供する必要がある）
-- `"data"`：バイナリデータを通じてアップロード（`data` を提供する必要がある）
+- `"url"`：URL からアップロード（`url` を提供する必要がある）
+- `"path"`：ローカルパスからアップロード（`path` を提供する必要がある）
+- `"data"`：バイナリデータからアップロード（`data` を提供する必要がある）
 
-#### 3.5.1 分片転送（大ファイル）
+#### 3.5.1 スライス転送（大ファイル）
 
-OneBot12 の `upload_file_fragmented` / `get_file_fragmented` は `stage` で段階を区別します。
-`ApiDSL` は同一アクションの 3 段階または 2 段階を独立したメソッドに分割します（`offset` はバイトオフセット、`data` は JSON 中で Base64 です）；
-アダプターは実際にこれらのアクションを実装するか、またはそれらをサポートするバックエンドに委ねる必要があります。SDK に段階メソッドがあるからといって、すでにサポートされていると宣言してはいけません：
+OneBot12 の `upload_file_fragmented` / `get_file_fragmented` は `stage` で段階を区別します。`ApiDSL` は同一アクションの三段階または二段階を独立したメソッドに分割します（`offset` はバイトオフセット、`data` は JSON 中で Base64 で表現）；アダプターは実際の実装またはそれらのアクションをサポートするバックエンドに委託する必要があります。SDK に段階メソッドがあるからといって、実装されていると宣言してはいけません：
 
-**分片アップロード 3 段階**：`prepare` → `transfer`（繰り返し各スライス）→ `finish`
+**スライスアップロード三段階**：`prepare` → `transfer`（各スライスを繰り返し）→ `finish`
 
-| メソッド | 対応 stage | パラメータ | data 戻り値 |
+| メソッド | 対応ステージ | パラメータ | data 戻り値 |
 |------|-----------|------|----------|
 | `upload_file_fragmented_prepare(name, total_size)` | `prepare` | `name: str`, `total_size: int` | `file_id`（転送中使用） |
 | `upload_file_fragmented_transfer(file_id, offset, data)` | `transfer` | `file_id`, `offset: int`, `data: bytes` | 無 |
-| `upload_file_fragmented_finish(file_id, sha256)` | `finish` | `file_id`, `sha256: str`（全体の検証） | `file_id` |
+| `upload_file_fragmented_finish(file_id, sha256)` | `finish` | `file_id`, `sha256: str`（ファイル全体の検証） | `file_id` |
 
 ```python
 total = os.path.getsize(path)
@@ -142,12 +136,23 @@ sha256 = hashlib.sha256(open(path, "rb").read()).hexdigest()
 await adapter.Api.upload_file_fragmented_finish(fid, sha256)
 ```
 
-**分片ダウンロード 2 段階**：`prepare` → `transfer`（繰り返し取得）
+**スライスダウンロード二段階**：`prepare` → `transfer`（各スライスを繰り返し）
 
-| メソッド | 対応 stage | パラメータ | data 戻り値 |
+| メソッド | 対応ステージ | パラメータ | data 戻り値 |
 |------|-----------|------|----------|
 | `get_file_fragmented_prepare(file_id)` | `prepare` | `file_id` | `name`, `total_size`, `sha256` |
 | `get_file_fragmented_transfer(file_id, offset, size)` | `transfer` | `file_id`, `offset: int`, `size: int` | `data`（今回のスライスのバイト） |
+
+#### 3.5.2 プラットフォームリソースアクションとメッセージ添付の境界
+
+二つの層は混在しない：
+
+- **プラットフォームリソースアクション**（`upload_file` / `get_file` / スライス）は、プラットフォームにリソース登録表がある場合に成立します：QQBot `file_info`、Kook リソース URL、WeChat 公衆号 / 企業WeChat `media_id`、Matrix `mxc://`、Yunhu `fileKey`。登録表がないプラットフォーム（Discord、Email、Minecraft、Terminal、Sandbox、Webhook）は `10002` を返すのが正しく、能力不足ではありません。
+- **メッセージ添付**（メディアセグメント）は各プラットフォームに存在し、形態は様々です：URL、multipart、`media_id`、`mxc://`、`file_path`、MIME base64、`base64://`。この層はフレームワーク内部の file モデルで統一されます：
+  - 入力：`event.get_files()` / `event.get_file()` は任意の形態を bytes に解析し、`sdk.file.store` で `ep:`（内容アドレス重複排除、クォータ / TTL / `max_file_mb` で管理）に铸えます；`source_file_id` はプラットフォームの元値を保持します。セグメント内の URL は source 元データとしてのみ使用されます——URL は期限切れ、認証ヘッダが必要、または外部リンク不可であり、主ストレージとして使用しないでください。
+  - プラットフォーム id 解析に失敗したが、セグメント内に http(s) URL がある場合は、URL をダウンロードする（Discord などの CDN 直リンクの場面）。
+  - 出力：業務は `ep:` / url / path / bytes を与え、アダプターの変換器がプラットフォームの形態にマッピングします；登録表がないプラットフォームは直接 bytes を埋め込みます（Email MIME 添付など）。
+- ファイルモデルがないプラットフォームの添付は upload / get-id フローを経由せず、依然として完全に送受信されます；`10002` は添付能力の不足を意味しません。
 
 ### 3.6 メタ（Meta）アクション
 
@@ -155,7 +160,7 @@ await adapter.Api.upload_file_fragmented_finish(fid, sha256)
 
 | メソッド | OB12 アクション | パラメータ | data 戻り値 |
 |------|----------|------|----------|
-| `get_latest_events(limit, timeout)` | `get_latest_events` | `limit: int=0`, `timeout: int=0` | イベントオブジェクトの配列（メタイベントを除く） |
+| `get_latest_events(limit, timeout)` | `get_latest_events` | `limit: int=0`, `timeout: int=0` | イベントオブジェクトの配列（メタイベントを含まない） |
 | `get_supported_actions()` | `get_supported_actions` | 無 | `list[str]` 支持するアクション名 |
 | `get_status()` | `get_status` | 無 | `good: bool`, `bots: list[{self, online, ...}]` |
 | `get_version()` | `get_version` | 無 | `impl`, `version`, `onebot_version` |
@@ -164,47 +169,47 @@ await adapter.Api.upload_file_fragmented_finish(fid, sha256)
 
 | メソッド | 説明 |
 |------|------|
-| `call(action, **params)` | プラットフォーム拡張アクションの救難船、OB12 拡張命名規則 `{prefix}.{action}` を遵循する |
+| `call(action, **params)` | プラットフォーム拡張アクションの緊急出口、OB12 拡張命名規則 `{prefix}.{action}` に従います |
 
 ## 4. 使用方法
 
-### 4.1 基本呼び出し
+### 4.1 基本的な呼び出し
 
 ```python
 from ErisPulse import adapter
 
-# ユーザー情報を取得（跨プラットフォーム統一）
+# ユーザー情報の取得（跨プラットフォーム統一）
 result = await adapter.myplatform.Api.get_user_info("123456")
 if result["status"] == "ok":
     user_name = result["data"]["user_name"]
     print(f"ユーザー名: {user_name}")
 
-# グループリストを取得
+# グループリストの取得
 result = await adapter.myplatform.Api.get_group_list()
 groups = result["data"]
 
-# メッセージを撤回
+# メッセージの撤回
 await adapter.myplatform.Api.delete_message("msg_123456")
 ```
 
-### 4.2 指定 Bot アカウント（複数アカウントモード）
+### 4.2 Botアカウントの指定（複数アカウントモード）
 
 ```python
-# 指定 Bot アカウントで操作を実行
+# 指定された Bot アカウントで操作を実行
 info = await adapter.myplatform.Api.Using("bot1").get_self_info()
 ```
 
 ### 4.3 プラットフォーム拡張アクション
 
 ```python
-# プラットフォーム特有の拡張アクションを呼び出す（{prefix}.{action} 命名を推奨）
+# プラットフォーム固有の拡張アクションの呼び出し（{prefix}.{action} 命名を推奨）
 result = await adapter.telegram.Api.call(
     "telegram.send_sticker",
     sticker_id="CAACAgIAAxkBAA...",
 )
 ```
 
-### 4.4 イベントハンドラで使用
+### 4.4 イベントハンドラ内で使用
 
 ```python
 from ErisPulse.Core.Event import message
@@ -223,36 +228,35 @@ async def handle(event):
 
 ## 5. アダプター実装
 
-### 5.1 デフォルト動作（ゼロ設定）
+### 5.1 デフォルト動作（ゼロ構成）
 
 `ApiDSL` のデフォルト実装は、標準アクション名を `endpoint` として `adapter.call_api()` に直接渡します：
 
 ```python
-# ApiDSL デフォルト実装は以下と同等です：
+# ApiDSL のデフォルト実装は以下の通り：
 async def get_user_info(self, user_id: str) -> dict:
     return await self._adapter.call_api("get_user_info", user_id=user_id, account_id=self._account_id)
 ```
 
-> **アカウントフィールド**：フレームワークは、アダプター `call_api` の実際の消費方法に応じてアカウントバインディングを自動的に適応します（標準名 `account_id`；旧名 `_account_id` は自動的に書き換えられます；関数本体 `params.pop` は同様に認識されます）、消費されない場合は該当フィールドを削除してプラットフォームパラメータに漏洩しないようにし、1 回警告を表示します——消費形態は [アダプター開発 - アカウント解析](../developer-guide/adapters/core-concepts.md#アカウント解析) を参照してください。
+> **アカウントフィールド**：フレームワークはアダプター `call_api` の実際の消費方法に応じて自動的にアカウントバインディングを適応します（標準名 `account_id`；旧名 `_account_id` は自動的に書き換えられます；関数体 `params.pop` は同様に認識されます）、消費されない場合は該当フィールドをプラットフォームパラメータに漏洩させないように削除し、1 回警告します——消費形態は [アダプター開発 - アカウント解析](../developer-guide/adapters/core-concepts.md#アカウント解析) を参照してください。
 
-**適用場面**：アダプターの下位後端が OneBot12 標準アクションプロトコルに準拠している場合、
-`call_api` は天然に標準アクション名をサポートします（OneBot12 プロトコルに準拠したサービス側に直接接続している場合）。
+**適用場面**：アダプターの下層バックエンドが OneBot12 標準アクションプロトコルに準拠している場合、`call_api` は天然に標準アクション名をサポートします（例えば、同規格のサービスに直接接続する場合）。
 
 ### 5.2 標準メソッドのオーバーライド（プラットフォームネイティブ API へのマッピング）
 
-アダプターは標準メソッドをオーバーライドして、プラットフォームネイティブ API にマッピングできます：
+アダプターは個々の標準メソッドをオーバーライドし、プラットフォームネイティブ API にマッピングすることができます：
 
 ```python
 class MyAdapter(BaseAdapter):
 
     class Api(BaseAdapter.Api):
-        """MyPlatform 標準 API 動作実装"""
+        """MyPlatform 標準 API アクション実装"""
 
         async def get_user_info(self, user_id: str) -> dict:
             # プラットフォームネイティブ API にマッピング
             raw = await self._adapter._request("GET", f"/users/{user_id}")
             if raw.get("code") != 0:
-                # プラットフォーム側のエラー：341xx～345xx ブロックの下位 3 桁を独自に使用（346xx はフレームワーク用、使用しないでください）
+                # プラットフォーム側エラー：341xx～345xx の 3 桁を独自に使用（346xx はフレームワークが予約、使用しないでください）
                 return self._adapter.make_error(retcode=34400, message="ユーザーが存在しません")
 
             user = raw["data"]
@@ -280,9 +284,9 @@ class MyAdapter(BaseAdapter):
             return self._adapter.make_response(data=friends, raw=raw)
 ```
 
-### 5.3 対応していないアクション
+### 5.3 未サポートのアクション
 
-アダプターがオーバーライドしていない標準メソッドはデフォルト実装（`call_api` に委ねる）に従います。もし `call_api` でもそのアクションをサポートしていない場合は、標準エラーレスポンスを返す必要があります：
+アダプターがオーバーライドしていない標準メソッドはデフォルト実装（`call_api` に委譲）に従います。もし `call_api` がそのアクションをサポートしていない場合は、標準エラーレスポンスを返します：
 
 ```python
 async def call_api(self, endpoint: str, **params):
@@ -291,7 +295,7 @@ async def call_api(self, endpoint: str, **params):
     # ... プラットフォーム API 呼び出し
 ```
 
-モジュール開発者は戻り値の `retcode` でサポートされているかを判断できます：
+モジュール開発者は戻り値の `retcode` でサポートの有無を判断できます：
 
 ```python
 result = await adapter.myplatform.Api.get_friend_list()
@@ -301,7 +305,7 @@ if result["retcode"] == 10002:
 
 ## 6. レスポンス形式
 
-`ApiDSL` のすべてのメソッドは、標準 API レスポンス形式を返します（[API レスポンス標準](api-response.md)を参照してください）：
+`ApiDSL` のすべてのメソッドは、標準 API レスポンス形式を返します（[API レスポンス標準](api-response.md)を参照）：
 
 ```json
 {
@@ -314,42 +318,42 @@ if result["retcode"] == 10002:
 }
 ```
 
-> **注意**：情報取得系アクションの `message_id` は空文字列です（`message_id` は送信系アクションのみに存在します）。
+> **注意**：情報取得系アクションの `message_id` は空文字列です（メッセージ送信系アクションにのみ `message_id` があります）。
 
 ## 7. SendDSL / RequestDSL との関係
 
-| シナリオ | 使用する DSL | 例 |
+| ステージ | 使用する DSL | 例 |
 |------|---------|------|
 | メッセージ送信 | `Send` | `adapter.Send.To("group", "123").Text("hi")` |
 | 承認/拒否リクエスト | `Request` | `adapter.Request("req_id").accept()` |
 | ユーザー/グループ情報取得 | `Api` | `adapter.Api.get_user_info("123")` |
 | メッセージ撤回 | `Api` | `adapter.Api.delete_message("msg_id")` |
-| グループから退出 | `Api` | `adapter.Api.leave_group("group_id")` |
+| グループ退出 | `Api` | `adapter.Api.leave_group("group_id")` |
 
 ## 8. アダプター実装チェックリスト
 
 ### 標準アクション
-- [ ] `call_api` は標準アクション名を処理できる（または対応する `ApiDSL` メソッドをオーバーライド）
-- [ ] 対応していないアクションは `retcode=10002` を返す
+- [ ] `call_api` は標準アクション名を処理できる（または `ApiDSL` の対応メソッドをオーバーライド）
+- [ ] 未サポートのアクションは `retcode=10002` を返す
 - [ ] 戻り値は標準 API レスポンス形式に従う
-- [ ] `data` フィールドは OB12 標準定義のフィールドを含む
-- [ ] チャンネルプラットフォームは `get_guild_*` / `get_channel_*` / `leave_guild` / `leave_channel` を実装する必要がある
-- [ ] OneBot12 実装要件に従って標準メタアクションを提供する；`get_latest_events` は HTTP 通信方式のみ必須でサポートする
-- [ ] `get_supported_actions` の data はアクション名の配列である；実装済みのアクションをすべて列挙する（`get_latest_events` を含まない場合もある）、SDK メソッドリストではない
-- [ ] ファイルアクションのサポート状況、取得方法、および file_id の有効範囲は説明済みである；直送 `SendDSL.File` はファイルリソースアクションが実装された証拠とはならない
+- [ ] `data` フィールドには OB12 標準定義のフィールドが含まれる
+- [ ] チャンネルプラットフォームは `get_guild_*` / `get_channel_*` / `leave_guild` / `leave_channel` を実装する
+- [ ] OneBot12 実装要件に従い、標準メタアクションを提供する；`get_latest_events` は HTTP 通信方式のみ必須でサポートする
+- [ ] `get_supported_actions` の data はアクション名の配列；実装済みのアクションをすべてリストする（`get_latest_events` を含まない場合もある）；SDK のメソッドリストではない
+- [ ] ファイルアクションのサポート状況、取得方法、および file_id の有効範囲を説明する；直送 `SendDSL.File` はファイルリソースアクションの実装済みの証拠とはならない
 
 ### 拡張アクション
-- [ ] プラットフォーム拡張アクションは `{prefix}.{action}` の命名を使用する
-- [ ] 拡張アクションのパラメータとレスポンスは OneBot12 アクションのリクエスト/レスポンス構造に従う
+- [ ] プラットフォーム拡張アクションは `{prefix}.{action}` で命名する
+- [ ] 拡張アクションのパラメータとレスポンスは OB12 アクションの要求/レスポンス構造に従う
 
-## 9. 関連ドキュメント
+## 9. 関連文書
 
-**Api DSL の戻り値を実装する際の併用参照**：
+**Api DSL の戻り値を実装する際に併せて参照する**：
 - [API レスポンス標準](api-response.md) - アダプター API レスポンス形式の標準
 
 **同一アダプターの他の DSL**：
 - [送信メソッド規格](send-method-spec.md) - Send クラスのメソッド命名とパラメータの規格
 - [リクエスト操作規格](request-action-spec.md) - Request DSL の使用方法
 
-**イベント側の併用**：
+**イベント側の関連**：
 - [イベント変換標準](event-conversion.md) - イベント形式とメッセージセグメントの標準

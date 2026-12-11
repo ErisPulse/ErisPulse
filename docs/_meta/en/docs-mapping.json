@@ -64,7 +64,7 @@
           "icon": "fa-list-check"
         },
         {
-          "title": "Event Handling Introduction",
+          "title": "Getting Started with Event Handling",
           "path": "getting-started/event-handling.md",
           "level": 1,
           "icon": "fa-bolt-lightning"
@@ -96,7 +96,7 @@
           "icon": "fa-download"
         },
         {
-          "title": "Configuration File Documentation",
+          "title": "Configuration File Guide",
           "path": "user-guide/configuration.md",
           "level": 1,
           "icon": "fa-sliders"
@@ -131,7 +131,7 @@
     "Developer Guide": {
       "description": "Module and adapter development guides",
       "icon": "fa-code",
-      "count": 14,
+      "count": 20,
       "documents": [
         {
           "title": "Developer Guide",
@@ -228,6 +228,54 @@
               "path": "developer-guide/adapters/converter.md",
               "level": 1,
               "icon": "fa-exchange-alt"
+            }
+          ]
+        },
+        "cli": {
+          "name": "Cli",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "Best Practices for CLI Extensions",
+              "path": "developer-guide/cli/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "Core Concepts of CLI Extensions",
+              "path": "developer-guide/cli/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "Getting Started with CLI Extension Development",
+              "path": "developer-guide/cli/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
+            }
+          ]
+        },
+        "drivers": {
+          "name": "Drivers",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "Storage Driver Best Practices",
+              "path": "developer-guide/drivers/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "Core Concepts of Storage Drivers",
+              "path": "developer-guide/drivers/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "Getting Started with Storage Driver Development",
+              "path": "developer-guide/drivers/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
             }
           ]
         }
@@ -501,13 +549,13 @@
           "icon": "fa-fire"
         },
         {
-          "title": "Storage Backends",
+          "title": "Storage Backend",
           "path": "advanced/storage-backends.md",
           "level": 1,
           "icon": "fa-server"
         },
         {
-          "title": "Exception Hierarchy and Catching Guide",
+          "title": "Exception System and Handling Guide",
           "path": "advanced/errors.md",
           "level": 1,
           "icon": "fa-triangle-exclamation"
@@ -624,7 +672,7 @@
     "Technical Standards": {
       "description": "Framework technical specifications and standards",
       "icon": "fa-gavel",
-      "count": 8,
+      "count": 9,
       "documents": [
         {
           "title": "Technical Standards",
@@ -667,6 +715,12 @@
           "path": "standards/api-action-spec.md",
           "level": 1,
           "icon": "fa-bolt"
+        },
+        {
+          "title": "OneBot12 Standard Action Adapter Coverage Comparison",
+          "path": "standards/action-coverage.md",
+          "level": 1,
+          "icon": "fa-gavel"
         },
         {
           "title": "Adapter Standardization Guide (Overview)",

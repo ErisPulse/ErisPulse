@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "hash": "f2a9c750c94c7256a216ac60c350ecbd",
+  "file_hash": "f2a9c750c94c7256a216ac60c350ecbd",
+  "translated_at": "2026-12-11T09:21:57.515690",
+  "target_lang": "ja",
+  "chunks": [
+    {
+      "hash": "166269fdca3266705c92bf2a490346ff",
+      "translation": "# CLI 拡張のコアコンセプト\n\n> [!TIP]\n> **この記事を読むタイミング**：テンプレートを実行済みで、コマンドの分類、エントリーポイントの発見順序、フレームワークのソフト依存性の検出、および文案の i18n フォールバックについて理解したい場合。テンプレートをまだ実行していない場合は、まず[CLI 拡張開発の入門](getting-started.md)をご覧ください。"
+    },
+    {
+      "hash": "4810ccc4048d74fcd49abf7dba16ede2",
+      "translation": "## Command契約\n\n| メンバー | 必須 | 説明 |\n|---|---|---|\n| `name` | はい | 子コマンド名。`epsdk <name>` |\n| `description` | はい | ヘルプテキスト。`help`属性の戻り値ともなる。 |\n| `aliases` | いいえ | 略称リスト。例: `[\"i\", \"add\"]` |\n| `category` | いいえ | メインヘルプのグループ識別子。空文字列の場合は `misc` に分類される。 |\n| `add_arguments(parser)` | はい | パラメータを登録するだけ。副作用は行わない。 |\n| `execute(args)` | はい | 同期メソッド。解析後の `Namespace` を受け取る。 |\n\n`category`の値：\n\n| 値 | 分類 |\n|---|---|\n| `project` | プロジェクトレベルの操作 |\n| `components` | アダプター / モジュール / ドライバーなどのコンポーネント管理 |\n| `config` | 設定の読み書き |\n| `misc` | その他（デフォルト） |"
+    },
+    {
+      "hash": "d57d25d2cf612e0d1ca236045896b711",
+      "translation": "## 検出メカニズム\n\n`epsdk` の起動時には、2 つの検出パスが並行して動作します。\n\n1. 内部コマンド：パッケージ内の `ErisPulse/CLI/commands/` をスキャン\n2. 外部コマンド：entry-points グループ `erispulse.cli.commands` をスキャン\n\n外部エントリーポイントの値は、`Command` のサブクラスでも、モジュールでも構いません。モジュールを指す場合、そのモジュール内のすべての `Command` サブクラスが個別にインスタンス化されて登録されます。\n\nCLI の中断は起こりません：エントリーポイントのインポート失敗やインスタンス化失敗は、それぞれ警告を出力してそのコマンドをスキップしますが、他のコマンドは通常通り利用可能です。\n\nコマンド名は登録表内で排他的であり、内部コマンドと同名の場合は衝突します。名前を付ける前に `epsdk --help` で既存のコマンド名を確認してください。"
+    },
+    {
+      "hash": "4c14516f90d87686474107bb6c739413",
+      "translation": "## 框架のソフト依存性\n\nCLI 拡張はフレームワークのバージョンをハードにバインドしません：`dependencies` は空のままにし、実行時に検出します。これにより、フレームワークがインストールされていない場合でもパッケージはインポート可能になり、オフラインでのテストが容易になります。\n\n```python\ndef _framework_version() -> str:\n    try:\n        from ErisPulse import __version__ as fw_version\n    except Exception:\n        return \"unknown\"\n    return str(fw_version)\n```\n\n新しい API を使用する場合、ドキュメントに最低バージョンを明記し、実行時にバージョンの分岐を補完しません。"
+    },
+    {
+      "hash": "948fbd2be851d75e7baa913711304b97",
+      "translation": "## 文案 i18n\n\n文案はキー表に集中し、言語が不足している場合は `en` に降格し、ハードコードされた分散は行いません：\n\n```python\n_I18N = {\n    \"greeting\": {\"zh-CN\": \"你好，{name}\", \"en\": \"Hello, {name}\"},\n}\n\n\ndef _t(key: str, lang: str, **fmt: str) -> str:\n    table = _I18N.get(key, {})\n    text = table.get(lang) or table.get(\"en\") or key\n    return text.format(**fmt) if fmt else text\n```\n\n言語のソースは、ユーザーが明示的にパラメータを指定した場合を優先し、次にフレームワークの言語設定を参照します。"
+    },
+    {
+      "hash": "c1918844dcfc3e127abf907c647bdaa4",
+      "translation": "## 出力と終了\n\n`execute` 内部では、`print` またはフレームワークの `console` を使用して出力します。構造化された出力は `--json` オプションに渡され、スクリプトでの消費に便利です。`execute` は未捕獲の例外をスローしてはいけません。失敗した場合は、読みやすいエラーを出力して返却し、トレースバックをユーザーに直接表示しないでください。"
+    },
+    {
+      "hash": "3c3adb3ebe9115c8a05f3f3c6b7ad42f",
+      "translation": "## 次のステップ\n\n- コマンドを手順通りに実行したい → [CLI 拡張開発入門](getting-started.md)\n- コマンドを公開し、互換性を維持したい → [CLI 拡張のベストプラクティス](best-practices.md)\n- 内部コマンドのパラメータと動作を調べたい → [CLI リファレンス](../../user-guide/cli-reference.md)"
+    }
+  ]
+}

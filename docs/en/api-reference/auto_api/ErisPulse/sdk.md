@@ -61,6 +61,7 @@ ErisPulse SDK 主类
 > - logger: 日志管理器
 > - storage: 存储管理器
 > - env: 存储管理器别名
+> - file: 文件资源管理器（OB12 文件模型默认后端）
 > - config: 配置管理器
 > - i18n: 国际化管理器
 > - adapter: 适配器管理器

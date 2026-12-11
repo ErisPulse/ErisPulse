@@ -63,6 +63,19 @@ config.full.example 完整配置参考生成器（runtime / CLI 共用）
 ---
 
 
+### `_file_section(st: Any) -> list[str]`
+
+渲染文件资源模型的声明式配置段（``[ErisPulse.file]``）
+
+字段、默认值与注释来自 ``FileConfig`` 声明，字段注释按当前语言解析。
+
+- **st** (`ScaffoldText`): 文案工具实例
+
+**返回值**: 行列表（渲染失败时为空）
+
+---
+
+
 ### `_component_sections(st) -> list[str]`
 
 渲染已安装适配器/模块的声明式配置段（追加到 full.example 末尾）

@@ -8,19 +8,21 @@
 ErisPulse 存储管理模块
 
 提供键值存储、通用 SQL 链式查询和事务支持，用于管理框架运行时数据。
-内置三种异步原生后端，通过 ``ErisPulse.storage.backend`` 配置项选择：
-1. sqlite（默认）：aiosqlite，项目目录 config/config.db
-2. mysql：aiomysql，配置见 ``ErisPulse.storage.mysql``
-3. postgres：asyncpg，配置见 ``ErisPulse.storage.postgres``
+内置 sqlite 异步原生后端（aiosqlite，项目目录 config/config.db，默认）；
+mysql / postgres 由独立官方后端包提供（ErisPulse-Storage-MySQL /
+ErisPulse-Storage-Postgres，兼容入口 ``pip install ErisPulse[mysql]`` /
+``ErisPulse[postgres]``），配置取值不变：
+``ErisPulse.storage.backend`` 选后端，连接参数见 ``ErisPulse.storage.<后端名>``。
 
-三种后端 API 完全一致，切换后端无需修改调用代码。
+各后端 API 完全一致，切换后端无需修改调用代码。
 
 后端可插拔：外部包经 entry-points 组 ``erispulse.driver.storage`` 注册
 （旧组 ``erispulse.storage.backends`` 兼容扫描）
 （模块导入时调用 :func:`register_storage_backend`，声明自己的驱动依赖与
-ConfigClass），``ErisPulse.storage.backend`` 填注册名即启用——驱动自动
-安装、报错指引、线程桥接、配置默认值合并与表单渲染等行为整套继承。
+ConfigClass），``ErisPulse.storage.backend`` 填注册名即启用——报错指引、
+线程桥接、配置默认值合并与表单渲染等行为整套继承。
 mysql / postgres 连接失败时快速失败（冷却后自动重连），不影响框架运行。
+后端包未安装时明确报错并附安装指引，不静默回落 sqlite。
 
 > **提示**
 > 1. 支持JSON序列化存储复杂数据类型
@@ -123,7 +125,7 @@ get_backend_schema("sqlite")["fields"]["busy_timeout"]["widget"]
 
 ### `_load_entrypoint_backends() -> None`
 
-**内部方法** 扫描驱动组与旧组 entry-points 并加载外部后端包（幂等）
+**内部方法** 经统一驱动发现扫描驱动组与旧组并加载外部后端包（幂等）
 
 ---
 
@@ -144,6 +146,13 @@ get_backend_schema("sqlite")["fields"]["busy_timeout"]["widget"]
 ```python
 storage = create_storage()
 ```
+
+---
+
+
+### `__getattr__(name: str) -> Any`
+
+**内部方法** mysql / postgres 旧符号的惰性 re-export（独立包未安装时抛带安装指引的 ImportError）
 
 ---
 

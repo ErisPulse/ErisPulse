@@ -107,29 +107,28 @@ epsdk run main.py --reload
 /hello
 ```
 
-## コア概念
+## 核心概念
 
 ### BaseModule 基底クラス
 
-すべてのモジュールは `BaseModule` を継承する必要があり、以下のメソッドを提供します：
+すべてのモジュールは `BaseModule` を継承し、以下のメソッドを提供する必要があります：
 
 | メソッド | 説明 | 必須 |
 |------|------|------|
-| `__init__(self, sdk)` | コンストラクター（フレームワークが `sdk` インスタンスを渡します） | いいえ |
+| `__init__(self, sdk)` | コンストラクタ（フレームワークから `sdk` インスタンスが渡されます） | いいえ |
 | `get_load_strategy()` | ロード戦略を返します | いいえ |
-| `get_meta()` | モジュール紹介のメタ情報を返します（任意） | いいえ |
-| `on_load(self, event)` | モジュールのロード時に呼び出されます | はい |
-| `on_unload(self, event)` | モジュールのアンロード時に呼び出されます | はい |
+| `get_meta()` | モジュールのメタ情報（オプション）を返します | いいえ |
+| `on_load(self, event)` | モジュールがロードされたときに呼び出されます | はい |
+| `on_unload(self, event)` | モジュールがアンロードされたときに呼び出されます | はい |
 
-### モジュール紹介 meta
+### モジュール紹介用 meta
 
 > [!NOTE]
-> この機能には ErisPulse **2.8.0+** が必要です。
+> この機能は ErisPulse **2.8.0+** が必要です。
 
-`get_meta()` を通じて、モジュールの紹介メタ情報（このモジュールが何をするのか、どのカテゴリに属するのかなど）を宣言します。
-メタ情報はモジュールの**汎用紹介データ**であり、help モジュール、Dashboard のモジュールリスト、モジュールストアなど、さまざまなインターフェース/エコシステムモジュールから利用されます。
+`get_meta()` を使ってモジュールの紹介用メタ情報を宣言します（このモジュールが何をするものか、どのカテゴリに属するかなど）。メタ情報はモジュールの**一般的な紹介データ**であり、help モジュール、Dashboard モジュールリスト、モジュールストアなどの各種インターフェースやエコシステムモジュールが消費します。
 
-`get_load_strategy()` が `ModuleLoadStrategy` を返すのと同様に、**`ModuleMeta` 設定クラスのインスタンスを返すことが推奨されます**（属性の型付け、IDE 補完）。dict を直接返すことにも対応しています：
+`get_load_strategy()` が `ModuleLoadStrategy` を返すのと同様に、**推奨されるのは `ModuleMeta` 設定クラスのインスタンスを返す**（属性の型付け、IDE補完）ですが、dict でも対応しています：
 
 ```python
 class MyModule(BaseModule):
@@ -140,12 +139,12 @@ class MyModule(BaseModule):
             description="都市の天気を照会",  # モジュールの概要
             version="1.0.0",
             author="ErisDev",
-            group="ツール",               # 機能グループ
+            group="ツール",               # 機能分類
             tags=["天気", "照会"],
         )
 ```
 
-互換的な書き方（dict）：
+対応する書き方（dict）：
 
 ```python
 class MyModule(BaseModule):
@@ -161,21 +160,21 @@ class MyModule(BaseModule):
         }
 ```
 
-- `module.get_meta("MyModule")` は解決済みのメタ情報を読み取ります（クラス宣言 > 登録 info の優先順位で、該当モジュールのコマンド名が自動補完されます）。
-- `module.get_commands_overview()` は「モジュールの meta + その登録コマンド（エイリアス/グループ/ヘルプ）」を集約した、モジュール別に整理されたコマンドの一覧です。
-- コマンドの所属モジュールは `cmd_info["owner"]` から取得できます（登録時にコンテキストシステムが自動的に注入します）。
+- `module.get_meta("MyModule")` は解析済みのメタ情報を読み取ります（クラス宣言 > 登録 info、自動的にこのモジュールのコマンド名が補完されます）。
+- `module.get_commands_overview()` は「モジュール meta + 登録されたコマンド（エイリアス/グループ/ヘルプ）」を統合し、モジュールごとに整理されたコマンドの概要を返します。
+- コマンドの所属モジュールは `cmd_info["owner"]` で取得できます（登録時にコンテキストシステムが自動的に注入します）。
 
-#### meta フィールドの i18n サポート
+#### meta フィールドの i18n 対応
 
-メタ情報のフィールド値には、プレーンな文字列、または i18n 辞書 `{"i18n": "key.path", "default": "フォールバックテキスト"}`（設定の `description` と同じ規約）を使用できます。
-翻訳キーは `I18nClass` で宣言・登録し、`module.get_meta()` が読み取る際に現在の言語のテキストへ自動的に解決されます：
+メタ情報のフィールド値は純粋な文字列または i18n ディクショナリ `{"i18n": "key.path", "default": "兜底テキスト"}`（設定の `description` と同様の約束）を使用できます。
+翻訳キーは `I18nClass` で宣言・登録され、`module.get_meta()` で読み取る際に自動的に現在の言語のテキストに変換されます：
 
 ```python
 class MyModule(BaseModule):
     class I18nClass(BaseI18n):
         meta_description: I18nKey = I18nKey(
             default="Weather lookup",
-            zh_CN="查询城市天气",
+            zh_CN="都市の天気を照会",
             en="Weather lookup",
         )
 
@@ -197,10 +196,32 @@ from ErisPulse import sdk
 sdk.storage    # ストレージシステム
 sdk.config     # 設定システム
 sdk.logger     # ログシステム
-sdk.adapter    # アダプターシステム
+sdk.adapter    # アダプタシステム
 sdk.router     # ルーティングシステム
 sdk.lifecycle  # ライフサイクルシステム
 ```
+
+### アタッチメントの直接取得とファイル操作
+
+> [!NOTE]
+> この機能は ErisPulse **2.13.0+** が必要です。
+
+イベント内のメディアセグメント（画像 / 音声 / 動画 / ファイル）は Event 包装クラスを介して直接取得され、フレームワークは各セグメントを `ep:` 標準リソース（コンテンツアドレスストレージ）に解析します：
+
+```python
+# 現在のメッセージのすべての添付ファイル（data バイトデータ）を取得します；結果はイベントインスタンスにキャッシュされ、再呼び出しでは再ダウンロードされません
+attachments = await event.get_files()
+# 最初の添付ファイルを取得します（添付ファイルがない場合は None を返します）、get_files() と同一の解析キャッシュを使用します
+first = await event.get_file()
+if first is not None:
+    # 各項目は常に segment_type / name / file_id（ep: 標準 id）/ sha256 / size を含みます
+    # ep: リソースを返信するには：Send.Image はフレームワークのファイルマッピングによりローカルリソースに統一され、アダプタにアップロードされます
+    await event.send_chain().Image(first["file_id"])
+```
+
+- `type` は `data`（バイトデータ）/ `path`（ローカルパス）/ `url`（プラットフォームの元 URL）/ `ref`（id とメタデータのみ）を指定できます。デフォルトは `data` です。
+- `ErisPulse.file.inbound_pin = true` の場合、イベント生成時にバックグラウンドで事前取得され、直取は事前取得結果を優先的に再利用します。デフォルトでは無効で、消費時に按需解析されます。
+- ファイル操作 `upload_file` / `get_file` はアダプタの `Api` によって提供されます：アダプタにネイティブなファイル機能がない場合は `10002` を返し、フレームワークのデフォルトファイルバックエンド（`sdk.file`）がストレージと解析を補完します。`[ErisPulse.file]` 設定節は [設定ガイド](../../user-guide/configuration.md) を参照してください。
 
 ## 次のステップ
 

@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "hash": "c0e56c55439f14d6f2f9857c0871d98d",
+  "file_hash": "c0e56c55439f14d6f2f9857c0871d98d",
+  "translated_at": "2026-12-11T09:19:52.305978",
+  "target_lang": "en",
+  "chunks": [
+    {
+      "hash": "cbd4406ec4d57a581157c7a974596113",
+      "translation": "# Getting Started with CLI Extension Development\n\n> [!TIP]\n> **When to read this**: When you want to add a subcommand (project operations, scaffolding, diagnostics, publishing tools) to `epsdk` that appears in the help when installed. If you only want to use existing commands, skip this and see [CLI Reference](../../user-guide/cli-reference.md).\n\nFollowing this guide, you will have a new external command `epsdk <your command>` available."
+    },
+    {
+      "hash": "37912322c867e17c78f348d2f437f6ff",
+      "translation": "## Generating with `epsdk create`\n\nThe SDK scaffolding directly generates a skeleton in the same format as the template repository (Command subclass, entry point declaration, offline testing and manual preview scripts):\n\n```bash\nepsdk create cli -n MyCommand\n```\n\nIn interactive mode, selecting `3. CLI` in `epsdk create` is equivalent. The generated directory `MyCommand/` contains the command implementation in `src/erispulse_my_command/command.py`, and `pyproject.toml` already declares the `erispulse.cli.commands` entry point. Just follow the renaming checklist below to replace the command name and class path."
+    },
+    {
+      "hash": "43af9f2a93fc4dd326505cf25029679c",
+      "translation": "## Starting from the Template\n\n```bash\ngit clone https://github.com/ErisPulse/ErisPulse-CliTemplate.git my-cli\ncd my-cli\n```\n\nThe skeleton structure is as follows:\n\n```\nmy-cli/\n├── pyproject.toml                          # entry-points group erispulse.cli.commands\n├── src/erispulse_cli_template/\n│   ├── __init__.py                         # __version__\n│   └── command.py                          # DemoCommand(Command)\n└── tests/\n    ├── test_command.py                     # Offline unit tests\n    └── manual/preview.py                   # Local preview, does not depend on entry point scanning\n```"
+    },
+    {
+      "hash": "ee771ad8d3d6c20197e6578f819c52b2",
+      "translation": "## Renaming Checklist\n\n| Location | Template Value | Replace With |\n|---|---|---|\n| Package directory / `pyproject.toml`'s `name` | `erispulse_cli_template` / `ErisPulse-CliTemplate` | Your package name |\n| Command class `name` | `demo` | Your subcommand name |\n| `aliases` | `[\"dm\"]` | Your short names |\n| `pyproject.toml` entry-point key and value | `demo = \"erispulse_cli_template.command:DemoCommand\"` | Point to your class |"
+    },
+    {
+      "hash": "c379be3801c66720e5f1918439e8a79b",
+      "translation": "## Implementing the Command\n\n`add_arguments` only registers arguments, and `execute` only executes; both are synchronous methods:\n\n```python\nfrom argparse import ArgumentParser, Namespace\n\nfrom ErisPulse.CLI.base import Command\n\n\nclass HelloCommand(Command):\n    name = \"hello\"\n    description = \"Print a greeting\"\n    aliases = [\"hi\"]\n    category = \"misc\"\n\n    def add_arguments(self, parser: ArgumentParser) -> None:\n        parser.add_argument(\"--name\", default=\"ErisPulse\", help=\"Name to greet\")\n\n    def execute(self, args: Namespace) -> None:\n        print(f\"Hello, {args.name}\")\n```"
+    },
+    {
+      "hash": "efe344cedcd81989e7a538c4bcc21375",
+      "translation": "## Declaring the Entry Point\n\n```toml\n[project.entry-points.\"erispulse.cli.commands\"]\nhello = \"erispulse_cli_hello.command:HelloCommand\"\n```\n\nThe entry point can point to a `Command` subclass or to a module containing multiple `Command` subclasses—the latter will register all subclasses within the module individually."
+    },
+    {
+      "hash": "1289224f4c0f3e878ef5101053f10008",
+      "translation": "## Installing and Verifying\n\n```bash\npip install -e .\nepsdk hello --name World\nepsdk hi --name World\nepsdk --help\n```\n\nThe main help table groups by `category`, and your command appears under the corresponding group."
+    },
+    {
+      "hash": "c2464f307b9cace302754785a4af8d74",
+      "translation": "## Local Preview\n\nYou can preview the command style without installing the package (provided by the template, manual script, not included in CI):\n\n```bash\nPYTHONPATH=src python tests/manual/preview.py hello --name World\nPYTHONPATH=src python tests/manual/preview.py hello --help\n```"
+    },
+    {
+      "hash": "c701bf631957abcc0fbc9710e3cd088a",
+      "translation": "## Next Steps\n\n- To understand `category` values, discovery mechanism, soft dependencies, and i18n fallback → [Core Concepts of CLI Extensions](core-concepts.md)\n- If your command is intended for public release → [Best Practices for CLI Extensions](best-practices.md)\n- If you only want to check how existing commands are used → [CLI Reference](../../user-guide/cli-reference.md)"
+    }
+  ]
+}

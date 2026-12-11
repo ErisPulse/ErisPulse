@@ -46,28 +46,40 @@ flowchart LR
 
 すべての送信メソッドは `asyncio.Task` オブジェクトを返します。
 
-### 基本メソッド（基底クラス組み込み）
+### 基本メソッド（基底クラスに内蔵）
 
-以下の標準メソッドは `SendDSL` 基底クラスに組み込み実装されており、**デフォルトで `Raw_ob12` に委譲**されます。アダプターのサブクラスで再実装しなくてもそのまま使用でき、IDE の補完にも対応します：
+以下に示す標準メソッドは `SendDSL` 基底クラスによって既に実装済みであり、アダプタのサブクラスでは再実装する必要がなく、直接利用可能で、IDE による補完も可能です。テキストおよび位置情報は `Raw_ob12` に直接委譲されます。メディア関連の4つのメソッドは、メディア中間層（後述）を経由します。
 
 | メソッド名 | 説明 | 戻り値 |
 |--------|------|---------|
 | `Text(text: str)` | テキストメッセージを送信 | `asyncio.Task` |
 | `Image(file: bytes \| str)` | 画像を送信 | `asyncio.Task` |
-| `Voice(file: bytes \| str)` | 音声を送信（OneBot12 の `audio` セグメント） | `asyncio.Task` |
-| `Video(file: bytes \| str)` | 動画を送信 | `asyncio.Task` |
+| `Voice(file: bytes \| str)` | 语音（OneBot12 `audio` 段）を送信 | `asyncio.Task` |
+| `Video(file: bytes \| str)` | ビデオを送信 | `asyncio.Task` |
 | `File(file: bytes \| str, filename: str = None)` | ファイルを送信 | `asyncio.Task` |
-| `Location(latitude: float, longitude: float, title: str = "", content: str = "")` | 位置情報メッセージを送信（OneBot12 の `location` セグメント） | `asyncio.Task` |
+| `Location(latitude: float, longitude: float, title: str = "", content: str = "")` | 位置情報を送信（OneBot12 `location` 段） | `asyncio.Task` |
 
-アダプターは個々の標準メソッドをオーバーライドして、プラットフォーム固有のロジックを提供できます：
+### メディアソースとファイルマッピングの境界
+
+`Image` / `Voice` / `Video` / `File` の `file` は、URL、ローカルパス、バイナリ、`ep:` フレームワーク file_id（`sdk.file` または `upload_file` がデフォルトで発行）の4種類のソースを受け付けます。
+
+ファイルサブシステムは **id から具体的なリソースへのマッピング**（store / resolve）のみを保持し、送信の編成には関与しません：
+
+1. 基底クラスでは、デフォルトで `data.file` を直接拡張セグメントに送信します。`ep:` ソースは `sdk.file.resolve` を経由してローカルリソースに正規化された後、セグメントに投入されます。
+2. `ep:` の解析に失敗した場合は、`10001` の失敗レスポンスを返し、送信は開始されません。URL / パス / バイナリはそのまま透過されます。
+3. アップロードとプラットフォームのメディアの意味はアダプタに委ねられます：OneBot12 基準の `file_id` リソースセグメントを送信するアダプタは、`upload_file` と変換器の実装を自前で行うか、標準送信メソッドをオーバーライドする必要があります。
+
+業務コードはプラットフォームの file_id に接触してはいけません。プラットフォームの id は id を発行したアダプタの領域内でのみ有効であり、`ep:` id はフレームワークの領域内でのみ有効です。
+
+アダプタは個々の標準メソッドをオーバーライドして、プラットフォーム固有のロジックを提供できます：
 
 ```python
 class Send(SendDSL):
     def Raw_ob12(self, message, **kwargs):
-        # 実装必須
+        # 必須実装
         ...
 
-    # 任意：プラットフォーム固有のロジックを提供するため Text をオーバーライド
+    # オプション：Text をオーバーライドしてプラットフォーム固有のロジックを提供
     # def Text(self, text: str):
     #     return self.Raw_ob12([{"type": "text", "data": {"text": text}}])
 ```
@@ -76,19 +88,19 @@ class Send(SendDSL):
 
 | メソッド名 | 説明 | 戻り値 | 必須か |
 |--------|------|---------|---------|
-| `Raw_ob12(message)` | OneBot12 形式のメッセージを送信 | `asyncio.Task` | **実装必須** |
+| `Raw_ob12(message)` | OneBot12 形式のメッセージを送信 | `asyncio.Task` | **必須実装** |
 
-> **重要**：`Raw_ob12` はアダプターの中核メソッドであり、**実装必須**です。逆変換（OneBot12 → プラットフォーム）の統一エントリーポイントです。未実装の場合、基底クラスは error ログを記録し、標準エラーレスポンス（`status: "failed"`、`retcode: 10002`）を返します。標準メソッド（`Text`、`Image` など）はデフォルトで `Raw_ob12` に委譲されます。
+> **重要**：`Raw_ob12` はアダプタのコアメソッドであり、**必須実装**です。これは OneBot12 → プラットフォームへの逆変換の統一エントリポイントです。未実装の場合、基底クラスは error ログを記録し、標準のエラー応答（`status: "failed"`, `retcode: 10002`）を返します。標準メソッド（`Text`、`Image` など）はデフォルトで `Raw_ob12` に委譲されます。
 
-### プラットフォーム固有メソッド
+### プラットフォーム固有のメソッド
 
-アダプターは `Send` サブクラスにプラットフォーム固有の送信メソッドを追加できます（`event.supports()` / `event.available_methods()` に認識されます）：
+アダプタは `Send` サブクラスにプラットフォーム固有の送信メソッドを追加できます（`event.supports()` / `event.available_methods()` で認識されます）：
 
 ```python
 class Send(SendDSL):
     def Raw_ob12(self, message, **kwargs): ...
 
-    # プラットフォーム固有メソッド
+    # プラットフォーム固有のメソッド
     def Sticker(self, sticker_id: str):
         return self.Raw_ob12([{"type": "sticker", "data": {"id": sticker_id}}])
 ```

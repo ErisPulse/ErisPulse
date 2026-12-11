@@ -402,48 +402,48 @@ epsdk restart
 
 ## プロジェクト管理コマンド
 
-| コマンド | エイリアス | 引数 | 説明 |
+| コマンド | 別名 | パラメータ | 説明 |
 |------|------|------|------|
-| `init` | — | `[path] [--project-name/-n <name>] [--path <dir>] [--adapter/-a <name>] [--quick/-q] [--force/-f] [--here] [--no-uv] [--no-venv]` | ErisPulse プロジェクトを初期化 |
-| `create` | — | `{module,adapter,pack} [--name/-n <name>] [--description/-d <desc>] [--author/-a <name>] [--email/-e <mail>] [--homepage <url>] [--output/-o <dir>] [--force/-f] [--local]` | モジュール/アダプターのスキャフォールドを作成。`pack` はローカルプラグインを公開可能なプロジェクトに変換 |
+| `init` | — | `[path] [--project-name/-n <name>] [--path <dir>] [--adapter/-a <name>] [--quick/-q] [--force/-f] [--here] [--no-uv] [--no-venv]` | ErisPulse プロジェクトを初期化します。 |
+| `create` | — | `{module,adapter,cli,driver,pack} [--name/-n <name>] [--description/-d <desc>] [--author/-a <name>] [--email/-e <mail>] [--homepage <url>] [--output/-o <dir>] [--force/-f] [--local] [--driver-category <storage\|client\|server>]` | モジュール/アダプター/CLI 拡張/ドライバーのスケルトンを作成します。`pack` はローカルプラグインを公開可能なプロジェクトに変換します。 |
 
 ### init
 
-新しい ErisPulse プロジェクトを初期化します。対話式モードとクイックモードに対応。2.8.4 以降は `pyproject.toml`（依存マニフェスト）を生成し、オプションでプロジェクトの `.venv` 仮想環境を作成してフレームワークとアダプターをインストールでき、さらに**任意のディレクトリの指定**にも対応しています。
+新しい ErisPulse プロジェクトを初期化します。対話型とクイックモードをサポートし、2.8.4 以降では `pyproject.toml`（依存関係リスト）、オプションでプロジェクト用の `.venv` 仮想環境を作成し、フレームワークとアダプターをインストールできます。また、**任意のディレクトリ**を指定することも可能です。
 
-**引数：**
+**パラメータ：**
 
-| 引数 | 短い引数 | 説明 |
+| パラメータ | 短パラメータ | 説明 |
 |------|--------|------|
-| `[path]` | | ターゲットパス（親ディレクトリを含められます。例：`../apps/mybot`。名前のみの場合は `--project-name` と同等） |
+| `[path]` | | 目標パス（`../apps/mybot` のように親ディレクトリを含むことも可能；単純な名前は `--project-name` と同等） |
 | `--project-name` | `-n` | プロジェクト名 |
-| `--path` | | プロジェクトの親ディレクトリ（`-n` と組み合わせて作成場所を指定） |
-| `--adapter` | `-a` | インストールするアダプターを事前選択（引数の繰り返し指定またはカンマ区切りが可能）。指定した場合はアダプターの問い合わせと選択をスキップします |
-| `--quick` | `-q` | クイックモード。対話式ウィザードをスキップします（デフォルトで `.venv` を作成し依存関係をインストール） |
-| `--force` | `-f` | 既存の設定ファイルを強制上書き |
+| `--path` | | プロジェクトの親ディレクトリ（`-n` と組み合わせて作成位置を指定） |
+| `--adapter` | `-a` | 事前にインストールするアダプターを指定（複数渡すか、カンマ区切りで指定可能）；このパラメータを渡すとアダプターの問い合わせと選択をスキップします |
+| `--quick` | `-q` | 対話式ガイドをスキップするクイックモード（デフォルトでは `.venv` を作成し、依存関係をインストールします） |
+| `--force` | `-f` | 既存の設定ファイルを強制的に上書きします |
 | `--here` | | 現在のディレクトリで初期化し、サブディレクトリを作成しません |
-| `--no-uv` | | uv の代わりに pip を使用 |
-| `--no-venv` | | 仮想環境の作成と依存関係のインストールをスキップ |
+| `--no-uv` | | uv の代わりに pip を使用します |
+| `--no-venv` | | 仮想環境の作成と依存関係のインストールをスキップします |
 
 **例：**
 
 ```bash
-# 対話式で初期化
+# 対話式初期化
 epsdk init
 
-# クイック初期化（現在のディレクトリに my_bot/ を作成。pyproject.toml + .venv を含む）
+# クイック初期化（`my_bot/` を作成し、`pyproject.toml` と `.venv` を含む）
 epsdk init -q -n my_bot
 
-# クイック初期化＋アダプター事前インストール（非対話。スクリプト / CI 向け）
+# クイック初期化と事前インストール（対話なし、スクリプト / CI 環境）
 epsdk init -q -n my_bot --adapter yunhu,telegram
 
-# 任意のディレクトリを指定して初期化（../apps/mybot）
+# 任意のディレクトリで初期化（`../apps/mybot`）
 epsdk init ../apps/mybot
 
-# 親ディレクトリとプロジェクト名を組み合わせ
+# 親ディレクトリとプロジェクト名を組み合わせる
 epsdk init -n my_bot --path ../apps
 
-# 既存の設定を強制上書き
+# 既存の設定を強制的に上書き
 epsdk init -f
 
 # 現在のディレクトリで初期化
@@ -453,60 +453,67 @@ epsdk init --here -n my_bot
 epsdk init --no-venv -n my_bot
 ```
 
-init の生成物：`main.py`、`pyproject.toml`（依存マニフェスト）、`config/config.toml` + `config.full.example`、`config/ssl/`、`logs/`、`.gitignore`、`README.md`。仮想環境の作成を選択した場合は、追加で `.venv` が生成され、その中に `erispulse` と選択したアダプターがインストールされます。
+init の出力：`main.py`、`pyproject.toml`（依存関係リスト）、`config/config.toml` と `config.full.example`、`config/ssl/`、`logs/`、`.gitignore`、`README.md`；仮想環境を作成する場合は `.venv` を生成し、`erispulse` と選択したアダプターをインストールします。
 
 > [!NOTE]
-> `.gitignore` はグループ化テンプレートです：Python バイトコードとビルド成果物、仮想環境と `.env`、ツールキャッシュ、エディタとシステムファイルなどからなり、さらに**実行時ディレクトリの `config/` と `logs/` を丸ごと除外します**——`config.toml` にはアダプターのトークンなどの機密情報が含まれるため、リポジトリへのコミットは推奨されません。共有用の設定スケルトンには `config.full.example` を使用してください。
+> `.gitignore` はグループ化されたテンプレートです：Python のバイトコードとビルド成果物、仮想環境と `.env`、ツールのキャッシュ、エディタとシステムファイルを除外し、**実行時の `config/` と `logs/` ディレクトリを全体的に除外**します。`config.toml` にはアダプターのトークンなどの機密情報が含まれているため、リポジトリに含めないことを推奨します。共有可能な設定の骨格は `config.full.example` を使用してください。
 
 > [!WARNING]
-> **`uv run epsdk run` でボットを実行しないでください**。`uv run` は `pyproject.toml` が存在しないディレクトリで実行されると**使い捨ての分離環境**を作成します——その中で `epsdk install` によりインストールされたアダプターは永続化されません。プロジェクトディレクトリ内で `epsdk run` を使用するか（プロジェクトの `.venv` を自動使用）、または先に仮想環境をアクティブ化してから実行してください。
+> **`uv run epsdk run` を使用してロボットを実行しないでください**。`uv run` は `pyproject.toml` がないディレクトリで実行すると**一時的な隔離環境**を作成します。その中で `epsdk install` でインストールしたアダプターは永続化されません。プロジェクトディレクトリ内で `epsdk run` を使用してください（自動的にプロジェクトの `.venv` を使用します）。または、仮想環境を事前にアクティベートしてから実行してください。
 
 ### create
 
-ErisPulse モジュールまたはアダプターのスキャフォールドプロジェクトを作成します。`pack` サブコマンドは、ローカルプラグイン（`plugins/` ディレクトリ）を公開可能な標準プロジェクトに変換します。
+ErisPulse のモジュール、アダプター、CLI 拡張、またはドライバーのスケルトンプロジェクトを作成します。`pack` サブコマンドはローカルプラグイン（`plugins/` ディレクトリ）を公開可能な標準プロジェクトに変換します。`driver` はドライバーのカテゴリを二段階で選択できます：`storage` はストレージドライバーのスケルトンを生成し、`client` / `server` は現在開発中です（現在は選択肢に表示されず、プロジェクトは生成されません）。
 
-**引数：**
+**パラメータ：**
 
-| 引数 | 短い引数 | 説明 |
+| パラメータ | 短パラメータ | 説明 |
 |------|--------|------|
-| `{module,adapter,pack}` | | 作成するタイプ：`module` / `adapter` / `pack`（プラグインをプロジェクトに変換）|
+| `{module,adapter,cli,driver,pack}` | | 作成するタイプ：`module` / `adapter` / `cli`（CLI 拡張コマンド）/ `driver`（ドライバー）/ `pack`（プラグインをプロジェクトに変換） |
 | `--name` | `-n` | プロジェクト名（PascalCase） |
 | `--description` | `-d` | プロジェクトの説明 |
 | `--author` | `-a` | 作者名 |
 | `--email` | `-e` | 作者のメールアドレス |
 | `--homepage` | | プロジェクトのホームページ URL |
 | `--output` | `-o` | 出力ディレクトリ（デフォルトは現在のディレクトリ） |
-| `--force` | `-f` | 既存のディレクトリを強制上書き |
-| `--local` | | ローカルプラグインを作成（`module` / `adapter` で利用可能）：`plugins/<name>/` パッケージ構造を生成し、パッケージングなしでインストール可能 |
+| `--force` | `-f` | 既存のディレクトリを強制的に上書きします |
+| `--local` | | ローカルプラグインを作成します（`module` / `adapter` で使用可能）：`plugins/<name>/` パッケージ構造を生成し、ビルドとインストールを省略します |
+| `--driver-category` | | ドライバーのカテゴリ（`driver` で使用可能）：`storage`（使用可能）/ `client` / `server`（開発中）；省略時は対話で選択します |
 
 **例：**
 
 ```bash
-# 対話式で作成（タイプの選択と情報の入力をガイド）
+# 対話式作成（タイプを選択し、情報を入力）
 epsdk create
 
-# Module プロジェクトを直接作成
+# モジュールプロジェクトを直接作成
 epsdk create module -n MyModule
 
-# ローカルプラグインを作成（プロジェクトの plugins/ ディレクトリに配置され、起動時に自動検出）
+# ローカルプラグインを作成します（プロジェクトの `plugins/` ディレクトリに配置され、起動時に自動的に検出されます）
 epsdk create module -n MyModule --local
 
-# ローカルアダプタープラグインを作成（同上。パッケージング不要で開発）
+# ローカルアダプターのプラグインを作成します（同上、ビルドとインストールを省略）
 epsdk create adapter -n MyAdapter --local
 
-# Adapter プロジェクトを直接作成
+# アダプターのプロジェクトを直接作成します
 epsdk create adapter -n MyAdapter
 
-# ローカルプラグインを公開可能なプロジェクトに変換（対話でプラグインを選択 → メタ情報を補完 → 標準プロジェクトを生成）
+# CLI 拡張プロジェクトを作成します（Command サブクラス + `erispulse.cli.commands` エントリポイント + オフラインテスト）
+epsdk create cli -n MyCommand
+
+# ストレージドライバーのプロジェクトを作成します（四つの構成要素 + register + `erispulse.driver.storage` エントリポイント + オフラインテスト）
+epsdk create driver -n MyStorage --driver-category storage
+
+# ローカルプラグインを公開可能なプロジェクトに変換します（対話でプラグインを選択 → 元情報の補完 → 標準プロジェクトの生成）
 epsdk create pack
 
-# 完全な引数指定
+# 完全なパラメータ
 epsdk create module -n MyModule -d "モジュールの説明" -a "作者" -e "mail@example.com"
 
-# 出力ディレクトリを指定
+# 出力ディレクトリを指定します
 epsdk create module -n MyModule -o ./projects
 
-# 既存のディレクトリを強制上書き
+# 既存のディレクトリを強制的に上書きします
 epsdk create module -n MyModule -f
 ```
 
@@ -661,15 +668,15 @@ epsdk install
 2. モジュールの選択
 3. カスタムインストール
 
-## よくある使い方
+## 一般的使い方
 
 ### モジュールのインストール
 
 ```bash
-# 単一モジュールをインストール
+# 単一のモジュールをインストール
 epsdk install Weather
 
-# 複数モジュールをインストール
+# 複数のモジュールをインストール
 epsdk install Yunhu Weather
 
 # モジュールをアップグレード
@@ -682,10 +689,10 @@ epsdk install Weather -U
 # すべてのコンポーネントを一覧表示
 epsdk list
 
-# アダプターのみ一覧表示
+# アダプターのみを一覧表示
 epsdk list -t adapters
 
-# アップグレード可能なコンポーネントのみ一覧表示
+# アップグレード可能なコンポーネントのみを一覧表示
 epsdk list -o
 
 # リモートで利用可能なコンポーネントを確認
@@ -695,23 +702,23 @@ epsdk list-remote
 ### コンポーネントのアンインストール
 
 ```bash
-# 単一コンポーネントをアンインストール
+# 単一のコンポーネントをアンインストール
 epsdk uninstall Weather
 
-# 複数コンポーネントをアンインストール
+# 複数のコンポーネントをアンインストール
 epsdk uninstall Yunhu Weather
 ```
 
 ### コンポーネントの設定
 
 ```bash
-# 設定状態を確認
+# 設定状態を表示
 epsdk config --list
 
-# 対話式でターゲットを選択して設定
+# 対象の設定を選択してインタラクティブに設定
 epsdk config
 
-# 指定したアダプターを設定
+# 指定のアダプターを設定
 epsdk config yunhu
 ```
 
@@ -721,17 +728,17 @@ epsdk config yunhu
 # すべてのコンポーネントをアップグレード
 epsdk upgrade
 
-# 指定したコンポーネントをアップグレード
+# 指定のコンポーネントをアップグレード
 epsdk upgrade Weather
 
-# 強制アップグレード
+# 強制的にアップグレード
 epsdk upgrade -f
 ```
 
 ### プロジェクトの実行
 
 ```bash
-# 通常実行
+# 通常の実行
 epsdk run main.py
 
 # ホットリロードモード
@@ -741,52 +748,56 @@ epsdk run main.py --reload
 ### 言語の切り替え
 
 ```bash
-# 対話式で言語を選択
+# 言語を選択するインタラクティブモード
 epsdk i18n
 
-# 直接英語に切り替え
+# 英語に直接切り替え
 epsdk i18n en
 
-# 対応言語を一覧表示
+# 対応言語の一覧表示
 epsdk i18n --list
 ```
 
-### 型スタブの生成
+### タイプのstubの生成
 
 ```bash
-# すべての型スタブを生成
+# すべてのタイプのstubを生成
 epsdk types
 
-# モジュールの型スタブのみ生成
+# モジュールのタイプのstubのみを生成
 epsdk types --modules-only
 ```
 
 ### プロジェクトの初期化
 
 ```bash
-# 対話式で初期化
+# インタラクティブに初期化
 epsdk init
 
 # クイック初期化
 epsdk init -q -n my_bot
 ```
 
-### スキャフォールドの作成
+### フレームワークの作成
 
 ```bash
-# 対話式で作成（タイプの選択と情報の入力をガイド）
+# インタラクティブに作成（タイプの選択と情報を入力）
 epsdk create
 
-# Module プロジェクトを直接作成
+# Moduleプロジェクトを直接作成
 epsdk create module -n MyModule
 
-# Adapter プロジェクトを直接作成
+# Adapterプロジェクトを直接作成
 epsdk create adapter -n MyAdapter
 
-# 完全な引数指定
+# CLI拡張 / ストレージドライバーのプロジェクトを作成
+epsdk create cli -n MyCommand
+epsdk create driver -n MyStorage --driver-category storage
+
+# 完全なパラメータ
 epsdk create module -n MyModule -d "モジュールの説明" -a "作者" -e "mail@example.com"
 
-# 既存のディレクトリを強制上書き
+# 既存のディレクトリを上書き
 epsdk create module -n MyModule -f
 ```
 

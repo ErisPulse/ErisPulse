@@ -9,14 +9,14 @@ This document contains the technical standards of ErisPulse, ensuring consistenc
 
 ## Standard Documentation List
 
-
-1. [Session Type Standard](session-types.md) - ErisPulse session type definitions and mapping specifications
-2. [Event Conversion Standard](event-conversion.md) - Platform event conversion specifications, extension naming conventions, and message segment standards
-3. [API Response Standard](api-response.md) - Adapter API response format standards and extension requirements
-4. [Send Method Specification](send-method-spec.md) - Send class method naming, parameter specifications, and reverse conversion requirements
-5. [Request Action Specification](request-action-spec.md) - Request event field requirements, Request DSL (approve/reject), request type context retention for heterogeneous endpoints, and adapter implementation requirements
-6. [API Action Standard](api-action-spec.md) - Unified interface for OneBot12 standard API actions (user/group/channel/message management/file including chunking/meta actions)
-7. [Adapter Standardization Guide (Overview)](standardization-guide.md) - Standardization principles/workflows/naming rules + interactive component standards (button keyboards/interaction callback events) and their mappings across platforms
+1. [Session Type Standard](session-types.md) - ErisPulse session type definition and mapping specification  
+2. [Event Conversion Standard](event-conversion.md) - Platform event conversion specification, extension naming convention, and message segment standard  
+3. [API Response Standard](api-response.md) - Adapter API response format standard and extension requirements  
+4. [Send Method Specification](send-method-spec.md) - Naming, parameter specifications for Send class methods, and reverse conversion requirements  
+5. [Request Action Specification](request-action-spec.md) - Request event field requirements, Request DSL (approve/reject), context retention for heterogeneous endpoints, and adapter implementation requirements  
+6. [API Action Standard](api-action-spec.md) - Unified interface for OneBot12 standard API actions (user/group/channel/message management/file with chunking/meta actions)  
+7. [Standard Action Coverage Matrix](action-coverage.md) - 31 standard action coverage matrix per adapter (Y/N/P/U/?), unsupported summary, and signature deviation notes  
+8. [Adapter Standardization Guide (General Outline)](standardization-guide.md) - Standardization principles/workflow/naming conventions + interaction component standards (buttons/keyboards/interactive callback events) and mapping to each platform
 
 ## Standard Overview
 

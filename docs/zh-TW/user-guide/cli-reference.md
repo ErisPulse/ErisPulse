@@ -1,7 +1,7 @@
 # CLI 命令參考
 
 > [!TIP]
-> **什麼時候需要讀這篇**：忘記某個 `epsdk` 命令的參數、想把組件管理寫進腳本，或要控制 run / stop / restart 行為時查閱。日常只用 `init` / `install` / `run` 的話，記住一條就夠：`epsdk <命令> --help` 隨時可查參數說明，不需要通讀本文。
+> **什麼時候需要看這篇**：忘記某個 `epsdk` 命令的參數、想把組件管理寫進腳本，或要控制 run / stop / restart 行為時查閱。日常只用 `init` / `install` / `run` 的話，記得一條就夠：`epsdk <命令> --help` 隨時可查參數說明，不需要通讀本文。
 
 `epsdk` 是 ErisPulse 的命令列工具：初始化專案、安裝 / 升級模組與適配器、互動式配置組件、運行與停止機器人、診斷環境，都在這一條命令下。
 
@@ -48,21 +48,21 @@
 | `--user` | | 安裝到使用者 site-packages 目錄 |
 | `--no-deps` | | 不安裝依賴 |
 | `--target` | `-t` | 安裝到指定目錄 |
-| `--index-url` | | 指定 PyPI 鏡像源地址 |
-| `--extra-index-url` | | 預設 PyPI 鏡像源地址（可多次指定） |
+| `--index-url` | | 指定 PyPI 鏡像來源地址 |
+| `--extra-index-url` | | 額外 PyPI 鏡像來源地址（可多次指定） |
 | `--no-cache-dir` | | 禁用快取 |
 | `--requirement` | `-r` | 從 requirements 檔案安裝 |
 | `--constraint` | `-c` | 從約束檔案安裝 |
 | `--force-reinstall` | | 強制重新安裝 |
 | `--ignore-installed` | | 忽略已安裝的包 |
-| `--compile` | | 安裝後編譯 .pyc 檔案 |
-| `--no-compile` | | 安裝後不編譯 .pyc 檔案 |
+| `--compile` | | 安裝後編譯 .pyc 檔 |
+| `--no-compile` | | 安裝後不編譯 .pyc 檔 |
 | `--prefix` | | 安裝到指定前綴目錄 |
-| `--src` | | 可編輯安裝時使用的原始碼目錄 |
+| `--src` | | 可編輯安裝時使用的源碼目錄 |
 | `--config-settings` | | 傳遞給建構後端的配置（可多次指定） |
-| `--no-binary` | | 限制不使用二進位包（格式如 `:all:`） |
-| `--only-binary` | | 限制僅使用二進位包（格式如 `:all:`） |
-| `--prefer-binary` | | 优先選擇二進位包 |
+| `--no-binary` | | 限制不使用二進制包（格式如 `:all:`） |
+| `--only-binary` | | 限制僅使用二進制包（格式如 `:all:`） |
+| `--prefer-binary` | | 优先選擇二進制包 |
 | `--build-isolation` | | 啟用建構隔離 |
 | `--no-build-isolation` | | 禁用建構隔離 |
 | `--upgrade-strategy` | | 升級策略：`eager`、`only-if-needed`、`to-satisfy-only` |
@@ -78,7 +78,7 @@ epsdk install Weather
 # 安裝多個模組
 epsdk install Yunhu Weather
 
-# 從鏡像源安裝並升級
+# 從鏡像來源安裝並升級
 epsdk install Weather -U --index-url https://pypi.tuna.tsinghua.edu.cn/simple
 
 # 可編輯模式安裝（開發模式）
@@ -168,7 +168,7 @@ epsdk self-update -f
 ```
 
 > [!NOTE]
-> 透過 `uv tool install ErisPulse` 安裝時，本命令自動改走 `uv tool upgrade ErisPulse`（指定版本時為 `uv tool install ErisPulse==<版本> --force`），直接 pip 升級工具環境會被 uv 的清單還原抹掉。
+> 通過 `uv tool install ErisPulse` 安裝時，本命令自動改走 `uv tool upgrade ErisPulse`（指定版本時為 `uv tool install ErisPulse==<版本> --force`），直接 pip 升級工具環境會被 uv 的清單還原抹掉。
 > Windows 下更新在新控制台視窗中進行：當前 CLI 需先退出以解除工具環境檔案佔用，視窗提示完成後重新打開終端即可。
 
 ---
@@ -242,13 +242,13 @@ epsdk list-remote -r
 
 | 命令 | 別名 | 參數 | 說明 |
 |------|------|------|------|
-| `config` | `cfg`, `conf` | `[name] [--list/-l] [--json]` | 互動式配置適配器/模組的宣告式配置項 |
+| `config` | `cfg`, `conf` | `[name] [--list/-l] [--json]` | 互動式配置適配器/模組的宣告式配置項目 |
 
 ### config
 
-互動式填寫適配器/模組的宣告式配置項。向導由適配器/模組宣告的配置類（`ConfigClass` / `AccountConfigClass`）驅動，自动生成表單並驗證，無需手寫 config.toml。
+互動式填寫適配器/模組的宣告式配置項目。向導由適配器/模組宣告的配置類（`ConfigClass` / `AccountConfigClass`）驅動，自生成表單並校驗，無需手寫 config.toml。
 
-適配器額外支援多帳戶（bot 帳戶）管理：新增/編輯/刪除帳戶，以及啟用/禁用開關。
+適配器額外支援多帳戶（bot 帳戶）管理：新增/編輯/刪除帳戶，以及啟用/停用開關。
 
 **別名：** `cfg`, `conf`
 
@@ -281,11 +281,11 @@ epsdk config MyModule
 
 **說明：**
 
-- 配置狀態分為四檔：`已就緒`（驗證通過）、`待完善`（必填項缺失或驗證失敗）、`未配置`（從未生成）、`無配置`（目標未宣告配置類）
-- 字段值帶來源標註：已有配置顯示 `（當前:值）`，未配置時顯示 schema 預設值 `（預設:值）`；直接回車即保留該值
+- 配置狀態分為四檔：`已就緒`（校驗通過）、`待完善`（必填項缺失或校驗失敗）、`未配置`（從未生成）、`無配置`（目標未宣告配置類）
+- 字段值帶來源標註：已有配置顯示 `（目前:值）`，未配置時顯示 schema 預設值 `（預設:值）`；直接回車即保留該值
 - 密鑰類字段（宣告 `secret`）輸入時不回顯，回車保留已設定的值
 - 互動選擇模式下，單個向導結束後會回到選擇菜單（狀態已刷新），可連續配置多個目標，留空退出
-- 全局表單驗證失敗且放棄重新填寫時，本次向導中止且不寫入任何配置（避免產生"已啟用但配置不完整"的半成品狀態）
+- 全局表單校驗失敗且放棄重新填寫時，本次向導中止且不寫入任何配置（避免產生"已啟用但配置不完整"的半成品狀態）
 - 保存後立即寫入 `config/config.toml`，Dashboard 與運行中的 SDK 均可見；運行中的適配器如需應用新帳戶配置，重啟進程即可
 - `epsdk install`（互動式安裝）與 `epsdk init` 安裝適配器成功後，若檢測到配置宣告會自動引導進入本向導；命令列直接指定包名安裝時僅列印配置提示
 
@@ -316,7 +316,7 @@ epsdk config MyModule
 |------|------|
 | `[script]` | 要運行的腳本檔案，不指定則運行 SDK |
 | `--reload` | 啟用熱重載模式：監控檔案變更自動觸發組件級程式碼熱重載（無需整進程重啟）；預設忽略 `.venv`/`.git` 等目錄（可經 `ErisPulse.framework.watch_ignore_dirs` 配置），插件目錄交給插件熱重載 watcher 精確處理 |
-| `--strict` / `--no-strict` | 臨時開啟 / 關閉嚴格模式（僅本次生效，不寫入配置）；缺省跟隨 `ErisPulse.framework.strict_mode`（非 0 時檢查失敗即退出，0 時僅警告繼續）。配置檔缺失視為正常首次啟動，僅提示不判失敗。`--strict` 臨時開啟：預檢失敗即退出，同時框架嚴格級別本次提升為至少 1（跳過不合規組件，經 `ERISPULSE_FRAMEWORK_STRICT_MODE` 環境變數傳導到運行進程，不寫入配置檔）；`--no-strict` 反之臨時壓到寬鬆。自檢自身異常時自動跳過，不含網路探測，不會阻塞啟動。
+| `--strict` / `--no-strict` | 臨時開啟 / 關閉嚴格模式（僅本次生效，不寫入配置）；缺省跟隨 `ErisPulse.framework.strict_mode` |
 
 **範例：**
 
@@ -340,9 +340,9 @@ epsdk run main.py --strict
 epsdk run main.py --no-strict
 ```
 
-**啟動前自檢：** `run` 啟動前會快速檢查 `config/config.toml` 可解析性與已安裝組件的必填配置完整性，嚴格性預設跟隨 `ErisPulse.framework.strict_mode`（非 0 時檢查失敗即退出，0 時僅警告繼續）。配置檔案缺失視為正常首次啟動，僅提示不判失敗。`--strict` 臨時開啟：預檢失敗即退出，同時框架嚴格級別本次提升為至少 1（跳過不合規組件，經 `ERISPULSE_FRAMEWORK_STRICT_MODE` 環境變數傳導到運行進程，不寫入配置檔）；`--no-strict` 反之臨時壓到寬鬆。自檢自身異常時自動跳過，不含網路探測，不會阻塞啟動。
+**啟動前自檢：** `run` 啟動前會快速檢查 `config/config.toml` 可解析性與已安裝組件的必填配置完整性，嚴格性預設跟隨 `ErisPulse.framework.strict_mode`（非 0 時檢查失敗即退出，0 時僅警告繼續）。配置檔案缺失視為正常首次啟動，僅提示不判失敗。`--strict` 臨時開啟：預檢失敗即退出，同時框架嚴格級別本次提升為至少 1（跳過不合規組件，經 `ERISPULSE_FRAMEWORK_STRICT_MODE` 環境變數傳導到運行進程，不寫入配置檔案）；`--no-strict` 反之臨時壓到寬鬆。自檢自身異常時自動跳過，不含網路探測，不會阻塞啟動。
 
-> **`--reload` 的監督結構**（2.11.1 起）：`epsdk run --reload` 以「監督進程 + 重載 worker 子進程」運行。保存 `.py` 檔案觸發的熱重載全部在 worker 內完成（互斥串行、風暴合併）；模組側語法錯誤會被整體預檢拒絕，舊實例繼續服務。`sdk.hard_restart()` 時 worker 以退出碼 42 退出，監督進程展示原因後自動重拉全新 worker——升級框架本體後新程式碼即刻生效。
+> **`--reload` 的監督結構**（2.11.1 起）：`epsdk run --reload` 以「監督進程 + 重載 worker 子進程」運行。儲存 `.py` 檔案觸發的熱重載全部在 worker 內完成（互斥串行、風暴合併）；模組側語法錯誤會被整體預檢拒絕，舊實例繼續服務。`sdk.hard_restart()` 時 worker 以退出碼 42 退出，監督進程展示原因後自動重拉全新 worker——升級框架本體後新程式碼即刻生效。
 
 ### stop
 
@@ -360,7 +360,7 @@ finally 鏈自動終止框架子進程），超時逐級升級 SIGTERM / SIGKILL
 | 參數 | 說明 |
 |------|------|
 | `--force` | 跳過優雅停止，直接強制終止 |
-| `--pid PID` | 直接指定目標進程 PID（覆蓋運行狀態檔案，用於非標準啟動方式） |
+| `--pid PID` | 直接指定目標進程 PID（覆蓋運行狀態檔案，用於非標啟動方式） |
 
 **範例：**
 
@@ -374,7 +374,7 @@ epsdk stop --force
 
 ### restart
 
-重啟正在運行的 ErisPulse 實例：按 `stop` 的語義停止後，以狀態檔案中記錄的
+重啟正在運行的 ErisPulse 實例：按 `stop` 的語意停止後，以狀態檔案中記錄的
 **原始啟動命令**重新啟動（前檯接管當前終端，新實例會寫入新的運行狀態檔案）。
 
 **容器內實例（PID 1）**：狀態檔案記錄的實例為容器主進程（`pid == 1`，如官方
@@ -405,7 +405,7 @@ epsdk restart
 | 命令 | 別名 | 參數 | 說明 |
 |------|------|------|------|
 | `init` | — | `[path] [--project-name/-n <name>] [--path <dir>] [--adapter/-a <name>] [--quick/-q] [--force/-f] [--here] [--no-uv] [--no-venv]` | 初始化 ErisPulse 專案 |
-| `create` | — | `{module,adapter,pack} [--name/-n <name>] [--description/-d <desc>] [--author/-a <name>] [--email/-e <mail>] [--homepage <url>] [--output/-o <dir>] [--force/-f] [--local]` | 建立模組/適配器腳手架；`pack` 將本地插件轉換為可發布專案 |
+| `create` | — | `{module,adapter,cli,driver,pack} [--name/-n <name>] [--description/-d <desc>] [--author/-a <name>] [--email/-e <mail>] [--homepage <url>] [--output/-o <dir>] [--force/-f] [--local] [--driver-category <storage\|client\|server>]` | 建立模組/適配器/CLI 扩展/驱动脚手架；`pack` 將本地插件转换为可发布项目 |
 
 ### init
 
@@ -453,31 +453,32 @@ epsdk init --here -n my_bot
 epsdk init --no-venv -n my_bot
 ```
 
-init 產物：`main.py`、`pyproject.toml`（依賴清單）、`config/config.toml` + `config.full.example`、`config/ssl/`、`logs/`、`.gitignore`、`README.md`；選擇建立虛擬環境時額外生成 `.venv` 並將 `erispulse` 與所選適配器安裝其中。
+init 產物：`main.py`、`pyproject.toml`（依賴清單）、`config/config.toml` + `config.full.example`、`config/ssl/`、`logs/`、`.gitignore`、`README.md`；選擇建立虛擬環境時額外建立 `.venv` 並將 `erispulse` 與所選適配器安裝其中。
 
 > [!NOTE]
-> `.gitignore` 為分組式範本：Python 字節碼與建構產物、虛擬環境與 `.env`、工具快取、編輯器與系統檔案，並**整體排除 `config/` 與 `logs/` 運行時目錄**——`config.toml` 含適配器令牌等敏感資訊，不建議入庫；共享配置骨架請使用 `config.full.example`。
+> `.gitignore` 為分組式樣板：Python 字節碼與建構產物、虛擬環境與 `.env`、工具快取、編輯器與系統檔案，並**整體排除 `config/` 與 `logs/` 運行時目錄**——`config.toml` 含適配器令牌等敏感資訊，不建議入庫；共享配置骨架請使用 `config.full.example`。
 
 > [!WARNING]
 > **不要使用 `uv run epsdk run` 運行機器人**。`uv run` 在無 `pyproject.toml` 的目錄執行時建立**一次性隔離環境**——在其中透過 `epsdk install` 安裝的適配器不會持久化。請在專案目錄內使用 `epsdk run`（自動使用專案 `.venv`），或先激活虛擬環境再運行。
 
 ### create
 
-建立 ErisPulse 模組或適配器的腳手架專案；`pack` 子命令將本地插件（`plugins/` 目錄）轉換為可發布的標準專案。
+建立 ErisPulse 模組、適配器、CLI 扩展或驱动的脚手架项目；`pack` 子命令將本地插件（`plugins/` 目錄）轉換為可發布的標準項目。`driver` 需二級選擇驅動類目：`storage` 生成儲存驅動骨架，`client` / `server` 規劃中（提示暫未開放，不生成項目）。
 
 **參數：**
 
 | 參數 | 短參數 | 說明 |
 |------|--------|------|
-| `{module,adapter,pack}` | | 要建立的類型：`module` / `adapter` / `pack`（插件轉專案）|
-| `--name` | `-n` | 專案名稱（PascalCase） |
-| `--description` | `-d` | 專案描述 |
+| `{module,adapter,cli,driver,pack}` | | 要建立的類型：`module` / `adapter` / `cli`（CLI 扩展命令）/ `driver`（驱动）/ `pack`（插件转项目）|
+| `--name` | `-n` | 項目名稱（PascalCase） |
+| `--description` | `-d` | 項目描述 |
 | `--author` | `-a` | 作者名稱 |
-| `--email` | `-e` | 作者郵箱 |
-| `--homepage` | | 專案首頁 URL |
+| `--email` | `-e` | 作者電子信箱 |
+| `--homepage` | | 項目首頁 URL |
 | `--output` | `-o` | 輸出目錄（預設當前目錄） |
 | `--force` | `-f` | 強制覆蓋已存在的目錄 |
 | `--local` | | 建立本地插件（`module` / `adapter` 可用）：生成 `plugins/<name>/` 包結構，免打包安裝 |
+| `--driver-category` | | 驅動類目（`driver` 可用）：`storage`（可用）/ `client` / `server`（規劃中）；缺省時互動選擇 |
 
 **範例：**
 
@@ -485,7 +486,7 @@ init 產物：`main.py`、`pyproject.toml`（依賴清單）、`config/config.to
 # 互動式建立（引導選擇類型和填寫資訊）
 epsdk create
 
-# 直接建立 Module 專案
+# 直接建立 Module 項目
 epsdk create module -n MyModule
 
 # 建立本地插件（放入專案 plugins/ 目錄，啟動時自動發現）
@@ -494,10 +495,16 @@ epsdk create module -n MyModule --local
 # 建立本地適配器插件（同上，免打包開發）
 epsdk create adapter -n MyAdapter --local
 
-# 直接建立 Adapter 專案
+# 直接建立 Adapter 項目
 epsdk create adapter -n MyAdapter
 
-# 將本地插件轉換為可發布專案（互動選擇插件 → 補全元資訊 → 生成標準專案）
+# 建立 CLI 扩展項目（Command 子類 + erispulse.cli.commands 入口點 + 離線測試）
+epsdk create cli -n MyCommand
+
+# 建立儲存驅動項目（四件套 + register + erispulse.driver.storage 入口點 + 離線測試）
+epsdk create driver -n MyStorage --driver-category storage
+
+# 將本地插件轉換為可發布項目（互動選擇插件 → 補全元資訊 → 生成標準項目）
 epsdk create pack
 
 # 完整參數
@@ -600,7 +607,7 @@ epsdk types --force
 | `--version` | `-V` | 顯示版本資訊 |
 | `--verbose` | `-v` | 顯示詳細輸出（可疊加 `-vv`/`-vvv`） |
 | `--no-color` | | 禁用彩色輸出（適合 CI / 日誌採集） |
-| `--no-banner` | | 跳過啟動 Banner（腳本化調用 / CI 場景；非互動終端與 `ERISPULSE_NO_BANNER=1` 下自動靜默） |
+| `--no-banner` | | 跳過啟動 Banner（腳本化呼叫 / CI 場景；非互動終端與 `ERISPULSE_NO_BANNER=1` 下自動靜默） |
 | `--yes` | `-y` | 自動確認所有互動提示（非互動式運行） |
 
 ---
@@ -619,21 +626,21 @@ epsdk types --force
 | `--verbose` | 顯示詳細診斷資訊 |
 | `--fix` | 診斷後嘗試自動修復可修復的問題 |
 
-**檢查項目**：
+**檢查項**：
 - **Python**：解釋器版本與路徑
 - **安裝後端**：使用 `uv` 還是 `pip`
 - **目標解釋器**：包實際安裝到的目標 Python 環境
 - **配置檔案**：`config/config.toml` 是否存在
 - **組件配置**：已安裝組件的宣告式配置完整性（"裝好了跑不起來"多因必填項缺失）
 - **配置污染**（2.11.1+）：掃描歷史升級遺留的殘留鍵（舊版運行時綁定的影子狀態鍵、游離配置節），檢出即提示
-- **PyPI 連通性**：能否存取 PyPI（並顯示發現的組件數）
+- **PyPI 連通性**：能否訪問 PyPI（並顯示發現的組件數）
 - **系統代理**：是否檢測到代理
 
 **自動修復（`--fix`）**：
 - `config.toml` 缺失 → 按當前語言生成初始配置檔案（與 `init` 建項同源）
 - 組件配置"待完善" → 逐個拉起互動式配置向導補全必填項（非互動環境提示改用 `epsdk config <名稱>`）
 - 配置污染殘留鍵 → 列明來源並經確認後刪除（tomlclass 無損路徑，註解與順序保真）
-- Python 版本過低、PyPI 無法存取等需人工介入的問題 → 僅輸出行動建議
+- Python 版本過低、PyPI 無法訪問等需人工介入的問題 → 僅輸出行動建議
 
 ```bash
 # 運行環境診斷
@@ -777,11 +784,15 @@ epsdk init -q -n my_bot
 # 互動式建立（引導選擇類型和填寫資訊）
 epsdk create
 
-# 直接建立 Module 專案
+# 直接建立 Module 項目
 epsdk create module -n MyModule
 
-# 直接建立 Adapter 專案
+# 直接建立 Adapter 項目
 epsdk create adapter -n MyAdapter
+
+# 建立 CLI 扩展 / 儲存驅動項目
+epsdk create cli -n MyCommand
+epsdk create driver -n MyStorage --driver-category storage
 
 # 完整參數
 epsdk create module -n MyModule -d "模組描述" -a "作者" -e "mail@example.com"

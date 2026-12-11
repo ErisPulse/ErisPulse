@@ -241,7 +241,7 @@ def get_interaction_id(self) -> str: ...  # interaction_id
 
 ## 6. 未來候選（Roadmap）
 
-以下能力已在 ≥2 平台出現或預期出現，按優先級推動標準化：
+以下能力已在 ≥2 平台出現或預期出現，按優先級推進標準化：
 
 | 候選 | 涉及平台 | 優先級 | 備註 |
 |------|---------|--------|------|
@@ -249,7 +249,7 @@ def get_interaction_id(self) -> str: ...  # interaction_id
 | 表態/表情回應（reactions） | QQBot / Telegram / Discord / Kook | 高 | 動作 + 事件兩側標準化 |
 | 群管理動作（禁言/踢人/審批） | QQBot / 雲湖 / OB11 | 高 | 多數已實現為平台動作，待抽取標準簽名 |
 | 公告/看板 | 雲湖 / Telegram / Discord | 中 | `set_announcement` 類動作 |
-| 檔案資源模型（file_id 兩段式） | 各平台 | 高（OB12 基線） | SDK 已有檔案動作入口，當前由適配器實現或透傳；統一預設檔案後端與完整資源生命週期尚待補齊，直傳 File 不能替代資源登記，見 [API 動作標準 §3.5](api-action-spec.md) |
+| 檔案資源模型（file_id 兩段式） | 各平台 | 高（OB12 基線） | upload_file / get_file 框架預設可用（`sdk.file` 本地後端，`ep:` 前綴 id），聲明原生檔案能力的適配器透傳；分片動作與完整資源生命週期尚待補齊，直傳 File 不能替代資源登記，見 [API 動作標準 §3.5](api-action-spec.md) |
 | 卡片 card | Kook / 雲湖 | 低 | 結構差異大，見 §5.5 |
 | 表單 form | 雲湖 | 低 | 平台特有，保持 `{platform}_` 前綴 |
 | 媒體轉碼/大小探測 | 各平台 | 低 | 適配器內部實現，不對外標準化 |
