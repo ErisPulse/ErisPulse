@@ -14,7 +14,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
 
 from ErisPulse.CLI.commands import create as create_cmd
 
