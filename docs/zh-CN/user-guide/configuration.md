@@ -621,7 +621,7 @@ inbound_pin = false
 | dir | string | config/files | 本地后端存储目录（内容寻址 sha256 去重；相对项目根目录） |
 | quota_mb | int | 512 | 目录容量上限（MB，0 = 不限；超限按最久未访问淘汰） |
 | ttl_hours | int | 168 | 文件过期时间（小时，自最后访问起算；0 = 永不过期，惰性清理） |
-| inbound_pin | boolean | false | 钉住入站文件资源（`event.get_file()` 解析出字节内容时自动存入框架文件后端并签发 `ep:` file_id；默认关闭，按需解析不自动落盘） |
+| inbound_pin | boolean | false | 入站媒体到达预取（事件构造时后台解析全部媒体段并存入框架文件后端、签发 `ep:` file_id；默认关闭，关闭时在 `event.get_files()` / `event.get_file()` 消费时按需解析） |
 
 > - 框架签发的 `file_id` 形如 `ep:<sha256>`（同内容同 id）；`ep:` 前缀的 id 由框架解析，平台原生 id 由产生它的适配器解析
 > - 文件动作先透传适配器；适配器返回 `10002` 时框架兜底，原生实现返回成功则照旧透传（无需能力声明标记）
