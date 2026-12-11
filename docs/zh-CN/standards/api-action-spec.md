@@ -151,6 +151,17 @@ await adapter.Api.upload_file_fragmented_finish(fid, sha256)
 | `get_file_fragmented_prepare(file_id)` | `prepare` | `file_id` | `name`, `total_size`, `sha256` |
 | `get_file_fragmented_transfer(file_id, offset, size)` | `transfer` | `file_id`, `offset: int`, `size: int` | `data`（本次分片字节） |
 
+#### 3.5.2 平台资源动作与消息附件的边界
+
+两个层不混用：
+
+- **平台资源动作**（`upload_file` / `get_file` / 分片）只在平台有资源登记表时成立：QQBot `file_info`、Kook 资源 url、微信公众号 / 企业微信 `media_id`、Matrix `mxc://`、Yunhu `fileKey`。无登记表平台（Discord、Email、Minecraft、Terminal、Sandbox、Webhook）返回 `10002` 属语义正确，不是能力缺失。
+- **消息附件**（媒体段）每个平台都有，形态各异：URL、multipart、`media_id`、`mxc://`、`file_path`、MIME base64、`base64://`。这一层由框架内部 file 模型统一：
+  - 入站：`event.get_files()` / `event.get_file()` 把任一形态解析为 bytes 并经 `sdk.file.store` 铸 `ep:`（内容寻址去重，配额 / TTL / `max_file_mb` 治理）；`source_file_id` 保留平台原值。段内 URL 仅作 source 元数据——URL 会过期、需鉴权头或不可外链，不作主存储。
+  - 平台 id 解析失败但段内带 http(s) URL 时，回退下载该 URL（Discord 等 CDN 直链场景）。
+  - 出站：业务给 `ep:` / url / path / bytes，适配器转换器映射平台形态；无登记表平台直接内嵌 bytes（如 Email MIME 附件）。
+- 无文件模型平台的附件不经过 upload / get-id 流程，仍完整收发；`10002` 不代表附件能力缺失。
+
 ### 3.6 元（Meta）动作
 
 元动作不针对具体账号，无需 `Using()` 指定 Bot。
