@@ -213,18 +213,21 @@ class _MissingSvcModule(BaseModule):
 
 
 @pytest.fixture
-def manager():
-    """独立 ModuleManager + config.toml 还原保护
+def manager(tmp_path, monkeypatch):
+    """独立 ModuleManager + 每用例独立 cwd
 
-    disable()/enable() 会持久化模块状态到全局 config.toml，
-    用例结束后直接还原文件并重读，防止污染后续用例（同 scope 测试的方案）。
+    disable()/enable() 会持久化模块状态到 config/config.toml；
+    xdist 多 worker 共享 cwd 时并发写入/还原会互相覆盖启用状态，
+    故每用例 chdir 到独立 tmp_path 隔离配置文件。
     """
-    from pathlib import Path
-
     from ErisPulse.Core.config import config as _config
 
-    path = Path("config/config.toml")
-    backup = path.read_bytes() if path.exists() else None
+    monkeypatch.chdir(tmp_path)
+    # config 单例的内存缓存跨用例残留会把 disable 写入的 False 带给后续用例
+    with _config._lock:
+        _config._cache.clear()
+        _config._dirty_keys.clear()
+        _config._flush_deadline = None
 
     manager = ModuleManager()
     manager._modules.clear()
@@ -242,18 +245,11 @@ def manager():
     manager._lazy_modules.clear()
     scope_module.scope._data["actions"] = {}
     scope_module.scope._invalidate_cache()
-    # 还原配置文件（丢弃 disable/enable 留下的持久化写入）
     try:
         with _config._lock:
             _config._dirty_keys.clear()
-    except Exception:
-        pass
-    if backup is None:
-        path.unlink(missing_ok=True)
-    else:
-        path.write_bytes(backup)
-    try:
-        _config.reload()
+            _config._cache.clear()
+            _config._flush_deadline = None
     except Exception:
         pass
 
