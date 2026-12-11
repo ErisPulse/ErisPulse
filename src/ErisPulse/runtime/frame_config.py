@@ -107,7 +107,8 @@ DEFAULT_ERISPULSE_CONFIG = {
     # dir: 本地后端存储目录（内容寻址 sha256 去重）；
     # quota_mb: 目录容量上限（MB，0 = 不限，超限按最久未访问淘汰）；
     # ttl_hours: 过期时间（小时，0 = 永不过期，按最后访问时间惰性清理）；
-    # inbound_pin: 入站文件资源钉住（本阶段仅声明，不实现钉住逻辑）。
+    # inbound_pin: 入站文件资源钉住（event.get_file 解析出字节内容时自动存入
+    # 框架文件后端并签发 ep: file_id；默认关闭，按需解析不自动落盘）。
     "file": {
         "enabled": DEFAULT_FILE_ENABLED,
         "dir": DEFAULT_FILE_DIR,
