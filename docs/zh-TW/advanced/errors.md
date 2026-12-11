@@ -16,7 +16,7 @@ ErisPulse 所有自定義錯誤都繼承自 `ErisPulseError`，底層庫異常�
 ```text
 ErisPulseError                      # 所有框架異常的基類
 ├── ClientError                     # HTTP/WS 客戶端請求異常基類（Core/client）
-│   ├── ClientConnectionError       # 連接層錯誤：DNS 解析失敗、連接被拒、網路不可達
+│   ├── ClientConnectionError       # 連接層錯誤：DNS 解析失敗、連接被拒絕、網路不可達
 │   ├── ClientTimeoutError          # 請求超時
 │   └── HTTPStatusError             # HTTP 狀態碼錯誤（如 4xx/5xx 且 raise_for_status）
 ├── WebSocketError                  # WebSocket 異常基類（Core/client 的 WS 連接）
@@ -27,38 +27,41 @@ ErisPulseError                      # 所有框架異常的基類
 ├── StorageError                    # 存儲異常基類（Core/storage）
 │   ├── StorageOperationError       # 存儲操作執行失敗（2.12 起寫路徑預設拋出）
 │   └── StorageUnreachableError     # 存儲後端不可達（建池重試耗盡：資料庫不可達/憑證錯誤）
+├── FileError                       # 檔案資源異常基類（Core/file，2.13+）
+│   └── FileNotFoundError           # 檔案不存在（file_id 未登記/已清理，或上傳源路徑不存在）
 ├── InteractionError                # 交互會話異常基類（Core/Event/interaction）
 │   ├── InteractionCancelled        # 掛起的等待/租約被取消（wait_reply 上層轉為返回 None）
-│   └── SessionOccupiedError        # 會話互斥租約被占用（hold() 获取失敗）
-├── ModuleError                     # 模塊系統異常基類（Core/module）
-│   └── ModuleCallError             # 模塊間調用異常基類
+│   └── SessionOccupiedError        # 會話互斥租約被佔用（hold() 獲取失敗）
+├── ModuleError                     # 模組系統異常基類（Core/module）
+│   └── ModuleCallError             # 模組間調用異常基類
 │       ├── ModuleNotAvailableError # 目標模組未註冊/未啟用/初始化失敗（含懶加載訪問）
 │       ├── ServiceNotProvidedError # 目標模組未聲明該服務（meta.services 白名單外）
 │       └── ModuleCallTimeoutError  # 被調方法執行超時（預設 30s）
 ├── ShadowError                     # 影子模組異常基類（Core/shadow）
-│   ├── ShadowStateError            # 狀態不滿足：目標未加載/已有活躍影子/未綁定影子（start/dismiss）
-│   ├── ShadowSourceError           # 影子源不可用：路徑不存在/加載器缺失/裝載失敗（start）
-│   └── ShadowPromoteError          # 轉正失敗：影子未註冊/未加載/加載器無快照/重載失敗（promote）
+│   ├── ShadowStateError            # 狀態不滿足：目標未載入/已有活躍影子/未綁定影子（start/dismiss）
+│   ├── ShadowSourceError           # 影子源不可用：路徑不存在/加載器缺失/載入失敗（start）
+│   └── ShadowPromoteError          # 轉正失敗：影子未註冊/未載入/加載器無快照/重載失敗（promote）
 └── StrictModeError                 # 嚴格模式致命違規（中止啟動流程，loaders/strict）
 ```
 
 ## 結構化屬性
 
-捕獲異常後可讀取結構化屬性（無需解析訊息文本）：
+捕獲異常後可讀取結構化屬性（無需解析訊息文字）：
 
 | 異常 | 屬性 |
 |------|------|
 | `ClientError`（含子類） | `.url` 請求 URL、`.method` 請求方法、`.attempts` 已嘗試次數（重試耗盡時） |
 | `HTTPStatusError` | `.status` 狀態碼、`.message` 回應訊息 |
 | `WebSocketDisconnect` | `.code` 關閉碼、`.reason` 關閉原因 |
-| `ConnectionNotFoundError` | `.connection_id` 查找的連接 id |
-| `ConnectionPermissionError` | `.connection_id` 目標連接 id、`.owner` 連接歸屬 owner |
+| `ConnectionNotFoundError` | `.connection_id` 查找的連線 id |
+| `ConnectionPermissionError` | `.connection_id` 目標連線 id、`.owner` 連線歸屬 owner |
 | `StorageUnreachableError` | `.backend` 後端名（sqlite/mysql/postgres）、`.cooldown` 冷卻秒數 |
 | `StorageOperationError` | `.operation` 操作名（set/delete/clear/set_multi/transaction_begin）、`.key` 操作鍵 |
+| `FileNotFoundError` | `.file_id` 查找的檔案 ID 或來源路徑 |
 | `ModuleCallError`（含子類） | `.module` 目標模組名、`.method` 目標方法名 |
 | `ModuleCallTimeoutError` | 繼承 `.module/.method`，另有 `.timeout` 超時時限（秒） |
 | `InteractionCancelled` | `.reason` 取消原因、`.wait_key` 會話鍵 |
-| `SessionOccupiedError` | `.wait_key` 會話鍵、`.owner` 佔用者 |
+| `SessionOccupiedError` | `.wait_key` 會話鍵、`.owner` 占用者 |
 | `StrictModeError` | `.violations` 違規記錄列表 |
 
 ```python
@@ -81,7 +84,7 @@ except ClientError as e:
 | `ClientError` | 請求封裝層 | 其它客戶端錯誤（底層 aiohttp 異常已轉換） |
 | `ClientConnectionError` | 連接建立階段 | 目標服務不可達、DNS 失敗、連接被拒 |
 | `ClientTimeoutError` | 請求執行階段 | 超過請求超時時間 |
-| `HTTPStatusError` | `raise_for_status()` | 响應狀態碼為 4xx/5xx |
+| `HTTPStatusError` | `raise_for_status()` | 回應狀態碼為 4xx/5xx |
 
 ```python
 from ErisPulse.Core.Bases.errors import ClientTimeoutError
@@ -96,7 +99,7 @@ except ClientTimeoutError:
 
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
-| `WebSocketError` | WS 收發方法 | 連接已關閉、收到意外消息類型、底層 WS 異常 |
+| `WebSocketError` | WS 收發方法 | 連接已關閉、收到意外訊息類型、底層 WS 異常 |
 | `WebSocketDisconnect` | WS 收發方法 | 對端正常斷開連接（框架會自動重連） |
 
 ### 連接註冊表系列 — `Core/connections.py`（2.10+）
@@ -122,9 +125,31 @@ except ClientTimeoutError:
 >   業務程式碼通常不會捕獲到 `StorageUnreachableError`；執行時感知連接狀態請訂閱生命週期事件
 >   `storage.unreachable` / `storage.recovered`（詳見[生命週期事件](lifecycle.md#儲存連接狀態)）
 > - **事務開啟超過 30s** 抛 `StorageOperationError`（`STORAGE_TXN_BEGIN_TIMEOUT_SECS`）——
->   併發長事務無限死等屬框架缺陷，必須可觀測
+>   並發長事務無限死等屬框架缺陷，必須可觀測
 
 連接失敗行為詳見[儲存後端 → 連接失敗行為](storage-backends.md#連接失敗行為)。
+
+### File 系列 — `Core/file.py`（2.13+）
+
+`sdk.file`（FileManager）與 `adapter.Api.upload_file / get_file` 的框架預設實作拋出；
+經 Api DSL 調用時異常已轉換為標準失敗回應（10001 / 10004 / 34600），業務程式碼直接
+使用 `sdk.file` 時才需要捕獲：
+
+| 異常 | 發生位置 | 典型場景 |
+|------|----------|----------|
+| `FileError` | `sdk.file.store` / `resolve` / `cleanup` | 後端禁用 / URL 下載失敗 / SHA256 校驗和不匹配 / 寫入失敗 / 單檔案超配額 / 非框架 id |
+| `FileNotFoundError` | `sdk.file.resolve` / `store(type="path")` | file_id 未登記或已被配額淘汰、TTL 過期清理；上傳源路徑不存在 |
+
+```python
+from ErisPulse.Core import FileError, FileNotFoundError
+
+try:
+    info = await sdk.file.resolve(file_id, "data")
+except FileNotFoundError:
+    ...  # 資源已過期或被淘汰
+except FileError as e:
+    ...  # 下載 / 校驗 / 寫入失敗
+```
 
 ### Interaction — `Core/Event/interaction.py`
 
@@ -133,7 +158,7 @@ except ClientTimeoutError:
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
 | `InteractionError` | 交互會話層 | 交互會話異常基類 |
-| `InteractionCancelled` | 掛起等待被取消時 | 設置到等待 future 上（等待方可捕獲獲取 `.reason`） |
+| `InteractionCancelled` | 掛起等待被取消時 | 設定到等待 future 上（等待方可捕獲獲取 `.reason`） |
 | `SessionOccupiedError` | `hold()` 租約獲取失敗 | 會話已被其他 owner 占用（`.owner` 可查占用者） |
 
 等待被取消（模組卸載 / 平台關閉 / 同會話新等待取代）時，`wait_reply` **返回 `None`**
@@ -144,18 +169,18 @@ except ClientTimeoutError:
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
 | `ModuleError` | 模組系統 | 模組系統異常基類 |
-| `ModuleCallError` | `module.call()` | 模組間呼叫異常基類 |
-| `ModuleNotAvailableError` | `module.call()` / 懶加載屬性訪問 | 目標未註冊 / 未啟用 / 初始化失敗 |
+| `ModuleCallError` | `module.call()` | 模組間調用異常基類 |
+| `ModuleNotAvailableError` | `module.call()` / 懶加載屬性存取 | 目標未註冊 / 未啟用 / 初始化失敗 |
 | `ServiceNotProvidedError` | `module.call()` | 目標 `meta.services` 白名單未聲明該方法 |
 | `ModuleCallTimeoutError` | `module.call()` | 被調協程超過超時時間（預設 30s） |
 
-"目標模組不可用"在不同訪問路徑下的異常類型：
+"目標模組不可用"在不同存取路徑下的異常類型：
 
-| 訪問路徑 | 異常 |
+| 存取路徑 | 異常 |
 |----------|------|
 | `await sdk.module.call("X", "method")` | `ModuleNotAvailableError`（類型化） |
-| `sdk.module.X.attr`（懶加載屬性訪問，初始化失敗後） | `ModuleNotAvailableError` |
-| `sdk.module.X`（模組未啟用時的屬性訪問） | `AttributeError`（Python 屬性慣例，`hasattr` 依賴此語義） |
+| `sdk.module.X.attr`（懶加載屬性存取，初始化失敗後） | `ModuleNotAvailableError` |
+| `sdk.module.X`（模組未啟用時的屬性存取） | `AttributeError`（Python 屬性慣例，`hasattr` 依賴此語義） |
 
 ```python
 from ErisPulse.Core.Bases.errors import ModuleNotAvailableError, ServiceNotProvidedError
@@ -179,11 +204,11 @@ except ServiceNotProvidedError:
 
 ### 框架內部參數校驗（ValueError）
 
-儲存查詢建構器的參數校驗（空列類型、`Insert` 非 dict、不安全列類型等）拋標準
+儲存查詢建構器的參數校驗（空欄位類型、`Insert` 非 dict、不安全欄位類型等）拋標準
 `ValueError`——這類屬於**開發期編碼錯誤**，正常業務程式碼不應捕獲，而應修正呼叫。
 
-適配器標準動作失敗**不拋異常**：返回帶 `retcode` 的響應字典（協定語義，如
-`retcode=10002` 表示動作未實現）——與 client 層"失敗拋 `ClientError`"是兩條並行
+適配器標準動作失敗**不拋異常**：返回帶 `retcode` 的回應字典（協定語義，如
+`retcode=10002` 表示動作未實現）——與 client 層"失敗拋 `ClientError`"是兩條平行
 的錯誤通道，適配器開發時需同時處理。
 
 ## 捕獲建議

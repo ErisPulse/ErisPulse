@@ -117,11 +117,11 @@ Content-Type 值
 ---
 
 
-##### `async json(**kwargs) -> Any`
+##### `async json(**kwargs: Any) -> Any`
 
 解析响应体为 JSON
 
-- **kwargs**: 传递给解析器的额外参数
+- **kwargs** (`Any`): 传递给解析器的额外参数
 
 **返回值** (`Any`): 解析后的数据
 
@@ -152,9 +152,9 @@ async for msg in ws.iter_messages():
 #### 方法列表
 
 
-##### `__init__(ws, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = 'client')`
+##### `__init__(ws: Any, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = 'client') -> None`
 
-- **ws** (`object`): 底层框架 WebSocket 对象
+- **ws** (`Any`): 底层框架 WebSocket 对象
 - **connection_id** (`str`): 连接池分配的连接 id（未登记时为空串）
 - **namespace** (`str`): 服务端路由命名空间（客户端出站连接为空）
 - **owner** (`str`): 归属 owner（模块名 / 平台名），拥有关闭权

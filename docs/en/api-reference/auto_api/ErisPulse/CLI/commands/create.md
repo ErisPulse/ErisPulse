@@ -7,7 +7,7 @@
 
 Create 命令实现
 
-脚手架工具，快速创建 Module / Adapter 项目模板
+脚手架工具，快速创建 Module / Adapter / CLI 扩展 / Driver 项目模板
 
 ---
 
@@ -18,7 +18,7 @@ Create 命令实现
 
 create 命令
 
-脚手架工具，快速创建 Module / Adapter 项目模板
+脚手架工具，快速创建 Module / Adapter / CLI 扩展 / Driver 项目模板
 
 
 #### 方法列表
@@ -34,6 +34,13 @@ create 命令
 ##### `_to_converter_name(name: str) -> str`（staticmethod）
 
 **内部方法** 根据适配器名称生成转换器类名。
+
+---
+
+
+##### `_to_package_name(name: str) -> str`（staticmethod）
+
+**内部方法** 根据组件名称生成 Python 包名（erispulse_<snake>）。
 
 ---
 
@@ -71,7 +78,7 @@ create 命令
 
 ##### `execute(args: Namespace) -> None`
 
-创建模块、适配器或可发布插件项目。
+创建模块、适配器、CLI 扩展、驱动或可发布插件项目。
 - **args** (`Namespace`): 已解析的脚手架命令参数。
 
 **返回值** (`None`): 无返回值。
@@ -81,9 +88,18 @@ create 命令
 
 ##### `_interactive_select_type() -> str`
 
-交互式选择创建类型（Module 或 Adapter）
+交互式选择创建类型（Module / Adapter / CLI / Driver / Pack）
 
-**返回值** (`str`): 返回 "module" 或 "adapter"
+**返回值** (`str`): 返回 "module" / "adapter" / "cli" / "driver" / "pack"
+
+---
+
+
+##### `_select_driver_category() -> str`
+
+交互式选择驱动类目（storage / client / server）
+
+**返回值** (`str`): 返回 "storage" / "client" / "server"
 
 ---
 
@@ -159,6 +175,30 @@ create 命令
 
 - **args** (`Any`): 解析后的命令参数对象
 - **name** (`str`): 适配器名称
+
+**返回值** (`None`): 无返回值
+
+---
+
+
+##### `_create_cli(args, name: str)`
+
+创建 CLI 扩展项目脚手架（Command 子类 + erispulse.cli.commands 入口点）
+
+- **args** (`Any`): 解析后的命令参数对象
+- **name** (`str`): 组件名称
+
+**返回值** (`None`): 无返回值
+
+---
+
+
+##### `_create_driver_storage(args, name: str)`
+
+创建存储驱动项目脚手架（ConfigClass/I18nClass/Dialect/Storage + register）
+
+- **args** (`Any`): 解析后的命令参数对象
+- **name** (`str`): 组件名称
 
 **返回值** (`None`): 无返回值
 

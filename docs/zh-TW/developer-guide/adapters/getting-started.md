@@ -1,22 +1,22 @@
-# 適配器開發入門
+# 適應器開發入門
 
 > [!TIP]
-> **何時需要閱讀這篇**：適配器開發路徑的入門篇（必讀）。從零寫一個適配器、了解適配器的職責邊界與專案結構都在這裡；讀完後再按需進入 [事件轉換器](converter.md) 與 [SendDSL 詳解](send-dsl.md)。
+> **何時需要閱讀這篇**：適應器開發路徑的入門篇（必讀）。從零寫一個適應器、了解適應器的職責邊界與專案結構都在這裡；讀完後再按需進入 [事件轉換器](converter.md) 與 [SendDSL 詳解](send-dsl.md)。
 
-跟著這篇走完，你會得到一個能接收事件、發送訊息的最小可用適配器（主類 + 轉換器 + Send），並清楚每個部件的職責邊界——接入一個新平台的所有工作都從這裡展開。
+跟著這篇走完，你會得到一個能收事件、發訊息的最小可用適應器（主類 + 轉換器 + Send），並清楚每個部件的職責邊界——接入一個新平台的所有工作都從這裡展開。
 
-## 適配器簡介
+## 適應器簡介
 
-### 什麼是適配器
+### 什麼是適應器
 
-適配器是 ErisPulse 與各個訊息平台之間的橋樑，負責：
+適應器是 ErisPulse 與各個訊息平台之間的橋樑，負責：
 
 1. **正向轉換**：接收平台事件並轉換為 OneBot12 標準格式（Converter）
 2. **反向轉換**：將 OneBot12 訊息段轉換為平台 API 調用（`Raw_ob12`）
 3. 管理與平台的連接（WebSocket/WebHook）
 4. 提供統一的 SendDSL 訊息發送介面
 
-### 適配器架構
+### 適應器架構
 
 ```mermaid
 flowchart LR
@@ -26,40 +26,41 @@ flowchart LR
     end
     subgraph send["反向轉換（發送）"]
         direction TB
-        M2["模組建構訊息"] --> R1["Send.Raw_ob12()"] --> N1["平台原生 API 調用"] --> R2["標準回應格式"]
+        M2["模組構建訊息"] --> R1["Send.Raw_ob12()"] --> N1["平台原生 API 調用"] --> R2["標準回應格式"]
     end
 ```
 
 ## 目錄結構
 
-標準的適配器包結構：
+標準的適應器包結構：
 
 ```
 MyAdapter/
 ├── pyproject.toml          # 專案配置
 ├── README.md               # 專案說明
-├── LICENSE                 # 許可證
+├── LICENSE                 # 授權證
 └── MyAdapter/
     ├── __init__.py          # 包入口
-    ├── Core.py               # 適配器主類
+    ├── Core.py               # 適應器主類
     └── Converter.py          # 事件轉換器
 ```
 
 ## 快速開始
 
-### 1. 建立項目
+### 1. 建立專案
 
-建議直接使用腳手架生成完整的骨架（包含 pyproject、主類別、轉換器）：
+推薦直接用腳手架生成完整骨架（含 pyproject、主類、轉換器）：
 
 ```bash
-# 標準項目（打包發布用）
+# 標準專案（打包發佈用）
 epsdk create adapter -n MyAdapter
 
-# 本地適配器插件（免打包，放入 plugins/ 目錄即可被自動加載，見下方"本地開發"）
+# 本地適應器插件（免打包，放入 plugins/ 目錄即可被自動加載，見下方"本地開發"）
 epsdk create adapter -n MyAdapter --local
 ```
 
-腳手架預設生成 WebSocket 服務端骨架；平台連接方式不同時可透過 `--template` 選擇通訊模式模板（生成即用對應的半成品基類，`start`/`shutdown` 都不需要自己寫）：
+腳手架預設生成 WebSocket 服務器骨架；平台連接方式不同時可經 `--template`
+選擇通訊模式模板（生成即用對應的半成品基類，`start`/`shutdown` 都不需要自己寫）：
 
 ```bash
 epsdk create adapter -n MyAdapter --template polling   # HTTP 輪詢型（getUpdates 拉取）
@@ -68,7 +69,7 @@ epsdk create adapter -n MyAdapter --template account   # 按帳戶連接型（�
 ```
 
 > 四種連接模式的差異與半成品基類的最小實現面見
-> [適配器核心概念 - 連接模式半成品基類](core-concepts.md#連接模式半成品基類)。
+> [適應器核心概念 - 連接模式半成品基類](core-concepts.md#連接模式半成品基類)。
 > 完整可運行示例參考倉庫 `examples/example-adapter-polling/`、
 > `examples/example-adapter-webhook/` 與 `examples/example-adapter-account/`。
 
@@ -84,7 +85,7 @@ mkdir MyAdapter && cd MyAdapter
 [project]
 name = "ErisPulse-MyAdapter"
 version = "1.0.0"
-description = "MyAdapter平台適配器"
+description = "MyAdapter平台適應器"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -101,9 +102,9 @@ dependencies = [
 "MyAdapter" = "MyAdapter:MyAdapter"
 ```
 
-### 3. 建立適配器主類
+### 3. 建立適應器主類
 
-框架提供了 `ConfigClass` / `AccountConfigClass` 宣告式配置管理，適配器只需宣告配置類即可自動加載、校驗和產生配置範本。
+框架提供了 `ConfigClass` / `AccountConfigClass` 宣告式配置管理，適應器只需宣告配置類即可自動加載、驗證和生成配置範本。
 
 ```python
 # MyAdapter/Core.py
@@ -145,7 +146,7 @@ class MyAdapter(BaseAdapter):
         return MyPlatformConverter()
 ```
 
-> ⚠️ **關於 `__init__`**：新版本中 `BaseAdapter.__init__(self, sdk=None)` 會自動處理 SDK 引用、日誌初始化和配置加載。大多數適配器**不再需要覆寫 `__init__`**。詳見 [__init__ 注意事項](#init-注意事項)。
+> ⚠️ **關於 `__init__`**：新版本中 `BaseAdapter.__init__(self, sdk=None)` 會自動處理 SDK 引用、日誌初始化和配置加載。大多數適應器**不再需要覆寫 `__init__`**。詳見 [__init__ 注意事項](#init-注意事項)。
 
 > ⚠️ **關於 `super().__init__()`**：`BaseAdapter.__init__()` 負責建立 `Send` 和 `Request` 工廠實例。如果忘記呼叫，所有訊息發送和請求操作都會報 `AttributeError`。詳見 [__init__ 注意事項](#init-注意事項)。
 
@@ -156,23 +157,23 @@ class MyAdapter(BaseAdapter):
     # ... __init__ 代碼 ...
     
     async def start(self):
-        """啟動適配器（必須實現）"""
+        """啟動適應器（必須實現）"""
         # 註冊 WebSocket 或 WebHook 路由
         router.register_websocket(
             module_name="myplatform",
             path="/ws",
             handler=self._ws_handler
         )
-        self.logger.info("適配器已啟動")
+        self.logger.info("適應器已啟動")
     
     async def shutdown(self):
-        """關閉適配器（必須實現）"""
+        """關閉適應器（必須實現）"""
         router.unregister_websocket(
             module_name="myplatform",
             path="/ws"
         )
         # 清理連接和資源
-        self.logger.info("適配器已關閉")
+        self.logger.info("適應器已關閉")
     
     async def call_api(self, endpoint: str, **params):
         """呼叫平台 API（必須實現）"""
@@ -181,7 +182,7 @@ class MyAdapter(BaseAdapter):
 
 #### 主動發送 Meta 事件
 
-適配器應主動發送 meta 事件，讓框架追蹤 Bot 的線上狀態。使用 `emit_meta()` 一行即可完成：
+適應器應主動發送 meta 事件，讓框架追蹤 Bot 的線上狀態。使用 `emit_meta()` 一行即可完成：
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -204,15 +205,15 @@ class MyAdapter(BaseAdapter):
             await self.emit_meta("disconnect", bot_id)
 ```
 
-> 詳細的 Bot 狀態管理和 Meta 事件說明請參閱 [適配器最佳實踐 - Bot 狀態管理](best-practices.md#bot-狀態管理與-meta-事件)。
+> 詳細的 Bot 狀態管理和 Meta 事件說明請參閱 [適應器最佳實踐 - Bot 狀態管理與-meta-事件](best-practices.md#bot-狀態管理與-meta-事件)。
 
 ### 5. 實現 Send 類
 
-`At`/`AtAll`/`Reply` 修飾器已由框架 SendDSL 基類內建實現，適配器只需實現 `Raw_ob12` 和具體的發送方法即可。
+`At`/`AtAll`/`Reply` 修飾器已由框架 SendDSL 基類內建實現，適應器只需實現 `Raw_ob12` 和具體的發送方法即可。
 
 框架提供兩個關鍵輔助方法：
 - `self._apply_modifiers(message)` — 自動合併 At/AtAll/Reply 修飾器到訊息段
-- `self.send_context` — 取得發送上下文字典（`target_type`、`target_id`、`account_id`）
+- `self.send_context` — 獲取發送上下文字典（`target_type`、`target_id`、`account_id`）
 
 ```python
 import asyncio
@@ -227,7 +228,7 @@ class MyAdapter(BaseAdapter):
             發送 OneBot12 格式訊息（必須實現）
 
             使用 _apply_modifiers 自動合併修飾器狀態，
-            使用 send_context 取得發送上下文。
+            使用 send_context 獲取發送上下文。
             """
             async def _do_send():
                 segments = self._apply_modifiers(message)
@@ -248,10 +249,17 @@ class MyAdapter(BaseAdapter):
 
 **媒體類發送方法（Image/Video/File）實現要點：**
 
-- 基類的預設實現會將 `file` 參數封裝為 OneBot12 訊息段傳給 `Raw_ob12`，適配器需在 `Raw_ob12` 中處理下載/上傳
+- 基類的預設實現會將 `file` 參數封裝為 OneBot12 訊息段傳給 `Raw_ob12`，適應器需在 `Raw_ob12` 中處理下載/上傳
 - `file` 參數應同時支援 `bytes` 二進位資料和 `str` URL 兩種類型
 - 當傳入 URL 時，需先下載檔案再上傳到平台
-- 平台通常需要先呼叫上傳接口取得檔案標識，再呼叫發送接口
+- 平台通常需要先呼叫上傳介面獲取檔案標識，再呼叫發送介面
+
+**檔案動作（upload_file / get_file）與 ep: 資源：**
+
+- `Api` 內部類繼承基類的 `upload_file` / `get_file`：預設先透傳 `call_api`，適應器返回 `10002`（不支援的動作）時由框架預設檔案後端（`sdk.file`）兜底——`upload_file` 存儲並簽發 `ep:<sha256>` file_id，`get_file` 解析 `ep:` 前綴 id（平台原生 id 不兜底，仍透傳產生它的適應器）
+- 平台有原生檔案介面時覆蓋 `Api.upload_file` / `Api.get_file` 映射到平台 API；無原生介面則無需實現，走 `10002` 透傳兜底
+- 媒體發送方法（Image/Voice/Video/File）的 `file` 參數支援 `ep:` 框架 file_id：基類經框架檔案映射歸一為本地資源後交適應器上傳，適應器只處理平台上傳語意
+- 事件附件直取（`event.get_files()` / `event.get_file()`）將媒體段解析為 `ep:` 資源，用法見 [模組開發入門](../modules/getting-started.md)
 
 **`__getattr__` 魔術方法：**
 
@@ -320,7 +328,7 @@ class MyAdapter(BaseAdapter):
         """請求操作實現（好友請求、群邀請等）"""
 
         # 公開入口 accept()/reject() 由基類提供（scope 授權閘口 + 任務包裝），
-        # 適配器只重寫 _do_accept / _do_reject，直接返回標準回應 dict
+        # 適應器只重寫 _do_accept / _do_reject，直接返回標準回應 dict
         async def _do_accept(self, **kwargs) -> dict:
             """同意請求"""
             result = await self._adapter.call_api(
@@ -365,11 +373,11 @@ from ErisPulse import request
 async def handle_friend_request(event):
     # 透過 Event 便捷方法
     await event.approve()
-    # 或透過適配器直接操作
+    # 或透過適應器直接操作
     await adapter.myplatform.Request("req_id").accept()
 ```
 
-> 如果平台不支援請求操作，可以不實現 `Request` 內部類。基類預設回傳 `retcode=10002`（不支援的操作）。詳見 [請求操作規範](../../standards/request-action-spec.md)。
+> 如果平台不支援請求操作，可以不實現 `Request` 內部類。基類預設返回 `retcode=10002`（不支援的操作）。詳見 [請求操作規範](../../standards/request-action-spec.md)。
 
 ### 8. 建立包入口
 
@@ -380,10 +388,10 @@ from .Core import MyAdapter
 
 ## 本地開發（免打包）
 
-與模組一致，適配器也可以放入專案的本地插件目錄（預設 `plugins/`，可透過 `ErisPulse.framework.plugins_dir` 配置）直接開發，**無需 `pip install -e .`**：
+與模組一致，適應器也可以放入專案的本地插件目錄（預設 `plugins/`，可透過 `ErisPulse.framework.plugins_dir` 配置）直接開發，**無需 `pip install -e .`**：
 
 ```bash
-# 生成本地適配器插件
+# 生成本地適應器插件
 epsdk create adapter -n MyAdapter --local
 # 生成結構：
 # plugins/
@@ -393,11 +401,11 @@ epsdk create adapter -n MyAdapter --local
 #     └── Converter.py
 ```
 
-框架啟動時自動掃描插件目錄並加載其中的模組與適配器（與 entry-point 安裝包同等待遇：啟用狀態、配置宣告、熱更新、卸載清理全部一致）：
+框架啟動時自動掃描插件目錄並加載其中的模組與適應器（與 entry-point 安裝包同等待遇：啟用狀態、配置宣告、熱更新、卸載清理全部一致）：
 
 - **識別規則**：包目錄（含 `__init__.py`）或單 `.py` 檔案均可；優先識別 `Main` 命名類，否則取插件內首個 `BaseAdapter` / `BaseModule` 子類
-- **同名覆蓋**：本地插件與 PyPI 安裝的適配器同名時，本地插件優先（便於覆蓋調試）
-- **熱重載**：`sdk.enable_plugin_hot_reload()` 開啟的插件目錄監控同樣覆蓋適配器；適配器代碼級熱重載自 2.11 提供——`await sdk.adapter.reload("平台名")` 或 `await sdk.reload_adapter("平台名")`（語法預檢 → 卸載清理 → 清緩存重導 → 重新註冊拉起，失敗自動回滾；詳見[架構概覽](../../architecture.md)）
+- **同名覆蓋**：本地插件與 PyPI 安裝的適應器同名時，本地插件優先（便於覆蓋調試）
+- **熱重載**：`sdk.enable_plugin_hot_reload()` 開啟的插件目錄監控同樣覆蓋適應器；適應器代碼級熱重載自 2.11 提供——`await sdk.adapter.reload("平台名")` 或 `await sdk.reload_adapter("平台名")`（語法預檢 → 卸載清理 → 清緩存重導 → 重新註冊拉起，失敗自動回滾；詳見[架構概覽](../../architecture.md)）
 
 ### 從本地插件到發佈
 
@@ -414,7 +422,7 @@ pip install -e .   # 轉為標準安裝；隨後按發佈流程上傳 PyPI
 
 ## 依賴宣告（可選，2.8.0+）
 
-適配器可以宣告對其它適配器或模組的依賴，實現適配器間聯動與可選功能：
+適應器可以宣告對其它適應器或模組的依賴，實現適應器間聯動與可選功能：
 
 ```python
 from typing import ClassVar
@@ -422,15 +430,15 @@ from typing import ClassVar
 class MyAdapter(BaseAdapter):
     # 硬依賴：缺失時跳過啟動（警告 + status=skipped-dependency 事件）
     depends: ClassVar[dict] = {
-        "adapters": ["onebot11"],   # 依賴的適配器（按平台名）
+        "adapters": ["onebot11"],   # 依賴的適應器（按平台名）
         "modules": ["TranslateEngine"],  # 依賴的模組（按註冊名）
     }
-    # 軟依賴：缺失不影響啟動；模組加載/卸載時收到回調（可選功能模式）
+    # 軟依賴：缺失不限制啟動；模組加載/卸載時收到回調（可選功能模式）
     optional_modules: ClassVar[list] = ["TranslateEngine"]
 ```
 
-- **啟動順序**：宣告了模組硬依賴的適配器會**延遲到模組初始化完成後**再啟動
-- **軟依賴通知**：`optional_modules`（或模組硬依賴）中的模組被加載時呼叫 `on_dependency_ready(module_name)`；被卸載時呼叫 `on_dependency_lost(module_name)`（預設空實現，可覆寫）——覆寫晚加載與熱重載場景：
+- **啟動順序**：宣告了模組硬依賴的適應器會**延遲到模組初始化完成後**再啟動
+- **軟依賴通知**：`optional_modules`（或模組硬依賴）中的模組被加載時呼叫 `on_dependency_ready(module_name)`；被卸載時呼叫 `on_dependency_lost(module_name)`（預設空實現，可覆寫）——覆蓋晚加載與熱重載場景：
 
 ```python
 async def on_dependency_ready(self, module_name):
@@ -449,7 +457,7 @@ async def on_dependency_lost(self, module_name):
 
 ## `__init__` 注意事項
 
-適配器開發中有三個層面可能涉及 `__init__` 重寫。以下是每個層面的正確做法。
+適應器開發中有三個層面可能涉及 `__init__` 重寫。以下是每個層面的正確做法。
 
 ### 1. BaseAdapter 層（大多數情況不需要重寫）
 
@@ -457,7 +465,7 @@ async def on_dependency_lost(self, module_name):
 
 - 接受 `sdk` 參數並設定 `self.sdk`、`self.logger`
 - 如果宣告了 `ConfigClass`，可透過 `self.cfg` 實時讀取全域配置
-- 如果宣告了 `AccountConfigClass`，可透過 `self.accounts` 實時讀取多帳號配置
+- 如果宣告了 `AccountConfigClass`，可透過 `self.accounts` 實時讀取多帳戶配置
 
 **大多數情況下不需要覆寫 `__init__`**，只需宣告 `ConfigClass` 即可：
 
@@ -484,7 +492,7 @@ class MyAdapter(BaseAdapter):
 
 ### 2. Send 內部類（大多數情況不需要重寫）
 
-`SendDSL.__init__` 負責鏈式呼叫的狀態傳遞（目標類型、目標ID、帳號等）。**大多數情況下，你只需要重寫方法**（`Raw_ob12`、`Text` 等），不需要重寫 `__init__`。
+`SendDSL.__init__` 負責鏈式呼叫的狀態傳遞（目標類型、目標ID、帳戶等）。**大多數情況下，你只需要重寫方法**（`Raw_ob12`、`Text` 等），不需要重寫 `__init__`。
 
 如果確實需要（比如初始化平台特有的狀態），**必須透傳所有參數**：
 
@@ -530,12 +538,12 @@ class MyAdapter(BaseAdapter):
 
 ### 9. 連接資訊與路由發現
 
-適配器註冊路由後，框架會記錄所有路由資訊。使用者可以透過以下 API 查看適配器的連接位址：
+適應器註冊路由後，框架會記錄所有路由資訊。使用者可以透過以下 API 查看適應器的連接地址：
 
 ```python
 from ErisPulse import sdk
 
-# 獲取適配器完整連接資訊
+# 獲取適應器完整連接資訊
 info = sdk.adapter.get_connection_info("myplatform")
 # {
 #   "platform": "myplatform",
@@ -553,7 +561,7 @@ info = sdk.adapter.get_connection_info("myplatform")
 #   }
 # }
 
-# 列出所有命名空間（適配器/模組）的路由
+# 列出所有命名空間（適應器/模組）的路由
 namespaces = sdk.router.list_namespaces()
 # {"myplatform": {"http": ["/myplatform/webhook"], "websocket": ["/myplatform/ws"]}}
 
@@ -567,11 +575,11 @@ routes = sdk.router.get_module_routes("myplatform")
 #  "websocket": [{"path": "/myplatform/ws", "auth": false}]}
 ```
 
-> **提示**：`get_connection_info()` 返回的資訊適合展示給使用者（如 WebUI），幫助使用者配置平台側的回調位址或 WebSocket 連接位址。路由註冊時的 `module_name` 必須與適配器在 ErisPulse 中註冊的 `platform` 名稱完全一致，否則路由發現將無法正確關聯。
+> **提示**：`get_connection_info()` 返回的資訊適合展示給使用者（如 WebUI），幫助使用者配置平台側的回調地址或 WebSocket 連接地址。路由註冊時的 `module_name` 必須與適應器在 ErisPulse 中註冊的 `platform` 名稱完全一致，否則路由發現將無法正確關聯。
 
 ### 10. SSE (Server-Sent Events) 支援
 
-ErisPulse 內建了伺服器無關的 SSE 支援，模組和適配器可以透過 `@sdk.router.sse()` 註冊 SSE 端點。
+ErisPulse 內建了伺服器無關的 SSE 支援，模組和適應器可以透過 `@sdk.router.sse()` 註冊 SSE 端點。
 
 #### 基本使用
 
@@ -591,7 +599,7 @@ async def event_stream(sse):
 
 #### 使用請求參數
 
-處理器可以宣告 `request` 參數來存取用戶端請求資訊：
+處理器可以宣告 `request` 參數來存取客戶端請求資訊：
 
 ```python
 @sdk.router.sse("MyModule", "/events")
@@ -644,17 +652,17 @@ sdk.router.get_module_urls("MyModule")
 # {"sse": [{"path": "/MyModule/events", "url": "http://localhost:8080/MyModule/events"}]}
 ```
 
-> **伺服器無關設計**：`SseEmitter` 透過回呼與底層 HTTP 框架解耦。框架提供了 `register_sse()` 和 `@sse` 裝飾器作為統一的註冊入口，適配器無需直接依賴任何底層 HTTP 框架即可實現 SSE 端點。
+> **伺服器無關設計**：`SseEmitter` 透過回調與底層 HTTP 框架解耦。框架提供了 `register_sse()` 和 `@sse` 裝飾器作為統一的註冊入口，適應器無需直接依賴任何底層 HTTP 框架即可實現 SSE 端點。
 
 ## 下一步
 
-### 齊全適配器的三大件
+### 配齊適應器的三大件
 
 - [事件轉換器](converter.md) - 平台事件 → OneBot12 的實現細節與常見陷阱
 - [SendDSL 詳解](send-dsl.md) - 訊息發送鏈、修飾方法與發送規則
-- [適配器核心概念](core-concepts.md) - BaseAdapter / 生命週期 / 多帳號的機制說明
+- [適應器核心概念](core-concepts.md) - BaseAdapter / 生命周期 / 多帳戶的機制說明
 
 ### 骨架跑通之後
 
-- [適配器最佳實踐](best-practices.md) - 連接重試、心跳、錯誤處理的工程化收尾
+- [適應器最佳實踐](best-practices.md) - 連接重試、心跳、錯誤處理的工程化收尾
 - [發佈與模組商店指南](../publishing.md) - 發佈到 PyPI 與模組商店

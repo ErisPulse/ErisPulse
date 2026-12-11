@@ -327,6 +327,9 @@ OneBot12 标准事件数据结构
 
 初始化事件包装器
 
+``ErisPulse.file.inbound_pin = true`` 且存在运行中事件循环时，
+构造阶段即调度入站媒体预取后台任务（见 :meth:`_schedule_file_prefetch`）。
+
 - **event_data**: 原始事件数据
 
 ---
@@ -451,6 +454,171 @@ alt_message 优先（适配器提供的备用文本）；未提供时回退为�
 获取纯文本内容（别名，回退口径同 :meth:`get_text`）
 
 **返回值**: 纯文本内容
+
+---
+
+
+##### `files -> list[dict[str, Any]]`（property）
+
+当前事件 message 顶层媒体段的原始引用列表
+
+收集 image / audio / video / file 四类媒体段（类型集合见
+``Core/constants.py`` 的 ``EVENT_MEDIA_SEGMENT_TYPES``）。
+不解析、不产生任何 I/O；元素为事件消息段字典本身。
+
+**返回值**: 媒体段字典列表（无媒体段时为空列表）
+
+---
+
+
+##### `async get_files(type: str = 'data') -> list[dict[str, Any]]`
+
+解析当前事件的全部媒体段并返回附件项列表
+
+每段解析为框架 ``ep:`` 资源（内容寻址存储），解析结果按事件实例缓存，
+重复调用不重复下载。``ErisPulse.file.inbound_pin = true`` 时事件构造
+即后台预取，本方法优先复用预取结果；预取失败的段在首次消费时按需
+重试一次。
+
+逐段来源解析：
+1. ``data.file_id`` 为 ``ep:`` 前缀 → 框架文件后端（``sdk.file``）解析
+2. ``data.file_id`` 为平台 id → 本事件适配器 ``adapter.Api.get_file``
+   （失败时回退段内自带的 http(s) 源 URL；仍失败该项标 ``error``，不抛出）
+3. ``data.file`` 为 bytes → 直接存储
+4. ``data.file`` 为本地路径 → 读取后存储
+5. ``data.file`` 为 URL → 经框架 HTTP 客户端下载后存储
+
+- **type**: 返回载荷（``data`` = 字节内容 / ``path`` = 本地路径 /
+
+    ``url`` = 平台源 URL / ``ref`` = 仅 id 与元数据，默认 ``data``）
+**返回值**: 附件项列表。每项恒含 ``segment_type`` / ``name`` / ``file_id``
+
+    （``ep:`` 规范 id）/ ``source_file_id``（平台原始 id，可空）/
+    ``sha256`` / ``size``，按 ``type`` 附 ``data`` / ``path`` / ``url``
+    之一；无平台源 URL 或解析失败的项以 ``error``（str）留痕，不影响
+    其余项
+**异常**: `ValueError` - ``type`` 不在 ``data`` / ``path`` / ``url`` / ``ref`` 内时
+
+**示例**:
+
+```python
+files = await event.get_files()             # 全部附件的字节内容
+paths = await event.get_files(type="path")  # 全部附件落盘为本地路径
+```
+
+---
+
+
+##### `async get_file(type: str = 'data') -> dict[str, Any] | None`
+
+直取当前事件的首个附件
+
+等价于 ``(await self.get_files(type))[0]``，与 :meth:`get_files`
+共享同一份解析缓存与预取结果。
+
+- **type**: 返回载荷（同 :meth:`get_files`）
+
+**返回值**: 首个附件项；事件无媒体段时 None
+
+**异常**: `ValueError` - ``type`` 不在 ``data`` / ``path`` / ``url`` / ``ref`` 内时
+
+**示例**:
+
+```python
+first = await event.get_file()          # 首个附件（无附件时 None）
+url = await event.get_file(type="url")  # 首个附件的平台源 URL
+```
+
+---
+
+
+##### `_schedule_file_prefetch() -> None`
+
+**内部方法** 入站预取开关开启且存在运行中事件循环时调度后台预取
+
+---
+
+
+##### `async _prefetch_files() -> None`
+
+**内部方法** 后台解析全部媒体段并写入缓存（失败 warning 留痕）
+
+---
+
+
+##### `async _get_file_records() -> list[dict[str, Any]]`
+
+**内部方法** 取解析缓存：复用预取 Future，失败段按需重试一次
+
+---
+
+
+##### `async _resolve_file_segments(segments: list[dict[str, Any]], previous: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]`
+
+**内部方法** 逐段解析（``previous`` 中解析成功的段直接复用）
+
+---
+
+
+##### `async _resolve_file_segment(segment: dict[str, Any]) -> dict[str, Any]`
+
+**内部方法** 解析单个媒体段为 ``ep:`` 资源记录（失败写入 error，不抛出）
+
+---
+
+
+##### `_segment_source_url(data: dict[str, Any]) -> str`（staticmethod）
+
+**内部方法** 取消息段自带的平台源 URL（data.url / data.file）
+
+---
+
+
+##### `async _adopt_framework_file(record: dict[str, Any], file_id: str) -> None`
+
+**内部方法** ``ep:`` 源经框架文件后端解析名称 / 摘要 / 大小
+
+---
+
+
+##### `async _adopt_platform_file(record: dict[str, Any], file_id: str) -> None`
+
+**内部方法** 平台 id 经本事件适配器 ``Api.get_file`` 解析并存入框架后端
+
+---
+
+
+##### `async _call_adapter_get_file(file_id: str, type: str) -> dict[str, Any]`
+
+**内部方法** 调本事件适配器 ``Api.get_file``，非 ok 响应转 ValueError
+
+---
+
+
+##### `async _adopt_segment_bytes(record: dict[str, Any], content: bytes, name: str | None = None) -> None`
+
+**内部方法** 字节内容经 ``sdk.file.store`` 铸 ``ep:`` 资源并回填元数据
+
+---
+
+
+##### `async _adopt_segment_source(record: dict[str, Any], *, type: str, url: str | None = None, path: str | None = None, name: str | None = None) -> None`
+
+**内部方法** url / path 来源经 ``sdk.file.store`` 落盘并回填元数据
+
+---
+
+
+##### `async _platform_source_url(record: dict[str, Any]) -> str`
+
+**内部方法** 取平台源 URL（消息段自带优先；平台 id 向适配器查询一次）
+
+---
+
+
+##### `async _project_file_record(record: dict[str, Any], type: str) -> dict[str, Any]`
+
+**内部方法** 按载荷类型把解析记录投影为附件项
 
 ---
 

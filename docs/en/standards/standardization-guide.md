@@ -235,18 +235,18 @@ not strongly standardized for now. It is recommended:
 
 ## 6. Future Candidates (Roadmap)
 
-The following capabilities have appeared in ≥2 platforms or are expected to appear, and are prioritized for standardization:
+The following features have appeared or are expected to appear on ≥2 platforms and are prioritized for standardization:
 
-| Candidate | Involved Platforms | Priority | Notes |
-|------|---------|--------|------|
-| select Dropdown Selection | Discord / Telegram | High | Structure draft in §5.4 |
-| Reactions/Emoticons (reactions) | QQBot / Telegram / Discord / Kook | High | Standardization of actions and events on both sides |
-| Group Management Actions (Mute/Kick/Approval) | QQBot / Yunhu / OB11 | High | Most have been implemented as platform actions, awaiting extraction of standard signature |
+| Candidate | Platforms Involved | Priority | Notes |
+|-----------|-------------------|----------|-------|
+| select dropdown selection | Discord / Telegram | High | Structural draft available in §5.4 |
+| Reactions/Emoji responses | QQBot / Telegram / Discord / Kook | High | Standardization of actions and events on both sides |
+| Group management actions (mute/kick/approve) | QQBot / Yunhu / OB11 | High | Most have been implemented as platform actions, awaiting standardized signatures |
 | Announcements/Boards | Yunhu / Telegram / Discord | Medium | `set_announcement`-like actions |
-| File Resource Model (file_id two-part) | All Platforms | High (OB12 Baseline) | SDK has file action entry points, currently implemented or passed through by adapters; unified default file backend and complete resource lifecycle尚待补齐, direct upload File cannot replace resource registration, see [API Action Standard §3.5](api-action-spec.md) |
-| Cards card | Kook / Yunhu | Low | Large structural differences, see §5.5 |
-| Forms form | Yunhu | Low | Platform-specific, keep `{platform}_` prefix |
-| Media Transcoding/Size Detection | All Platforms | Low | Implemented internally by adapters, not standardized externally |
+| File resource model (two-stage file_id) | All platforms | High (OB12 baseline) | `upload_file` / `get_file` framework available by default (`sdk.file` local backend, `ep:`-prefixed IDs), adapters declaring native file capabilities will pass through; segmented actions and full resource lifecycle still need completion, direct file upload cannot replace resource registration, see [API Action Standard §3.5](api-action-spec.md) |
+| Cards (card) | Kook / Yunhu | Low | Significant structural differences, see §5.5 |
+| Forms (form) | Yunhu | Low | Platform-specific, maintain `{platform}_` prefix |
+| Media transcoding/size detection | All platforms | Low | Implemented internally by adapters, not standardized externally |
 
 ## 7. Standard Checklist for New Adapter Developers
 

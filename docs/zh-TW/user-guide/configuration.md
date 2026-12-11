@@ -543,17 +543,17 @@ adapters = ["OldAdapter"]
 
 ## 存儲配置
 
-2.8.0 起存儲引擎支援三種非同步後端，**API 完全一致、配置一鍵切換**：
+儲存引擎支援三種非同步後端，**API 完全一致、配置一鍵切換**。SQLite 內建；MySQL / PostgreSQL 自 2.13 起由獨立官方後端套件提供，`ErisPulse[mysql]` / `ErisPulse[postgres]` extras 保留為相容入口：
 
 | 後端 | 驅動 | 安裝 | 特點 |
 |------|------|------|------|
-| SQLite（預設） | aiosqlite | 開箱即用 | 零設定、單檔案、WAL 併發 |
-| MySQL / MariaDB | aiomysql | `pip install ErisPulse[mysql]` | 已有 MySQL 基礎設施、多實例共享 |
-| PostgreSQL | asyncpg | `pip install ErisPulse[postgres]` | 事務能力強、高併發 |
+| SQLite（預設） | aiosqlite | 開箱即用（內建） | 零設定、單檔案、WAL 並發 |
+| MySQL / MariaDB | aiomysql | `pip install ErisPulse-Storage-MySQL`（或 `pip install ErisPulse[mysql]`） | 已有 MySQL 基礎設施、多實例共享 |
+| PostgreSQL | asyncpg | `pip install ErisPulse-Storage-Postgres`（或 `pip install ErisPulse[postgres]`） | 事務能力強、高併發 |
 
 ```toml
 [ErisPulse.storage]
-backend = "sqlite"        # "sqlite"（預設）/ "mysql" / "postgres" / 已安裝的外部存儲後端
+backend = "sqlite"        # "sqlite"（預設）/ "mysql" / "postgres" / 已安裝的外部儲存後端
 use_global_db = false     # 僅 SQLite：使用套件內全域資料庫 data/config.db
 
 [ErisPulse.storage.sqlite]     # 僅 backend = "sqlite" 時生效
@@ -561,7 +561,7 @@ journal_mode = "WAL"           # 日誌模式：WAL / DELETE / TRUNCATE / PERSIS
 synchronous_mode = "NORMAL"    # 同步等級：NORMAL / FULL / EXTRA / OFF
 busy_timeout = 5000            # 寫鎖等待上限（毫秒，PRAGMA busy_timeout）
 
-[ErisPulse.storage.mysql]      # backend = "mysql" 時生效
+[ErisPulse.storage.mysql]      # backend = "mysql" 時生效（需安裝 ErisPulse-Storage-MySQL）
 host = "127.0.0.1"
 port = 3306
 user = "erispulse"
@@ -571,7 +571,7 @@ charset = "utf8mb4"
 pool_min = 1
 pool_max = 10
 
-[ErisPulse.storage.postgres]   # backend = "postgres" 時生效
+[ErisPulse.storage.postgres]   # backend = "postgres" 時生效（需安裝 ErisPulse-Storage-Postgres）
 host = "127.0.0.1"
 port = 5432
 user = "erispulse"
@@ -581,24 +581,53 @@ pool_min = 1
 pool_max = 10
 ```
 
-各後端的設定項由後端自身宣告，未設定的項目取預設值；連線參數的逐項說明見[存儲後端](../advanced/storage-backends.md#連線參數)。
+各後端的設定項由後端自身宣告，未設定的項取預設值；連線參數的逐項說明見[儲存後端](../advanced/storage-backends.md#連線參數)。
 
 | 設定項 | 類型 | 預設值 | 說明 |
 |---------|------|---------|------|
-| backend | string | sqlite | 存儲後端註冊名：內建 `sqlite` / `mysql` / `postgres`，或已安裝的外部存儲後端；切換零程式碼變動 |
+| backend | string | sqlite | 儲存後端註冊名：內建 `sqlite`；`mysql` / `postgres` 安裝對應獨立套件後可用；或已安裝的外部儲存後端。切換零程式碼變更；指向未安裝後端時明確報錯，不靜默回退至 sqlite |
 | use_global_db | boolean | false | 僅 SQLite：是否使用套件內全域資料庫而非專案獨立資料庫 |
-| storage.sqlite.journal_mode | string | WAL | 僅 SQLite：日誌模式（不區分大小寫），`WAL` 支援併發讀寫；其餘取值與風險見[存儲後端](../advanced/storage-backends.md#連線參數) |
+| storage.sqlite.journal_mode | string | WAL | 僅 SQLite：日誌模式（不區分大小寫），`WAL` 支援併發讀寫；其餘取值與風險見[儲存後端](../advanced/storage-backends.md#連線參數) |
 | storage.sqlite.synchronous_mode | string | NORMAL | 僅 SQLite：同步等級（不區分大小寫），`NORMAL` 兼顧速度與安全 |
-| storage.sqlite.busy_timeout | int | 5000 | 僅 SQLite：寫鎖等待上限（毫秒，PRAGMA busy_timeout）；調大延長寫鎖排隊耐心，變動需重啟生效 |
-| storage.mysql.* | table | 見上 | MySQL 連線參數（host / port / user / password / database / charset / pool_min / pool_max） |
-| storage.postgres.* | table | 見上 | PostgreSQL 連線參數（host / port / user / password / database / pool_min / pool_max） |
+| storage.sqlite.busy_timeout | int | 5000 | 僅 SQLite：寫鎖等待上限（毫秒，PRAGMA busy_timeout）；調大延長寫鎖排隊耐心，變更需重啟生效 |
+| storage.mysql.* | table | 見上 | MySQL 連線參數（host / port / user / password / database / charset / pool_min / pool_max）；需安裝 ErisPulse-Storage-MySQL |
+| storage.postgres.* | table | 見上 | PostgreSQL 連線參數（host / port / user / password / database / pool_min / pool_max）；需安裝 ErisPulse-Storage-Postgres |
 
-也支援環境變數覆蓋（Docker / 12-factor）：`ErisPulse.storage.postgres.host` → `ERISPULSE_STORAGE_POSTGRES_HOST`。
+亦支援環境變數覆蓋（Docker / 12-factor）：`ErisPulse.storage.postgres.host` → `ERISPULSE_STORAGE_POSTGRES_HOST`。
 
 > [!TIP]
 > - 連線參數變更後需重啟框架生效；連線池建立瞬時失敗會自動指數退避重試
+> - 已使用 mysql / postgres 的用戶升級到 2.13 後需補裝對應獨立套件（或經 extras 安裝），設定取值不變
 > - 切換後端前可用驗證腳本自檢：`python tests/devs/test_storage_backend_verify.py --backend mysql`
-> - 事務 / 方言差異 / 自訂後端等完整說明見[存儲後端](../advanced/storage-backends.md)
+> - 事務 / 方言差異 / 自訂後端等完整說明見[儲存後端](../advanced/storage-backends.md)
+
+## 文件資源配置（file）
+
+OneBot12 文件模型（`upload_file` / `get_file`）的框架預設後端（`sdk.file`，內建 local 後端）：
+
+```toml
+[ErisPulse.file]
+enabled = true
+dir = "config/files"
+quota_mb = 512
+max_file_mb = 64.0
+ttl_hours = 168
+inbound_pin = false
+```
+
+| 配置項 | 類型 | 默認值 | 說明 |
+|---------|------|---------|------|
+| enabled | boolean | true | 框架預設文件後端總開關（false 時文件動作回到適配器透傳） |
+| dir | string | config/files | 本地後端儲存目錄（內容尋址 sha256 去重；相對項目根目錄） |
+| quota_mb | int | 512 | 目錄容量上限（MB，0 = 不限；超限按最久未訪問淘汰） |
+| max_file_mb | float | 64.0 | 單文件大小上限（MB，0 = 不限；超限拒絕儲存，防止大附件 / 大媒體瞬間打滿配額） |
+| ttl_hours | int | 168 | 文件過期時間（小時，自最後訪問起算；0 = 永不過期，惰性清理） |
+| inbound_pin | boolean | false | 入站媒體到達預取（事件構造時後台解析全部媒體段並存入框架文件後端、簽發 `ep:` file_id；預設關閉，關閉時在 `event.get_files()` / `event.get_file()` 消費時按需解析） |
+
+> - 框架簽發的 `file_id` 形如 `ep:<sha256>`（相同內容相同 id）；`ep:` 前綴的 id 由框架解析，平台原生 id 由產生它的適配器解析
+> - 文件動作先透傳適配器；適配器返回 `10002` 時框架兜底，原生實現返回成功則照舊透傳（無需能力宣告標記）
+> - 各項取值在每次文件操作時讀取，熱更新即時生效；`dir` 變更後已有文件不隨配置遷移
+> - 動作契約與返回碼見 [API 動作標準 §3.5](../standards/api-action-spec.md)
 
 ## Web 服務與路由配置
 

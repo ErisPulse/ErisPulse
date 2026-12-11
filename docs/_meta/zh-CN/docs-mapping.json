@@ -131,7 +131,7 @@
     "开发者指南": {
       "description": "模块和适配器开发指南",
       "icon": "fa-code",
-      "count": 14,
+      "count": 20,
       "documents": [
         {
           "title": "开发者指南",
@@ -228,6 +228,54 @@
               "path": "developer-guide/adapters/converter.md",
               "level": 1,
               "icon": "fa-exchange-alt"
+            }
+          ]
+        },
+        "cli": {
+          "name": "Cli",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "CLI 扩展最佳实践",
+              "path": "developer-guide/cli/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "CLI 扩展核心概念",
+              "path": "developer-guide/cli/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "CLI 扩展开发入门",
+              "path": "developer-guide/cli/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
+            }
+          ]
+        },
+        "drivers": {
+          "name": "Drivers",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "存储驱动最佳实践",
+              "path": "developer-guide/drivers/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "存储驱动核心概念",
+              "path": "developer-guide/drivers/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "存储驱动开发入门",
+              "path": "developer-guide/drivers/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
             }
           ]
         }
@@ -624,7 +672,7 @@
     "技术标准": {
       "description": "框架的技术规范和标准",
       "icon": "fa-gavel",
-      "count": 8,
+      "count": 9,
       "documents": [
         {
           "title": "技术标准",
@@ -667,6 +715,12 @@
           "path": "standards/api-action-spec.md",
           "level": 1,
           "icon": "fa-bolt"
+        },
+        {
+          "title": "OneBot12 标准动作适配器覆盖对照",
+          "path": "standards/action-coverage.md",
+          "level": 1,
+          "icon": "fa-gavel"
         },
         {
           "title": "适配器标准化指南（总纲）",

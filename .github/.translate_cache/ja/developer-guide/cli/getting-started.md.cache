@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "hash": "c0e56c55439f14d6f2f9857c0871d98d",
+  "file_hash": "c0e56c55439f14d6f2f9857c0871d98d",
+  "translated_at": "2026-12-11T09:21:59.583259",
+  "target_lang": "ja",
+  "chunks": [
+    {
+      "hash": "cbd4406ec4d57a581157c7a974596113",
+      "translation": "# CLI 拡張の開発入門\n\n> [!TIP]\n> **この記事を読むタイミング**：`epsdk` にサブコマンド（プロジェクトの運用、フッターライツ、診断、リリースツールなど）を追加し、パッケージをインストールすればヘルプに表示されるような場合に読んでください。既存のコマンドのみを使用したい場合は、スキップして[CLI リファレンス](../../user-guide/cli-reference.md)をご覧ください。\n\nこの記事を読み進めて完了すると、`epsdk <あなたのコマンド>` が利用できる外部コマンドが得られます。"
+    },
+    {
+      "hash": "37912322c867e17c78f348d2f437f6ff",
+      "translation": "## epsdk create を使用した生成\n\nSDK ファーストジェネレータは、テンプレートリポジトリと同一の基盤（Command サブクラス、エントリポイントの宣言、オフラインテストおよび手動プレビュースクリプト）を直接生成します：\n\n```bash\nepsdk create cli -n MyCommand\n```\n\nインタラクティブモード `epsdk create` で `3. CLI` を選択しても同様です。生成されるディレクトリ `MyCommand/` では、コマンドの実装は `src/erispulse_my_command/command.py` にあり、`pyproject.toml` には `erispulse.cli.commands` エントリポイントが宣言されています。以下に示すリネームリストに従って、コマンド名とクラスパスを置き換えてください。"
+    },
+    {
+      "hash": "43af9f2a93fc4dd326505cf25029679c",
+      "translation": "## テンプレートから始める\n\n```bash\ngit clone https://github.com/ErisPulse/ErisPulse-CliTemplate.git my-cli\ncd my-cli\n```\n\n基本構造：\n\n```\nmy-cli/\n├── pyproject.toml                          # entry-points 組 erispulse.cli.commands\n├── src/erispulse_cli_template/\n│   ├── __init__.py                         # __version__\n│   └── command.py                          # DemoCommand(Command)\n└── tests/\n    ├── test_command.py                     # オフラインのユニットテスト\n    └── manual/preview.py                   # エントリーポイントのスキャンに依存しないローカルプレビュー\n```"
+    },
+    {
+      "hash": "ee771ad8d3d6c20197e6578f819c52b2",
+      "translation": "## 改名リスト\n\n| 位置 | テンプレート値 | 変更後 |\n|---|---|---|\n| パッケージディレクトリ / `pyproject.toml` の `name` | `erispulse_cli_template` / `ErisPulse-CliTemplate` | あなたのパッケージ名 |\n| コマンドクラスの `name` | `demo` | あなたのサブコマンド名 |\n| `aliases` | `[\"dm\"]` | あなたの略称 |\n| `pyproject.toml` のエントリーポイントのキーと値 | `demo = \"erispulse_cli_template.command:DemoCommand\"` | あなたのクラスを指す |"
+    },
+    {
+      "hash": "c379be3801c66720e5f1918439e8a79b",
+      "translation": "## コマンドの実装\n\n`add_arguments` は引数を登録するだけで、`execute` は実行のみを行う。両方とも同期メソッドです：\n\n```python\nfrom argparse import ArgumentParser, Namespace\n\nfrom ErisPulse.CLI.base import Command\n\n\nclass HelloCommand(Command):\n    name = \"hello\"\n    description = \"挨拶を表示する\"\n    aliases = [\"hi\"]\n    category = \"misc\"\n\n    def add_arguments(self, parser: ArgumentParser) -> None:\n        parser.add_argument(\"--name\", default=\"ErisPulse\", help=\"呼びかけ\")\n\n    def execute(self, args: Namespace) -> None:\n        print(f\"こんにちは、{args.name}\")\n```"
+    },
+    {
+      "hash": "efe344cedcd81989e7a538c4bcc21375",
+      "translation": "## エントリーポイントの宣言\n\n```toml\n[project.entry-points.\"erispulse.cli.commands\"]\nhello = \"erispulse_cli_hello.command:HelloCommand\"\n```\n\nエントリーポイントは `Command` のサブクラスを指すことも、複数の `Command` サブクラスを含むモジュールを指すこともできます。後者の場合、モジュール内のすべてのサブクラスが個別に登録されます。"
+    },
+    {
+      "hash": "1289224f4c0f3e878ef5101053f10008",
+      "translation": "## インストールと検証\n\n```bash\npip install -e .\nepsdk hello --name 世界\nepsdk hi --name 世界\nepsdk --help\n```\n\nヘルプのメインテーブルは `category` でグループ分けされ、あなたのコマンドは対応するグループに表示されます。"
+    },
+    {
+      "hash": "c2464f307b9cace302754785a4af8d74",
+      "translation": "## ローカルプレビュー\n\nパッケージをインストールせずにコマンドのスタイルを確認できます（テンプレートに含まれる手動スクリプトで、CIには含まれません）：\n\n```bash\nPYTHONPATH=src python tests/manual/preview.py hello --name 世界\nPYTHONPATH=src python tests/manual/preview.py hello --help\n```"
+    },
+    {
+      "hash": "c701bf631957abcc0fbc9710e3cd088a",
+      "translation": "## 次のステップ\n\n- `category` の値、発見メカニズム、ソフト依存関係、i18n フォールバックについて理解したい → [CLI 拡張のコアコンセプト](core-concepts.md)\n- コマンドを他の人に公開したい → [CLI 拡張のベストプラクティス](best-practices.md)\n- 既存のコマンドの使い方を確認したいだけ → [CLI リファレンス](../../user-guide/cli-reference.md)"
+    }
+  ]
+}

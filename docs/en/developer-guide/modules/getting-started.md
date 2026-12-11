@@ -115,7 +115,7 @@ All modules must inherit from `BaseModule`, providing the following methods:
 | Method | Description | Required |
 |--------|-------------|----------|
 | `__init__(self, sdk)` | Constructor (framework passes `sdk` instance) | No |
-| `get_load_strategy()` | Returns the load strategy | No |
+| `get_load_strategy()` | Returns the loading strategy | No |
 | `get_meta()` | Returns module metadata (optional) | No |
 | `on_load(self, event)` | Called when the module is loaded | Yes |
 | `on_unload(self, event)` | Called when the module is unloaded | Yes |
@@ -125,10 +125,9 @@ All modules must inherit from `BaseModule`, providing the following methods:
 > [!NOTE]
 > This feature requires ErisPulse **2.8.0+**.
 
-Declare module metadata (what the module does, its category, etc.) via `get_meta()`.  
-Metadata is the **general introduction data** of a module, consumed by help modules, dashboard module lists, module stores, and other interfaces/ecosystem modules.
+Declare module metadata (what the module does, its category, etc.) via `get_meta()`. Module metadata is **general introduction data** consumed by help modules, dashboard module lists, module stores, and other interfaces/ecosystem modules.
 
-Similar to `get_load_strategy()` returning `ModuleLoadStrategy`, **it is recommended to return an instance of the `ModuleMeta` configuration class** (with type hints and IDE completion), but direct return of a dict is also supported:
+Consistent with `get_load_strategy()` returning `ModuleLoadStrategy`, it is **recommended to return an instance of the `ModuleMeta` configuration class** (with type hints and IDE completion), but direct return of a dict is also compatible:
 
 ```python
 class MyModule(BaseModule):
@@ -139,12 +138,12 @@ class MyModule(BaseModule):
             description="Query city weather",  # Module description
             version="1.0.0",
             author="ErisDev",
-            group="Tools",               # Function group
+            group="Tools",               # Functional group
             tags=["Weather", "Query"],
         )
 ```
 
-Alternative dict-based approach:
+Compatible dict-based approach:
 
 ```python
 class MyModule(BaseModule):
@@ -160,14 +159,13 @@ class MyModule(BaseModule):
         }
 ```
 
-- `module.get_meta("MyModule")` retrieves the parsed metadata (class declaration > registered info, automatically completing the module's command name).
-- `module.get_commands_overview()` aggregates "module meta + its registered commands (aliases/groups/help)" into a module-organized command overview.
-- The module owner of a command can be obtained via `cmd_info["owner"]` (automatically injected by the context system during registration).
+- `module.get_meta("MyModule")` retrieves parsed metadata (class declaration > registration info, automatically completes the module's command name).
+- `module.get_commands_overview()` aggregates "module meta + registered commands (aliases/groups/help)" organized by module.
+- The owning module of a command can be retrieved via `cmd_info["owner"]` (automatically injected by the context system during registration).
 
 #### i18n Support for Meta Fields
 
-The values of meta information fields can be plain strings or i18n dictionaries `{"i18n": "key.path", "default": "fallback text"}` (consistent with the `description` configuration convention).  
-Translation keys are declared and registered via `I18nClass`. When reading with `module.get_meta()`, the values are automatically resolved into the current language text:
+Metadata field values can be plain strings or i18n dictionaries `{"i18n": "key.path", "default": "fallback text"}` (consistent with the `description` configuration convention). Translation keys are declared and registered using `I18nClass`, and `module.get_meta()` automatically resolves them into the current language text:
 
 ```python
 class MyModule(BaseModule):
@@ -188,7 +186,7 @@ class MyModule(BaseModule):
 
 ### SDK Object
 
-Access core features through the `sdk` object:
+Access core functionality through the `sdk` object:
 
 ```python
 from ErisPulse import sdk
@@ -200,6 +198,28 @@ sdk.adapter    # Adapter system
 sdk.router     # Routing system
 sdk.lifecycle  # Lifecycle system
 ```
+
+### Direct Attachment Access and File Actions
+
+> [!NOTE]
+> This feature requires ErisPulse **2.13.0+**.
+
+Media segments (images / voice / video / files) in events are directly accessed via the Event wrapper class. The framework parses each segment into `ep:` standard resources (content-addressable storage):
+
+```python
+# Get all attachments (data byte payload) from the current message; results are cached by the event instance, repeated calls do not re-download
+attachments = await event.get_files()
+# Get the first attachment (returns None if none exist), shares the same parsed cache as get_files()
+first = await event.get_file()
+if first is not None:
+    # Each item contains segment_type / name / file_id (ep: standard id) / sha256 / size
+    # Send ep: resources: Send.Image, after framework file mapping and normalization, is uploaded via the adapter
+    await event.send_chain().Image(first["file_id"])
+```
+
+- `type` specifies the return format: `data` (bytes), `path` (local path), `url` (platform source URL), or `ref` (only id and metadata), defaulting to `data`.
+- When `ErisPulse.file.inbound_pin = true`, attachments are pre-fetched in the background during event construction, and direct access prioritizes reusing pre-fetched results; by default, this is off, and parsing occurs on-demand.
+- File actions `upload_file` / `get_file` are provided by the adapter `Api`; if the adapter lacks native file capabilities, it returns `10002`, and the framework's default file backend (`sdk.file`) provides fallback storage and parsing. See the `[ErisPulse.file]` configuration section in [Configuration Guide](../../user-guide/configuration.md).
 
 ## Next Steps
 

@@ -1,29 +1,29 @@
 {
   "version": 2,
-  "hash": "db9cfdf1231e6835974ae4af3896c514",
-  "file_hash": "db9cfdf1231e6835974ae4af3896c514",
-  "translated_at": "2026-12-09T13:01:56.977609",
+  "hash": "746685ab972c036a7455c3de10884a23",
+  "file_hash": "746685ab972c036a7455c3de10884a23",
+  "translated_at": "2026-12-11T09:14:29.498401",
   "target_lang": "zh-TW",
   "chunks": [
     {
-      "hash": "27bf7be1e26a07d8b4a373978d55c550",
-      "translation": "# 開發者指南\n\n> [!TIP]\n> **什麼時候需要讀這篇**：準備為 ErisPulse 開發擴充——給機器人加功能（模組）或接入新平台（配接器）——時。只想使用機器人則跳過，直接看[快速開始](../quick-start.md)。\n\n從這裡找到你的開發路徑：**模組開發**讓你用命令、訊息處理器擴充機器人功能；**配接器開發**讓機器人連上新的訊息平台。兩條路徑都涵蓋從建立專案到測試、發布的完整流程。"
+      "hash": "e700aa635efb0d1da2a2fbc16cefd4ae",
+      "translation": "# 開發者指南\n\n> [!TIP]\n> **什麼時候需要閱讀本文**：當你準備為 ErisPulse 開發擴展時——為機器人增加功能（模組）、接入新平台（適配器）、連接新的儲存後端（驅動）或為 `epsdk` 增加子命令（CLI 擴展）——時。如果你只想使用機器人，則跳過本文，直接閱讀[快速開始](../quick-start.md)。\n\n從這裡找到你的開發路徑：**模組開發**讓你透過命令、訊息處理器擴展機器人的功能；**適配器開發**讓機器人連接到新的訊息平台；**驅動開發**讓 `sdk.storage` 支援你的資料庫；**CLI 擴展開發**讓 `epsdk` 支援你的子命令。這四條路徑都涵蓋了從建立專案到測試、發布的完整流程。"
     },
     {
-      "hash": "860797686803cd935ffe55c811ac3e29",
-      "translation": "## 內容列表\n\n### 模組開發\n\n1. [模組開發入門](modules/getting-started.md) - 建立第一個模組\n2. [模組核心概念](modules/core-concepts.md) - 模組的核心概念和架構\n3. [Event 包裝類別詳解](modules/event-wrapper.md) - Event 物件的完整說明\n4. [模組最佳實踐](modules/best-practices.md) - 開發高品質模組的建議\n5. [資料模型層（ORM）](orm.md) - 模組開發進階：宣告式模型、自動建表與增刪改查\n\n### 配接器開發\n\n1. [配接器開發入門](adapters/getting-started.md) - 建立第一個配接器\n2. [配接器核心概念](adapters/core-concepts.md) - 配接器的核心概念（含 start() 兩種寫法與 PollingAdapter / WebhookAdapter 連接模式基底類別）\n3. [SendDSL 詳解](adapters/send-dsl.md) - Send 訊息傳送 DSL 的完整說明\n4. [事件轉換器](adapters/converter.md) - 實作事件轉換器\n5. [配接器最佳實踐](adapters/best-practices.md) - 開發高品質配接器的建議\n\n### 測試與疑難排解\n\n1. [模組測試（ErisPulse-Testing）](testing.md) - TestBot、事件工廠與斷言面\n\n### 通用規範\n\n1. [設定與 UI 中繼資料](configuration.md) - 宣告式設定：widget / 條件顯隱 / 值形態 / 相容性契約（配接器與模組通用）\n\n### 發布指南\n\n- [發布與模組商店指南](publishing.md) - 將你的作品發布到 PyPI 和 ErisPulse 模組商店"
+      "hash": "41474aa1223588b0253f8bed5f5c653c",
+      "translation": "## 內容列表\n\n### 模組開發\n\n1. [模組開發入門](modules/getting-started.md) - 創建第一個模組\n2. [模組核心概念](modules/core-concepts.md) - 模組的核心概念和架構\n3. [Event 包裝類詳解](modules/event-wrapper.md) - Event 對象的完整說明\n4. [模組最佳實踐](modules/best-practices.md) - 開發高品質模組的建議\n5. [數據模型層（ORM）](orm.md) - 模組開發進階：宣告式模型、自動建表與增刪改查\n\n### 適配器開發\n\n1. [適配器開發入門](adapters/getting-started.md) - 創建第一個適配器\n2. [適配器核心概念](adapters/core-concepts.md) - 適配器的核心概念（含 start() 兩種寫法與 PollingAdapter / WebhookAdapter 連接模式基類）\n3. [SendDSL 詳解](adapters/send-dsl.md) - Send 消息發送 DSL 的完整說明\n4. [事件轉換器](adapters/converter.md) - 實現事件轉換器\n5. [適配器最佳實踐](adapters/best-practices.md) - 開發高品質適配器的建議\n\n### 存儲驅動開發\n\n1. [存儲驅動開發入門](drivers/getting-started.md) - 從模板到裝包即註冊、改配置即啟用\n2. [驅動核心概念](drivers/core-concepts.md) - 注冊與發現、四件套宣告契約、方言與執行漏斗\n3. [驅動最佳實踐](drivers/best-practices.md) - 離線測試、真機驗證、依賴區間與發布\n\n### CLI 扩展开发\n\n1. [CLI 扩展开发入门](cli/getting-started.md) - 从模板到 `epsdk <你的命令>`\n2. [CLI 扩展核心概念](cli/core-concepts.md) - Command 契约、category 分组、入口点发现、软依赖与 i18n\n3. [CLI 扩展最佳实践](cli/best-practices.md) - 命令兼容、离线测试与发布\n\n### 測試與排查\n\n1. [模組測試（ErisPulse-Testing）](testing.md) - TestBot、事件工廠與斷言面\n\n### 通用規範\n\n1. [配置與 UI 元數據](configuration.md) - 宣告式配置：widget / 條件顯隱 / 值形態 / 兼容性契約（適配器與模組通用）\n\n### 發布指南\n\n- [發布與模組商店指南](publishing.md) - 將你的作品發布到 PyPI 和 ErisPulse 模組商店"
     },
     {
       "hash": "a69f12905cab94d5d7c997a0184db083",
       "translation": "## 開發準備\n\n在開始開發之前，請確保你：\n\n1. 閱讀了[基礎概念](../getting-started/basic-concepts.md)\n2. 熟悉了[事件處理](../getting-started/event-handling.md)\n3. 安裝了開發環境（Python >= 3.10）\n4. 安裝了 ErisPulse SDK"
     },
     {
-      "hash": "20bd8cf355eeee226e64f56b062017ba",
-      "translation": "## 開發類型選擇\n\n根據你的需求選擇合適的開發類型：\n\n| 開發類型 | 適用場景 | 入門指南 |\n|---------|---------|---------|\n| **模組開發** | 擴充機器人功能、實作業務邏輯、提供命令和訊息處理 | [模組開發入門](modules/getting-started.md) |\n| **配接器開發** | 連接新的訊息平台、實作跨平台通訊、提供平台特定功能 | [配接器開發入門](adapters/getting-started.md) |\n\n> 如果你想擴充機器人的功能（如新增命令、處理訊息），選擇**模組開發**。如果你需要讓機器人連接到一個新的平台，選擇**配接器開發**。"
+      "hash": "ec2584cda9539be42315980054b9fa26",
+      "translation": "## 開發類型選擇\n\n根據你的需求選擇合適的開發類型：\n\n| 開發類型 | 適用場景 | 入門指南 |\n|---------|---------|---------|\n| **模組開發** | 擴展機器人功能、實現業務邏輯、提供命令和訊息處理 | [模組開發入門](modules/getting-started.md) |\n| **適配器開發** | 連接新的訊息平台、實現跨平台通信、提供平台特定功能 | [適配器開發入門](adapters/getting-started.md) |\n| **儲存驅動開發** | 接入新的儲存後端，讓 `sdk.storage` 支援你的資料庫、業務程式碼零修改 | [儲存驅動開發入門](drivers/getting-started.md) |\n| **CLI 扩展开发** | 為 `epsdk` 加入子命令：專案運維、腳手架、診斷、發布工具 | [CLI 扩展开发入門](cli/getting-started.md) |\n\n> 擴展機器人功能（命令、訊息處理）選**模組開發**；連接新訊息平台選**適配器開發**；更換資料儲存位置選**儲存驅動開發**；為命令列工具增加功能選**CLI 扩展开发**。驅動是 I/O 實現後端，業務能力是模組，兩者不互相替代。"
     },
     {
-      "hash": "d9071b15ffceb5411150c24bdafef685",
-      "translation": "## 開發工具\n\n### 項目模板\n\nErisPulse 提供了示例項目作為參考：\n\n- [模組示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module) - 模組的完整項目結構（命令 / 配置 / ORM / 依賴注入）\n- [Web 能力示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - 路由裝飾器 / 中間件 / WebSocket 鈎子 / router.app 逃生艙\n- [互動進階示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - 消息事務與回執 / ORM 聯合唯一與事務 / 請求審批 / 發送鏈\n- [運維治理示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - 線程任務歸屬 / 延遲任務 / 內存體檢 / 隱私開關\n- [適配器示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - 適配器的完整項目結構（另有 [輪詢](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [Webhook](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook) / [按帳戶連接](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-account) 變體）\n\n### 開發模式\n\n使用熱重載模式進行開發，程式碼修改後自動重載：\n\n```bash\nepsdk run main.py --reload\n```\n\n### 調試技巧\n\n在 `config/config.toml` 中啟用 DEBUG 或 TRACE 級別日誌：\n\n```toml\n[ErisPulse.logger]\n# DEBUG: 輸出模組載入、路由註冊等開發調試資訊\n# TRACE: 最低級別，輸出事件分發、儲存寫入、懶加載等框架內部詳細流程\nlevel = \"DEBUG\"\n```"
+      "hash": "725bccbbe3690a124ee75a91be535e37",
+      "translation": "## 開發工具\n\n### 項目模板\n\nErisPulse 提供了腳手架模板倉（含骨架、離線測試與 CI 門禁，可直接用作 GitHub template）：\n\n- [ErisPulse-ModuleTemplate](https://github.com/ErisPulse/ErisPulse-ModuleTemplate) - 模塊腳手架\n- [ErisPulse-AdapterTemplate](https://github.com/ErisPulse/ErisPulse-AdapterTemplate) - 适配器腳手架\n- [ErisPulse-StorageDriverTemplate](https://github.com/ErisPulse/ErisPulse-StorageDriverTemplate) - 存儲驅動腳手架\n- [ErisPulse-CliTemplate](https://github.com/ErisPulse/ErisPulse-CliTemplate) - CLI 扩展腳手架\n\n另有示例項目作為參考：\n\n- [模塊示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module) - 模塊的完整項目結構（命令 / 配置 / ORM / 依賴注入）\n- [Web 能力示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-web) - 路由裝飾器 / 中間件 / WebSocket 鈎子 / router.app 逃生艙\n- [交互進階示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-interactive) - 消息事務與回執 / ORM 聯合唯一與事務 / 請求審批 / 發送鏈\n- [運維治理示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-module-ops) - 線程任務歸屬 / 延遲任務 / 內存體檢 / 隱私開關\n- [适配器示例](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter) - 适配器的完整項目結構（另有 [輪詢](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-polling) / [Webhook](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-webhook) / [按帳戶連接](https://github.com/ErisPulse/ErisPulse/tree/main/examples/example-adapter-account) 變體）\n\n### 開發模式\n\n使用熱重載模式進行開發，代碼修改後自動重載：\n\n```bash\nepsdk run main.py --reload\n```\n\n### 調試技巧\n\n在 `config/config.toml` 中啟用 DEBUG 或 TRACE 級別日誌：\n\n```toml\n[ErisPulse.logger]\n# DEBUG: 輸出模塊加載、路由註冊等開發調試信息\n# TRACE: 最低級別，輸出事件分發、存儲寫入、懶加載等框架內部詳細流程\nlevel = \"DEBUG\"\n```"
     },
     {
       "hash": "786840a3da60cbc55439693abdaaedee",

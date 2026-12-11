@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "40f2fd640135ce2fc2c3ba8347e70307",
-  "file_hash": "40f2fd640135ce2fc2c3ba8347e70307",
-  "translated_at": "2026-12-09T13:06:47.002283",
+  "hash": "5253e3c28b6fe5f659c81ae390ec295a",
+  "file_hash": "5253e3c28b6fe5f659c81ae390ec295a",
+  "translated_at": "2026-12-11T09:11:16.972103",
   "target_lang": "zh-TW",
   "chunks": [
     {
@@ -10,8 +10,8 @@
       "translation": "# 技術標準\n\n> [!TIP]\n> **什麼時候需要閱讀這篇**：當你在開發或修改適配器，需要確認事件轉換、API 回應、發送方法等是否符合 ErisPulse 跨平台標準時，從本目錄找對應規範對照。不確定從哪篇開始時，先讀下方總綱。\n\n> **總綱**：[適配器標準化指南](standardization-guide.md) —— OB12 基線、共享擴展與平台擴展的分層，擴展宣告、發布和演進流程，以及開發者 Checklist。新適配器/新能力請先讀它。\n\n本文檔包含 ErisPulse 的技術標準規範，確保各組件間的一致性和相容性。"
     },
     {
-      "hash": "d3745560be59bd629718554a99e8e677",
-      "translation": "## 標準文件列表\n\n1. [會話類型標準](session-types.md) - ErisPulse 會話類型定義和映射規範\n2. [事件轉換標準](event-conversion.md) - 平台事件轉換規範、擴展命名規範、訊息段標準\n3. [API 回應標準](api-response.md) - 適配器 API 回應格式標準及擴展要求\n4. [發送方法規範](send-method-spec.md) - Send 類方法命名、參數規範及反向轉換要求\n5. [請求操作規範](request-action-spec.md) - 請求事件欄位要求、Request DSL（approve/reject）、異構端點的請求類型上下文留存及適配器實現要求\n6. [API 動作標準](api-action-spec.md) - OneBot12 標準 API 動作統一介面（使用者/群組/頻道/訊息管理/檔案含分片/元動作）\n7. [適配器標準化指南（總綱）](standardization-guide.md) - 標準化原則/工作流程/命名規則 + 互動元件標準（按鈕鍵盤/互動回調事件）與各平台映射"
+      "hash": "31a21c3aed5076cab328daf1146b7ff3",
+      "translation": "## 標準文件列表\n\n1. [會話類型標準](session-types.md) - ErisPulse 會話類型定義和映射規範\n2. [事件轉換標準](event-conversion.md) - 平台事件轉換規範、擴展命名規範、訊息段標準\n3. [API 回應標準](api-response.md) - 適配器 API 回應格式標準及擴展要求\n4. [發送方法規範](send-method-spec.md) - Send 類方法命名、參數規範及反向轉換要求\n5. [請求操作規範](request-action-spec.md) - 請求事件欄位要求、Request DSL（approve/reject）、異構端點的請求類型上下文留存及適配器實現要求\n6. [API 動作標準](api-action-spec.md) - OneBot12 標準 API 動作統一介面（使用者/群組/頻道/訊息管理/檔案含分片/元動作）\n7. [標準動作覆蓋對照](action-coverage.md) - 31 標準動作逐適配器覆蓋矩陣（N/P/U/?）、unsupported 摘要與簽名偏離註記\n8. [適配器標準化指南（總綱）](standardization-guide.md) - 標準化原則/工作流程/命名規則 + 互動元件標準（按鈕鍵盤/互動回調事件）與各平台映射"
     },
     {
       "hash": "305a62f045da78c28cfb14b8fa4afbc2",

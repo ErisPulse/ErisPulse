@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "hash": "b162197352f0e311ec2876d606145563",
+  "file_hash": "b162197352f0e311ec2876d606145563",
+  "translated_at": "2026-12-11T09:15:17.539375",
+  "target_lang": "en",
+  "chunks": [
+    {
+      "hash": "b2c9f0156ed0615e78d6691685afe987",
+      "translation": "# Best Practices for CLI Extensions\n\n> [!TIP]\n> **When to read this**: When your command is intended for public release or when maintaining backward compatibility of a published command. If you just want to get your command running first, see [Getting Started with CLI Extension Development](getting-started.md)."
+    },
+    {
+      "hash": "4a954ef7ed2d5d9b4fff077b3cb3cf94",
+      "translation": "## Compatibility First\n\nPublished command names, aliases, parameter names, and output structures are external contracts:\n\n- Command names and aliases are not changed or deleted; if a name needs to be changed, add a new command and retain the old name for a transitional version.\n- Parameters only add new ones without changing the semantics; new parameters are given default values so that old calls remain unchanged and usable.\n- The `--json` output structure only adds fields, without changing field names or types.\n- Behavior changes are introduced through new switches, without silently changing default behavior."
+    },
+    {
+      "hash": "8deb3cbb0154af84f92e654720759c01",
+      "translation": "## Testing Offline\n\nUnit tests disable real network requests, user config reading, and hard-coded real credentials. Command parameter registration and execution are purely local operations, allowing offline assertions:\n\n```python\nfrom argparse import ArgumentParser, Namespace\n\nfrom erispulse_cli_hello.command import HelloCommand\n\n\ndef test_metadata():\n    cmd = HelloCommand()\n    assert cmd.name == \"hello\"\n    assert cmd.description\n\n\ndef test_add_arguments():\n    parser = ArgumentParser()\n    HelloCommand().add_arguments(parser)\n    args = parser.parse_args([\"--name\", \"world\"])\n    assert args.name == \"world\"\n\n\ndef test_execute(capsys):\n    HelloCommand().execute(Namespace(name=\"world\"))\n    assert \"world\" in capsys.readouterr().out\n```\n\nBoth normal and exceptional paths are treated equally: missing parameters, invalid values, and uninstalled frameworks must all have assertions. Fix bugs only after having a failing test.\n\nManual preview scripts go into `tests/manual/`, excluded from CI by `collect_ignore` in conftest."
+    },
+    {
+      "hash": "9a41119fafb5659cab09532dfe5b36b4",
+      "translation": "## Entry Point Contract\n\nThe `entry-point` key matches the `name` of the command, with its value pointing to the actual class path. After renaming, first verify that the entry point is resolvable:\n\n```python\nimport importlib\n\nmodule, _, attr = \"erispulse_cli_hello.command:HelloCommand\".partition(\":\")\ncls = getattr(importlib.import_module(module), attr)\nassert cls.name == \"hello\"\n```"
+    },
+    {
+      "hash": "4045a304a95764c13ec8a6b6e0445100",
+      "translation": "## Version and Release\n\nThe version number is consistent in three places: `pyproject.toml`, the package's `__version__`, and `CHANGELOG.md`. The CHANGELOG records net differences, and entries for updates within the same theme are finalized as the final form.\n\nReleases are triggered via GitHub Release to PyPI (trusted publisher), without local uploads. Before the first release of a new package, a pending publisher must be configured on PyPI (the owner / repo / workflow name must match the repository)."
+    },
+    {
+      "hash": "fc6a1cb72e68a7e58469a76b3ef88c00",
+      "translation": "## Repository Access Control\n\nEach active repository must have lint + test + build gates, with the default branch CI green and blocking. The template repository already includes `.github/workflows/`; after renaming, you can continue using it as-is."
+    },
+    {
+      "hash": "bee5eebe3a8ef4e6aab395236fde40de",
+      "translation": "## Next Steps\n\n- Forgot the details about contracts and discovery mechanisms → [Core Concepts of CLI Extensions](core-concepts.md)\n- The process of publishing to the module store → [Publishing and Module Store Guide](../publishing.md)\n- Want to reference how official built-in commands are written → [CLI Reference](../../user-guide/cli-reference.md)"
+    }
+  ]
+}

@@ -169,6 +169,24 @@ WebSocket 连接、通信相关的异常。
 :attribute cooldown: 冷却时长（秒，进入冷却时提供）
 
 
+### `class FileError(ErisPulseError)`
+
+文件资源异常基类
+
+框架文件模型（``ErisPulse.Core.file`` / ``sdk.file``）相关的异常基类：
+文件写入失败、配额超限、校验和不匹配、下载失败、后端不可用等。
+
+
+### `class FileNotFoundError(FileError)`
+
+文件不存在
+
+按 file_id 解析失败（未登记 / 已被配额淘汰或过期清理），或上传源路径
+不存在时抛出。
+
+:attribute file_id: 查找的文件 ID 或源路径
+
+
 ### `class InteractionError(ErisPulseError)`
 
 交互会话异常基类

@@ -1089,6 +1089,67 @@ methods = get_platform_event_methods("telegram")
 
 > 各平台註冊的專有方法請參閱對應的 [平台文件](../platform-guide/)。
 
+## 事件附件直取
+
+使用者發送的圖片 / 语音 / 视频 / 文件，不需要自己遍歷消息段、區分 file_id 與 URL、再橋接下載。事件物件提供三件套：
+
+| 接口 | 返回 | 解析與 I/O |
+|------|------|------------|
+| `event.files` | 原始媒體段引用列表 | 零解析、零 I/O |
+| `await event.get_files(type="data")` | 全部附件項列表 | 首次解析並落盤為 `ep:` 資源，之後複用事件實例快取 |
+| `await event.get_file(type="data")` | 首個附件項；無媒體段返回 `None` | 與 `get_files` 共享快取 |
+
+```python
+from ErisPulse import sdk
+from ErisPulse.Core.Event import message, Event
+
+@message.on_message()
+async def handle_file(event: Event):
+    for seg in event.files:              # 原始媒體段引用，零解析零 I/O
+        sdk.logger.debug(seg["type"])
+
+    files = await event.get_files()      # 全部附件（字節內容）
+    for f in files:
+        if "error" in f:                 # 單段解析失敗不會影響其餘附件
+            sdk.logger.warning(f"附件解析失敗: {f['error']}")
+            continue
+        sdk.logger.info(f"{f['segment_type']} {f['name']}: {f['size']} 字節")
+
+    first = await event.get_file()               # 首個附件（無附件時 None）
+    paths = await event.get_files(type="path")   # 全部附件落盤為本地路徑
+    urls = await event.get_files(type="url")     # 全部附件的平台源 URL
+```
+
+框架收集 message 頂層的 `image` / `audio` / `video` / `file` 媒體段，逐段按來源解析並存入框架文件後端（內容尋址，`sdk.file`）：
+
+| 段來源 | 解析方式 |
+|--------|---------|
+| `data.file_id` 為 `ep:` 前綴 | 框架文件後端（`sdk.file`）解析，跨適配器可用 |
+| `data.file_id` 為平台 id | 本事件適配器 `adapter.Api.get_file`；失敗時回退段內自帶的 http(s) 源 URL（`data.url` / `data.file`），仍失敗（如無段內 URL）該項標 `error` |
+| `data.file` 為 bytes | 直接儲存 |
+| `data.file` 為本地路徑 | 讀取後儲存 |
+| `data.file` 為 URL | 經框架 HTTP 客戶端下載後儲存 |
+
+每個附件項恆含 `segment_type` / `name` / `file_id`（恆為 `ep:` 規範 id）/ `source_file_id`（平台原始 id，無則空字串）/ `sha256` / `size`，並按 `type` 附載荷之一：
+
+| type | 附加载荷 | 說明 |
+|------|---------|------|
+| `data`（預設） | `data`（bytes） | 附件字節內容 |
+| `path` | `path` | 框架文件後端的本地路徑 |
+| `url` | `url` | 平台源 URL；該段無平台源 URL 時以 `error` 留痕 |
+| `ref` | 無 | 僅 id / 元數據 / `size` / `sha256`，不攜帶載荷 |
+
+解析失敗的項以 `error`（str）留痕，**不會炸掉整批**；事件無媒體段時 `get_files()` 返回空列表、`get_file()` 返回 `None`。同一事件實例的解析結果快取複用，重複呼叫不重複下載。
+
+`inbound_pin = true` 時為「到達預取」：事件構造時若存在運行中事件迴圈，即後台解析全部媒體段並存入框架文件後端；`get_files` / `get_file` 优先等待該預取任務（共享結果，不重複下載），預取失敗的段在首次消費時按需重試一次。預設關閉，關閉時在消費時按需解析。
+
+```toml
+[ErisPulse.file]
+inbound_pin = true   # 入站媒體到達預取：事件構造時後台解析並落盤，簽發 ep: file_id
+```
+
+> 文件後端的配額 / TTL / 目錄配置見 [配置指南](../user-guide/configuration.md)。
+
 ## 事件處理最佳實踐
 
 ### 1. 錯誤處理

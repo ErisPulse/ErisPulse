@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "hash": "c0e56c55439f14d6f2f9857c0871d98d",
+  "file_hash": "c0e56c55439f14d6f2f9857c0871d98d",
+  "translated_at": "2026-12-11T09:24:32.299067",
+  "target_lang": "ru",
+  "chunks": [
+    {
+      "hash": "cbd4406ec4d57a581157c7a974596113",
+      "translation": "# Введение в разработку расширений CLI\n\n> [!TIP]\n> **Когда нужно читать эту статью**: если вы хотите добавить подкоманду в `epsdk` (управление проектом, генератор шаблонов, инструмент диагностики, публикации), чтобы она появлялась в справке при установке пакета. Если вы хотите использовать существующие команды, пропустите эту статью и ознакомьтесь с [справочником CLI](../../user-guide/cli-reference.md).\n\nСледуя этой инструкции, вы получите внешнюю команду `epsdk <ваша команда>`."
+    },
+    {
+      "hash": "37912322c867e17c78f348d2f437f6ff",
+      "translation": "## Генерация с помощью epsdk create\n\nСредство генерации шаблонов SDK создает структуру, соответствующую шаблонному репозиторию (подкласс Command, объявление точки входа, скрипты для автономного тестирования и ручного предварительного просмотра):\n\n```bash\nepsdk create cli -n MyCommand\n```\n\nВ интерактивном режиме `epsdk create` выберите `3. CLI` — это эквивалентно. В результате будет создан каталог `MyCommand/`, реализация команды находится в `src/erispulse_my_command/command.py`, в `pyproject.toml` уже объявлены точки входа `erispulse.cli.commands`; замените имена команды и пути классов, как указано ниже."
+    },
+    {
+      "hash": "43af9f2a93fc4dd326505cf25029679c",
+      "translation": "## Начало с шаблона\n\n```bash\ngit clone https://github.com/ErisPulse/ErisPulse-CliTemplate.git my-cli\ncd my-cli\n```\n\nСтруктура шаблона:\n\n```\nmy-cli/\n├── pyproject.toml                          # entry-points组 erispulse.cli.commands\n├── src/erispulse_cli_template/\n│   ├── __init__.py                         # __version__\n│   └── command.py                          # DemoCommand(Command)\n└── tests/\n    ├── test_command.py                     # Автономные тесты\n    └── manual/preview.py                   # Локальный предварительный просмотр, не зависит от сканирования точек входа\n```"
+    },
+    {
+      "hash": "ee771ad8d3d6c20197e6578f819c52b2",
+      "translation": "## Список замен\n\n| Место | Значение шаблона | Заменить на |\n|---|---|---|\n| Директория пакета / `name` в `pyproject.toml` | `erispulse_cli_template` / `ErisPulse-CliTemplate` | Ваше имя пакета |\n| Имя класса команды `name` | `demo` | Ваше имя подкоманды |\n| `aliases` | `[\"dm\"]` | Ваши сокращения |\n| Ключ и значение entry-point в `pyproject.toml` | `demo = \"erispulse_cli_template.command:DemoCommand\"` | Ссылка на ваш класс |"
+    },
+    {
+      "hash": "c379be3801c66720e5f1918439e8a79b",
+      "translation": "## Реализация команды\n\nМетод `add_arguments` только регистрирует параметры, а `execute` только выполняет, оба метода синхронные:\n\n```python\nfrom argparse import ArgumentParser, Namespace\n\nfrom ErisPulse.CLI.base import Command\n\n\nclass HelloCommand(Command):\n    name = \"hello\"\n    description = \"Вывести приветствие\"\n    aliases = [\"hi\"]\n    category = \"misc\"\n\n    def add_arguments(self, parser: ArgumentParser) -> None:\n        parser.add_argument(\"--name\", default=\"ErisPulse\", help=\"Имя\")\n\n    def execute(self, args: Namespace) -> None:\n        print(f\"Привет, {args.name}\")\n```"
+    },
+    {
+      "hash": "efe344cedcd81989e7a538c4bcc21375",
+      "translation": "## Объявление точки входа\n\n```toml\n[project.entry-points.\"erispulse.cli.commands\"]\nhello = \"erispulse_cli_hello.command:HelloCommand\"\n```\n\nТочка входа может указывать на подкласс `Command`, а также на модуль с несколькими подклассами `Command` — в последнем случае все подклассы внутри модуля будут зарегистрированы по очереди."
+    },
+    {
+      "hash": "1289224f4c0f3e878ef5101053f10008",
+      "translation": "## Установка и проверка\n\n```bash\npip install -e .\nepsdk hello --name Мир\nepsdk hi --name Мир\nepsdk --help\n```\n\nСправка группируется по `category`, и ваша команда появится в соответствующей группе."
+    },
+    {
+      "hash": "c2464f307b9cace302754785a4af8d74",
+      "translation": "## Локальный просмотр\n\nМожно просматривать команду без установки пакета (встроен в шаблон, это ручной скрипт, не входит в CI):\n\n```bash\nPYTHONPATH=src python tests/manual/preview.py hello --name Мир\nPYTHONPATH=src python tests/manual/preview.py hello --help\n```"
+    },
+    {
+      "hash": "c701bf631957abcc0fbc9710e3cd088a",
+      "translation": "## Дальнейшие шаги\n\n- Хотите разобраться в значениях `category`, механизме обнаружения, зависимостях и fallback для i18n → [Основные понятия расширений CLI](core-concepts.md)\n- Команда будет опубликована для использования другими → [Лучшие практики расширений CLI](best-practices.md)\n- Хотите узнать, как использовать существующие команды → [Справочник CLI](../../user-guide/cli-reference.md)"
+    }
+  ]
+}

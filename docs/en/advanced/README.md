@@ -1,67 +1,71 @@
 # Advanced Topics
 
-This directory contains advanced topics of the ErisPulse framework—deep capabilities such as permission control, canary release, multi-round interaction, and storage backends—each addressing a specific category of problems.
+This directory contains advanced topics of the ErisPulse framework — deep capabilities such as permission control, gray release, multi-turn interaction, storage backends, and more. Each article addresses a specific problem.
 
 > [!NOTE]
-> All topics in this directory are **on-demand reference documents**—please first read the five core L1 articles in the homepage, and then refer to this directory when encountering corresponding needs. Each article begins with a note indicating "When you need to read this article."
+> All topics in this directory are **on-demand reference materials** — please first read the five core Level-1 articles in the home page, and then refer to this directory when you encounter corresponding requirements. Each article starts with a note indicating "when you need to read this article."
 
-## Four Essential L2 Articles
+> [!TIP]
+> This directory explains **how to use framework capabilities and how they work internally**. To **develop extensions** (modules / adapters / storage drivers / CLI commands), please refer to the [Developer Guide](../developer-guide/README.md).
 
-The following four articles are essential for writing production-grade modules. It is recommended to read them thoroughly before working on complex modules (consistent with the guidance on the documentation homepage):
+## L2 Core Four Articles
 
-- [Scope](scope.md) - Three-dimensional scope control: module availability / event access / outbound action restrictions (including method-level granular rules and binding inheritance merge)
+These four articles are essential for writing production-grade modules. It is recommended to read them thoroughly before working on complex modules (consistent with the home page documentation):
+
+- [Scopes](scope.md) - Three-dimensional scope control: module availability / event entry / outbound action restriction (including method-level fine-grained rules and binding inheritance merge)
 - [Ownership (owner) System](ownership.md) - Resource ownership and automatic cleanup: owner context mechanism, full view of owned resources, unload cleanup sequence, hot reload boundaries, and design boundaries
-- [Lifecycle Management](lifecycle.md) - Lifecycle event system: what each module / adapter should do when loading, unloading, reloading, or disabling
+- [Lifecycle Management](lifecycle.md) - Lifecycle event system: what to do when modules/adapters are loaded, unloaded, reloaded, or disabled
 - [Interaction Session System](interaction.md) - wait_reply / session timers / multi-path waiting / session mutual exclusion leases / inbox / message transactions / link tracing
 
-## Grouped by Scenario
+## By Scenario Grouping
 
-The grouping follows the same criteria as the "Deep Understanding of Principles" section on the documentation homepage; the first article in each group notes "what pitfalls you'll hit without understanding it."
+Grouped consistently with the "Deep Understanding of Principles" section in the home page, the first article in each group is marked with "what pitfalls you'll encounter if you don't understand this."
 
-**Running & Startup** —— Without understanding the startup chain (Finder / Loader / Manager / Router), you can only stare helplessly at the logs when module loading fails.
+**Runtime Startup** — Without understanding the startup chain (Finder / Loader / Manager / Router), you'll be left staring helplessly at logs when module loading fails.
 
-- [Startup Process and Manual Control](startup.md) - Breakdown of the startup chain (Finder/Loader/Manager/Router) and a full manual startup
-- [Lazy Loading System](lazy-loading.md) - How the lazy-loading module system works, its configuration, and event-driven lazy activation (activate_on)
+- [Startup Process and Manual Control](startup.md) - Breakdown of the startup chain (Finder/Loader/Manager/Router) and manual full startup
+- [Lazy Loading System](lazy-loading.md) - Working principles, configuration, and event-driven lazy activation (activate_on) of the lazy loading module system
 
-**Communication & Connection** —— Without understanding the service contract (`meta.services`) whitelist, cross-module `module.call` calls will be rejected by `ServiceNotProvidedError` and you won't know why.
+**Communication Connection** — Without understanding the service contract (`meta.services`) whitelist, cross-module `module.call` will be rejected by `ServiceNotProvidedError` and you won't know why.
 
-- [Inter-Module Communication](module-communication.md) - RPC protocolization (module.call), service contracts and directory, directed events, cold-start replay, and event idempotent deduplication
-- [Connection Pools and Broadcasting](connections.md) - Connection registry: broadcasting, group subscription, cross-module passing and reuse, connection pool inspection
-- [Router Manager](router.md) - HTTP and WebSocket route management (including single-parameter registration and tuple response conventions)
+- [Inter-Module Communication](module-communication.md) - RPC protocolization (`module.call`), service contracts and directories, directed events, cold-start replay, event idempotency deduplication
+- [Connection Pool and Broadcast](connections.md) - Connection registry: broadcast, grouped subscription, cross-module passing and reuse, connection pool inspection
+- [Router Manager](router.md) - HTTP and WebSocket routing management (including single-argument registration, tuple response conventions)
 
-**Data Storage** —— Without understanding the semantics of the connection-failure cooldown period, database instability will lead you to misjudge that "the framework is down" (in fact it fails fast and automatically reconnects after the cooldown).
+**Data Storage** — Without understanding the semantics of the connection failure cooldown period, you might mistakenly conclude that the framework is broken during database instability (it's actually fast failure followed by automatic reconnection after cooldown).
 
-- [Storage Backends](storage-backends.md) - Selection, configuration, and switching of the sqlite / mysql / postgres async native storage backends
-- [SQL Query Builder](sql-builder.md) - A general-purpose SQL chained query builder and storage backend abstraction
+- [Storage Backends](storage-backends.md) - Selecting, configuring, and switching asynchronous native storage backends: sqlite / mysql / postgres
+- [SQL Query Builder](sql-builder.md) - General SQL chainable query builder and storage backend abstraction
 - [Network Client](client.md) - Unified HTTP request client
+- Write your own storage backend → [Getting Started with Storage Driver Development](../developer-guide/drivers/getting-started.md)
 
-**Messaging & Conversation** —— Without understanding the conversation mutual-exclusion lease, two modules waiting for the same user's reply at the same time will kick each other off.
+**Message Conversation** — Without understanding session mutual exclusion leases, two modules waiting for the same user's reply will kick each other out.
 
-- [Conversation Multi-Turn Dialogue](conversation.md) - Interaction methods for multi-turn conversation context
-- [Conversation Inbox](transcript.md) - Automatic message recording: retention policy knobs, runtime override APIs, and risk/audit considerations
-- [MessageBuilder in Detail](message-builder.md) - Dual-mode usage of the OneBot12 message segment builder
+- [Conversation Multi-Turn Dialogue](conversation.md) - Interaction methods for multi-turn dialogue context
+- [Session Inbox](transcript.md) - Automatic message logging: retention policy knobs, runtime override APIs, and risk/audit
+- [MessageBuilder Deep Dive](message-builder.md) - Dual-mode usage of OneBot12 message segment builder
 - [Internationalization (i18n)](i18n.md) - Multi-language support, translation registration, and language detection
 
-**Shadow & Canary** —— Promoting early without understanding the five isolation gates will let the shadow's outbound messages spill over to real users.
+**Gray Shadow** — Without understanding the five isolation gates, prematurely promoting a shadow module may leak its outbound messages to real users.
 
-- [Shadow Modules and Canary Promotion](shadow.md) - Independent-owner parallel trial runs of new module versions: outbound interception accounting, behavior diff comparison, promote-to-production, and rollback on failure
+- [Shadow Modules and Gray Promotion](shadow.md) - Parallel trial run of new module versions under an independent owner: outbound interception and accounting, behavior diff comparison, promote promotion and rollback on failure
 
-**Performance & Observability** —— If your only response to problems is restarting without looking at metrics, you're flying blind.
+**Performance and Observability** — If you only restart when problems arise and don't check metrics, it's like flying blind.
 
-- [Performance Benchmarks and Tuning](performance.md) - Measured benchmark figures (including NoneBot2 comparisons), how to run benchmarks yourself and compare regressions, tuning essentials, and memory diagnostics
-- [runtime Toolkit](runtime.md) - Quick reference for the `ErisPulse.runtime` aggregated export layer: ownership, background tasks, event context, memory snapshots, dict parsing, and troubleshooting diagnostics
+- [Performance Benchmarking and Tuning](performance.md) - Measured benchmark numbers (including NoneBot2 comparison), self-running benchmarks and regression comparison methods, tuning tips, memory diagnostics
+- [Runtime Toolbelt](runtime.md) - `ErisPulse.runtime` aggregated export layer quick reference: ownership, background tasks, event context, memory snapshots, dict parsing, troubleshooting diagnostics
 
-**Exceptions & Standards Reference**
+**Exception and Specification Reference**
 
-- [Exception System and Catching Guide](errors.md) - All framework exception types, where they occur, and recommendations for catching them
+- [Exception System and Handling Guide](errors.md) - Framework exception types, occurrence locations, and handling suggestions
 - [Session Type System](../standards/session-types.md) - Session type definitions, mappings, and custom type registration
 
 > [!NOTE]
-> Documentation for **third-party ecosystem modules** such as Dashboard window registration and Takumi image rendering has been migrated to the [Ecosystem Modules](../ecosystem/README.md) directory.
+> Documentation for **third-party ecosystem modules** such as Dashboard view registration and Takumi image rendering has been moved to the [Ecosystem Modules](../ecosystem/README.md) directory.
 
-## Intended Audience
+## Target Audience
 
-These documents are suitable for the following types of developers:
+These documents are suitable for the following developers:
 
 - Developers who are already familiar with the basic features of ErisPulse
 - Developers who need to deeply understand the internal mechanisms of the framework

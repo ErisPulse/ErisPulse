@@ -46,9 +46,9 @@ data = await resp.json()
 #### 方法列表
 
 
-##### `__init__(response)`
+##### `__init__(response: Any) -> None`
 
-- **response** (`object`): 底层框架 Response 对象
+- **response** (`Any`): 底层框架 Response 对象
 
 ---
 
@@ -125,6 +125,55 @@ Content-Type 值
 ---
 
 
+##### `async _eager_read() -> None`
+
+**内部方法** 预读响应体入缓存（不重复读取）
+
+---
+
+
+##### `async text(encoding: str | None = None) -> str`
+
+解码响应体为文本
+
+- **encoding** (`str | None`): 指定编码；缺省用响应自身编码，再缺省 utf-8
+
+**返回值** (`str`): 响应体文本
+
+---
+
+
+##### `async json(**kwargs: Any) -> Any`
+
+解析响应体为 JSON
+
+- **kwargs** (`Any`): 透传 json.loads 的关键字参数
+
+**返回值** (`Any`): 解析结果
+
+---
+
+
+##### `async __aenter__() -> HttpResponse`
+
+异步上下文入口
+
+**返回值** (`HttpResponse`): 自身
+
+---
+
+
+##### `async __aexit__(*args: Any) -> None`
+
+异步上下文出口：释放底层响应连接（幂等）
+
+- **args** (`Any`): 上下文异常信息（不使用）
+
+**返回值** (`None`): 无返回值
+
+---
+
+
 ### `class ClientWebSocket(BaseClientWebSocket)`
 
 客户端 WebSocket 连接 (基于 aiohttp)
@@ -149,9 +198,9 @@ async for text in ws.iter_text():
 #### 方法列表
 
 
-##### `__init__(ws)`
+##### `__init__(ws: Any) -> None`
 
-- **ws** (`aiohttp.ClientWebSocketResponse`): 底层 aiohttp WS 对象
+- **ws** (`Any`): 底层 aiohttp WS 对象
 
 ---
 
@@ -171,6 +220,10 @@ async for text in ws.iter_text():
 
 - **data** (`str`): 文本内容
 
+**返回值** (`None`): 无返回值
+
+**异常**: `WebSocketError` - 连接已关闭
+
 ---
 
 
@@ -179,6 +232,10 @@ async for text in ws.iter_text():
 发送二进制消息
 
 - **data** (`bytes`): 二进制内容
+
+**返回值** (`None`): 无返回值
+
+**异常**: `WebSocketError` - 连接已关闭
 
 ---
 
@@ -190,14 +247,21 @@ async for text in ws.iter_text():
 - **data** (`Any`): 要序列化的数据
 - **mode** (`str`): 发送模式 ("text" 或 "binary") (默认: "text")
 
+**返回值** (`None`): 无返回值
+
+**异常**: `WebSocketError` - 连接已关闭
+
 ---
 
 
-##### `_convert_ws_msg(msg) -> WSMessage`
+##### `_convert_ws_msg(msg: Any) -> WSMessage`
 
 转换 aiohttp WSMessage 为 ErisPulse WSMessage
 
 **内部方法**
+- **msg** (`Any`): aiohttp WSMessage
+
+**返回值** (`WSMessage`): 统一消息对象
 
 ---
 
@@ -296,7 +360,7 @@ await ws.send_text("Hello")
 #### 方法列表
 
 
-##### `__init__(*, timeout: float | None = None, connect_timeout: float | None = None, max_retries: int | None = None, retry_delay: float | None = None, headers: dict[str, str] | None = None, user_agent: str | None = None, proxy: str | None = None)`
+##### `__init__(*, timeout: float | None = None, connect_timeout: float | None = None, max_retries: int | None = None, retry_delay: float | None = None, headers: dict[str, str] | None = None, user_agent: str | None = None, proxy: str | None = None) -> None`
 
 - **timeout** (`float | None`): 请求总超时 (秒) (默认: 30)
 - **connect_timeout** (`float | None`): 连接超时 (秒) (默认: 10)
@@ -316,7 +380,16 @@ await ws.send_text("Hello")
 ---
 
 
-##### `_build_form_data(data: Any, files: dict[str, Any])`
+##### `async close() -> None`
+
+关闭 HTTP 与 WebSocket 会话并清空引用（幂等）
+
+**返回值** (`None`): 无返回值
+
+---
+
+
+##### `_build_form_data(data: Any, files: dict[str, Any]) -> Any`
 
 从 data 和 files 构建 multipart/form-data 请求体
 
@@ -491,6 +564,26 @@ resp = await client.post("https://httpbin.org/post", json={"key": "value"})
 ##### `reset_stats() -> None`
 
 重置统计数据
+
+---
+
+
+##### `async __aenter__() -> Client`
+
+异步上下文入口
+
+**返回值** (`Client`): 自身
+
+---
+
+
+##### `async __aexit__(*args: Any) -> None`
+
+异步上下文出口：关闭会话
+
+- **args** (`Any`): 上下文异常信息（不使用）
+
+**返回值** (`None`): 无返回值
 
 ---
 

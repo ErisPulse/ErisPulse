@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "hash": "c0e56c55439f14d6f2f9857c0871d98d",
+  "file_hash": "c0e56c55439f14d6f2f9857c0871d98d",
+  "translated_at": "2026-12-11T09:19:21.377400",
+  "target_lang": "zh-TW",
+  "chunks": [
+    {
+      "hash": "cbd4406ec4d57a581157c7a974596113",
+      "translation": "# CLI 扩展開發入門\n\n> [!TIP]  \n> **何時需要閱讀本文**：當你想要為 `epsdk` 加入一個子命令（專案運維、腳手架、診斷、發布工具），並在安裝套件後即可出現在幫助訊息中。若只想使用現有的命令則可跳過，請參考[CLI 參考](../../user-guide/cli-reference.md)。\n\n依照本文完成後，你將會得到一個可用的外部命令 `epsdk <你的命令>`。"
+    },
+    {
+      "hash": "37912322c867e17c78f348d2f437f6ff",
+      "translation": "## 使用 epsdk create 生成\n\nSDK 腳手架會直接生成與模板倉庫相同標準的骨架（Command 子類、入口點聲明、離線測試與手動預覽腳本）：\n\n```bash\nepsdk create cli -n MyCommand\n```\n\n互動模式下，使用 `epsdk create` 選擇 `3. CLI` 等效。生成的目錄為 `MyCommand/`，命令實現在 `src/erispulse_my_command/command.py`，`pyproject.toml` 已聲明 `erispulse.cli.commands` 入口點；按下文的重命名清單替換命令名與類路徑即可。"
+    },
+    {
+      "hash": "43af9f2a93fc4dd326505cf25029679c",
+      "translation": "## 從模板開始\n\n```bash\ngit clone https://github.com/ErisPulse/ErisPulse-CliTemplate.git my-cli\ncd my-cli\n```\n\n骨架結構：\n\n```\nmy-cli/\n├── pyproject.toml                          # entry-points 組 erispulse.cli.commands\n├── src/erispulse_cli_template/\n│   ├── __init__.py                         # __version__\n│   └── command.py                          # DemoCommand(Command)\n└── tests/\n    ├── test_command.py                     # 離線單元測試\n    └── manual/preview.py                   # 本地預覽，不依賴入口點掃描\n```"
+    },
+    {
+      "hash": "ee771ad8d3d6c20197e6578f819c52b2",
+      "translation": "## 改名清單\n\n| 位置 | 模板值 | 改成 |\n|---|---|---|\n| 包目錄 / `pyproject.toml` 的 `name` | `erispulse_cli_template` / `ErisPulse-CliTemplate` | 你的套件名 |\n| 命令類別 `name` | `demo` | 你的子命令名 |\n| `aliases` | `[\"dm\"]` | 你的簡寫 |\n| `pyproject.toml` entry-point 鍵與值 | `demo = \"erispulse_cli_template.command:DemoCommand\"` | 指向你的類別 |"
+    },
+    {
+      "hash": "c379be3801c66720e5f1918439e8a79b",
+      "translation": "## 實現命令\n\n`add_arguments` 僅註冊參數，`execute` 僅執行，兩者都是同步方法：\n\n```python\nfrom argparse import ArgumentParser, Namespace\n\nfrom ErisPulse.CLI.base import Command\n\n\nclass HelloCommand(Command):\n    name = \"hello\"\n    description = \"打印問候\"\n    aliases = [\"hi\"]\n    category = \"misc\"\n\n    def add_arguments(self, parser: ArgumentParser) -> None:\n        parser.add_argument(\"--name\", default=\"ErisPulse\", help=\"稱呼\")\n\n    def execute(self, args: Namespace) -> None:\n        print(f\"你好，{args.name}\")\n```"
+    },
+    {
+      "hash": "efe344cedcd81989e7a538c4bcc21375",
+      "translation": "## 聲明入口點\n\n```toml\n[project.entry-points.\"erispulse.cli.commands\"]\nhello = \"erispulse_cli_hello.command:HelloCommand\"\n```\n\n入口點可以指向 `Command` 子類，也可以指向包含多個 `Command` 子類的模組——後者會將模組內的所有子類逐一註冊。"
+    },
+    {
+      "hash": "1289224f4c0f3e878ef5101053f10008",
+      "translation": "## 安裝並驗證\n\n```bash\npip install -e .\nepsdk hello --name 世界\nepsdk hi --name 世界\nepsdk --help\n```\n\n幫助主表會依 `category` 分類，你的指令會出現在對應的分類下。"
+    },
+    {
+      "hash": "c2464f307b9cace302754785a4af8d74",
+      "translation": "## 本地預覽\n\n不裝包也能看命令樣式（模板內建，屬手動腳本，不進 CI）：\n\n```bash\nPYTHONPATH=src python tests/manual/preview.py hello --name 世界\nPYTHONPATH=src python tests/manual/preview.py hello --help\n```"
+    },
+    {
+      "hash": "c701bf631957abcc0fbc9710e3cd088a",
+      "translation": "## 下一步\n\n- 想搞清 category 取值、發現機制、軟依賴與 i18n 回落 → [CLI 扩展核心概念](core-concepts.md)\n- 命令要發布給別人用 → [CLI 扩展最佳實踐](best-practices.md)\n- 只想查現有命令怎麼用 → [CLI 參考](../../user-guide/cli-reference.md)"
+    }
+  ]
+}

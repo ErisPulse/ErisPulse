@@ -78,7 +78,7 @@ ErisPulse 标准 API 动作 DSL 模块
 
 与 SendDSL（消息发送）、RequestDSL（请求操作）并行。覆盖 OneBot12 标准
 动作中的用户 / 群组 / 频道（Guild）/ 消息管理 / 元（Meta）常规接口，以及
-文件资源动作（upload_file / get_file / 分片，见方法 docstring 降级说明）；
+文件资源动作（upload_file / get_file 框架默认可用，分片委托适配器实现）；
 唯一例外是 ``send_message``——由 ``SendDSL.Raw_ob12`` 承担，不在本类重复。
 
 > **提示**
@@ -178,7 +178,7 @@ secret / authorization / credential / api_key 等）时值以掩码替换。
 ---
 
 
-##### `async _api_call(action: str, **params: Any) -> dict[str, Any]`
+##### `async _api_call(action: str, *, _default: 'Callable[[dict[str, Any]], Awaitable[dict[str, Any]]] | None' = None, **params: Any) -> dict[str, Any]`
 
 **内部方法**
 API 动作统一授权入口
@@ -187,9 +187,12 @@ API 动作统一授权入口
 模块被限制时直接返回标准拒绝响应，不发起网络请求；
 owner 为空（框架层调用）或未配置限制时正常委托 ``call_api``。
 name 传标准动作名，支持动作级细粒度规则（如仅放行 get_* 查询类）。
+传入 ``_default`` 时以框架默认实现替代 ``call_api``（授权 / 影子
+拦截 / 观测事件路径不变）。
 调用完成（含拒绝与失败）后发射 ``api.call`` 生命周期事件。
 
 - **action** (`OneBot12`): 标准动作名或平台扩展动作名
+- **_default**: 框架默认实现（接收合并后的参数字典，返回标准响应）
 - **params**: 动作参数（已合并 api_context）
 
 **返回值**: 标准 API 响应
@@ -591,9 +594,12 @@ await adapter.myplatform.Api.delete_message("msg_123456")
 
 ##### `async upload_file(*, type: str, name: str, url: str | None = None, path: str | None = None, data: bytes | None = None, headers: dict[str, str] | None = None, sha256: str | None = None) -> dict[str, Any]`
 
-上传文件到平台资源库（OB12 文件资源模型）
+上传文件到资源库（OB12 文件资源模型）
 
-默认委托适配器的文件资源实现；框架尚无统一默认文件后端，未支持动作返回 10002。
+先透传适配器实现；适配器返回 ``10002 Unsupported Action`` 时由框架
+默认文件后端（``sdk.file``）兜底存储，返回 ``ep:<sha256>`` 形态的
+file_id（同内容同 id）。无需任何能力声明标记。
+``ErisPulse.file.enabled = false`` 时仅透传适配器。
 
 - **type**: 上传方式（``url`` / ``path`` / ``data``）
 - **name**: 文件名（如 ``foo.jpg``）
@@ -617,14 +623,17 @@ file_id = result["data"]["file_id"]
 
 ##### `async get_file(file_id: str, type: str = 'url') -> dict[str, Any]`
 
-从平台资源库获取文件（OB12 文件资源模型）
+从资源库获取文件（OB12 文件资源模型）
 
-由产生 file_id 的实现解析；不支持动作返回 10002，不支持指定获取方式返回 10004。
+``ep:`` 前缀的框架 file_id 由框架默认文件后端解析（不论当前适配器）；
+平台原生 id 透传产生它的适配器实现，适配器不支持时返回 10002
+（框架无法解析平台 id，不兜底）。不支持指定获取方式时返回 10004
+（不产出不可访问的 URL / 路径；框架本地后端支持 ``path`` / ``data``）。
 
 - **file_id**: 文件 ID
 - **type**: 获取方式（``url`` / ``path`` / ``data``），默认 ``url``
 
-**返回值**: 标准响应，data 包含 name / url 或 path 或 data
+**返回值**: 标准响应，data 包含 name / sha256 / url 或 path 或 data
 
 **示例**:
 
@@ -636,9 +645,35 @@ download_url = result["data"]["url"]
 ---
 
 
+##### `async _upload_file_default(params: dict[str, Any]) -> dict[str, Any]`
+
+**内部方法**
+upload_file 的框架默认实现（FileManager 存储，签发 ep: file_id）
+
+- **params**: 动作参数（type / name / url / path / data / headers / sha256）
+
+**返回值**: 标准响应；参数错误 10001，存储失败 34600
+
+---
+
+
+##### `async _get_file_default(params: dict[str, Any]) -> dict[str, Any]`
+
+**内部方法**
+get_file 的框架默认实现（ep: file_id 由 FileManager 解析）
+
+- **params**: 动作参数（file_id / type）
+
+**返回值**: 标准响应；后端禁用 10002，获取方式不支持 10004，
+
+    文件不存在 10001，解析失败 34600
+
+---
+
+
 ##### `async upload_file_fragmented_prepare(name: str, total_size: int) -> dict[str, Any]`
 
-分片上传 · 准备阶段（OB12 文件资源模型，委托适配器实现）
+分片上传 · 准备阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
 分片上传三步：``prepare`` → ``transfer``（循环，逐片调用）→ ``finish``。
 本方法为第一阶段，创建传输会话并返回 ``file_id``（后续阶段使用）。
@@ -660,7 +695,7 @@ file_id = r["data"]["file_id"]
 
 ##### `async upload_file_fragmented_transfer(file_id: str, offset: int, data: bytes) -> dict[str, Any]`
 
-分片上传 · 传输阶段（OB12 文件资源模型，委托适配器实现）
+分片上传 · 传输阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
 将文件按字节偏移逐片写入：``offset`` 从 0 开始，每片长度为 ``len(data)``。
 
@@ -682,7 +717,7 @@ await adapter.Api.upload_file_fragmented_transfer(file_id, len(chunk), next_chun
 
 ##### `async upload_file_fragmented_finish(file_id: str, sha256: str) -> dict[str, Any]`
 
-分片上传 · 完成阶段（OB12 文件资源模型，委托适配器实现）
+分片上传 · 完成阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
 - **file_id** (`prepare`): 阶段返回的文件 ID
 - **sha256**: **整个文件**的 SHA256（全小写十六进制）
@@ -700,7 +735,7 @@ await adapter.Api.upload_file_fragmented_finish(file_id, sha256_hex)
 
 ##### `async get_file_fragmented_prepare(file_id: str) -> dict[str, Any]`
 
-分片下载 · 准备阶段（OB12 文件资源模型，委托适配器实现）
+分片下载 · 准备阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
 分片下载两步：``prepare``（获取文件元信息）→ ``transfer``（循环取片）。
 
@@ -720,7 +755,7 @@ meta = r["data"]
 
 ##### `async get_file_fragmented_transfer(file_id: str, offset: int, size: int) -> dict[str, Any]`
 
-分片下载 · 传输阶段（OB12 文件资源模型，委托适配器实现）
+分片下载 · 传输阶段（OB12 文件资源模型，10002 时框架默认实现兜底）
 
 按 ``offset`` 取一片，``size`` 为本次请求的字节数（最后一片可小于 size）。
 
@@ -737,6 +772,20 @@ while offset < total_size:
     r = await adapter.Api.get_file_fragmented_transfer(file_id, offset, 65536)
     offset += len(r["data"]["data"])
 ```
+
+---
+
+
+##### `async _upload_file_fragmented_default(params: 'dict[str, Any]') -> 'dict[str, Any]'`
+
+**内部方法** 分片上传的框架默认实现（会话缓冲 + 内容寻址存储）
+
+---
+
+
+##### `async _get_file_fragmented_default(params: 'dict[str, Any]') -> 'dict[str, Any]'`
+
+**内部方法** 分片下载的框架默认实现（仅解析框架 ep: id）
 
 ---
 

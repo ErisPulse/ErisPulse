@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "hash": "41e5ec979a0f90a031fe870999ea759b",
+  "file_hash": "41e5ec979a0f90a031fe870999ea759b",
+  "translated_at": "2026-12-11T09:19:27.601084",
+  "target_lang": "zh-TW",
+  "chunks": [
+    {
+      "hash": "49df51899d6f2c21e8752dd75c015349",
+      "translation": "# 儲存驅動最佳實踐\n\n> [!TIP]\n> **何時需要閱讀本文**：當你的驅動要發布給他人使用，或是 CI 紅燈、真機行為與預期不符時。若只想先讓驅動跑通，請先閱讀[驅動開發入門](getting-started.md)。"
+    },
+    {
+      "hash": "d7c6b6384a4238a06acd8853c9622bc7",
+      "translation": "## 測試離線\n\n單元測試禁用真實資料庫連接、禁用真實網路請求、禁用讀取使用者 config。註冊與宣告是純記憶體行為，可離線斷言：\n\n```python\nimport importlib\n\nimport erispulse_storage_mydb  # 導入即註冊\n\nstorage_mod = importlib.import_module(\"ErisPulse.Core.storage\")\n\n\ndef test_registered():\n    assert \"mydb\" in storage_mod.get_registered_backends()\n\n\ndef test_config_defaults():\n    from erispulse_storage_mydb import MyConfig\n\n    cfg = MyConfig()\n    assert cfg.host == \"127.0.0.1\"\n```\n\n`ErisPulse.Core.storage` 屬性被單例遮蔽，要取得真實子模組須使用 `importlib.import_module`。\n\n異常路徑與正常路徑同等對待：連線失敗、驅動遺失、未註冊後端都要有斷言。修 bug 先有紅測試。"
+    },
+    {
+      "hash": "7c13ab96bb3a6818f71a6032fd5e7e03",
+      "translation": "## 真機驗證\n\n真機腳本放入 `tests/manual/`，由 `conftest` 的 `collect_ignore` 排除，不進入 CI：\n\n```\ntests/\n├── conftest.py          # collect_ignore = [\"manual\"]\n├── test_driver.py       # 離線\n└── manual/\n    └── verify_mydb.py   # 真機：建表 / 讀寫 / 事務 / 斷連冷卻\n```\n\n真機至少需覆蓋：KV 讀寫、表查詢、事務提交與回滾、斷連後快速失敗與冷卻恢復。"
+    },
+    {
+      "hash": "346e9f8bd4a434fc1bd9f0f25156b4ab",
+      "translation": "## 依賴與相容\n\n- 聲明 `ErisPulse>=x.y.z,<3` 相容區間；下界取你實際用到的 API 的最低版本，不取開發預發布號\n- 資料庫客戶端依賴隨套件宣告，框架不在執行時安裝依賴\n- 已發布的設定鍵不得改名或改語義；新增項目給預設值，舊設定零變動可用\n- 註冊名一旦發布即固定，改名等於換後端"
+    },
+    {
+      "hash": "11b9da11259bd0e4b6fb7fa4b6bf8b03",
+      "translation": "## 版本與發布\n\n版本號三處一致：`pyproject.toml`、套件內 `__version__`、`CHANGELOG.md`。CHANGELOG 記錄淨差異，同主題更新既有條目為最終形態。\n\n發布走 GitHub Release 觸發 PyPI（可信發布者），不本地上傳：\n\n```bash\ngit tag vx.y.z\ngit push origin vx.y.z\ngh release create vx.y.z --title \"vx.y.z\" --notes-from-tag\n```\n\n新套件首次發布前需在 PyPI 設定 pending publisher（owner / repo / workflow 名三者與倉庫一致）。"
+    },
+    {
+      "hash": "fc6a1cb72e68a7e58469a76b3ef88c00",
+      "translation": "## 倉庫門禁\n\n每個活躍倉庫須有 lint + test + build 門禁，預設分支 CI 為綠色且阻斷。範本倉庫已帶 `.github/workflows/`，改名後沿用即可。"
+    },
+    {
+      "hash": "efc81f3f9053db3bb20b952b419dc636",
+      "translation": "## 下一步\n\n- 忘記契約與鉤子細節 → [驅動核心概念](core-concepts.md)\n- 想知道官方驅動怎麼寫的 → [ErisPulse-Storage-MySQL](https://github.com/ErisPulse/ErisPulse-Storage-MySQL) / [ErisPulse-Storage-Postgres](https://github.com/ErisPulse/ErisPulse-Storage-Postgres)\n- 發布到模組商店的流程 → [發布與模組商店指南](../publishing.md)\n- 使用者視角的後端選擇與連接參數 → [儲存後端](../../advanced/storage-backends.md)"
+    }
+  ]
+}

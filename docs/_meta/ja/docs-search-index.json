@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2158,
+  "total_keywords": 2228,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -37,7 +37,7 @@
     "1. BaseAdapter 層（多くの場合 `__init__` をオーバーライドする必要はない）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 453,
+        "line": 457,
         "level": 3,
         "title": "1. BaseAdapter 層（多くの場合 `__init__` をオーバーライドする必要はない）"
       }
@@ -141,7 +141,7 @@
     "1. エラーハンドリング": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1064,
+        "line": 1122,
         "level": 3,
         "title": "1. エラーハンドリング"
       }
@@ -355,7 +355,7 @@
     "1. 設計背景": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 15,
+        "line": 10,
         "level": 2,
         "title": "1. 設計背景"
       }
@@ -435,7 +435,7 @@
     "10. SSE (Server-Sent Events) 支持": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 571,
+        "line": 575,
         "level": 3,
         "title": "10. SSE (Server-Sent Events) 支持"
       }
@@ -504,12 +504,12 @@
         "title": "1xxxx 動作リクエストエラー（Request Error）"
       }
     ],
-    "2. 3 層の DSL 並列構造": [
+    "2. 3層の DSL 並列構造": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 29,
+        "line": 24,
         "level": 2,
-        "title": "2. 3 層の DSL 並列構造"
+        "title": "2. 3層の DSL 並列構造"
       }
     ],
     "2. API インターフェースの規範化": [
@@ -571,7 +571,7 @@
     "2. Send 内部クラス（多くの場合 `__init__` をオーバーライドする必要はない）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 484,
+        "line": 488,
         "level": 3,
         "title": "2. Send 内部クラス（多くの場合 `__init__` をオーバーライドする必要はない）"
       }
@@ -579,7 +579,7 @@
     "2. pyproject.toml の作成": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 81,
+        "line": 78,
         "level": 3,
         "title": "2. pyproject.toml の作成"
       }
@@ -672,12 +672,12 @@
         "title": "2. ブロッキング操作の回避"
       }
     ],
-    "2. モジュール / アダプタを開発したい": [
+    "2. モジュール / アダプターを開発したい": [
       {
         "document": "README.md",
         "line": 35,
         "level": 3,
-        "title": "2. モジュール / アダプタを開発したい"
+        "title": "2. モジュール / アダプターを開発したい"
       }
     ],
     "2. モジュール/コマンドが反応しない": [
@@ -712,18 +712,16 @@
         "title": "2. レスポンス標準化"
       }
     ],
-    "2. ログの記録": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1082,
-        "level": 3,
-        "title": "2. ログの記録"
-      }
-    ],
     "2. ログ記録": [
       {
         "document": "developer-guide/adapters/best-practices.md",
         "line": 524,
+        "level": 3,
+        "title": "2. ログ記録"
+      },
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1140,
         "level": 3,
         "title": "2. ログ記録"
       }
@@ -1107,7 +1105,7 @@
     "3. Request 内部クラス（多くの場合 `__init__` をオーバーライドする必要はない）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 508,
+        "line": 512,
         "level": 3,
         "title": "3. Request 内部クラス（多くの場合 `__init__` をオーバーライドする必要はない）"
       }
@@ -1118,6 +1116,14 @@
         "line": 389,
         "level": 3,
         "title": "3. `self` フィールドの欠落"
+      }
+    ],
+    "3. アダプタのメインクラスの作成": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 101,
+        "level": 3,
+        "title": "3. アダプタのメインクラスの作成"
       }
     ],
     "3. アダプタの終了時にクリーンアップ": [
@@ -1134,14 +1140,6 @@
         "line": 91,
         "level": 3,
         "title": "3. アダプター"
-      }
-    ],
-    "3. アダプタ主クラスの作成": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 104,
-        "level": 3,
-        "title": "3. アダプタ主クラスの作成"
       }
     ],
     "3. イベントIDの生成": [
@@ -1208,12 +1206,12 @@
         "title": "3. フィールドマッピング (入力 JSON → OneBot12 イベント)"
       }
     ],
-    "3. フレームワークの内部を詳しく知りたい": [
+    "3. フレームワークの内部を深く理解したい": [
       {
         "document": "README.md",
-        "line": 47,
+        "line": 49,
         "level": 3,
-        "title": "3. フレームワークの内部を詳しく知りたい"
+        "title": "3. フレームワークの内部を深く理解したい"
       }
     ],
     "3. プラットフォームタイプマッピング": [
@@ -1283,7 +1281,7 @@
     "3. 条件処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1098,
+        "line": 1156,
         "level": 3,
         "title": "3. 条件処理"
       }
@@ -1291,7 +1289,7 @@
     "3. 標準アクションリスト": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 46,
+        "line": 41,
         "level": 2,
         "title": "3. 標準アクションリスト"
       }
@@ -1355,7 +1353,7 @@
     "3.1 ユーザー関連": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 48,
+        "line": 43,
         "level": 3,
         "title": "3.1 ユーザー関連"
       }
@@ -1379,7 +1377,7 @@
     "3.2 グループ関連": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 56,
+        "line": 51,
         "level": 3,
         "title": "3.2 グループ関連"
       }
@@ -1427,7 +1425,7 @@
     "3.3 メッセージ管理": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 67,
+        "line": 62,
         "level": 3,
         "title": "3.3 メッセージ管理"
       }
@@ -1459,7 +1457,7 @@
     "3.4 チャンネル（Guild）関連": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 75,
+        "line": 70,
         "level": 3,
         "title": "3.4 チャンネル（Guild）関連"
       }
@@ -1467,23 +1465,31 @@
     "3.5 ファイルリソース操作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 96,
+        "line": 91,
         "level": 3,
         "title": "3.5 ファイルリソース操作"
       }
     ],
-    "3.5.1 分片転送（大ファイル）": [
+    "3.5.1 スライス転送（大ファイル）": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 118,
+        "line": 114,
         "level": 4,
-        "title": "3.5.1 分片転送（大ファイル）"
+        "title": "3.5.1 スライス転送（大ファイル）"
+      }
+    ],
+    "3.5.2 プラットフォームリソースアクションとメッセージ添付の境界": [
+      {
+        "document": "standards/api-action-spec.md",
+        "line": 146,
+        "level": 4,
+        "title": "3.5.2 プラットフォームリソースアクションとメッセージ添付の境界"
       }
     ],
     "3.6 メタ（Meta）アクション": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 152,
+        "line": 157,
         "level": 3,
         "title": "3.6 メタ（Meta）アクション"
       }
@@ -1491,7 +1497,7 @@
     "3.7 一般的な拡張アクション": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 163,
+        "line": 168,
         "level": 3,
         "title": "3.7 一般的な拡張アクション"
       }
@@ -1587,7 +1593,7 @@
     "4. エコシステムと公式クライアント": [
       {
         "document": "README.md",
-        "line": 94,
+        "line": 96,
         "level": 3,
         "title": "4. エコシステムと公式クライアント"
       }
@@ -1627,7 +1633,7 @@
     "4. 使用方法": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 169,
+        "line": 174,
         "level": 2,
         "title": "4. 使用方法"
       }
@@ -1651,7 +1657,7 @@
     "4. 必須メソッドの実装": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 152,
+        "line": 149,
         "level": 3,
         "title": "4. 必須メソッドの実装"
       }
@@ -1712,12 +1718,12 @@
         "title": "4.1 レスポンス構築ヘルパー：`make_response` / `make_error`"
       }
     ],
-    "4.1 基本呼び出し": [
+    "4.1 基本的な呼び出し": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 171,
+        "line": 176,
         "level": 3,
-        "title": "4.1 基本呼び出し"
+        "title": "4.1 基本的な呼び出し"
       }
     ],
     "4.1 標準メッセージセグメント": [
@@ -1744,20 +1750,20 @@
         "title": "4.1.1 keyboard ボタン/インラインキーボードセグメント（跨プラットフォーム共通）"
       }
     ],
+    "4.2 Botアカウントの指定（複数アカウントモード）": [
+      {
+        "document": "standards/api-action-spec.md",
+        "line": 195,
+        "level": 3,
+        "title": "4.2 Botアカウントの指定（複数アカウントモード）"
+      }
+    ],
     "4.2 プラットフォーム拡張メッセージセグメント": [
       {
         "document": "standards/event-conversion.md",
         "line": 243,
         "level": 3,
         "title": "4.2 プラットフォーム拡張メッセージセグメント"
-      }
-    ],
-    "4.2 指定 Bot アカウント（複数アカウントモード）": [
-      {
-        "document": "standards/api-action-spec.md",
-        "line": 190,
-        "level": 3,
-        "title": "4.2 指定 Bot アカウント（複数アカウントモード）"
       }
     ],
     "4.2 自定义会话类型的使用": [
@@ -1771,7 +1777,7 @@
     "4.3 プラットフォーム拡張アクション": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 197,
+        "line": 202,
         "level": 3,
         "title": "4.3 プラットフォーム拡張アクション"
       }
@@ -1784,12 +1790,12 @@
         "title": "4.3 自定义会话类型の解除登録"
       }
     ],
-    "4.4 イベントハンドラで使用": [
+    "4.4 イベントハンドラ内で使用": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 207,
+        "line": 212,
         "level": 3,
-        "title": "4.4 イベントハンドラで使用"
+        "title": "4.4 イベントハンドラ内で使用"
       }
     ],
     "4つのモードの選択": [
@@ -1811,7 +1817,7 @@
     "5. ErisPulse に貢献したい": [
       {
         "document": "README.md",
-        "line": 109,
+        "line": 111,
         "level": 3,
         "title": "5. ErisPulse に貢献したい"
       }
@@ -1824,12 +1830,12 @@
         "title": "5. HTTPルートのライフサイクル"
       }
     ],
-    "5. Sendクラスの実装": [
+    "5. Send クラスの実装": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 209,
+        "line": 206,
         "level": 3,
-        "title": "5. Sendクラスの実装"
+        "title": "5. Send クラスの実装"
       }
     ],
     "5. supervisord": [
@@ -1843,7 +1849,7 @@
     "5. アダプター実装": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 224,
+        "line": 229,
         "level": 2,
         "title": "5. アダプター実装"
       }
@@ -1944,12 +1950,12 @@
         "title": "5.1 コンポーネント一覧と状態"
       }
     ],
-    "5.1 デフォルト動作（ゼロ設定）": [
+    "5.1 デフォルト動作（ゼロ構成）": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 226,
+        "line": 231,
         "level": 3,
-        "title": "5.1 デフォルト動作（ゼロ設定）"
+        "title": "5.1 デフォルト動作（ゼロ構成）"
       }
     ],
     "5.1 推定優先度": [
@@ -2003,7 +2009,7 @@
     "5.2 標準メソッドのオーバーライド（プラットフォームネイティブ API へのマッピング）": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 241,
+        "line": 245,
         "level": 3,
         "title": "5.2 標準メソッドのオーバーライド（プラットフォームネイティブ API へのマッピング）"
       }
@@ -2032,12 +2038,12 @@
         "title": "5.3 リクエストタイプコンテキスト保持（異質なエンドポイントアダプタは必須）"
       }
     ],
-    "5.3 対応していないアクション": [
+    "5.3 未サポートのアクション": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 283,
+        "line": 287,
         "level": 3,
-        "title": "5.3 対応していないアクション"
+        "title": "5.3 未サポートのアクション"
       }
     ],
     "5.3.1 契約のギャップ": [
@@ -2144,14 +2150,6 @@
         "title": "6. アダプタ実装チェックリスト"
       }
     ],
-    "6. コンバーターの実装": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 266,
-        "level": 3,
-        "title": "6. コンバーターの実装"
-      }
-    ],
     "6. ルーティングサーバーの起動": [
       {
         "document": "advanced/startup.md",
@@ -2163,17 +2161,17 @@
     "6. レスポンス形式": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 302,
+        "line": 306,
         "level": 2,
         "title": "6. レスポンス形式"
       }
     ],
-    "6. 今後の候補（Roadmap）": [
+    "6. 変換器の実装": [
       {
-        "document": "standards/standardization-guide.md",
-        "line": 238,
-        "level": 2,
-        "title": "6. 今後の候補（Roadmap）"
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 270,
+        "level": 3,
+        "title": "6. 変換器の実装"
       }
     ],
     "6. 拡張の命名規則": [
@@ -2182,6 +2180,14 @@
         "line": 280,
         "level": 2,
         "title": "6. 拡張の命名規則"
+      }
+    ],
+    "6. 未来の候補（ロードマップ）": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 238,
+        "level": 2,
+        "title": "6. 未来の候補（ロードマップ）"
       }
     ],
     "6. 注意事項": [
@@ -2352,18 +2358,18 @@
         "title": "60 秒効果：まずロボットが 1 文だけ返信するようにする"
       }
     ],
-    "7. Requestクラスの実装（リクエスト操作）": [
+    "7. Request クラスの実装（リクエスト操作）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 308,
+        "line": 312,
         "level": 3,
-        "title": "7. Requestクラスの実装（リクエスト操作）"
+        "title": "7. Request クラスの実装（リクエスト操作）"
       }
     ],
     "7. SendDSL / RequestDSL との関係": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 319,
+        "line": 323,
         "level": 2,
         "title": "7. SendDSL / RequestDSL との関係"
       }
@@ -2467,7 +2473,7 @@
     "8. アダプター実装チェックリスト": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 329,
+        "line": 333,
         "level": 2,
         "title": "8. アダプター実装チェックリスト"
       }
@@ -2475,7 +2481,7 @@
     "8. パッケージエントリの作成": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 373,
+        "line": 377,
         "level": 3,
         "title": "8. パッケージエントリの作成"
       }
@@ -2561,7 +2567,7 @@
     "9. 接続情報とルート発見": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 530,
+        "line": 534,
         "level": 3,
         "title": "9. 接続情報とルート発見"
       }
@@ -2574,12 +2580,12 @@
         "title": "9. 最佳実践"
       }
     ],
-    "9. 関連ドキュメント": [
+    "9. 関連文書": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 345,
+        "line": 349,
         "level": 2,
-        "title": "9. 関連ドキュメント"
+        "title": "9. 関連文書"
       }
     ],
     "9.1 問題の背景": [
@@ -2797,7 +2803,7 @@
     "Account メソッド": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 247,
+        "line": 259,
         "level": 3,
         "title": "Account メソッド"
       }
@@ -2832,6 +2838,14 @@
         "line": 49,
         "level": 2,
         "title": "AdapterManager アダプタマネージャー"
+      }
+    ],
+    "Allons": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 164,
+        "level": 3,
+        "title": "Allons"
       }
     ],
     "Api DSL メソッド対照表（ YunhuHTTPClient → ユーザーAPI v1 エンドポイント ）": [
@@ -2877,7 +2891,7 @@
     "At メソッド": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 100,
+        "line": 112,
         "level": 3,
         "title": "At メソッド"
       }
@@ -2885,9 +2899,17 @@
     "AtAll メソッド": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 110,
+        "line": 122,
         "level": 3,
         "title": "AtAll メソッド"
+      }
+    ],
+    "BILI（Bilibili）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 158,
+        "level": 3,
+        "title": "BILI（Bilibili）"
       }
     ],
     "BaseAdapter のメソッド": [
@@ -3001,7 +3023,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 737,
+        "line": 734,
         "level": 3,
         "title": "Bot 状態の照会"
       }
@@ -3030,6 +3052,14 @@
         "title": "CLI i18n との関係"
       }
     ],
+    "CLI との連携": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 524,
+        "level": 4,
+        "title": "CLI との連携"
+      }
+    ],
     "CLI によるインストール": [
       {
         "document": "quick-start.md",
@@ -3046,12 +3076,36 @@
         "title": "CLI コマンドリファレンス"
       }
     ],
-    "CLIとの連携": [
+    "CLI 拡張のコアコンセプト": [
       {
-        "document": "user-guide/configuration.md",
-        "line": 518,
-        "level": 4,
-        "title": "CLIとの連携"
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 1,
+        "level": 1,
+        "title": "CLI 拡張のコアコンセプト"
+      }
+    ],
+    "CLI 拡張のベストプラクティス": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 1,
+        "level": 1,
+        "title": "CLI 拡張のベストプラクティス"
+      }
+    ],
+    "CLI 拡張の開発入門": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 1,
+        "level": 1,
+        "title": "CLI 拡張の開発入門"
+      }
+    ],
+    "CLI 拡張開発": [
+      {
+        "document": "developer-guide/README.md",
+        "line": 32,
+        "level": 3,
+        "title": "CLI 拡張開発"
       }
     ],
     "CORS 設定": [
@@ -3070,12 +3124,12 @@
         "title": "Claude Desktop 接続"
       }
     ],
-    "Client 系 — `Core/client.py` / `Core/Bases/client.py`": [
+    "Client 系列 — `Core/client.py` / `Core/Bases/client.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 77,
+        "line": 78,
         "level": 3,
-        "title": "Client 系 — `Core/client.py` / `Core/Bases/client.py`"
+        "title": "Client 系列 — `Core/client.py` / `Core/Bases/client.py`"
       }
     ],
     "ClientWebSocket の属性": [
@@ -3100,6 +3154,14 @@
         "line": 21,
         "level": 2,
         "title": "Command コマンドモジュール"
+      }
+    ],
+    "Command契約": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 6,
+        "level": 2,
+        "title": "Command契約"
       }
     ],
     "Config モジュール": [
@@ -3140,6 +3202,14 @@
         "line": 49,
         "level": 2,
         "title": "Core.py - 基本モジュール"
+      }
+    ],
+    "DC（Discord）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 110,
+        "level": 3,
+        "title": "DC（Discord）"
       }
     ],
     "Dashboard でモジュールをインストール": [
@@ -3238,6 +3308,14 @@
         "title": "Docker 部署（推奨）"
       }
     ],
+    "Email / MC（Minecraft）/ SB（Sandbox）/ WH（Webhook）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 179,
+        "level": 3,
+        "title": "Email / MC（Minecraft）/ SB（Sandbox）/ WH（Webhook）"
+      }
+    ],
     "Embed メッセージの送信": [
       {
         "document": "platform-guide/discord.md",
@@ -3246,12 +3324,12 @@
         "title": "Embed メッセージの送信"
       }
     ],
-    "ErisPulse API 動作標準": [
+    "ErisPulse API アクション標準": [
       {
         "document": "standards/api-action-spec.md",
         "line": 1,
         "level": 1,
-        "title": "ErisPulse API 動作標準"
+        "title": "ErisPulse API アクション標準"
       }
     ],
     "ErisPulse PlatformFeatures ドキュメント": [
@@ -3480,14 +3558,6 @@
         "title": "Event の返信メソッド"
       }
     ],
-    "Event オブジェクトの一般的なメソッド": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 987,
-        "level": 3,
-        "title": "Event オブジェクトの一般的なメソッド"
-      }
-    ],
     "Event ラッパークラス": [
       {
         "document": "api-reference/event-system.md",
@@ -3499,7 +3569,7 @@
     "Event ラッパークラスでの修飾メソッドの使用": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 162,
+        "line": 174,
         "level": 2,
         "title": "Event ラッパークラスでの修飾メソッドの使用"
       }
@@ -3526,6 +3596,22 @@
         "line": 261,
         "level": 3,
         "title": "Eventの高速メソッド"
+      }
+    ],
+    "Eventオブジェクトの一般的なメソッド": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 984,
+        "level": 3,
+        "title": "Eventオブジェクトの一般的なメソッド"
+      }
+    ],
+    "File 系列 — `Core/file.py`（2.13+）": [
+      {
+        "document": "advanced/errors.md",
+        "line": 127,
+        "level": 3,
+        "title": "File 系列 — `Core/file.py`（2.13+）"
       }
     ],
     "GET": [
@@ -3681,7 +3767,7 @@
     "Interaction — `Core/Event/interaction.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 131,
+        "line": 147,
         "level": 3,
         "title": "Interaction — `Core/Event/interaction.py`"
       }
@@ -3710,6 +3796,14 @@
         "title": "KMarkdownとカードメッセージの送信"
       }
     ],
+    "Kook": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 116,
+        "level": 3,
+        "title": "Kook"
+      }
+    ],
     "Kookプラットフォームの特徴ドキュメント": [
       {
         "document": "platform-guide/kook.md",
@@ -3721,7 +3815,7 @@
     "L2 必読4篇": [
       {
         "document": "advanced/README.md",
-        "line": 8,
+        "line": 11,
         "level": 2,
         "title": "L2 必読4篇"
       }
@@ -3764,6 +3858,22 @@
         "line": 78,
         "level": 2,
         "title": "MCP サーバー"
+      }
+    ],
+    "MP（微信公众号）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 174,
+        "level": 3,
+        "title": "MP（微信公众号）"
+      }
+    ],
+    "MX（Matrix）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 140,
+        "level": 3,
+        "title": "MX（Matrix）"
       }
     ],
     "Markdown / Ark / Embed / Keyboard": [
@@ -3838,18 +3948,18 @@
         "title": "Module モジュール"
       }
     ],
-    "Module 系 — `Core/module.py`（`sdk.module.call`）": [
+    "Module 系列 — `Core/module.py`（`sdk.module.call`）": [
       {
         "document": "advanced/errors.md",
-        "line": 144,
+        "line": 159,
         "level": 3,
-        "title": "Module 系 — `Core/module.py`（`sdk.module.call`）"
+        "title": "Module 系列 — `Core/module.py`（`sdk.module.call`）"
       }
     ],
     "MySQL（`ErisPulse.storage.mysql`）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 62,
+        "line": 65,
         "level": 3,
         "title": "MySQL（`ErisPulse.storage.mysql`）"
       }
@@ -3886,12 +3996,28 @@
         "title": "OB11プロトコルの拡張（NapCat/go-cqhttp/SnowLuma に共通）"
       }
     ],
+    "OB11（OneBot11）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 97,
+        "level": 3,
+        "title": "OB11（OneBot11）"
+      }
+    ],
     "OB12 メッセージセグメントの逆変換（Raw_ob12）": [
       {
         "document": "platform-guide/email.md",
         "line": 155,
         "level": 3,
         "title": "OB12 メッセージセグメントの逆変換（Raw_ob12）"
+      }
+    ],
+    "OB12（OneBot12）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 102,
+        "level": 3,
+        "title": "OB12（OneBot12）"
       }
     ],
     "OneBot11": [
@@ -3948,6 +4074,14 @@
         "line": 209,
         "level": 2,
         "title": "OneBot12 標準Apiアクション（v5 新規）"
+      }
+    ],
+    "OneBot12 標準アクションアダプタ上書き対照表": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 1,
+        "level": 1,
+        "title": "OneBot12 標準アクションアダプタ上書き対照表"
       }
     ],
     "OneBot12 標準イベント": [
@@ -4018,6 +4152,14 @@
         "title": "OneBot12標準イベント"
       }
     ],
+    "Oopz": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 128,
+        "level": 3,
+        "title": "Oopz"
+      }
+    ],
     "Oopz プラットフォームの特徴ドキュメント": [
       {
         "document": "platform-guide/oopz.md",
@@ -4053,7 +4195,7 @@
     "PascalCase 命名": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 532,
+        "line": 544,
         "level": 3,
         "title": "PascalCase 命名"
       }
@@ -4069,7 +4211,7 @@
     "PostgreSQL（`ErisPulse.storage.postgres`）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 76,
+        "line": 79,
         "level": 3,
         "title": "PostgreSQL（`ErisPulse.storage.postgres`）"
       }
@@ -4138,6 +4280,14 @@
         "title": "QQ空間拡張"
       }
     ],
+    "QQ（QQBot）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 122,
+        "level": 3,
+        "title": "QQ（QQBot）"
+      }
+    ],
     "QRスキャンログインエンドポイント（サードパーティフロントエンドとの連携可能）": [
       {
         "document": "platform-guide/wechatclaw.md",
@@ -4157,7 +4307,7 @@
     "Reply メソッド": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 117,
+        "line": 129,
         "level": 3,
         "title": "Reply メソッド"
       }
@@ -4173,7 +4323,7 @@
     "RouteGroup での使用": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 618,
+        "line": 622,
         "level": 4,
         "title": "RouteGroup での使用"
       }
@@ -4213,7 +4363,7 @@
     "SDK オブジェクト": [
       {
         "document": "developer-guide/modules/getting-started.md",
-        "line": 190,
+        "line": 189,
         "level": 3,
         "title": "SDK オブジェクト"
       }
@@ -4250,6 +4400,14 @@
         "title": "SDKオブジェクト"
       }
     ],
+    "SL（SnowLuma）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 106,
+        "level": 3,
+        "title": "SL（SnowLuma）"
+      }
+    ],
     "SQL クエリビルダ": [
       {
         "document": "advanced/sql-builder.md",
@@ -4258,18 +4416,18 @@
         "title": "SQL クエリビルダ"
       }
     ],
-    "SQLite \"database is locked\" のトラブルシューティング": [
+    "SQLite \"database is locked\" 排除方法": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 167,
+        "line": 170,
         "level": 2,
-        "title": "SQLite \"database is locked\" のトラブルシューティング"
+        "title": "SQLite \"database is locked\" 排除方法"
       }
     ],
     "SQLite（`ErisPulse.storage.sqlite`）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 45,
+        "line": 48,
         "level": 3,
         "title": "SQLite（`ErisPulse.storage.sqlite`）"
       }
@@ -4442,12 +4600,12 @@
         "title": "Sendのクエリメソッド（廃止済み）"
       }
     ],
-    "Shadow 系 — `Core/shadow.py`（シャドウモジュール）": [
+    "Shadow 系列 — `Core/shadow.py`（シャドウモジュール）": [
       {
         "document": "advanced/errors.md",
-        "line": 173,
+        "line": 188,
         "level": 3,
-        "title": "Shadow 系 — `Core/shadow.py`（シャドウモジュール）"
+        "title": "Shadow 系列 — `Core/shadow.py`（シャドウモジュール）"
       }
     ],
     "SnowLuma 固有アクション（SnowLumaExtensionApi）": [
@@ -4469,7 +4627,7 @@
     "SseEmitter API": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 609,
+        "line": 613,
         "level": 4,
         "title": "SseEmitter API"
       }
@@ -4482,12 +4640,12 @@
         "title": "Storage モジュール"
       }
     ],
-    "Storage 系 — `Core/storage` / `Core/Bases/sql_base.py`": [
+    "Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 111,
+        "line": 112,
         "level": 3,
-        "title": "Storage 系 — `Core/storage` / `Core/Bases/sql_base.py`"
+        "title": "Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`"
       }
     ],
     "Storage（ストレージ）": [
@@ -4522,10 +4680,18 @@
         "title": "Sync API 接続"
       }
     ],
+    "TG（Telegram）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 134,
+        "level": 3,
+        "title": "TG（Telegram）"
+      }
+    ],
     "Task オブジェクト": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 651,
+        "line": 663,
         "level": 3,
         "title": "Task オブジェクト"
       }
@@ -4552,6 +4718,14 @@
         "line": 1,
         "level": 1,
         "title": "Terminal プラットフォーム機能ドキュメント"
+      }
+    ],
+    "Term（Terminal）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 185,
+        "level": 3,
+        "title": "Term（Terminal）"
       }
     ],
     "TestBot API": [
@@ -4589,7 +4763,7 @@
     "Using メソッド": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 228,
+        "line": 240,
         "level": 3,
         "title": "Using メソッド"
       }
@@ -4616,6 +4790,22 @@
         "line": 1,
         "level": 1,
         "title": "WeChat ClawBot（WechatClaw）アダプター - プラットフォーム機能ドキュメント"
+      }
+    ],
+    "WeCom（企业微信）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 169,
+        "level": 3,
+        "title": "WeCom（企业微信）"
+      }
+    ],
+    "Web サービスとルーティング設定": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 616,
+        "level": 2,
+        "title": "Web サービスとルーティング設定"
       }
     ],
     "WebHook 接続": [
@@ -4694,12 +4884,12 @@
         "title": "WebSocket 登録"
       }
     ],
-    "WebSocket 系 — `Core/client.py`（`send` / `receive`）": [
+    "WebSocket 系列 — `Core/client.py`（`send` / `receive`）": [
       {
         "document": "advanced/errors.md",
-        "line": 97,
+        "line": 98,
         "level": 3,
-        "title": "WebSocket 系 — `Core/client.py`（`send` / `receive`）"
+        "title": "WebSocket 系列 — `Core/client.py`（`send` / `receive`）"
       }
     ],
     "WebSocket接続": [
@@ -4742,14 +4932,6 @@
         "title": "WebhookAdapter（HTTPコールバック型）"
       }
     ],
-    "Webサービスとルーティング設定": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 593,
-        "level": 2,
-        "title": "Webサービスとルーティング設定"
-      }
-    ],
     "Whereのパラメータ渡しルール": [
       {
         "document": "advanced/sql-builder.md",
@@ -4764,6 +4946,22 @@
         "line": 148,
         "level": 3,
         "title": "Windows PowerShell の実行ポリシー"
+      }
+    ],
+    "YHU（云湖用户端）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 152,
+        "level": 3,
+        "title": "YHU（云湖用户端）"
+      }
+    ],
+    "YH（云湖 Bot）": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 146,
+        "level": 3,
+        "title": "YH（云湖 Bot）"
       }
     ],
     "[BUG-001] イベントハンドラーの重複登録によりイベントが複数回処理される": [
@@ -5265,7 +5463,7 @@
     "`__init__` 注意事項": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 449,
+        "line": 453,
         "level": 2,
         "title": "`__init__` 注意事項"
       }
@@ -5276,6 +5474,14 @@
         "line": 24,
         "level": 3,
         "title": "`database is locked` が繰り返し発生しますか？"
+      }
+    ],
+    "`epsdk create` を使用した生成": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 8,
+        "level": 2,
+        "title": "`epsdk create` を使用した生成"
       }
     ],
     "`hasattr` / `dir` のサポート": [
@@ -5497,7 +5703,7 @@
     "delConfig：設定キーの削除": [
       {
         "document": "user-guide/configuration.md",
-        "line": 204,
+        "line": 205,
         "level": 3,
         "title": "delConfig：設定キーの削除"
       }
@@ -5553,7 +5759,7 @@
     "doctor": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 610,
+        "line": 617,
         "level": 3,
         "title": "doctor"
       }
@@ -5564,6 +5770,14 @@
         "line": 433,
         "level": 3,
         "title": "dump_state()"
+      }
+    ],
+    "epsdk create を使用した生成": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 8,
+        "level": 2,
+        "title": "epsdk create を使用した生成"
       }
     ],
     "escalate：時刻到来時に確実に実行されるエスカレーション": [
@@ -5601,7 +5815,7 @@
     "getAllConfig：全量設定スナップショット": [
       {
         "document": "user-guide/configuration.md",
-        "line": 193,
+        "line": 194,
         "level": 3,
         "title": "getAllConfig：全量設定スナップショット"
       }
@@ -5625,7 +5839,7 @@
     "i18n": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 521,
+        "line": 528,
         "level": 3,
         "title": "i18n"
       }
@@ -5702,12 +5916,12 @@
         "title": "meta イベントの報告"
       }
     ],
-    "meta フィールドの i18n サポート": [
+    "meta フィールドの i18n 対応": [
       {
         "document": "developer-guide/modules/getting-started.md",
-        "line": 168,
+        "line": 167,
         "level": 4,
-        "title": "meta フィールドの i18n サポート"
+        "title": "meta フィールドの i18n 対応"
       }
     ],
     "metadata 約定": [
@@ -5790,20 +6004,20 @@
         "title": "remind：返信がないとリマインド"
       }
     ],
-    "reply メソッドを使って返信を送信": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 761,
-        "level": 3,
-        "title": "reply メソッドを使って返信を送信"
-      }
-    ],
     "reply 以外：send_chain": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
         "line": 94,
         "level": 4,
         "title": "reply 以外：send_chain"
+      }
+    ],
+    "replyメソッドを使って返信を送信": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 758,
+        "level": 3,
+        "title": "replyメソッドを使って返信を送信"
       }
     ],
     "restart": [
@@ -5921,7 +6135,7 @@
     "types": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 558,
+        "line": 565,
         "level": 3,
         "title": "types"
       }
@@ -6146,12 +6360,12 @@
         "title": "③ 出力次元（モジュールが外部に実行するアクションの制限）"
       }
     ],
-    "あなたの道を選ぶ": [
+    "あなたの目的に合わせた学習パス": [
       {
         "document": "README.md",
         "line": 9,
         "level": 2,
-        "title": "あなたの道を選ぶ"
+        "title": "あなたの目的に合わせた学習パス"
       }
     ],
     "いつ手動起動が必要か？": [
@@ -6162,18 +6376,10 @@
         "title": "いつ手動起動が必要か？"
       }
     ],
-    "すべてのメッセージを監視": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 27,
-        "level": 3,
-        "title": "すべてのメッセージを監視"
-      }
-    ],
     "その他": [
       {
         "document": "README.md",
-        "line": 141,
+        "line": 142,
         "level": 2,
         "title": "その他"
       },
@@ -6241,17 +6447,9 @@
     "まとめ": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 521,
+        "line": 525,
         "level": 3,
         "title": "まとめ"
-      }
-    ],
-    "よくある使い方": [
-      {
-        "document": "user-guide/cli-reference.md",
-        "line": 664,
-        "level": 2,
-        "title": "よくある使い方"
       }
     ],
     "よくある質問": [
@@ -6393,7 +6591,7 @@
     "アカウント管理": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 226,
+        "line": 238,
         "level": 2,
         "title": "アカウント管理"
       }
@@ -6409,7 +6607,7 @@
     "アカウント解決フォールバックチェーン": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 607,
+        "line": 619,
         "level": 3,
         "title": "アカウント解決フォールバックチェーン"
       }
@@ -6474,12 +6672,12 @@
         "title": "アクセストークン"
       }
     ],
-    "アクティブGC設定": [
+    "アクティブ GC 設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 474,
+        "line": 480,
         "level": 3,
-        "title": "アクティブGC設定"
+        "title": "アクティブ GC 設定"
       }
     ],
     "アクティブ状態の管理": [
@@ -6488,6 +6686,14 @@
         "line": 181,
         "level": 2,
         "title": "アクティブ状態の管理"
+      }
+    ],
+    "アタッチメントの直接取得とファイル操作": [
+      {
+        "document": "developer-guide/modules/getting-started.md",
+        "line": 204,
+        "level": 3,
+        "title": "アタッチメントの直接取得とファイル操作"
       }
     ],
     "アダプタが Meta イベントを送信": [
@@ -6533,7 +6739,7 @@
     "アダプタの三大要素を完成させる": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 650,
+        "line": 654,
         "level": 3,
         "title": "アダプタの三大要素を完成させる"
       }
@@ -6664,18 +6870,10 @@
         "title": "アダプター標準化ガイド（総綱）"
       }
     ],
-    "アダプター開発": [
-      {
-        "document": "developer-guide/README.md",
-        "line": 18,
-        "level": 3,
-        "title": "アダプター開発"
-      }
-    ],
     "アダプター開発パスの続き": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 747,
+        "line": 759,
         "level": 3,
         "title": "アダプター開発パスの続き"
       }
@@ -6710,6 +6908,14 @@
         "line": 1,
         "level": 1,
         "title": "アダプタ標準変換規格"
+      }
+    ],
+    "アダプタ開発": [
+      {
+        "document": "developer-guide/README.md",
+        "line": 18,
+        "level": 3,
+        "title": "アダプタ開発"
       }
     ],
     "アダプタ開発のベストプラクティス": [
@@ -6860,14 +7066,6 @@
         "title": "イベントのサブスクライブ"
       }
     ],
-    "イベントの上書き：モジュールのコードを変更せずに、任意のイベントタイプの動作を上書き": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 532,
-        "level": 2,
-        "title": "イベントの上書き：モジュールのコードを変更せずに、任意のイベントタイプの動作を上書き"
-      }
-    ],
     "イベントの例": [
       {
         "document": "platform-guide/onebot11.md",
@@ -6962,14 +7160,6 @@
         "title": "イベントタイプのマッピング"
       }
     ],
-    "イベントタイプの概要": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 8,
-        "level": 2,
-        "title": "イベントタイプの概要"
-      }
-    ],
     "イベントタイプマッピング": [
       {
         "document": "platform-guide/discord.md",
@@ -6982,6 +7172,14 @@
         "line": 344,
         "level": 2,
         "title": "イベントタイプマッピング"
+      }
+    ],
+    "イベントタイプ概要": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 8,
+        "level": 2,
+        "title": "イベントタイプ概要"
       }
     ],
     "イベントタイプ（enable_log_tail = true）": [
@@ -7000,12 +7198,12 @@
         "title": "イベントディスパッチ（ops/s、値が高いほど良い）"
       }
     ],
-    "イベントデータのアクセス": [
+    "イベントデータアクセス": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 985,
+        "line": 982,
         "level": 2,
-        "title": "イベントデータのアクセス"
+        "title": "イベントデータアクセス"
       }
     ],
     "イベントハンドラが大量にタイムアウト / ロボットが断続的に反応しない？": [
@@ -7140,6 +7338,14 @@
         "title": "イベントループの境界"
       }
     ],
+    "イベント上書き: モジュールコードを変更せずに、任意のイベントタイプの動作を上書き": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 529,
+        "level": 2,
+        "title": "イベント上書き: モジュールコードを変更せずに、任意のイベントタイプの動作を上書き"
+      }
+    ],
     "イベント例": [
       {
         "document": "platform-guide/telegram.md",
@@ -7195,7 +7401,7 @@
     "イベント処理のベストプラクティス": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1062,
+        "line": 1120,
         "level": 2,
         "title": "イベント処理のベストプラクティス"
       }
@@ -7277,7 +7483,7 @@
     "イベント台帳設定（records）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 654,
+        "line": 677,
         "level": 2,
         "title": "イベント台帳設定（records）"
       }
@@ -7350,10 +7556,18 @@
         "title": "イベント拡張メソッド (WebhookEventMixin)"
       }
     ],
+    "イベント添付ファイルの直接取得": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1059,
+        "level": 2,
+        "title": "イベント添付ファイルの直接取得"
+      }
+    ],
     "イベント設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 601,
+        "line": 624,
         "level": 2,
         "title": "イベント設定"
       }
@@ -7400,10 +7614,24 @@
     ],
     "インストールと有効化": [
       {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 74,
+        "level": 2,
+        "title": "インストールと有効化"
+      },
+      {
         "document": "ecosystem/takumi.md",
         "line": 24,
         "level": 2,
         "title": "インストールと有効化"
+      }
+    ],
+    "インストールと検証": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 79,
+        "level": 2,
+        "title": "インストールと検証"
       }
     ],
     "インストールに失敗する場合": [
@@ -7487,7 +7715,7 @@
     "インタラクティブ処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 759,
+        "line": 756,
         "level": 2,
         "title": "インタラクティブ処理"
       }
@@ -7514,14 +7742,6 @@
         "line": 359,
         "level": 4,
         "title": "インラインクエリイベント"
-      }
-    ],
-    "エクスプレスモード": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 489,
-        "level": 3,
-        "title": "エクスプレスモード"
       }
     ],
     "エコシステムモジュール": [
@@ -7698,6 +7918,14 @@
         "title": "エラー体系"
       }
     ],
+    "エラー体系とキャッチガイド": [
+      {
+        "document": "advanced/errors.md",
+        "line": 1,
+        "level": 1,
+        "title": "エラー体系とキャッチガイド"
+      }
+    ],
     "エラー処理": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -7718,6 +7946,14 @@
         "title": "エラー処理"
       }
     ],
+    "エラー概要": [
+      {
+        "document": "advanced/errors.md",
+        "line": 14,
+        "level": 2,
+        "title": "エラー概要"
+      }
+    ],
     "エレガントな終了": [
       {
         "document": "advanced/startup.md",
@@ -7734,6 +7970,22 @@
         "title": "エントリーの登録"
       }
     ],
+    "エントリーポイントの宣言": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 70,
+        "level": 2,
+        "title": "エントリーポイントの宣言"
+      }
+    ],
+    "エントリーポイント契約": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 47,
+        "level": 2,
+        "title": "エントリーポイント契約"
+      }
+    ],
     "エンドツーエンド暗号化（4.3.0）": [
       {
         "document": "platform-guide/matrix.md",
@@ -7748,6 +8000,22 @@
         "line": 420,
         "level": 2,
         "title": "エンドツーエンド暗号化（E2EE）"
+      }
+    ],
+    "エンフォースモード": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 495,
+        "level": 3,
+        "title": "エンフォースモード"
+      }
+    ],
+    "オフラインでのテスト": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 6,
+        "level": 2,
+        "title": "オフラインでのテスト"
       }
     ],
     "オープンインターフェース": [
@@ -7782,6 +8050,14 @@
         "title": "カスタムメニュー / コマンドパネル（v5 新規）"
       }
     ],
+    "カバレッジマトリクス": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 19,
+        "level": 2,
+        "title": "カバレッジマトリクス"
+      }
+    ],
     "ガイド付き登録": [
       {
         "document": "advanced/conversation.md",
@@ -7796,6 +8072,14 @@
         "line": 312,
         "level": 2,
         "title": "キャッシュとホットアップデート"
+      }
+    ],
+    "キャッチの提案": [
+      {
+        "document": "advanced/errors.md",
+        "line": 203,
+        "level": 2,
+        "title": "キャッチの提案"
       }
     ],
     "キャンセルシーケンス（モジュールのアンロード）": [
@@ -7981,7 +8265,7 @@
     "グループメンバー増加": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 661,
+        "line": 658,
         "level": 3,
         "title": "グループメンバー増加"
       }
@@ -7989,7 +8273,7 @@
     "グループメンバー減少": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 671,
+        "line": 668,
         "level": 3,
         "title": "グループメンバー減少"
       }
@@ -8005,7 +8289,7 @@
     "グループ招待リクエスト": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 699,
+        "line": 696,
         "level": 3,
         "title": "グループ招待リクエスト"
       }
@@ -8075,7 +8359,7 @@
     "グローバル引数": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 593,
+        "line": 600,
         "level": 2,
         "title": "グローバル引数"
       }
@@ -8192,14 +8476,6 @@
         "title": "コア差分ポイント"
       }
     ],
-    "コア概念": [
-      {
-        "document": "developer-guide/modules/getting-started.md",
-        "line": 110,
-        "level": 2,
-        "title": "コア概念"
-      }
-    ],
     "コマンド dict 形式の宣言パラメータ": [
       {
         "document": "advanced/lazy-loading.md",
@@ -8219,7 +8495,7 @@
     "コマンドと返信の block 設定": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 631,
+        "line": 628,
         "level": 3,
         "title": "コマンドと返信の block 設定"
       }
@@ -8240,14 +8516,6 @@
         "title": "コマンドのテスト"
       }
     ],
-    "コマンドのパラメータ": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 127,
-        "level": 3,
-        "title": "コマンドのパラメータ"
-      }
-    ],
     "コマンドのプレフィックスを変更するには？": [
       {
         "document": "getting-started/first-bot.md",
@@ -8259,15 +8527,23 @@
     "コマンドの優先度": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 415,
+        "line": 410,
         "level": 3,
         "title": "コマンドの優先度"
+      }
+    ],
+    "コマンドの実装": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 47,
+        "level": 2,
+        "title": "コマンドの実装"
       }
     ],
     "コマンドの権限とアクセス制御": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 362,
+        "line": 357,
         "level": 3,
         "title": "コマンドの権限とアクセス制御"
       }
@@ -8283,17 +8559,17 @@
     "コマンドの管理（cooldown= / rate_limit= / usage_limit= / deprecated=）": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 182,
+        "line": 181,
         "level": 3,
         "title": "コマンドの管理（cooldown= / rate_limit= / usage_limit= / deprecated=）"
       }
     ],
-    "コマンドイベントの処理": [
+    "コマンドイベント処理": [
       {
         "document": "getting-started/event-handling.md",
         "line": 96,
         "level": 2,
-        "title": "コマンドイベントの処理"
+        "title": "コマンドイベント処理"
       }
     ],
     "コマンドオプション": [
@@ -8307,7 +8583,7 @@
     "コマンドグループ": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 299,
+        "line": 297,
         "level": 3,
         "title": "コマンドグループ"
       }
@@ -8326,6 +8602,14 @@
         "line": 79,
         "level": 3,
         "title": "コマンドデコレータ"
+      }
+    ],
+    "コマンドパラメータ": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 127,
+        "level": 3,
+        "title": "コマンドパラメータ"
       }
     ],
     "コマンド基本": [
@@ -8361,17 +8645,17 @@
     "コマンド設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 603,
+        "line": 626,
         "level": 3,
         "title": "コマンド設定"
       }
     ],
-    "コマンド配分決定チェーン：なぜコマンドがトリガーされないのか": [
+    "コマンド配分決定チェーン: なぜコマンドがトリガーされないのか": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 495,
+        "line": 490,
         "level": 2,
-        "title": "コマンド配分決定チェーン：なぜコマンドがトリガーされないのか"
+        "title": "コマンド配分決定チェーン: なぜコマンドがトリガーされないのか"
       }
     ],
     "コメントの保持と最小限の書き込み": [
@@ -8449,7 +8733,7 @@
     "コンポーネントのアップグレード": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 718,
+        "line": 725,
         "level": 3,
         "title": "コンポーネントのアップグレード"
       }
@@ -8457,7 +8741,7 @@
     "コンポーネントのアンインストール": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 695,
+        "line": 702,
         "level": 3,
         "title": "コンポーネントのアンインストール"
       }
@@ -8465,7 +8749,7 @@
     "コンポーネントの一覧表示": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 679,
+        "line": 686,
         "level": 3,
         "title": "コンポーネントの一覧表示"
       }
@@ -8473,7 +8757,7 @@
     "コンポーネントの設定": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 705,
+        "line": 712,
         "level": 3,
         "title": "コンポーネントの設定"
       }
@@ -8561,7 +8845,7 @@
     "コールバック付きの待機返信": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 836,
+        "line": 833,
         "level": 3,
         "title": "コールバック付きの待機返信"
       }
@@ -8577,7 +8861,7 @@
     "サブコマンド": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 313,
+        "line": 311,
         "level": 3,
         "title": "サブコマンド"
       }
@@ -8677,7 +8961,7 @@
     "サーバー設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 272,
+        "line": 274,
         "level": 2,
         "title": "サーバー設定"
       }
@@ -8754,28 +9038,20 @@
         "title": "システム要件"
       }
     ],
+    "シナリオ別にグループ化": [
+      {
+        "document": "advanced/README.md",
+        "line": 20,
+        "level": 2,
+        "title": "シナリオ別にグループ化"
+      }
+    ],
     "シナリオ別に深く学ぶ": [
       {
         "document": "developer-guide/modules/best-practices.md",
         "line": 583,
         "level": 3,
         "title": "シナリオ別に深く学ぶ"
-      }
-    ],
-    "シナリオ別のグループ分け": [
-      {
-        "document": "advanced/README.md",
-        "line": 17,
-        "level": 2,
-        "title": "シナリオ別のグループ分け"
-      }
-    ],
-    "シャットダウン時のノイズ折りたたみ": [
-      {
-        "document": "advanced/errors.md",
-        "line": 206,
-        "level": 2,
-        "title": "シャットダウン時のノイズ折りたたみ"
       }
     ],
     "シャドウモジュールとグレーディングからの本番移行": [
@@ -8797,17 +9073,9 @@
     "シームレスなシンタックスシュガー": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 620,
+        "line": 632,
         "level": 3,
         "title": "シームレスなシンタックスシュガー"
-      }
-    ],
-    "スキャフォールドの作成": [
-      {
-        "document": "user-guide/cli-reference.md",
-        "line": 774,
-        "level": 3,
-        "title": "スキャフォールドの作成"
       }
     ],
     "スキーマ出力": [
@@ -8826,18 +9094,10 @@
         "title": "スケジュール / スレッド / オーディオ"
       }
     ],
-    "スコープフィルタリング：なぜ私のモジュールがメッセージを受け取らないのか": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 503,
-        "level": 2,
-        "title": "スコープフィルタリング：なぜ私のモジュールがメッセージを受け取らないのか"
-      }
-    ],
     "スコープ設定（scope）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 719,
+        "line": 742,
         "level": 2,
         "title": "スコープ設定（scope）"
       }
@@ -8906,6 +9166,38 @@
         "title": "ストレージシステム"
       }
     ],
+    "ストレージドライバーのコアコンセプト": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 1,
+        "level": 1,
+        "title": "ストレージドライバーのコアコンセプト"
+      }
+    ],
+    "ストレージドライバーのベストプラクティス": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 1,
+        "level": 1,
+        "title": "ストレージドライバーのベストプラクティス"
+      }
+    ],
+    "ストレージドライバー開発入門": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 1,
+        "level": 1,
+        "title": "ストレージドライバー開発入門"
+      }
+    ],
+    "ストレージドライバ開発": [
+      {
+        "document": "developer-guide/README.md",
+        "line": 26,
+        "level": 3,
+        "title": "ストレージドライバ開発"
+      }
+    ],
     "ストレージバックエンド": [
       {
         "document": "advanced/storage-backends.md",
@@ -8941,7 +9233,7 @@
     "ストレージ設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 522,
+        "line": 528,
         "level": 2,
         "title": "ストレージ設定"
       }
@@ -9050,6 +9342,14 @@
         "title": "ソート、ページング"
       }
     ],
+    "タイプのstubの生成": [
+      {
+        "document": "user-guide/cli-reference.md",
+        "line": 761,
+        "level": 3,
+        "title": "タイプのstubの生成"
+      }
+    ],
     "タイプの分類": [
       {
         "document": "bug-tracker.md",
@@ -9069,7 +9369,7 @@
     "タイムアウト時の自動キャンセル（Timeout）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 324,
+        "line": 336,
         "level": 3,
         "title": "タイムアウト時の自動キャンセル（Timeout）"
       }
@@ -9096,14 +9396,6 @@
         "line": 112,
         "level": 4,
         "title": "タプルを辞書に変換する"
-      }
-    ],
-    "ダイアレクトの動作差異": [
-      {
-        "document": "advanced/storage-backends.md",
-        "line": 154,
-        "level": 2,
-        "title": "ダイアレクトの動作差異"
       }
     ],
     "ダッシュボードの自動登録": [
@@ -9231,7 +9523,7 @@
     "チェーン呼び出し": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 727,
+        "line": 739,
         "level": 3,
         "title": "チェーン呼び出し"
       }
@@ -9427,9 +9719,17 @@
     "テストとトラブルシューティング": [
       {
         "document": "developer-guide/README.md",
-        "line": 26,
+        "line": 38,
         "level": 3,
         "title": "テストとトラブルシューティング"
+      }
+    ],
+    "テストのオフライン実行": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 15,
+        "level": 2,
+        "title": "テストのオフライン実行"
       }
     ],
     "テストの実行": [
@@ -9438,6 +9738,20 @@
         "line": 108,
         "level": 3,
         "title": "テストの実行"
+      }
+    ],
+    "テンプレートから始める": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 18,
+        "level": 2,
+        "title": "テンプレートから始める"
+      },
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 18,
+        "level": 2,
+        "title": "テンプレートから始める"
       }
     ],
     "テーブルの削除": [
@@ -9520,12 +9834,12 @@
         "title": "デコレータによるルーティング（推奨）"
       }
     ],
-    "デバッグのコツ": [
+    "デバッグのテクニック": [
       {
         "document": "developer-guide/README.md",
-        "line": 78,
+        "line": 99,
         "level": 3,
-        "title": "デバッグのコツ"
+        "title": "デバッグのテクニック"
       }
     ],
     "デフォルトヘッダーのカスタマイズ": [
@@ -9874,6 +10188,14 @@
         "title": "ドメイン申請後、どのくらいで有効になりますか？"
       }
     ],
+    "ドライバー依存関係の宣言": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 51,
+        "level": 2,
+        "title": "ドライバー依存関係の宣言"
+      }
+    ],
     "ネットワーククライアント": [
       {
         "document": "advanced/client.md",
@@ -9898,6 +10220,14 @@
         "title": "ノードツリーの例"
       }
     ],
+    "ハンドラのリクエスト制限（throttle=）とデバウンス（debounce=）": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 233,
+        "level": 3,
+        "title": "ハンドラのリクエスト制限（throttle=）とデバウンス（debounce=）"
+      }
+    ],
     "ハンドラの登録": [
       {
         "document": "advanced/lifecycle.md",
@@ -9906,18 +10236,10 @@
         "title": "ハンドラの登録"
       }
     ],
-    "ハンドラーのリクエスト制限（throttle=）とデバウンス（debounce=）": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 235,
-        "level": 3,
-        "title": "ハンドラーのリクエスト制限（throttle=）とデバウンス（debounce=）"
-      }
-    ],
     "ハートビートイベント": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 728,
+        "line": 725,
         "level": 3,
         "title": "ハートビートイベント"
       }
@@ -9979,17 +10301,9 @@
     "バックエンドの選択": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 20,
+        "line": 23,
         "level": 2,
         "title": "バックエンドの選択"
-      }
-    ],
-    "バックエンド登録（プラグイン可能）": [
-      {
-        "document": "advanced/storage-backends.md",
-        "line": 185,
-        "level": 2,
-        "title": "バックエンド登録（プラグイン可能）"
       }
     ],
     "バックグラウンドタスクの帰属と自動キャンセル": [
@@ -10003,7 +10317,7 @@
     "バックグラウンド実行": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 515,
+        "line": 527,
         "level": 3,
         "title": "バックグラウンド実行"
       }
@@ -10011,7 +10325,7 @@
     "バッチ全体のルールとコールバック": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 457,
+        "line": 469,
         "level": 3,
         "title": "バッチ全体のルールとコールバック"
       }
@@ -10024,12 +10338,34 @@
         "title": "バッチ操作"
       }
     ],
+    "バッファー例外リスト": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 512,
+        "level": 4,
+        "title": "バッファー例外リスト"
+      }
+    ],
     "バリデーション付きの待機返信": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 809,
+        "line": 806,
         "level": 3,
         "title": "バリデーション付きの待機返信"
+      }
+    ],
+    "バージョンとリリース": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 59,
+        "level": 2,
+        "title": "バージョンとリリース"
+      },
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 54,
+        "level": 2,
+        "title": "バージョンとリリース"
       }
     ],
     "バージョンアップと移行ガイド": [
@@ -10166,6 +10502,14 @@
         "title": "ファイルに書き込まない example フィールド（v2.8.0+）"
       }
     ],
+    "ファイルリソース設定（file）": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 588,
+        "level": 2,
+        "title": "ファイルリソース設定（file）"
+      }
+    ],
     "ファイル処理の特性": [
       {
         "document": "platform-guide/ideaura.md",
@@ -10209,7 +10553,7 @@
     "フォーム収集 (collect)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 910,
+        "line": 907,
         "level": 3,
         "title": "フォーム収集 (collect)"
       }
@@ -10238,12 +10582,20 @@
         "title": "フルテキストカードメソッド"
       }
     ],
-    "フレームワーク内部のパラメータ検証（ValueError）": [
+    "フレームワークの作成": [
+      {
+        "document": "user-guide/cli-reference.md",
+        "line": 781,
+        "level": 3,
+        "title": "フレームワークの作成"
+      }
+    ],
+    "フレームワーク内部パラメータ検証（ValueError）": [
       {
         "document": "advanced/errors.md",
-        "line": 182,
+        "line": 197,
         "level": 3,
-        "title": "フレームワーク内部のパラメータ検証（ValueError）"
+        "title": "フレームワーク内部パラメータ検証（ValueError）"
       }
     ],
     "フレームワーク補助メソッド": [
@@ -10257,7 +10609,7 @@
     "フレームワーク設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 438,
+        "line": 444,
         "level": 2,
         "title": "フレームワーク設定"
       }
@@ -10420,6 +10772,14 @@
         "title": "プラットフォーム固有のイベント（onebot11_プレフィックス）"
       }
     ],
+    "プラットフォーム固有のメソッド": [
+      {
+        "document": "developer-guide/adapters/send-dsl.md",
+        "line": 95,
+        "level": 3,
+        "title": "プラットフォーム固有のメソッド"
+      }
+    ],
     "プラットフォーム固有の応答": [
       {
         "document": "getting-started/common-tasks.md",
@@ -10455,13 +10815,7 @@
     "プラットフォーム固有メソッド": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 83,
-        "level": 3,
-        "title": "プラットフォーム固有メソッド"
-      },
-      {
-        "document": "developer-guide/adapters/send-dsl.md",
-        "line": 552,
+        "line": 564,
         "level": 3,
         "title": "プラットフォーム固有メソッド"
       }
@@ -10469,7 +10823,7 @@
     "プラットフォーム専用修飾メソッド": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 130,
+        "line": 142,
         "level": 3,
         "title": "プラットフォーム専用修飾メソッド"
       }
@@ -10525,7 +10879,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1033,
+        "line": 1030,
         "level": 3,
         "title": "プラットフォーム拡張メソッド"
       }
@@ -10585,7 +10939,7 @@
       },
       {
         "document": "user-guide/cli-reference.md",
-        "line": 764,
+        "line": 771,
         "level": 3,
         "title": "プロジェクトの初期化"
       }
@@ -10607,7 +10961,7 @@
       },
       {
         "document": "user-guide/cli-reference.md",
-        "line": 731,
+        "line": 738,
         "level": 3,
         "title": "プロジェクトの実行"
       }
@@ -10615,7 +10969,7 @@
     "プロジェクトテンプレート": [
       {
         "document": "developer-guide/README.md",
-        "line": 60,
+        "line": 74,
         "level": 3,
         "title": "プロジェクトテンプレート"
       }
@@ -10645,7 +10999,7 @@
     "プロセスの終了": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 103,
+        "line": 106,
         "level": 2,
         "title": "プロセスの終了"
       }
@@ -10669,7 +11023,7 @@
     "プロトコルメソッド": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 75,
+        "line": 87,
         "level": 3,
         "title": "プロトコルメソッド"
       }
@@ -10688,12 +11042,12 @@
         "title": "ヘルスチェック"
       }
     ],
-    "ヘルプを得る": [
+    "ヘルプの取得": [
       {
         "document": "README.md",
-        "line": 147,
+        "line": 148,
         "level": 2,
-        "title": "ヘルプを得る"
+        "title": "ヘルプの取得"
       }
     ],
     "ベンチマークの実行とリグレッション比較": [
@@ -10704,12 +11058,12 @@
         "title": "ベンチマークの実行とリグレッション比較"
       }
     ],
-    "ホットリロードの内部構造の分解": [
+    "ホットリロードの内部構造": [
       {
         "document": "user-guide/configuration.md",
-        "line": 143,
+        "line": 144,
         "level": 3,
-        "title": "ホットリロードの内部構造の分解"
+        "title": "ホットリロードの内部構造"
       }
     ],
     "ホットリロードの境界": [
@@ -10833,7 +11187,7 @@
     "マスターシステム設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 302,
+        "line": 304,
         "level": 2,
         "title": "マスターシステム設定"
       }
@@ -11068,20 +11422,20 @@
         "title": "メタイベント (Meta Events)"
       }
     ],
-    "メタイベントの処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 710,
-        "level": 2,
-        "title": "メタイベントの処理"
-      }
-    ],
     "メタイベントの送信": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 182,
+        "line": 179,
         "level": 4,
         "title": "メタイベントの送信"
+      }
+    ],
+    "メタイベント処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 707,
+        "level": 2,
+        "title": "メタイベント処理"
       }
     ],
     "メッセージとイベント": [
@@ -11218,14 +11572,6 @@
         "title": "メッセージイベントの例"
       }
     ],
-    "メッセージイベントの処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 23,
-        "level": 2,
-        "title": "メッセージイベントの処理"
-      }
-    ],
     "メッセージイベントの補完 message_id": [
       {
         "document": "platform-guide/wechatmp.md",
@@ -11270,6 +11616,14 @@
         "line": 184,
         "level": 3,
         "title": "メッセージイベントメソッド"
+      }
+    ],
+    "メッセージイベント処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 23,
+        "level": 2,
+        "title": "メッセージイベント処理"
       }
     ],
     "メッセージセグメントの変換": [
@@ -11445,7 +11799,7 @@
     "メッセージ設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 622,
+        "line": 645,
         "level": 3,
         "title": "メッセージ設定"
       }
@@ -11522,6 +11876,14 @@
         "line": 396,
         "level": 3,
         "title": "メッセージ関連"
+      }
+    ],
+    "メディアソースとファイルマッピングの境界": [
+      {
+        "document": "developer-guide/adapters/send-dsl.md",
+        "line": 62,
+        "level": 3,
+        "title": "メディアソースとファイルマッピングの境界"
       }
     ],
     "メディアファイルの説明": [
@@ -11681,7 +12043,7 @@
       },
       {
         "document": "user-guide/cli-reference.md",
-        "line": 666,
+        "line": 673,
         "level": 3,
         "title": "モジュールのインストール"
       }
@@ -11751,7 +12113,7 @@
     "モジュールの公開": [
       {
         "document": "developer-guide/README.md",
-        "line": 89,
+        "line": 110,
         "level": 2,
         "title": "モジュールの公開"
       }
@@ -11892,18 +12254,18 @@
         "title": "モジュール管理"
       }
     ],
-    "モジュール紹介 meta": [
+    "モジュール紹介用 meta": [
       {
         "document": "developer-guide/modules/getting-started.md",
         "line": 124,
         "level": 3,
-        "title": "モジュール紹介 meta"
+        "title": "モジュール紹介用 meta"
       }
     ],
     "モジュール設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 690,
+        "line": 713,
         "level": 2,
         "title": "モジュール設定"
       }
@@ -12045,7 +12407,7 @@
     "ユーザーの返信を待つ": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 789,
+        "line": 786,
         "level": 3,
         "title": "ユーザーの返信を待つ"
       }
@@ -12058,12 +12420,12 @@
         "title": "ユーザー使用ガイド"
       }
     ],
-    "ユーザー優先：マスターバリエーションはユーザーが最終決定": [
+    "ユーザー優先：マスターの有効範囲はユーザーが最終決定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 371,
+        "line": 377,
         "level": 3,
-        "title": "ユーザー優先：マスターバリエーションはユーザーが最終決定"
+        "title": "ユーザー優先：マスターの有効範囲はユーザーが最終決定"
       }
     ],
     "ユーザー状態変更イベント": [
@@ -12250,14 +12612,6 @@
         "title": "リクエストイベントとRequest DSL"
       }
     ],
-    "リクエストイベントの処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 681,
-        "level": 2,
-        "title": "リクエストイベントの処理"
-      }
-    ],
     "リクエストイベントの処理（4.3.1から）": [
       {
         "document": "platform-guide/onebot11.md",
@@ -12272,6 +12626,14 @@
         "line": 228,
         "level": 3,
         "title": "リクエストイベントメソッド"
+      }
+    ],
+    "リクエストイベント処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 678,
+        "level": 2,
+        "title": "リクエストイベント処理"
       }
     ],
     "リクエストイベント処理（0.3.3 以降）": [
@@ -12333,7 +12695,7 @@
     "リクエストパラメータの使用": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 591,
+        "line": 595,
         "level": 4,
         "title": "リクエストパラメータの使用"
       }
@@ -12476,6 +12838,22 @@
         "title": "リフレッシュタイミング"
       }
     ],
+    "リポジトリのアクセス制限": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 65,
+        "level": 2,
+        "title": "リポジトリのアクセス制限"
+      }
+    ],
+    "リリースガイド": [
+      {
+        "document": "developer-guide/README.md",
+        "line": 46,
+        "level": 3,
+        "title": "リリースガイド"
+      }
+    ],
     "リンクトレース：trace-id": [
       {
         "document": "advanced/interaction.md",
@@ -12484,12 +12862,12 @@
         "title": "リンクトレース：trace-id"
       }
     ],
-    "リンク制御：認領とブロック": [
+    "リンク制御: 認知とブロッキング": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 596,
+        "line": 593,
         "level": 2,
-        "title": "リンク制御：認領とブロック"
+        "title": "リンク制御: 認知とブロッキング"
       }
     ],
     "ルーティンググループ": [
@@ -12527,7 +12905,7 @@
     "ルート発見": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 628,
+        "line": 632,
         "level": 4,
         "title": "ルート発見"
       }
@@ -12559,7 +12937,7 @@
     "ルールの伝播": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 392,
+        "line": 404,
         "level": 3,
         "title": "ルールの伝播"
       }
@@ -12567,7 +12945,7 @@
     "ルールの組み合わせとバックグラウンド実行": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 377,
+        "line": 389,
         "level": 3,
         "title": "ルールの組み合わせとバックグラウンド実行"
       }
@@ -12575,7 +12953,7 @@
     "ルールメソッド一覧": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 286,
+        "line": 298,
         "level": 3,
         "title": "ルールメソッド一覧"
       }
@@ -12626,6 +13004,14 @@
         "line": 335,
         "level": 2,
         "title": "レンダリング結果の送信"
+      }
+    ],
+    "ログのノイズ折りたたみ": [
+      {
+        "document": "advanced/errors.md",
+        "line": 218,
+        "level": 2,
+        "title": "ログのノイズ折りたたみ"
       }
     ],
     "ログの記録": [
@@ -12685,7 +13071,7 @@
     "ログ設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 377,
+        "line": 383,
         "level": 2,
         "title": "ログ設定"
       }
@@ -12733,7 +13119,7 @@
     "ローカルプラグインから公開": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 401,
+        "line": 405,
         "level": 3,
         "title": "ローカルプラグインから公開"
       }
@@ -12746,10 +13132,18 @@
         "title": "ローカルプラグインのホットリロード"
       }
     ],
+    "ローカルプレビュー": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 90,
+        "level": 2,
+        "title": "ローカルプレビュー"
+      }
+    ],
     "ローカル開発（パッケージ化不要）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 380,
+        "line": 384,
         "level": 2,
         "title": "ローカル開発（パッケージ化不要）"
       }
@@ -12803,7 +13197,7 @@
     "一括構築モード（Build）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 405,
+        "line": 417,
         "level": 2,
         "title": "一括構築モード（Build）"
       },
@@ -12836,6 +13230,14 @@
         "line": 263,
         "level": 3,
         "title": "一般"
+      }
+    ],
+    "一般注記": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 88,
+        "level": 2,
+        "title": "一般注記"
       }
     ],
     "一般的な request": [
@@ -12894,12 +13296,12 @@
         "title": "一般的な落とし穴"
       }
     ],
-    "一般的な規格": [
+    "一般的な規約": [
       {
         "document": "developer-guide/README.md",
-        "line": 30,
+        "line": 42,
         "level": 3,
-        "title": "一般的な規格"
+        "title": "一般的な規約"
       }
     ],
     "一般的な設定位置": [
@@ -12926,28 +13328,36 @@
         "title": "一般的タスクの例"
       }
     ],
+    "一般的使い方": [
+      {
+        "document": "user-guide/cli-reference.md",
+        "line": 671,
+        "level": 2,
+        "title": "一般的使い方"
+      }
+    ],
     "並列と逐次": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 425,
+        "line": 437,
         "level": 3,
         "title": "並列と逐次"
       }
     ],
-    "並行イベント処理": [
+    "並列イベント処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 428,
+        "line": 423,
         "level": 3,
-        "title": "並行イベント処理"
+        "title": "並列イベント処理"
       }
     ],
-    "中間件：配信前に変更または拒否": [
+    "中間件: 分配前に変更または拒否": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 471,
+        "line": 466,
         "level": 2,
-        "title": "中間件：配信前に変更または拒否"
+        "title": "中間件: 分配前に変更または拒否"
       }
     ],
     "主な相違点": [
@@ -12993,9 +13403,17 @@
     "交互会話設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 597,
+        "line": 620,
         "level": 2,
         "title": "交互会話設定"
+      }
+    ],
+    "仓库のアクセス制限": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 68,
+        "level": 2,
+        "title": "仓库のアクセス制限"
       }
     ],
     "仕組み": [
@@ -13049,7 +13467,7 @@
     "任意イベントを待つ (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 930,
+        "line": 927,
         "level": 3,
         "title": "任意イベントを待つ (wait_for)"
       }
@@ -13113,7 +13531,7 @@
     "会話受信箱設定（transcript）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 635,
+        "line": 658,
         "level": 2,
         "title": "会話受信箱設定（transcript）"
       }
@@ -13145,9 +13563,17 @@
     "作成後は": [
       {
         "document": "developer-guide/modules/getting-started.md",
-        "line": 212,
+        "line": 233,
         "level": 3,
         "title": "作成後は"
+      }
+    ],
+    "作用域フィルタ: なぜ私のモジュールがメッセージを受け取らないのか": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 498,
+        "level": 2,
+        "title": "作用域フィルタ: なぜ私のモジュールがメッセージを受け取らないのか"
       }
     ],
     "使用例": [
@@ -13250,36 +13676,12 @@
         "title": "例外のキャッチ"
       }
     ],
-    "例外リスト": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 506,
-        "level": 4,
-        "title": "例外リスト"
-      }
-    ],
-    "例外一覧": [
-      {
-        "document": "advanced/errors.md",
-        "line": 16,
-        "level": 2,
-        "title": "例外一覧"
-      }
-    ],
     "例外体系": [
       {
         "document": "advanced/client.md",
         "line": 390,
         "level": 2,
         "title": "例外体系"
-      }
-    ],
-    "例外体系と捕捉ガイド": [
-      {
-        "document": "advanced/errors.md",
-        "line": 1,
-        "level": 1,
-        "title": "例外体系と捕捉ガイド"
       }
     ],
     "例外階層": [
@@ -13301,15 +13703,23 @@
     "依存注入（Depends）": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 261,
+        "line": 259,
         "level": 3,
         "title": "依存注入（Depends）"
+      }
+    ],
+    "依存関係と互換性": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 47,
+        "level": 2,
+        "title": "依存関係と互換性"
       }
     ],
     "依存関係の宣言（オプション、2.8.0+）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 414,
+        "line": 418,
         "level": 2,
         "title": "依存関係の宣言（オプション、2.8.0+）"
       }
@@ -13333,7 +13743,7 @@
     "修飾の組み合わせ": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 124,
+        "line": 136,
         "level": 3,
         "title": "修飾の組み合わせ"
       }
@@ -13341,7 +13751,7 @@
     "修飾メソッド": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 96,
+        "line": 108,
         "level": 2,
         "title": "修飾メソッド"
       }
@@ -13349,7 +13759,7 @@
     "修飾子とルールの継承": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 491,
+        "line": 503,
         "level": 3,
         "title": "修飾子とルールの継承"
       }
@@ -13365,7 +13775,7 @@
     "優先度と滞留時の破棄（Priority）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 365,
+        "line": 377,
         "level": 3,
         "title": "優先度と滞留時の破棄（Priority）"
       }
@@ -13426,6 +13836,14 @@
         "title": "全パラメータ一覧"
       }
     ],
+    "全メッセージを監視": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 27,
+        "level": 3,
+        "title": "全メッセージを監視"
+      }
+    ],
     "公式オンラインサービス": [
       {
         "document": "ecosystem/README.md",
@@ -13450,12 +13868,12 @@
         "title": "公式規格に従う"
       }
     ],
-    "公開ガイド": [
+    "公開文書のないプラットフォーム": [
       {
-        "document": "developer-guide/README.md",
-        "line": 34,
-        "level": 3,
-        "title": "公開ガイド"
+        "document": "standards/action-coverage.md",
+        "line": 190,
+        "level": 2,
+        "title": "公開文書のないプラットフォーム"
       }
     ],
     "共通インターフェース": [
@@ -13474,7 +13892,21 @@
         "title": "兼容性"
       }
     ],
+    "兼容性優先": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 6,
+        "level": 2,
+        "title": "兼容性優先"
+      }
+    ],
     "内容リスト": [
+      {
+        "document": "developer-guide/README.md",
+        "line": 8,
+        "level": 2,
+        "title": "内容リスト"
+      },
       {
         "document": "user-guide/README.md",
         "line": 8,
@@ -13493,7 +13925,7 @@
     "内置確認語": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 978,
+        "line": 975,
         "level": 3,
         "title": "内置確認語"
       }
@@ -13544,6 +13976,14 @@
         "line": 317,
         "level": 3,
         "title": "再起動時の自動復元"
+      }
+    ],
+    "出力と終了": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 72,
+        "level": 2,
+        "title": "出力と終了"
       }
     ],
     "出力プロトコル": [
@@ -13675,7 +14115,7 @@
     "判定チェーンと実行時追加": [
       {
         "document": "user-guide/configuration.md",
-        "line": 333,
+        "line": 335,
         "level": 3,
         "title": "判定チェーンと実行時追加"
       }
@@ -13715,7 +14155,7 @@
     "前提知識": [
       {
         "document": "advanced/README.md",
-        "line": 70,
+        "line": 74,
         "level": 2,
         "title": "前提知識"
       }
@@ -13913,7 +14353,7 @@
     "友達リクエスト": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 683,
+        "line": 680,
         "level": 3,
         "title": "友達リクエスト"
       }
@@ -13945,7 +14385,7 @@
     "友達追加": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 649,
+        "line": 646,
         "level": 3,
         "title": "友達追加"
       }
@@ -13956,6 +14396,14 @@
         "line": 74,
         "level": 3,
         "title": "取得方法"
+      }
+    ],
+    "各エラーの説明と発生場所": [
+      {
+        "document": "advanced/errors.md",
+        "line": 76,
+        "level": 2,
+        "title": "各エラーの説明と発生場所"
       }
     ],
     "各ステップの詳細": [
@@ -13982,12 +14430,12 @@
         "title": "各プラットフォームマッピング対照"
       }
     ],
-    "各例外の説明と発生箇所": [
+    "各家 unsupported 摘要と注記": [
       {
-        "document": "advanced/errors.md",
-        "line": 75,
+        "document": "standards/action-coverage.md",
+        "line": 95,
         "level": 2,
-        "title": "各例外の説明と発生箇所"
+        "title": "各家 unsupported 摘要と注記"
       }
     ],
     "合併転送（オプション、§2.4参照）": [
@@ -14017,7 +14465,7 @@
     "同期メソッド（慎重に使用）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 138,
+        "line": 141,
         "level": 2,
         "title": "同期メソッド（慎重に使用）"
       }
@@ -14030,10 +14478,18 @@
         "title": "同期初期化"
       }
     ],
+    "名前変更リスト": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 38,
+        "level": 2,
+        "title": "名前変更リスト"
+      }
+    ],
     "命名規約": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 530,
+        "line": 542,
         "level": 2,
         "title": "命名規約"
       }
@@ -14044,6 +14500,22 @@
         "line": 247,
         "level": 3,
         "title": "問題に遭遇した場合"
+      }
+    ],
+    "四件套契約": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 31,
+        "level": 2,
+        "title": "四件套契約"
+      }
+    ],
+    "図例": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 8,
+        "level": 2,
+        "title": "図例"
       }
     ],
     "固有のイベントタイプ": [
@@ -14101,23 +14573,15 @@
     "国際化設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 679,
+        "line": 702,
         "level": 2,
         "title": "国際化設定"
-      }
-    ],
-    "型スタブの生成": [
-      {
-        "document": "user-guide/cli-reference.md",
-        "line": 754,
-        "level": 3,
-        "title": "型スタブの生成"
       }
     ],
     "型スタブコマンド": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 552,
+        "line": 559,
         "level": 2,
         "title": "型スタブコマンド"
       }
@@ -14138,6 +14602,14 @@
         "title": "基底クラス"
       }
     ],
+    "基本コマンド": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 98,
+        "level": 3,
+        "title": "基本コマンド"
+      }
+    ],
     "基本メソッド": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -14146,12 +14618,12 @@
         "title": "基本メソッド"
       }
     ],
-    "基本メソッド（基底クラス組み込み）": [
+    "基本メソッド（基底クラスに内蔵）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
         "line": 49,
         "level": 3,
-        "title": "基本メソッド（基底クラス組み込み）"
+        "title": "基本メソッド（基底クラスに内蔵）"
       }
     ],
     "基本メタデータ（metadata のトップレベルキー）": [
@@ -14322,14 +14794,6 @@
         "title": "基本構造"
       }
     ],
-    "基本的なコマンド": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 98,
-        "level": 3,
-        "title": "基本的なコマンド"
-      }
-    ],
     "基本的な使い方": [
       {
         "document": "advanced/client.md",
@@ -14377,7 +14841,7 @@
       },
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 709,
+        "line": 721,
         "level": 3,
         "title": "基本的な使用"
       },
@@ -14391,7 +14855,7 @@
     "基本的な使用法": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 575,
+        "line": 579,
         "level": 4,
         "title": "基本的な使用法"
       }
@@ -14568,14 +15032,6 @@
         "title": "多インスタンスデプロイ"
       }
     ],
-    "多段対話 (conversation)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 951,
-        "level": 3,
-        "title": "多段対話 (conversation)"
-      }
-    ],
     "多言語のカバー": [
       {
         "document": "advanced/i18n.md",
@@ -14595,7 +15051,7 @@
     "失敗の意味（2.12 以降）": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 107,
+        "line": 110,
         "level": 2,
         "title": "失敗の意味（2.12 以降）"
       }
@@ -14619,7 +15075,7 @@
     "失敗時の自動リトライ（Retry）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 315,
+        "line": 327,
         "level": 3,
         "title": "失敗時の自動リトライ（Retry）"
       }
@@ -14627,7 +15083,7 @@
     "失敗継続とリトライ": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 445,
+        "line": 457,
         "level": 3,
         "title": "失敗継続とリトライ"
       }
@@ -14667,7 +15123,7 @@
     "学習パスの続き": [
       {
         "document": "developer-guide/modules/getting-started.md",
-        "line": 207,
+        "line": 228,
         "level": 3,
         "title": "学習パスの続き"
       }
@@ -14699,7 +15155,7 @@
     "完全な使用例": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 707,
+        "line": 719,
         "level": 2,
         "title": "完全な使用例"
       }
@@ -14735,7 +15191,7 @@
     "完全な設定例": [
       {
         "document": "user-guide/configuration.md",
-        "line": 217,
+        "line": 219,
         "level": 2,
         "title": "完全な設定例"
       }
@@ -14868,20 +15324,20 @@
         "title": "宣言構造"
       }
     ],
+    "宣言的なパラメータとオプション（args= / options=）": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 143,
+        "level": 3,
+        "title": "宣言的なパラメータとオプション（args= / options=）"
+      }
+    ],
     "宣言的イベント拡張メソッド（v2.7.0+）": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 578,
         "level": 3,
         "title": "宣言的イベント拡張メソッド（v2.7.0+）"
-      }
-    ],
-    "宣言的パラメータとオプション（args= / options=）": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 143,
-        "level": 3,
-        "title": "宣言的パラメータとオプション（args= / options=）"
       }
     ],
     "宣言的マルチターン：`.got()` チェーン（2.11+）": [
@@ -15101,7 +15557,7 @@
     "対話式インストール": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 651,
+        "line": 658,
         "level": 2,
         "title": "対話式インストール"
       }
@@ -15284,6 +15740,14 @@
         "title": "快速構築モード（静的）"
       }
     ],
+    "快速開始": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 48,
+        "level": 2,
+        "title": "快速開始"
+      }
+    ],
     "情報照会コマンド": [
       {
         "document": "user-guide/cli-reference.md",
@@ -15351,7 +15815,7 @@
     "戻り値": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 649,
+        "line": 661,
         "level": 2,
         "title": "戻り値"
       }
@@ -15527,7 +15991,7 @@
     "拡張アクション": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 341,
+        "line": 345,
         "level": 3,
         "title": "拡張アクション"
       }
@@ -15664,20 +16128,20 @@
         "title": "指定イベント: lifecycle.emit の to パラメータ"
       }
     ],
-    "捕捉の推奨事項": [
-      {
-        "document": "advanced/errors.md",
-        "line": 191,
-        "level": 2,
-        "title": "捕捉の推奨事項"
-      }
-    ],
     "接続とバインディング": [
       {
         "document": "platform-guide/wechatclaw.md",
         "line": 15,
         "level": 2,
         "title": "接続とバインディング"
+      }
+    ],
+    "接続と実行のフランジ": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 81,
+        "level": 2,
+        "title": "接続と実行のフランジ"
       }
     ],
     "接続の自動登録（接続プール、2.10+）": [
@@ -15699,7 +16163,7 @@
     "接続イベント": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 712,
+        "line": 709,
         "level": 3,
         "title": "接続イベント"
       }
@@ -15707,7 +16171,7 @@
     "接続パラメータ": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 41,
+        "line": 44,
         "level": 2,
         "title": "接続パラメータ"
       }
@@ -15756,12 +16220,12 @@
         "title": "接続モードの半完成基底クラス"
       }
     ],
-    "接続レジストリ系 — `Core/connections.py`（2.10+）": [
+    "接続レジストリ系列 — `Core/connections.py`（2.10+）": [
       {
         "document": "advanced/errors.md",
-        "line": 104,
+        "line": 105,
         "level": 3,
-        "title": "接続レジストリ系 — `Core/connections.py`（2.10+）"
+        "title": "接続レジストリ系列 — `Core/connections.py`（2.10+）"
       }
     ],
     "接続再試行": [
@@ -15775,7 +16239,7 @@
     "接続失敗時の動作": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 92,
+        "line": 95,
         "level": 2,
         "title": "接続失敗時の動作"
       }
@@ -15898,6 +16362,22 @@
         "title": "支援言語"
       }
     ],
+    "改名リスト": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 38,
+        "level": 2,
+        "title": "改名リスト"
+      }
+    ],
+    "故障のソフトデグレード": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 104,
+        "level": 2,
+        "title": "故障のソフトデグレード"
+      }
+    ],
     "敏感な設定はバージョン管理に含めない": [
       {
         "document": "user-guide/configuration.md",
@@ -15912,6 +16392,14 @@
         "line": 7,
         "level": 2,
         "title": "文書情報"
+      }
+    ],
+    "文案 i18n": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 54,
+        "level": 2,
+        "title": "文案 i18n"
       }
     ],
     "断線再接続": [
@@ -15949,7 +16437,7 @@
     "方法 1：reply() の via パラメータ": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 169,
+        "line": 181,
         "level": 3,
         "title": "方法 1：reply() の via パラメータ"
       }
@@ -15965,7 +16453,7 @@
     "方法 2：event.send_chain()": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 186,
+        "line": 198,
         "level": 3,
         "title": "方法 2：event.send_chain()"
       }
@@ -16016,6 +16504,22 @@
         "line": 90,
         "level": 3,
         "title": "方法4：ErisPulse-Appクライアントを使用する（ターミナル不要）"
+      }
+    ],
+    "方言でオーバーライドすべきもの": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 69,
+        "level": 2,
+        "title": "方言でオーバーライドすべきもの"
+      }
+    ],
+    "方言の動作の違い": [
+      {
+        "document": "advanced/storage-backends.md",
+        "line": 157,
+        "level": 2,
+        "title": "方言の動作の違い"
       }
     ],
     "既に接続済みのプラットフォーム機能": [
@@ -16196,6 +16700,14 @@
         "title": "本地プラグインフォルダのアーキテクチャ"
       }
     ],
+    "本番機器での検証": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 33,
+        "level": 2,
+        "title": "本番機器での検証"
+      }
+    ],
     "条件による表示/非表示・無効化（フィールドの連動）": [
       {
         "document": "developer-guide/configuration.md",
@@ -16250,6 +16762,14 @@
         "line": 16,
         "level": 3,
         "title": "核心原則"
+      }
+    ],
+    "核心概念": [
+      {
+        "document": "developer-guide/modules/getting-started.md",
+        "line": 110,
+        "level": 2,
+        "title": "核心概念"
       }
     ],
     "核心機能": [
@@ -16312,6 +16832,22 @@
         "title": "核心設計原則"
       }
     ],
+    "框架のソフト依存性": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 39,
+        "level": 2,
+        "title": "框架のソフト依存性"
+      }
+    ],
+    "検出メカニズム": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 26,
+        "level": 2,
+        "title": "検出メカニズム"
+      }
+    ],
     "検索機能": [
       {
         "document": "getting-started/common-tasks.md",
@@ -16371,7 +16907,7 @@
     "構築モードへの移行": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 409,
+        "line": 421,
         "level": 3,
         "title": "構築モードへの移行"
       }
@@ -16519,7 +17055,7 @@
     "標準アクション": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 331,
+        "line": 335,
         "level": 3,
         "title": "標準アクション"
       }
@@ -16564,12 +17100,12 @@
         "title": "標準イベント形式"
       }
     ],
-    "標準ドキュメント一覧": [
+    "標準ドキュメントリスト": [
       {
         "document": "standards/README.md",
         "line": 10,
         "level": 2,
-        "title": "標準ドキュメント一覧"
+        "title": "標準ドキュメントリスト"
       }
     ],
     "標準フィールド": [
@@ -16703,7 +17239,7 @@
     "標準化レスポンス": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 675,
+        "line": 687,
         "level": 3,
         "title": "標準化レスポンス"
       }
@@ -16862,14 +17398,6 @@
         "title": "機能速覧"
       }
     ],
-    "次に": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 807,
-        "level": 2,
-        "title": "次に"
-      }
-    ],
     "次にやること": [
       {
         "document": "ecosystem/workbench.md",
@@ -16881,7 +17409,13 @@
     "次に進む": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 648,
+        "line": 652,
+        "level": 2,
+        "title": "次に進む"
+      },
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 112,
         "level": 2,
         "title": "次に進む"
       },
@@ -16911,7 +17445,13 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1115,
+        "line": 1173,
+        "level": 2,
+        "title": "次に進む"
+      },
+      {
+        "document": "user-guide/configuration.md",
+        "line": 830,
         "level": 2,
         "title": "次に進む"
       }
@@ -16932,8 +17472,38 @@
         "title": "次のステップ"
       },
       {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 69,
+        "level": 2,
+        "title": "次のステップ"
+      },
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 76,
+        "level": 2,
+        "title": "次のステップ"
+      },
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 99,
+        "level": 2,
+        "title": "次のステップ"
+      },
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 72,
+        "level": 2,
+        "title": "次のステップ"
+      },
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 111,
+        "level": 2,
+        "title": "次のステップ"
+      },
+      {
         "document": "developer-guide/modules/getting-started.md",
-        "line": 205,
+        "line": 226,
         "level": 2,
         "title": "次のステップ"
       },
@@ -17017,7 +17587,7 @@
       },
       {
         "document": "user-guide/cli-reference.md",
-        "line": 793,
+        "line": 804,
         "level": 2,
         "title": "次のステップ"
       },
@@ -17049,7 +17619,7 @@
     "正式な仕様への準拠": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 753,
+        "line": 765,
         "level": 3,
         "title": "正式な仕様への準拠"
       }
@@ -17283,7 +17853,7 @@
     "環境診断": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 608,
+        "line": 615,
         "level": 2,
         "title": "環境診断"
       }
@@ -17299,7 +17869,7 @@
     "生メッセージとメッセージ構築": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 737,
+        "line": 749,
         "level": 3,
         "title": "生メッセージとメッセージ構築"
       }
@@ -17408,12 +17978,28 @@
         "title": "登録API"
       }
     ],
+    "登録と発見": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 6,
+        "level": 2,
+        "title": "登録と発見"
+      }
+    ],
     "登録と解除": [
       {
         "document": "advanced/lifecycle.md",
         "line": 366,
         "level": 3,
         "title": "登録と解除"
+      }
+    ],
+    "登録の検証": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 94,
+        "level": 2,
+        "title": "登録の検証"
       }
     ],
     "登録タイミング → 帰属結果の対応表": [
@@ -17466,12 +18052,6 @@
     ],
     "目次": [
       {
-        "document": "developer-guide/README.md",
-        "line": 8,
-        "level": 2,
-        "title": "目次"
-      },
-      {
         "document": "getting-started/common-tasks.md",
         "line": 6,
         "level": 2,
@@ -17497,7 +18077,7 @@
     "確認対話 (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 857,
+        "line": 854,
         "level": 3,
         "title": "確認対話 (confirm)"
       }
@@ -17627,7 +18207,7 @@
     "結果を待機しない": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 257,
+        "line": 269,
         "level": 3,
         "title": "結果を待機しない"
       }
@@ -17635,17 +18215,17 @@
     "結果を待機する": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 267,
+        "line": 279,
         "level": 3,
         "title": "結果を待機する"
       }
     ],
-    "統一イベント覆写設定（event.overrides）": [
+    "統一イベントオーバーライド設定（event.overrides）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 765,
+        "line": 788,
         "level": 2,
-        "title": "統一イベント覆写設定（event.overrides）"
+        "title": "統一イベントオーバーライド設定（event.overrides）"
       }
     ],
     "統一的なキャッチ": [
@@ -17696,6 +18276,14 @@
         "title": "編集と一括操作"
       }
     ],
+    "署名の逸脱メモ": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 204,
+        "level": 2,
+        "title": "署名の逸脱メモ"
+      }
+    ],
     "群内でロボットに @ されたが、ロボットが反応しない？": [
       {
         "document": "user-guide/faq.md",
@@ -17736,12 +18324,28 @@
         "title": "能力の境界"
       }
     ],
-    "自作 SQL バックエンド": [
+    "能力宣言": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 97,
+        "level": 2,
+        "title": "能力宣言"
+      }
+    ],
+    "自作のバックエンド": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 207,
+        "line": 188,
         "level": 2,
-        "title": "自作 SQL バックエンド"
+        "title": "自作のバックエンド"
+      }
+    ],
+    "自作アイデンティティソース（provider）": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 349,
+        "level": 3,
+        "title": "自作アイデンティティソース（provider）"
       }
     ],
     "自分のモジュール / アダプターを書きたい": [
@@ -17806,14 +18410,6 @@
         "line": 143,
         "level": 2,
         "title": "自動移行（段階2）"
-      }
-    ],
-    "自定义アイデンティティソース（provider）": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 347,
-        "level": 3,
-        "title": "自定义アイデンティティソース（provider）"
       }
     ],
     "自定义メッセージセグメント": [
@@ -17926,6 +18522,14 @@
         "title": "複数サーバー送信"
       }
     ],
+    "複数段階対話 (conversation)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 948,
+        "level": 3,
+        "title": "複数段階対話 (conversation)"
+      }
+    ],
     "複数要素のメッセージ": [
       {
         "document": "advanced/message-builder.md",
@@ -17953,7 +18557,7 @@
     "言語の切り替え": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 741,
+        "line": 748,
         "level": 3,
         "title": "言語の切り替え"
       }
@@ -17961,7 +18565,7 @@
     "言語コマンド": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 515,
+        "line": 522,
         "level": 2,
         "title": "言語コマンド"
       }
@@ -18037,17 +18641,9 @@
     "設定のホットリロード": [
       {
         "document": "user-guide/configuration.md",
-        "line": 117,
+        "line": 118,
         "level": 2,
         "title": "設定のホットリロード"
-      }
-    ],
-    "設定のロードエラー処理": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 29,
-        "level": 2,
-        "title": "設定のロードエラー処理"
       }
     ],
     "設定の上書き": [
@@ -18092,12 +18688,12 @@
         "title": "設定の説明"
       }
     ],
-    "設定の読み取りと削除API": [
+    "設定の読み取りと削除 API": [
       {
         "document": "user-guide/configuration.md",
-        "line": 191,
+        "line": 192,
         "level": 2,
-        "title": "設定の読み取りと削除API"
+        "title": "設定の読み取りと削除 API"
       }
     ],
     "設定を変えたのに効果がありませんか？": [
@@ -18324,6 +18920,14 @@
         "title": "設定説明"
       }
     ],
+    "設定読み込みエラー処理": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 29,
+        "level": 2,
+        "title": "設定読み込みエラー処理"
+      }
+    ],
     "設定項目の説明": [
       {
         "document": "advanced/i18n.md",
@@ -18525,7 +19129,7 @@
     "送信チェーンの内部分解": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 577,
+        "line": 589,
         "level": 2,
         "title": "送信チェーンの内部分解"
       }
@@ -18633,7 +19237,7 @@
     "送信ルールエンジン（リトライ／タイムアウト／遅延）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 632,
+        "line": 644,
         "level": 3,
         "title": "送信ルールエンジン（リトライ／タイムアウト／遅延）"
       }
@@ -18641,7 +19245,7 @@
     "送信ルールシステム": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 280,
+        "line": 292,
         "level": 2,
         "title": "送信ルールシステム"
       }
@@ -18681,7 +19285,7 @@
     "送信成功後に実行するロジック（Hook）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 298,
+        "line": 310,
         "level": 3,
         "title": "送信成功後に実行するロジック（Hook）"
       }
@@ -18692,6 +19296,14 @@
         "line": 192,
         "level": 4,
         "title": "送信者情報"
+      }
+    ],
+    "适配器略称一覧": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 63,
+        "level": 2,
+        "title": "适配器略称一覧"
       }
     ],
     "逆変換": [
@@ -18734,14 +19346,6 @@
         "title": "通知イベント (notice)"
       }
     ],
-    "通知イベントの処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 647,
-        "level": 2,
-        "title": "通知イベントの処理"
-      }
-    ],
     "通知イベントの処理（絵文字反応など）": [
       {
         "document": "platform-guide/kook.md",
@@ -18780,6 +19384,14 @@
         "title": "通知イベントメソッド"
       }
     ],
+    "通知イベント処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 644,
+        "level": 2,
+        "title": "通知イベント処理"
+      }
+    ],
     "通知タイプ判定": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
@@ -18800,12 +19412,6 @@
       {
         "document": "advanced/client.md",
         "line": 21,
-        "level": 2,
-        "title": "速習"
-      },
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 48,
         "level": 2,
         "title": "速習"
       },
@@ -18837,7 +19443,7 @@
     "進捗監視（OnProgress / OnError）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 334,
+        "line": 346,
         "level": 3,
         "title": "進捗監視（OnProgress / OnError）"
       }
@@ -18861,7 +19467,7 @@
     "遅延送信（Defer）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 356,
+        "line": 368,
         "level": 3,
         "title": "遅延送信（Defer）"
       }
@@ -18877,7 +19483,7 @@
     "適用対象": [
       {
         "document": "advanced/README.md",
-        "line": 62,
+        "line": 66,
         "level": 2,
         "title": "適用対象"
       }
@@ -18885,7 +19491,7 @@
     "選択メニュー (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 874,
+        "line": 871,
         "level": 3,
         "title": "選択メニュー (choose)"
       }
@@ -18949,7 +19555,7 @@
     "開発の準備": [
       {
         "document": "developer-guide/README.md",
-        "line": 38,
+        "line": 50,
         "level": 2,
         "title": "開発の準備"
       }
@@ -18957,7 +19563,7 @@
     "開発タイプの選択": [
       {
         "document": "developer-guide/README.md",
-        "line": 47,
+        "line": 59,
         "level": 2,
         "title": "開発タイプの選択"
       }
@@ -18965,7 +19571,7 @@
     "開発ツール": [
       {
         "document": "developer-guide/README.md",
-        "line": 58,
+        "line": 72,
         "level": 2,
         "title": "開発ツール"
       }
@@ -18973,7 +19579,7 @@
     "開発モード": [
       {
         "document": "developer-guide/README.md",
-        "line": 70,
+        "line": 91,
         "level": 3,
         "title": "開発モード"
       }
@@ -18989,7 +19595,7 @@
     "開発方法": [
       {
         "document": "README.md",
-        "line": 134,
+        "line": 135,
         "level": 2,
         "title": "開発方法"
       }
@@ -19039,7 +19645,7 @@
       },
       {
         "document": "advanced/errors.md",
-        "line": 216,
+        "line": 222,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -19135,7 +19741,7 @@
       },
       {
         "document": "advanced/storage-backends.md",
-        "line": 251,
+        "line": 192,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -19171,7 +19777,7 @@
       },
       {
         "document": "developer-guide/README.md",
-        "line": 93,
+        "line": 114,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -19195,7 +19801,7 @@
       },
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 745,
+        "line": 757,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -19222,12 +19828,18 @@
         "line": 120,
         "level": 2,
         "title": "関連ドキュメント"
+      },
+      {
+        "document": "standards/action-coverage.md",
+        "line": 214,
+        "level": 2,
+        "title": "関連ドキュメント"
       }
     ],
     "関連リンク": [
       {
         "document": "README.md",
-        "line": 153,
+        "line": 154,
         "level": 2,
         "title": "関連リンク"
       },
@@ -19282,6 +19894,14 @@
         "title": "静的ファクトリ + チェーン混合"
       }
     ],
+    "非 SQL バックエンド": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 108,
+        "level": 2,
+        "title": "非 SQL バックエンド"
+      }
+    ],
     "非同期インターフェース": [
       {
         "document": "api-reference/core-modules.md",
@@ -19293,7 +19913,7 @@
     "非同期ネイティブ API": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 117,
+        "line": 120,
         "level": 2,
         "title": "非同期ネイティブ API"
       }
@@ -19309,7 +19929,7 @@
     "非同期処理": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 255,
+        "line": 267,
         "level": 2,
         "title": "非同期処理"
       }
@@ -19347,7 +19967,7 @@
     "骨格が完成した後": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 656,
+        "line": 660,
         "level": 3,
         "title": "骨格が完成した後"
       }
@@ -19360,12 +19980,12 @@
         "title": "高レベルメソッド（推奨）"
       }
     ],
-    "高度な機能のバージョン別速查表": [
+    "高度な機能のバージョン別速見表": [
       {
         "document": "README.md",
-        "line": 121,
+        "line": 122,
         "level": 2,
-        "title": "高度な機能のバージョン別速查表"
+        "title": "高度な機能のバージョン別速見表"
       }
     ],
     "高度：辞書式ドット区切りパスバックアップ": [

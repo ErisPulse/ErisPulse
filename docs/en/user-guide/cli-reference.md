@@ -401,26 +401,26 @@ epsdk restart
 
 ## Project Management Commands
 
-| Command | Alias | Arguments | Description |
-|------|------|------|------|
+| Command | Alias | Parameters | Description |
+|---------|--------|------------|-------------|
 | `init` | — | `[path] [--project-name/-n <name>] [--path <dir>] [--adapter/-a <name>] [--quick/-q] [--force/-f] [--here] [--no-uv] [--no-venv]` | Initialize an ErisPulse project |
-| `create` | — | `{module,adapter,pack} [--name/-n <name>] [--description/-d <desc>] [--author/-a <name>] [--email/-e <mail>] [--homepage <url>] [--output/-o <dir>] [--force/-f] [--local]` | Create module/adapter scaffolding; `pack` converts local plugins into publishable projects |
+| `create` | — | `{module,adapter,cli,driver,pack} [--name/-n <name>] [--description/-d <desc>] [--author/-a <name>] [--email/-e <mail>] [--homepage <url>] [--output/-o <dir>] [--force/-f] [--local] [--driver-category <storage\|client\|server>]` | Create scaffolds for module/adapter/CLI extension/driver; `pack` converts local plugins into distributable projects |
 
 ### init
 
-Initialize a new ErisPulse project. Interactive and quick modes are supported; since 2.8.4 it generates `pyproject.toml` (dependency manifest), optionally creates a project `.venv` virtual environment and installs the framework and adapters, and supports **specifying any directory**.
+Initialize a new ErisPulse project. Supports interactive and quick modes, generates `pyproject.toml` (dependency manifest) since 2.8.4, optionally creates a project `.venv` virtual environment and installs the framework and adapters, and supports **specifying any directory**.
 
-**Arguments:**
+**Parameters:**
 
-| Argument | Short | Description |
-|------|--------|------|
-| `[path]` | | Target path (may include parent directories, e.g. `../apps/mybot`; a bare name is equivalent to `--project-name`) |
+| Parameter | Short | Description |
+|-----------|--------|-------------|
+| `[path]` | | Target path (can include parent directory, e.g. `../apps/mybot`; pure name is equivalent to `--project-name`) |
 | `--project-name` | `-n` | Project name |
-| `--path` | | Project parent directory (combined with `-n` to specify the creation location) |
-| `--adapter` | `-a` | Pre-select adapters to install (can be passed multiple times or comma-separated); when provided, skips adapter prompting and selection |
-| `--quick` | `-q` | Quick mode, skip the interactive wizard (creates `.venv` and installs dependencies by default) |
-| `--force` | `-f` | Force overwrite of existing configuration files |
-| `--here` | | Initialize in the current directory without creating a subdirectory |
+| `--path` | | Project parent directory (combined with `-n` to specify creation location) |
+| `--adapter` | `-a` | Pre-select adapters to install (can be passed multiple times or separated by commas); skips adapter inquiry and selection when provided |
+| `--quick` | `-q` | Quick mode, skips interactive wizard (default creates `.venv` and installs dependencies) |
+| `--force` | `-f` | Force overwrite existing configuration files |
+| `--here` | | Initialize in current directory, without creating a subdirectory |
 | `--no-uv` | | Use pip instead of uv |
 | `--no-venv` | | Skip virtual environment creation and dependency installation |
 
@@ -430,10 +430,10 @@ Initialize a new ErisPulse project. Interactive and quick modes are supported; s
 # Interactive initialization
 epsdk init
 
-# Quick initialization (creates my_bot/ in the current directory, with pyproject.toml + .venv)
+# Quick initialization (creates my_bot/ in current directory, with pyproject.toml + .venv)
 epsdk init -q -n my_bot
 
-# Quick initialization with pre-installed adapters (non-interactive, for scripts / CI)
+# Quick initialization with pre-installed adapters (no interaction, suitable for scripts / CI scenarios)
 epsdk init -q -n my_bot --adapter yunhu,telegram
 
 # Initialize in any specified directory (../apps/mybot)
@@ -442,70 +442,77 @@ epsdk init ../apps/mybot
 # Combine parent directory and project name
 epsdk init -n my_bot --path ../apps
 
-# Force overwrite of existing configuration
+# Force overwrite existing configuration
 epsdk init -f
 
-# Initialize in the current directory
+# Initialize in current directory
 epsdk init --here -n my_bot
 
-# Generate only the project structure, without creating a virtual environment
+# Generate only project structure, skip virtual environment creation
 epsdk init --no-venv -n my_bot
 ```
 
-init artifacts: `main.py`, `pyproject.toml` (dependency manifest), `config/config.toml` + `config.full.example`, `config/ssl/`, `logs/`, `.gitignore`, `README.md`; when virtual environment creation is chosen, a `.venv` is additionally generated with `erispulse` and the selected adapters installed into it.
+`init` output: `main.py`, `pyproject.toml` (dependency manifest), `config/config.toml` + `config.full.example`, `config/ssl/`, `logs/`, `.gitignore`, `README.md`; if virtual environment creation is selected, additionally generates `.venv` and installs `erispulse` and selected adapters into it.
 
 > [!NOTE]
-> `.gitignore` is a grouped template: Python bytecode and build artifacts, virtual environments and `.env`, tool caches, editor and system files, and **excludes the `config/` and `logs/` runtime directories entirely** — `config.toml` contains sensitive information such as adapter tokens and is not recommended for version control; use `config.full.example` to share the configuration skeleton.
+> `.gitignore` is a grouped template: Python bytecode and build artifacts, virtual environments and `.env`, tool caches, and editor/system files, and **excludes the `config/` and `logs/` runtime directories as a whole**—`config.toml` contains sensitive information such as adapter tokens, and is not recommended to be committed to the repository; share the configuration skeleton using `config.full.example`.
 
 > [!WARNING]
-> **Do not use `uv run epsdk run` to run the bot**. When executed in a directory without `pyproject.toml`, `uv run` creates a **one-off isolated environment** — adapters installed there via `epsdk install` are not persisted. Use `epsdk run` inside the project directory (which automatically uses the project `.venv`), or activate the virtual environment first before running.
+> **Do not use `uv run epsdk run` to run the bot**. `uv run` creates a **one-time isolated environment** when executed in a directory without `pyproject.toml`—adapters installed via `epsdk install` in that environment will not be persistent. Please use `epsdk run` within the project directory (automatically uses the project's `.venv`), or activate the virtual environment first before running.
 
 ### create
 
-Create scaffolding projects for ErisPulse modules or adapters; the `pack` subcommand converts local plugins (the `plugins/` directory) into publishable standard projects.
+Create scaffolds for ErisPulse modules, adapters, CLI extensions, or drivers; the `pack` subcommand converts local plugins (`plugins/` directory) into distributable standard projects. `driver` requires secondary selection of driver category: `storage` generates storage driver scaffolds, `client` / `server` are planned (not yet open, no project generation).
 
-**Arguments:**
+**Parameters:**
 
-| Argument | Short | Description |
-|------|--------|------|
-| `{module,adapter,pack}` | | Type to create: `module` / `adapter` / `pack` (plugin to project) |
+| Parameter | Short | Description |
+|-----------|--------|-------------|
+| `{module,adapter,cli,driver,pack}` | | Type to create: `module` / `adapter` / `cli` (CLI extension command) / `driver` (driver) / `pack` (plugin to project) |
 | `--name` | `-n` | Project name (PascalCase) |
 | `--description` | `-d` | Project description |
 | `--author` | `-a` | Author name |
 | `--email` | `-e` | Author email |
 | `--homepage` | | Project homepage URL |
-| `--output` | `-o` | Output directory (defaults to the current directory) |
-| `--force` | `-f` | Force overwrite of existing directories |
-| `--local` | | Create a local plugin (available for `module` / `adapter`): generates a `plugins/<name>/` package structure, no packaging needed for installation |
+| `--output` | `-o` | Output directory (default: current directory) |
+| `--force` | `-f` | Force overwrite existing directories |
+| `--local` | | Create local plugin (available for `module` / `adapter`): generates `plugins/<name>/` package structure, no packaging required for installation |
+| `--driver-category` | | Driver category (available for `driver`): `storage` (available) / `client` / `server` (planned); if omitted, interactive selection is used |
 
 **Examples:**
 
 ```bash
-# Interactive creation (guided type selection and information entry)
+# Interactive creation (guided selection of type and filling in information)
 epsdk create
 
-# Create a Module project directly
+# Directly create Module project
 epsdk create module -n MyModule
 
-# Create a local plugin (placed in the project plugins/ directory, auto-discovered at startup)
+# Create local plugin (placed in project's plugins/ directory, automatically discovered at startup)
 epsdk create module -n MyModule --local
 
-# Create a local adapter plugin (same as above, packaging-free development)
+# Create local adapter plugin (same as above, no packaging required for development)
 epsdk create adapter -n MyAdapter --local
 
-# Create an Adapter project directly
+# Directly create Adapter project
 epsdk create adapter -n MyAdapter
 
-# Convert a local plugin into a publishable project (interactively select plugin → complete metadata → generate standard project)
+# Create CLI extension project (Command subclass + erispulse.cli.commands entry point + offline testing)
+epsdk create cli -n MyCommand
+
+# Create storage driver project (four components + register + erispulse.driver.storage entry point + offline testing)
+epsdk create driver -n MyStorage --driver-category storage
+
+# Convert local plugin to distributable project (interactive plugin selection → fill in metadata → generate standard project)
 epsdk create pack
 
-# Full arguments
+# Complete parameters
 epsdk create module -n MyModule -d "Module description" -a "Author" -e "mail@example.com"
 
-# Specify the output directory
+# Specify output directory
 epsdk create module -n MyModule -o ./projects
 
-# Force overwrite of an existing directory
+# Force overwrite existing directory
 epsdk create module -n MyModule -f
 ```
 
@@ -662,7 +669,7 @@ The interactive interface provides:
 
 ## Common Usage
 
-### Installing Modules
+### Install Modules
 
 ```bash
 # Install a single module
@@ -675,23 +682,23 @@ epsdk install Yunhu Weather
 epsdk install Weather -U
 ```
 
-### Listing Components
+### List Components
 
 ```bash
 # List all components
 epsdk list
 
-# List adapters only
+# List only adapters
 epsdk list -t adapters
 
-# List upgradable components only
+# List only upgradable components
 epsdk list -o
 
-# View remotely available components
+# Check remote available components
 epsdk list-remote
 ```
 
-### Uninstalling Components
+### Uninstall Components
 
 ```bash
 # Uninstall a single component
@@ -701,46 +708,46 @@ epsdk uninstall Weather
 epsdk uninstall Yunhu Weather
 ```
 
-### Configuring Components
+### Configure Components
 
 ```bash
 # View configuration status
 epsdk config --list
 
-# Interactively select a target to configure
+# Interactively select target configuration
 epsdk config
 
-# Configure the specified adapter
+# Configure a specific adapter
 epsdk config yunhu
 ```
 
-### Upgrading Components
+### Upgrade Components
 
 ```bash
 # Upgrade all components
 epsdk upgrade
 
-# Upgrade specified components
+# Upgrade specific components
 epsdk upgrade Weather
 
 # Force upgrade
 epsdk upgrade -f
 ```
 
-### Running Projects
+### Run Project
 
 ```bash
-# Normal run
+# Run normally
 epsdk run main.py
 
-# Hot-reload mode
+# Hot reload mode
 epsdk run main.py --reload
 ```
 
-### Switching Languages
+### Switch Language
 
 ```bash
-# Interactively select a language
+# Interactively select language
 epsdk i18n
 
 # Switch directly to English
@@ -750,17 +757,17 @@ epsdk i18n en
 epsdk i18n --list
 ```
 
-### Generating Type Stubs
+### Generate Type Stubs
 
 ```bash
 # Generate all type stubs
 epsdk types
 
-# Generate module type stubs only
+# Generate only module type stubs
 epsdk types --modules-only
 ```
 
-### Initializing Projects
+### Initialize Project
 
 ```bash
 # Interactive initialization
@@ -770,22 +777,26 @@ epsdk init
 epsdk init -q -n my_bot
 ```
 
-### Creating Scaffolding
+### Create Scaffolding
 
 ```bash
-# Interactive creation (guided type selection and information entry)
+# Interactive creation (guided selection of type and filling in information)
 epsdk create
 
-# Create a Module project directly
+# Directly create a Module project
 epsdk create module -n MyModule
 
-# Create an Adapter project directly
+# Directly create an Adapter project
 epsdk create adapter -n MyAdapter
 
-# Full arguments
+# Create CLI extension / storage driver project
+epsdk create cli -n MyCommand
+epsdk create driver -n MyStorage --driver-category storage
+
+# Full parameters
 epsdk create module -n MyModule -d "Module description" -a "Author" -e "mail@example.com"
 
-# Force overwrite of an existing directory
+# Force overwrite existing directory
 epsdk create module -n MyModule -f
 ```
 

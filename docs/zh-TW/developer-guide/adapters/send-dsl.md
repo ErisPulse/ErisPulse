@@ -44,20 +44,32 @@ flowchart LR
 
 ## 發送方法
 
-所有發送方法返回 `asyncio.Task` 對象。
+所有發送方法返回 `asyncio.Task` 物件。
 
 ### 基本方法（基類內建）
 
-以下標準方法已由 `SendDSL` 基類內建實現，**預設委託給 `Raw_ob12`**，適配器子類無需重複實現即可直接使用，且 IDE 能自動補全：
+以下標準方法已由 `SendDSL` 基類內建實現，適配器子類無需重複實現即可直接使用，且 IDE 能自動補全。文字 / 位置直接委託 `Raw_ob12`；媒體四方法經媒體中間層（見下節）。
 
-| 方法名 | 說明 | 返回值 |
+| 方法名 | 說明 | 回傳值 |
 |--------|------|---------|
-| `Text(text: str)` | 發送文本訊息 | `asyncio.Task` |
+| `Text(text: str)` | 發送文字訊息 | `asyncio.Task` |
 | `Image(file: bytes \| str)` | 發送圖片 | `asyncio.Task` |
 | `Voice(file: bytes \| str)` | 發送語音（OneBot12 `audio` 段） | `asyncio.Task` |
 | `Video(file: bytes \| str)` | 發送影片 | `asyncio.Task` |
 | `File(file: bytes \| str, filename: str = None)` | 發送檔案 | `asyncio.Task` |
 | `Location(latitude: float, longitude: float, title: str = "", content: str = "")` | 發送位置訊息（OneBot12 `location` 段） | `asyncio.Task` |
+
+### 媒體來源與檔案映射邊界
+
+`Image` / `Voice` / `Video` / `File` 的 `file` 接受四種來源：URL、本地路徑、二進位元、`ep:` 框架 file_id（`sdk.file` 或 `upload_file` 兜底簽發）。
+
+檔案子系統只持有 **id 到具體資源的映射**（store / resolve），不參與發送編排：
+
+1. 基類預設發 `data.file` 直傳擴展段；`ep:` 源經 `sdk.file.resolve` 歸一為本地資源後入段
+2. `ep:` 解析失敗返回 `10001` 失敗回應、不發起發送；URL / 路徑 / 二進位元原樣透傳
+3. 上傳與平台媒體語義歸適配器：要發 OB12 基線 `file_id` 資源段的適配器自行實現 `upload_file` 與轉換器消費，或覆蓋標準發送方法
+
+業務程式碼不接觸平台 file_id：平台 id 只在簽發它的適配器域內有效，`ep:` id 只在框架域內有效。
 
 適配器可覆蓋單個標準方法以提供平台特定邏輯：
 
@@ -74,15 +86,15 @@ class Send(SendDSL):
 
 ### 協議方法
 
-| 方法名 | 說明 | 返回值 | 是否必須 |
+| 方法名 | 說明 | 回傳值 | 是否必須 |
 |--------|------|---------|---------|
 | `Raw_ob12(message)` | 發送 OneBot12 格式訊息 | `asyncio.Task` | **必須實現** |
 
-> **重要**：`Raw_ob12` 是適配器的核心方法，**必須實現**。它是反向轉換（OneBot12 → 平台）的統一入口。未實現時基類會記錄 error 日誌並返回標準錯誤回應（`status: "failed"`, `retcode: 10002`）。標準方法（`Text`、`Image` 等）預設委託給 `Raw_ob12`。
+> **重要**：`Raw_ob12` 是適配器的核心方法，**必須實現**。它是反向轉換（OneBot12 → 平台）的統一入口。未實現時基類會記錄 error 日誌並回傳標準錯誤回應（`status: "failed"`, `retcode: 10002`）。標準方法（`Text`、`Image` 等）預設委託給 `Raw_ob12`。
 
 ### 平台特有方法
 
-適配器可在 `Send` 子類中新增平台特有的發送方法（會被 `event.supports()` / `event.available_methods()` 識別）：
+適配器可在 `Send` 子類中添加平台特有的發送方法（會被 `event.supports()` / `event.available_methods()` 識別）：
 
 ```python
 class Send(SendDSL):

@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "hash": "b162197352f0e311ec2876d606145563",
+  "file_hash": "b162197352f0e311ec2876d606145563",
+  "translated_at": "2026-12-11T09:21:21.162588",
+  "target_lang": "ja",
+  "chunks": [
+    {
+      "hash": "b2c9f0156ed0615e78d6691685afe987",
+      "translation": "# CLI 拡張のベストプラクティス\n\n> [!TIP]\n> **この記事を読むタイミング**： 自分のコマンドを他の人に公開する場合、または公開済みのコマンドの互換性を維持する必要がある場合。まずはコマンドを実行するだけの場合は、[CLI 拡張の開発入門](getting-started.md)をご覧ください。"
+    },
+    {
+      "hash": "4a954ef7ed2d5d9b4fff077b3cb3cf94",
+      "translation": "## 兼容性優先\n\n公開されたコマンド名、エイリアス、パラメータ名、および出力構造は、外部契約として扱います。\n\n- コマンド名とエイリアスは変更・削除しない。名前を変更する場合は新しいコマンドを追加し、旧名は移行用に暫定的に保持する。\n- パラメータは意味を変更せず、増やすだけ。新しいパラメータにはデフォルト値を設定し、従来の呼び出しに影響を与えないようにする。\n- `--json` 出力構造はフィールドを増やすのみで、フィールド名や型は変更しない。\n- 行為の変更は新しいスイッチを追加して行い、デフォルトの動作を静かに変更しない。"
+    },
+    {
+      "hash": "8deb3cbb0154af84f92e654720759c01",
+      "translation": "## テストのオフライン実行\n\nユニットテストでは、本物のネットワーク要求、ユーザーの config の読み込み、本物の認証情報のハードコードを禁止します。コマンドのパラメータ登録と実行は純粋にローカルでの動作であり、オフラインでアサーションが可能です。\n\n```python\nfrom argparse import ArgumentParser, Namespace\n\nfrom erispulse_cli_hello.command import HelloCommand\n\n\ndef test_metadata():\n    cmd = HelloCommand()\n    assert cmd.name == \"hello\"\n    assert cmd.description\n\n\ndef test_add_arguments():\n    parser = ArgumentParser()\n    HelloCommand().add_arguments(parser)\n    args = parser.parse_args([\"--name\", \"世界\"])\n    assert args.name == \"世界\"\n\n\ndef test_execute(capsys):\n    HelloCommand().execute(Namespace(name=\"世界\"))\n    assert \"世界\" in capsys.readouterr().out\n```\n\n異常パスと正常パスは同様に扱います：パラメータの欠損、無効な値、フレームワークの未インストールなどもアサーションで対応します。バグの修正はまず赤いテストを書くことから始めます。\n\n手動でプレビュースクリプトは `tests/manual/` に入れて、conftest で `collect_ignore` を使って除外し、CI には含まれません。"
+    },
+    {
+      "hash": "9a41119fafb5659cab09532dfe5b36b4",
+      "translation": "## エントリーポイント契約\n\n`entry-point` キーはコマンドの `name` と一致し、値は実際のクラスパスを指します。名前変更後は、まずエントリーポイントが解析可能であることを確認してください：\n\n```python\nimport importlib\n\nmodule, _, attr = \"erispulse_cli_hello.command:HelloCommand\".partition(\":\")\ncls = getattr(importlib.import_module(module), attr)\nassert cls.name == \"hello\"\n```"
+    },
+    {
+      "hash": "4045a304a95764c13ec8a6b6e0445100",
+      "translation": "## バージョンとリリース\n\nバージョン番号は、`pyproject.toml`、パッケージ内の `__version__`、`CHANGELOG.md` の3か所で一致しています。CHANGLOG には、差分のみを記録し、同じトピックの更新は既存の項目を最終的な形に更新します。\n\nリリースは GitHub Release をトリガーして PyPI にアップロードします（信頼されたパブリッシャー）。ローカルでのアップロードは行いません。新しいパッケージを初めてリリースする前に、PyPI で pending publisher を設定する必要があります（owner / repo / workflow 名の3つはリポジトリと一致する必要があります）。"
+    },
+    {
+      "hash": "fc6a1cb72e68a7e58469a76b3ef88c00",
+      "translation": "## リポジトリのアクセス制限\n\nアクティブなリポジトリには、デフォルトで lint + test + build のアクセス制限を設ける必要があります。デフォルトブランチの CI が成功した場合にのみ、ブランチのマージを許可し、失敗した場合はブランチのマージをブロックします。テンプレートリポジトリにはすでに `.github/workflows/` が含まれており、リポジトリ名を変更した後もそのまま使用できます。"
+    },
+    {
+      "hash": "bee5eebe3a8ef4e6aab395236fde40de",
+      "translation": "## 次のステップ\n\n- 契約と発見メカニズムの詳細を忘れてしまった場合 → [CLI 拡張のコアコンセプト](core-concepts.md)\n- モジュールストアへの公開の手順 → [公開とモジュールストアのガイド](../publishing.md)\n- 公式の組み込みコマンドの書き方を参考したい場合 → [CLI リファレンス](../../user-guide/cli-reference.md)"
+    }
+  ]
+}

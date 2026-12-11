@@ -117,18 +117,18 @@ epsdk run main.py --reload
 | `__init__(self, sdk)` | 建構函數（框架傳入 `sdk` 實例） | 否 |
 | `get_load_strategy()` | 返回載入策略 | 否 |
 | `get_meta()` | 返回模組介紹元資訊（可選） | 否 |
-| `on_load(self, event)` | 模組載入時呼叫 | 是 |
-| `on_unload(self, event)` | 模組卸載時呼叫 | 是 |
+| `on_load(self, event)` | 模組載入時調用 | 是 |
+| `on_unload(self, event)` | 模組卸載時調用 | 是 |
 
 ### 模組介紹 meta
 
 > [!NOTE]
 > 本特性需要 ErisPulse **2.8.0+**。
 
-透過 `get_meta()` 聲明模組的介紹元資訊（這個模組是用來做什麼的、屬於哪一類等）。
+透過 `get_meta()` 聲明模組的介紹元資訊（這個模組是用來做什麼的、屬於哪一類等）。  
 元資訊是模組的**通用介紹資料**，供 help 模組、Dashboard 模組列表、模組商店等各類介面/生態模組消費。
 
-與 `get_load_strategy()` 返回 `ModuleLoadStrategy` 一致，**推薦返回 `ModuleMeta` 配置類實例**（屬性類型、IDE 自動補全），也兼容直接返回 dict：
+與 `get_load_strategy()` 返回 `ModuleLoadStrategy` 一致，**推薦返回 `ModuleMeta` 配置類實例**（屬性鍵入、IDE 自動補全），也兼容直接返回 dict：
 
 ```python
 class MyModule(BaseModule):
@@ -160,13 +160,13 @@ class MyModule(BaseModule):
         }
 ```
 
-- `module.get_meta("MyModule")` 讀取已解析的元資訊（類宣告 > 註冊 info，自動補全該模組的命令名）。
-- `module.get_commands_overview()` 聚合「模組 meta + 其註冊的命令（別名/分組/幫助）」，按模組組織的命令總覽。
-- 命令歸屬模組透過 `cmd_info["owner"]` 取得（註冊時由上下文系統自動注入）。
+- `module.get_meta("MyModule")` 讀取已解析的元資訊（類宣告 > 註冊 info，自動補全該模組的指令名）。
+- `module.get_commands_overview()` 聚合「模組 meta + 其註冊的指令（別名/分組/幫助）」，按模組組織的指令總覽。
+- 指令歸屬模組透過 `cmd_info["owner"]` 獲取（註冊時由上下文系統自動注入）。
 
 #### meta 字段的 i18n 支援
 
-元資訊字段值可用純字串，或 i18n 字典 `{"i18n": "key.path", "default": "兜底文本"}`（與配置 `description` 約定一致）。
+元資訊字段值可用純字串，或 i18n 字典 `{"i18n": "key.path", "default": "兜底文本"}`（與設定 `description` 約定一致）。  
 翻譯鍵透過 `I18nClass` 聲明註冊，`module.get_meta()` 讀取時自動解析為當前語言文本：
 
 ```python
@@ -186,9 +186,9 @@ class MyModule(BaseModule):
         )
 ```
 
-### SDK 物件
+### SDK 對象
 
-透過 `sdk` 物件存取核心功能：
+透過 `sdk` 對象存取核心功能：
 
 ```python
 from ErisPulse import sdk
@@ -200,6 +200,28 @@ sdk.adapter    # 適配器系統
 sdk.router     # 路由系統
 sdk.lifecycle  # 生命週期系統
 ```
+
+### 附件直取與檔案動作
+
+> [!NOTE]
+> 本特性需要 ErisPulse **2.13.0+**。
+
+事件中的媒體段（圖片 / 語音 / 影片 / 檔案）經 Event 包裝類直取，框架逐段解析為 `ep:` 規範資源（內容尋址儲存）：
+
+```python
+# 取當前訊息全部附件（data 字節載荷）；結果按事件實例快取，重複呼叫不重複下載
+attachments = await event.get_files()
+# 取首個附件（無附件時返回 None），與 get_files() 共享同一份解析快取
+first = await event.get_file()
+if first is not None:
+    # 每項恒含 segment_type / name / file_id（ep: 規範 id）/ sha256 / size
+    # 回發 ep: 資源：Send.Image 經框架檔案映射歸一為本地資源後交適配器上傳
+    await event.send_chain().Image(first["file_id"])
+```
+
+- `type` 取 `data`（字節）/ `path`（本機路徑）/ `url`（平台源 URL）/ `ref`（僅 id 與元數據），預設 `data`。
+- `ErisPulse.file.inbound_pin = true` 時事件構造即背景預取，直取優先複用預取結果；預設關閉，消費時按需解析。
+- 檔案動作 `upload_file` / `get_file` 由適配器 `Api` 提供：適配器無原生檔案能力時返回 `10002`，框架預設檔案後端（`sdk.file`）兜底儲存與解析。`[ErisPulse.file]` 設定節詳見 [設定指南](../../user-guide/configuration.md)。
 
 ## 下一步
 

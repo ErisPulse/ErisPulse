@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "hash": "e51b7b4098f5181eb6475ef1251f752e",
+  "file_hash": "e51b7b4098f5181eb6475ef1251f752e",
+  "translated_at": "2026-12-11T09:23:11.750525",
+  "target_lang": "ja",
+  "chunks": [
+    {
+      "hash": "ba24b99dfebaeb8ed260340544bd393c",
+      "translation": "# ストレージドライバー開発入門\n\n> [!TIP]\n> **この記事を読むべきタイミング**：ErisPulse に新しいストレージバックエンド（独自開発のデータベース、Redis、クラウドストレージなど）を接続し、`sdk.storage` が直接あなたのバックエンドを認識し、業務コードを変更せずに利用できるようにしたい場合。sqlite / mysql / postgres だけを使用する場合はスキップし、[ストレージバックエンド](../../advanced/storage-backends.md)をご覧ください。\n\nこの記事に従って実行すると、パッケージとして装備し、設定を変更するだけで有効化できるストレージドライバーを手に入れることができます。"
+    },
+    {
+      "hash": "67deddfc8e32cc81d1bb69f5adf2a2ea",
+      "translation": "## `epsdk create` を使用した生成\n\nSDK フッテースキルは、テンプレートリポジトリと同じ規格の骨格（ConfigClass / I18nClass / Dialect / Storage 四件套 + register、エントリーポイントの宣言とオフラインテスト）を直接生成します。\n\n```bash\nepsdk create driver -n MyStorage --driver-category storage\n```\n\nインタラクティブモードで `epsdk create` を実行し、`4. Driver` を選択した後、`1. Storage` を選択しても同様です。ドライバーのカテゴリ `client` / `server` は現在開発中です。選択しても、現時点ではまだ利用できず、プロジェクトは生成されません。生成されるディレクトリは `MyStorage/` です。ドライバーの実装は `src/erispulse_my_storage/driver.py` にあり、下記のリネームリストに従って、登録名と方言の詳細を置き換えるだけです。"
+    },
+    {
+      "hash": "53a6fa6ce0efad13365204337d3a4217",
+      "translation": "## テンプレートから始める\n\nテンプレートリポジトリには、骨格、オフラインテスト、CIのゲートが用意されています。\n\n```bash\ngit clone https://github.com/ErisPulse/ErisPulse-StorageDriverTemplate.git my-storage\ncd my-storage\n```\n\n骨格構造：\n\n```\nmy-storage/\n├── pyproject.toml                          # entry-points 組 erispulse.driver.storage\n├── src/erispulse_storage_template/\n│   ├── __init__.py                         # インポート時に register() を呼び出す\n│   └── driver.py                           # ConfigClass + I18nClass + Dialect + Storage\n└── tests/                                  # オフラインのユニットテスト（データベースに接続しない）\n```"
+    },
+    {
+      "hash": "c6af453e7b75dd75208cd550a8f31f1a",
+      "translation": "## 名前変更リスト\n\n4か所の名前は一貫性が必須です。1か所だけ変更した場合、登録が失敗したり設定が読み込めなくなったりします。\n\n| 位置 | テンプレート値 | 変更後 |\n|---|---|---|\n| パッケージディレクトリ / `pyproject.toml` の `name` | `erispulse_storage_template` / `ErisPulse-StorageDriverTemplate` | あなたのパッケージ名 |\n| `TemplateDialect.name` | `template` | 登録名（例: `mydb`） |\n| `pyproject.toml` entry-point キー | `template` | 同上、登録名 |\n| i18n キーのパス | `core.storage.cfg.template.*` | `core.storage.cfg.<登録名>.*` |\n\n登録名は設定セクション名としても使用されます: `ErisPulse.storage.<登録名>`。"
+    },
+    {
+      "hash": "b89c94b17f717f62ce474ea996d4d6c1",
+      "translation": "## ドライバー依存関係の宣言\n\nデータベースクライアントの依存関係は、パッケージの宣言に従い、パッケージのインストール時にインストールされます。フレームワークは実行時に依存関係をインストールしません。\n\n```toml\n[project]\ndependencies = [\n    \"ErisPulse>=x.y.z,<3\",\n    \"your-db-client>=x.y.z\",\n]\n\n[project.entry-points.\"erispulse.driver.storage\"]\nmydb = \"erispulse_storage_mydb\"\n```\n\n方言では、`driver_module` を使用してクライアントのインポート名を宣言します。この項目が欠落している場合、フレームワークはエラーを発生させ、インストールの手順を提示します。\n\n```python\nclass MyDialect(SQLDialect):\n    name = \"mydb\"\n    driver_module = \"your_db_client\"\n```"
+    },
+    {
+      "hash": "3e23d807407183d34a3ae87499f26953",
+      "translation": "## インストールと有効化\n\n```bash\npip install -e .\n```\n\n`config/config.toml`：\n\n```toml\n[ErisPulse.storage]\nbackend = \"mydb\"\n\n[ErisPulse.storage.mydb]\nhost = \"127.0.0.1\"\nport = 5432\ndatabase = \"erispulse\"\n```\n\n設定項目は、あなたの `ConfigClass` で宣言されます。未記述の項目は、フィールドのデフォルト値が使用されます。"
+    },
+    {
+      "hash": "b48ffa7262b8b42c1e248569596f6b9a",
+      "translation": "## 登録の検証\n\n```python\nfrom ErisPulse.Core.storage import get_registered_backends\n\nprint(get_registered_backends())   # 'mydb' を含む場合、登録が成功しました\n```\n\n業務コードはすべてフェイスプレートを通じて行い、バックエンドクラスを直接インポートしないでください：\n\n```python\nfrom ErisPulse import sdk\n\nawait sdk.storage.aset(\"greeting\", {\"hello\": \"world\"})\nvalue = await sdk.storage.aget(\"greeting\")\n```"
+    },
+    {
+      "hash": "3c63237b498bbe8200f4b8f3bf38b0b3",
+      "translation": "## 次のステップ\n\n- 登録名 / 方言 / 設定節 / i18n キーの契約を理解したい、または接続プールと実行フールを実装したい場合 → [ドライバーのコア概念](core-concepts.md)\n- ドライバーを公開して他人に使ってもらいたい、または実機の動作が予想と一致しない場合 → [ドライバーのベストプラクティス](best-practices.md)\n- 既存のストレージバックエンドの選択方法や接続パラメータの入力方法を知りたい場合のみ → [ストレージバックエンド](../../advanced/storage-backends.md)"
+    }
+  ]
+}

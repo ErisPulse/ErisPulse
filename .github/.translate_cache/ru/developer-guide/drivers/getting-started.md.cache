@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "hash": "e51b7b4098f5181eb6475ef1251f752e",
+  "file_hash": "e51b7b4098f5181eb6475ef1251f752e",
+  "translated_at": "2026-12-11T09:25:28.429400",
+  "target_lang": "ru",
+  "chunks": [
+    {
+      "hash": "ba24b99dfebaeb8ed260340544bd393c",
+      "translation": "# Введение в разработку драйверов хранилища\n\n> [!TIP]\n> **Когда следует прочитать эту статью**: Когда вы хотите добавить в ErisPulse новый тип хранилища (собственную базу данных, Redis, облачное хранилище), чтобы `sdk.storage` мог напрямую использовать ваше хранилище, и бизнес-код при этом не требовал изменений. Если вы используете только sqlite / mysql / postgres, пропустите эту статью и посмотрите [Backend хранилища](../../advanced/storage-backends.md).\n\nСледуя этой инструкции, вы получите драйвер хранилища, который можно установить и зарегистрировать одним пакетом, а его включение осуществляется изменением конфигурации."
+    },
+    {
+      "hash": "67deddfc8e32cc81d1bb69f5adf2a2ea",
+      "translation": "## Создание с помощью epsdk create\n\nСредство для создания SDK напрямую генерирует каркас с теми же параметрами, что и шаблонный репозиторий (четыре компонента: ConfigClass / I18nClass / Dialect / Storage + register, объявление точки входа и автономное тестирование):\n\n```bash\nepsdk create driver -n MyStorage --driver-category storage\n```\n\nИнтерактивный режим `epsdk create`, выбрав `4. Driver`, затем `1. Storage`, эквивалентен. Категории драйверов `client` / `server` находятся в планах, выбор которых пока не активен и не генерирует проект. Сгенерированная директория `MyStorage/`: реализация драйвера находится в `src/erispulse_my_storage/driver.py`, после чего достаточно заменить имя регистрации и детали диалекта, как указано в следующем списке переименований."
+    },
+    {
+      "hash": "53a6fa6ce0efad13365204337d3a4217",
+      "translation": "## Начало с шаблона\n\nРепозиторий шаблона содержит структуру, локальные тесты и CI-проверки:\n\n```bash\ngit clone https://github.com/ErisPulse/ErisPulse-StorageDriverTemplate.git my-storage\ncd my-storage\n```\n\nСтруктура шаблона:\n\n```\nmy-storage/\n├── pyproject.toml                          # entry-points для erispulse.driver.storage\n├── src/erispulse_storage_template/\n│   ├── __init__.py                         # Импорт вызывает register()\n│   └── driver.py                           # ConfigClass + I18nClass + Dialect + Storage\n└── tests/                                  # Локальные модульные тесты (без подключения к базе данных)\n```"
+    },
+    {
+      "hash": "c6af453e7b75dd75208cd550a8f31f1a",
+      "translation": "## Список изменений имен\n\nВ четырех местах имена должны быть одинаковыми, если изменить одно, но не изменить другое, то пакет не зарегистрируется или конфигурация не будет прочитана:\n\n| Место | Значение шаблона | Изменить на |\n|---|---|---|\n| Папка пакета / `pyproject.toml` поле `name` | `erispulse_storage_template` / `ErisPulse-StorageDriverTemplate` | Название вашего пакета |\n| `TemplateDialect.name` | `template` | Регистрационное имя (например, `mydb`) |\n| Ключ entry-point в `pyproject.toml` | `template` | То же регистрационное имя |\n| Путь ключа i18n | `core.storage.cfg.template.*` | `core.storage.cfg.<регистрационное имя>.*` |\n\nРегистрационное имя одновременно является именем секции конфигурации: `ErisPulse.storage.<регистрационное имя>`."
+    },
+    {
+      "hash": "b89c94b17f717f62ce474ea996d4d6c1",
+      "translation": "## Объявление зависимостей драйвера\n\nЗависимости клиентов баз данных объявляются вашим пакетом и устанавливаются вместе с пакетом, фреймворк не устанавливает никаких зависимостей во время выполнения:\n\n```toml\n[project]\ndependencies = [\n    \"ErisPulse>=x.y.z,<3\",\n    \"your-db-client>=x.y.z\",\n]\n\n[project.entry-points.\"erispulse.driver.storage\"]\nmydb = \"erispulse_storage_mydb\"\n```\n\nВ диалекте используется `driver_module` для объявления имени импорта клиента, при отсутствии фреймворк выдает ошибку и указывает инструкции по установке:\n\n```python\nclass MyDialect(SQLDialect):\n    name = \"mydb\"\n    driver_module = \"your_db_client\"\n```"
+    },
+    {
+      "hash": "3e23d807407183d34a3ae87499f26953",
+      "translation": "## Установка и включение\n\n```bash\npip install -e .\n```\n\n`config/config.toml`:\n\n```toml\n[ErisPulse.storage]\nbackend = \"mydb\"\n\n[ErisPulse.storage.mydb]\nhost = \"127.0.0.1\"\nport = 5432\ndatabase = \"erispulse\"\n```\n\nПараметры конфигурации объявляются в вашем `ConfigClass`, отсутствующие параметры берутся со значением по умолчанию поля."
+    },
+    {
+      "hash": "b48ffa7262b8b42c1e248569596f6b9a",
+      "translation": "## Проверка регистрации\n\n```python\nfrom ErisPulse.Core.storage import get_registered_backends\n\nprint(get_registered_backends())   # Регистрация успешна, если присутствует 'mydb'\n```\n\nВсе бизнес-коды должны использовать фасад, а не импортировать классы бэкенда напрямую:\n\n```python\nfrom ErisPulse import sdk\n\nawait sdk.storage.aset(\"greeting\", {\"hello\": \"world\"})\nvalue = await sdk.storage.aget(\"greeting\")\n```"
+    },
+    {
+      "hash": "3c63237b498bbe8200f4b8f3bf38b0b3",
+      "translation": "## Далее\n\n- Хотите разобраться в соглашениях между именами регистрации / диалектами / секциями конфигурации / ключами i18n, или реализовать пулы соединений и исполнительные воронки → [Основные концепции драйвера](core-concepts.md)\n- Драйвер должен быть опубликован для использования другими, или поведение на реальном устройстве не соответствует ожиданиям → [Лучшие практики драйвера](best-practices.md)\n- Хотите просто узнать, какой из существующих бэкендов выбрать и как заполнить параметры подключения → [Хранилища бэкендов](../../advanced/storage-backends.md)"
+    }
+  ]
+}
