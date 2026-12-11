@@ -1261,10 +1261,12 @@ class TestStorageObservability:
         storage_bases = importlib.import_module("ErisPulse.Core.Bases.storage")
         monkeypatch.setattr(storage_bases, "_sync_in_async_warn_sites", OrderedDict())
         monkeypatch.setattr(storage_bases, "_sync_in_async_warn_counts", OrderedDict())
-        monkeypatch.setattr(storage_bases, "_warn_summary_at", 0.0)
+        # monotonic 为 runner uptime，新 runner 可能小于窗口；用相对时刻保证窗口已满
+        monkeypatch.setattr(storage_bases, "_warn_summary_at", time.monotonic() - 61.0)
         monkeypatch.setattr(
             storage_bases, "STORAGE_SYNC_IN_ASYNC_WARN_COOLDOWN_SECS", 60.0
         )
+        monkeypatch.setattr(i18n, "_current_lang", "zh-CN")
         prefix = _i18n_prefix(
             "core.storage.sync_in_loop_summary",
             total="", sites_n="", callsites="", window="",
