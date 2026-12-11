@@ -16,7 +16,8 @@
 4. [发送方法规范](send-method-spec.md) - Send 类方法命名、参数规范及反向转换要求
 5. [请求操作规范](request-action-spec.md) - 请求事件字段要求、Request DSL（approve/reject）、异构端点的请求类型上下文留存及适配器实现要求
 6. [API 动作标准](api-action-spec.md) - OneBot12 标准 API 动作统一接口（用户/群组/频道/消息管理/文件含分片/元动作）
-7. [适配器标准化指南（总纲）](standardization-guide.md) - 标准化原则/工作流/命名规则 + 交互组件标准（按钮键盘/交互回调事件）与各平台映射
+7. [标准动作覆盖对照](action-coverage.md) - 31 标准动作逐适配器覆盖矩阵（N/P/U/?）、unsupported 摘要与签名偏离注记
+8. [适配器标准化指南（总纲）](standardization-guide.md) - 标准化原则/工作流/命名规则 + 交互组件标准（按钮键盘/交互回调事件）与各平台映射
 
 ## 标准概述
 

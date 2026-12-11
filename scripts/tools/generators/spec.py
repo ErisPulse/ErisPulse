@@ -221,6 +221,7 @@ SECTION_STANDARDS_ADAPTER = Section(
         DocEntry("发送方法规范", "standards/send-method-spec.md"),
         DocEntry("请求操作规范", "standards/request-action-spec.md"),
         DocEntry("API 动作标准", "standards/api-action-spec.md"),
+        DocEntry("标准动作覆盖对照", "standards/action-coverage.md"),
     ],
 )
 
@@ -233,6 +234,7 @@ SECTION_STANDARDS_FULL = Section(
         DocEntry("发送方法规范", "standards/send-method-spec.md"),
         DocEntry("请求操作规范", "standards/request-action-spec.md"),
         DocEntry("API 动作标准", "standards/api-action-spec.md"),
+        DocEntry("标准动作覆盖对照", "standards/action-coverage.md"),
     ],
 )
 
@@ -591,6 +593,7 @@ SKILL_SPECS: list[SkillSpec] = [
             SkillDoc("事件转换", "standards/event-conversion.md"),
             SkillDoc("发送方法规范", "standards/send-method-spec.md"),
             SkillDoc("API 动作规范", "standards/api-action-spec.md"),
+            SkillDoc("标准动作覆盖对照", "standards/action-coverage.md"),
             SkillDoc("API 响应规范", "standards/api-response.md"),
             SkillDoc("请求动作规范", "standards/request-action-spec.md"),
         ],
