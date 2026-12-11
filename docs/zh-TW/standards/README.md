@@ -15,7 +15,8 @@
 4. [發送方法規範](send-method-spec.md) - Send 類方法命名、參數規範及反向轉換要求
 5. [請求操作規範](request-action-spec.md) - 請求事件欄位要求、Request DSL（approve/reject）、異構端點的請求類型上下文留存及適配器實現要求
 6. [API 動作標準](api-action-spec.md) - OneBot12 標準 API 動作統一介面（使用者/群組/頻道/訊息管理/檔案含分片/元動作）
-7. [適配器標準化指南（總綱）](standardization-guide.md) - 標準化原則/工作流程/命名規則 + 互動元件標準（按鈕鍵盤/互動回調事件）與各平台映射
+7. [標準動作覆蓋對照](action-coverage.md) - 31 標準動作逐適配器覆蓋矩陣（N/P/U/?）、unsupported 摘要與簽名偏離註記
+8. [適配器標準化指南（總綱）](standardization-guide.md) - 標準化原則/工作流程/命名規則 + 互動元件標準（按鈕鍵盤/互動回調事件）與各平台映射
 
 ## 標準概述
 

@@ -163,7 +163,7 @@
     "開發者指南": {
       "description": "模組和適配器開發指南",
       "icon": "fa-code",
-      "count": 14,
+      "count": 20,
       "documents": [
         {
           "title": "開發者指南",
@@ -232,7 +232,7 @@
           "icon": "fa-network-wired",
           "documents": [
             {
-              "title": "適配器開發入門",
+              "title": "適應器開發入門",
               "path": "developer-guide/adapters/getting-started.md",
               "level": 1,
               "icon": "fa-network-wired"
@@ -260,6 +260,54 @@
               "path": "developer-guide/adapters/converter.md",
               "level": 1,
               "icon": "fa-exchange-alt"
+            }
+          ]
+        },
+        "cli": {
+          "name": "Cli",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "CLI 扩展最佳實踐",
+              "path": "developer-guide/cli/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "CLI 扩展核心概念",
+              "path": "developer-guide/cli/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "CLI 扩展開發入門",
+              "path": "developer-guide/cli/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
+            }
+          ]
+        },
+        "drivers": {
+          "name": "Drivers",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "儲存驅動最佳實踐",
+              "path": "developer-guide/drivers/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "存儲驅動核心概念",
+              "path": "developer-guide/drivers/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "存儲驅動開發入門",
+              "path": "developer-guide/drivers/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
             }
           ]
         }
@@ -656,7 +704,7 @@
     "技術標準": {
       "description": "框架的技術規範和標準",
       "icon": "fa-gavel",
-      "count": 8,
+      "count": 9,
       "documents": [
         {
           "title": "技術標準",
@@ -699,6 +747,12 @@
           "path": "standards/api-action-spec.md",
           "level": 1,
           "icon": "fa-bolt"
+        },
+        {
+          "title": "OneBot12 標準動作適配器覆蓋對照",
+          "path": "standards/action-coverage.md",
+          "level": 1,
+          "icon": "fa-gavel"
         },
         {
           "title": "適配器標準化指南（總綱）",

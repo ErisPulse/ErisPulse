@@ -10,19 +10,19 @@ ErisPulse 是事件驅動的模組化異步機器人框架——業務程式碼�
 
 根據你的目標，選擇對應的學習路徑。每條路徑內部按由淺入深排列。
 
-> [!IMPORTANT]  
-> **不需要讀完所有文件。** 絕大多數開發者只需按順序讀完 **L1 核心五篇**  
-> （約 1–2 小時）即可獨立開發 90% 的功能；其餘文件全部是特定場景的按需  
-> 查閱資料——遇到對應需求再來翻，每篇開頭都標了"什麼時候需要讀這篇"。  
->  
-> **L1 核心五篇**：[模組開發入門](developer-guide/modules/getting-started.md)  
-> → [基礎概念](getting-started/basic-concepts.md)  
-> → [Event 包裝類](developer-guide/modules/event-wrapper.md)  
-> → [配置文件說明](user-guide/configuration.md)  
-> → [異常捕獲](advanced/errors.md)  
->  
-> 適配器作者另需：[適配器開發入門](developer-guide/adapters/getting-started.md)  
-> → [事件轉換器](developer-guide/adapters/converter.md)  
+> [!IMPORTANT]
+> **不需要讀完所有文件。** 絕大多數開發者只需按順序讀完 **L1 核心五篇**
+> （約 1–2 小時）即可獨立開發 90% 的功能；其餘文件全部是特定場景的按需
+> 查閱資料——遇到對應需求再來翻，每篇開頭都標了"什麼時候需要讀這篇"。
+>
+> **L1 核心五篇**：[模組開發入門](developer-guide/modules/getting-started.md)
+> → [基礎概念](getting-started/basic-concepts.md)
+> → [Event 包裝類](developer-guide/modules/event-wrapper.md)
+> → [配置文件說明](user-guide/configuration.md)
+> → [異常捕獲](advanced/errors.md)
+>
+> 適配器作者另需：[適配器開發入門](developer-guide/adapters/getting-started.md)
+> → [事件轉換器](developer-guide/adapters/converter.md)
 > → [SendDSL 詳解](developer-guide/adapters/send-dsl.md)
 
 ### 一、我要使用機器人
@@ -32,7 +32,7 @@ ErisPulse 是事件驅動的模組化異步機器人框架——業務程式碼�
 | 進度 | 文件 | 說明 |
 |------|------|------|
 | **① 上手** | [5 分鐘快速開始](quick-start.md) | 安裝、初始化、運行 —— 唯一的起步入口 |
-| App 直裝 | [ErisPulse-App 客戶端](ecosystem/app.md) | 官方全平台客戶端：手機 / 電腦圖形界面直接運行與管理，免終端 |
+| App 直裝 | [ErisPulse-App 客戶端](ecosystem/app.md) | 官方全平台客戶端：手機 / 電腦圖形介面直接運行與管理，免終端 |
 | ② 深入 | [建立第一個機器人](getting-started/first-bot.md) | 編寫第一個命令處理器 |
 | ③ 概念 | [基礎概念](getting-started/basic-concepts.md) | 理解適配器/模組/事件的設計 |
 | ④ 實戰 | [常見任務示例](getting-started/common-tasks.md) | 存儲、定時任務、權限控制 |
@@ -48,7 +48,9 @@ ErisPulse 是事件驅動的模組化異步機器人框架——業務程式碼�
 |------|------|------|
 | **模組開發**（推薦） | [模組開發入門](developer-guide/modules/getting-started.md) | [核心概念](developer-guide/modules/core-concepts.md) · [Event 包裝類](developer-guide/modules/event-wrapper.md) · [最佳實踐](developer-guide/modules/best-practices.md) |
 | **適配器開發** | [適配器開發入門](developer-guide/adapters/getting-started.md) | [核心概念](developer-guide/adapters/core-concepts.md) · [SendDSL 詳解](developer-guide/adapters/send-dsl.md) · [事件轉換器](developer-guide/adapters/converter.md) · [最佳實踐](developer-guide/adapters/best-practices.md) |
-| **技術標準** | [標準規範總覽](standards/README.md) | [OB12 基線與擴展發布流程](standards/standardization-guide.md) · [會話類型](standards/session-types.md) · [事件轉換](standards/event-conversion.md) · [API 動作](standards/api-action-spec.md) · [發送方法](standards/send-method-spec.md) · [API 回應](standards/api-response.md) · [請求操作](standards/request-action-spec.md) |
+| **存儲驅動開發** | [存儲驅動開發入門](developer-guide/drivers/getting-started.md) | [核心概念](developer-guide/drivers/core-concepts.md) · [最佳實踐](developer-guide/drivers/best-practices.md) |
+| **CLI 擴展開發** | [CLI 擴展開發入門](developer-guide/cli/getting-started.md) | [核心概念](developer-guide/cli/core-concepts.md) · [最佳實踐](developer-guide/cli/best-practices.md) |
+| **技術標準** | [標準規範總覽](standards/README.md) | [OB12 基線與擴展發布流程](standards/standardization-guide.md) · [會話類型](standards/session-types.md) · [事件轉換](standards/event-conversion.md) · [API 動作](standards/api-action-spec.md) · [動作覆蓋對照](standards/action-coverage.md) · [發送方法](standards/send-method-spec.md) · [API 回應](standards/api-response.md) · [請求操作](standards/request-action-spec.md) |
 | **測試與排查** | [模組測試（ErisPulse-Testing）](developer-guide/testing.md) | 分發決策鏈排查"命令為什麼沒觸發" |
 | **發布** | [發布與模組商店](developer-guide/publishing.md) | 將作品發布到 PyPI 和模組商店 |
 
@@ -60,7 +62,7 @@ ErisPulse 是事件驅動的模組化異步機器人框架——業務程式碼�
 
 | 文件 | 說明 |
 |------|------|
-| [架構概覽](architecture.md) | 可視化圖表：核心架構、初始化流程、事件處理、生命週期、模組加載策略（含 `activate_on` 事件驅動懶激活）、本地插件文件夾與模組熱重載架構（支援全部模組來源） |
+| [架構概覽](architecture.md) | 可視化圖表：核心架構、初始化流程、事件處理、生命週期、模組加載策略（含 `activate_on` 事件驅動懶加載）、本地插件文件夾與模組熱重載架構（支援全部模組來源） |
 | [事件系統](api-reference/event-system.md) | 五大類事件的完整 API |
 | [適配器系統](api-reference/adapter-system.md) | 適配器註冊、啟停、API 調用 |
 | [核心模組](api-reference/core-modules.md) | Storage / Config / Logger / Router 等基礎能力 |
@@ -72,7 +74,7 @@ ErisPulse 是事件驅動的模組化異步機器人框架——業務程式碼�
 | [作用域（scope）](advanced/scope.md) | 三維作用域控制：模組可用性 / 事件准入 / 出站動作限制（含方法級細粒度規則、綁定繼承 merge） |
 | [歸屬權（owner）系統](advanced/ownership.md) | 資源歸屬與自動回收：owner 上下文、歸屬資源全景、卸載清理序列、設計邊界與模組作者指南 |
 | [生命週期管理](advanced/lifecycle.md) | 生命週期事件系統：模組 / 適配器加載、卸載、重載、禁用時各自該做什麼 |
-| [互動會話系統](advanced/interaction.md) | wait_reply 全解、會話定時器（remind/escalate）、多路等待（select）、會話互斥租約、收件箱、消息事務、鏈路追蹤 |
+| [互動會話系統](advanced/interaction.md) | wait_reply 全解、會話計時器（remind/escalate）、多路等待（select）、會話互斥租約、收件箱、消息事務、鏈路追蹤 |
 
 **按場景分組（按需查閱）**
 
@@ -80,7 +82,7 @@ ErisPulse 是事件驅動的模組化異步機器人框架——業務程式碼�
 |------|------|------|
 | 運行啟動 | [啟動流程與手動控制](advanced/startup.md) · [懶加載](advanced/lazy-loading.md) | 不懂啟動鏈路（Finder / Loader / Manager / Router），模組加載失敗時只能對著日誌干瞪眼 |
 | 通信連接 | [模組間通信](advanced/module-communication.md) · [連接池與廣播](advanced/connections.md) · [路由系統](advanced/router.md) | 不懂服務契約（`meta.services`）白名單，跨模組 `module.call` 會被 `ServiceNotProvidedError` 拒絕且不知原因 |
-| 數據存儲 | [存儲後端](advanced/storage-backends.md) · [SQL 構建](advanced/sql-builder.md) · [網絡客戶端](advanced/client.md) | 不懂連接失敗冷卻期語義，數據庫抖動時會誤判"框架掛了"（實際是存儲操作快速失敗、冷卻後自動重連） |
+| 數據存儲 | [存儲後端](advanced/storage-backends.md) · [SQL 建構](advanced/sql-builder.md) · [網路客戶端](advanced/client.md) | 不懂連接失敗冷卻期語義，數據庫抖動時會誤判"框架掛了"（實際是存儲操作快速失敗、冷卻後自動重連） |
 | 消息對話 | [Conversation 多輪對話](advanced/conversation.md) · [會話收件箱](advanced/transcript.md) · [事件日誌](advanced/records.md) · [MessageBuilder](advanced/message-builder.md) · [國際化](advanced/i18n.md) | 不懂會話互斥租約，兩個模組同時等同一用戶的回覆會互相踢掉 |
 | 性能觀測 | [性能基準與調優](advanced/performance.md) | 部署前不看基準數字，容量規劃全靠猜；升級後不做回歸對比，性能退化發現不了 |
 | 灰度影子 | [影子模組與灰度轉正](advanced/shadow.md) | 不懂五道隔離閘就提前轉正，影子的出站消息會外溢到真實用戶 |
@@ -101,18 +103,18 @@ ErisPulse 是事件驅動的模組化異步機器人框架——業務程式碼�
 
 ### 四、生態與官方客戶端
 
-官方客戶端 + 按需安裝、即裝即用的生態模組（都不是框架內置功能）。
+官方客戶端 + 按需安裝、即裝即用的生態模組（都不是框架內建功能）。
 
 | 文件 | 說明 |
 |------|------|
-| [生態總覽](ecosystem/README.md) | 如何安裝生態模組、為什麼這些不是內置功能 |
+| [生態總覽](ecosystem/README.md) | 如何安裝生態模組、為什麼這些不是內建功能 |
 | [ErisPulse-QvQChat](ecosystem/qvqchat.md) | 通用智能體模組：工具循環 / MCP / 長期記憶 / 知識庫，聲明服務的模組自動成為 AI 工具 |
 | [ErisPulse-ApiMCP](ecosystem/apimcp.md) | 把機器人反向開放為 MCP 工具，讓 Claude 等 AI 客戶端直接操控 |
-| [ErisPulse-App](ecosystem/app.md) | 官方全平台客戶端（Android / Windows / Linux / macOS）：原生界面管理多個實例，**手機直接運行**，桌面托盤常駐 |
-| [ErisPulse 工作台](ecosystem/workbench.md) | 統一帳號中心：模組收錄與認證、`plugin-xxx.erisdev.com` 托管域名、訪問令牌與 OAuth 登錄接入（在線服務，無需安裝） |
-| [ErisPulse-Dashboard](ecosystem/dashboard.md) | Web 管理面板 + 視窗註冊 API（模組可向側邊欄註冊自定義頁面） |
+| [ErisPulse-App](ecosystem/app.md) | 官方全平台客戶端（Android / Windows / Linux / macOS）：原生介面管理多個實例，**手機直接運行**，桌面托盤常駐 |
+| [ErisPulse 工作台](ecosystem/workbench.md) | 統一帳號中心：模組收錄與認證、`plugin-xxx.erisdev.com` 托管域名、訪問令牌與 OAuth 登入接入（在線服務，無需安裝） |
+| [ErisPulse-Dashboard](ecosystem/dashboard.md) | Web 管理介面 + 視窗註冊 API（模組可向側邊欄註冊自定義頁面） |
 | [ErisPulse-Cron](ecosystem/cron.md) | 定時任務調度模組：一次性 / 間隔 / Cron 表達式，回調傳參，SQLite 持久化，其他模組可托管定時回調 |
-| [ErisPulse-Takumi](ecosystem/takumi.md) | 圖片渲染（HTML / 節點樹 / SVG / 動畫，內置中英文字體） |
+| [ErisPulse-Takumi](ecosystem/takumi.md) | 圖片渲染（HTML / 節點樹 / SVG / 動畫，內建中英文字型） |
 
 ### 五、我要為 ErisPulse 貢獻
 
@@ -124,7 +126,6 @@ ErisPulse 是事件驅動的模組化異步機器人框架——業務程式碼�
 | [首次貢獻](contributing/first-contribution.md) | 從 fork 到提交 PR |
 
 ---
-
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md)
 
 ## 高級特性版本速查表

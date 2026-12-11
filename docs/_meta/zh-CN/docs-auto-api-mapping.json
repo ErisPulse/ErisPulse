@@ -1,12 +1,12 @@
 {
   "version": "1.0",
   "total_categories": 1,
-  "total_documents": 150,
+  "total_documents": 154,
   "categories": {
     "自动生成 API": {
       "description": "核心 API 和接口文档",
       "icon": "fa-microchip",
-      "count": 150,
+      "count": 154,
       "documents": [
         {
           "title": "`ErisPulse.__init__` 模块",
@@ -305,6 +305,18 @@
             {
               "title": "`ErisPulse.Core.di` 模块",
               "path": "api-reference/auto_api/ErisPulse/Core/di.md",
+              "level": 1,
+              "icon": "fa-book"
+            },
+            {
+              "title": "`ErisPulse.Core.drivers` 模块",
+              "path": "api-reference/auto_api/ErisPulse/Core/drivers.md",
+              "level": 1,
+              "icon": "fa-book"
+            },
+            {
+              "title": "`ErisPulse.Core.file` 模块",
+              "path": "api-reference/auto_api/ErisPulse/Core/file.md",
               "level": 1,
               "icon": "fa-book"
             },
@@ -885,6 +897,12 @@
               "icon": "fa-book"
             },
             {
+              "title": "`ErisPulse.loaders.driver` 模块",
+              "path": "api-reference/auto_api/ErisPulse/loaders/driver.md",
+              "level": 1,
+              "icon": "fa-book"
+            },
+            {
               "title": "`ErisPulse.loaders.module` 模块",
               "path": "api-reference/auto_api/ErisPulse/loaders/module.md",
               "level": 1,
@@ -929,6 +947,12 @@
             {
               "title": "`ErisPulse.finders.bases.finder` 模块",
               "path": "api-reference/auto_api/ErisPulse/finders/bases/finder.md",
+              "level": 1,
+              "icon": "fa-book"
+            },
+            {
+              "title": "`ErisPulse.finders.driver` 模块",
+              "path": "api-reference/auto_api/ErisPulse/finders/driver.md",
               "level": 1,
               "icon": "fa-book"
             },

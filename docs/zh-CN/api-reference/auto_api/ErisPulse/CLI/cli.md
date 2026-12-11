@@ -50,6 +50,16 @@ ErisPulse 命令行接口主类
 ---
 
 
+##### `_discover_external_commands()`
+
+经 erispulse.cli.commands 入口点发现外部 CLI 扩展命令
+
+外部包在 pyproject 声明 Command 子类，安装后自动注册为 epsdk 子命令。
+入口点可指向 Command 子类或含 Command 子类的模块。
+
+---
+
+
 ##### `_register_builtin_commands()`
 
 注册所有内置命令（通过自动发现）

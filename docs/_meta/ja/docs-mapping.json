@@ -163,7 +163,7 @@
     "開発者ガイド": {
       "description": "モジュールとアダプターの開発ガイド",
       "icon": "fa-code",
-      "count": 14,
+      "count": 20,
       "documents": [
         {
           "title": "開発者ガイド",
@@ -260,6 +260,54 @@
               "path": "developer-guide/adapters/converter.md",
               "level": 1,
               "icon": "fa-exchange-alt"
+            }
+          ]
+        },
+        "cli": {
+          "name": "Cli",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "CLI 拡張のベストプラクティス",
+              "path": "developer-guide/cli/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "CLI 拡張のコアコンセプト",
+              "path": "developer-guide/cli/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "CLI 拡張の開発入門",
+              "path": "developer-guide/cli/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
+            }
+          ]
+        },
+        "drivers": {
+          "name": "Drivers",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "ストレージドライバーのベストプラクティス",
+              "path": "developer-guide/drivers/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "ストレージドライバーのコアコンセプト",
+              "path": "developer-guide/drivers/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "ストレージドライバー開発入門",
+              "path": "developer-guide/drivers/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
             }
           ]
         }
@@ -539,7 +587,7 @@
           "icon": "fa-server"
         },
         {
-          "title": "例外体系と捕捉ガイド",
+          "title": "エラー体系とキャッチガイド",
           "path": "advanced/errors.md",
           "level": 1,
           "icon": "fa-triangle-exclamation"
@@ -656,7 +704,7 @@
     "技術標準": {
       "description": "フレームワークの技術仕様と標準",
       "icon": "fa-gavel",
-      "count": 8,
+      "count": 9,
       "documents": [
         {
           "title": "技術標準",
@@ -695,10 +743,16 @@
           "icon": "fa-hand-paper"
         },
         {
-          "title": "ErisPulse API 動作標準",
+          "title": "ErisPulse API アクション標準",
           "path": "standards/api-action-spec.md",
           "level": 1,
           "icon": "fa-bolt"
+        },
+        {
+          "title": "OneBot12 標準アクションアダプタ上書き対照表",
+          "path": "standards/action-coverage.md",
+          "level": 1,
+          "icon": "fa-gavel"
         },
         {
           "title": "アダプター標準化ガイド（総綱）",
