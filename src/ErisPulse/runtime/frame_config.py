@@ -22,6 +22,7 @@ from ..Core.constants import (
     DEFAULT_FILE_DIR,
     DEFAULT_FILE_ENABLED,
     DEFAULT_FILE_INBOUND_PIN,
+    DEFAULT_FILE_MAX_FILE_MB,
     DEFAULT_FILE_QUOTA_MB,
     DEFAULT_FILE_TTL_HOURS,
     DEFAULT_I18N_LANGUAGE,
@@ -106,6 +107,7 @@ DEFAULT_ERISPULSE_CONFIG = {
     # enabled: 总开关（false 时文件动作回到适配器透传）；
     # dir: 本地后端存储目录（内容寻址 sha256 去重）；
     # quota_mb: 目录容量上限（MB，0 = 不限，超限按最久未访问淘汰）；
+    # max_file_mb: 单文件大小上限（MB，0 = 不限，超限拒绝存储）；
     # ttl_hours: 过期时间（小时，0 = 永不过期，按最后访问时间惰性清理）；
     # inbound_pin: 入站媒体到达预取（事件构造时后台解析全部媒体段并存入
     # 框架文件后端、签发 ep: file_id；默认关闭，消费时按需解析）。
@@ -113,6 +115,7 @@ DEFAULT_ERISPULSE_CONFIG = {
         "enabled": DEFAULT_FILE_ENABLED,
         "dir": DEFAULT_FILE_DIR,
         "quota_mb": DEFAULT_FILE_QUOTA_MB,
+        "max_file_mb": DEFAULT_FILE_MAX_FILE_MB,
         "ttl_hours": DEFAULT_FILE_TTL_HOURS,
         "inbound_pin": DEFAULT_FILE_INBOUND_PIN,
     },
@@ -690,7 +693,7 @@ def get_file_config() -> dict[str, Any]:
     """
     获取文件资源模型配置（``ErisPulse.file`` 节）
 
-    :return: 文件配置字典（enabled / dir / quota_mb / ttl_hours / inbound_pin）
+    :return: 文件配置字典（enabled / dir / quota_mb / max_file_mb / ttl_hours / inbound_pin）
     """
     return get_config("file")
 

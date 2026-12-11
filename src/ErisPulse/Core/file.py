@@ -44,6 +44,7 @@ from .constants import (
     DEFAULT_FILE_DIR,
     DEFAULT_FILE_ENABLED,
     DEFAULT_FILE_INBOUND_PIN,
+    DEFAULT_FILE_MAX_FILE_MB,
     DEFAULT_FILE_QUOTA_MB,
     DEFAULT_FILE_TTL_HOURS,
     FILE_DOWNLOAD_TIMEOUT_SECS,
@@ -109,6 +110,14 @@ class FileConfig(BaseConfig):
             "description": {"i18n": "core.file.cfg.inbound_pin", "default": "prefetch inbound media on arrival (resolve media segments into the framework file backend and mint ep: file_ids when the event is constructed; off by default, resolution happens on demand at consumption)"},
             "required": False,
             "ui": {"widget": "switch", "group": "basic", "order": 5},
+        },
+    )
+    max_file_mb: float = field(
+        default=DEFAULT_FILE_MAX_FILE_MB,
+        metadata={
+            "description": {"i18n": "core.file.cfg.max_file_mb", "default": "per-file size limit in MB (0 = unlimited; larger files are rejected)"},
+            "required": False,
+            "ui": {"widget": "number", "group": "basic", "order": 6},
         },
     )
 
@@ -480,13 +489,20 @@ class FileManager:
         :return: 框架 file_id
         :raises ValueError: 来源方式未知 / 必填来源缺失 / name 为空
         :raises FileNotFoundError: 本地源路径不存在
-        :raises FileError: 后端禁用 / 下载失败 / 校验和不匹配 / 写入失败 / 配额超限
+        :raises FileError: 后端禁用 / 下载失败 / 校验和不匹配 / 写入失败 / 配额超限 / 单文件超出大小上限
         """
         if not self.enabled:
             raise FileError(i18n.t("core.file.disabled"))
         if not str(name):
             raise ValueError("upload_file requires a non-empty name")
         payload = await self._acquire(type=type, url=url, path=path, data=data, headers=headers)
+        max_file_mb = float(get_file_config().get("max_file_mb", DEFAULT_FILE_MAX_FILE_MB) or 0)
+        if max_file_mb > 0:
+            limit_bytes = int(max_file_mb * 1024 * 1024)
+            if len(payload) > limit_bytes:
+                raise FileError(
+                    i18n.t("core.file.max_file_exceeded", size=len(payload), limit=limit_bytes)
+                )
         digest = hashlib.sha256(payload).hexdigest()
         if sha256 is not None and str(sha256).lower() != digest:
             raise FileError(i18n.t("core.file.sha256_mismatch", expected=sha256, actual=digest))

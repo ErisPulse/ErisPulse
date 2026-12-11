@@ -350,6 +350,12 @@ DEFAULT_FILE_DIR: Final[str] = "config/files"
 # 修改影响: 磁盘占用上限与淘汰频率。
 DEFAULT_FILE_QUOTA_MB: Final[int] = 512
 
+# 单文件大小上限（MB，0 = 不限；超限拒绝存储）。
+# 配置默认值，对应 ErisPulse.file.max_file_mb。
+# 使用位置: Core/file.py FileManager.store()。
+# 修改影响: 单个入站附件 / 上传可落盘的大小上限。
+DEFAULT_FILE_MAX_FILE_MB: Final[float] = 64.0
+
 # 文件过期时间（小时，0 = 永不过期；按最后访问时间惰性清理）。
 # 配置默认值，对应 ErisPulse.file.ttl_hours。
 # 修改影响: 文件可解析的时间窗口。
@@ -1995,6 +2001,7 @@ __all__ = [
     "DEFAULT_FILE_ENABLED",
     "DEFAULT_FILE_DIR",
     "DEFAULT_FILE_QUOTA_MB",
+    "DEFAULT_FILE_MAX_FILE_MB",
     "DEFAULT_FILE_TTL_HOURS",
     "DEFAULT_FILE_INBOUND_PIN",
     "FILE_DOWNLOAD_TIMEOUT_SECS",
