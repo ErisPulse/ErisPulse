@@ -102,7 +102,7 @@
           "icon": "fa-sliders"
         },
         {
-          "title": "Справочник командной строки",
+          "title": "Справочник команд CLI",
           "path": "user-guide/cli-reference.md",
           "level": 1,
           "icon": "fa-terminal"
@@ -131,7 +131,7 @@
     "Руководство разработчика": {
       "description": "Руководство по разработке модулей и адаптеров",
       "icon": "fa-code",
-      "count": 14,
+      "count": 20,
       "documents": [
         {
           "title": "Руководство для разработчиков",
@@ -228,6 +228,54 @@
               "path": "developer-guide/adapters/converter.md",
               "level": 1,
               "icon": "fa-exchange-alt"
+            }
+          ]
+        },
+        "cli": {
+          "name": "Cli",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "Лучшие практики для расширений CLI",
+              "path": "developer-guide/cli/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "Основные концепции расширения CLI",
+              "path": "developer-guide/cli/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "Введение в разработку расширений CLI",
+              "path": "developer-guide/cli/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
+            }
+          ]
+        },
+        "drivers": {
+          "name": "Drivers",
+          "icon": "fa-folder",
+          "documents": [
+            {
+              "title": "Лучшие практики для драйверов хранения",
+              "path": "developer-guide/drivers/best-practices.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "Основные понятия ядра хранилища",
+              "path": "developer-guide/drivers/core-concepts.md",
+              "level": 1,
+              "icon": "fa-code"
+            },
+            {
+              "title": "Введение в разработку драйверов хранилища",
+              "path": "developer-guide/drivers/getting-started.md",
+              "level": 1,
+              "icon": "fa-code"
             }
           ]
         }
@@ -624,7 +672,7 @@
     "Технические стандарты": {
       "description": "Технические спецификации и стандарты фреймворка",
       "icon": "fa-gavel",
-      "count": 8,
+      "count": 9,
       "documents": [
         {
           "title": "Технические стандарты",
@@ -667,6 +715,12 @@
           "path": "standards/api-action-spec.md",
           "level": 1,
           "icon": "fa-bolt"
+        },
+        {
+          "title": "Сравнение стандартных действий OneBot12 с перекрытиями адаптеров",
+          "path": "standards/action-coverage.md",
+          "level": 1,
+          "icon": "fa-gavel"
         },
         {
           "title": "Руководство по стандартизации адаптеров (общее руководство)",

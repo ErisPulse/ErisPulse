@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "hash": "b162197352f0e311ec2876d606145563",
+  "file_hash": "b162197352f0e311ec2876d606145563",
+  "translated_at": "2026-12-11T09:18:12.578489",
+  "target_lang": "zh-TW",
+  "chunks": [
+    {
+      "hash": "b2c9f0156ed0615e78d6691685afe987",
+      "translation": "# CLI 扩展最佳實踐\n\n> [!TIP]\n> **什麼時候需要閱讀本文**：當你的命令要發布給別人使用，或要確保已發布命令的相容性。只想先讓命令運行起來，請先看[CLI 扩展开发入门](getting-started.md)。"
+    },
+    {
+      "hash": "4a954ef7ed2d5d9b4fff077b3cb3cf94",
+      "translation": "## 相容性優先\n\n已發布的命令名、別名、參數名與輸出結構是對外契約：\n\n- 命令名與別名不改、不刪；要換名就加新命令，舊名保留一個過渡版本\n- 參數只增不改語義；新增參數給預設值，舊呼叫零變動可用\n- `--json` 輸出結構只增欄位，不改欄位名與類型\n- 行為變更走新開關，不靜默改預設行為"
+    },
+    {
+      "hash": "8deb3cbb0154af84f92e654720759c01",
+      "translation": "## 測試離線\n\n單元測試禁真實網路請求、禁讀用戶 config、禁硬編碼真實憑證。命令的參數註冊與執行是純本地行為，可離線斷言：\n\n```python\nfrom argparse import ArgumentParser, Namespace\n\nfrom erispulse_cli_hello.command import HelloCommand\n\n\ndef test_metadata():\n    cmd = HelloCommand()\n    assert cmd.name == \"hello\"\n    assert cmd.description\n\n\ndef test_add_arguments():\n    parser = ArgumentParser()\n    HelloCommand().add_arguments(parser)\n    args = parser.parse_args([\"--name\", \"世界\"])\n    assert args.name == \"世界\"\n\n\ndef test_execute(capsys):\n    HelloCommand().execute(Namespace(name=\"世界\"))\n    assert \"世界\" in capsys.readouterr().out\n```\n\n異常路徑與正常路徑同等對待：缺參數、非法取值、框架未安裝都要有斷言。修 bug 先有紅測試。\n\n手動預覽腳本入 `tests/manual/`，由 conftest `collect_ignore` 排除，不進 CI。"
+    },
+    {
+      "hash": "9a41119fafb5659cab09532dfe5b36b4",
+      "translation": "## 入口點契約\n\nentry-point 鍵與命令 `name` 保持一致，值指向真實的類路徑。改名後先驗證入口點可解析：\n\n```python\nimport importlib\n\nmodule, _, attr = \"erispulse_cli_hello.command:HelloCommand\".partition(\":\")\ncls = getattr(importlib.import_module(module), attr)\nassert cls.name == \"hello\"\n```"
+    },
+    {
+      "hash": "4045a304a95764c13ec8a6b6e0445100",
+      "translation": "## 版本與發布\n\n版本號三處一致：`pyproject.toml`、包內 `__version__`、`CHANGELOG.md`。CHANGELOG 記淨差異，同主題更新既有條目為最終形態。\n\n發布走 GitHub Release 觸發 PyPI（trusted publisher），不本地上傳。新包首次發布前需在 PyPI 配置 pending publisher（owner / repo / workflow 名三者與倉庫一致）。"
+    },
+    {
+      "hash": "fc6a1cb72e68a7e58469a76b3ef88c00",
+      "translation": "## 倉庫門禁\n\n每個活躍倉庫須有 lint + test + build 門禁，預設分支 CI 綠且阻斷。模板倉已帶 `.github/workflows/`，改名後沿用即可。"
+    },
+    {
+      "hash": "bee5eebe3a8ef4e6aab395236fde40de",
+      "translation": "## 下一步\n\n- 契約與發現機制細節忘了 → [CLI 扩展核心概念](core-concepts.md)\n- 發布到模組商店的流程 → [發布與模組商店指南](../publishing.md)\n- 想參考官方內建命令怎麼寫 → [CLI 參考](../../user-guide/cli-reference.md)"
+    }
+  ]
+}

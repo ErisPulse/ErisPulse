@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2147,
+  "total_keywords": 2219,
   "keywords": {
     "0 Успех (OK)": [
       {
@@ -125,7 +125,7 @@
     "1. Обеспечение совместимости между платформами": [
       {
         "document": "standards/README.md",
-        "line": 33,
+        "line": 34,
         "level": 3,
         "title": "1. Обеспечение совместимости между платформами"
       }
@@ -141,7 +141,7 @@
     "1. Обработка исключений": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1045,
+        "line": 1111,
         "level": 3,
         "title": "1. Обработка исключений"
       }
@@ -221,7 +221,7 @@
     "1. Предпосылки проектирования": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 24,
+        "line": 12,
         "level": 2,
         "title": "1. Предпосылки проектирования"
       }
@@ -317,7 +317,7 @@
     "1. Уровень BaseAdapter (в большинстве случаев не нужно переопределять)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 451,
+        "line": 458,
         "level": 3,
         "title": "1. Уровень BaseAdapter (в большинстве случаев не нужно переопределять)"
       }
@@ -344,12 +344,12 @@
         "title": "1. Юнит-тесты"
       }
     ],
-    "1. Я хочу использовать робота": [
+    "1. Я хочу использовать бота": [
       {
         "document": "README.md",
-        "line": 27,
+        "line": 20,
         "level": 3,
-        "title": "1. Я хочу использовать робота"
+        "title": "1. Я хочу использовать бота"
       }
     ],
     "1. 指定类型和ID": [
@@ -419,7 +419,7 @@
     "10. Поддержка SSE (Server-Sent Events)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 569,
+        "line": 576,
         "level": 3,
         "title": "10. Поддержка SSE (Server-Sent Events)"
       }
@@ -515,9 +515,17 @@
     "2. Внутренний класс Send (в большинстве случаев не нужно переопределять)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 482,
+        "line": 489,
         "level": 3,
         "title": "2. Внутренний класс Send (в большинстве случаев не нужно переопределять)"
+      }
+    ],
+    "2. Запись логов": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1129,
+        "level": 3,
+        "title": "2. Запись логов"
       }
     ],
     "2. Избегайте блокирующих операций": [
@@ -546,12 +554,6 @@
       {
         "document": "developer-guide/adapters/best-practices.md",
         "line": 524,
-        "level": 3,
-        "title": "2. Логирование"
-      },
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1063,
         "level": 3,
         "title": "2. Логирование"
       }
@@ -719,7 +721,7 @@
     "2. Стандартизация интерфейсов API": [
       {
         "document": "standards/README.md",
-        "line": 40,
+        "line": 41,
         "level": 3,
         "title": "2. Стандартизация интерфейсов API"
       }
@@ -775,7 +777,7 @@
     "2. Трехуровневая параллельная структура DSL": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 38,
+        "line": 26,
         "level": 2,
         "title": "2. Трехуровневая параллельная структура DSL"
       }
@@ -804,12 +806,12 @@
         "title": "2. Шапка README"
       }
     ],
-    "2. Я хочу разработать модуль / адаптер": [
+    "2. Я хочу разрабатывать модули / адаптеры": [
       {
         "document": "README.md",
-        "line": 42,
+        "line": 35,
         "level": 3,
-        "title": "2. Я хочу разработать модуль / адаптер"
+        "title": "2. Я хочу разрабатывать модули / адаптеры"
       }
     ],
     "2. 仅指定ID": [
@@ -1079,7 +1081,7 @@
     "3. Внутренний класс Request (в большинстве случаев не нужно переопределять)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 506,
+        "line": 513,
         "level": 3,
         "title": "3. Внутренний класс Request (в большинстве случаев не нужно переопределять)"
       }
@@ -1143,7 +1145,7 @@
     "3. Повышение качества кода": [
       {
         "document": "standards/README.md",
-        "line": 47,
+        "line": 48,
         "level": 3,
         "title": "3. Повышение качества кода"
       }
@@ -1231,7 +1233,7 @@
     "3. Список стандартных действий": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 55,
+        "line": 43,
         "level": 2,
         "title": "3. Список стандартных действий"
       }
@@ -1263,7 +1265,7 @@
     "3. Условная обработка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1079,
+        "line": 1145,
         "level": 3,
         "title": "3. Условная обработка"
       }
@@ -1271,7 +1273,7 @@
     "3. Я хочу глубже понять принципы работы": [
       {
         "document": "README.md",
-        "line": 54,
+        "line": 49,
         "level": 3,
         "title": "3. Я хочу глубже понять принципы работы"
       }
@@ -1287,7 +1289,7 @@
     "3.1 Действия, связанные с пользователями": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 57,
+        "line": 45,
         "level": 3,
         "title": "3.1 Действия, связанные с пользователями"
       }
@@ -1335,7 +1337,7 @@
     "3.2 Действия, связанные с группами": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 65,
+        "line": 53,
         "level": 3,
         "title": "3.2 Действия, связанные с группами"
       }
@@ -1399,7 +1401,7 @@
     "3.3 Управление сообщениями": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 76,
+        "line": 64,
         "level": 3,
         "title": "3.3 Управление сообщениями"
       }
@@ -1415,31 +1417,39 @@
     "3.4 Действия, связанные с каналами (Guild)": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 84,
+        "line": 72,
         "level": 3,
         "title": "3.4 Действия, связанные с каналами (Guild)"
       }
     ],
-    "3.5 Операции с файлами и ресурсами": [
+    "3.5 Действия с файлами и ресурсами": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 105,
+        "line": 93,
         "level": 3,
-        "title": "3.5 Операции с файлами и ресурсами"
+        "title": "3.5 Действия с файлами и ресурсами"
       }
     ],
     "3.5.1 Передача по частям (большие файлы)": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 127,
+        "line": 116,
         "level": 4,
         "title": "3.5.1 Передача по частям (большие файлы)"
+      }
+    ],
+    "3.5.2 Границы между действиями с платформенными ресурсами и вложениями в сообщения": [
+      {
+        "document": "standards/api-action-spec.md",
+        "line": 149,
+        "level": 4,
+        "title": "3.5.2 Границы между действиями с платформенными ресурсами и вложениями в сообщения"
       }
     ],
     "3.6 Мета-действия": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 161,
+        "line": 160,
         "level": 3,
         "title": "3.6 Мета-действия"
       }
@@ -1447,7 +1457,7 @@
     "3.7 Общие расширенные действия": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 172,
+        "line": 171,
         "level": 3,
         "title": "3.7 Общие расширенные действия"
       }
@@ -1559,7 +1569,7 @@
     "4. Способы использования": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 178,
+        "line": 177,
         "level": 2,
         "title": "4. Способы использования"
       }
@@ -1607,7 +1617,7 @@
     "4. Экосистема и официальный клиент": [
       {
         "document": "README.md",
-        "line": 101,
+        "line": 96,
         "level": 3,
         "title": "4. Экосистема и официальный клиент"
       }
@@ -1623,7 +1633,7 @@
     "4.1 Базовый вызов": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 180,
+        "line": 179,
         "level": 3,
         "title": "4.1 Базовый вызов"
       }
@@ -1687,7 +1697,7 @@
     "4.2 Указание аккаунта бота (режим с несколькими аккаунтами)": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 199,
+        "line": 198,
         "level": 3,
         "title": "4.2 Указание аккаунта бота (режим с несколькими аккаунтами)"
       }
@@ -1695,7 +1705,7 @@
     "4.3 Расширенные действия платформы": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 206,
+        "line": 205,
         "level": 3,
         "title": "4.3 Расширенные действия платформы"
       }
@@ -1711,7 +1721,7 @@
     "4.4 Использование в обработчиках событий": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 216,
+        "line": 215,
         "level": 3,
         "title": "4.4 Использование в обработчиках событий"
       }
@@ -1791,7 +1801,7 @@
     "5. Реализация адаптера": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 233,
+        "line": 232,
         "level": 2,
         "title": "5. Реализация адаптера"
       }
@@ -1839,7 +1849,7 @@
     "5. Я хочу внести вклад в ErisPulse": [
       {
         "document": "README.md",
-        "line": 116,
+        "line": 111,
         "level": 3,
         "title": "5. Я хочу внести вклад в ErisPulse"
       }
@@ -1871,7 +1881,7 @@
     "5.1 Стандартное поведение (без настроек)": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 235,
+        "line": 234,
         "level": 3,
         "title": "5.1 Стандартное поведение (без настроек)"
       }
@@ -1895,7 +1905,7 @@
     "5.2 Переопределение стандартных методов (отображение на оригинальный API платформы)": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 249,
+        "line": 248,
         "level": 3,
         "title": "5.2 Переопределение стандартных методов (отображение на оригинальный API платформы)"
       }
@@ -1927,7 +1937,7 @@
     "5.3 Не поддерживаемые действия": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 291,
+        "line": 290,
         "level": 3,
         "title": "5.3 Не поддерживаемые действия"
       }
@@ -2044,20 +2054,20 @@
         "title": "5.6 Замечания по `__init__` адаптера"
       }
     ],
-    "6. Будущие кандидаты (Roadmap)": [
-      {
-        "document": "standards/standardization-guide.md",
-        "line": 228,
-        "level": 2,
-        "title": "6. Будущие кандидаты (Roadmap)"
-      }
-    ],
     "6. Запуск сервера маршрутизации": [
       {
         "document": "advanced/startup.md",
         "line": 198,
         "level": 3,
         "title": "6. Запуск сервера маршрутизации"
+      }
+    ],
+    "6. Кандидаты на будущее (Roadmap)": [
+      {
+        "document": "standards/standardization-guide.md",
+        "line": 228,
+        "level": 2,
+        "title": "6. Кандидаты на будущее (Roadmap)"
       }
     ],
     "6. Нормы именования расширений": [
@@ -2087,7 +2097,7 @@
     "6. Реализация конвертера": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 264,
+        "line": 271,
         "level": 3,
         "title": "6. Реализация конвертера"
       }
@@ -2103,7 +2113,7 @@
     "6. Формат ответа": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 310,
+        "line": 309,
         "level": 2,
         "title": "6. Формат ответа"
       }
@@ -2271,7 +2281,7 @@
     "7. Отношения с SendDSL / RequestDSL": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 327,
+        "line": 326,
         "level": 2,
         "title": "7. Отношения с SendDSL / RequestDSL"
       }
@@ -2292,12 +2302,12 @@
         "title": "7. Расширенные типы сессий"
       }
     ],
-    "7. Реализация класса Request (операции запросов)": [
+    "7. Реализация класса Request (операции запроса)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 306,
+        "line": 313,
         "level": 3,
-        "title": "7. Реализация класса Request (операции запросов)"
+        "title": "7. Реализация класса Request (операции запроса)"
       }
     ],
     "7. Справочник основных API": [
@@ -2402,18 +2412,18 @@
         "title": "8. Связанные документы"
       }
     ],
-    "8. Создание точек входа пакета": [
+    "8. Создание входной точки пакета": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 371,
+        "line": 378,
         "level": 3,
-        "title": "8. Создание точек входа пакета"
+        "title": "8. Создание входной точки пакета"
       }
     ],
     "8. Чек-лист реализации адаптера": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 337,
+        "line": 336,
         "level": 2,
         "title": "8. Чек-лист реализации адаптера"
       }
@@ -2461,7 +2471,7 @@
     "9. Информация о подключении и обнаружение маршрутов": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 528,
+        "line": 535,
         "level": 3,
         "title": "9. Информация о подключении и обнаружение маршрутов"
       }
@@ -2485,7 +2495,7 @@
     "9. Связанные документы": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 353,
+        "line": 352,
         "level": 2,
         "title": "9. Связанные документы"
       }
@@ -2533,7 +2543,7 @@
     "API SseEmitter": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 607,
+        "line": 614,
         "level": 4,
         "title": "API SseEmitter"
       }
@@ -2589,7 +2599,7 @@
     "API чтения и удаления конфигурации": [
       {
         "document": "user-guide/configuration.md",
-        "line": 190,
+        "line": 191,
         "level": 2,
         "title": "API чтения и удаления конфигурации"
       }
@@ -2597,7 +2607,7 @@
     "Account 方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 246,
+        "line": 258,
         "level": 3,
         "title": "Account 方法"
       }
@@ -2626,10 +2636,18 @@
         "title": "Advanced: Dictionary-style Dot-separated Path Fallback"
       }
     ],
+    "Allons": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 164,
+        "level": 3,
+        "title": "Allons"
+      }
+    ],
     "At 方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 99,
+        "line": 111,
         "level": 3,
         "title": "At 方法"
       }
@@ -2637,9 +2655,17 @@
     "AtAll 方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 109,
+        "line": 121,
         "level": 3,
         "title": "AtAll 方法"
+      }
+    ],
+    "BILI (Bilibili)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 158,
+        "level": 3,
+        "title": "BILI (Bilibili)"
       }
     ],
     "BaseAdapter (базовый класс)": [
@@ -2730,6 +2756,14 @@
         "title": "Core.py - Базовый модуль"
       }
     ],
+    "DC (Discord)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 110,
+        "level": 3,
+        "title": "DC (Discord)"
+      }
+    ],
     "DSL для отправки сообщений Send": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -2776,6 +2810,14 @@
         "line": 406,
         "level": 3,
         "title": "Docker-образ vs публикация на PyPI"
+      }
+    ],
+    "Email / MC (Minecraft) / SB (Sandbox) / WH (Webhook)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 179,
+        "level": 3,
+        "title": "Email / MC (Minecraft) / SB (Sandbox) / WH (Webhook)"
       }
     ],
     "ErisPulse Workbench": [
@@ -2986,12 +3028,28 @@
         "title": "ID бота в событиях"
       }
     ],
+    "Interaction — `Core/Event/interaction.py`": [
+      {
+        "document": "advanced/errors.md",
+        "line": 147,
+        "level": 3,
+        "title": "Interaction — `Core/Event/interaction.py`"
+      }
+    ],
     "Interception Observability: `scope.blocked` Event": [
       {
         "document": "advanced/scope.md",
         "line": 314,
         "level": 2,
         "title": "Interception Observability: `scope.blocked` Event"
+      }
+    ],
+    "Kook": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 116,
+        "level": 3,
+        "title": "Kook"
       }
     ],
     "Logger (Логирование)": [
@@ -3008,6 +3066,22 @@
         "line": 78,
         "level": 2,
         "title": "MCP сервер"
+      }
+    ],
+    "MP (WeChat Official Account)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 174,
+        "level": 3,
+        "title": "MP (WeChat Official Account)"
+      }
+    ],
+    "MX (Matrix)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 140,
+        "level": 3,
+        "title": "MX (Matrix)"
       }
     ],
     "Markdown / Ark / Embed / Keyboard": [
@@ -3037,7 +3111,7 @@
     "MySQL (`ErisPulse.storage.mysql`)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 62,
+        "line": 65,
         "level": 3,
         "title": "MySQL (`ErisPulse.storage.mysql`)"
       }
@@ -3050,6 +3124,14 @@
         "title": "OAuth-приложения"
       }
     ],
+    "OB11 (OneBot11)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 97,
+        "level": 3,
+        "title": "OB11 (OneBot11)"
+      }
+    ],
     "OB11 расширенные действия (Api DSL)": [
       {
         "document": "platform-guide/snowluma.md",
@@ -3058,12 +3140,28 @@
         "title": "OB11 расширенные действия (Api DSL)"
       }
     ],
+    "OB12 (OneBot12)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 102,
+        "level": 3,
+        "title": "OB12 (OneBot12)"
+      }
+    ],
     "OneBot11": [
       {
         "document": "standards/session-types.md",
         "line": 116,
         "level": 4,
         "title": "OneBot11"
+      }
+    ],
+    "Oopz": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 128,
+        "level": 3,
+        "title": "Oopz"
       }
     ],
     "POST": [
@@ -3085,7 +3183,7 @@
     "PascalCase 命名": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 531,
+        "line": 543,
         "level": 3,
         "title": "PascalCase 命名"
       }
@@ -3101,7 +3199,7 @@
     "PostgreSQL (`ErisPulse.storage.postgres`)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 76,
+        "line": 79,
         "level": 3,
         "title": "PostgreSQL (`ErisPulse.storage.postgres`)"
       }
@@ -3146,6 +3244,14 @@
         "title": "Q5: Как обрабатывать специальные платформы, такие как электронная почта?"
       }
     ],
+    "QQ (QQBot)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 122,
+        "level": 3,
+        "title": "QQ (QQBot)"
+      }
+    ],
     "QQ Пространство": [
       {
         "document": "platform-guide/snowluma.md",
@@ -3173,7 +3279,7 @@
     "Reply 方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 116,
+        "line": 128,
         "level": 3,
         "title": "Reply 方法"
       }
@@ -3210,6 +3316,14 @@
         "title": "SDK отладка"
       }
     ],
+    "SL (SnowLuma)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 106,
+        "level": 3,
+        "title": "SL (SnowLuma)"
+      }
+    ],
     "SQL 查询构建器": [
       {
         "document": "advanced/sql-builder.md",
@@ -3229,7 +3343,7 @@
     "SQLite (`ErisPulse.storage.sqlite`)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 45,
+        "line": 48,
         "level": 3,
         "title": "SQLite (`ErisPulse.storage.sqlite`)"
       }
@@ -3274,6 +3388,14 @@
         "title": "Supervisor"
       }
     ],
+    "TG (Telegram)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 134,
+        "level": 3,
+        "title": "TG (Telegram)"
+      }
+    ],
     "TTL контрольных точек": [
       {
         "document": "advanced/conversation.md",
@@ -3285,7 +3407,7 @@
     "Task 对象": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 650,
+        "line": 662,
         "level": 3,
         "title": "Task 对象"
       }
@@ -3296,6 +3418,14 @@
         "line": 96,
         "level": 4,
         "title": "Telegram"
+      }
+    ],
+    "Term (Terminal)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 185,
+        "level": 3,
+        "title": "Term (Terminal)"
       }
     ],
     "TestBot API": [
@@ -3325,7 +3455,7 @@
     "Using 方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 227,
+        "line": 239,
         "level": 3,
         "title": "Using 方法"
       }
@@ -3336,6 +3466,14 @@
         "line": 346,
         "level": 3,
         "title": "WSMessage"
+      }
+    ],
+    "WeCom (WeCom Enterprise)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 169,
+        "level": 3,
+        "title": "WeCom (WeCom Enterprise)"
       }
     ],
     "WebHook подключение": [
@@ -3412,6 +3550,22 @@
         "line": 957,
         "level": 4,
         "title": "WebhookAdapter (HTTP-вебхук)"
+      }
+    ],
+    "YH (Yunhu Bot)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 146,
+        "level": 3,
+        "title": "YH (Yunhu Bot)"
+      }
+    ],
+    "YHU (Yunhu User)": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 152,
+        "level": 3,
+        "title": "YHU (Yunhu User)"
       }
     ],
     "[BUG-001] Повторная регистрация обработчиков событий приводит к многократной обработке событий": [
@@ -4017,7 +4171,7 @@
     "create": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 445,
+        "line": 443,
         "level": 3,
         "title": "create"
       }
@@ -4025,7 +4179,7 @@
     "delConfig: удаление ключа конфигурации": [
       {
         "document": "user-guide/configuration.md",
-        "line": 203,
+        "line": 204,
         "level": 3,
         "title": "delConfig: удаление ключа конфигурации"
       }
@@ -4057,7 +4211,7 @@
     "doctor": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 591,
+        "line": 596,
         "level": 3,
         "title": "doctor"
       }
@@ -4081,7 +4235,7 @@
     "getAllConfig: полный снимок конфигурации": [
       {
         "document": "user-guide/configuration.md",
-        "line": 192,
+        "line": 193,
         "level": 3,
         "title": "getAllConfig: полный снимок конфигурации"
       }
@@ -4105,15 +4259,23 @@
     "i18n": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 502,
+        "line": 507,
         "level": 3,
         "title": "i18n"
+      }
+    ],
+    "i18n-тексты": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 54,
+        "level": 2,
+        "title": "i18n-тексты"
       }
     ],
     "init": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 391,
+        "line": 389,
         "level": 3,
         "title": "init"
       }
@@ -4177,7 +4339,7 @@
     "restart": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 364,
+        "line": 362,
         "level": 3,
         "title": "restart"
       }
@@ -4185,7 +4347,7 @@
     "run": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 301,
+        "line": 299,
         "level": 3,
         "title": "run"
       }
@@ -4225,7 +4387,7 @@
     "stop": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 341,
+        "line": 339,
         "level": 3,
         "title": "stop"
       }
@@ -4257,7 +4419,7 @@
     "types": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 539,
+        "line": 544,
         "level": 3,
         "title": "types"
       }
@@ -4454,14 +4616,6 @@
         "title": "Адаптер официального аккаунта WeChat (WechatMp) — документация по особенностям платформы"
       }
     ],
-    "Адаптер: краткий обзор": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 8,
-        "level": 2,
-        "title": "Адаптер: краткий обзор"
-      }
-    ],
     "Аккаунты и мультиаккаунт": [
       {
         "document": "platform-guide/email.md",
@@ -4625,7 +4779,7 @@
     "Асинхронный нативный API": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 117,
+        "line": 121,
         "level": 2,
         "title": "Асинхронный нативный API"
       }
@@ -4918,6 +5072,14 @@
         "title": "Важные ограничения"
       }
     ],
+    "Введение в адаптеры": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 8,
+        "level": 2,
+        "title": "Введение в адаптеры"
+      }
+    ],
     "Введение в обработку событий": [
       {
         "document": "getting-started/event-handling.md",
@@ -4934,12 +5096,28 @@
         "title": "Введение в разработку адаптеров"
       }
     ],
+    "Введение в разработку драйверов хранилища": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 1,
+        "level": 1,
+        "title": "Введение в разработку драйверов хранилища"
+      }
+    ],
     "Введение в разработку модулей": [
       {
         "document": "developer-guide/modules/getting-started.md",
         "line": 1,
         "level": 1,
         "title": "Введение в разработку модулей"
+      }
+    ],
+    "Введение в разработку расширений CLI": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 1,
+        "level": 1,
+        "title": "Введение в разработку расширений CLI"
       }
     ],
     "Верифицированный сервисный аккаунт и пассивный ответ (verified)": [
@@ -4958,6 +5136,22 @@
         "title": "Вернуться к учебному пути"
       }
     ],
+    "Версии и релизы": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 54,
+        "level": 2,
+        "title": "Версии и релизы"
+      }
+    ],
+    "Версия и публикация": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 59,
+        "level": 2,
+        "title": "Версия и публикация"
+      }
+    ],
     "Ветвления и переходы": [
       {
         "document": "advanced/conversation.md",
@@ -4972,22 +5166,6 @@
         "line": 453,
         "level": 2,
         "title": "Взаимодействие (Interaction)"
-      }
-    ],
-    "Взаимодействие с CLI": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 516,
-        "level": 4,
-        "title": "Взаимодействие с CLI"
-      }
-    ],
-    "Взаимодействие — `Core/Event/interaction.py`": [
-      {
-        "document": "advanced/errors.md",
-        "line": 124,
-        "level": 3,
-        "title": "Взаимодействие — `Core/Event/interaction.py`"
       }
     ],
     "Взаимоисключающие аренды сессий: acquire / hold / get_owner_of": [
@@ -5033,7 +5211,7 @@
     "Внедрение зависимостей (Depends)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 254,
+        "line": 256,
         "level": 3,
         "title": "Внедрение зависимостей (Depends)"
       }
@@ -5049,9 +5227,17 @@
     "Внутренняя проверка параметров фреймворка (ValueError)": [
       {
         "document": "advanced/errors.md",
-        "line": 174,
+        "line": 197,
         "level": 3,
         "title": "Внутренняя проверка параметров фреймворка (ValueError)"
+      }
+    ],
+    "Внутренняя разбивка цепочки горячей перезагрузки": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 143,
+        "level": 3,
+        "title": "Внутренняя разбивка цепочки горячей перезагрузки"
       }
     ],
     "Внутренняя реализация: как работает принадлежность": [
@@ -5065,7 +5251,7 @@
     "Внутренняя структура отправки сообщения": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 576,
+        "line": 588,
         "level": 2,
         "title": "Внутренняя структура отправки сообщения"
       }
@@ -5233,7 +5419,7 @@
     "Встроенные слова подтверждения": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 959,
+        "line": 964,
         "level": 3,
         "title": "Встроенные слова подтверждения"
       }
@@ -5262,18 +5448,18 @@
         "title": "Входящий протокол"
       }
     ],
-    "Выберите свой путь": [
+    "Выбор вашего пути": [
       {
         "document": "README.md",
         "line": 9,
         "level": 2,
-        "title": "Выберите свой путь"
+        "title": "Выбор вашего пути"
       }
     ],
     "Выбор меню (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 858,
+        "line": 860,
         "level": 3,
         "title": "Выбор меню (choose)"
       }
@@ -5289,7 +5475,7 @@
     "Выбор типа разработки": [
       {
         "document": "developer-guide/README.md",
-        "line": 47,
+        "line": 59,
         "level": 2,
         "title": "Выбор типа разработки"
       }
@@ -5297,17 +5483,25 @@
     "Выбор хранилища": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 20,
+        "line": 23,
         "level": 2,
         "title": "Выбор хранилища"
       }
     ],
-    "Вывод списка компонентов": [
+    "Вывод и завершение": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 72,
+        "level": 2,
+        "title": "Вывод и завершение"
+      }
+    ],
+    "Вывод компонентов": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 660,
+        "line": 665,
         "level": 3,
-        "title": "Вывод списка компонентов"
+        "title": "Вывод компонентов"
       }
     ],
     "Выгрузка и полная выгрузка (purge)": [
@@ -5390,6 +5584,14 @@
         "title": "Выравнивание сигнатур API"
       }
     ],
+    "Выход из процесса": [
+      {
+        "document": "advanced/storage-backends.md",
+        "line": 107,
+        "level": 2,
+        "title": "Выход из процесса"
+      }
+    ],
     "Галерея группы": [
       {
         "document": "platform-guide/snowluma.md",
@@ -5398,10 +5600,18 @@
         "title": "Галерея группы"
       }
     ],
+    "Генерация с помощью epsdk create": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 8,
+        "level": 2,
+        "title": "Генерация с помощью epsdk create"
+      }
+    ],
     "Генерация типовых аннотаций": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 735,
+        "line": 740,
         "level": 3,
         "title": "Генерация типовых аннотаций"
       }
@@ -5441,7 +5651,7 @@
     "Глобальные параметры": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 574,
+        "line": 579,
         "level": 2,
         "title": "Глобальные параметры"
       }
@@ -5495,7 +5705,7 @@
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 116,
+        "line": 117,
         "level": 2,
         "title": "Горячая перезагрузка конфигурации"
       }
@@ -5575,7 +5785,7 @@
     "Группировка по сценариям": [
       {
         "document": "advanced/README.md",
-        "line": 17,
+        "line": 20,
         "level": 2,
         "title": "Группировка по сценариям"
       }
@@ -5586,6 +5796,14 @@
         "line": 76,
         "level": 3,
         "title": "Группы (модель подписки)"
+      }
+    ],
+    "Группы команд": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 293,
+        "level": 3,
+        "title": "Группы команд"
       }
     ],
     "Далее": [
@@ -5603,13 +5821,37 @@
       },
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 646,
+        "line": 653,
+        "level": 2,
+        "title": "Далее"
+      },
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 69,
+        "level": 2,
+        "title": "Далее"
+      },
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 72,
+        "level": 2,
+        "title": "Далее"
+      },
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 112,
+        "level": 2,
+        "title": "Далее"
+      },
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 111,
         "level": 2,
         "title": "Далее"
       },
       {
         "document": "developer-guide/modules/getting-started.md",
-        "line": 203,
+        "line": 225,
         "level": 2,
         "title": "Далее"
       },
@@ -5645,7 +5887,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1096,
+        "line": 1162,
         "level": 2,
         "title": "Далее"
       },
@@ -5663,13 +5905,13 @@
       },
       {
         "document": "user-guide/cli-reference.md",
-        "line": 774,
+        "line": 783,
         "level": 2,
         "title": "Далее"
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 794,
+        "line": 825,
         "level": 2,
         "title": "Далее"
       },
@@ -5688,7 +5930,21 @@
         "title": "Дальнейшее обучение"
       }
     ],
+    "Дальнейшие действия": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 76,
+        "level": 2,
+        "title": "Дальнейшие действия"
+      }
+    ],
     "Дальнейшие шаги": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 99,
+        "level": 2,
+        "title": "Дальнейшие шаги"
+      },
       {
         "document": "developer-guide/orm.md",
         "line": 236,
@@ -5739,7 +5995,7 @@
     "Двигатель правил отправки (повтор/таймаут/задержка)": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 631,
+        "line": 643,
         "level": 3,
         "title": "Двигатель правил отправки (повтор/таймаут/задержка)"
       }
@@ -5834,6 +6090,14 @@
         "title": "Декларативные методы расширения событий (v2.7.0+)"
       }
     ],
+    "Декларативные параметры и опции (args= / options=)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 143,
+        "level": 3,
+        "title": "Декларативные параметры и опции (args= / options=)"
+      }
+    ],
     "Декларативный многоконтактный диалог: `.got()` цепочка (2.11+)": [
       {
         "document": "advanced/interaction.md",
@@ -5885,7 +6149,7 @@
     "Диагностика окружения": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 589,
+        "line": 594,
         "level": 2,
         "title": "Диагностика окружения"
       }
@@ -5917,7 +6181,7 @@
     "Для кого предназначены эти документы": [
       {
         "document": "advanced/README.md",
-        "line": 62,
+        "line": 66,
         "level": 2,
         "title": "Для кого предназначены эти документы"
       }
@@ -5925,7 +6189,7 @@
     "Для конечных пользователей": [
       {
         "document": "standards/README.md",
-        "line": 68,
+        "line": 69,
         "level": 3,
         "title": "Для конечных пользователей"
       }
@@ -5933,7 +6197,7 @@
     "Для разработчиков адаптеров": [
       {
         "document": "standards/README.md",
-        "line": 56,
+        "line": 57,
         "level": 3,
         "title": "Для разработчиков адаптеров"
       }
@@ -5941,7 +6205,7 @@
     "Для разработчиков модулей": [
       {
         "document": "standards/README.md",
-        "line": 62,
+        "line": 63,
         "level": 3,
         "title": "Для разработчиков модулей"
       }
@@ -5954,20 +6218,20 @@
         "title": "Добавление аннотаций типа для параметра event"
       }
     ],
-    "Добавление в друзья": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 633,
-        "level": 3,
-        "title": "Добавление в друзья"
-      }
-    ],
     "Добавление верхнеуровневого message_id в события сообщений": [
       {
         "document": "platform-guide/minecraft.md",
         "line": 64,
         "level": 3,
         "title": "Добавление верхнеуровневого message_id в события сообщений"
+      }
+    ],
+    "Добавление друга": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 635,
+        "level": 3,
+        "title": "Добавление друга"
       }
     ],
     "Добавление промежуточного ПО": [
@@ -6275,7 +6539,7 @@
     "Доступ к данным события": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 966,
+        "line": 971,
         "level": 2,
         "title": "Доступ к данным события"
       }
@@ -6355,7 +6619,7 @@
     "Другое": [
       {
         "document": "README.md",
-        "line": 147,
+        "line": 143,
         "level": 2,
         "title": "Другое"
       }
@@ -6363,7 +6627,7 @@
     "Единая конфигурация перезаписи событий (event.overrides)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 751,
+        "line": 783,
         "level": 2,
         "title": "Единая конфигурация перезаписи событий (event.overrides)"
       }
@@ -6468,20 +6732,28 @@
         "title": "Журналы сообщений"
       }
     ],
-    "Завершение процесса": [
-      {
-        "document": "advanced/storage-backends.md",
-        "line": 103,
-        "level": 2,
-        "title": "Завершение процесса"
-      }
-    ],
-    "Завершение трёх основных компонентов адаптера": [
+    "Завершение трех основных компонентов адаптера": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 648,
+        "line": 655,
         "level": 3,
-        "title": "Завершение трёх основных компонентов адаптера"
+        "title": "Завершение трех основных компонентов адаптера"
+      }
+    ],
+    "Зависимости (опционально, 2.8.0+)": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 419,
+        "level": 2,
+        "title": "Зависимости (опционально, 2.8.0+)"
+      }
+    ],
+    "Зависимости и совместимость": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 47,
+        "level": 2,
+        "title": "Зависимости и совместимость"
       }
     ],
     "Заголовки безопасности": [
@@ -6514,6 +6786,14 @@
         "line": 382,
         "level": 3,
         "title": "Закрытие соединения"
+      }
+    ],
+    "Заметки о расхождениях подписей": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 204,
+        "level": 2,
+        "title": "Заметки о расхождениях подписей"
       }
     ],
     "Замкнутый цикл аккаунтов и многоаккаунтность": [
@@ -6564,6 +6844,22 @@
         "title": "Запрос методов отправки адаптера"
       }
     ],
+    "Запрос на группу": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 685,
+        "level": 3,
+        "title": "Запрос на группу"
+      }
+    ],
+    "Запрос на добавление друга": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 669,
+        "level": 3,
+        "title": "Запрос на добавление друга"
+      }
+    ],
     "Запрос состояния бота": [
       {
         "document": "api-reference/event-system.md",
@@ -6573,7 +6869,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 721,
+        "line": 723,
         "level": 3,
         "title": "Запрос состояния бота"
       }
@@ -6598,22 +6894,6 @@
         "line": 239,
         "level": 2,
         "title": "Запросы и операции (Request DSL, ново в v5)"
-      }
-    ],
-    "Запросы на добавление в друзья": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 667,
-        "level": 3,
-        "title": "Запросы на добавление в друзья"
-      }
-    ],
-    "Запросы на приглашение в группу": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 683,
-        "level": 3,
-        "title": "Запросы на приглашение в группу"
       }
     ],
     "Запуск адаптера": [
@@ -6649,7 +6929,7 @@
       },
       {
         "document": "user-guide/cli-reference.md",
-        "line": 712,
+        "line": 717,
         "level": 3,
         "title": "Запуск проекта"
       }
@@ -6668,6 +6948,14 @@
         "line": 99,
         "level": 4,
         "title": "Зарезервированные сегменты ошибок"
+      }
+    ],
+    "Защита репозитория": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 65,
+        "level": 2,
+        "title": "Защита репозитория"
       }
     ],
     "Значения статуса бота": [
@@ -6807,7 +7095,7 @@
       },
       {
         "document": "user-guide/cli-reference.md",
-        "line": 745,
+        "line": 750,
         "level": 3,
         "title": "Инициализация проекта"
       }
@@ -6899,7 +7187,7 @@
     "Инструменты разработки": [
       {
         "document": "developer-guide/README.md",
-        "line": 58,
+        "line": 72,
         "level": 2,
         "title": "Инструменты разработки"
       }
@@ -6923,7 +7211,7 @@
     "Интерактивная обработка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 743,
+        "line": 745,
         "level": 2,
         "title": "Интерактивная обработка"
       }
@@ -6937,7 +7225,7 @@
       },
       {
         "document": "user-guide/cli-reference.md",
-        "line": 632,
+        "line": 637,
         "level": 2,
         "title": "Интерактивная установка"
       }
@@ -7237,7 +7525,7 @@
     "Использование в RouteGroup": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 616,
+        "line": 623,
         "level": 4,
         "title": "Использование в RouteGroup"
       }
@@ -7285,7 +7573,7 @@
     "Использование метода reply для отправки ответа": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 745,
+        "line": 747,
         "level": 3,
         "title": "Использование метода reply для отправки ответа"
       }
@@ -7309,7 +7597,7 @@
     "Использование параметров запроса": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 589,
+        "line": 596,
         "level": 4,
         "title": "Использование параметров запроса"
       }
@@ -7408,6 +7696,14 @@
         "line": 114,
         "level": 2,
         "title": "Исправленные ошибки"
+      }
+    ],
+    "Источники медиа и граница отображения файлов": [
+      {
+        "document": "developer-guide/adapters/send-dsl.md",
+        "line": 61,
+        "level": 3,
+        "title": "Источники медиа и граница отображения файлов"
       }
     ],
     "Исходные данные": [
@@ -7622,14 +7918,6 @@
         "title": "Командная система"
       }
     ],
-    "Командные группы": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 291,
-        "level": 3,
-        "title": "Командные группы"
-      }
-    ],
     "Команды диагностики": [
       {
         "document": "user-guide/cli-reference.md",
@@ -7638,20 +7926,12 @@
         "title": "Команды диагностики"
       }
     ],
-    "Команды для генерации типовых аннотаций": [
-      {
-        "document": "user-guide/cli-reference.md",
-        "line": 533,
-        "level": 2,
-        "title": "Команды для генерации типовых аннотаций"
-      }
-    ],
-    "Команды для просмотра информации": [
+    "Команды информации": [
       {
         "document": "user-guide/cli-reference.md",
         "line": 170,
         "level": 2,
-        "title": "Команды для просмотра информации"
+        "title": "Команды информации"
       }
     ],
     "Команды конфигурации": [
@@ -7662,12 +7942,20 @@
         "title": "Команды конфигурации"
       }
     ],
-    "Команды управления выполнением": [
+    "Команды типовых аннотаций": [
+      {
+        "document": "user-guide/cli-reference.md",
+        "line": 538,
+        "level": 2,
+        "title": "Команды типовых аннотаций"
+      }
+    ],
+    "Команды управления запуском": [
       {
         "document": "user-guide/cli-reference.md",
         "line": 288,
         "level": 2,
-        "title": "Команды управления выполнением"
+        "title": "Команды управления запуском"
       }
     ],
     "Команды управления пакетами": [
@@ -7681,7 +7969,7 @@
     "Команды управления проектом": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 384,
+        "line": 382,
         "level": 2,
         "title": "Команды управления проектом"
       }
@@ -7689,7 +7977,7 @@
     "Команды языка": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 496,
+        "line": 501,
         "level": 2,
         "title": "Команды языка"
       }
@@ -7740,12 +8028,28 @@
         "title": "Контекстные токены и ответы"
       }
     ],
+    "Контракт Command": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 6,
+        "level": 2,
+        "title": "Контракт Command"
+      }
+    ],
     "Контракт выходного кода 42": [
       {
         "document": "advanced/startup.md",
         "line": 406,
         "level": 3,
         "title": "Контракт выходного кода 42"
+      }
+    ],
+    "Контракт из четырех элементов": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 31,
+        "level": 2,
+        "title": "Контракт из четырех элементов"
       }
     ],
     "Контракт сервиса: meta.services": [
@@ -7762,6 +8066,14 @@
         "line": 138,
         "level": 2,
         "title": "Контракт совместимости (должен соблюдаться потребителями)"
+      }
+    ],
+    "Контракт точки входа": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 47,
+        "level": 2,
+        "title": "Контракт точки входа"
       }
     ],
     "Контроль доступа": [
@@ -7854,12 +8166,28 @@
         "title": "Конфигурация аккаунтов"
       }
     ],
-    "Конфигурация активного сбора мусора": [
+    "Конфигурация активного GC": [
       {
         "document": "user-guide/configuration.md",
-        "line": 472,
+        "line": 475,
         "level": 3,
-        "title": "Конфигурация активного сбора мусора"
+        "title": "Конфигурация активного GC"
+      }
+    ],
+    "Конфигурация веб-сервера и маршрутизации": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 611,
+        "level": 2,
+        "title": "Конфигурация веб-сервера и маршрутизации"
+      }
+    ],
+    "Конфигурация взаимодействия сессий": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 615,
+        "level": 2,
+        "title": "Конфигурация взаимодействия сессий"
       }
     ],
     "Конфигурация во время выполнения": [
@@ -7878,10 +8206,18 @@
         "title": "Конфигурация для производственной среды"
       }
     ],
+    "Конфигурация журнала": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 378,
+        "level": 2,
+        "title": "Конфигурация журнала"
+      }
+    ],
     "Конфигурация журнала событий (records)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 640,
+        "line": 672,
         "level": 2,
         "title": "Конфигурация журнала событий (records)"
       }
@@ -7902,12 +8238,12 @@
         "title": "Конфигурация и развертывание"
       }
     ],
-    "Конфигурация компонентов": [
+    "Конфигурация команд": [
       {
-        "document": "user-guide/cli-reference.md",
-        "line": 686,
+        "document": "user-guide/configuration.md",
+        "line": 621,
         "level": 3,
-        "title": "Конфигурация компонентов"
+        "title": "Конфигурация команд"
       }
     ],
     "Конфигурация ленивой загрузки": [
@@ -7921,7 +8257,7 @@
     "Конфигурация локализации": [
       {
         "document": "user-guide/configuration.md",
-        "line": 665,
+        "line": 697,
         "level": 2,
         "title": "Конфигурация локализации"
       }
@@ -7929,7 +8265,7 @@
     "Конфигурация модуля": [
       {
         "document": "user-guide/configuration.md",
-        "line": 676,
+        "line": 708,
         "level": 2,
         "title": "Конфигурация модуля"
       }
@@ -7954,12 +8290,12 @@
         "title": "Конфигурация нескольких аккаунтов"
       }
     ],
-    "Конфигурация области (scope)": [
+    "Конфигурация области действия (scope)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 705,
+        "line": 737,
         "level": 2,
-        "title": "Конфигурация области (scope)"
+        "title": "Конфигурация области действия (scope)"
       }
     ],
     "Конфигурация по умолчанию": [
@@ -7974,6 +8310,14 @@
         "line": 378,
         "level": 3,
         "title": "Конфигурация по умолчанию"
+      }
+    ],
+    "Конфигурация ресурсов файлов (file)": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 583,
+        "level": 2,
+        "title": "Конфигурация ресурсов файлов (file)"
       }
     ],
     "Конфигурация с несколькими аккаунтами": [
@@ -7995,23 +8339,39 @@
     "Конфигурация сервера": [
       {
         "document": "user-guide/configuration.md",
-        "line": 271,
+        "line": 272,
         "level": 2,
         "title": "Конфигурация сервера"
       }
     ],
-    "Конфигурация системы хозяев": [
+    "Конфигурация системы владельцев": [
       {
         "document": "user-guide/configuration.md",
-        "line": 301,
+        "line": 302,
         "level": 2,
-        "title": "Конфигурация системы хозяев"
+        "title": "Конфигурация системы владельцев"
+      }
+    ],
+    "Конфигурация событий": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 619,
+        "level": 2,
+        "title": "Конфигурация событий"
+      }
+    ],
+    "Конфигурация сообщений": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 640,
+        "level": 3,
+        "title": "Конфигурация сообщений"
       }
     ],
     "Конфигурация фреймворка": [
       {
         "document": "user-guide/configuration.md",
-        "line": 436,
+        "line": 439,
         "level": 2,
         "title": "Конфигурация фреймворка"
       }
@@ -8019,17 +8379,17 @@
     "Конфигурация хранилища": [
       {
         "document": "user-guide/configuration.md",
-        "line": 520,
+        "line": 523,
         "level": 2,
         "title": "Конфигурация хранилища"
       }
     ],
-    "Конфигурация ящика сообщений (transcript)": [
+    "Конфигурация ящиков сообщений сессии (transcript)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 621,
+        "line": 653,
         "level": 2,
-        "title": "Конфигурация ящика сообщений (transcript)"
+        "title": "Конфигурация ящиков сообщений сессии (transcript)"
       }
     ],
     "Конфиденциальное шифрование (4.3.0)": [
@@ -8046,14 +8406,6 @@
         "line": 421,
         "level": 2,
         "title": "Конфиденциальное шифрование (E2EE)"
-      }
-    ],
-    "Конфиденциальные настройки не попадают в базу данных": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 25,
-        "level": 3,
-        "title": "Конфиденциальные настройки не попадают в базу данных"
       }
     ],
     "Корневая страница": [
@@ -8100,6 +8452,14 @@
         "title": "Критические изменения внутри серии 2.5.x"
       }
     ],
+    "Легенда": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 8,
+        "level": 2,
+        "title": "Легенда"
+      }
+    ],
     "Ленивая загрузка и вызов": [
       {
         "document": "advanced/module-communication.md",
@@ -8127,7 +8487,7 @@
     "Локальная разработка (без упаковки)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 378,
+        "line": 385,
         "level": 2,
         "title": "Локальная разработка (без упаковки)"
       }
@@ -8138,6 +8498,14 @@
         "line": 91,
         "level": 3,
         "title": "Локальное тестирование"
+      }
+    ],
+    "Локальный просмотр": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 90,
+        "level": 2,
+        "title": "Локальный просмотр"
       }
     ],
     "Лучшие практики": [
@@ -8160,10 +8528,26 @@
         "title": "Лучшие практики"
       }
     ],
+    "Лучшие практики для драйверов хранения": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 1,
+        "level": 1,
+        "title": "Лучшие практики для драйверов хранения"
+      }
+    ],
+    "Лучшие практики для расширений CLI": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 1,
+        "level": 1,
+        "title": "Лучшие практики для расширений CLI"
+      }
+    ],
     "Лучшие практики обработки событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1043,
+        "line": 1109,
         "level": 2,
         "title": "Лучшие практики обработки событий"
       }
@@ -8238,6 +8622,14 @@
         "line": 268,
         "level": 2,
         "title": "Матрица возможностей"
+      }
+    ],
+    "Матрица покрытия": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 19,
+        "level": 2,
+        "title": "Матрица покрытия"
       }
     ],
     "Мгновенная передача / Коллекция эмодзи / Низкоуровневые каналы": [
@@ -8456,6 +8848,12 @@
     ],
     "Методы отправки": [
       {
+        "document": "developer-guide/adapters/send-dsl.md",
+        "line": 44,
+        "level": 2,
+        "title": "Методы отправки"
+      },
+      {
         "document": "standards/send-method-spec.md",
         "line": 524,
         "level": 3,
@@ -8508,6 +8906,14 @@
         "line": 157,
         "level": 3,
         "title": "Методы получения сообщений"
+      }
+    ],
+    "Методы протокола": [
+      {
+        "document": "developer-guide/adapters/send-dsl.md",
+        "line": 86,
+        "level": 3,
+        "title": "Методы протокола"
       }
     ],
     "Методы расширения событий (WebhookEventMixin)": [
@@ -8664,6 +9070,14 @@
         "title": "Механизм нумерации сообщений"
       }
     ],
+    "Механизм обнаружения": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 26,
+        "level": 2,
+        "title": "Механизм обнаружения"
+      }
+    ],
     "Механизм обнаружения модулей": [
       {
         "document": "getting-started/basic-concepts.md",
@@ -8723,7 +9137,7 @@
     "Многошаговый диалог (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 932,
+        "line": 937,
         "level": 3,
         "title": "Многошаговый диалог (conversation)"
       }
@@ -8936,6 +9350,22 @@
         "title": "Мультимедиа"
       }
     ],
+    "Мягкие зависимости фреймворка": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 39,
+        "level": 2,
+        "title": "Мягкие зависимости фреймворка"
+      }
+    ],
+    "Мягкое понижение при сбоях": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 104,
+        "level": 2,
+        "title": "Мягкое понижение при сбоях"
+      }
+    ],
     "Наблюдение за слушателями (has_handlers)": [
       {
         "document": "advanced/lifecycle.md",
@@ -8955,9 +9385,17 @@
     "Назначение методов отправки": [
       {
         "document": "standards/README.md",
-        "line": 95,
+        "line": 96,
         "level": 3,
         "title": "Назначение методов отправки"
+      }
+    ],
+    "Написание собственного хранилища": [
+      {
+        "document": "advanced/storage-backends.md",
+        "line": 189,
+        "level": 2,
+        "title": "Написание собственного хранилища"
       }
     ],
     "Направленная передача (emit to=)": [
@@ -9000,44 +9438,20 @@
         "title": "Настройка CORS"
       }
     ],
-    "Настройка блокировки для команд и ответов": [
+    "Настройка блока для команд и ответов": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 615,
+        "line": 617,
         "level": 3,
-        "title": "Настройка блокировки для команд и ответов"
+        "title": "Настройка блока для команд и ответов"
       }
     ],
-    "Настройка веб-сервера и маршрутизации": [
+    "Настройка компонентов": [
       {
-        "document": "user-guide/configuration.md",
-        "line": 579,
-        "level": 2,
-        "title": "Настройка веб-сервера и маршрутизации"
-      }
-    ],
-    "Настройка взаимодействия сессии": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 583,
-        "level": 2,
-        "title": "Настройка взаимодействия сессии"
-      }
-    ],
-    "Настройка журнала": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 375,
-        "level": 2,
-        "title": "Настройка журнала"
-      }
-    ],
-    "Настройка команд": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 589,
+        "document": "user-guide/cli-reference.md",
+        "line": 691,
         "level": 3,
-        "title": "Настройка команд"
+        "title": "Настройка компонентов"
       }
     ],
     "Настройка прокси": [
@@ -9048,28 +9462,26 @@
         "title": "Настройка прокси"
       }
     ],
-    "Настройка событий": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 587,
-        "level": 2,
-        "title": "Настройка событий"
-      }
-    ],
-    "Настройка сообщений": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 608,
-        "level": 3,
-        "title": "Настройка сообщений"
-      }
-    ],
     "Нативный Renderer": [
       {
         "document": "ecosystem/takumi.md",
         "line": 294,
         "level": 3,
         "title": "Нативный Renderer"
+      }
+    ],
+    "Начало с шаблона": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 18,
+        "level": 2,
+        "title": "Начало с шаблона"
+      },
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 18,
+        "level": 2,
+        "title": "Начало с шаблона"
       }
     ],
     "Не поддерживаемые стандартные действия": [
@@ -9091,7 +9503,7 @@
     "Незаметные синтаксические улучшения": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 619,
+        "line": 631,
         "level": 3,
         "title": "Незаметные синтаксические улучшения"
       }
@@ -9132,6 +9544,14 @@
         "line": 80,
         "level": 3,
         "title": "Неподдерживаемые стандартные действия (retcode=10002)"
+      }
+    ],
+    "НесQL-бэкенд": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 108,
+        "level": 2,
+        "title": "НесQL-бэкенд"
       }
     ],
     "Неудачная отправка сообщения": [
@@ -9309,7 +9729,7 @@
     "Обзор стандарта": [
       {
         "document": "standards/README.md",
-        "line": 20,
+        "line": 21,
         "level": 2,
         "title": "Обзор стандарта"
       }
@@ -9338,14 +9758,6 @@
         "title": "Обзор функций"
       }
     ],
-    "Область видимости: почему мой модуль не получил сообщение": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 488,
-        "level": 2,
-        "title": "Область видимости: почему мой модуль не получил сообщение"
-      }
-    ],
     "Область просмотра и форматы вывода": [
       {
         "document": "ecosystem/takumi.md",
@@ -9357,7 +9769,7 @@
     "Обнаружение маршрутов": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 626,
+        "line": 633,
         "level": 4,
         "title": "Обнаружение маршрутов"
       }
@@ -9421,7 +9833,7 @@
     "Обновление компонентов": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 699,
+        "line": 704,
         "level": 3,
         "title": "Обновление компонентов"
       }
@@ -9601,7 +10013,7 @@
     "Обработка мета-событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 694,
+        "line": 696,
         "level": 2,
         "title": "Обработка мета-событий"
       }
@@ -9706,12 +10118,12 @@
         "title": "Обработка редактирования сообщений"
       }
     ],
-    "Обработка с помощью подстановочных знаков и регулярных выражений": [
+    "Обработка с подстановками и регулярными выражениями": [
       {
         "document": "getting-started/event-handling.md",
         "line": 71,
         "level": 3,
-        "title": "Обработка с помощью подстановочных знаков и регулярных выражений"
+        "title": "Обработка с подстановками и регулярными выражениями"
       }
     ],
     "Обработка событий": [
@@ -9742,12 +10154,12 @@
         "title": "Обработка событий взаимодействия"
       }
     ],
-    "Обработка событий запросов": [
+    "Обработка событий запроса": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 665,
+        "line": 667,
         "level": 2,
-        "title": "Обработка событий запросов"
+        "title": "Обработка событий запроса"
       }
     ],
     "Обработка событий запросов (заглушка запросов)": [
@@ -9774,18 +10186,18 @@
         "title": "Обработка событий команд"
       }
     ],
-    "Обработка событий сообщений": [
+    "Обработка событий сообщения": [
       {
         "document": "getting-started/event-handling.md",
         "line": 23,
         "level": 2,
-        "title": "Обработка событий сообщений"
+        "title": "Обработка событий сообщения"
       }
     ],
     "Обработка событий уведомлений": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 631,
+        "line": 633,
         "level": 2,
         "title": "Обработка событий уведомлений"
       }
@@ -9934,6 +10346,14 @@
         "title": "Общие поля (все типы событий)"
       }
     ],
+    "Общие примечания": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 88,
+        "level": 2,
+        "title": "Общие примечания"
+      }
+    ],
     "Общие рекомендации": [
       {
         "document": "user-guide/migration.md",
@@ -9942,18 +10362,10 @@
         "title": "Общие рекомендации"
       }
     ],
-    "Общие способы использования": [
-      {
-        "document": "user-guide/cli-reference.md",
-        "line": 645,
-        "level": 2,
-        "title": "Общие способы использования"
-      }
-    ],
     "Общие стандарты": [
       {
         "document": "developer-guide/README.md",
-        "line": 30,
+        "line": 42,
         "level": 3,
         "title": "Общие стандарты"
       }
@@ -10012,12 +10424,20 @@
         "title": "Объявление i18n-полей"
       }
     ],
-    "Объявление зависимостей (опционально, 2.8.0+)": [
+    "Объявление возможностей": [
       {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 412,
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 97,
         "level": 2,
-        "title": "Объявление зависимостей (опционально, 2.8.0+)"
+        "title": "Объявление возможностей"
+      }
+    ],
+    "Объявление зависимостей драйвера": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 51,
+        "level": 2,
+        "title": "Объявление зависимостей драйвера"
       }
     ],
     "Объявление моделей": [
@@ -10028,12 +10448,12 @@
         "title": "Объявление моделей"
       }
     ],
-    "Объявленные параметры и опции (args= / options=)": [
+    "Объявление точки входа": [
       {
-        "document": "getting-started/event-handling.md",
-        "line": 143,
-        "level": 3,
-        "title": "Объявленные параметры и опции (args= / options=)"
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 70,
+        "level": 2,
+        "title": "Объявление точки входа"
       }
     ],
     "Объяснение расширенных полей": [
@@ -10091,7 +10511,7 @@
     "Ограничение частоты обработчиков (throttle=) и дебаунс (debounce=)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 231,
+        "line": 232,
         "level": 3,
         "title": "Ограничение частоты обработчиков (throttle=) и дебаунс (debounce=)"
       }
@@ -10171,7 +10591,7 @@
     "Ожидание ответа пользователя": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 773,
+        "line": 775,
         "level": 3,
         "title": "Ожидание ответа пользователя"
       }
@@ -10179,7 +10599,7 @@
     "Ожидание ответа с обратным вызовом": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 820,
+        "line": 822,
         "level": 3,
         "title": "Ожидание ответа с обратным вызовом"
       }
@@ -10187,7 +10607,7 @@
     "Ожидание ответа с проверкой": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 793,
+        "line": 795,
         "level": 3,
         "title": "Ожидание ответа с проверкой"
       }
@@ -10203,7 +10623,7 @@
     "Ожидание произвольного события (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 911,
+        "line": 916,
         "level": 3,
         "title": "Ожидание произвольного события (wait_for)"
       }
@@ -10211,7 +10631,7 @@
     "Операции запросов": [
       {
         "document": "standards/README.md",
-        "line": 113,
+        "line": 114,
         "level": 3,
         "title": "Операции запросов"
       }
@@ -10276,12 +10696,12 @@
         "title": "Описание дополнительных полей"
       }
     ],
-    "Описание исключений и места их возникновения": [
+    "Описание и места возникновения исключений": [
       {
         "document": "advanced/errors.md",
-        "line": 73,
+        "line": 76,
         "level": 2,
-        "title": "Описание исключений и места их возникновения"
+        "title": "Описание и места возникновения исключений"
       }
     ],
     "Описание кода": [
@@ -10693,7 +11113,7 @@
       },
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 573,
+        "line": 580,
         "level": 4,
         "title": "Основное использование"
       },
@@ -10740,14 +11160,6 @@
         "title": "Основные компоненты"
       }
     ],
-    "Основные концепции": [
-      {
-        "document": "developer-guide/modules/getting-started.md",
-        "line": 109,
-        "level": 2,
-        "title": "Основные концепции"
-      }
-    ],
     "Основные концепции адаптера": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -10762,6 +11174,14 @@
         "line": 1,
         "level": 1,
         "title": "Основные концепции модуля"
+      }
+    ],
+    "Основные концепции расширения CLI": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 1,
+        "level": 1,
+        "title": "Основные концепции расширения CLI"
       }
     ],
     "Основные метаданные (ключи верхнего уровня metadata)": [
@@ -10802,6 +11222,14 @@
         "line": 162,
         "level": 3,
         "title": "Основные методы"
+      }
+    ],
+    "Основные методы (встроенные в базовый класс)": [
+      {
+        "document": "developer-guide/adapters/send-dsl.md",
+        "line": 48,
+        "level": 3,
+        "title": "Основные методы (встроенные в базовый класс)"
       }
     ],
     "Основные методы и поля": [
@@ -10892,10 +11320,24 @@
     ],
     "Основные понятия": [
       {
+        "document": "developer-guide/modules/getting-started.md",
+        "line": 109,
+        "level": 2,
+        "title": "Основные понятия"
+      },
+      {
         "document": "getting-started/basic-concepts.md",
         "line": 1,
         "level": 1,
         "title": "Основные понятия"
+      }
+    ],
+    "Основные понятия ядра хранилища": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 1,
+        "level": 1,
+        "title": "Основные понятия ядра хранилища"
       }
     ],
     "Основные принципы": [
@@ -10907,7 +11349,7 @@
       },
       {
         "document": "standards/README.md",
-        "line": 24,
+        "line": 25,
         "level": 3,
         "title": "Основные принципы"
       }
@@ -10987,7 +11429,7 @@
     "От локального плагина к публикации": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 399,
+        "line": 406,
         "level": 3,
         "title": "От локального плагина к публикации"
       }
@@ -11037,7 +11479,7 @@
       },
       {
         "document": "standards/README.md",
-        "line": 86,
+        "line": 87,
         "level": 3,
         "title": "Ответы API"
       }
@@ -11061,7 +11503,7 @@
     "Отладка \"database is locked\" в SQLite": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 167,
+        "line": 171,
         "level": 2,
         "title": "Отладка \"database is locked\" в SQLite"
       }
@@ -11197,7 +11639,7 @@
     "Отправка медиа (Image / Voice / Video / File)": [
       {
         "document": "standards/README.md",
-        "line": 102,
+        "line": 103,
         "level": 3,
         "title": "Отправка медиа (Image / Voice / Video / File)"
       }
@@ -11216,6 +11658,14 @@
         "line": 488,
         "level": 3,
         "title": "Отправка медиа-файлов"
+      }
+    ],
+    "Отправка мета-событий": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 179,
+        "level": 4,
+        "title": "Отправка мета-событий"
       }
     ],
     "Отправка мета-событий адаптером": [
@@ -11280,14 +11730,6 @@
         "line": 1184,
         "level": 3,
         "title": "Отправка с указанием аккаунта"
-      }
-    ],
-    "Отправка событий Meta": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 179,
-        "level": 4,
-        "title": "Отправка событий Meta"
       }
     ],
     "Отправка события `meta`": [
@@ -11479,7 +11921,7 @@
     "Параллельная обработка событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 413,
+        "line": 415,
         "level": 3,
         "title": "Параллельная обработка событий"
       }
@@ -11532,20 +11974,20 @@
         "title": "Параметры кнопок"
       }
     ],
-    "Параметры команд": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 127,
-        "level": 3,
-        "title": "Параметры команд"
-      }
-    ],
     "Параметры командной строки": [
       {
         "document": "getting-started/ide-completion.md",
         "line": 67,
         "level": 2,
         "title": "Параметры командной строки"
+      }
+    ],
+    "Параметры команды": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 127,
+        "level": 3,
+        "title": "Параметры команды"
       }
     ],
     "Параметры команды в формате dict": [
@@ -11591,7 +12033,7 @@
     "Параметры подключения": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 41,
+        "line": 44,
         "level": 2,
         "title": "Параметры подключения"
       }
@@ -11612,12 +12054,12 @@
         "title": "Параметры события"
       }
     ],
-    "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа события": [
+    "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 519,
+        "line": 520,
         "level": 2,
-        "title": "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа события"
+        "title": "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа событий"
       }
     ],
     "Перезапуск": [
@@ -11668,12 +12110,12 @@
         "title": "Переопределение конфигурации"
       }
     ],
-    "Переопределение с помощью переменных окружения": [
+    "Переопределение переменными окружения": [
       {
         "document": "user-guide/configuration.md",
         "line": 63,
         "level": 2,
-        "title": "Переопределение с помощью переменных окружения"
+        "title": "Переопределение переменными окружения"
       }
     ],
     "Переподключение и RESUME": [
@@ -11732,6 +12174,14 @@
         "title": "Платформенно-специфические функции"
       }
     ],
+    "Платформенно-специфичные методы": [
+      {
+        "document": "developer-guide/adapters/send-dsl.md",
+        "line": 94,
+        "level": 3,
+        "title": "Платформенно-специфичные методы"
+      }
+    ],
     "Платформенно-специфичные ответы": [
       {
         "document": "getting-started/common-tasks.md",
@@ -11755,7 +12205,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1014,
+        "line": 1019,
         "level": 3,
         "title": "Платформенные расширения"
       }
@@ -11798,6 +12248,14 @@
         "title": "Платформо-специфические события и расширенные сегменты"
       }
     ],
+    "Платформы без открытой документации": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 190,
+        "level": 2,
+        "title": "Платформы без открытой документации"
+      }
+    ],
     "Поведение при выгрузке модуля": [
       {
         "document": "ecosystem/cron.md",
@@ -11806,10 +12264,18 @@
         "title": "Поведение при выгрузке модуля"
       }
     ],
+    "Поведение при сбое (начиная с 2.12)": [
+      {
+        "document": "advanced/storage-backends.md",
+        "line": 111,
+        "level": 2,
+        "title": "Поведение при сбое (начиная с 2.12)"
+      }
+    ],
     "Поведение при сбое подключения": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 92,
+        "line": 96,
         "level": 2,
         "title": "Поведение при сбое подключения"
       }
@@ -11865,7 +12331,7 @@
     "Подготовка к разработке": [
       {
         "document": "developer-guide/README.md",
-        "line": 38,
+        "line": 50,
         "level": 2,
         "title": "Подготовка к разработке"
       }
@@ -12092,12 +12558,12 @@
         "title": "Поддержка hasattr и dir"
       }
     ],
-    "Поддержка i18n для полей метаинформации": [
+    "Поддержка i18n для метаинформации": [
       {
         "document": "developer-guide/modules/getting-started.md",
         "line": 166,
         "level": 4,
-        "title": "Поддержка i18n для полей метаинформации"
+        "title": "Поддержка i18n для метаинформации"
       }
     ],
     "Поддержка нескольких аккаунтов": [
@@ -12193,7 +12659,7 @@
     "Подкоманды": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 305,
+        "line": 307,
         "level": 3,
         "title": "Подкоманды"
       }
@@ -12297,7 +12763,7 @@
     "Подтверждение диалога (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 841,
+        "line": 843,
         "level": 3,
         "title": "Подтверждение диалога (confirm)"
       }
@@ -12425,7 +12891,7 @@
     "Полный пример конфигурации": [
       {
         "document": "user-guide/configuration.md",
-        "line": 216,
+        "line": 217,
         "level": 2,
         "title": "Полный пример конфигурации"
       }
@@ -12505,7 +12971,7 @@
     "Получение помощи": [
       {
         "document": "README.md",
-        "line": 153,
+        "line": 149,
         "level": 2,
         "title": "Получение помощи"
       }
@@ -12526,12 +12992,12 @@
         "title": "Получение экземпляра адаптера"
       }
     ],
-    "Пользовательские источники идентификации (провайдеры)": [
+    "Пользовательские источники идентификации (provider)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 346,
+        "line": 347,
         "level": 3,
-        "title": "Пользовательские источники идентификации (провайдеры)"
+        "title": "Пользовательские источники идентификации (provider)"
       }
     ],
     "Пользовательские меню / Панели команд (ново в v5)": [
@@ -12572,14 +13038,6 @@
         "line": 398,
         "level": 2,
         "title": "Пользовательский хранилище"
-      }
-    ],
-    "Пользовательское SQL-хранилище": [
-      {
-        "document": "advanced/storage-backends.md",
-        "line": 207,
-        "level": 2,
-        "title": "Пользовательское SQL-хранилище"
       }
     ],
     "Поля конфигурации аккаунта": [
@@ -12642,18 +13100,18 @@
         "title": "После `epsdk restart` в контейнере контейнер завершает работу?"
       }
     ],
-    "После запуска основного кода": [
+    "После запуска скелета": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 654,
+        "line": 661,
         "level": 3,
-        "title": "После запуска основного кода"
+        "title": "После запуска скелета"
       }
     ],
     "После написания": [
       {
         "document": "developer-guide/modules/getting-started.md",
-        "line": 210,
+        "line": 232,
         "level": 3,
         "title": "После написания"
       }
@@ -12733,7 +13191,7 @@
     "Почему нужен стандарт?": [
       {
         "document": "standards/README.md",
-        "line": 31,
+        "line": 32,
         "level": 2,
         "title": "Почему нужен стандарт?"
       }
@@ -12770,12 +13228,12 @@
         "title": "Пояснение параметров"
       }
     ],
-    "Права доступа и управление командами": [
+    "Права доступа к командам": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 351,
+        "line": 353,
         "level": 3,
-        "title": "Права доступа и управление командами"
+        "title": "Права доступа к командам"
       }
     ],
     "Правила возвращаемых значений": [
@@ -12821,7 +13279,7 @@
     "Предварительные знания": [
       {
         "document": "advanced/README.md",
-        "line": 70,
+        "line": 74,
         "level": 2,
         "title": "Предварительные знания"
       }
@@ -12837,7 +13295,7 @@
     "Преимущества соблюдения стандартов": [
       {
         "document": "standards/README.md",
-        "line": 54,
+        "line": 55,
         "level": 2,
         "title": "Преимущества соблюдения стандартов"
       }
@@ -12867,7 +13325,7 @@
       },
       {
         "document": "standards/README.md",
-        "line": 76,
+        "line": 77,
         "level": 3,
         "title": "Преобразование событий"
       }
@@ -13310,6 +13768,14 @@
         "title": "Примеры цепочных вызовов"
       }
     ],
+    "Примечание о нескольких экземплярах и файле блокировки": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 21,
+        "level": 3,
+        "title": "Примечание о нескольких экземплярах и файле блокировки"
+      }
+    ],
     "Примечания": [
       {
         "document": "advanced/lazy-loading.md",
@@ -13351,7 +13817,7 @@
     "Примечания по `__init__`": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 447,
+        "line": 454,
         "level": 2,
         "title": "Примечания по `__init__`"
       }
@@ -13421,17 +13887,17 @@
     "Приоритет команд": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 400,
+        "line": 402,
         "level": 3,
         "title": "Приоритет команд"
       }
     ],
-    "Приоритет пользователя: область действия хозяина определяется пользователем": [
+    "Приоритет пользователя: зона действия владельца определяется пользователем": [
       {
         "document": "user-guide/configuration.md",
-        "line": 370,
+        "line": 374,
         "level": 3,
-        "title": "Приоритет пользователя: область действия хозяина определяется пользователем"
+        "title": "Приоритет пользователя: зона действия владельца определяется пользователем"
       }
     ],
     "Приоритет разрешения аккаунтов": [
@@ -13448,6 +13914,14 @@
         "line": 515,
         "level": 3,
         "title": "Приоритет разрешения методов"
+      }
+    ],
+    "Приоритет совместимости": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 6,
+        "level": 2,
+        "title": "Приоритет совместимости"
       }
     ],
     "Приём событий (WebSocket, кодирование protobuf)": [
@@ -13490,6 +13964,14 @@
         "title": "Проверка на права администратора"
       }
     ],
+    "Проверка на реальном устройстве": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 33,
+        "level": 2,
+        "title": "Проверка на реальном устройстве"
+      }
+    ],
     "Проверка поддерживаемых методов отправки": [
       {
         "document": "api-reference/adapter-system.md",
@@ -13526,6 +14008,14 @@
         "line": 148,
         "level": 2,
         "title": "Проверка работоспособности"
+      }
+    ],
+    "Проверка регистрации": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 94,
+        "level": 2,
+        "title": "Проверка регистрации"
       }
     ],
     "Проверка состояния платформы": [
@@ -13577,7 +14067,7 @@
     "Продолжение пути обучения": [
       {
         "document": "developer-guide/modules/getting-started.md",
-        "line": 205,
+        "line": 227,
         "level": 3,
         "title": "Продолжение пути обучения"
       }
@@ -13646,12 +14136,12 @@
         "title": "Промежуточные обработчики маршрутов"
       }
     ],
-    "Промежуточные обработчики: изменение или отклонение до распределения": [
+    "Промежуточные слои: изменение или отклонение до распределения": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 456,
+        "line": 458,
         "level": 2,
-        "title": "Промежуточные обработчики: изменение или отклонение до распределения"
+        "title": "Промежуточные слои: изменение или отклонение до распределения"
       }
     ],
     "Промоут и откат": [
@@ -13836,12 +14326,28 @@
         "title": "Прямой вызов адаптера (Request DSL)"
       }
     ],
-    "Псевдонимы команд": [
+    "Прямой доступ к вложениям и действия с файлами": [
+      {
+        "document": "developer-guide/modules/getting-started.md",
+        "line": 203,
+        "level": 3,
+        "title": "Прямой доступ к вложениям и действия с файлами"
+      }
+    ],
+    "Прямой доступ к вложениям события": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1048,
+        "level": 2,
+        "title": "Прямой доступ к вложениям события"
+      }
+    ],
+    "Псевдонимы команды": [
       {
         "document": "getting-started/event-handling.md",
         "line": 114,
         "level": 3,
-        "title": "Псевдонимы команд"
+        "title": "Псевдонимы команды"
       }
     ],
     "Публикация": [
@@ -13855,7 +14361,7 @@
     "Публикация вашего модуля": [
       {
         "document": "developer-guide/README.md",
-        "line": 89,
+        "line": 110,
         "level": 2,
         "title": "Публикация вашего модуля"
       }
@@ -13900,14 +14406,6 @@
         "title": "Рабочая станция ErisPulse: магазин модулей и доменное имя для хостинга"
       }
     ],
-    "Разбор внутренней цепочки горячей перезагрузки": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 142,
-        "level": 3,
-        "title": "Разбор внутренней цепочки горячей перезагрузки"
-      }
-    ],
     "Развёртывание": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -13940,12 +14438,12 @@
         "title": "Раздельное развёртывание через uv tool (изоляция CLI от окружения проекта)"
       }
     ],
-    "Различия в поведении диалектов": [
+    "Различия в поведении по диалектам": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 154,
+        "line": 158,
         "level": 2,
-        "title": "Различия в поведении диалектов"
+        "title": "Различия в поведении по диалектам"
       }
     ],
     "Разработка адаптеров": [
@@ -13956,12 +14454,28 @@
         "title": "Разработка адаптеров"
       }
     ],
+    "Разработка драйверов хранилищ": [
+      {
+        "document": "developer-guide/README.md",
+        "line": 26,
+        "level": 3,
+        "title": "Разработка драйверов хранилищ"
+      }
+    ],
     "Разработка модулей": [
       {
         "document": "developer-guide/README.md",
         "line": 10,
         "level": 3,
         "title": "Разработка модулей"
+      }
+    ],
+    "Разработка расширений CLI": [
+      {
+        "document": "developer-guide/README.md",
+        "line": 32,
+        "level": 3,
+        "title": "Разработка расширений CLI"
       }
     ],
     "Разрешение аккаунта": [
@@ -14010,6 +14524,14 @@
         "line": 11,
         "level": 3,
         "title": "Распространение событий (ops/s, чем выше, тем лучше)"
+      }
+    ],
+    "Распространенные способы использования": [
+      {
+        "document": "user-guide/cli-reference.md",
+        "line": 650,
+        "level": 2,
+        "title": "Распространенные способы использования"
       }
     ],
     "Распространённые CSS-классы": [
@@ -14127,7 +14649,7 @@
     "Расширенные действия": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 349,
+        "line": 348,
         "level": 3,
         "title": "Расширенные действия"
       }
@@ -14258,6 +14780,14 @@
         "title": "Реализация SendDSL"
       }
     ],
+    "Реализация команды": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 47,
+        "level": 2,
+        "title": "Реализация команды"
+      }
+    ],
     "Реализованные возможности платформы": [
       {
         "document": "platform-guide/ideaura.md",
@@ -14278,6 +14808,14 @@
         "line": 189,
         "level": 3,
         "title": "Регистрация WebSocket"
+      }
+    ],
+    "Регистрация и обнаружение": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 6,
+        "level": 2,
+        "title": "Регистрация и обнаружение"
       }
     ],
     "Регистрация и отмена": [
@@ -14360,14 +14898,6 @@
         "title": "Регистрация точки входа"
       }
     ],
-    "Регистрация хранилищ (расширяемые)": [
-      {
-        "document": "advanced/storage-backends.md",
-        "line": 185,
-        "level": 2,
-        "title": "Регистрация хранилищ (расширяемые)"
-      }
-    ],
     "Редактирование и отмена сообщений": [
       {
         "document": "platform-guide/kook.md",
@@ -14419,7 +14949,7 @@
     "Режим разработки": [
       {
         "document": "developer-guide/README.md",
-        "line": 70,
+        "line": 91,
         "level": 3,
         "title": "Режим разработки"
       }
@@ -14459,7 +14989,7 @@
     "Рекомендации по перехвату": [
       {
         "document": "advanced/errors.md",
-        "line": 180,
+        "line": 203,
         "level": 2,
         "title": "Рекомендации по перехвату"
       }
@@ -14556,6 +15086,14 @@
         "title": "Рендеринг дерева узлов"
       }
     ],
+    "Репозиторий с политикой доступа": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 68,
+        "level": 2,
+        "title": "Репозиторий с политикой доступа"
+      }
+    ],
     "Риски и аудит: что нужно знать перед отключением ограничений": [
       {
         "document": "advanced/transcript.md",
@@ -14615,7 +15153,7 @@
     "Руководство по публикации": [
       {
         "document": "developer-guide/README.md",
-        "line": 34,
+        "line": 46,
         "level": 3,
         "title": "Руководство по публикации"
       }
@@ -14740,12 +15278,12 @@
         "title": "Самостоятельная проверка и сравнение с базовым тестом"
       }
     ],
-    "Сбор формы (collect)": [
+    "Сбор анкеты (collect)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 891,
+        "line": 896,
         "level": 3,
-        "title": "Сбор формы (collect)"
+        "title": "Сбор анкеты (collect)"
       }
     ],
     "Сброс построителя": [
@@ -14759,9 +15297,17 @@
     "Сводка": [
       {
         "document": "developer-guide/adapters/getting-started.md",
-        "line": 519,
+        "line": 526,
         "level": 3,
         "title": "Сводка"
+      }
+    ],
+    "Сводка и примечания по поддержке различных платформ": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 95,
+        "level": 2,
+        "title": "Сводка и примечания по поддержке различных платформ"
       }
     ],
     "Свойства ClientWebSocket": [
@@ -14770,14 +15316,6 @@
         "line": 355,
         "level": 3,
         "title": "Свойства ClientWebSocket"
-      }
-    ],
-    "Сворачивание шума при завершении": [
-      {
-        "document": "advanced/errors.md",
-        "line": 195,
-        "level": 2,
-        "title": "Сворачивание шума при завершении"
       }
     ],
     "Связанная документация": [
@@ -14839,7 +15377,7 @@
       },
       {
         "document": "advanced/errors.md",
-        "line": 199,
+        "line": 222,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -14905,7 +15443,7 @@
       },
       {
         "document": "advanced/storage-backends.md",
-        "line": 251,
+        "line": 193,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -14929,7 +15467,7 @@
       },
       {
         "document": "developer-guide/README.md",
-        "line": 93,
+        "line": 114,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -14971,7 +15509,13 @@
       },
       {
         "document": "standards/README.md",
-        "line": 119,
+        "line": 120,
+        "level": 2,
+        "title": "Связанные документы"
+      },
+      {
+        "document": "standards/action-coverage.md",
+        "line": 214,
         "level": 2,
         "title": "Связанные документы"
       }
@@ -14995,7 +15539,7 @@
     "Связанные ссылки": [
       {
         "document": "README.md",
-        "line": 159,
+        "line": 155,
         "level": 2,
         "title": "Связанные ссылки"
       },
@@ -15017,9 +15561,17 @@
     "Связь переменных окружения с конфигурацией модуля (2.9.0+)": [
       {
         "document": "user-guide/configuration.md",
-        "line": 88,
+        "line": 89,
         "level": 3,
         "title": "Связь переменных окружения с конфигурацией модуля (2.9.0+)"
+      }
+    ],
+    "Связь с CLI": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 519,
+        "level": 4,
+        "title": "Связь с CLI"
       }
     ],
     "Связь с декларативными классами конфигурации": [
@@ -15148,14 +15700,6 @@
         "title": "Семантика и границы"
       }
     ],
-    "Семантика ошибок (начиная с 2.12)": [
-      {
-        "document": "advanced/storage-backends.md",
-        "line": 107,
-        "level": 2,
-        "title": "Семантика ошибок (начиная с 2.12)"
-      }
-    ],
     "Семантика триггеров": [
       {
         "document": "advanced/lazy-loading.md",
@@ -15183,31 +15727,39 @@
     "Серия Client — `Core/client.py` / `Core/Bases/client.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 75,
+        "line": 78,
         "level": 3,
         "title": "Серия Client — `Core/client.py` / `Core/Bases/client.py`"
+      }
+    ],
+    "Серия File — `Core/file.py` (начиная с 2.13)": [
+      {
+        "document": "advanced/errors.md",
+        "line": 127,
+        "level": 3,
+        "title": "Серия File — `Core/file.py` (начиная с 2.13)"
       }
     ],
     "Серия Module — `Core/module.py` (`sdk.module.call`)": [
       {
         "document": "advanced/errors.md",
-        "line": 136,
+        "line": 159,
         "level": 3,
         "title": "Серия Module — `Core/module.py` (`sdk.module.call`)"
       }
     ],
-    "Серия Shadow — `Core/shadow.py` (теневые модули)": [
+    "Серия Shadow — `Core/shadow.py` (теневой модуль)": [
       {
         "document": "advanced/errors.md",
-        "line": 165,
+        "line": 188,
         "level": 3,
-        "title": "Серия Shadow — `Core/shadow.py` (теневые модули)"
+        "title": "Серия Shadow — `Core/shadow.py` (теневой модуль)"
       }
     ],
     "Серия Storage — `Core/storage` / `Core/Bases/sql_base.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 109,
+        "line": 112,
         "level": 3,
         "title": "Серия Storage — `Core/storage` / `Core/Bases/sql_base.py`"
       }
@@ -15215,17 +15767,17 @@
     "Серия WebSocket — `Core/client.py` (методы `send` / `receive`)": [
       {
         "document": "advanced/errors.md",
-        "line": 95,
+        "line": 98,
         "level": 3,
         "title": "Серия WebSocket — `Core/client.py` (методы `send` / `receive`)"
       }
     ],
-    "Серия реестра соединений — `Core/connections.py` (начиная с версии 2.10)": [
+    "Серия реестра соединений — `Core/connections.py` (начиная с 2.10)": [
       {
         "document": "advanced/errors.md",
-        "line": 102,
+        "line": 105,
         "level": 3,
-        "title": "Серия реестра соединений — `Core/connections.py` (начиная с версии 2.10)"
+        "title": "Серия реестра соединений — `Core/connections.py` (начиная с 2.10)"
       }
     ],
     "Сессионные таймеры: remind / escalate": [
@@ -15285,7 +15837,7 @@
     "Синхронные методы (осторожно)": [
       {
         "document": "advanced/storage-backends.md",
-        "line": 138,
+        "line": 142,
         "level": 2,
         "title": "Синхронные методы (осторожно)"
       }
@@ -15432,6 +15984,14 @@
         "title": "Скрытие секретных данных и проверка конфигурации"
       }
     ],
+    "Скрытие шума при завершении": [
+      {
+        "document": "advanced/errors.md",
+        "line": 218,
+        "level": 2,
+        "title": "Скрытие шума при завершении"
+      }
+    ],
     "Следование официальному стандарту": [
       {
         "document": "developer-guide/adapters/converter.md",
@@ -15513,9 +16073,17 @@
     "Смена языка": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 722,
+        "line": 727,
         "level": 3,
         "title": "Смена языка"
+      }
+    ],
+    "Событие heartbeat": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 714,
+        "level": 3,
+        "title": "Событие heartbeat"
       }
     ],
     "Событие встроенного запроса": [
@@ -15620,6 +16188,14 @@
         "line": 242,
         "level": 3,
         "title": "Событие пересылки сообщения"
+      }
+    ],
+    "Событие подключения": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 698,
+        "level": 3,
+        "title": "Событие подключения"
       }
     ],
     "Событие прочтения сообщения": [
@@ -15736,14 +16312,6 @@
         "title": "События и поля ответа"
       }
     ],
-    "События подключения": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 696,
-        "level": 3,
-        "title": "События подключения"
-      }
-    ],
     "События с точечной структурой": [
       {
         "document": "advanced/lifecycle.md",
@@ -15790,14 +16358,6 @@
         "title": "События стандарта OneBot12"
       }
     ],
-    "События тайм-аута": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 712,
-        "level": 3,
-        "title": "События тайм-аута"
-      }
-    ],
     "События уведомлений": [
       {
         "document": "api-reference/event-system.md",
@@ -15822,12 +16382,12 @@
         "title": "События уведомлений (notice)"
       }
     ],
-    "Советы по нескольким экземплярам и файлу блокировки": [
+    "Советы по отладке": [
       {
-        "document": "user-guide/configuration.md",
-        "line": 21,
+        "document": "developer-guide/README.md",
+        "line": 99,
         "level": 3,
-        "title": "Советы по нескольким экземплярам и файлу блокировки"
+        "title": "Советы по отладке"
       }
     ],
     "Совместимость": [
@@ -15970,6 +16530,14 @@
         "title": "Создание проекта вручную"
       }
     ],
+    "Создание с помощью epsdk create": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 8,
+        "level": 2,
+        "title": "Создание с помощью epsdk create"
+      }
+    ],
     "Создание таблиц и CRUD": [
       {
         "document": "developer-guide/orm.md",
@@ -15989,9 +16557,17 @@
     "Создание шаблона": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 755,
+        "line": 760,
         "level": 3,
         "title": "Создание шаблона"
+      }
+    ],
+    "Сокращения адаптеров": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 63,
+        "level": 2,
+        "title": "Сокращения адаптеров"
       }
     ],
     "Сообщение в группе (с упоминанием)": [
@@ -16446,6 +17022,22 @@
         "title": "Список документов"
       }
     ],
+    "Список замен": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 38,
+        "level": 2,
+        "title": "Список замен"
+      }
+    ],
+    "Список изменений имен": [
+      {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 38,
+        "level": 2,
+        "title": "Список изменений имен"
+      }
+    ],
     "Список интегрированных функций платформы": [
       {
         "document": "platform-guide/yunhu_user.md",
@@ -16457,7 +17049,7 @@
     "Список исключений": [
       {
         "document": "user-guide/configuration.md",
-        "line": 504,
+        "line": 507,
         "level": 4,
         "title": "Список исключений"
       }
@@ -16489,7 +17081,7 @@
     "Список проверки соответствия стандартам": [
       {
         "document": "standards/README.md",
-        "line": 74,
+        "line": 75,
         "level": 2,
         "title": "Список проверки соответствия стандартам"
       }
@@ -16617,7 +17209,7 @@
     "Способы разработки": [
       {
         "document": "README.md",
-        "line": 140,
+        "line": 136,
         "level": 2,
         "title": "Способы разработки"
       }
@@ -16684,12 +17276,12 @@
         "title": "Справочник возможностей"
       }
     ],
-    "Справочник командной строки": [
+    "Справочник команд CLI": [
       {
         "document": "user-guide/cli-reference.md",
         "line": 1,
         "level": 1,
-        "title": "Справочник командной строки"
+        "title": "Справочник команд CLI"
       }
     ],
     "Справочник методов": [
@@ -16703,7 +17295,7 @@
     "Справочник по версиям продвинутых функций": [
       {
         "document": "README.md",
-        "line": 127,
+        "line": 123,
         "level": 2,
         "title": "Справочник по версиям продвинутых функций"
       }
@@ -16722,6 +17314,14 @@
         "line": 1,
         "level": 1,
         "title": "Справочник по установке"
+      }
+    ],
+    "Сравнение стандартных действий OneBot12 с перекрытиями адаптеров": [
+      {
+        "document": "standards/action-coverage.md",
+        "line": 1,
+        "level": 1,
+        "title": "Сравнение стандартных действий OneBot12 с перекрытиями адаптеров"
       }
     ],
     "Среда выполнения": [
@@ -17025,7 +17625,7 @@
     "Стандартные действия": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 339,
+        "line": 338,
         "level": 3,
         "title": "Стандартные действия"
       }
@@ -17295,7 +17895,7 @@
     "Строгий режим": [
       {
         "document": "user-guide/configuration.md",
-        "line": 487,
+        "line": 490,
         "level": 3,
         "title": "Строгий режим"
       }
@@ -17371,7 +17971,7 @@
     "Структурированные свойства": [
       {
         "document": "advanced/errors.md",
-        "line": 45,
+        "line": 47,
         "level": 2,
         "title": "Структурированные свойства"
       }
@@ -17476,6 +18076,22 @@
         "title": "Тестирование"
       }
     ],
+    "Тестирование без подключения к сети": [
+      {
+        "document": "developer-guide/cli/best-practices.md",
+        "line": 15,
+        "level": 2,
+        "title": "Тестирование без подключения к сети"
+      }
+    ],
+    "Тестирование в автономном режиме": [
+      {
+        "document": "developer-guide/drivers/best-practices.md",
+        "line": 6,
+        "level": 2,
+        "title": "Тестирование в автономном режиме"
+      }
+    ],
     "Тестирование в режиме разработки": [
       {
         "document": "developer-guide/publishing.md",
@@ -17487,7 +18103,7 @@
     "Тестирование и отладка": [
       {
         "document": "developer-guide/README.md",
-        "line": 26,
+        "line": 38,
         "level": 3,
         "title": "Тестирование и отладка"
       }
@@ -17538,14 +18154,6 @@
         "line": 161,
         "level": 3,
         "title": "Тесты пройдены, готовимся к публикации"
-      }
-    ],
-    "Техники отладки": [
-      {
-        "document": "developer-guide/README.md",
-        "line": 78,
-        "level": 3,
-        "title": "Техники отладки"
       }
     ],
     "Технические стандарты": [
@@ -17819,7 +18427,7 @@
     "Увеличение участников группы": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 645,
+        "line": 647,
         "level": 3,
         "title": "Увеличение участников группы"
       }
@@ -17851,7 +18459,7 @@
     "Удаление компонентов": [
       {
         "document": "user-guide/cli-reference.md",
-        "line": 676,
+        "line": 681,
         "level": 3,
         "title": "Удаление компонентов"
       }
@@ -17921,7 +18529,7 @@
     "Уменьшение участников группы": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 655,
+        "line": 657,
         "level": 3,
         "title": "Уменьшение участников группы"
       }
@@ -18009,7 +18617,7 @@
     "Управление командами (cooldown= / rate_limit= / usage_limit= / deprecated=)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 181,
+        "line": 179,
         "level": 3,
         "title": "Управление командами (cooldown= / rate_limit= / usage_limit= / deprecated=)"
       }
@@ -18128,12 +18736,12 @@
         "title": "Управление цепочкой (done / is_processed / is_stopped)"
       }
     ],
-    "Управление цепочкой: принятие и блокировка": [
+    "Управление цепочкой: присвоение и блокировка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 580,
+        "line": 582,
         "level": 2,
-        "title": "Управление цепочкой: принятие и блокировка"
+        "title": "Управление цепочкой: присвоение и блокировка"
       }
     ],
     "Ускорение загрузки через зеркальный реестр": [
@@ -18210,10 +18818,24 @@
     ],
     "Установка и включение": [
       {
+        "document": "developer-guide/drivers/getting-started.md",
+        "line": 74,
+        "level": 2,
+        "title": "Установка и включение"
+      },
+      {
         "document": "ecosystem/takumi.md",
         "line": 24,
         "level": 2,
         "title": "Установка и включение"
+      }
+    ],
+    "Установка и проверка": [
+      {
+        "document": "developer-guide/cli/getting-started.md",
+        "line": 79,
+        "level": 2,
+        "title": "Установка и проверка"
       }
     ],
     "Установка модулей через Dashboard": [
@@ -18233,7 +18855,7 @@
       },
       {
         "document": "user-guide/cli-reference.md",
-        "line": 647,
+        "line": 652,
         "level": 3,
         "title": "Установка модуля"
       }
@@ -18326,6 +18948,14 @@
         "title": "Фильтрация по ключевым словам"
       }
     ],
+    "Фильтрация по области: почему мой модуль не получил сообщение": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 490,
+        "level": 2,
+        "title": "Фильтрация по области: почему мой модуль не получил сообщение"
+      }
+    ],
     "Фильтрация по сессиям в recent": [
       {
         "document": "advanced/transcript.md",
@@ -18388,6 +19018,14 @@
         "line": 41,
         "level": 3,
         "title": "Формы регистрации: с одним аргументом (рекомендуется) и с двумя"
+      }
+    ],
+    "Фузы для подключения и выполнения": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 81,
+        "level": 2,
+        "title": "Фузы для подключения и выполнения"
       }
     ],
     "Функции управления": [
@@ -18578,12 +19216,12 @@
         "title": "Цепочка отмены (таблица задач)"
       }
     ],
-    "Цепочка принятия решения по команде: почему команда не сработала": [
+    "Цепочка принятия решений по командам: почему команда не сработала": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 480,
+        "line": 482,
         "level": 2,
-        "title": "Цепочка принятия решения по команде: почему команда не сработала"
+        "title": "Цепочка принятия решений по командам: почему команда не сработала"
       }
     ],
     "Цепочка присвоения (contextvar передача)": [
@@ -18594,18 +19232,18 @@
         "title": "Цепочка присвоения (contextvar передача)"
       }
     ],
-    "Цепочка проверки и динамическое добавление/удаление": [
+    "Цепочка проверки и добавление в режиме выполнения": [
       {
         "document": "user-guide/configuration.md",
-        "line": 332,
+        "line": 333,
         "level": 3,
-        "title": "Цепочка проверки и динамическое добавление/удаление"
+        "title": "Цепочка проверки и добавление в режиме выполнения"
       }
     ],
     "Цепочка разрешения аккаунта": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 606,
+        "line": 618,
         "level": 3,
         "title": "Цепочка разрешения аккаунта"
       }
@@ -18717,7 +19355,7 @@
     "Часто используемые методы объекта Event": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 968,
+        "line": 973,
         "level": 3,
         "title": "Часто используемые методы объекта Event"
       }
@@ -18765,7 +19403,7 @@
     "Четыре обязательных статьи уровня L2": [
       {
         "document": "advanced/README.md",
-        "line": 8,
+        "line": 11,
         "level": 2,
         "title": "Четыре обязательных статьи уровня L2"
       }
@@ -18814,12 +19452,28 @@
         "title": "Что делать при постоянном росте потребления памяти?"
       }
     ],
+    "Что нужно переопределить в диалекте": [
+      {
+        "document": "developer-guide/drivers/core-concepts.md",
+        "line": 69,
+        "level": 2,
+        "title": "Что нужно переопределить в диалекте"
+      }
+    ],
     "Что такое адаптер": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 10,
         "level": 3,
         "title": "Что такое адаптер"
+      }
+    ],
+    "Чувствительные настройки не попадают в базу данных": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 25,
+        "level": 3,
+        "title": "Чувствительные настройки не попадают в базу данных"
       }
     ],
     "Шаблон записи": [
@@ -18841,7 +19495,7 @@
     "Шаблоны проектов": [
       {
         "document": "developer-guide/README.md",
-        "line": 60,
+        "line": 74,
         "level": 3,
         "title": "Шаблоны проектов"
       }
@@ -19015,7 +19669,7 @@
     "不等待结果": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 256,
+        "line": 268,
         "level": 3,
         "title": "不等待结果"
       }
@@ -19023,7 +19677,7 @@
     "优先级与积压丢弃（Priority）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 364,
+        "line": 376,
         "level": 3,
         "title": "优先级与积压丢弃（Priority）"
       }
@@ -19031,7 +19685,7 @@
     "修饰器与规则的继承": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 490,
+        "line": 502,
         "level": 3,
         "title": "修饰器与规则的继承"
       }
@@ -19039,23 +19693,15 @@
     "修饰方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 95,
+        "line": 107,
         "level": 2,
         "title": "修饰方法"
-      }
-    ],
-    "协议方法": [
-      {
-        "document": "developer-guide/adapters/send-dsl.md",
-        "line": 74,
-        "level": 3,
-        "title": "协议方法"
       }
     ],
     "原始消息与消息构建": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 736,
+        "line": 748,
         "level": 3,
         "title": "原始消息与消息构建"
       }
@@ -19063,23 +19709,15 @@
     "发送成功后执行逻辑（Hook）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 297,
+        "line": 309,
         "level": 3,
         "title": "发送成功后执行逻辑（Hook）"
-      }
-    ],
-    "发送方法": [
-      {
-        "document": "developer-guide/adapters/send-dsl.md",
-        "line": 44,
-        "level": 2,
-        "title": "发送方法"
       }
     ],
     "发送规则系统": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 279,
+        "line": 291,
         "level": 2,
         "title": "发送规则系统"
       }
@@ -19087,7 +19725,7 @@
     "后台执行": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 514,
+        "line": 526,
         "level": 3,
         "title": "后台执行"
       }
@@ -19095,7 +19733,7 @@
     "命名规范": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 529,
+        "line": 541,
         "level": 2,
         "title": "命名规范"
       }
@@ -19103,7 +19741,7 @@
     "在 Event 包装类中使用修饰方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 161,
+        "line": 173,
         "level": 2,
         "title": "在 Event 包装类中使用修饰方法"
       }
@@ -19111,17 +19749,9 @@
     "基本使用": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 708,
+        "line": 720,
         "level": 3,
         "title": "基本使用"
-      }
-    ],
-    "基本方法（基类内置）": [
-      {
-        "document": "developer-guide/adapters/send-dsl.md",
-        "line": 48,
-        "level": 3,
-        "title": "基本方法（基类内置）"
       }
     ],
     "基本调用方式": [
@@ -19135,7 +19765,7 @@
     "失败继续与重试": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 444,
+        "line": 456,
         "level": 3,
         "title": "失败继续与重试"
       }
@@ -19143,7 +19773,7 @@
     "失败自动重试（Retry）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 314,
+        "line": 326,
         "level": 3,
         "title": "失败自动重试（Retry）"
       }
@@ -19151,7 +19781,7 @@
     "完整示例": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 706,
+        "line": 718,
         "level": 2,
         "title": "完整示例"
       }
@@ -19159,7 +19789,7 @@
     "平台专有修饰方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 129,
+        "line": 141,
         "level": 3,
         "title": "平台专有修饰方法"
       }
@@ -19167,13 +19797,7 @@
     "平台特有方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 82,
-        "level": 3,
-        "title": "平台特有方法"
-      },
-      {
-        "document": "developer-guide/adapters/send-dsl.md",
-        "line": 551,
+        "line": 563,
         "level": 3,
         "title": "平台特有方法"
       }
@@ -19181,7 +19805,7 @@
     "并行与串行": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 424,
+        "line": 436,
         "level": 3,
         "title": "并行与串行"
       }
@@ -19189,7 +19813,7 @@
     "延迟发送（Defer）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 355,
+        "line": 367,
         "level": 3,
         "title": "延迟发送（Defer）"
       }
@@ -19197,7 +19821,7 @@
     "异步处理": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 254,
+        "line": 266,
         "level": 2,
         "title": "异步处理"
       }
@@ -19205,7 +19829,7 @@
     "批量构建模式（Build）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 404,
+        "line": 416,
         "level": 2,
         "title": "批量构建模式（Build）"
       }
@@ -19213,7 +19837,7 @@
     "整批规则与回调": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 456,
+        "line": 468,
         "level": 3,
         "title": "整批规则与回调"
       }
@@ -19221,7 +19845,7 @@
     "方式一：reply() 的 via 参数": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 168,
+        "line": 180,
         "level": 3,
         "title": "方式一：reply() 的 via 参数"
       }
@@ -19229,7 +19853,7 @@
     "方式二：event.send_chain()": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 185,
+        "line": 197,
         "level": 3,
         "title": "方式二：event.send_chain()"
       }
@@ -19245,7 +19869,7 @@
     "标准化响应": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 674,
+        "line": 686,
         "level": 3,
         "title": "标准化响应"
       }
@@ -19253,7 +19877,7 @@
     "相关文档": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 744,
+        "line": 756,
         "level": 2,
         "title": "相关文档"
       }
@@ -19261,7 +19885,7 @@
     "等待结果": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 266,
+        "line": 278,
         "level": 3,
         "title": "等待结果"
       }
@@ -19269,7 +19893,7 @@
     "组合修饰": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 123,
+        "line": 135,
         "level": 3,
         "title": "组合修饰"
       }
@@ -19277,7 +19901,7 @@
     "继续适配器开发路径": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 746,
+        "line": 758,
         "level": 3,
         "title": "继续适配器开发路径"
       }
@@ -19285,7 +19909,7 @@
     "规则传播": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 391,
+        "line": 403,
         "level": 3,
         "title": "规则传播"
       }
@@ -19293,7 +19917,7 @@
     "规则方法一览": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 285,
+        "line": 297,
         "level": 3,
         "title": "规则方法一览"
       }
@@ -19301,7 +19925,7 @@
     "规则组合与后台执行": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 376,
+        "line": 388,
         "level": 3,
         "title": "规则组合与后台执行"
       }
@@ -19309,7 +19933,7 @@
     "账户管理": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 225,
+        "line": 237,
         "level": 2,
         "title": "账户管理"
       }
@@ -19317,7 +19941,7 @@
     "超时自动取消（Timeout）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 323,
+        "line": 335,
         "level": 3,
         "title": "超时自动取消（Timeout）"
       }
@@ -19325,7 +19949,7 @@
     "返回值": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 648,
+        "line": 660,
         "level": 2,
         "title": "返回值"
       }
@@ -19333,7 +19957,7 @@
     "进入构建模式": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 408,
+        "line": 420,
         "level": 3,
         "title": "进入构建模式"
       }
@@ -19341,7 +19965,7 @@
     "进度监控（OnProgress / OnError）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 333,
+        "line": 345,
         "level": 3,
         "title": "进度监控（OnProgress / OnError）"
       }
@@ -19349,7 +19973,7 @@
     "遵循正式规范": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 752,
+        "line": 764,
         "level": 3,
         "title": "遵循正式规范"
       }
@@ -19357,7 +19981,7 @@
     "链式调用": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 726,
+        "line": 738,
         "level": 3,
         "title": "链式调用"
       }

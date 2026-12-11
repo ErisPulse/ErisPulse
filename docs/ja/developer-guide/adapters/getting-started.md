@@ -45,32 +45,29 @@ MyAdapter/
     └── Converter.py          # イベントコンバーター
 ```
 
-## 速習
+## 快速開始
 
 ### 1. プロジェクトの作成
 
-脚手架を使って完全な骨格を生成することを推奨します（pyproject、主クラス、コンバーターが含まれます）：
+テンプレートからプロジェクトの基本構造を生成することを推奨します（pyproject.toml、メインクラス、変換器を含む）：
 
 ```bash
-# パッケージ化・配布用の標準プロジェクト
+# 標準プロジェクト（パッケージ化・公開用）
 epsdk create adapter -n MyAdapter
 
-# ローカルアダプタプラグイン（パッケージ化不要、plugins/ ディレクトリに配置するだけで自動的に読み込まれる、後述の「ローカル開発」参照）
+# ローカルアダプタプラグイン（パッケージ化不要、plugins/ ディレクトリに配置するだけで自動読み込み可能、下記「ローカル開発」参照）
 epsdk create adapter -n MyAdapter --local
 ```
 
-脚手架はデフォルトで WebSocket サーバーの骨格を生成します。接続方式が異なる場合は `--template` を使って通信モードのテンプレートを選択できます（生成された半成品の基底クラスを用意し、`start`/`shutdown` は自分で書く必要がありません）：
+テンプレートはデフォルトで WebSocket サーバーの基本構造を生成します。接続方法が異なる場合は `--template` を使って通信モードのテンプレートを選択できます（生成される半完成品の基底クラスに対応し、`start`/`shutdown` は自分で書く必要がありません）：
 
 ```bash
-epsdk create adapter -n MyAdapter --template polling   # HTTP ポーリング型（getUpdates でプル）
-epsdk create adapter -n MyAdapter --template webhook   # HTTP コールバック型（プラットフォームのプッシュ）
-epsdk create adapter -n MyAdapter --template account   # アカウント別接続型（各アカウントに1つ接続）
+epsdk create adapter -n MyAdapter --template polling   # HTTP ポーリング型（getUpdates で取得）
+epsdk create adapter -n MyAdapter --template webhook   # HTTP ウェブフック型（プラットフォームがプッシュ）
+epsdk create adapter -n MyAdapter --template account   # アカウントごとの接続型（各アカウントに1つの接続）
 ```
 
-> 四つの接続モードの違いと、半成品基底クラスの最小実装面については
-> [アダプタのコアコンセプト - 接続モードの半成品基底クラス](core-concepts.md#接続モードの半成品基底クラス) を参照してください。
-> 完全に実行可能な例は、リポジトリの `examples/example-adapter-polling/`、
-> `examples/example-adapter-webhook/` および `examples/example-adapter-account/` を参照してください。
+> 四種類の接続モードの違いと半完成品の基底クラスの最小実装は、[アダプタのコア概念 - 接続モードの半完成品基底クラス](core-concepts.md#接続モードの半完成品基底クラス) を参照してください。実行可能な完全な例は、リポジトリの `examples/example-adapter-polling/`、`examples/example-adapter-webhook/` および `examples/example-adapter-account/` を参照してください。
 
 手動で作成することも可能です：
 
@@ -91,7 +88,7 @@ license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 
 dependencies = [
-    "ErisPulse>=2.4.0"  # ErisPulse は aiohttp を内蔵しているため、通常は個別に依存関係を指定する必要はない
+    "ErisPulse>=2.4.0"  # ErisPulse には aiohttp が内蔵されているため、通常は別途依存関係を指定する必要はない
 ]
 
 [project.urls]
@@ -101,23 +98,23 @@ dependencies = [
 "MyAdapter" = "MyAdapter:MyAdapter"
 ```
 
-### 3. アダプタ主クラスの作成
+### 3. アダプタのメインクラスの作成
 
-`ConfigClass` / `AccountConfigClass` を使って宣言的に設定を管理できるため、アダプタは設定クラスを宣言するだけで自動的に設定を読み込み、検証し、設定テンプレートを生成します。
+フレームワークは `ConfigClass` / `AccountConfigClass` という宣言的な設定管理を提供しており、アダプタは設定クラスを宣言するだけで自動的にロード、検証、設定テンプレートの生成が行われます。
 
 ```python
 # MyAdapter/Core.py
 from dataclasses import dataclass, field
-# 推奨のルートインポート（2.10+）：頻出シンボルはルートパッケージから直接インポートし、深いパスも互換性がある
+# 推奨するルートインポート（2.10+）：一般的なシンボルはルートパッケージから直接インポートし、深いパスも互換性がある
 from ErisPulse import BaseAdapter, BaseConfig
 
 @dataclass
 class MyAdapterConfig(BaseConfig):
-    """MyAdapterの設定"""
+    """MyAdapter 設定"""
     api_endpoint: str = field(
         default="https://api.example.com",
         metadata={
-            "description": {"i18n": "my_adapter.api_endpoint", "default": "APIアドレス"},
+            "description": {"i18n": "my_adapter.api_endpoint", "default": "API アドレス"},
             "required": False,
             "ui": {"widget": "text", "group": "connection", "order": 1},
         },
@@ -125,7 +122,7 @@ class MyAdapterConfig(BaseConfig):
     token: str = field(
         default="",
         metadata={
-            "description": {"i18n": "my_adapter.token", "default": "プラットフォームToken"},
+            "description": {"i18n": "my_adapter.token", "default": "プラットフォームトークン"},
             "required": True,
             "secret": True,
             "ui": {"widget": "password", "group": "basic", "order": 2},
@@ -133,30 +130,30 @@ class MyAdapterConfig(BaseConfig):
     )
 
 class MyAdapter(BaseAdapter):
-    ConfigClass = MyAdapterConfig  # 設定クラスを宣言し、フレームワークが自動的に管理する
+    ConfigClass = MyAdapterConfig  # 設定クラスを宣言し、フレームワークが自動管理
     
-    # __init__をオーバーライドする必要はない！フレームワークが自動的に処理する：
-    # - self.sdk / self.loggerの自動設定
-    # - self.cfgの即時設定
-    # - self.Send / self.Requestの自動初期化
+    # __init__ をオーバーライドする必要はない！フレームワークが自動的に処理する：
+    # - self.sdk / self.logger が自動的に設定される
+    # - self.cfg が設定をリアルタイムで読み取る
+    # - self.Send / self.Request が自動的に初期化される
     
     def _setup_converter(self):
         from .Converter import MyPlatformConverter
         return MyPlatformConverter()
 ```
 
-> ⚠️ **__init__ について**：新バージョンでは `BaseAdapter.__init__(self, sdk=None)` が SDK参照、ログ初期化、設定の読み込みを自動的に処理する。ほとんどのアダプタは **`__init__`をオーバーライドする必要はない**。詳細は [__init__ 注意事項](#init-注意事项) を参照してください。
+> ⚠️ **__init__ について**：新しいバージョンでは `BaseAdapter.__init__(self, sdk=None)` が SDK リファレンス、ログ初期化、設定の読み込みを自動的に処理する。ほとんどのアダプタは `__init__` をオーバーライドする必要がない。詳しくは [__init__ 注意事項](#init-注意事项) を参照してください。
 
-> ⚠️ **super().__init__() について**：`BaseAdapter.__init__()` は Send と Request ファクトリのインスタンスを作成する。`super().__init__()` を忘れると、すべてのメッセージ送信とリクエスト操作が `AttributeError` を投げる。詳細は [__init__ 注意事項](#init-注意事项) を参照してください。
+> ⚠️ **super().__init__() について**：`BaseAdapter.__init__()` は `Send` と `Request` ファクトリのインスタンスを作成する責任がある。`super().__init__()` を呼び忘れた場合、すべてのメッセージ送信とリクエスト操作は `AttributeError` を発生させる。詳しくは [__init__ 注意事項](#init-注意事项) を参照してください。
 
 ### 4. 必須メソッドの実装
 
 ```python
 class MyAdapter(BaseAdapter):
-    # ... __init__ コード ...
+    # ... __init__ 代码 ...
     
     async def start(self):
-        """アダプタの起動（必須実装）"""
+        """アダプタの起動（実装必須）"""
         # WebSocket または WebHook ルートを登録
         router.register_websocket(
             module_name="myplatform",
@@ -166,7 +163,7 @@ class MyAdapter(BaseAdapter):
         self.logger.info("アダプタが起動しました")
     
     async def shutdown(self):
-        """アダプタの停止（必須実装）"""
+        """アダプタの停止（実装必須）"""
         router.unregister_websocket(
             module_name="myplatform",
             path="/ws"
@@ -175,20 +172,20 @@ class MyAdapter(BaseAdapter):
         self.logger.info("アダプタが停止しました")
     
     async def call_api(self, endpoint: str, **params):
-        """プラットフォームAPIを呼び出す（必須実装）"""
-        raise NotImplementedError("call_apiを実装する必要があります")
+        """プラットフォームの API を呼び出す（実装必須）"""
+        raise NotImplementedError("call_api を実装する必要があります")
 ```
 
 #### メタイベントの送信
 
-アダプタは、Botのオンライン状態を追跡できるように、メタイベントを送信する必要があります。`emit_meta()` で1行で実現できます：
+アダプタは Bot のオンライン状態をフレームワークが追跡できるように、メタイベントを送信する必要があります。`emit_meta()` を使用すれば、一行で実現できます：
 
 ```python
 class MyAdapter(BaseAdapter):
     async def _ws_handler(self, websocket):
         bot_id = self._get_bot_id()
 
-        # Botがオンライン
+        # Bot がオンライン
         await self.emit_meta("connect", bot_id, user_name="MyBot")
 
         try:
@@ -200,33 +197,33 @@ class MyAdapter(BaseAdapter):
         except WebSocketDisconnect:
             pass
         finally:
-            # Botがオフライン
+            # Bot がオフライン
             await self.emit_meta("disconnect", bot_id)
 ```
 
-> Botの状態管理とメタイベントの詳細は [アダプタのベストプラクティス - Botの状態管理とメタイベント](best-practices.md#bot-の状態管理と-meta-イベント) を参照してください。
+> Bot の状態管理とメタイベントの詳細は、[アダプタのベストプラクティス - Bot 状態管理とメタイベント](best-practices.md#bot-状態管理と-meta-イベント) を参照してください。
 
-### 5. Sendクラスの実装
+### 5. Send クラスの実装
 
-`At`/`AtAll`/`Reply` 修飾子は SendDSL 基底クラスで既に実装されているため、アダプタは `Raw_ob12` と具体的な送信メソッドを実装するだけで済みます。
+`At`/`AtAll`/`Reply` 修飾子は SendDSL 基底クラスに内蔵されているため、アダプタは `Raw_ob12` と具体的な送信メソッドを実装するだけでよい。
 
-フレームワークは2つの重要な補助メソッドを提供します：
-- `self._apply_modifiers(message)` — At/AtAll/Reply 修飾子をメッセージセグメントに自動的にマージする
+フレームワークは 2 つの重要なヘルパー関数を提供する：
+- `self._apply_modifiers(message)` — 修飾子（At/AtAll/Reply）をメッセージセグメントに自動的に統合する
 - `self.send_context` — 送信コンテキスト辞書（`target_type`、`target_id`、`account_id`）を取得する
 
 ```python
 import asyncio
 
 class MyAdapter(BaseAdapter):
-    # ... 他のコード ...
-
+    # ... その他のコード ...
+    
     class Send(BaseAdapter.Send):
 
         def Raw_ob12(self, message, **kwargs):
             """
-            OneBot12形式のメッセージを送信する（必須実装）
+            OneBot12 形式のメッセージを送信する（実装必須）
 
-            _apply_modifiers を使って修飾子状態を自動的にマージし、send_context を使って送信コンテキストを取得する。
+            _apply_modifiers を使用して修飾子を自動的に統合し、send_context を使用して送信コンテキストを取得する。
             """
             async def _do_send():
                 segments = self._apply_modifiers(message)
@@ -238,32 +235,39 @@ class MyAdapter(BaseAdapter):
                 )
             return asyncio.create_task(_do_send())
 
-        # Text/Image/Voice/Video/File/Location は SendDSL 基底クラスから継承されており、
-        # 既に Raw_ob12 に委譲されているため、再実装は不要です。
-        # プラットフォーム固有のロジックが必要な場合は、個別のメソッドをオーバーライドできます：
+        # Text/Image/Voice/Video/File/Location は SendDSL 基底クラスから継承されているため、
+        # デフォルトでは Raw_ob12 に委譲され、再実装する必要はない。
+        # プラットフォーム固有のロジックが必要な場合は、個別のメソッドをオーバーライドする：
         # def Text(self, text: str):
         #     return self.Raw_ob12([{"type": "text", "data": {"text": text}}])
 ```
 
 **メディア送信メソッド（Image/Video/File）の実装のポイント：**
 
-- 基底クラスのデフォルト実装は、`file` パラメータを OneBot12 メッセージセグメントにカプセル化して `Raw_ob12` に渡します。アダプタは `Raw_ob12` でダウンロード/アップロードを処理する必要があります。
-- `file` パラメータは `bytes` 二進データと `str` URL の両方をサポートする必要があります。
-- URL が渡された場合、ファイルを先にダウンロードしてからプラットフォームにアップロードする必要があります。
-- プラットフォームでは通常、まずアップロード API を呼び出してファイル識別子を取得し、次に送信 API を呼び出す必要があります。
+- 基底クラスのデフォルト実装は `file` パラメータを OneBot12 メッセージセグメントにラップして `Raw_ob12` に渡す。アダプタは `Raw_ob12` でダウンロード/アップロードを処理する必要がある。
+- `file` パラメータは `bytes` 二進データと `str` URL 両方に対応する。
+- URL が渡された場合は、ファイルをダウンロードしてからプラットフォームにアップロードする。
+- プラットフォームは通常、まずアップロード API を呼び出してファイル識別子を取得し、次に送信 API を呼び出す。
+
+**ファイル操作（upload_file / get_file）と ep: リソース：**
+
+- `Api` 内部クラスは基底クラスの `upload_file` / `get_file` を継承する：デフォルトでは `call_api` を透過し、アダプタが `10002`（サポートされていない操作）を返した場合はフレームワークのデフォルトファイルバックエンド（`sdk.file`）がバックアップする — `upload_file` はファイルを保存して `ep:<sha256>` file_id を発行し、`get_file` は `ep:` プレフィックスの id を解析する（プラットフォームのネイティブ id はバックアップされず、呼び出したアダプタに透過される）。
+- プラットフォームにネイティブのファイル API がある場合は `Api.upload_file` / `Api.get_file` をオーバーライドしてプラットフォーム API にマッピングする。ネイティブのファイル API がない場合は実装する必要はなく、`10002` 透過バックアップを経由する。
+- メディア送信メソッド（Image/Voice/Video/File）の `file` パラメータは `ep:` フレームワーク file_id をサポートする：基底クラスはフレームワークのファイルマッピングを統一してアダプタにアップロードを処理させ、アダプタはプラットフォームのアップロードの意味だけを処理する。
+- イベントの添付ファイルの取得（`event.get_files()` / `event.get_file()`）はメディアセグメントを `ep:` リソースに解析する。使用方法は [モジュール開発入門](../modules/getting-started.md) を参照してください。
 
 **`__getattr__` マジックメソッド：**
 
 - メソッド名の大小文字を区別しない（`Text`、`text`、`TEXT` はすべて呼び出せる）
-- 未定義のメソッドはエラーではなく、メッセージを返す
+- 定義されていないメソッドはエラーではなく、ヒント情報を返す
 
 **`Raw_ob12` メソッド：**
 
 - OneBot12 標準メッセージ形式をプラットフォーム形式に変換して送信する
-- `self._apply_modifiers(message)` を使って At/AtAll/Reply 修飾子を自動的に処理する
-- `**self.send_context` を使って送信ターゲット情報とアカウント情報を渡す
+- `self._apply_modifiers(message)` を使用して At/AtAll/Reply 修飾子を自動的に処理する
+- `**self.send_context` を使用して送信対象情報とアカウント情報を渡す
 
-### 6. コンバーターの実装
+### 6. 変換器の実装
 
 ```python
 # MyAdapter/Converter.py
@@ -272,7 +276,7 @@ import uuid
 
 class MyPlatformConverter:
     def convert(self, raw_event):
-        """プラットフォームの原生イベントを OneBot12 標準形式に変換する"""
+        """プラットフォームの生のイベントを OneBot12 標準形式に変換する"""
         if not isinstance(raw_event, dict):
             return None
         
@@ -302,12 +306,12 @@ class MyPlatformConverter:
     
     def _convert_detail_type(self, raw_event):
         """詳細タイプを変換する"""
-        return "private"  # 簡略化の例
+        return "private"  # 簡略化された例
 ```
 
-### 7. Requestクラスの実装（リクエスト操作）
+### 7. Request クラスの実装（リクエスト操作）
 
-プラットフォームがフレンドリクエスト、グループ招待など Bot が決定を下す必要があるリクエストをサポートしている場合、`Request` 内部クラスを実装できます：
+プラットフォームがフレンドリクエスト、グループ招待などの Bot が決定を下す必要があるリクエストをサポートしている場合、`Request` 内部クラスを実装できます：
 
 ```python
 from ErisPulse import BaseAdapter, RequestDSL
@@ -318,8 +322,8 @@ class MyAdapter(BaseAdapter):
     class Request(RequestDSL):
         """リクエスト操作の実装（フレンドリクエスト、グループ招待など）"""
 
-        # 公開エントリ accept()/reject() は基底クラスが提供する（scope 認証ゲート + タスクラッパー），
-        # 适配器は _do_accept / _do_reject をオーバーライドするだけで、標準レスポンス dict を返す
+        # 公開エントリーポイント accept()/reject() は基底クラスが提供する（scope 認証ゲート + タスクラッパー），
+        # 适配器は _do_accept / _do_reject をオーバーライドするだけで、標準レスポンス dict を直接返す
         async def _do_accept(self, **kwargs) -> dict:
             """リクエストを承認する"""
             result = await self._adapter.call_api(
@@ -338,7 +342,7 @@ class MyAdapter(BaseAdapter):
             }
 
         async def _do_reject(self, **kwargs) -> dict:
-            """リクエストを拒否する（_do_accept と同構造：approve=False）"""
+            """リクエストを拒否する（_do_accept と同じ構造：approve=False）"""
             result = await self._adapter.call_api(
                 endpoint="/set_request",
                 request_id=self._request_id,
@@ -362,13 +366,13 @@ from ErisPulse import request
 
 @request.on_friend_request()
 async def handle_friend_request(event):
-    # Event による便利なメソッド
+    # Event による便利な方法
     await event.approve()
     # またはアダプタを直接操作する
     await adapter.myplatform.Request("req_id").accept()
 ```
 
-> プラットフォームがリクエスト操作をサポートしていない場合は、`Request` 内部クラスを実装する必要はありません。基底クラスはデフォルトで `retcode=10002`（サポートされていない操作）を返します。詳細は [リクエスト操作仕様](../../standards/request-action-spec.md) を参照してください。
+> プラットフォームがリクエスト操作をサポートしていない場合は、`Request` 内部クラスを実装する必要はありません。基底クラスはデフォルトで `retcode=10002`（サポートされていない操作）を返します。[リクエスト操作規格](../../standards/request-action-spec.md) を参照してください。
 
 ### 8. パッケージエントリの作成
 

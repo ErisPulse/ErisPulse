@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "hash": "41e5ec979a0f90a031fe870999ea759b",
+  "file_hash": "41e5ec979a0f90a031fe870999ea759b",
+  "translated_at": "2026-12-11T09:19:20.341236",
+  "target_lang": "en",
+  "chunks": [
+    {
+      "hash": "49df51899d6f2c21e8752dd75c015349",
+      "translation": "# Storage Driver Best Practices\n\n> [!TIP]\n> **When to read this**: When your driver is ready for public release, or when CI fails with red lights, or when real device behavior does not match your expectations. If you just want to get the driver running, first see [Getting Started with Driver Development](getting-started.md)."
+    },
+    {
+      "hash": "d7c6b6384a4238a06acd8853c9622bc7",
+      "translation": "## Testing Offline\n\nUnit tests disable real database connections, real network requests, and reading user configs. Registration and declaration are purely in-memory operations, allowing offline assertions:\n\n```python\nimport importlib\n\nimport erispulse_storage_mydb  # Importing registers it\n\nstorage_mod = importlib.import_module(\"ErisPulse.Core.storage\")\n\n\ndef test_registered():\n    assert \"mydb\" in storage_mod.get_registered_backends()\n\n\ndef test_config_defaults():\n    from erispulse_storage_mydb import MyConfig\n\n    cfg = MyConfig()\n    assert cfg.host == \"127.0.0.1\"\n```\n\nThe `ErisPulse.Core.storage` attribute is masked by a singleton; use `importlib.import_module` to access the actual submodule.\n\nBoth abnormal and normal paths are treated equally: connection failures, missing drivers, and unregistered backends must all have corresponding assertions. Fix bugs only after writing a failing test."
+    },
+    {
+      "hash": "7c13ab96bb3a6818f71a6032fd5e7e03",
+      "translation": "## Device Verification\n\nDevice scripts are placed in `tests/manual/` and excluded from CI by `collect_ignore` in `conftest.py`:\n\n```\ntests/\n├── conftest.py          # collect_ignore = [\"manual\"]\n├── test_driver.py       # Offline\n└── manual/\n    └── verify_mydb.py   # Device: table creation / read/write / transactions / disconnection cooldown\n```\n\nDevice tests must cover at least: KV read/write, table queries, transaction commit and rollback, fast failure and cooldown recovery after disconnection, and concurrent write lock contention."
+    },
+    {
+      "hash": "346e9f8bd4a434fc1bd9f0f25156b4ab",
+      "translation": "## Dependencies and Compatibility\n\n- Declare the compatibility range `ErisPulse>=x.y.z,<3`, where the lower bound is the minimum version of the API you actually use, not a development pre-release version.\n- Database client dependencies are declared with the package; the framework does not install dependencies at runtime.\n- Published configuration keys must not be renamed or have their semantics changed; new items should be given default values, and old configurations should remain usable without changes.\n- Once a registration name is published, it must remain fixed; renaming it is equivalent to switching backends."
+    },
+    {
+      "hash": "11b9da11259bd0e4b6fb7fa4b6bf8b03",
+      "translation": "## Version and Release\n\nThe version number is consistent in three places: `pyproject.toml`, the package's `__version__` within, and `CHANGELOG.md`. The CHANGELOG records net changes, and existing entries for updates under the same theme are finalized.\n\nReleases are triggered via GitHub Release to PyPI (trusted publisher), without local upload:\n\n```bash\ngit tag vx.y.z\ngit push origin vx.y.z\ngh release create vx.y.z --title \"vx.y.z\" --notes-from-tag\n```\n\nBefore the first release of a new package, configure pending publisher in PyPI (owner / repo / workflow name must match the repository)."
+    },
+    {
+      "hash": "fc6a1cb72e68a7e58469a76b3ef88c00",
+      "translation": "## Repository Access Control\n\nEach active repository must have lint + test + build gates, with the default branch CI green and blocking. The template repository already includes `.github/workflows/`; after renaming, you can continue using it as-is."
+    },
+    {
+      "hash": "efc81f3f9053db3bb20b952b419dc636",
+      "translation": "## Next Steps\n\n- Forgot the details about contracts and hooks? → [Core Driver Concepts](core-concepts.md)\n- Want to know how the official drivers are implemented? → [ErisPulse-Storage-MySQL](https://github.com/ErisPulse/ErisPulse-Storage-MySQL) / [ErisPulse-Storage-Postgres](https://github.com/ErisPulse/ErisPulse-Storage-Postgres)\n- Process for publishing to the module store? → [Publishing and Module Store Guide](../publishing.md)\n- Backend selection and connection parameters from the user's perspective? → [Storage Backends](../../advanced/storage-backends.md)"
+    }
+  ]
+}

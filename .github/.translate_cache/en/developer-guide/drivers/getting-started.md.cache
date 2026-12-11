@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "hash": "e51b7b4098f5181eb6475ef1251f752e",
+  "file_hash": "e51b7b4098f5181eb6475ef1251f752e",
+  "translated_at": "2026-12-11T09:22:01.544098",
+  "target_lang": "en",
+  "chunks": [
+    {
+      "hash": "ba24b99dfebaeb8ed260340544bd393c",
+      "translation": "# Getting Started with Storage Driver Development\n\n> [!TIP]\n> **When to read this**: When you need to integrate a new storage backend (custom database, Redis, cloud storage) into ErisPulse, allowing `sdk.storage` to directly use your backend with zero changes to your business code. If you only use sqlite / mysql / postgres, skip this and read [Storage Backends](../../advanced/storage-backends.md).\n\nBy following this guide, you will obtain a storage driver that registers upon installation and activates with configuration changes."
+    },
+    {
+      "hash": "67deddfc8e32cc81d1bb69f5adf2a2ea",
+      "translation": "## Generate with epsdk create\n\nThe SDK scaffolding directly generates a skeleton that matches the template repository (the four components: ConfigClass / I18nClass / Dialect / Storage, plus register, entry point declaration, and offline testing):\n\n```bash\nepsdk create driver -n MyStorage --driver-category storage\n```\n\nThe interactive mode `epsdk create`, selecting `4. Driver` and then `1. Storage`, is equivalent. The driver categories `client` / `server` are under planning; selecting them will prompt that the feature is not yet available and will not generate a project. The generated directory is `MyStorage/`: the driver implementation is in `src/erispulse_my_storage/driver.py`, and you can replace the registration name and dialect details according to the renaming checklist below."
+    },
+    {
+      "hash": "53a6fa6ce0efad13365204337d3a4217",
+      "translation": "## Getting Started with a Template\n\nThe template repository is ready with the skeleton, offline tests, and CI gate:\n\n```bash\ngit clone https://github.com/ErisPulse/ErisPulse-StorageDriverTemplate.git my-storage\ncd my-storage\n```\n\nSkeleton structure:\n\n```\nmy-storage/\n├── pyproject.toml                          # entry-points group erispulse.driver.storage\n├── src/erispulse_storage_template/\n│   ├── __init__.py                         # Imports register()\n│   └── driver.py                           # ConfigClass + I18nClass + Dialect + Storage\n└── tests/                                  # Offline unit tests (no database connection)\n```"
+    },
+    {
+      "hash": "c6af453e7b75dd75208cd550a8f31f1a",
+      "translation": "## Renaming Checklist\n\nFour names must be consistent; if you change one but miss another, registration will fail or the configuration will not be read:\n\n| Location | Template Value | Change To |\n|---|---|---|\n| Package Directory / `pyproject.toml`'s `name` | `erispulse_storage_template` / `ErisPulse-StorageDriverTemplate` | Your package name |\n| `TemplateDialect.name` | `template` | Registration name (e.g., `mydb`) |\n| `pyproject.toml` entry-point key | `template` | Same registration name |\n| i18n key path | `core.storage.cfg.template.*` | `core.storage.cfg.<registration name>.*` |\n\nThe registration name is also the configuration section name: `ErisPulse.storage.<registration name>`."
+    },
+    {
+      "hash": "b89c94b17f717f62ce474ea996d4d6c1",
+      "translation": "## Declare Driver Dependencies\n\nDatabase client dependencies are declared by your package and installed along with the package; the framework does not install any dependencies at runtime:\n\n```toml\n[project]\ndependencies = [\n    \"ErisPulse>=x.y.z,<3\",\n    \"your-db-client>=x.y.z\",\n]\n\n[project.entry-points.\"erispulse.driver.storage\"]\nmydb = \"erispulse_storage_mydb\"\n```\n\nIn the dialect, use `driver_module` to declare the import name of the client. If it is missing, the framework will raise an error and provide installation instructions:\n\n```python\nclass MyDialect(SQLDialect):\n    name = \"mydb\"\n    driver_module = \"your_db_client\"\n```"
+    },
+    {
+      "hash": "3e23d807407183d34a3ae87499f26953",
+      "translation": "## Install and Enable\n\n```bash\npip install -e .\n```\n\n`config/config.toml`:\n\n```toml\n[ErisPulse.storage]\nbackend = \"mydb\"\n\n[ErisPulse.storage.mydb]\nhost = \"127.0.0.1\"\nport = 5432\ndatabase = \"erispulse\"\n```\n\nConfiguration items are declared by your `ConfigClass`. Items not specified will use the default value of the field."
+    },
+    {
+      "hash": "b48ffa7262b8b42c1e248569596f6b9a",
+      "translation": "## Validation of Registration\n\n```python\nfrom ErisPulse.Core.storage import get_registered_backends\n\nprint(get_registered_backends())   # Registration successful if 'mydb' is included\n```\n\nBusiness code should always use the facade and not import backend classes directly:\n\n```python\nfrom ErisPulse import sdk\n\nawait sdk.storage.aset(\"greeting\", {\"hello\": \"world\"})\nvalue = await sdk.storage.aget(\"greeting\")\n```"
+    },
+    {
+      "hash": "3c63237b498bbe8200f4b8f3bf38b0b3",
+      "translation": "## Next Steps\n\n- To understand the contract between registration names / dialects / configuration sections / i18n keys, or to implement connection pooling and execution throttling → [Core Driver Concepts](core-concepts.md)\n- If the driver is to be released for others to use, or if the actual device behavior does not match expectations → [Driver Best Practices](best-practices.md)\n- If you only want to know how to choose existing backends and how to fill in connection parameters → [Storage Backends](../../advanced/storage-backends.md)"
+    }
+  ]
+}

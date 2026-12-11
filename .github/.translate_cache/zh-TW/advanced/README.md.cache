@@ -1,29 +1,29 @@
 {
   "version": 2,
-  "hash": "9dcb4d0d99a5aa021a46b2f0abe98d9b",
-  "file_hash": "9dcb4d0d99a5aa021a46b2f0abe98d9b",
-  "translated_at": "2026-11-11T15:13:05.931886",
+  "hash": "50fadc789e46132c9740dca880a88139",
+  "file_hash": "50fadc789e46132c9740dca880a88139",
+  "translated_at": "2026-12-11T09:07:35.569259",
   "target_lang": "zh-TW",
   "chunks": [
     {
-      "hash": "bfba4d3ab71cc75fb66607c0ee345e0e",
-      "translation": "# 高級主題\n\n本目錄收錄 ErisPulse 框架的進階專題——權限管控、灰度發布、多輪互動、儲存後端等\n深度能力，每篇解決一類具體問題。\n\n> [!NOTE]\n> 本目錄全部為**按需查閱**的專題文件——請先讀完首頁的 L1 核心五篇，\n> 遇到對應需求再來翻。每篇開頭標有「什麼時候需要讀這篇」。"
+      "hash": "172f56e5fc56b5e9ced3cbe496beb0b4",
+      "translation": "# 高級主題\n\n本目錄收錄 ErisPulse 框架的進階專題——權限管控、灰度發布、多輪互動、儲存後端等深度能力，每篇解決一類具體問題。\n\n> [!NOTE]  \n> 本目錄全部為**按需查閱**的專題文件——請先讀完首頁的 L1 核心五篇，遇到對應需求再來翻閱。每篇開頭標有「什麼時候需要讀這篇」。\n\n> [!TIP]  \n> 本目錄講**框架能力怎麼用、內部怎麼運行**。要**寫擴展**（模組 / 適配器 / 儲存驅動 / CLI 命令）請走[開發者指南](../developer-guide/README.md)。"
     },
     {
       "hash": "4b798234836f54991ab84a6e9ed2810a",
-      "translation": "## L2 必讀四篇\n\n撰寫生產級模組繞不開的四篇，建議在開發複雜模組前通讀（口徑與文件首頁一致）：\n\n- [作用域（scope）](scope.md) - 三維作用域控制：模組可用性 / 事件准入 / 出站動作限制（含方法級細粒度規則與綁定繼承 merge）\n- [歸屬權（owner）系統](ownership.md) - 資源歸屬與自動回收：owner 上下文機制、歸屬資源全景、卸載清理序列、熱重載邊界與設計邊界\n- [生命週期管理](lifecycle.md) - 生命週期事件系統：模組 / 轉接器載入、卸載、重載、停用時各自該做什麼\n- [互動會話系統](interaction.md) - wait_reply / 會話定時器 / 多路等待 / 會話互斥租約 / 收件匣 / 訊息事務 / 鏈路追蹤"
+      "translation": "## L2 必讀四篇\n\n寫生產級模組繞不過的四篇，建議在做複雜模組前通讀（口徑與文件首頁一致）：\n\n- [作用域（scope）](scope.md) - 三維作用域控制：模組可用性 / 事件准入 / 出站動作限制（含方法級細粒度規則與綁定繼承 merge）\n- [歸屬權（owner）系統](ownership.md) - 資源歸屬與自動回收：owner 上下文機制、歸屬資源全景、卸載清理序列、熱重載邊界與設計邊界\n- [生命週期管理](lifecycle.md) - 生命週期事件系統：模組 / 適配器加載、卸載、重載、禁用時各自該做什麼\n- [互動會話系統](interaction.md) - wait_reply / 會話定時器 / 多路等待 / 會話互斥租約 / 收件箱 / 消息事務 / 鏈路追蹤"
     },
     {
-      "hash": "a80fb343442b2edcaa34e614a9f6f497",
-      "translation": "## 按場景分組\n\n與文件首頁「深入理解原理」的分組標準一致，每組首篇標註「不懂會踩什麼坑」。\n\n**執行啟動** —— 不懂啟動鏈路（Finder / Loader / Manager / Router），模組加載失敗時只能對著日誌干瞪眼\n\n- [啟動流程與手動控制](startup.md) - 啟動鏈路拆解（Finder/Loader/Manager/Router）與手動完整啟動\n- [懶加載系統](lazy-loading.md) - 懶加載模組系統的工作原理、配置與事件驅動懶激活（activate_on）\n\n**通信連接** —— 不懂服務契約（`meta.services`）白名單，跨模組 `module.call` 會被 `ServiceNotProvidedError` 拒絕且不知原因\n\n- [模組間通信](module-communication.md) - RPC 協議化（module.call）、服務契約與目錄、定向事件、冷啟動回放、事件冪等去重\n- [連接池與廣播](connections.md) - 連接註冊表：廣播、分組訂閱、跨模組傳遞與複用、連接池查看\n- [路由管理器](router.md) - HTTP 和 WebSocket 路由管理（含單參註冊、元組響應約定）\n\n**數據存儲** —— 不懂連接失敗冷卻期語義，資料庫抖動時會誤判「框架掛了」（實際是快速失敗、冷卻後自動重連）\n\n- [存儲後端](storage-backends.md) - sqlite / mysql / postgres 異步原生存儲後端的選擇、配置與切換\n- [SQL 查詢建構器](sql-builder.md) - 通用 SQL 鏈式查詢建構器及存儲後端抽象\n- [網路客戶端](client.md) - 統一 HTTP 請求客戶端\n\n**消息對話** —— 不懂會話互斥租約，兩個模組同時等待同一用戶的回覆會互相踢掉\n\n- [Conversation 多輪對話](conversation.md) - 多輪對話上下文的交互方法\n- [會話收件箱](transcript.md) - 消息自動記錄：保留策略旋鈕、運行時覆蓋 API 與風險/審計\n- [MessageBuilder 詳解](message-builder.md) - OneBot12 消息段建構器的雙模式用法\n- [國際化 (i18n)](i18n.md) - 多語言支持、翻譯註冊與語言檢測\n\n**灰度影子** —— 不懂五道隔離閘就提前轉正，影子的出站消息會外溢到真實用戶\n\n- [影子模組與灰度轉正](shadow.md) - 模組新版本獨立 owner 並行試運行：出站攔截記賬、行為 diff 對比、promote 轉正與失敗回滾\n\n**性能與觀測** —— 出問題只會重啟、不看指標，等於盲飛\n\n- [性能基準與調優](performance.md) - 實測基準數字（含 NoneBot2 對照）、基準自跑與回歸對比方法、調優要點、記憶體診斷\n- [runtime 工具帶](runtime.md) - `ErisPulse.runtime` 聚合導出層速查：歸屬權、後台任務、事件上下文、記憶體快照、dict 解析、排障診斷\n\n**異常與規範參考**\n\n- [異常體系與捕獲指南](errors.md) - 框架全部異常類型、發生位置與捕獲建議\n- [會話類型系統](../standards/session-types.md) - 會話類型定義、映射與自定義類型註冊\n\n> [!NOTE]\n> Dashboard 視窗註冊、Takumi 圖片渲染等 **第三方生態模組** 的文件已遷移至 [生態模組](../ecosystem/README.md) 目錄。"
+      "hash": "65268ef4e9dfe911817898e30dbc2421",
+      "translation": "## 按場景分組\n\n與文件首頁「深入理解原理」的分組口徑一致，每組首篇標註「不懂會踩什麼坑」。\n\n**執行啟動** —— 不懂啟動鏈路（Finder / Loader / Manager / Router），模組加載失敗時只能對著日誌干瞪眼\n\n- [啟動流程與手動控制](startup.md) - 啟動鏈路拆解（Finder/Loader/Manager/Router）與手動完整啟動\n- [懶加載系統](lazy-loading.md) - 懶加載模組系統的工作原理、配置與事件驅動懶激活（activate_on）\n\n**通信連接** —— 不懂服務契約（`meta.services`）白名單，跨模組 `module.call` 會被 `ServiceNotProvidedError` 拒絕且不知原因\n\n- [模組間通信](module-communication.md) - RPC 協議化（module.call）、服務契約與目錄、定向事件、冷啟動回放、事件冪等去重\n- [連接池與廣播](connections.md) - 連接註冊表：廣播、分組訂閱、跨模組傳遞與重用、連接池查看\n- [路由管理器](router.md) - HTTP 和 WebSocket 路由管理（含單參註冊、元組回應約定）\n\n**數據儲存** —— 不懂連接失敗冷卻期語義，資料庫抖動時會誤判「框架掛了」（實際是快速失敗、冷卻後自動重連）\n\n- [儲存後端](storage-backends.md) - sqlite / mysql / postgres 異步原生存儲後端的選擇、配置與切換\n- [SQL 查詢建構器](sql-builder.md) - 通用 SQL 鏈式查詢建構器及儲存後端抽象\n- [網路客戶端](client.md) - 統一 HTTP 請求客戶端\n- 寫自己的儲存後端 → [儲存驅動開發入門](../developer-guide/drivers/getting-started.md)\n\n**訊息對話** —— 不懂會話互斥租約，兩個模組同時等同一用戶的回覆會互相踢掉\n\n- [Conversation 多輪對話](conversation.md) - 多輪對話上下文的互動方法\n- [會話收件箱](transcript.md) - 消息自動記錄：保留策略旋鈕、運行時覆蓋 API 與風險/審計\n- [MessageBuilder 詳解](message-builder.md) - OneBot12 消息段建構器的雙模式用法\n- [國際化 (i18n)](i18n.md) - 多語言支援、翻譯註冊與語言檢測\n\n**灰度影子** —— 不懂五道隔離閘就提前轉正，影子的出站訊息會外溢到真實用戶\n\n- [影子模組與灰度轉正](shadow.md) - 模組新版本獨立 owner 並行試運行：出站攔截記帳、行為 diff 對比、promote 轉正與失敗回滾\n\n**效能與觀測** —— 出問題只會重啟、不看指標，等於盲飛\n\n- [效能基準與調優](performance.md) - 實測基準數字（含 NoneBot2 對照）、基準自跑與迴歸對比方法、調優要點、記憶體診斷\n- [runtime 工具帶](runtime.md) - `ErisPulse.runtime` 聚合導出層速查：歸屬權、後台任務、事件上下文、記憶體快照、dict 解析、排障診斷\n\n**異常與規範參考**\n\n- [異常體系與捕獲指南](errors.md) - 框架全部異常類型、發生位置與捕獲建議\n- [會話類型系統](../standards/session-types.md) - 會話類型定義、映射與自定義類型註冊\n\n> [!NOTE]  \n> Dashboard 視窗註冊、Takumi 圖片渲染等 **第三方生態模組** 的文件已遷移至 [生態模組](../ecosystem/README.md) 目錄。"
     },
     {
       "hash": "81b5854fa95b29d89b547d92b77468de",
-      "translation": "## 適用對象\n\n這些文件適合以下開發者：\n\n- 已經熟悉 ErisPulse 基礎功能的開發者  \n- 需要深入理解框架內部機制的開發者  \n- 需要優化性能或實現複雜功能的開發者"
+      "translation": "## 適用對象\n\n這些文件適合以下開發者：\n\n- 已經熟悉 ErisPulse 基礎功能的開發者\n- 需要深入理解框架內部機制的開發者\n- 需要優化效能或實現複雜功能的開發者"
     },
     {
       "hash": "3ed79ef0b3d522c4c10b2d4fa69192f8",
-      "translation": "## 前置知識\n\n閱讀本目錄文件前，建議先了解：\n\n- [基礎概念](../getting-started/basic-concepts.md)  \n- [事件處理入門](../getting-started/event-handling.md)  \n- [模組開發指南](../developer-guide/modules/)"
+      "translation": "## 前置知識\n\n閱讀本目錄文件前，建議先了解：\n\n- [基礎概念](../getting-started/basic-concepts.md)\n- [事件處理入門](../getting-started/event-handling.md)\n- [模組開發指南](../developer-guide/modules/)"
     }
   ]
 }

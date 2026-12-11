@@ -131,7 +131,7 @@ SendDSL / ApiDSL / RequestDSL 在授权闸口处调用。
 #### 方法列表
 
 
-##### `__init__(adapter: 'BaseAdapter', target_type: str | None = None, target_id: str | None = None, account_id: str | None = None, rules: dict | None = None)`
+##### `__init__(adapter: 'BaseAdapter', target_type: str | None = None, target_id: str | None = None, account_id: str | None = None, rules: dict | None = None) -> None`
 
 初始化DSL发送器
 
@@ -297,7 +297,7 @@ await self._api_call(
 ---
 
 
-##### `Raw_ob12(message: 'dict | list[dict]', **kwargs) -> Awaitable[Any]`
+##### `Raw_ob12(message: 'dict | list[dict]', **kwargs: Any) -> Awaitable[Any]`
 
 发送 OneBot12 格式消息段（必须由适配器子类重写）
 
@@ -328,13 +328,30 @@ await adapter.Send.To("user", "123").Text("Hello")
 ---
 
 
+##### `async _send_direct(seg_type: str, file: str | bytes, name: str | None = None)`
+
+媒体直传段：ep: 源经框架文件映射归一为本地资源，其余源原样透传
+
+上传与平台媒体语义归适配器；本方法只消费 id 到资源的映射。
+
+**内部方法**
+- **seg_type** (`OB12`): 消息段类型（image / audio / video / file）
+- **file**: 媒体源（URL、路径、二进制或 ep: 框架 file_id）
+- **name**: 文件名（可选）
+
+**返回值**: 发送结果协程
+
+---
+
+
 ##### `Image(file: str | bytes) -> Awaitable[Any]`
 
 发送图片消息
 
-默认实现委托给 :meth:`Raw_ob12`，适配器可覆盖以提供平台特定逻辑。
+默认发 ``data.file`` 直传扩展段；``ep:`` 源经框架文件映射归一为本地资源。
+上传与平台媒体语义归适配器，可覆盖本方法。
 
-- **file**: 图片文件（URL、路径或二进制数据）
+- **file**: 图片（URL、路径、二进制或 ep: 框架 file_id）
 
 **返回值**: asyncio.Task，await 后返回标准响应格式
 
@@ -349,12 +366,12 @@ await adapter.Send.To("user", "123").Image("https://example.com/img.png")
 
 ##### `Voice(file: str | bytes) -> Awaitable[Any]`
 
-发送语音消息
+发送语音消息（OneBot12 ``audio`` 段）
 
-默认实现委托给 :meth:`Raw_ob12`（OneBot12 ``audio`` 段），
-适配器可覆盖以提供平台特定逻辑。
+默认发 ``data.file`` 直传扩展段；``ep:`` 源经框架文件映射归一为本地资源。
+上传与平台媒体语义归适配器，可覆盖本方法。
 
-- **file**: 语音文件（URL、路径或二进制数据）
+- **file**: 语音（URL、路径、二进制或 ep: 框架 file_id）
 
 **返回值**: asyncio.Task，await 后返回标准响应格式
 
@@ -371,9 +388,10 @@ await adapter.Send.To("user", "123").Voice("https://example.com/voice.mp3")
 
 发送视频消息
 
-默认实现委托给 :meth:`Raw_ob12`，适配器可覆盖以提供平台特定逻辑。
+默认发 ``data.file`` 直传扩展段；``ep:`` 源经框架文件映射归一为本地资源。
+上传与平台媒体语义归适配器，可覆盖本方法。
 
-- **file**: 视频文件（URL、路径或二进制数据）
+- **file**: 视频（URL、路径、二进制或 ep: 框架 file_id）
 
 **返回值**: asyncio.Task，await 后返回标准响应格式
 
@@ -390,9 +408,10 @@ await adapter.Send.To("user", "123").Video("https://example.com/video.mp4")
 
 发送文件
 
-默认实现委托给 :meth:`Raw_ob12`，适配器可覆盖以提供平台特定逻辑。
+默认发 ``data.file`` 直传扩展段；``ep:`` 源经框架文件映射归一为本地资源。
+上传与平台媒体语义归适配器，可覆盖本方法。
 
-- **file**: 文件（URL、路径或二进制数据）
+- **file**: 文件（URL、路径、二进制或 ep: 框架 file_id）
 - **filename**: 文件名（可选，部分平台需要）
 
 **返回值**: asyncio.Task，await 后返回标准响应格式
@@ -724,7 +743,7 @@ await (
 #### 方法列表
 
 
-##### `__init__(adapter: 'BaseAdapter', request_id: str | None = None, account_id: str | None = None)`
+##### `__init__(adapter: 'BaseAdapter', request_id: str | None = None, account_id: str | None = None) -> None`
 
 初始化请求操作 DSL
 
@@ -775,7 +794,7 @@ adapter.Request("req_123").Using("bot1").accept()
 ---
 
 
-##### `accept(**kwargs) -> Awaitable[Any]`
+##### `accept(**kwargs: Any) -> Awaitable[Any]`
 
 同意请求
 
@@ -793,7 +812,7 @@ result = await adapter.Request("req_123").accept(comment="欢迎")
 ---
 
 
-##### `reject(**kwargs) -> Awaitable[Any]`
+##### `reject(**kwargs: Any) -> Awaitable[Any]`
 
 拒绝请求
 
@@ -992,6 +1011,17 @@ def Raw_ob12(self, message: dict, **kwargs):
 #### 方法列表
 
 
+##### `__init__(sdk: Any = None) -> None`
+
+初始化适配器（绑定 SDK、实例化 Send/Request/Api、注册 i18n 键与配置模板）
+
+- **sdk** (`Any`): ErisPulse SDK 实例（提供时注入 ``self.sdk`` 与
+
+    子 logger；None 用于无 SDK 场景）
+
+---
+
+
 ##### `_load_accounts() -> dict | None`
 
 **内部方法**
@@ -1084,6 +1114,13 @@ def Raw_ob12(self, message: dict, **kwargs):
 ---
 
 
+##### `config(value: Any) -> None`
+
+``self.cfg`` 赋值的兼容别名（写入行为与 :meth:`cfg` setter 一致）
+
+---
+
+
 ##### `accounts -> dict`（property）
 
 类型安全的账户配置字典（实时读取）
@@ -1136,8 +1173,8 @@ def Raw_ob12(self, message: dict, **kwargs):
 **内部方法**
 获取 logger，兼容 sdk 未注入的场景
 
-此处刻意使用函数内导入：模块顶层已有 ``logger``，但函数内动态导入可让测试
-通过 ``patch("ErisPulse.Core.logger.logger")`` 拦截日志输出。
+logger 经函数内导入，``patch("ErisPulse.Core.logger.logger")``
+可拦截其输出。
 
 ---
 
@@ -1258,13 +1295,15 @@ def Raw_ob12(self, message: dict, **kwargs):
 ---
 
 
-##### `async emit_meta(detail_type: str, bot_id: str, **extra_info) -> None`
+##### `async emit_meta(detail_type: str, bot_id: str, **extra_info: Any) -> None`
 
 发送 meta 事件的便捷方法
 
 - **detail_type**: "connect" | "disconnect" | "heartbeat"
 - **bot_id** (`Bot`): 用户 ID
 - **extra_info**: 扩展字段（user_name, nickname, avatar 等）
+
+**异常**: `RuntimeError` - 平台名（_platform）未注入时
 
 ---
 
@@ -1339,6 +1378,18 @@ async def on_dependency_ready(self, module_name):
 调用。子类可覆写以降级对应功能（如关闭翻译、清理缓存引用）。
 
 - **module_name**: 丢失的模块名
+
+---
+
+
+##### `async emit(*args: Any, **kwargs: Any) -> Any`
+
+已弃用的事件上报入口（请改用 :meth:`emit_event` / :meth:`emit_meta`）
+
+- **args** (`Any`): 任意位置参数（不被消费）
+- **kwargs** (`Any`): 任意关键字参数（不被消费）
+
+**异常**: `NotImplementedError` - 任何调用均抛出
 
 ---
 

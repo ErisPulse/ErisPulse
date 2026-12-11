@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "hash": "e51b7b4098f5181eb6475ef1251f752e",
+  "file_hash": "e51b7b4098f5181eb6475ef1251f752e",
+  "translated_at": "2026-12-11T09:20:06.925153",
+  "target_lang": "zh-TW",
+  "chunks": [
+    {
+      "hash": "ba24b99dfebaeb8ed260340544bd393c",
+      "translation": "# 存儲驅動開發入門\n\n> [!TIP]\n> **什麼時候需要閱讀這篇**：當你需要為 ErisPulse 接入新的存儲後端（自研資料庫、Redis、雲端儲存），讓 `sdk.storage` 直接支援你的後端，且業務程式碼無需修改。如果你只使用 sqlite / mysql / postgres 則跳過，請閱讀[存儲後端](../../advanced/storage-backends.md)。\n\n跟著這篇完成，你將得到一個安裝即註冊、修改設定即啟用的存儲驅動。"
+    },
+    {
+      "hash": "67deddfc8e32cc81d1bb69f5adf2a2ea",
+      "translation": "## 使用 epsdk create 生成\n\nSDK 腳手架會直接生成與模板倉同口徑的骨架（ConfigClass / I18nClass / Dialect / Storage 四件套 + register、入口點聲明與離線測試）：\n\n```bash\nepsdk create driver -n MyStorage --driver-category storage\n```\n\n互動模式 `epsdk create` 選 `4. Driver` 後再選 `1. Storage` 等效。驅動類目 `client` / `server` 規劃中，選擇後提示暫未開放、不生成項目。生成目錄 `MyStorage/`：驅動實現在 `src/erispulse_my_storage/driver.py`，按下文改名清單替換註冊名與方言細節即可。"
+    },
+    {
+      "hash": "53a6fa6ce0efad13365204337d3a4217",
+      "translation": "## 從模板開始\n\n模板倉庫已備齊骨架、離線測試與 CI 門禁：\n\n```bash\ngit clone https://github.com/ErisPulse/ErisPulse-StorageDriverTemplate.git my-storage\ncd my-storage\n```\n\n骨架結構：\n\n```\nmy-storage/\n├── pyproject.toml                          # entry-points 組 erispulse.driver.storage\n├── src/erispulse_storage_template/\n│   ├── __init__.py                         # 導入即調用 register()\n│   └── driver.py                           # ConfigClass + I18nClass + Dialect + Storage\n└── tests/                                  # 離線單元測試（不連資料庫）\n```"
+    },
+    {
+      "hash": "c6af453e7b75dd75208cd550a8f31f1a",
+      "translation": "## 改名清單\n\n四處名稱必須一致，改一處漏一處就會註冊不上或讀不到配置：\n\n| 位置 | 模板值 | 改成 |\n|---|---|---|\n| 包目錄 / `pyproject.toml` 的 `name` | `erispulse_storage_template` / `ErisPulse-StorageDriverTemplate` | 你的套件名 |\n| `TemplateDialect.name` | `template` | 註冊名（例如 `mydb`） |\n| `pyproject.toml` entry-point 鍵 | `template` | 同上註冊名 |\n| i18n 鍵路徑 | `core.storage.cfg.template.*` | `core.storage.cfg.<註冊名>.*` |\n\n註冊名同時也是設定區段名：`ErisPulse.storage.<註冊名>`。"
+    },
+    {
+      "hash": "b89c94b17f717f62ce474ea996d4d6c1",
+      "translation": "## 聲明驅動依賴\n\n資料庫客戶端的依賴由你的套件宣告、隨套件安裝，框架在執行時不會安裝任何依賴：\n\n```toml\n[project]\ndependencies = [\n    \"ErisPulse>=x.y.z,<3\",\n    \"your-db-client>=x.y.z\",\n]\n\n[project.entry-points.\"erispulse.driver.storage\"]\nmydb = \"erispulse_storage_mydb\"\n```\n\n方言中使用 `driver_module` 聲明客戶端的導入名，若缺失，框架會報錯並附上安裝指引：\n\n```python\nclass MyDialect(SQLDialect):\n    name = \"mydb\"\n    driver_module = \"your_db_client\"\n```"
+    },
+    {
+      "hash": "3e23d807407183d34a3ae87499f26953",
+      "translation": "## 安裝並啟用\n\n```bash\npip install -e .\n```\n\n`config/config.toml`：\n\n```toml\n[ErisPulse.storage]\nbackend = \"mydb\"\n\n[ErisPulse.storage.mydb]\nhost = \"127.0.0.1\"\nport = 5432\ndatabase = \"erispulse\"\n```\n\n配置項由你的 `ConfigClass` 進行宣告，未設定的項目會取用欄位的預設值。"
+    },
+    {
+      "hash": "b48ffa7262b8b42c1e248569596f6b9a",
+      "translation": "## 驗證註冊\n\n```python\nfrom ErisPulse.Core.storage import get_registered_backends\n\nprint(get_registered_backends())   # 若包含 'mydb' 即表示註冊成功\n```\n\n業務程式碼一律透過門面呼叫，不直接 import 後端類別：\n\n```python\nfrom ErisPulse import sdk\n\nawait sdk.storage.aset(\"greeting\", {\"hello\": \"world\"})\nvalue = await sdk.storage.aget(\"greeting\")\n```"
+    },
+    {
+      "hash": "3c63237b498bbe8200f4b8f3bf38b0b3",
+      "translation": "## 下一步\n\n- 想搞清楚註冊名 / 方言 / 配置節 / i18n 鍵之間的契約，或要實現連接池與執行漏斗 → [驅動核心概念](core-concepts.md)\n- 驅動要發布給別人用，或真機行為與預期對不上 → [驅動最佳實踐](best-practices.md)\n- 只想知道現有後端怎麼選、連接參數怎麼填 → [儲存後端](../../advanced/storage-backends.md)"
+    }
+  ]
+}

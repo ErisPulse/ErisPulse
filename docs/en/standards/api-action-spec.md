@@ -1,16 +1,19 @@
 # ErisPulse API Action Standards
 
-> [!TIP]  
-> **When to read this**: When you are implementing standard API DSL actions (such as `get_user_info`, `delete_message`, etc.) in an adapter, or when calling these standard actions across platforms in a module and need to confirm parameters and data fields, refer to this document. If not needed, you can skip it.
+> [!TIP]
+> **When to read this**: When implementing standard API DSL actions (such as `get_user_info` / `delete_message`) in an adapter, or when calling these standard actions across platforms in a module and need to verify parameters and the `data` field against this document. Skip if not needed.
 
-This document defines the unified interface specification for **OneBot12 standard API actions** within ErisPulse adapters, enabling module developers to program against standard interfaces, with adapters responsible for mapping these to native platform APIs.
+This document defines the unified interface specification for **OneBot12 standard API actions** in ErisPulse adapters, enabling module developers to program against standard interfaces, with adapters responsible for mapping to native platform APIs.
 
-> **Scope covered**: In the OneBot12 standard actions, `ApiDSL` provides strongly-typed methods for user/group/guild/message management and meta (Meta) regular interfaces (`send_message` is handled by `SendDSL.Raw_ob12`). File resource actions have entry points, but the framework does not yet have a unified default implementation; see §3.5. Platform extension actions are called via `Api.call("prefix.action", ...)`. The specification includes 31 actions with SDK entry points: 3 user actions, 6 group actions, 12 guild actions, 2 message actions, 4 file actions, and 4 meta actions; two sharded actions are split into Python methods by stage. The existence of an entry point does not mean specific adapter support; always verify actual implementation and `get_supported_actions`.
+> **Coverage**: In the OneBot12 standard actions, `ApiDSL` provides strongly-typed methods for user/group/guild/message management and meta (Meta) regular interfaces (`send_message` is handled by `SendDSL.Raw_ob12`). File resource actions (`upload_file` / `get_file`) are available by default in the framework; see §3.5. Platform extension actions are called via `Api.call("prefix.action", ...)`. The specification includes 31 actions with SDK entry points: 3 user actions, 6 group actions, 12 guild actions, 2 message actions, 4 file actions, and 4 meta actions; two sharded actions are split into Python methods by stage. The existence of an entry point does not imply support by a specific adapter, and actual implementation must be verified against `get_supported_actions`.
 
----
-
-> [!NOTE]  
-> **适配器开发者指南**：本文档为适配器开发者提供 OneBot12 标准 API 动作的实现指引，涵盖参数校验、返回值结构、异常处理等。
+> [!NOTE]
+> **术语解释**：
+> - **标准动作**：指 OneBot12 规范中定义的通用 API 行为，如 `get_user_info`、`delete_message` 等。
+> - **适配器**：用于将标准动作映射到特定平台原生 API 的中间层。
+> - **SDK 调用入口**：开发者可通过 SDK 直接调用标准动作的接口。
+> - **平台扩展动作**：特定平台独有的 API 行为，通过 `Api.call("prefix.action", ...)` 调用。
+> - **分片动作**：某些动作在不同阶段拆分为多个 Python 方法，便于适配器实现。
 
 ## 1. Design Background
 
@@ -70,11 +73,11 @@ BaseAdapter
 |------|----------|------|------|
 | `delete_message(message_id)` | `delete_message` | `message_id: str` | Recall/Delete message |
 
-> **Sending Messages** (handled by `SendDSL.Raw_ob12`) are not duplicated in `ApiDSL`.
+> **Sending Messages** (`send_message`) is handled by `SendDSL`'s `Raw_ob12`, not repeated in `ApiDSL`.
 
 ### 3.4 Guild-related
 
-OneBot12's guild system is hierarchical, consisting of **Guilds** and **Channels**.
+OneBot12 guild system is hierarchical: **Guild (guild)** and **Sub-channel (channel)**.
 
 | Method | OB12 Action | Parameters | data Return |
 |------|----------|------|----------|
@@ -91,40 +94,38 @@ OneBot12's guild system is hierarchical, consisting of **Guilds** and **Channels
 | `get_channel_member_list(guild_id, channel_id)` | `get_channel_member_list` | `guild_id`, `channel_id` | `list[get_channel_member_info response]` |
 | `leave_channel(guild_id, channel_id)` | `leave_channel` | `guild_id`, `channel_id` | None |
 
-> The guild system is independent of the group system: platforms such as Discord, QQ Guild, and Kook implement the guild interface, while traditional platforms like QQ and WeChat implement the group interface. Both can exist simultaneously or only one may be present.
+> The guild system is independent of the group system: platforms like Discord / QQ channels / Kook implement the guild interface, while traditional QQ / WeChat implement the group interface; both can exist simultaneously or only one.
 
 ### 3.5 File Resource Operations
 
-> **Current Implementation Boundary**: The file model is part of the OneBot12 baseline. The SDK provides an entry point for calling it, delegating to the adapter implementation by default. The framework does not yet have a unified default backend for file resources.  
-> `file_id` must be parsed by the implementation that generated the reference; it cannot be assumed that the current adapter can download or reuse the resource just because this field exists in the message segment.  
-> Adapters can implement native file actions; if an action is not implemented, return `10002 Unsupported Action`.  
-> If an action is implemented but does not support the requested retrieval method, return `10004 Unsupported Param` as per the specification, and do not return an inaccessible URL or path.  
-> `SendDSL.File(file, filename)` remains a convenient entry point for direct transmission of URLs/paths/bytes (see [Send Method Specification](send-method-spec.md)), which is not equivalent to `upload_file` completing resource registration.
+> **[!TIP]**
+> **Framework Default Availability**: `upload_file` / `get_file` first pass through the adapter; if the adapter returns `10002 Unsupported Action`, the framework's default file backend (`sdk.file`, built-in local backend) will handle it, providing a zero-configuration upload/download loop without requiring capability declaration. When the adapter's native implementation returns success, it still passes through unchanged. The `file_id` issued by the framework is in the form `ep:<sha256>` (content-addressed, same content yields same id); `ep:`-prefixed ids are always parsed by the framework regardless of the adapter. Platform-native ids without a prefix must be parsed by the adapter that produced the reference; the presence of this field in a message segment does not imply that the current adapter can download or reuse the resource across accounts. When the adapter does not support non-`ep:` ids, it returns `10002 Unsupported Action` (the framework does not handle platform ids); if the action is implemented but the requested retrieval method is not supported, it returns `10004 Unsupported Param` as per spec, not an inaccessible URL or path (the framework local backend supports `path` / `data`, not URLs). The configuration section `[ErisPulse.file]`: `enabled` (default true, false reverts to adapter pass-through) / `dir` / `quota_mb` / `max_file_mb` (default 64.0, single file size limit in MB, 0 = unlimited, files exceeding limit are rejected) / `ttl_hours` / `inbound_pin` (default false, true pre-fetches incoming media segments into the framework file backend and issues `ep:` file_id during event construction).
+>
+> `SendDSL.File(file, filename)` remains a convenient direct entry point for URLs / paths / bytes (see [Send Method Specification](send-method-spec.md)), which is not equivalent to `upload_file` completing resource registration.
 
-**Bulk Transfer (for small files):**
+Bulk transfer (small files):
 
 | Method | OB12 Action | Parameters | data Return |
 |------|----------|------|----------|
 | `upload_file(*, type, name, ...)` | `upload_file` | `type`, `name`, `url`/`path`/`data`, `headers?`, `sha256?` | `file_id` |
-| `get_file(file_id, type)` | `get_file` | `file_id: str`, `type: str` | `name`, `url`/`path`/`data` |
+| `get_file(file_id, type)` | `get_file` | `file_id: str`, `type: str` | `name`, `sha256` (framework default backend), `url`/`path`/`data` |
 
 The `type` parameter for `upload_file`:
 - `"url"`: Upload via URL (requires `url`)
 - `"path"`: Upload via local path (requires `path`)
 - `"data"`: Upload via binary data (requires `data`)
 
-#### 3.5.1 Fragmented Transfer (for large files)
+#### 3.5.1 Fragmented Transfer (Large Files)
 
-OneBot12's `upload_file_fragmented` / `get_file_fragmented` distinguish stages by `stage`.  
-`ApiDSL` splits the three/ two stages of the same action into separate methods (`offset` is byte offset, `data` is Base64 in JSON); adapters must actually implement or delegate these actions to a supported backend, and cannot claim support just because the SDK has stage methods.
+OneBot12's `upload_file_fragmented` / `get_file_fragmented` distinguishes stages by `stage`. `ApiDSL` splits these stages into separate methods (`offset` is byte offset, `data` is Base64 in JSON); adapters must actually implement or delegate these actions to a supported backend; just because the SDK has stage methods does not mean support is declared.
 
-**Three-step fragmented upload**: `prepare` → `transfer` (loop through fragments) → `finish`
+**Three-step fragmented upload**: `prepare` → `transfer` (loop through each fragment) → `finish`
 
 | Method | Corresponding stage | Parameters | data Return |
 |------|-----------|------|----------|
 | `upload_file_fragmented_prepare(name, total_size)` | `prepare` | `name: str`, `total_size: int` | `file_id` (used during transfer) |
 | `upload_file_fragmented_transfer(file_id, offset, data)` | `transfer` | `file_id`, `offset: int`, `data: bytes` | None |
-| `upload_file_fragmented_finish(file_id, sha256)` | `finish` | `file_id`, `sha256: str` (full file checksum) | `file_id` |
+| `upload_file_fragmented_finish(file_id, sha256)` | `finish` | `file_id`, `sha256: str` (entire file checksum) | `file_id` |
 
 ```python
 total = os.path.getsize(path)
@@ -139,16 +140,27 @@ sha256 = hashlib.sha256(open(path, "rb").read()).hexdigest()
 await adapter.Api.upload_file_fragmented_finish(fid, sha256)
 ```
 
-**Two-step fragmented download**: `prepare` → `transfer` (loop through fragments)
+**Two-step fragmented download**: `prepare` → `transfer` (loop to retrieve fragments)
 
 | Method | Corresponding stage | Parameters | data Return |
 |------|-----------|------|----------|
 | `get_file_fragmented_prepare(file_id)` | `prepare` | `file_id` | `name`, `total_size`, `sha256` |
-| `get_file_fragmented_transfer(file_id, offset, size)` | `transfer` | `file_id`, `offset: int`, `size: int` | `data` (bytes of this fragment) |
+| `get_file_fragmented_transfer(file_id, offset, size)` | `transfer` | `file_id`, `offset: int`, `size: int` | `data` (current fragment bytes) |
+
+#### 3.5.2 Platform Resource Actions and Message Attachments Boundary
+
+These two layers are not mixed:
+
+- **Platform resource actions** (`upload_file` / `get_file` / fragmented) only apply when there is a resource registration table on the platform: QQBot `file_info`, Kook resource url, WeChat official account / Enterprise WeChat `media_id`, Matrix `mxc://`, Yunhu `fileKey`. Platforms without a registration table (Discord, Email, Minecraft, Terminal, Sandbox, Webhook) returning `10002` is semantically correct, not a lack of capability.
+- **Message attachments** (media segments) exist on every platform, with varying forms: URL, multipart, `media_id`, `mxc://`, `file_path`, MIME base64, `base64://`. This layer is unified by the framework's internal file model:
+  - Incoming: `event.get_files()` / `event.get_file()` parse any form into bytes and store them via `sdk.file.store`, yielding `ep:` (content-addressed deduplication, governed by quota / TTL / `max_file_mb`); `source_file_id` retains the platform-native value. Segment URLs are only used as source metadata—URLs may expire, require authentication headers, or be unshareable, and are not used as primary storage.
+  - If platform id parsing fails but the segment contains an http(s) URL, fallback to downloading that URL (for CDN direct links like Discord).
+  - Outgoing: business provides `ep:` / url / path / bytes, and the adapter converter maps them to platform forms; platforms without registration tables directly embed bytes (e.g., Email MIME attachments).
+- Attachments on platforms without a file model do not go through the upload / get-id process and are still fully received and sent; `10002` does not indicate a lack of attachment capability.
 
 ### 3.6 Meta Actions
 
-Meta actions are not specific to individual accounts and do not require `Using()` to specify a Bot.
+Meta actions are not specific to any account and do not require `Using()` to specify a Bot.
 
 | Method | OB12 Action | Parameters | data Return |
 |------|----------|------|----------|
@@ -161,7 +173,7 @@ Meta actions are not specific to individual accounts and do not require `Using()
 
 | Method | Description |
 |------|------|
-| `call(action, **params)` | Escape hatch for platform extension actions, following the OB12 extension naming convention `{prefix}.{action}` |
+| `call(action, **params)` | Escape hatch for platform extension actions, following OB12 extension naming convention `{prefix}.{action}` |
 
 ## 4. Usage
 

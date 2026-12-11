@@ -269,6 +269,15 @@ set_erispulse_section("event.overrides.acl", {"roll*": {"allow": ["onebot11:1234
 ---
 
 
+### `get_file_config() -> dict[str, Any]`
+
+获取文件资源模型配置（``ErisPulse.file`` 节）
+
+**返回值**: 文件配置字典（enabled / dir / quota_mb / max_file_mb / ttl_hours / inbound_pin）
+
+---
+
+
 ### `get_event_config() -> dict[str, Any]`
 
 获取事件系统配置

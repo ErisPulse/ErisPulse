@@ -40,8 +40,8 @@ ErisPulse 数据模型层（ORM）—— 声明式模型与 Active Record CRUD
 > 9. 类型检查友好：条件入口（``where`` / ``count`` / ``delete_all`` /
 > ``update_all`` 等）同时接受 ``Condition`` 与 ``bool``——字段按值类型注解
 > （``age: int = Field(...)``）声明时，类访问比较（``User.age > 18``）在
-> 类型检查器视角为 ``bool``（注解类型屏蔽描述符协议，SQLModel 同款的
-> "虚拟类型"现象），运行时实际产物是 :class:`Condition`；框架拒绝真
+> 类型检查器视角为 ``bool``（注解类型屏蔽描述符协议），运行时实际产物是
+> :class:`Condition`；框架拒绝真
 > ``bool`` 入参（无法编译为 SQL 条件）。IN 条件用 :meth:`Model.where_in`
 > （``Field.in_`` 挂在运行时列表达式上，值注解风格下静态不可达）
 
@@ -173,9 +173,37 @@ user_id: int = Field(foreign_key="users.id", on_delete="CASCADE")
 
 类体声明 ``name: str = Field(...)`` 的赋值侧类型检查：Field 是声明
 哨兵（类属性由 Model 机制消费、实例属性由 ``__init__`` 写入真实值），
-哨兵本身与声明类型不匹配——返回 ``Any`` 让类型检查器跳过赋值侧检查
-（pydantic v2 ``Field() -> Any`` 同款口径）；实例属性读取类型由
-声明注解（``str`` / ``int``）提供。
+哨兵本身与声明类型不匹配——返回 ``Any`` 让类型检查器跳过赋值侧检查；
+实例属性读取类型由声明注解（``str`` / ``int``）提供。
+
+---
+
+
+##### `__init__(default: Any = _UNSET, *, default_factory: Any | None = None, primary_key: bool = False, autoincrement: bool = False, max_length: int | None = None, nullable: bool = False, index: bool = False, unique: bool = False, choices: list | tuple | None = None, ge: int | float | None = None, le: int | float | None = None, description: dict | None = None, column_type: str | None = None, foreign_key: str | None = None, on_delete: str | None = None, auto_now_add: bool = False, auto_now: bool = False) -> None`
+
+初始化字段声明
+
+- **default** (`Any`): 默认值（未提供且非自增主键 → 必填 NOT NULL）
+- **default_factory** (`Any | None`): 默认值工厂（default 未提供时调用取默认值）
+- **primary_key** (`bool`): 是否主键（多个主键字段组成复合主键）
+- **autoincrement** (`bool`): 是否自增主键（隐含 primary_key，单列主键专用）
+- **max_length** (`int | None`): 字符串最大长度（生成 VARCHAR(n)，参与写入校验）
+- **nullable** (`bool`): 是否允许 NULL（默认 False → NOT NULL）
+- **index** (`bool`): 是否生成普通索引
+- **unique** (`bool`): 是否唯一约束
+- **choices** (`list | tuple | None`): 枚举选项（写入校验）
+- **ge** (`int | float | None`): 数值下界（写入校验）
+- **le** (`int | float | None`): 数值上界（写入校验）
+- **description** (`dict | None`): 字段描述（i18n 字典格式，与配置类一致）
+- **column_type** (`str | None`): 覆写 SQL 列类型定义（默认按类型注册表派生）
+- **foreign_key** (`str | None`): 列级外键约束（``"表.列"``，如 ``"users.id"``）
+- **on_delete** (`str | None`): 外键删除动作（``"CASCADE"`` / ``"SET NULL"`` /
+
+    ``"RESTRICT"`` / ``"NO ACTION"`` / ``"SET DEFAULT"``）
+- **auto_now_add** (`bool`): 插入时自动写入当前时间戳（``time.time()`` 浮点纪秒）
+- **auto_now** (`bool`): 插入与实例 ``save()`` 更新时均自动写入当前时间戳
+
+**异常**: `ValueError` - ``on_delete`` 不在允许动作集合内时
 
 ---
 
@@ -267,6 +295,16 @@ user_id: int = Field(foreign_key="users.id", on_delete="CASCADE")
 #### 方法列表
 
 
+##### `__init__(column: str, category: str = 'str') -> None`
+
+绑定列名与类型类别
+
+- **column** (`str`): 列名
+- **category** (`str`): 类型类别（``python_type_category`` 口径，默认 ``"str"``）
+
+---
+
+
 ##### `in_(values: list | tuple) -> Condition`
 
 IN 条件（``User.id.in_([1, 2, 3])``）
@@ -280,6 +318,20 @@ IN 条件（``User.id.in_([1, 2, 3])``）
 
 
 #### 方法列表
+
+
+##### `__init__(column: str | None = None, op: str | None = None, value: Any = None, combinator: str | None = None, left: Condition | None = None, right: Condition | None = None) -> None`
+
+构造条件节点（叶子比较或 AND-OR 组合）
+
+- **column** (`str | None`): 叶子节点列名
+- **op** (`str | None`): 比较运算符（``=`` / ``!=`` / ``>`` / ``>=`` / ``<`` / ``<=`` / ``IN``）
+- **value** (`Any`): 比较值
+- **combinator** (`str | None`): 组合运算符（``"AND"`` / ``"OR"``）
+- **left** (`Condition | None`): 组合左子节点
+- **right** (`Condition | None`): 组合右子节点
+
+---
 
 
 ##### `__bool__() -> bool`
@@ -318,9 +370,41 @@ IN 条件（``User.id.in_([1, 2, 3])``）
 #### 方法列表
 
 
+##### `__init__(model: type[ModelT], condition: Condition | None = None) -> None`
+
+绑定目标模型与初始条件
+
+- **model** (`type[ModelT`): ] 目标模型类
+- **condition** (`Condition | None`): 初始查询条件（None 为无条件）
+
+---
+
+
 ##### `order_by(*fields: str) -> Self`
 
 排序（``"age"`` 升序 / ``"-age"`` 降序）
+
+---
+
+
+##### `limit(n: int) -> Self`
+
+限制返回行数（就地修改并返回自身）
+
+- **n** (`int`): 最大返回行数
+
+**返回值** (`Self`): 查询集自身
+
+---
+
+
+##### `offset(n: int) -> Self`
+
+设置结果偏移行数（就地修改并返回自身）
+
+- **n** (`int`): 跳过的行数
+
+**返回值** (`Self`): 查询集自身
 
 ---
 
@@ -380,6 +464,19 @@ has-many 关系查询集：在 :class:`QuerySet` 全部链式能力之上，
 #### 方法列表
 
 
+##### `__init__(model: type[ModelT], condition: Condition | None, instance: Model, fk: str) -> None`
+
+**内部方法**
+绑定 has-many 关系查询上下文
+
+- **model** (`type[ModelT`): ] 对方模型类
+- **condition** (`Condition | None`): 外键等值条件
+- **instance** (`Model`): 本表实例（``create`` 回填主键的来源）
+- **fk** (`str`): 对方表外键列名
+
+---
+
+
 ##### `where(*conditions: Condition | bool) -> _RelatedMany[ModelT]`
 
 追加对方表字段的条件过滤（与关系外键条件 AND 组合）
@@ -414,6 +511,20 @@ await user.messages.create(content="hi")   # user_id 自动 = user.id
 **内部方法**
 belongs-to 单条等待器：``author = await msg.author`` 即解析为对方实例或 None。
 外键值为 None 时以短路模式构造（await 直接返回 None，不发起查询）
+
+
+#### 方法列表
+
+
+##### `__init__(query: QuerySet[ModelT], short_circuit: bool = False) -> None`
+
+**内部方法**
+绑定 belongs-to 单条查询
+
+- **query** (`QuerySet[ModelT`): ] 对方表查询集
+- **short_circuit** (`bool`): 短路模式（await 直接返回 None，不发起查询）
+
+---
 
 
 ### `class Relationship`
@@ -453,7 +564,7 @@ class Message(Model):
 #### 方法列表
 
 
-##### `__init__(related: str | type[Model], foreign_key: str)`
+##### `__init__(related: str | type[Model], foreign_key: str) -> None`
 
 声明模型关系
 
@@ -531,6 +642,17 @@ __unique_together__ 归一化为分组元组：字符串序列收单组，序列
 ##### `_get_storage() -> SQLStorageBase`（classmethod）
 
 解析存储后端（覆写优先，否则全局单例）
+
+---
+
+
+##### `__init__(**kwargs: Any) -> None`
+
+以字段关键字初始化实例（未提供的字段取 ``effective_default()``）
+
+- **kwargs** (`Any`): 字段名到初始值的映射
+
+**异常**: `TypeError` - 含未在模型中声明的字段名时
 
 ---
 
@@ -633,9 +755,9 @@ __unique_together__ 归一化为分组元组：字符串序列收单组，序列
 
 条件同时接受 ``bool`` 注解形态：字段按值类型注解（``age: int =
 Field(...)``）声明时，类访问比较（``User.age > 18``）在类型检查器视角
-为 ``bool``，运行时实际产物是 :class:`Condition`（SQLModel 同款"虚拟
-类型"边界）；运行时收到真 ``bool``（携带不了列信息、无法编译为 SQL）
-时抛出 :exc:`TypeError`。IN 条件请用 :meth:`where_in`。
+为 ``bool``，运行时实际产物是 :class:`Condition`；运行时收到真
+``bool``（携带不了列信息、无法编译为 SQL）时抛出 :exc:`TypeError`。
+IN 条件请用 :meth:`where_in`。
 
 ---
 

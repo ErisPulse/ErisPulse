@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "40f2fd640135ce2fc2c3ba8347e70307",
-  "file_hash": "40f2fd640135ce2fc2c3ba8347e70307",
-  "translated_at": "2026-12-09T13:14:59.621134",
+  "hash": "5253e3c28b6fe5f659c81ae390ec295a",
+  "file_hash": "5253e3c28b6fe5f659c81ae390ec295a",
+  "translated_at": "2026-12-11T09:13:26.754143",
   "target_lang": "en",
   "chunks": [
     {
@@ -10,8 +10,8 @@
       "translation": "# Technical Standards\n\n> [!TIP]\n> **When to read this**: When you are developing or modifying an adapter and need to confirm that event conversion, API responses, send methods, etc. conform to ErisPulse's cross-platform standards, consult the corresponding specifications in this directory. If you are unsure where to start, begin with the overview below.\n\n> **Overview**: [Adapter Standardization Guide](standardization-guide.md) —— OB12 baseline, shared extensions, and platform extensions in layers, extension declaration, publishing, and evolution processes, as well as the developer Checklist. New adapters/new capabilities should read it first.\n\nThis document contains the technical standards of ErisPulse, ensuring consistency and compatibility among components."
     },
     {
-      "hash": "d3745560be59bd629718554a99e8e677",
-      "translation": "## Standard Documentation List\n\n\n1. [Session Type Standard](session-types.md) - ErisPulse session type definitions and mapping specifications\n2. [Event Conversion Standard](event-conversion.md) - Platform event conversion specifications, extension naming conventions, and message segment standards\n3. [API Response Standard](api-response.md) - Adapter API response format standards and extension requirements\n4. [Send Method Specification](send-method-spec.md) - Send class method naming, parameter specifications, and reverse conversion requirements\n5. [Request Action Specification](request-action-spec.md) - Request event field requirements, Request DSL (approve/reject), request type context retention for heterogeneous endpoints, and adapter implementation requirements\n6. [API Action Standard](api-action-spec.md) - Unified interface for OneBot12 standard API actions (user/group/channel/message management/file including chunking/meta actions)\n7. [Adapter Standardization Guide (Overview)](standardization-guide.md) - Standardization principles/workflows/naming rules + interactive component standards (button keyboards/interaction callback events) and their mappings across platforms"
+      "hash": "31a21c3aed5076cab328daf1146b7ff3",
+      "translation": "## Standard Documentation List\n\n1. [Session Type Standard](session-types.md) - ErisPulse session type definition and mapping specification  \n2. [Event Conversion Standard](event-conversion.md) - Platform event conversion specification, extension naming convention, and message segment standard  \n3. [API Response Standard](api-response.md) - Adapter API response format standard and extension requirements  \n4. [Send Method Specification](send-method-spec.md) - Naming, parameter specifications for Send class methods, and reverse conversion requirements  \n5. [Request Action Specification](request-action-spec.md) - Request event field requirements, Request DSL (approve/reject), context retention for heterogeneous endpoints, and adapter implementation requirements  \n6. [API Action Standard](api-action-spec.md) - Unified interface for OneBot12 standard API actions (user/group/channel/message management/file with chunking/meta actions)  \n7. [Standard Action Coverage Matrix](action-coverage.md) - 31 standard action coverage matrix per adapter (Y/N/P/U/?), unsupported summary, and signature deviation notes  \n8. [Adapter Standardization Guide (General Outline)](standardization-guide.md) - Standardization principles/workflow/naming conventions + interaction component standards (buttons/keyboards/interactive callback events) and mapping to each platform"
     },
     {
       "hash": "305a62f045da78c28cfb14b8fa4afbc2",
