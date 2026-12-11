@@ -1125,7 +1125,7 @@ async def handle_file(event: Event):
 | 段来源 | 解析方式 |
 |--------|---------|
 | `data.file_id` 为 `ep:` 前缀 | 框架文件后端（`sdk.file`）解析，跨适配器可用 |
-| `data.file_id` 为平台 id | 本事件适配器 `adapter.Api.get_file`；适配器不支持（10002）时该项标 `error` |
+| `data.file_id` 为平台 id | 本事件适配器 `adapter.Api.get_file`；失败时回退段内自带的 http(s) 源 URL（`data.url` / `data.file`），仍失败（如无段内 URL）该项标 `error` |
 | `data.file` 为 bytes | 直接存储 |
 | `data.file` 为本地路径 | 读取后存储 |
 | `data.file` 为 URL | 经框架 HTTP 客户端下载后存储 |
