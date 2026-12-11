@@ -2,6 +2,7 @@
 Event 事件附件直取单元测试（files / get_files / get_file 三件套）
 
 覆盖：ep: 段 / 平台 id 段 / 10002 段 / url 段 / bytes 段 / path 段、
+平台 id 解析失败回退段内 URL、
 返回项恒含 ep: 规范 id 与 source_file_id、data/path/url/ref 四种载荷、
 同事件实例缓存、inbound_pin 到达预取（Future 共享与失败重试）、
 空事件、单段失败不炸整批、files 原始引用。
@@ -413,6 +414,56 @@ class TestInboundPrefetch:
         event = _event(_seg("image", file="https://example.com/n.png"))
         assert event._file_prefetch is None
         assert client.urls == []
+
+
+class TestPlatformIdUrlFallback:
+    async def test_10002_with_segment_url_downloads(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"cdn-bytes")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(
+            _seg("image", file_id="plat_unsupported", url="https://cdn.example/a.png")
+        )
+        item = (await event.get_files())[0]
+        assert item["data"] == b"cdn-bytes"
+        assert item["file_id"] == _ep(b"cdn-bytes")
+        assert item["source_file_id"] == "plat_unsupported"
+        assert item["size"] == len(b"cdn-bytes")
+        assert "error" not in item
+        assert client.urls == ["https://cdn.example/a.png"]
+
+    async def test_10002_with_segment_file_url_downloads(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"cdn-file-bytes")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(
+            _seg("file", file_id="plat_unsupported", file="https://cdn.example/f.bin")
+        )
+        item = (await event.get_files(type="path"))[0]
+        assert Path(item["path"]).read_bytes() == b"cdn-file-bytes"
+        assert item["file_id"] == _ep(b"cdn-file-bytes")
+        assert client.urls == ["https://cdn.example/f.bin"]
+
+    async def test_10002_without_url_keeps_error_in_batch(self, file_cfg, stub):
+        event = _event(
+            _seg("image", file_id="plat_unsupported"),
+            _seg("file", file=b"good"),
+        )
+        items = await event.get_files()
+        assert len(items) == 2
+        assert items[0]["error"]
+        assert items[0]["source_file_id"] == "plat_unsupported"
+        assert "data" not in items[0]
+        assert items[1]["data"] == b"good"
+        assert "error" not in items[1]
+
+    async def test_fallback_download_failure_marks_error(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"", statuses=[404])
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(
+            _seg("image", file_id="plat_unsupported", url="https://cdn.example/404.png")
+        )
+        item = (await event.get_files())[0]
+        assert item["error"]
+        assert "data" not in item
 
 
 class TestFailures:
