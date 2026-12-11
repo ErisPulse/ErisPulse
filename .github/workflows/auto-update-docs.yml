@@ -1,4 +1,4 @@
-name: Docs Update / 文档更新
+name: "📚 Eris Docs Update"
 
 # 文档产物管线：翻译（zh-CN → 各语言）+ 生成器产物；文档树与翻译缓存提交回
 # 开发分支，AI 物料（prompts / skills.zip）只发布到 docs-generated orphan 分支
@@ -237,7 +237,7 @@ jobs:
           git config user.name "${BOT_SLUG}[bot]"
           git config user.email "${BOT_USER_ID}+${BOT_SLUG}[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "docs build ${{ github.sha }} $(date -u '+%Y-%m-%dT%H:%MZ')"
+          git commit -qm "docs: 文档构建产物 / docs build artifacts (${{ github.sha }}) [skip ci]"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force origin docs-generated:docs-generated
 
@@ -259,7 +259,7 @@ jobs:
 
           git add docs/ README.md README.*.md .github/.translate_cache/
           # ai-support 物料已 gitignore：只发布到 docs-generated，不回提开发分支
-          git commit -qm "docs: 自动更新文档产物 (${{ github.sha }}) [skip ci]"
+          git commit -qm "docs: 自动更新文档产物 / auto-update generated docs (${{ github.sha }}) [skip ci]"
 
           # persist-credentials: false，写凭据在此显式注入（token 为上一步新铸造）
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
