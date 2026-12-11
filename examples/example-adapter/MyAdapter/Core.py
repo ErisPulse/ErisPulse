@@ -183,6 +183,23 @@ class MyAdapter(BaseAdapter):
             )
             return result
 
+        # 文件动作（OB12 文件资源模型）：基类默认先透传 call_api("upload_file" / "get_file")，
+        # 适配器返回 10002（不支持的动作）时由框架默认文件后端（sdk.file）兜底——
+        # upload_file 存储并签发 ep:<sha256> file_id，get_file 解析 ep: 前缀 id
+        # （平台原生 id 不兜底，仍透传产生它的适配器）。ErisPulse.file.enabled = false 时仅透传。
+        # 平台有原生文件接口时覆盖以下方法映射；无原生接口则无需实现，走 10002 透传兜底。
+        # async def upload_file(self, *, type: str, name: str, url=None, path=None,
+        #                       data=None, headers=None, sha256=None) -> dict:
+        #     return await self._adapter.call_api(
+        #         "upload_file", type=type, name=name, url=url, path=path,
+        #         data=data, headers=headers, sha256=sha256, account_id=self._account_id,
+        #     )   # data 含 file_id；平台不支持时 return self._adapter.make_error(retcode=10002)
+        #
+        # async def get_file(self, file_id: str, type: str = "url") -> dict:
+        #     return await self._adapter.call_api(
+        #         "get_file", file_id=file_id, type=type, account_id=self._account_id,
+        #     )   # data 含 name / sha256 / url|path|data；平台不支持时 retcode=10002
+
     class Send(SendDSL):
         """
         Send消息发送DSL

@@ -400,6 +400,20 @@ class Main(BaseModule):
             target = name or user_name
             await event.reply(f"你好，{target}！")
 
+        # 附件直取（2.13+）：get_files() 解析当前事件全部媒体段为框架 ep: 资源，
+        # get_file() 取首个附件，二者共享按事件实例缓存的解析结果（重复调用不重复下载）；
+        # ErisPulse.file.inbound_pin = true 时事件构造即后台预取，此处优先复用预取结果
+        @command("files", help="取当前消息附件并回发首张图片", usage="/files")
+        async def files_command(event: Event):
+            attachments = await event.get_files()   # 全部附件（data 字节载荷）
+            first = await event.get_file()          # 首个附件（无附件时为 None）
+            if first is None:
+                await event.reply("当前消息没有附件")
+                return
+            self.logger.info(f"收到 {len(attachments)} 个附件，首个：{first['name']}")
+            # 回发 ep: 框架 file_id：Send.Image 经框架文件映射归一为本地资源后交适配器上传
+            await event.send_chain().Image(first["file_id"])
+
     async def _register_message_handlers(self):
         """注册消息和通知处理器"""
         @message.on_private_message()
