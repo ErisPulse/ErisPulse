@@ -1,4 +1,4 @@
-name: "📚 Eris Docs Update"
+name: Docs Update / 文档更新
 
 # 文档产物管线：翻译（zh-CN → 各语言）+ 生成器产物；文档树与翻译缓存提交回
 # 开发分支，AI 物料（prompts / skills.zip）只发布到 docs-generated orphan 分支
