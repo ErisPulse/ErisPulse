@@ -1,11 +1,14 @@
 """
-Event.get_file 事件附件直取单元测试
+Event 事件附件直取单元测试（files / get_files / get_file 三件套）
 
 覆盖：ep: 段 / 平台 id 段 / 10002 段 / url 段 / bytes 段 / path 段、
-inbound_pin 开关、空事件、越界 index、单段失败不炸整批、files 原始引用。
+返回项恒含 ep: 规范 id 与 source_file_id、data/path/url/ref 四种载荷、
+同事件实例缓存、inbound_pin 到达预取（Future 共享与失败重试）、
+空事件、单段失败不炸整批、files 原始引用。
 离线运行：桩适配器 + 桩 HTTP 客户端 + monkeypatch 文件配置，不触网、不读用户 config。
 """
 
+import asyncio
 import hashlib
 import importlib
 from pathlib import Path
@@ -15,7 +18,6 @@ import pytest
 from ErisPulse.Core import adapter
 from ErisPulse.Core import file as file_manager
 from ErisPulse.Core.Bases.adapter import BaseAdapter
-from ErisPulse.Core.Bases.errors import FileError
 from ErisPulse.Core.Event.wrapper import Event
 
 _PLATFORM = "getfileplat"
@@ -32,21 +34,27 @@ class _StubAdapter(BaseAdapter):
 
     async def call_api(self, endpoint: str, **params):
         self.calls.append((endpoint, params))
-        if endpoint == "get_file":
-            fid = params.get("file_id")
-            if fid == "plat_unsupported":
-                return self.make_error(retcode=10002, message="unsupported")
-            typ = params.get("type", "url")
-            payload = b"platform-bytes"
-            data = {"name": "p.bin", "sha256": hashlib.sha256(payload).hexdigest()}
-            if typ == "data":
-                data["data"] = payload
-            elif typ == "url":
-                data["url"] = "https://files.example/p.bin"
-            else:
+        if endpoint != "get_file":
+            return self.make_error(retcode=10002, message="unsupported")
+        fid = params.get("file_id")
+        typ = params.get("type", "url")
+        if fid == "plat_unsupported":
+            return self.make_error(retcode=10002, message="unsupported")
+        if fid == "plat_url_only":
+            if typ != "url":
                 return self.make_error(retcode=10004, message="unsupported param")
-            return self.make_response(data=data)
-        return self.make_error(retcode=10002, message="unsupported")
+            return self.make_response(
+                data={"name": "u.bin", "url": "https://files.example/u.bin"}
+            )
+        payload = b"platform-bytes"
+        data = {"name": "p.bin", "sha256": hashlib.sha256(payload).hexdigest()}
+        if typ == "data":
+            data["data"] = payload
+        elif typ == "url":
+            data["url"] = "https://files.example/p.bin"
+        else:
+            return self.make_error(retcode=10004, message="unsupported param")
+        return self.make_response(data=data)
 
     async def start(self) -> None:
         pass
@@ -85,23 +93,30 @@ def stub():
 
 
 class _StubClient:
-    """离线桩 HTTP 客户端（记录调用，返回固定字节）"""
+    """离线桩 HTTP 客户端（记录调用，按状态序列返回固定字节）"""
 
-    def __init__(self, payload: bytes = b"downloaded", status: int = 200):
+    def __init__(self, payload: bytes = b"downloaded", statuses: list[int] | None = None):
         self.payload = payload
-        self.status = status
+        self.statuses = list(statuses or [200])
         self.urls: list[str] = []
 
     async def get(self, url, **kwargs):
         self.urls.append(url)
-        payload, status = self.payload, self.status
+        if len(self.statuses) > 1:
+            status = self.statuses.pop(0)
+        else:
+            status = self.statuses[0]
+        payload = self.payload
 
         class _Resp:
-            async def read(self):
-                return payload
+            def __init__(self, status: int, payload: bytes):
+                self.status = status
+                self._payload = payload
 
-        _Resp.status = status
-        return _Resp()
+            async def read(self):
+                return self._payload
+
+        return _Resp(status, payload)
 
 
 def _event(*segments) -> Event:
@@ -123,251 +138,12 @@ def _seg(seg_type: str, **data) -> dict:
     return {"type": seg_type, "data": data}
 
 
-class TestEpSegments:
-    async def test_ep_id_data(self, file_cfg, stub):
-        payload = b"ep-payload"
-        fid = await file_manager.store(type="data", name="e.bin", data=payload)
-        event = _event(_seg("image", file_id=fid))
-        items = await event.get_file()
-        assert isinstance(items, list) and len(items) == 1
-        item = items[0]
-        assert item["segment_type"] == "image"
-        assert item["file_id"] == fid
-        assert item["data"] == payload
-        assert item["name"] == "e.bin"
-        assert item["sha256"] == hashlib.sha256(payload).hexdigest()
-        assert "error" not in item
-
-    async def test_ep_id_path(self, file_cfg, stub):
-        fid = await file_manager.store(type="data", name="e.bin", data=b"ep-path")
-        event = _event(_seg("file", file_id=fid))
-        item = await event.get_file(type="path", index=0)
-        assert Path(item["path"]).read_bytes() == b"ep-path"
-        assert item["file_id"] == fid
-
-    async def test_ep_id_url_unsupported_is_error(self, file_cfg, stub):
-        fid = await file_manager.store(type="data", name="e.bin", data=b"ep-url")
-        event = _event(_seg("video", file_id=fid))
-        item = await event.get_file(type="url", index=0)
-        assert item["error"]
-        assert "url" not in item
-        assert item["file_id"] == fid
-
-    async def test_ep_id_unknown_is_error(self, file_cfg, stub):
-        event = _event(_seg("image", file_id="ep:" + "a" * 64))
-        item = await event.get_file(index=0)
-        assert item["error"]
+def _ep(payload: bytes) -> str:
+    return "ep:" + hashlib.sha256(payload).hexdigest()
 
 
-class TestPlatformIdSegments:
-    async def test_platform_id_url(self, file_cfg, stub):
-        event = _event(_seg("image", file_id="plat_abc"))
-        item = await event.get_file(type="url", index=0)
-        assert item["url"] == "https://files.example/p.bin"
-        assert item["file_id"] == "plat_abc"
-        assert item["name"] == "p.bin"
-        endpoint, params = stub.calls[-1]
-        assert endpoint == "get_file"
-        assert params["file_id"] == "plat_abc"
-        assert params["type"] == "url"
-
-    async def test_platform_id_data(self, file_cfg, stub):
-        event = _event(_seg("audio", file_id="plat_abc"))
-        item = await event.get_file(index=0)
-        assert item["data"] == b"platform-bytes"
-        assert item["sha256"] == hashlib.sha256(b"platform-bytes").hexdigest()
-        assert item["file_id"] == "plat_abc"  # pin 默认关闭，不改写 id
-
-    async def test_platform_id_10002_is_error_not_raise(self, file_cfg, stub):
-        event = _event(_seg("file", file_id="plat_unsupported"))
-        item = await event.get_file(index=0)
-        assert item["error"]
-        assert item["file_id"] == "plat_unsupported"
-        assert "data" not in item
-
-    async def test_platform_id_adapter_missing_is_error(self, file_cfg):
-        event = _event(_seg("image", file_id="plat_abc"))
-        item = await event.get_file(index=0)
-        assert item["error"]
-
-
-class TestUrlSegments:
-    async def test_url_type_url_no_io(self, file_cfg, stub, monkeypatch):
-        client = _StubClient()
-        monkeypatch.setattr("ErisPulse.Core.client", client)
-        event = _event(_seg("image", file="https://example.com/a.png"))
-        item = await event.get_file(type="url", index=0)
-        assert item["url"] == "https://example.com/a.png"
-        assert client.urls == []
-        assert stub.calls == []
-        assert item["file_id"] == ""
-
-    async def test_url_type_data_downloads_via_client(self, file_cfg, stub, monkeypatch):
-        client = _StubClient(payload=b"url-bytes")
-        monkeypatch.setattr("ErisPulse.Core.client", client)
-        event = _event(_seg("image", file="https://example.com/a.png"))
-        item = await event.get_file(index=0)
-        assert item["data"] == b"url-bytes"
-        assert item["sha256"] == hashlib.sha256(b"url-bytes").hexdigest()
-        assert client.urls == ["https://example.com/a.png"]
-        assert item["file_id"] == ""  # pin 默认关闭，不落盘
-
-    async def test_url_type_path_stores_and_returns_path(self, file_cfg, stub, monkeypatch):
-        client = _StubClient(payload=b"url-to-path")
-        monkeypatch.setattr("ErisPulse.Core.client", client)
-        event = _event(_seg("file", file="https://example.com/f.bin", name="f.bin"))
-        item = await event.get_file(type="path", index=0)
-        assert Path(item["path"]).read_bytes() == b"url-to-path"
-        assert item["file_id"].startswith("ep:")
-
-    async def test_url_download_http_error_is_error(self, file_cfg, stub, monkeypatch):
-        client = _StubClient(payload=b"", status=404)
-        monkeypatch.setattr("ErisPulse.Core.client", client)
-        event = _event(_seg("image", file="https://example.com/404"))
-        item = await event.get_file(index=0)
-        assert item["error"]
-        assert "data" not in item
-
-
-class TestBytesSegments:
-    async def test_bytes_data(self, file_cfg, stub):
-        event = _event(_seg("file", file=b"inline-bytes", name="i.bin"))
-        item = await event.get_file(index=0)
-        assert item["data"] == b"inline-bytes"
-        assert item["name"] == "i.bin"
-        assert item["sha256"] == hashlib.sha256(b"inline-bytes").hexdigest()
-        assert item["file_id"] == ""
-
-    async def test_bytes_path_stores(self, file_cfg, stub):
-        event = _event(_seg("file", file=b"bytes-to-path"))
-        item = await event.get_file(type="path", index=0)
-        assert Path(item["path"]).read_bytes() == b"bytes-to-path"
-        assert item["file_id"].startswith("ep:")
-
-    async def test_bytes_url_unsupported_is_error(self, file_cfg, stub):
-        event = _event(_seg("image", file=b"no-url"))
-        item = await event.get_file(type="url", index=0)
-        assert item["error"]
-        assert "url" not in item
-
-
-class TestPathSegments:
-    async def test_path_data_reads_bytes(self, file_cfg, stub, tmp_path):
-        src = tmp_path / "local.bin"
-        src.write_bytes(b"local-bytes")
-        event = _event(_seg("file", file=str(src)))
-        item = await event.get_file(index=0)
-        assert item["data"] == b"local-bytes"
-        assert item["sha256"] == hashlib.sha256(b"local-bytes").hexdigest()
-        assert item["file_id"] == ""
-
-    async def test_path_path_returns_path(self, file_cfg, stub, tmp_path):
-        src = tmp_path / "local.bin"
-        src.write_bytes(b"x")
-        event = _event(_seg("video", file=str(src)))
-        item = await event.get_file(type="path", index=0)
-        assert item["path"] == str(src)
-
-    async def test_path_url_unsupported_is_error(self, file_cfg, stub, tmp_path):
-        src = tmp_path / "local.bin"
-        src.write_bytes(b"x")
-        event = _event(_seg("file", file=str(src)))
-        item = await event.get_file(type="url", index=0)
-        assert item["error"]
-
-    async def test_path_missing_data_is_error(self, file_cfg, stub, tmp_path):
-        event = _event(_seg("file", file=str(tmp_path / "nope.bin")))
-        item = await event.get_file(index=0)
-        assert item["error"]
-
-
-class TestInboundPin:
-    async def test_pin_on_bytes_mints_ep_id(self, file_cfg, stub):
-        file_cfg["inbound_pin"] = True
-        payload = b"pin-me"
-        event = _event(_seg("image", file=payload))
-        item = await event.get_file(index=0)
-        assert item["data"] == payload
-        assert item["file_id"] == "ep:" + hashlib.sha256(payload).hexdigest()
-        resolved = await file_manager.resolve(item["file_id"], "data")
-        assert resolved["data"] == payload
-
-    async def test_pin_off_no_store(self, file_cfg, stub):
-        event = _event(_seg("image", file=b"no-pin"))
-        item = await event.get_file(index=0)
-        assert item["file_id"] == ""
-        assert not Path(file_cfg["dir"]).exists() or not any(
-            p.suffix != ".json" for p in Path(file_cfg["dir"]).iterdir()
-        )
-
-    async def test_pin_on_platform_id_rewrites_to_ep(self, file_cfg, stub):
-        file_cfg["inbound_pin"] = True
-        event = _event(_seg("audio", file_id="plat_abc"))
-        item = await event.get_file(index=0)
-        assert item["data"] == b"platform-bytes"
-        assert item["file_id"] == "ep:" + hashlib.sha256(b"platform-bytes").hexdigest()
-
-    async def test_pin_on_url_data_mints_ep_id(self, file_cfg, stub, monkeypatch):
-        file_cfg["inbound_pin"] = True
-        monkeypatch.setattr("ErisPulse.Core.client", _StubClient(payload=b"url-pin"))
-        event = _event(_seg("image", file="https://example.com/p.png"))
-        item = await event.get_file(index=0)
-        assert item["file_id"] == "ep:" + hashlib.sha256(b"url-pin").hexdigest()
-
-    async def test_pin_store_failure_keeps_item(self, file_cfg, stub, monkeypatch):
-        file_cfg["inbound_pin"] = True
-
-        async def _boom(**kwargs):
-            raise FileError("store down")
-
-        monkeypatch.setattr(file_manager, "store", _boom)
-        event = _event(_seg("image", file=b"survivor"))
-        item = await event.get_file(index=0)
-        assert item["data"] == b"survivor"
-        assert item["file_id"] == ""
-        assert "error" not in item
-
-
-class TestBatchAndIndex:
-    async def test_empty_event(self, file_cfg, stub):
-        event = _event({"type": "text", "data": {"text": "hi"}})
-        assert await event.get_file() == []
-        assert await event.get_file(index=0) is None
-
-    async def test_index_out_of_range(self, file_cfg, stub):
-        event = _event(_seg("image", file=b"a"))
-        assert await event.get_file(index=1) is None
-        assert await event.get_file(index=-1) is None
-
-    async def test_index_returns_single_dict(self, file_cfg, stub):
-        event = _event(_seg("image", file=b"a"), _seg("file", file=b"b"))
-        item = await event.get_file(index=1)
-        assert isinstance(item, dict)
-        assert item["data"] == b"b"
-        assert item["segment_type"] == "file"
-
-    async def test_single_failure_does_not_break_batch(self, file_cfg, stub):
-        event = _event(
-            _seg("image", file_id="plat_unsupported"),
-            _seg("file", file=b"good"),
-            _seg("audio", file_id="ep:" + "b" * 64),
-        )
-        items = await event.get_file()
-        assert len(items) == 3
-        assert items[0]["error"]
-        assert items[1]["data"] == b"good"
-        assert "error" not in items[1]
-        assert items[2]["error"]
-
-    async def test_segment_without_source_is_error(self, file_cfg, stub):
-        event = _event(_seg("image"))
-        item = await event.get_file(index=0)
-        assert item["error"]
-
-    async def test_unknown_type_raises(self, file_cfg, stub):
-        event = _event(_seg("image", file=b"a"))
-        with pytest.raises(ValueError):
-            await event.get_file(type="bogus")
+def _item_keys() -> set[str]:
+    return {"segment_type", "name", "file_id", "source_file_id", "sha256", "size"}
 
 
 class TestFilesProperty:
@@ -383,7 +159,300 @@ class TestFilesProperty:
         assert _event().files == []
         assert _event({"type": "text", "data": {"text": "x"}}).files == []
 
-    def test_files_covers_four_media_types(self, file_cfg, stub):
-        segs = [_seg(t, file=b"x") for t in ("image", "audio", "video", "file")]
-        event = _event(*segs)
-        assert event.files == segs
+
+class TestGetFiles:
+    async def test_ep_source_data(self, file_cfg, stub):
+        payload = b"ep-payload"
+        fid = await file_manager.store(type="data", name="e.bin", data=payload)
+        items = await _event(_seg("image", file_id=fid)).get_files()
+        assert len(items) == 1
+        item = items[0]
+        assert item["segment_type"] == "image"
+        assert item["name"] == "e.bin"
+        assert item["file_id"] == fid
+        assert item["source_file_id"] == ""
+        assert item["sha256"] == hashlib.sha256(payload).hexdigest()
+        assert item["size"] == len(payload)
+        assert item["data"] == payload
+        assert "error" not in item
+
+    async def test_bytes_source_mints_ep(self, file_cfg, stub):
+        item = (await _event(_seg("file", file=b"inline-bytes", name="i.bin")).get_files())[0]
+        assert item["file_id"] == _ep(b"inline-bytes")
+        assert item["source_file_id"] == ""
+        assert item["data"] == b"inline-bytes"
+        assert item["size"] == len(b"inline-bytes")
+        assert item["sha256"] == hashlib.sha256(b"inline-bytes").hexdigest()
+        assert item["name"] == "i.bin"
+
+    async def test_url_source_data(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"url-bytes")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        item = (await _event(_seg("image", file="https://example.com/a.png")).get_files())[0]
+        assert item["data"] == b"url-bytes"
+        assert item["file_id"] == _ep(b"url-bytes")
+        assert item["size"] == len(b"url-bytes")
+        assert client.urls == ["https://example.com/a.png"]
+
+    async def test_path_source_data(self, file_cfg, stub, tmp_path):
+        src = tmp_path / "local.bin"
+        src.write_bytes(b"local-bytes")
+        item = (await _event(_seg("file", file=str(src))).get_files())[0]
+        assert item["data"] == b"local-bytes"
+        assert item["file_id"] == _ep(b"local-bytes")
+        assert item["name"] == "local.bin"
+
+    async def test_platform_source_data(self, file_cfg, stub):
+        item = (await _event(_seg("audio", file_id="plat_abc")).get_files())[0]
+        assert item["data"] == b"platform-bytes"
+        assert item["file_id"] == _ep(b"platform-bytes")
+        assert item["source_file_id"] == "plat_abc"
+        assert item["name"] == "p.bin"
+        types = [params.get("type") for _, params in stub.calls]
+        assert types == ["data"]
+
+    async def test_empty_event(self, file_cfg, stub):
+        event = _event(_seg("text", text="hi"))
+        assert await event.get_files() == []
+        assert await event.get_file() is None
+
+    async def test_unknown_type_raises(self, file_cfg, stub):
+        event = _event(_seg("image", file=b"a"))
+        with pytest.raises(ValueError):
+            await event.get_files(type="bogus")
+        with pytest.raises(ValueError):
+            await event.get_file(type="bogus")
+
+
+class TestGetFile:
+    async def test_get_file_returns_first(self, file_cfg, stub):
+        event = _event(_seg("image", file=b"first"), _seg("file", file=b"second"))
+        first = await event.get_file()
+        assert first is not None
+        assert first["data"] == b"first"
+        assert first["segment_type"] == "image"
+
+    async def test_get_file_none_without_media(self, file_cfg, stub):
+        assert await _event().get_file() is None
+
+
+class TestPathPayload:
+    async def test_url_source_path(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"url-to-path")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(_seg("file", file="https://example.com/f.bin", name="f.bin"))
+        item = (await event.get_files(type="path"))[0]
+        assert Path(item["path"]).read_bytes() == b"url-to-path"
+        assert item["file_id"] == _ep(b"url-to-path")
+        assert item["size"] == len(b"url-to-path")
+        assert "data" not in item and "url" not in item
+
+    async def test_platform_id_path_from_data_resolution(self, file_cfg, stub):
+        item = (await _event(_seg("video", file_id="plat_abc")).get_files(type="path"))[0]
+        assert Path(item["path"]).read_bytes() == b"platform-bytes"
+        assert item["source_file_id"] == "plat_abc"
+        types = [params.get("type") for _, params in stub.calls]
+        assert types == ["data"]
+
+    async def test_ep_source_path(self, file_cfg, stub):
+        fid = await file_manager.store(type="data", name="e.bin", data=b"ep-path")
+        item = (await _event(_seg("file", file_id=fid)).get_files(type="path"))[0]
+        assert Path(item["path"]).read_bytes() == b"ep-path"
+        assert item["file_id"] == fid
+
+
+class TestUrlPayload:
+    async def test_url_source_url(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"u")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(_seg("image", file="https://example.com/a.png"))
+        item = (await event.get_files(type="url"))[0]
+        assert item["url"] == "https://example.com/a.png"
+        assert item["file_id"] == _ep(b"u")
+        assert "data" not in item
+
+    async def test_platform_id_url_from_adapter_once(self, file_cfg, stub):
+        event = _event(_seg("image", file_id="plat_abc"))
+        item = (await event.get_files(type="url"))[0]
+        assert item["url"] == "https://files.example/p.bin"
+        assert item["file_id"].startswith("ep:")
+        assert item["source_file_id"] == "plat_abc"
+        await event.get_files(type="url")
+        url_calls = [
+            params
+            for endpoint, params in stub.calls
+            if endpoint == "get_file" and params.get("type") == "url"
+        ]
+        assert len(url_calls) == 1
+
+    async def test_platform_url_only_adapter_falls_back_to_url_transfer(
+        self, file_cfg, stub, monkeypatch
+    ):
+        client = _StubClient(payload=b"from-url")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(_seg("image", file_id="plat_url_only"))
+        item = (await event.get_files(type="url"))[0]
+        assert item["url"] == "https://files.example/u.bin"
+        assert item["file_id"] == _ep(b"from-url")
+        assert client.urls == ["https://files.example/u.bin"]
+
+    async def test_bytes_source_url_is_error(self, file_cfg, stub):
+        item = (await _event(_seg("image", file=b"no-url")).get_files(type="url"))[0]
+        assert item["error"]
+        assert "url" not in item
+        assert item["file_id"] == _ep(b"no-url")
+
+    async def test_ep_source_url_is_error(self, file_cfg, stub):
+        fid = await file_manager.store(type="data", name="e.bin", data=b"ep-url")
+        item = (await _event(_seg("video", file_id=fid)).get_files(type="url"))[0]
+        assert item["error"]
+        assert "url" not in item
+        assert item["file_id"] == fid
+
+
+class TestRefPayload:
+    async def test_ref_carries_no_payload(self, file_cfg, stub):
+        event = _event(_seg("image", file=b"ref-bytes", name="r.bin"))
+        item = (await event.get_files(type="ref"))[0]
+        assert "data" not in item and "path" not in item and "url" not in item
+        assert item["file_id"] == _ep(b"ref-bytes")
+        assert item["name"] == "r.bin"
+        assert item["sha256"] == hashlib.sha256(b"ref-bytes").hexdigest()
+        assert item["size"] == len(b"ref-bytes")
+        assert "error" not in item
+
+    async def test_ref_platform_source_id(self, file_cfg, stub):
+        item = (await _event(_seg("audio", file_id="plat_abc")).get_files(type="ref"))[0]
+        assert item["source_file_id"] == "plat_abc"
+        assert item["file_id"] == _ep(b"platform-bytes")
+
+    async def test_item_keys_always_present(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"k")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(
+            _seg("image", file=b"a"),
+            _seg("audio", file_id="plat_abc"),
+            _seg("video", file="https://example.com/v.mp4"),
+        )
+        items = await event.get_files(type="ref")
+        assert len(items) == 3
+        for item in items:
+            assert _item_keys() <= set(item)
+            assert item["file_id"].startswith("ep:")
+            assert item["sha256"]
+            assert item["size"] > 0
+            assert "error" not in item
+
+
+class TestCache:
+    async def test_repeated_calls_do_not_redownload(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"cache")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(_seg("image", file="https://example.com/c.png"))
+        await event.get_files()
+        await event.get_files(type="path")
+        await event.get_file()
+        assert client.urls == ["https://example.com/c.png"]
+
+    async def test_platform_calls_cached(self, file_cfg, stub):
+        event = _event(_seg("audio", file_id="plat_abc"))
+        await event.get_files()
+        await event.get_files(type="data")
+        assert len([1 for endpoint, _ in stub.calls if endpoint == "get_file"]) == 1
+
+
+class TestInboundPrefetch:
+    async def test_prefetch_shares_future_between_calls(self, file_cfg, stub, monkeypatch):
+        file_cfg["inbound_pin"] = True
+        client = _StubClient(payload=b"prefetch")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(_seg("image", file="https://example.com/p.png"))
+        assert event._file_prefetch is not None
+        first, second = await asyncio.gather(event.get_files(), event.get_files())
+        assert client.urls == ["https://example.com/p.png"]
+        assert first[0]["data"] == b"prefetch"
+        assert second[0]["file_id"] == first[0]["file_id"]
+
+    async def test_prefetch_failure_retried_on_consumption(
+        self, file_cfg, stub, monkeypatch
+    ):
+        file_cfg["inbound_pin"] = True
+        client = _StubClient(payload=b"retry", statuses=[404, 200])
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(_seg("image", file="https://example.com/r.png"))
+        item = (await event.get_files())[0]
+        assert item["data"] == b"retry"
+        assert len(client.urls) == 2
+
+    async def test_prefetch_failure_retried_only_once(self, file_cfg, stub, monkeypatch):
+        file_cfg["inbound_pin"] = True
+        client = _StubClient(payload=b"", statuses=[404])
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(_seg("image", file="https://example.com/r.png"))
+        first = (await event.get_files())[0]
+        second = (await event.get_files())[0]
+        assert first["error"] and second["error"]
+        assert len(client.urls) == 2
+
+    async def test_prefetch_off_no_io_at_construction(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"lazy")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(_seg("image", file="https://example.com/o.png"))
+        assert event._file_prefetch is None
+        assert client.urls == []
+        item = (await event.get_files())[0]
+        assert item["data"] == b"lazy"
+        assert client.urls == ["https://example.com/o.png"]
+
+    def test_prefetch_skipped_without_running_loop(self, file_cfg, monkeypatch):
+        file_cfg["inbound_pin"] = True
+        client = _StubClient(payload=b"no-loop")
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        event = _event(_seg("image", file="https://example.com/n.png"))
+        assert event._file_prefetch is None
+        assert client.urls == []
+
+
+class TestFailures:
+    async def test_single_failure_does_not_break_batch(self, file_cfg, stub):
+        event = _event(
+            _seg("image", file_id="plat_unsupported"),
+            _seg("file", file=b"good"),
+            _seg("audio", file_id="ep:" + "b" * 64),
+        )
+        items = await event.get_files()
+        assert len(items) == 3
+        assert items[0]["error"]
+        assert items[1]["data"] == b"good"
+        assert "error" not in items[1]
+        assert items[2]["error"]
+        for item in items:
+            assert _item_keys() <= set(item)
+
+    async def test_platform_10002_marks_error(self, file_cfg, stub):
+        item = (await _event(_seg("file", file_id="plat_unsupported")).get_files())[0]
+        assert item["error"]
+        assert item["source_file_id"] == "plat_unsupported"
+        assert "data" not in item
+
+    async def test_segment_without_source_is_error(self, file_cfg, stub):
+        item = (await _event(_seg("image")).get_files())[0]
+        assert item["error"]
+        assert item["file_id"] == ""
+
+    async def test_adapter_missing_is_error(self, file_cfg):
+        item = (await _event(_seg("image", file_id="plat_abc")).get_files())[0]
+        assert item["error"]
+
+    async def test_http_error_is_error(self, file_cfg, stub, monkeypatch):
+        client = _StubClient(payload=b"", statuses=[404])
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+        item = (await _event(_seg("image", file="https://example.com/404")).get_files())[0]
+        assert item["error"]
+        assert "data" not in item
+
+    async def test_missing_local_path_is_error(self, file_cfg, stub, tmp_path):
+        item = (
+            await _event(_seg("file", file=str(tmp_path / "nope.bin"))).get_files()
+        )[0]
+        assert item["error"]
