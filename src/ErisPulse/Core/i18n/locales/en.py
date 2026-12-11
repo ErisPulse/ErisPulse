@@ -465,7 +465,7 @@ TRANSLATIONS = {
     "core.file.cfg.dir": "local backend storage directory (content-addressed sha256 dedup; relative to project root)",
     "core.file.cfg.quota_mb": "storage quota in MB (0 = unlimited; least-recently-accessed files evicted when exceeded)",
     "core.file.cfg.ttl_hours": "file time-to-live in hours since last access (0 = never expires; lazy cleanup)",
-    "core.file.cfg.inbound_pin": "pin inbound file resources (declared only; pinning not implemented in this phase)",
+    "core.file.cfg.inbound_pin": "pin inbound file resources (event.get_file stores resolved bytes into the framework file backend and mints an ep: file_id; off by default, resolve on demand without persisting)",
     "core.file.disabled": "framework default file backend is disabled (ErisPulse.file.enabled = false)",
     "core.file.action_unsupported": "adapter declares no native file capability; action {action} unavailable",
     "core.file.backend_unknown": "file backend {backend} is not registered (available: {available})",

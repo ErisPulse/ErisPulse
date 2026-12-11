@@ -77,7 +77,7 @@
 > 开发版
 
 **版本摘要**
-本版本落地「升级后自动热重载」：框架对已加载模块 / 适配器的来源发行版做文件签名轮询，pip 升级或修改包文件后自动重载对应组件——升级即生效，无需重启或手动 reload。MySQL / PostgreSQL 存储后端剥离为独立官方包（SQLite 仍内置，extras 兼容入口保留）。OneBot12 文件模型框架默认可用：无原生文件能力的适配器零配置完成文件收 / 取闭环。
+本版本落地「升级后自动热重载」：框架对已加载模块 / 适配器的来源发行版做文件签名轮询，pip 升级或修改包文件后自动重载对应组件——升级即生效，无需重启或手动 reload。MySQL / PostgreSQL 存储后端剥离为独立官方包（SQLite 仍内置，extras 兼容入口保留）。OneBot12 文件模型框架默认可用：文件收 / 取闭环零配置，事件附件经 `await event.get_file()` 直取。
 
 **升级建议**
 - dev 版，建议开发环境先行验证
@@ -108,7 +108,7 @@
   - `收件箱` 入站消息的 OneBot12 原生消息段随记录保存（`meta.message`）：媒体段以 `file_id` 引用资源，平台扩展段原样保留，二进制载荷不入库
   - `CLI` 外部命令扩展：entry-points 组 `erispulse.cli.commands`，外部包声明 `Command` 子类安装后自动注册为 `epsdk` 子命令（内置命令发现保留）
   - `运行时` 统一驱动层：`Core/drivers.py` 按类目组织的驱动注册表 + `finders/driver.py` `DriverFinder(category)` + `loaders/driver.py` `DriverLoader`；存储注册表收敛为注册表类目视图（`erispulse.driver.<类目>`），门面 `sdk.drivers`
-  - `文件` OneBot12 文件模型框架默认可用：适配器无原生文件能力时 upload_file / get_file 由框架本地文件后端兜底（内容寻址去重、配额上限 + TTL 过期清理、原子写），签发 `ep:` 前缀 file_id 且跨适配器可解析；原生实现返回成功则照旧透传；发送媒体段（Image / Voice / Video / File）的 `ep:` 源经框架文件映射归一为本地资源，上传与平台媒体语义归适配器；新增 `sdk.file` 门面、`[ErisPulse.file]` 配置节；分片上传 / 下载同口径 10002 兜底（会话缓冲、偏移连续性与总大小校验、SHA256 校验后内容寻址存储）
+  - `文件` OneBot12 文件模型框架默认可用：适配器无原生文件能力时 upload_file / get_file 由框架本地文件后端兜底（内容寻址去重、配额上限 + TTL 过期清理、原子写），签发 `ep:` 前缀 file_id 且跨适配器可解析；原生实现返回成功则照旧透传；发送媒体段（Image / Voice / Video / File）的 `ep:` 源经框架文件映射归一为本地资源，上传与平台媒体语义归适配器；新增 `sdk.file` 门面、`[ErisPulse.file]` 配置节；事件附件直取 `await event.get_file()`（ep: / 平台 id / url / bytes / path 段按 data / path / url 自动解析，单段失败以 error 留痕不炸整批）与 `event.files` 原始媒体段引用；`inbound_pin` 开启时解析出的字节内容自动钉住为 `ep:` 资源（默认关闭，按需解析不落盘）；分片上传 / 下载同口径 10002 兜底（会话缓冲、偏移连续性与总大小校验、SHA256 校验后内容寻址存储）
 
 ### 变更
 
