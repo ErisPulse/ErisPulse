@@ -112,7 +112,7 @@
   - `事件台账` 新增 `sdk.records`：适配器 API 调用（新增 `api.call` 生命周期事件，成功 / 失败 / 作用域拒绝均覆盖）、入站非消息事件、连接状态（适配器与 Bot 上下线、WebSocket 连接断开）统一落库到独立表，可按类别 / 平台 / 链路 ID / 时间窗查询；参数与详情以有界脱敏摘要入库（敏感键掩码），meta 心跳类事件默认不归档
   - `收件箱` 入站消息的 OneBot12 原生消息段随记录保存（`meta.message`）：媒体段以 `file_id` 引用资源，平台扩展段原样保留，二进制载荷不入库
   - `CLI` 外部命令扩展：entry-points 组 `erispulse.cli.commands`，外部包声明 `Command` 子类安装后自动注册为 `epsdk` 子命令（内置命令发现保留）；注册前校验 `min_sdk_version` 声明，不满足时明确报错并跳过，未声明放行
-  - `运行时` 统一驱动层：`Core/drivers.py` 按类目组织的驱动注册表 + `finders/driver.py` `DriverFinder(category)` + `loaders/driver.py` `DriverLoader`；存储注册表收敛为注册表类目视图（`erispulse.driver.<类目>`），门面 `sdk.drivers`；驱动加载期校验 `min_sdk_version` 声明（与模块 / 适配器同口径），不满足时明确报错、撤销导入期自注册并跳过
+  - `运行时` 统一驱动层：`Core/drivers.py` 按类目组织的驱动注册表（`DriverRegistry.discover(category, legacy_groups)` 承担加载编排，支持 `python_executable` 跨环境发现）+ `finders/driver.py` `DriverFinder(category)`；`loaders/driver.py` `DriverLoader` 为委托 `discover` 的兼容门面；存储注册表收敛为注册表类目视图（`erispulse.driver.<类目>`），门面 `sdk.drivers`；驱动加载期校验 `min_sdk_version` 声明（与模块 / 适配器同口径），不满足时明确报错、撤销导入期自注册并跳过
   - `文件` OneBot12 文件模型框架默认可用：适配器无原生文件能力时 upload_file / get_file 由框架本地文件后端兜底（内容寻址去重、配额上限 + TTL 过期清理、原子写），签发 `ep:` 前缀 file_id 且跨适配器可解析；原生实现返回成功则照旧透传；发送媒体段（Image / Voice / Video / File）的 `ep:` 源经框架文件映射归一为本地资源，上传与平台媒体语义归适配器；新增 `sdk.file` 门面、`[ErisPulse.file]` 配置节；事件附件直取三件套 `event.files`（原始媒体段引用，零 I/O）/ `await event.get_files()`（逐段解析全部媒体段）/ `await event.get_file()`（返回首个，无媒体段为 None）：各段解析为 `ep:` 规范资源，返回项恒含 `segment_type` / `name` / `file_id` / `source_file_id`（平台原始 id）/ `sha256` / `size`，`type` 取 `data` / `path` / `url` / `ref` 附对应载荷，平台 id 解析失败时回退段内自带 URL，单段失败以 `error` 留痕不炸整批，同事件实例结果缓存不重复下载；`inbound_pin` 开启时改为入站媒体到达预取（事件构造即后台解析落盘，默认关闭，消费时按需解析）；单文件大小上限默认 64 MB（0 = 不限，超限拒绝存储）；分片上传 / 下载同口径 10002 兜底（会话缓冲、偏移连续性与总大小校验、SHA256 校验后内容寻址存储）
 
 ### 变更
@@ -121,6 +121,7 @@
   - `存储` MySQL / PostgreSQL 后端剥离为独立包 ErisPulse-Storage-MySQL / ErisPulse-Storage-Postgres（entry-points 自动发现，驱动依赖随包声明），SQLite 仍内置；`ErisPulse[mysql]` / `[postgres]` extras 保留为兼容入口，旧导入路径 `ErisPulse.Core.storage.mysql` / `postgres` 保留兼容垫片；后端包未安装时明确报错并附安装指引，不静默回落 SQLite，报错的可用后端列表按注册表动态生成
   - `存储` 驱动入口点组规范为 `erispulse.driver.storage`（驱动层命名：第二字段 driver、第三字段类目），旧组 `erispulse.storage.backends` 兼容扫描，已发布后端包无需改动
   - `存储` `config.full.example` 的存储后端段由各后端声明生成，字段注释跟随界面语言，并补齐此前缺失的 MySQL 字符集与连接池参数
+  - `运行时` 版本解析比较与组件 `min_sdk_version` 闸门的唯一实现收拢至 `Core/version.py`（解析比较）与 `Core/component_gate.py`（闸门，加载器、驱动注册表、CLI 外部命令发现与本地插件加载共用）；原 `runtime/version.py`、`loaders/bases/loader.py` 的同名符号路径保留兼容再导出
 
 ### 修复
 
