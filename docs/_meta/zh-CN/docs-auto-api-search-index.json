@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2730,
+  "total_keywords": 2734,
   "keywords": {
     "ErisPulse API 文档": [
       {
@@ -650,10 +650,18 @@
         "title": "[ErisPulse.Core.client](ErisPulse/Core/client.md)"
       }
     ],
-    "[ErisPulse.Core.config](ErisPulse/Core/config.md)": [
+    "[ErisPulse.Core.component_gate](ErisPulse/Core/component_gate.md)": [
       {
         "document": "api-reference/auto_api/README.md",
         "line": 432,
+        "level": 3,
+        "title": "[ErisPulse.Core.component_gate](ErisPulse/Core/component_gate.md)"
+      }
+    ],
+    "[ErisPulse.Core.config](ErisPulse/Core/config.md)": [
+      {
+        "document": "api-reference/auto_api/README.md",
+        "line": 437,
         "level": 3,
         "title": "[ErisPulse.Core.config](ErisPulse/Core/config.md)"
       }
@@ -661,7 +669,7 @@
     "[ErisPulse.Core.connections](ErisPulse/Core/connections.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 437,
+        "line": 442,
         "level": 3,
         "title": "[ErisPulse.Core.connections](ErisPulse/Core/connections.md)"
       }
@@ -669,7 +677,7 @@
     "[ErisPulse.Core.constants](ErisPulse/Core/constants.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 442,
+        "line": 447,
         "level": 3,
         "title": "[ErisPulse.Core.constants](ErisPulse/Core/constants.md)"
       }
@@ -677,7 +685,7 @@
     "[ErisPulse.Core.di](ErisPulse/Core/di.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 447,
+        "line": 452,
         "level": 3,
         "title": "[ErisPulse.Core.di](ErisPulse/Core/di.md)"
       }
@@ -685,7 +693,7 @@
     "[ErisPulse.Core.drivers](ErisPulse/Core/drivers.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 452,
+        "line": 457,
         "level": 3,
         "title": "[ErisPulse.Core.drivers](ErisPulse/Core/drivers.md)"
       }
@@ -693,7 +701,7 @@
     "[ErisPulse.Core.file](ErisPulse/Core/file.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 457,
+        "line": 462,
         "level": 3,
         "title": "[ErisPulse.Core.file](ErisPulse/Core/file.md)"
       }
@@ -701,7 +709,7 @@
     "[ErisPulse.Core.i18n.__init__](ErisPulse/Core/i18n/__init__.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 462,
+        "line": 467,
         "level": 3,
         "title": "[ErisPulse.Core.i18n.__init__](ErisPulse/Core/i18n/__init__.md)"
       }
@@ -709,7 +717,7 @@
     "[ErisPulse.Core.i18n.constants](ErisPulse/Core/i18n/constants.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 467,
+        "line": 472,
         "level": 3,
         "title": "[ErisPulse.Core.i18n.constants](ErisPulse/Core/i18n/constants.md)"
       }
@@ -717,7 +725,7 @@
     "[ErisPulse.Core.i18n.locales.__init__](ErisPulse/Core/i18n/locales/__init__.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 472,
+        "line": 477,
         "level": 3,
         "title": "[ErisPulse.Core.i18n.locales.__init__](ErisPulse/Core/i18n/locales/__init__.md)"
       }
@@ -725,7 +733,7 @@
     "[ErisPulse.Core.i18n.locales.en](ErisPulse/Core/i18n/locales/en.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 477,
+        "line": 482,
         "level": 3,
         "title": "[ErisPulse.Core.i18n.locales.en](ErisPulse/Core/i18n/locales/en.md)"
       }
@@ -733,7 +741,7 @@
     "[ErisPulse.Core.i18n.locales.ja](ErisPulse/Core/i18n/locales/ja.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 482,
+        "line": 487,
         "level": 3,
         "title": "[ErisPulse.Core.i18n.locales.ja](ErisPulse/Core/i18n/locales/ja.md)"
       }
@@ -741,7 +749,7 @@
     "[ErisPulse.Core.i18n.locales.ru](ErisPulse/Core/i18n/locales/ru.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 487,
+        "line": 492,
         "level": 3,
         "title": "[ErisPulse.Core.i18n.locales.ru](ErisPulse/Core/i18n/locales/ru.md)"
       }
@@ -749,7 +757,7 @@
     "[ErisPulse.Core.i18n.locales.zh_cn](ErisPulse/Core/i18n/locales/zh_cn.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 492,
+        "line": 497,
         "level": 3,
         "title": "[ErisPulse.Core.i18n.locales.zh_cn](ErisPulse/Core/i18n/locales/zh_cn.md)"
       }
@@ -757,7 +765,7 @@
     "[ErisPulse.Core.i18n.locales.zh_tw](ErisPulse/Core/i18n/locales/zh_tw.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 497,
+        "line": 502,
         "level": 3,
         "title": "[ErisPulse.Core.i18n.locales.zh_tw](ErisPulse/Core/i18n/locales/zh_tw.md)"
       }
@@ -765,7 +773,7 @@
     "[ErisPulse.Core.lifecycle](ErisPulse/Core/lifecycle.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 502,
+        "line": 507,
         "level": 3,
         "title": "[ErisPulse.Core.lifecycle](ErisPulse/Core/lifecycle.md)"
       }
@@ -773,7 +781,7 @@
     "[ErisPulse.Core.logger](ErisPulse/Core/logger.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 507,
+        "line": 512,
         "level": 3,
         "title": "[ErisPulse.Core.logger](ErisPulse/Core/logger.md)"
       }
@@ -781,7 +789,7 @@
     "[ErisPulse.Core.master](ErisPulse/Core/master.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 512,
+        "line": 517,
         "level": 3,
         "title": "[ErisPulse.Core.master](ErisPulse/Core/master.md)"
       }
@@ -789,7 +797,7 @@
     "[ErisPulse.Core.module](ErisPulse/Core/module.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 517,
+        "line": 522,
         "level": 3,
         "title": "[ErisPulse.Core.module](ErisPulse/Core/module.md)"
       }
@@ -797,7 +805,7 @@
     "[ErisPulse.Core.ownership](ErisPulse/Core/ownership.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 522,
+        "line": 527,
         "level": 3,
         "title": "[ErisPulse.Core.ownership](ErisPulse/Core/ownership.md)"
       }
@@ -805,7 +813,7 @@
     "[ErisPulse.Core.records](ErisPulse/Core/records.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 527,
+        "line": 532,
         "level": 3,
         "title": "[ErisPulse.Core.records](ErisPulse/Core/records.md)"
       }
@@ -813,7 +821,7 @@
     "[ErisPulse.Core.router](ErisPulse/Core/router.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 532,
+        "line": 537,
         "level": 3,
         "title": "[ErisPulse.Core.router](ErisPulse/Core/router.md)"
       }
@@ -821,7 +829,7 @@
     "[ErisPulse.Core.scope](ErisPulse/Core/scope.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 537,
+        "line": 542,
         "level": 3,
         "title": "[ErisPulse.Core.scope](ErisPulse/Core/scope.md)"
       }
@@ -829,7 +837,7 @@
     "[ErisPulse.Core.shadow](ErisPulse/Core/shadow.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 542,
+        "line": 547,
         "level": 3,
         "title": "[ErisPulse.Core.shadow](ErisPulse/Core/shadow.md)"
       }
@@ -837,7 +845,7 @@
     "[ErisPulse.Core.storage.__init__](ErisPulse/Core/storage/__init__.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 547,
+        "line": 552,
         "level": 3,
         "title": "[ErisPulse.Core.storage.__init__](ErisPulse/Core/storage/__init__.md)"
       }
@@ -845,7 +853,7 @@
     "[ErisPulse.Core.storage.mysql](ErisPulse/Core/storage/mysql.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 552,
+        "line": 557,
         "level": 3,
         "title": "[ErisPulse.Core.storage.mysql](ErisPulse/Core/storage/mysql.md)"
       }
@@ -853,7 +861,7 @@
     "[ErisPulse.Core.storage.postgres](ErisPulse/Core/storage/postgres.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 557,
+        "line": 562,
         "level": 3,
         "title": "[ErisPulse.Core.storage.postgres](ErisPulse/Core/storage/postgres.md)"
       }
@@ -861,7 +869,7 @@
     "[ErisPulse.Core.storage.sqlite](ErisPulse/Core/storage/sqlite.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 562,
+        "line": 567,
         "level": 3,
         "title": "[ErisPulse.Core.storage.sqlite](ErisPulse/Core/storage/sqlite.md)"
       }
@@ -869,7 +877,7 @@
     "[ErisPulse.Core.text_match](ErisPulse/Core/text_match.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 567,
+        "line": 572,
         "level": 3,
         "title": "[ErisPulse.Core.text_match](ErisPulse/Core/text_match.md)"
       }
@@ -877,15 +885,23 @@
     "[ErisPulse.Core.transcript](ErisPulse/Core/transcript.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 572,
+        "line": 577,
         "level": 3,
         "title": "[ErisPulse.Core.transcript](ErisPulse/Core/transcript.md)"
+      }
+    ],
+    "[ErisPulse.Core.version](ErisPulse/Core/version.md)": [
+      {
+        "document": "api-reference/auto_api/README.md",
+        "line": 582,
+        "level": 3,
+        "title": "[ErisPulse.Core.version](ErisPulse/Core/version.md)"
       }
     ],
     "[ErisPulse.__init__](ErisPulse/__init__.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 577,
+        "line": 587,
         "level": 3,
         "title": "[ErisPulse.__init__](ErisPulse/__init__.md)"
       }
@@ -893,7 +909,7 @@
     "[ErisPulse.__main__](ErisPulse/__main__.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 582,
+        "line": 592,
         "level": 3,
         "title": "[ErisPulse.__main__](ErisPulse/__main__.md)"
       }
@@ -901,7 +917,7 @@
     "[ErisPulse.finders.__init__](ErisPulse/finders/__init__.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 587,
+        "line": 597,
         "level": 3,
         "title": "[ErisPulse.finders.__init__](ErisPulse/finders/__init__.md)"
       }
@@ -909,7 +925,7 @@
     "[ErisPulse.finders.adapter](ErisPulse/finders/adapter.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 592,
+        "line": 602,
         "level": 3,
         "title": "[ErisPulse.finders.adapter](ErisPulse/finders/adapter.md)"
       }
@@ -917,7 +933,7 @@
     "[ErisPulse.finders.bases.finder](ErisPulse/finders/bases/finder.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 597,
+        "line": 607,
         "level": 3,
         "title": "[ErisPulse.finders.bases.finder](ErisPulse/finders/bases/finder.md)"
       }
@@ -925,7 +941,7 @@
     "[ErisPulse.finders.driver](ErisPulse/finders/driver.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 602,
+        "line": 612,
         "level": 3,
         "title": "[ErisPulse.finders.driver](ErisPulse/finders/driver.md)"
       }
@@ -933,7 +949,7 @@
     "[ErisPulse.finders.module](ErisPulse/finders/module.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 607,
+        "line": 617,
         "level": 3,
         "title": "[ErisPulse.finders.module](ErisPulse/finders/module.md)"
       }
@@ -941,7 +957,7 @@
     "[ErisPulse.loaders.__init__](ErisPulse/loaders/__init__.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 612,
+        "line": 622,
         "level": 3,
         "title": "[ErisPulse.loaders.__init__](ErisPulse/loaders/__init__.md)"
       }
@@ -949,7 +965,7 @@
     "[ErisPulse.loaders._reload_utils](ErisPulse/loaders/_reload_utils.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 617,
+        "line": 627,
         "level": 3,
         "title": "[ErisPulse.loaders._reload_utils](ErisPulse/loaders/_reload_utils.md)"
       }
@@ -957,7 +973,7 @@
     "[ErisPulse.loaders.adapter](ErisPulse/loaders/adapter.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 622,
+        "line": 632,
         "level": 3,
         "title": "[ErisPulse.loaders.adapter](ErisPulse/loaders/adapter.md)"
       }
@@ -965,7 +981,7 @@
     "[ErisPulse.loaders.bases.loader](ErisPulse/loaders/bases/loader.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 627,
+        "line": 637,
         "level": 3,
         "title": "[ErisPulse.loaders.bases.loader](ErisPulse/loaders/bases/loader.md)"
       }
@@ -973,7 +989,7 @@
     "[ErisPulse.loaders.driver](ErisPulse/loaders/driver.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 632,
+        "line": 642,
         "level": 3,
         "title": "[ErisPulse.loaders.driver](ErisPulse/loaders/driver.md)"
       }
@@ -981,7 +997,7 @@
     "[ErisPulse.loaders.module](ErisPulse/loaders/module.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 637,
+        "line": 647,
         "level": 3,
         "title": "[ErisPulse.loaders.module](ErisPulse/loaders/module.md)"
       }
@@ -989,7 +1005,7 @@
     "[ErisPulse.loaders.plugin_folder](ErisPulse/loaders/plugin_folder.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 642,
+        "line": 652,
         "level": 3,
         "title": "[ErisPulse.loaders.plugin_folder](ErisPulse/loaders/plugin_folder.md)"
       }
@@ -997,7 +1013,7 @@
     "[ErisPulse.loaders.strategy](ErisPulse/loaders/strategy.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 647,
+        "line": 657,
         "level": 3,
         "title": "[ErisPulse.loaders.strategy](ErisPulse/loaders/strategy.md)"
       }
@@ -1005,7 +1021,7 @@
     "[ErisPulse.loaders.strict](ErisPulse/loaders/strict.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 652,
+        "line": 662,
         "level": 3,
         "title": "[ErisPulse.loaders.strict](ErisPulse/loaders/strict.md)"
       }
@@ -1013,7 +1029,7 @@
     "[ErisPulse.runtime.__init__](ErisPulse/runtime/__init__.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 657,
+        "line": 667,
         "level": 3,
         "title": "[ErisPulse.runtime.__init__](ErisPulse/runtime/__init__.md)"
       }
@@ -1021,7 +1037,7 @@
     "[ErisPulse.runtime.config_schema](ErisPulse/runtime/config_schema.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 662,
+        "line": 672,
         "level": 3,
         "title": "[ErisPulse.runtime.config_schema](ErisPulse/runtime/config_schema.md)"
       }
@@ -1029,7 +1045,7 @@
     "[ErisPulse.runtime.context](ErisPulse/runtime/context.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 667,
+        "line": 677,
         "level": 3,
         "title": "[ErisPulse.runtime.context](ErisPulse/runtime/context.md)"
       }
@@ -1037,7 +1053,7 @@
     "[ErisPulse.runtime.dev_watch](ErisPulse/runtime/dev_watch.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 672,
+        "line": 682,
         "level": 3,
         "title": "[ErisPulse.runtime.dev_watch](ErisPulse/runtime/dev_watch.md)"
       }
@@ -1045,7 +1061,7 @@
     "[ErisPulse.runtime.diagnostics](ErisPulse/runtime/diagnostics.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 677,
+        "line": 687,
         "level": 3,
         "title": "[ErisPulse.runtime.diagnostics](ErisPulse/runtime/diagnostics.md)"
       }
@@ -1053,7 +1069,7 @@
     "[ErisPulse.runtime.example_config](ErisPulse/runtime/example_config.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 682,
+        "line": 692,
         "level": 3,
         "title": "[ErisPulse.runtime.example_config](ErisPulse/runtime/example_config.md)"
       }
@@ -1061,7 +1077,7 @@
     "[ErisPulse.runtime.exceptions](ErisPulse/runtime/exceptions.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 687,
+        "line": 697,
         "level": 3,
         "title": "[ErisPulse.runtime.exceptions](ErisPulse/runtime/exceptions.md)"
       }
@@ -1069,7 +1085,7 @@
     "[ErisPulse.runtime.file_watcher](ErisPulse/runtime/file_watcher.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 692,
+        "line": 702,
         "level": 3,
         "title": "[ErisPulse.runtime.file_watcher](ErisPulse/runtime/file_watcher.md)"
       }
@@ -1077,7 +1093,7 @@
     "[ErisPulse.runtime.frame_config](ErisPulse/runtime/frame_config.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 697,
+        "line": 707,
         "level": 3,
         "title": "[ErisPulse.runtime.frame_config](ErisPulse/runtime/frame_config.md)"
       }
@@ -1085,7 +1101,7 @@
     "[ErisPulse.runtime.frame_config_schema](ErisPulse/runtime/frame_config_schema.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 702,
+        "line": 712,
         "level": 3,
         "title": "[ErisPulse.runtime.frame_config_schema](ErisPulse/runtime/frame_config_schema.md)"
       }
@@ -1093,7 +1109,7 @@
     "[ErisPulse.runtime.hints](ErisPulse/runtime/hints.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 707,
+        "line": 717,
         "level": 3,
         "title": "[ErisPulse.runtime.hints](ErisPulse/runtime/hints.md)"
       }
@@ -1101,7 +1117,7 @@
     "[ErisPulse.runtime.hot_reload](ErisPulse/runtime/hot_reload.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 712,
+        "line": 722,
         "level": 3,
         "title": "[ErisPulse.runtime.hot_reload](ErisPulse/runtime/hot_reload.md)"
       }
@@ -1109,7 +1125,7 @@
     "[ErisPulse.runtime.kernel](ErisPulse/runtime/kernel.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 717,
+        "line": 727,
         "level": 3,
         "title": "[ErisPulse.runtime.kernel](ErisPulse/runtime/kernel.md)"
       }
@@ -1117,7 +1133,7 @@
     "[ErisPulse.runtime.memory](ErisPulse/runtime/memory.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 722,
+        "line": 732,
         "level": 3,
         "title": "[ErisPulse.runtime.memory](ErisPulse/runtime/memory.md)"
       }
@@ -1125,7 +1141,7 @@
     "[ErisPulse.runtime.metrics](ErisPulse/runtime/metrics.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 727,
+        "line": 737,
         "level": 3,
         "title": "[ErisPulse.runtime.metrics](ErisPulse/runtime/metrics.md)"
       }
@@ -1133,7 +1149,7 @@
     "[ErisPulse.runtime.owner_cleanup](ErisPulse/runtime/owner_cleanup.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 732,
+        "line": 742,
         "level": 3,
         "title": "[ErisPulse.runtime.owner_cleanup](ErisPulse/runtime/owner_cleanup.md)"
       }
@@ -1141,7 +1157,7 @@
     "[ErisPulse.runtime.package_reload](ErisPulse/runtime/package_reload.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 737,
+        "line": 747,
         "level": 3,
         "title": "[ErisPulse.runtime.package_reload](ErisPulse/runtime/package_reload.md)"
       }
@@ -1149,7 +1165,7 @@
     "[ErisPulse.runtime.plugin_reload](ErisPulse/runtime/plugin_reload.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 742,
+        "line": 752,
         "level": 3,
         "title": "[ErisPulse.runtime.plugin_reload](ErisPulse/runtime/plugin_reload.md)"
       }
@@ -1157,7 +1173,7 @@
     "[ErisPulse.runtime.proactive_gc](ErisPulse/runtime/proactive_gc.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 747,
+        "line": 757,
         "level": 3,
         "title": "[ErisPulse.runtime.proactive_gc](ErisPulse/runtime/proactive_gc.md)"
       }
@@ -1165,7 +1181,7 @@
     "[ErisPulse.runtime.process_state](ErisPulse/runtime/process_state.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 752,
+        "line": 762,
         "level": 3,
         "title": "[ErisPulse.runtime.process_state](ErisPulse/runtime/process_state.md)"
       }
@@ -1173,7 +1189,7 @@
     "[ErisPulse.runtime.reload_ops](ErisPulse/runtime/reload_ops.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 757,
+        "line": 767,
         "level": 3,
         "title": "[ErisPulse.runtime.reload_ops](ErisPulse/runtime/reload_ops.md)"
       }
@@ -1181,7 +1197,7 @@
     "[ErisPulse.runtime.reload_target](ErisPulse/runtime/reload_target.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 762,
+        "line": 772,
         "level": 3,
         "title": "[ErisPulse.runtime.reload_target](ErisPulse/runtime/reload_target.md)"
       }
@@ -1189,7 +1205,7 @@
     "[ErisPulse.runtime.resource_track](ErisPulse/runtime/resource_track.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 767,
+        "line": 777,
         "level": 3,
         "title": "[ErisPulse.runtime.resource_track](ErisPulse/runtime/resource_track.md)"
       }
@@ -1197,7 +1213,7 @@
     "[ErisPulse.runtime.sdk_initializer](ErisPulse/runtime/sdk_initializer.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 772,
+        "line": 782,
         "level": 3,
         "title": "[ErisPulse.runtime.sdk_initializer](ErisPulse/runtime/sdk_initializer.md)"
       }
@@ -1205,7 +1221,7 @@
     "[ErisPulse.runtime.tasks](ErisPulse/runtime/tasks.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 777,
+        "line": 787,
         "level": 3,
         "title": "[ErisPulse.runtime.tasks](ErisPulse/runtime/tasks.md)"
       }
@@ -1213,7 +1229,7 @@
     "[ErisPulse.runtime.troubleshoot](ErisPulse/runtime/troubleshoot.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 782,
+        "line": 792,
         "level": 3,
         "title": "[ErisPulse.runtime.troubleshoot](ErisPulse/runtime/troubleshoot.md)"
       }
@@ -1221,7 +1237,7 @@
     "[ErisPulse.runtime.version](ErisPulse/runtime/version.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 787,
+        "line": 797,
         "level": 3,
         "title": "[ErisPulse.runtime.version](ErisPulse/runtime/version.md)"
       }
@@ -1229,7 +1245,7 @@
     "[ErisPulse.sdk](ErisPulse/sdk.md)": [
       {
         "document": "api-reference/auto_api/README.md",
-        "line": 792,
+        "line": 802,
         "level": 3,
         "title": "[ErisPulse.sdk](ErisPulse/sdk.md)"
       }
@@ -1986,6 +2002,14 @@
         "title": "`ErisPulse.Core.client` 模块"
       }
     ],
+    "`ErisPulse.Core.component_gate` 模块": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/component_gate.md",
+        "line": 1,
+        "level": 1,
+        "title": "`ErisPulse.Core.component_gate` 模块"
+      }
+    ],
     "`ErisPulse.Core.config` 模块": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
@@ -2216,6 +2240,14 @@
         "line": 1,
         "level": 1,
         "title": "`ErisPulse.Core.transcript` 模块"
+      }
+    ],
+    "`ErisPulse.Core.version` 模块": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/version.md",
+        "line": 1,
+        "level": 1,
+        "title": "`ErisPulse.Core.version` 模块"
       }
     ],
     "`ErisPulse.__init__` 模块": [
@@ -3373,7 +3405,7 @@
     "`__init__(config_prefix: str)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 86,
+        "line": 40,
         "level": 5,
         "title": "`__init__(config_prefix: str)`"
       }
@@ -4347,7 +4379,7 @@
     "`_check_sdk_version(name: str, component_type: str, component_obj: Any) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 119,
+        "line": 73,
         "level": 5,
         "title": "`_check_sdk_version(name: str, component_type: str, component_obj: Any) -> bool`"
       }
@@ -5529,7 +5561,7 @@
     "`_ep_gate(meta_name: str, manager_instance: Any) -> tuple[bool, bool]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 135,
+        "line": 89,
         "level": 5,
         "title": "`_ep_gate(meta_name: str, manager_instance: Any) -> tuple[bool, bool]`"
       }
@@ -6047,7 +6079,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 169,
+        "line": 123,
         "level": 5,
         "title": "`_get_entry_point_group() -> str`"
       },
@@ -6220,8 +6252,8 @@
     ],
     "`_get_sdk_version() -> str`": [
       {
-        "document": "api-reference/auto_api/ErisPulse/runtime/version.md",
-        "line": 82,
+        "document": "api-reference/auto_api/ErisPulse/Core/version.md",
+        "line": 86,
         "level": 3,
         "title": "`_get_sdk_version() -> str`"
       }
@@ -6293,7 +6325,7 @@
     "`_guarded_ep_load(kind: str, meta_name: str, load_fn: Callable[[], Any]) -> Any | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 150,
+        "line": 104,
         "level": 5,
         "title": "`_guarded_ep_load(kind: str, meta_name: str, load_fn: Callable[[], Any]) -> Any | None`"
       }
@@ -7006,12 +7038,12 @@
         "title": "`_load_config_masters() -> tuple[dict[str, set[str]], set[str]]`"
       }
     ],
-    "`_load_entry(ep: object) -> None`": [
+    "`_load_entry(category: str, ep: object) -> None`": [
       {
-        "document": "api-reference/auto_api/ErisPulse/loaders/driver.md",
-        "line": 32,
+        "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
+        "line": 45,
         "level": 5,
-        "title": "`_load_entry(ep: object) -> None`"
+        "title": "`_load_entry(category: str, ep: object) -> None`"
       }
     ],
     "`_load_entrypoint_backends() -> None`": [
@@ -9695,7 +9727,7 @@
     "`_strict() -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 107,
+        "line": 61,
         "level": 5,
         "title": "`_strict() -> Any`"
       }
@@ -11439,7 +11471,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 181,
+        "line": 135,
         "level": 5,
         "title": "`async _process_entry_point(entry_point: Any, objs: dict[str, Any], enabled_list: list[str], disabled_list: list[str], manager_instance: Any) -> tuple[dict[str, Any], list[str], list[str], bool]`"
       },
@@ -14323,7 +14355,7 @@
     "`categories() -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
-        "line": 89,
+        "line": 102,
         "level": 5,
         "title": "`categories() -> list[str]`"
       }
@@ -14339,7 +14371,7 @@
     "`category(category: str) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
-        "line": 42,
+        "line": 55,
         "level": 5,
         "title": "`category(category: str) -> dict[str, Any]`"
       }
@@ -14382,16 +14414,16 @@
     ],
     "`check_component_sdk_version(name: str, component_type: str, component_obj: Any, *, strict_recorder: Any = None, invalid_key: 'str | None' = None, unsupported_key: 'str | None' = None) -> bool`": [
       {
-        "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 38,
+        "document": "api-reference/auto_api/ErisPulse/Core/component_gate.md",
+        "line": 39,
         "level": 3,
         "title": "`check_component_sdk_version(name: str, component_type: str, component_obj: Any, *, strict_recorder: Any = None, invalid_key: 'str | None' = None, unsupported_key: 'str | None' = None) -> bool`"
       }
     ],
     "`check_min_sdk_version(min_required: str) -> tuple[bool, str, str, bool]`": [
       {
-        "document": "api-reference/auto_api/ErisPulse/runtime/version.md",
-        "line": 67,
+        "document": "api-reference/auto_api/ErisPulse/Core/version.md",
+        "line": 71,
         "level": 3,
         "title": "`check_min_sdk_version(min_required: str) -> tuple[bool, str, str, bool]`"
       }
@@ -14567,7 +14599,7 @@
     "`class BaseLoader(ABC)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 68,
+        "line": 22,
         "level": 3,
         "title": "`class BaseLoader(ABC)`"
       }
@@ -14863,7 +14895,7 @@
     "`class DriverLoader`": [
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/driver.md",
-        "line": 20,
+        "line": 21,
         "level": 3,
         "title": "`class DriverLoader`"
       }
@@ -14871,7 +14903,7 @@
     "`class DriverRegistry`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
-        "line": 19,
+        "line": 20,
         "level": 3,
         "title": "`class DriverRegistry`"
       }
@@ -16454,8 +16486,8 @@
     ],
     "`compare_versions(version_a: str, version_b: str) -> int`": [
       {
-        "document": "api-reference/auto_api/ErisPulse/runtime/version.md",
-        "line": 53,
+        "document": "api-reference/auto_api/ErisPulse/Core/version.md",
+        "line": 57,
         "level": 3,
         "title": "`compare_versions(version_a: str, version_b: str) -> int`"
       }
@@ -16946,12 +16978,12 @@
         "title": "`discover() -> dict[str, Any]`"
       }
     ],
-    "`discover(category: str, legacy_groups: tuple[str, ...] = ()) -> None`": [
+    "`discover(category: str, legacy_groups: tuple[str, ...] = (), *, python_executable: str | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
-        "line": 27,
+        "line": 28,
         "level": 5,
-        "title": "`discover(category: str, legacy_groups: tuple[str, ...] = ()) -> None`"
+        "title": "`discover(category: str, legacy_groups: tuple[str, ...] = (), *, python_executable: str | None = None) -> None`"
       }
     ],
     "`discover_adapters() -> dict[str, dict[str, Any]]`": [
@@ -17511,7 +17543,7 @@
     "`get(category: str, name: str) -> Any | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
-        "line": 66,
+        "line": 79,
         "level": 5,
         "title": "`get(category: str, name: str) -> Any | None`"
       }
@@ -19613,7 +19645,7 @@
     "`list(category: str) -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
-        "line": 78,
+        "line": 91,
         "level": 5,
         "title": "`list(category: str) -> list[str]`"
       }
@@ -19793,7 +19825,7 @@
     "`load() -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/driver.md",
-        "line": 42,
+        "line": 33,
         "level": 5,
         "title": "`load() -> list[str]`"
       }
@@ -20468,8 +20500,8 @@
     ],
     "`parse_version(version: str) -> dict[str, Any] | None`": [
       {
-        "document": "api-reference/auto_api/ErisPulse/runtime/version.md",
-        "line": 24,
+        "document": "api-reference/auto_api/ErisPulse/Core/version.md",
+        "line": 28,
         "level": 3,
         "title": "`parse_version(version: str) -> dict[str, Any] | None`"
       }
@@ -20833,7 +20865,7 @@
     "`register(category: str, name: str, driver_cls: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
-        "line": 53,
+        "line": 66,
         "level": 5,
         "title": "`register(category: str, name: str, driver_cls: Any) -> None`"
       }
@@ -21412,8 +21444,8 @@
     ],
     "`resolve_min_sdk_version(component_obj: Any, name: str = '') -> str | None`": [
       {
-        "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 22,
+        "document": "api-reference/auto_api/ErisPulse/Core/component_gate.md",
+        "line": 23,
         "level": 3,
         "title": "`resolve_min_sdk_version(component_obj: Any, name: str = '') -> str | None`"
       }
@@ -21909,7 +21941,7 @@
     "`set_strict_manager(manager: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 95,
+        "line": 49,
         "level": 5,
         "title": "`set_strict_manager(manager: Any) -> None`"
       }
@@ -23146,8 +23178,8 @@
     ],
     "`version_key(version: str) -> tuple[Any, ...]`": [
       {
-        "document": "api-reference/auto_api/ErisPulse/runtime/version.md",
-        "line": 37,
+        "document": "api-reference/auto_api/ErisPulse/Core/version.md",
+        "line": 41,
         "level": 3,
         "title": "`version_key(version: str) -> tuple[Any, ...]`"
       }
@@ -23442,6 +23474,12 @@
         "title": "函数列表"
       },
       {
+        "document": "api-reference/auto_api/ErisPulse/Core/component_gate.md",
+        "line": 20,
+        "level": 2,
+        "title": "函数列表"
+      },
+      {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
         "line": 24,
         "level": 2,
@@ -23508,6 +23546,12 @@
         "title": "函数列表"
       },
       {
+        "document": "api-reference/auto_api/ErisPulse/Core/version.md",
+        "line": 25,
+        "level": 2,
+        "title": "函数列表"
+      },
+      {
         "document": "api-reference/auto_api/ErisPulse/__init__.md",
         "line": 23,
         "level": 2,
@@ -23522,12 +23566,6 @@
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/_reload_utils.md",
         "line": 15,
-        "level": 2,
-        "title": "函数列表"
-      },
-      {
-        "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 19,
         "level": 2,
         "title": "函数列表"
       },
@@ -23660,12 +23698,6 @@
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/troubleshoot.md",
         "line": 24,
-        "level": 2,
-        "title": "函数列表"
-      },
-      {
-        "document": "api-reference/auto_api/ErisPulse/runtime/version.md",
-        "line": 21,
         "level": 2,
         "title": "函数列表"
       },
@@ -24281,7 +24313,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
-        "line": 24,
+        "line": 25,
         "level": 4,
         "title": "方法列表"
       },
@@ -24467,13 +24499,13 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 83,
+        "line": 37,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/driver.md",
-        "line": 29,
+        "line": 30,
         "level": 4,
         "title": "方法列表"
       },
@@ -25108,6 +25140,12 @@
         "title": "模块概述"
       },
       {
+        "document": "api-reference/auto_api/ErisPulse/Core/component_gate.md",
+        "line": 5,
+        "level": 2,
+        "title": "模块概述"
+      },
+      {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
         "line": 5,
         "level": 2,
@@ -25277,6 +25315,12 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/transcript.md",
+        "line": 5,
+        "level": 2,
+        "title": "模块概述"
+      },
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/version.md",
         "line": 5,
         "level": 2,
         "title": "模块概述"
@@ -25939,7 +25983,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/drivers.md",
-        "line": 16,
+        "line": 17,
         "level": 2,
         "title": "类列表"
       },
@@ -26053,13 +26097,13 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/bases/loader.md",
-        "line": 65,
+        "line": 19,
         "level": 2,
         "title": "类列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/loaders/driver.md",
-        "line": 17,
+        "line": 18,
         "level": 2,
         "title": "类列表"
       },
