@@ -6035,7 +6035,7 @@
       },
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 76,
+        "line": 79,
         "level": 2,
         "title": "下一步"
       },
@@ -6047,13 +6047,13 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 72,
+        "line": 73,
         "level": 2,
         "title": "下一步"
       },
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 112,
+        "line": 113,
         "level": 2,
         "title": "下一步"
       },
@@ -7132,6 +7132,14 @@
         "title": "代理配置"
       }
     ],
+    "代碼品質": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 156,
+        "level": 3,
+        "title": "代碼品質"
+      }
+    ],
     "代碼說明": [
       {
         "document": "getting-started/first-bot.md",
@@ -7474,12 +7482,12 @@
         "title": "依賴注入（Depends）"
       }
     ],
-    "依賴與相容": [
+    "依賴與相容性": [
       {
         "document": "developer-guide/drivers/best-practices.md",
         "line": 47,
         "level": 2,
-        "title": "依賴與相容"
+        "title": "依賴與相容性"
       }
     ],
     "保留錯誤段": [
@@ -7539,7 +7547,7 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 68,
+        "line": 69,
         "level": 2,
         "title": "倉庫門禁"
       }
@@ -7946,6 +7954,14 @@
         "line": 362,
         "level": 2,
         "title": "典型流程模式"
+      }
+    ],
+    "兼容性": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 164,
+        "level": 3,
+        "title": "兼容性"
       }
     ],
     "兼容性契約（消費方必須遵守）": [
@@ -8915,7 +8931,7 @@
     "四件套契約": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 31,
+        "line": 32,
         "level": 2,
         "title": "四件套契約"
       }
@@ -12395,7 +12411,7 @@
     "故障軟降級": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 104,
+        "line": 105,
         "level": 2,
         "title": "故障軟降級"
       }
@@ -12613,7 +12629,7 @@
     "文案 i18n": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 54,
+        "line": 57,
         "level": 2,
         "title": "文案 i18n"
       }
@@ -12823,7 +12839,7 @@
     "方言要覆寫什麼": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 69,
+        "line": 70,
         "level": 2,
         "title": "方言要覆寫什麼"
       }
@@ -13429,7 +13445,7 @@
     "框架軟依賴": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 39,
+        "line": 42,
         "level": 2,
         "title": "框架軟依賴"
       }
@@ -14817,7 +14833,7 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 54,
+        "line": 55,
         "level": 2,
         "title": "版本與發布"
       }
@@ -15281,7 +15297,7 @@
     "發現機制": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 26,
+        "line": 27,
         "level": 2,
         "title": "發現機制"
       }
@@ -15600,14 +15616,6 @@
         "title": "相关文件"
       }
     ],
-    "相容性": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 164,
-        "level": 3,
-        "title": "相容性"
-      }
-    ],
     "相容性優先": [
       {
         "document": "developer-guide/cli/best-practices.md",
@@ -15870,14 +15878,6 @@
         "line": 203,
         "level": 3,
         "title": "私訊發送"
-      }
-    ],
-    "程式碼品質": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 156,
-        "level": 3,
-        "title": "程式碼品質"
       }
     ],
     "程式碼範例規範": [
@@ -16511,7 +16511,7 @@
     "能力聲明": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 97,
+        "line": 98,
         "level": 2,
         "title": "能力聲明"
       }
@@ -17256,12 +17256,6 @@
     ],
     "設定": [
       {
-        "document": "developer-guide/publishing.md",
-        "line": 172,
-        "level": 3,
-        "title": "設定"
-      },
-      {
         "document": "ecosystem/takumi.md",
         "line": 359,
         "level": 2,
@@ -17897,7 +17891,7 @@
     "輸出與退出": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 72,
+        "line": 75,
         "level": 2,
         "title": "輸出與退出"
       }
@@ -18293,7 +18287,7 @@
     "連接與執行漏斗": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 81,
+        "line": 82,
         "level": 2,
         "title": "連接與執行漏斗"
       }
@@ -18731,6 +18725,12 @@
         "document": "advanced/transcript.md",
         "line": 43,
         "level": 2,
+        "title": "配置"
+      },
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 172,
+        "level": 3,
         "title": "配置"
       }
     ],
@@ -19699,7 +19699,7 @@
     "非 SQL 後端": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 108,
+        "line": 109,
         "level": 2,
         "title": "非 SQL 後端"
       }

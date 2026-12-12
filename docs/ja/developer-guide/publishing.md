@@ -1,18 +1,18 @@
-# 発行とモジュールストアガイド
+# リリースとモジュールストアガイド
 
 > [!TIP]
-> **この記事を読むタイミング**：作品を PyPI / モジュールストアに発行する場合。不要であれば飛ばしても、他の機能の使用に影響はありません。
+> **このページを読むタイミング**：作品を PyPI / モジュールストアに公開する場合。必要ない場合は飛ばしても、他の機能の使用には影響ありません。
 
-開発したモジュールやアダプターを ErisPulse モジュールストアに発行し、他のユーザーが簡単に見つけたりインストールしたりできるようにしましょう。
+ErisPulse モジュールストアに独自開発のモジュールやアダプターを公開し、他のユーザーが簡単に発見・インストールできるようにしましょう。
 
 ## モジュールストア概要
 
-ErisPulse モジュールストアは、モジュールやアダプターを一元的に登録し、ユーザーが CLI ツールを使ってコミュニティが提供したモジュールやアダプターを閲覧、検索、インストールできる仕組みです。
+ErisPulse モジュールストアは、集中管理されたモジュール登録表です。ユーザーは CLI ツールを使って、コミュニティが提供するモジュールやアダプターを閲覧、検索、インストールできます。
 
-### 閲覧と発見
+### 一覧表示と発見
 
 ```bash
-# すべてのリモートで利用可能なパッケージをリストアップ
+# リモートに利用可能なすべてのパッケージを表示
 epsdk list-remote
 
 # モジュールのみを表示
@@ -25,22 +25,22 @@ epsdk list-remote -t adapters
 epsdk list-remote -r
 ```
 
-また、[ErisPulse 公式サイト](https://www.erisdev.com/#market)または[ErisPulse Workbench](https://workbench.erisdev.com/)の「モジュールリスト」でオンラインでモジュールストアを閲覧することもできます。Workbench のアカウント、モジュール管理、ホスティングドメインなどの機能は、[ErisPulse Workbench](../ecosystem/workbench.md)をご覧ください。
+また、[ErisPulse 公式サイト](https://www.erisdev.com/#market)または[ErisPulse Workbench](https://workbench.erisdev.com/)の「モジュールリスト」からオンラインでモジュールストアを閲覧することもできます。Workbench のアカウント、モジュール管理、ホスティングドメインなどの機能は、[ErisPulse Workbench](../ecosystem/workbench.md)をご覧ください。
 
 ### 提出可能なタイプ
 
-| タイプ | 説明 | Entry-point 組 |
+| タイプ | 説明 | Entry-point グループ |
 |------|------|----------------|
-| モジュール (Module) | ロボットの機能拡張、ビジネスロジックの実装 | `erispulse.module` |
+| モジュール (Module) | ロボット機能の拡張、業務ロジックの実装 | `erispulse.module` |
 | アダプター (Adapter) | 新しいメッセージプラットフォームへの接続 | `erispulse.adapter` |
 
-## 速攻発行
+## 速攻リリース
 
-発行プロセスは、3 つのステップで完了します：プロジェクトの設定 → PyPI への発行 → モジュールストアへの登録。
+3ステップで完了：プロジェクトの設定 → PyPI に公開 → モジュールストアに登録。
 
 ### 1. pyproject.toml の設定
 
-プロジェクトのルートに `pyproject.toml`、`README.md` が存在することを確認し、タイプに応じて entry-points を設定します。
+プロジェクトディレクトリに `pyproject.toml`、`README.md` が存在し、タイプに応じて entry-points を設定していることを確認してください。
 
 #### モジュール
 
@@ -48,7 +48,7 @@ epsdk list-remote -r
 [project]
 name = "ErisPulse-MyModule"
 version = "1.0.0"
-description = "モジュール機能の説明"
+description = "モジュール機能説明"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [ { name = "yourname" } ]
@@ -66,25 +66,25 @@ dependencies = [
 [project]
 name = "ErisPulse-MyAdapter"
 version = "1.0.0"
-description = "アダプター機能の説明"
+description = "アダプター機能説明"
 requires-python = ">=3.10"
 
 [project.entry-points."erispulse.adapter"]
 "myplatform" = "MyAdapter:MyAdapter"
 ```
 
-> **注意**：パッケージ名は `ErisPulse-` で始めるのが推奨です。Entry-point のキー名（例：`"MyModule"`）は、SDK 内でのモジュールのアクセス名になります。
+> **注意**：パッケージ名は `ErisPulse-` で始めるのが推奨です。Entry-point のキー名（例：`"MyModule"`）は、SDK でのモジュールのアクセス名になります。
 
-### 2. PyPI への発行
+### 2. PyPI への公開
 
 ```bash
-# ビルド + 発行（PyPI アカウントが必要）
+# ビルド + 公開（PyPI アカウントが必要）
 pip install build twine
 python -m build
 python -m twine upload dist/*
 ```
 
-発行が成功した後、インストールを確認します：
+公開が成功したら、インストールを確認します：
 
 ```bash
 pip install ErisPulse-MyModule
@@ -92,26 +92,26 @@ pip install ErisPulse-MyModule
 
 ### 3. モジュールストアへの登録（ErisPulse Workbench）
 
-モジュールの収録と認証はすべて **ErisPulse Workbench** で行います：**[https://workbench.erisdev.com/](https://workbench.erisdev.com/)**。登録後、`repository_dispatch` でモジュールインデックスリポジトリに配信され、ワークフローが完了するとストアに追加されます（通常数分）。Workbench のログイン、トークン、所有権の認証、ホスティングドメインについては、[ErisPulse Workbench](../ecosystem/workbench.md)をご覧ください。
+モジュールの収録と認証はすべて **ErisPulse Workbench** で行われます：**[https://workbench.erisdev.com/](https://workbench.erisdev.com/)**。登録後、`repository_dispatch` でモジュールインデックスリポジトリに送信され、ワークフローが完了するとすぐにストアに追加されます（通常数分）。Workbench のログイン、トークン、所有権の認定、ホスティングドメインについては、[ErisPulse Workbench](../ecosystem/workbench.md)をご覧ください。
 
-#### 方法1：Web フォームによる登録（初回推奨）
+#### 方法1：ウェブから登録（初回推奨）
 
-1. Workbench にアクセスし、**GitHub / Codeberg** アカウントでログインします（過去のモジュールは、モジュール詳細ページの「このモジュールを認証」から所有権を取得できます）。
-2. 左側の「新規モジュールの登録」→ フォームに記入：名前 / タイプ（module · adapter）/ PyPI パッケージ名 / 説明（10 字以上）/ 作者 / リポジトリアドレス（github.com または codeberg.org）/ カテゴリ（1 ツール · 2 娯楽 · 3 管理 · 4 通知 · 5 AI · 6 プラットフォーム · 7 分析）/ タグ / 最低 SDK バージョン
-3. 登録すると即時有効となり、「未検証」にマークされます（公式の審査がまだ完了していないことを意味し、ユーザーがインストール時にリスク警告が表示され、確認が必要です）。「認証審査」が通ると「検証済み」に変わります。
+1. Workbench にアクセスし、**GitHub / Codeberg** アカウントでログインします（過去のモジュールは、モジュール詳細ページの「このモジュールを認定」から所有権を取得できます）。
+2. 左側の「新規モジュールを登録」→ フォームに記入：名前 / タイプ（module · adapter）/ PyPI パッケージ名 / 説明（10文字以上）/ 作者 / リポジトリアドレス（github.com または codeberg.org）/ カテゴリ（1 ツール · 2 娯楽 · 3 管理 · 4 通知 · 5 AI · 6 プラットフォーム · 7 分析）/ タグ / 最低 SDK バージョン
+3. 提出すると即時反映され、「未検証」にマークされます（公式審査がまだ行われていないことを示し、ユーザーがインストール時にリスク警告を確認する必要があります）。「認証審査」が通過すると「検証済み」に変わります。
 
 #### 方法2：API による自主登録（CLI / CI 環境）
 
-**① アクセストークンの生成**：Workbench の「API → アクセストークン」ページで、名前を入力し、「トークンの生成」をクリックします。形式は `epat_` + 40 文字の16進数で、**生成時に一度だけ表示されます**。2段階認証を有効にしているアカウントは「動的コード不要」にチェックを入れることで、その後のセキュアな API では `totp_code` を要求されなくなります。
+**① アクセストークンの生成**：Workbench の「オープンインターフェース → アクセストークン」ページで、名前を入力して「トークンを生成」します。形式は `epat_` + 40桁の16進数で、**生成時に一度だけ表示されます**。2段階認証を有効にしているアカウントは「動的コード不要」にチェックを入れると、その後のセキュアなインターフェースでは `totp_code` を要求されなくなります。
 
-**② リクエストの要件**：
+**② リクエストの形式**：
 
 ```http
 Authorization: Bearer epat_…
 Content-Type: application/json
 ```
 
-リクエストボディは **UTF-8 エンコードの JSON** でなければなりません。Windows のデフォルトは GBK で、日本語が UTF-8 でないバイト列として書き込まれ、サーバー側で拒否されます（エラーコード `415 ENCODING_INVALID` が返され、問題が指摘されます）—— 事前に `chcp 65001` を実行するか、リクエストボディを UTF-8 ファイルに保存し、`curl --data-binary @body.json` で送信してください。
+リクエストボディは **UTF-8 エンコードの JSON** でなければなりません。Windows 終端ではデフォルトが GBK で、日本語が UTF-8 でないバイト列として書き込まれ、サーバー側で拒否されます（`415 ENCODING_INVALID` とエラーが返され、問題のあるフィールドが指摘されます）—— 事前に `chcp 65001` を実行するか、リクエストボディを UTF-8 ファイルに保存して `curl --data-binary @body.json` で送信してください。
 
 **③ モジュールの登録**：
 
@@ -123,7 +123,7 @@ curl -X POST https://workbench.erisdev.com/api/modules/submit \
     "name": "MyModule",
     "type": "module",
     "package": "ErisPulse-MyModule",
-    "description": "モジュールの説明、10 字以上",
+    "description": "モジュール説明、10文字以上",
     "author": "Your Name",
     "repository": "https://github.com/you/MyModule",
     "category": 1,
@@ -133,65 +133,65 @@ curl -X POST https://workbench.erisdev.com/api/modules/submit \
   }'
 ```
 
-**④ 状態の確認と管理**：`GET /api/modules/ops?name=MyModule&type=module` で登録・審査の進捗を確認できます。`POST /api/modules/manage` で編集・認証・削除が可能。`POST /api/modules/batch` で一括操作が可能です。詳細なエンドポイント一覧は、Workbench の「使用方法」ドキュメント（トークン / 所有権認証 / モジュール管理 / FAQ）をご覧ください。
+**④ 確認と管理**：`GET /api/modules/ops?name=MyModule&type=module` で提出・審査の進捗を確認できます。`POST /api/modules/manage` で編集 / 認定 / 削除、`POST /api/modules/batch` で一括操作が可能です。完全なエンドポイント一覧は Workbench の「使用文書」（トークン / 所有権認定 / モジュール管理 / FAQ）をご覧ください。
 
-### 4. 発行済みモジュールの管理
+### 4. 公開済みモジュールの管理
 
-Workbench の「モジュールリスト」にログインし、自分のモジュールの詳細ページで、説明、リポジトリ、タグなどを編集できます（バージョン番号は PyPI から自動同期されます）。削除や所有権の認証も可能です。API 側では `manage` / `batch` エンドポイントを使用します。
+Workbench にログインして「モジュールリスト」→ 自分のモジュールの詳細ページにアクセスすると、説明、リポジトリ、タグなどの編集が可能です（バージョン番号は PyPI から自動同期されます）、モジュールの削除、所有権の認定を依頼できます。API 側では `manage` / `batch` エンドポイントを使用します。
 
-> 初めて登録したモジュールは、リストに反映されるまで数分かかる場合があります。
+> 提出直後のモジュールは、リストに反映されるまで数分かかる場合があります。
 
-## 既に発行済みのモジュールを更新する
+## 公開済みモジュールの更新
 
 1. `pyproject.toml` の `version` を更新します。
 2. 再びビルドしてアップロードします：`python -m build && python -m twine upload dist/*`
-3. モジュールストアは、PyPI 上の最新バージョンを自動的に同期します。
+3. モジュールストアは自動的に PyPI 上の最新バージョンを同期します。
 
-ユーザーは `epsdk upgrade MyModule` でアップデートできます。
+ユーザーは `epsdk upgrade MyModule` でアップグレードできます。
 
-## 発行前のチェックリスト
+## 公開前チェックリスト
 
-PyPI に送信する前に、以下の項目を1つずつ確認してください。
+PyPI に送信する前に、以下の項目を1つずつ確認してください：
 
 ### コード品質
 
-- [ ] すべての公開 API に型注釈（関数シグネチャと戻り値）
-- [ ] すべての公開メソッドにドキュメント文字列（`"""..."""` 形式、`:param` / `:return` / `:raises` を含む）
-- [ ] `ruff check` で警告がありません
-- [ ] テストカバレッジが 80% 以上
-- [ ] `pytest` で全てのテストが通過
+- [ ] 公開 API にはすべての型注釈（関数の引数と戻り値）が付いています。
+- [ ] 公開メソッドにはすべてのドキュメント文字列（`"""..."""` 形式、`:param` / `:return` / `:raises` を含む）が付いています。
+- [ ] `ruff check` で警告がありません。
+- [ ] テストカバレッジは 80% 以上です。
+- [ ] `pytest` で全テストが通過しています。
 
 ### 兼容性
 
-- [ ] `pyproject.toml` に最低 SDK バージョンを宣言：`dependencies = ["ErisPulse>=x.y.z"]`
-- [ ] `get_meta()` の `ModuleMeta(min_sdk_version="x.y.z")` で実行時の最低 SDK バージョンを宣言（アダプターは `min_sdk_version` クラス属性を使用）—— SDK が古い場合、フレームワークはロード時に明確なエラーを表示し、実行時に見つかりにくい例外を回避します。
-- [ ] Python 3.10 / 3.11 / 3.12 / 3.13 でテスト済み
-- [ ] 対象オペレーティングシステム（Windows / Linux / macOS、該当する場合）でテスト済み
-- [ ] 循環インポートの依存がない
+- [ ] `pyproject.toml` に最低 SDK バージョンが宣言されています：`dependencies = ["ErisPulse>=x.y.z"]`
+- [ ] `get_meta()` の `ModuleMeta(min_sdk_version="x.y.z")` で、実行時の最低 SDK バージョンが宣言されています（アダプターはクラス属性 `min_sdk_version`、ドライバーはパッケージモジュールレベル属性、CLI 拡張は `Command` サブクラスのクラス属性）—— SDK バージョンが低すぎると、フレームワークが読み込み時に明確なエラーを報告してロードをスキップし、実行時に不明瞭な例外が発生するのを防ぎます。
+- [ ] Python 3.10 / 3.11 / 3.12 / 3.13 でテスト済みです。
+- [ ] 対象のオペレーティングシステム（Windows / Linux / macOS、該当する場合）でテスト済みです。
+- [ ] 循環依存がありません。
 
 ### 設定
 
-- [ ] 宣言的設定（`ConfigClass` + `BaseConfig` / `BotAccountConfig`）を使用している場合、設定フィールドに `description`（i18n 形式が推奨）と `ui` メタデータを記載
-- [ ] i18n 翻訳キーを登録している場合、5 言語すべて（zh-CN / zh-TW / en / ja / ru）をカバー
-- [ ] 敏感なフィールドは `secret=True` とマーク
+- [ ] 宣言的設定（`ConfigClass` + `BaseConfig` / `BotAccountConfig`）を使用している場合、設定フィールドには `description`（i18n 形式が推奨）と `ui` メタデータが付いています。
+- [ ] i18n 翻訳キーを登録している場合、5つの言語（zh-CN / zh-TW / en / ja / ru）すべてをカバーしています。
+- [ ] 敏感なフィールドには `secret=True` が付いています。
 
 ### ドキュメント
 
-- [ ] `README.md` にインストール方法と基本的な使用例を記載
-- [ ] `README.md` に設定方法（設定ファイルの例 + 環境変数）を記載
-- [ ] `CHANGELOG.md` にすべての変更履歴を記載
-- [ ] アダプターの更新は、プラットフォームの特徴ドキュメント（サポートする Send タイプ、イベントタイプなど）を更新
+- [ ] `README.md` にインストール方法と基本的な使用例が記載されています。
+- [ ] `README.md` に設定方法（設定ファイルの例 + 環境変数）が記載されています。
+- [ ] `CHANGELOG.md` にすべての変更が記録されています。
+- [ ] アダプターの場合は、プラットフォームの特徴に関するドキュメント（サポートする Send の種類、イベントの種類など）が更新されています。
 
-### 発行
+### 公開
 
-- [ ] `pyproject.toml` のバージョン番号を更新
-- [ ] ビルドが成功：`python -m build`
-- [ ] PyPI にアップロード：`python -m twine upload dist/*`
-- [ ] インストールの確認が成功：`pip install ErisPulse-xxx && epsdk run`
+- [ ] `pyproject.toml` のバージョン番号が更新されています。
+- [ ] ビルドが通っています：`python -m build`
+- [ ] PyPI にアップロードされています：`python -m twine upload dist/*`
+- [ ] インストールの検証が通っています：`pip install ErisPulse-xxx && epsdk run`
 
 ## 開発モードでのテスト
 
-正式に発行する前に、ローカルで編集可能なモードでテストできます：
+正式公開前に、ローカルで編集可能なモードでテストすることができます：
 
 ```bash
 epsdk install -e /path/to/MyModule
@@ -203,11 +203,11 @@ pip install -e /path/to/MyModule
 
 ### パッケージ名は `ErisPulse-` で始める必要がありますか？
 
-必須ではありませんが、ErisPulse エコシステムのパッケージと識別できるように、強く推奨されます。
+必須ではありませんが、推奨します。これは、PyPI 上で ErisPulse エコシステムのパッケージを識別するのに役立ちます。
 
-### 1 つのパッケージに複数のモジュールを登録できますか？
+### 1つのパッケージで複数のモジュールを登録できますか？
 
-可能です。`entry-points` に複数のキー/値を記載できます：
+できます。`entry-points` に複数のキー/値を設定できます：
 
 ```toml
 [project.entry-points."erispulse.module"]
@@ -221,23 +221,23 @@ pip install -e /path/to/MyModule
 
 ## Docker イメージによるアプリケーションの配布
 
-PyPI に発行するには不適切なアプリケーション（プライベート依存、事前設定が必要など）は、**GitHub Container Registry (GHCR)** に Docker イメージを発行し、他のユーザーが `docker pull` でワンクリックで起動できるようにすることができます。
+PyPI に公開するのに適していないアプリケーション（プライベート依存、事前構成が必要な場合）は、**GitHub Container Registry (GHCR)** を使って Docker イメージを公開し、他のユーザーが `docker pull` でワンクリックで起動できるようにすることができます。
 
 ### 適用場面
 
-- あなたは**完全なロボットアプリケーション**（モジュール + 設定 + エントリースクリプト）を持っていて、ワンクリックで配布したい
-- モジュール/アダプターが**プライベートパッケージ**や特別なインストール手順を必要とし、PyPI には適していない
-- **開梱即使用**のデプロイメント方式を提供し、ユーザーの使用のハードルを下げたい
+- あなたが**完全なロボットアプリケーション**（モジュール + 設定 + エントリースクリプト）を持っていて、ワンクリックで配布したい
+- モジュール/アダプターが**プライベートパッケージ**や特別なインストールフローを必要としており、PyPI には適していない
+- **開梱即用**のデプロイメント方式を提供して、ユーザーの使用のハードルを下げたい
 
 ### 1. Dockerfile の作成
 
-ErisPulse 公式イメージをベースに、あなたのモジュールを追加するだけです：
+ErisPulse 公式のイメージをベースに、あなたのモジュールを追加するだけです：
 
 ```dockerfile
 FROM erispulse/erispulse:latest
 
 LABEL org.opencontainers.image.title="ErisPulse-MyModule" \
-      org.opencontainers.image.description="モジュールの説明" \
+      org.opencontainers.image.description="モジュール説明" \
       org.opencontainers.image.url="https://github.com/yourname/ErisPulse-MyModule" \
       org.opencontainers.image.source="https://github.com/yourname/ErisPulse-MyModule"
 
@@ -247,7 +247,7 @@ COPY MyModule/ ./MyModule/
 RUN uv pip install --system -e .
 ```
 
-モジュールに追加のシステム依存（SSH クライアントなど）が必要な場合は、`RUN uv pip install` の後に追加してください：
+モジュールに追加のシステム依存（例：SSH クライアントなど）が必要な場合は、`RUN uv pip install` の後に追加します：
 
 ```dockerfile
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -255,14 +255,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 ```
 
-> `erispulse/erispulse:latest` には ErisPulse、ErisPulse-Dashboard、Python 実行時環境、uv が含まれているため、再度インストールする必要はありません。
+> `erispulse/erispulse:latest` には ErisPulse、ErisPulse-Dashboard、Python 実行時環境、uv が含まれており、再度インストールする必要はありません。
 
 ### 2. GitHub Actions ワークフローの作成
 
 `.github/workflows/docker-publish.yml` に作成します：
 
 ```yaml
-name: Docker イメージの発行
+name: Docker イメージの公開
 
 on:
   workflow_dispatch:
@@ -288,7 +288,7 @@ jobs:
       - name: コードのチェックアウト
         uses: actions/checkout@v4
 
-      - name: QEMU の設定 (多アーキテクチャ対応)
+      - name: QEMU の設定 (マルチアーキテクチャ対応)
         uses: docker/setup-qemu-action@v3
 
       - name: Docker Buildx の設定
@@ -339,18 +339,18 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-GitHub リポジトリの **Actions** ページからも手動でトリガーできます。
+GitHub リポジトリの **Actions** ページから手動でトリガーすることもできます。
 
-### 4. イメージを公開する
+### 4. イメージを公開にする
 
-GHCR イメージはデフォルトで **private** ですが、GitHub で公開設定に変更する必要があります。他のユーザーがログインせずにプルできるようになります：
+GHCR のイメージはデフォルトで **private** です。他のユーザーがログインなしでプルできるようにするには、GitHub で公開設定に変更する必要があります：
 
-1. リポジトリにアクセス → **Packages** → 対応する Package をクリック
+1. リポジトリにアクセス → **Packages** → 対象の Package をクリック
 2. **Package settings** → **Danger Zone** → **Change visibility** → **Public**
 
 ### 5. ユーザーの使用
 
-ビルドが完了後、ユーザーは `docker run` で1行で起動できます：
+ビルドが完了したら、ユーザーは `docker run` で1行で起動できます：
 
 ```bash
 docker run -d \
@@ -363,7 +363,7 @@ docker run -d \
   ghcr.io/<your-username>/my-bot:latest
 ```
 
-または `docker-compose.yml` を使用：
+または `docker-compose.yml` を使用します：
 
 ```yaml
 services:
@@ -380,9 +380,9 @@ services:
     restart: unless-stopped
 ```
 
-### Docker Hub への同時発行
+### Docker Hub への同時公開
 
-ワークフローを拡張し、ログインステップの前に Docker Hub へのログインを追加し、`images` に Docker Hub アドレスを追加します：
+ワークフローを拡張して、ログインステップの前に Docker Hub へのログインを追加し、`images` に Docker Hub アドレスを追加します：
 
 ```yaml
       - name: Docker Hub へのログイン
@@ -403,26 +403,26 @@ services:
 
 > `DOCKERHUB_USERNAME` と `DOCKERHUB_TOKEN` は、リポジトリの **Settings → Secrets** に追加する必要があります。
 
-### Docker イメージ vs PyPI 発行
+### Docker イメージ vs PyPI 公開
 
-| 特性 | Docker イメージ (GHCR) | PyPI 発行 |
+| 特性 | Docker イメージ (GHCR) | PyPI 公開 |
 |------|---------------------|-----------|
-| 分配方法 | `docker pull` でワンクリック実行 | `pip install` + 手動設定 |
-| 適用範囲 | 完全なアプリケーション/ソリューション | 単一モジュール/アダプター |
+| 分布方法 | `docker pull` でワンクリック実行 | `pip install` + 手動設定 |
+| 適用範囲 | 完全なアプリケーション/ソリューション | 単一のモジュール/アダプター |
 | プライベート依存 | 天然にサポート | プライベート PyPI ソースが必要 |
-| モジュールストア | 適用不可 | モジュールストアに登録可能 |
-| 多アーキテクチャ | amd64/arm64 をサポート | アーキテクチャに依存しない |
+| モジュールストア | 不適切 | モジュールストアに登録可能 |
+| マルチアーキテクチャ | amd64/arm64 をサポート | アーキテクチャに依存しない |
 
-両方の方法は互いに矛盾せず、モジュールを PyPI でモジュールストアに発行すると同時に、GHCR で開梱即使用の Docker イメージを提供することも可能です。
+2つの方法は互いに矛盾しません。モジュールを PyPI でモジュールストアに公開すると同時に、GHCR で開梱即用の Docker イメージを提供することもできます。
 
 ## 次に進む
 
-### 発行前に品質チェック
+### 公開前に品質を確保する
 
 - [モジュールテスト（ErisPulse-Testing）](testing.md) — 上記のチェックリストを自動テストで実行
-- [モジュールのベストプラクティス](modules/best-practices.md) / [アダプターのベストプラクティス](adapters/best-practices.md) — 発行前のエンジニアリングの最終調整
+- [モジュールのベストプラクティス](modules/best-practices.md) / [アダプターのベストプラクティス](adapters/best-practices.md) — 公開前のエンジニアリングの仕上げ
 
-### 発行後にユーザーに使ってもらう
+### 公開後にユーザーが使いやすいようにする
 
 - [CLI コマンド](../user-guide/cli-reference.md) — ユーザー側の `epsdk install` / `epsdk upgrade` の動作
-- [プラットフォーム特性ガイド](../platform-guide/README.md) — アダプター開発者がプラットフォームドキュメントを維持する場所
+- [プラットフォーム特性ガイド](../platform-guide/README.md) — アダプター開発者がプラットフォームのドキュメントを維持する場所

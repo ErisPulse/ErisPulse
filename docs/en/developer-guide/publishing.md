@@ -149,7 +149,7 @@ Log in to the workbench "Module List" → Your module's details page, where you 
 
 Users can upgrade using `epsdk upgrade MyModule`.
 
-## Pre-Publish Checklist
+## Pre-release Checklist
 
 Before pushing to PyPI, please confirm the following items one by one:
 
@@ -159,33 +159,33 @@ Before pushing to PyPI, please confirm the following items one by one:
 - [ ] All public methods have docstrings (`"""..."""` format, including `:param` / `:return` / `:raises`)
 - [ ] Passed `ruff check` (no warnings)
 - [ ] Test coverage ≥ 80%
-- [ ] Passed `pytest` all test cases
+- [ ] All `pytest` test cases passed
 
 ### Compatibility
 
 - [ ] `pyproject.toml` declares the minimum SDK version: `dependencies = ["ErisPulse>=x.y.z"]`
-- [ ] The module declares the minimum SDK version at runtime in `get_meta()`'s `ModuleMeta(min_sdk_version="x.y.z")` (adapters use class attribute `min_sdk_version`) — when the user's environment SDK is too low, the framework will clearly report an error and skip loading at the loading stage, rather than reporting a difficult-to-locate runtime exception
+- [ ] The module declares the minimum required SDK version at runtime in `get_meta()` via `ModuleMeta(min_sdk_version="x.y.z")` (for adapters, use class attribute `min_sdk_version`; for drivers, use package module-level attribute; for CLI extensions, use class attribute in `Command` subclass) — when the user's environment has an outdated SDK version, the framework should clearly report an error during loading and skip loading, rather than causing runtime exceptions that are difficult to locate
 - [ ] Tested on Python 3.10 / 3.11 / 3.12 / 3.13
-- [ ] Tested on the target operating system (Windows / Linux / macOS, if applicable)
+- [ ] Tested on target operating systems (Windows / Linux / macOS, as applicable)
 - [ ] No circular import dependencies
 
 ### Configuration
 
-- [ ] If using declarative configuration (`ConfigClass` + `BaseConfig` / `BotAccountConfig`), configuration fields have `description` (recommended i18n format) and `ui` metadata
-- [ ] If registered i18n translation keys, all five languages (zh-CN / zh-TW / en / ja / ru) are covered
-- [ ] Sensitive fields marked with `secret=True`
+- [ ] If using declarative configuration (`ConfigClass` + `BaseConfig` / `BotAccountConfig`), configuration fields have `description` (recommended in i18n format) and `ui` metadata
+- [ ] If i18n translation keys are registered, all five languages (zh-CN / zh-TW / en / ja / ru) are covered
+- [ ] Sensitive fields are marked with `secret=True`
 
 ### Documentation
 
-- [ ] `README.md` has installation instructions and basic usage examples
-- [ ] `README.md` explains the configuration method (configuration file example + environment variables)
+- [ ] `README.md` includes installation instructions and basic usage examples
+- [ ] `README.md` explains the configuration method (example configuration file + environment variables)
 - [ ] `CHANGELOG.md` records all changes
-- [ ] Adapter updates the platform feature documentation (supported Send types, event types, etc.)
+- [ ] Adapter documentation has been updated for platform-specific features (supported Send types, event types, etc.)
 
-### Publishing
+### Release
 
-- [ ] `pyproject.toml` version number has been updated
-- [ ] Build passed: `python -m build`
+- [ ] The version number in `pyproject.toml` has been updated
+- [ ] Build succeeded: `python -m build`
 - [ ] Uploaded to PyPI: `python -m twine upload dist/*`
 - [ ] Installation verified: `pip install ErisPulse-xxx && epsdk run`
 

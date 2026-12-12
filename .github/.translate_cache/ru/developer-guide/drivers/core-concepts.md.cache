@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "c05fbb6cefc2dd41408750033e7e5f20",
-  "file_hash": "c05fbb6cefc2dd41408750033e7e5f20",
-  "translated_at": "2026-12-11T09:25:23.219122",
+  "hash": "9ce2c258439e465da17ffa5d64e00891",
+  "file_hash": "9ce2c258439e465da17ffa5d64e00891",
+  "translated_at": "2026-12-12T04:42:56.526883",
   "target_lang": "ru",
   "chunks": [
     {
@@ -10,8 +10,8 @@
       "translation": "# Основные понятия ядра хранилища\n\n> [!TIP]\n> **Когда читать эту статью**: когда вы уже запустили шаблон, и хотите понять, как связаны имена регистрации, имена диалектов, секции конфигурации и ключи локализации, или когда хотите реализовать пул подключений, транзакционные соединения и воронку выполнения запросов. Если вы еще не запустили шаблон, сначала ознакомьтесь с [Введение в разработку драйвера](getting-started.md)."
     },
     {
-      "hash": "c897248112a798dbaacda24926d2bcbd",
-      "translation": "## Регистрация и обнаружение\n\nБэкенд-серверы обнаруживаются через реестр, и это не ограничивается тремя встроенными. При импорте встроенный sqlite автоматически регистрируется; mysql / postgres регистрируются через отдельные официальные пакеты (`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`) с помощью entry-points, и внешние бэкенды имеют тот же статус, что и встроенные.\n\n| Item / Элемент | Description / Описание |\n|---|---|\n| Регистрация / Register | При импорте модуля вызывается `register_storage_backend(name, cls)`; для активации указывается имя регистрации в `ErisPulse.storage.backend` |\n| Обнаружение / Discovery | В `pyproject.toml` объявляется группа entry-points `erispulse.driver.storage` (второе поле driver, третье поле категория; старая группа `erispulse.storage.backends` поддерживает совместимость со сканированием), фреймворк сканирует и загружает перед созданием экземпляра хранилища |\n| Именование / Naming | Имя регистрации = `dialect.name` = имя секции конфигурации `ErisPulse.storage.<имя регистрации>`, три значения должны совпадать |\n| Незарегистрированный бэкенд | Выдается ошибка с перечислением доступных бэкендов, без тихого возврата к sqlite |\n\nЗапрос реестра:\n\n```python\nfrom ErisPulse.Core.storage import (\n    get_backend_config_class,\n    get_backend_schema,\n    get_registered_backends,\n)\n\nprint(get_registered_backends())        # Имена зарегистрированных бэкендов\nprint(get_backend_schema(\"mydb\"))       # Схема формы, сгенерированная по объявлению конфигурации\nprint(get_backend_config_class(\"mydb\")) # Сам ConfigClass\n```"
+      "hash": "dfc3028f8484ea7c67ef4d20dd72c7ed",
+      "translation": "## Регистрация и обнаружение\n\nБэкенд может быть зарегистрирован и обнаружен неограниченно, не ограничиваясь тремя встроенными. Встроенный sqlite регистрируется автоматически при импорте; mysql / postgres регистрируются отдельными официальными пакетами (`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`) через entry-points, внешние бэкенды и встроенные бэкенды имеют одинаковый статус.\n\n| Элемент / Item | Описание / Description |\n|---|---|\n| Регистрация / Register | Вызывается `register_storage_backend(name, cls)` при импорте пакета; включение осуществляется путем заполнения `ErisPulse.storage.backend` именем регистрации |\n| Обнаружение / Discovery | Объявление в `pyproject.toml` группы entry-points `erispulse.driver.storage` (второе поле driver, третье поле категория; совместимая старая группа `erispulse.storage.backends` для сканирования), до создания экземпляра хранилища фреймворк сканирует и загружает |\n| Объявление версии / min_sdk_version | Атрибут модуля пакета `min_sdk_version = \"x.y.z\"` (шаблонный уровень `2.13.0.dev0`); проверяется на этапе загрузки фреймворка, при несоответствии возникает явная ошибка и пропуск загрузки, при отсутствии объявления разрешается |\n| Согласованность имен / Naming | Имя регистрации = `dialect.name` = имя секции конфигурации `ErisPulse.storage.<имя регистрации>`, три значения должны совпадать |\n| Незарегистрированный бэкенд | Возникает ошибка с перечислением доступных бэкендов, без тихого возврата к sqlite |\n\nЗапрос к регистру:\n\n```python\nfrom ErisPulse.Core.storage import (\n    get_backend_config_class,\n    get_backend_schema,\n    get_registered_backends,\n)\n\nprint(get_registered_backends())        # Имена зарегистрированных бэкендов\nprint(get_backend_schema(\"mydb\"))       # Схема формы, сгенерированная по конфигурации\nprint(get_backend_config_class(\"mydb\")) # Сам ConfigClass\n```"
     },
     {
       "hash": "1877ed3bb9d275316d64ca6ca42fd1cc",

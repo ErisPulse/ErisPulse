@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "c05fbb6cefc2dd41408750033e7e5f20",
-  "file_hash": "c05fbb6cefc2dd41408750033e7e5f20",
-  "translated_at": "2026-12-11T09:22:54.170557",
+  "hash": "9ce2c258439e465da17ffa5d64e00891",
+  "file_hash": "9ce2c258439e465da17ffa5d64e00891",
+  "translated_at": "2026-12-12T04:42:56.509726",
   "target_lang": "ja",
   "chunks": [
     {
@@ -10,8 +10,8 @@
       "translation": "# ストレージドライバーのコアコンセプト\n\n> [!TIP]\n> **このドキュメントを読むタイミング**：テンプレートを実行した後、登録名 / ダイアレクト名 / 設定セクション / i18nキーの間の契約を理解したい場合、または接続プール、トランザクション接続、およびステートメント実行の漏斗を実装したい場合。テンプレートをまだ実行していない場合は、まず[ドライバー開発の入門](getting-started.md)を参照してください。"
     },
     {
-      "hash": "c897248112a798dbaacda24926d2bcbd",
-      "translation": "## 登録と発見\n\nバックエンドは、組み込みの3種類に限定されず、登録表で発見されます。組み込みの sqlite は、インポート時に自動的に登録されます。mysql / postgres は、独立した公式パッケージ（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）が entry-points を通じて登録され、外部バックエンドと組み込みバックエンドは同等の地位を持ちます。\n\n| 項目 / Item | 説明 / Description |\n|---|---|\n| 登録 / Register | パッケージのインポート時に `register_storage_backend(name, cls)` を呼び出す。`ErisPulse.storage.backend` に登録名を記述することで有効化される。|\n| 発見 / Discovery | `pyproject.toml` で entry-points グループ `erispulse.driver.storage`（2番目のフィールド driver、3番目のフィールドカテゴリ；旧グループ `erispulse.storage.backends` は互換性を保ちスキャン対応）を宣言し、フレームワークがストレージインスタンスを作成する前にスキャンしてロードする。|\n| 名前の一貫性 / Naming | 登録名 = `dialect.name` = 設定セクション名 `ErisPulse.storage.<登録名>`、3箇所で同一である。|\n| 未登録のバックエンド | エラーを出力し、現在利用可能なバックエンドの一覧を表示し、静的な sqlite への降格は行わない。|\n\n登録表の照会：\n\n```python\nfrom ErisPulse.Core.storage import (\n    get_backend_config_class,\n    get_backend_schema,\n    get_registered_backends,\n)\n\nprint(get_registered_backends())        # 登録されたバックエンド名\nprint(get_backend_schema(\"mydb\"))       # 設定宣言からレンダリングされたフォームの schema\nprint(get_backend_config_class(\"mydb\")) # ConfigClass 自体\n```"
+      "hash": "dfc3028f8484ea7c67ef4d20dd72c7ed",
+      "translation": "## 登録と発見\n\nバックエンドは、内蔵の3種類に限定されないで登録と発見を行う。内蔵の sqlite はインポート時に自動で登録される。mysql / postgres は、独立した公式パッケージ（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）が entry-points を通じて登録され、外部のバックエンドも内蔵のバックエンドと同じ地位を持つ。\n\n| 項目 | 説明 |\n|---|---|\n| 登録 / Register | パッケージモジュールをインポートする際に `register_storage_backend(name, cls)` を呼び出す。`ErisPulse.storage.backend` に登録名を記述することで有効化する。|\n| 発見 / Discovery | `pyproject.toml` で entry-points グループ `erispulse.driver.storage` を宣言する（第2フィールドは driver、第3フィールドはカテゴリ；旧グループ `erispulse.storage.backends` もスキャン対応）。フレームワークがストレージインスタンスを作成する前にスキャンしてロードする。|\n| バージョン宣言 / min_sdk_version | パッケージモジュールレベルの属性 `min_sdk_version = \"x.y.z\"`（フットプリント `2.13.0.dev0`）；フレームワークのロード時に検証し、満たさない場合は明確にエラーを報告してロードをスキップし、宣言されていない場合は許可する。|\n| 名前の一貫性 / Naming | 登録名 = `dialect.name` = 設定セクション名 `ErisPulse.storage.<登録名>`、3つの部分が一致する。|\n| 登録されていないバックエンド | エラーを報告し、現在利用可能なバックエンドをリストアップし、静かに sqlite に降格させない。|\n\n登録表の照会：\n\n```python\nfrom ErisPulse.Core.storage import (\n    get_backend_config_class,\n    get_backend_schema,\n    get_registered_backends,\n)\n\nprint(get_registered_backends())        # 登録されているバックエンド名\nprint(get_backend_schema(\"mydb\"))       # 設定宣言からレンダリングされたフォーム schema\nprint(get_backend_config_class(\"mydb\")) # ConfigClass 自体\n```"
     },
     {
       "hash": "1877ed3bb9d275316d64ca6ca42fd1cc",

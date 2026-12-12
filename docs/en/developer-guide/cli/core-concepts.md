@@ -10,9 +10,10 @@
 | `name` | Yes | Subcommand name, `epsdk <name>` |
 | `description` | Yes | Help text, also the return value of the `help` attribute |
 | `aliases` | No | List of abbreviations, such as `["i", "add"]` |
-| `category` | No | Main help group identifier, empty string falls into `misc` |
-| `add_arguments(parser)` | Yes | Only register arguments, without side effects |
-| `execute(args)` | Yes | Synchronous method, accepts the parsed `Namespace` |
+| `category` | No | Main help group identifier; empty string falls into `misc` |
+| `min_sdk_version` | No | Class attribute, minimum required SDK version at runtime (scaffold floor `2.13.0.dev0`); `epsdk` validates during loading, errors and skips registration if not met |
+| `add_arguments(parser)` | Yes | Only registers arguments, does not perform side effects |
+| `execute(args)` | Yes | Synchronous method, receives parsed `Namespace` |
 
 `category` values:
 
@@ -20,21 +21,23 @@
 |---|---|
 | `project` | Project-level operations |
 | `components` | Adapter/module/driver component management |
-| `config` | Configuration read/write |
-| `misc` | Others (default) |
+| `config` | Configuration reading and writing |
+| `misc` | Other (default) |
 
 ## Discovery Mechanism
 
-When `epsdk` starts, two discovery paths are available simultaneously:
+When `epsdk` starts, two discovery paths are used in parallel:
 
 1. Built-in commands: Scanning within the package at `ErisPulse/CLI/commands/`
-2. External commands: Scanning entry-points group `erispulse.cli.commands`
+2. External commands: Scanning entry points group `erispulse.cli.commands`
 
-The value of external entry points can be a subclass of `Command`, or a module. When pointing to a module, all `Command` subclasses within the module are instantiated and registered one by one.
+The value of external entry points can be a subclass of `Command`, or a module; when pointing to a module, all `Command` subclasses within the module are instantiated and registered one by one.
 
-CLI loading failure does not interrupt: Warnings are printed and the command is skipped if the entry point fails to import or instantiate, while other commands remain available.
+CLI loading does not stop on errors: warnings are printed and the command is skipped if the entry point import fails or instantiation fails, while other commands remain available.
 
-Command names are unique in the registry; naming conflicts occur if they duplicate built-in commands—check existing names with `epsdk --help` before naming.
+Before registering external commands, the `min_sdk_version` declaration is validated (consistent with modules/adapters): if not satisfied, an error is raised and the command is skipped; if not declared, it is allowed.
+
+Command names must be unique in the registry; conflicts occur if they share a name with built-in commands — check `epsdk --help` before naming.
 
 ## Framework Soft Dependencies
 

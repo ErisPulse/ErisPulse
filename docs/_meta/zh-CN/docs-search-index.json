@@ -6027,7 +6027,7 @@
       },
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 76,
+        "line": 79,
         "level": 2,
         "title": "下一步"
       },
@@ -6039,13 +6039,13 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 72,
+        "line": 73,
         "level": 2,
         "title": "下一步"
       },
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 112,
+        "line": 113,
         "level": 2,
         "title": "下一步"
       },
@@ -7261,7 +7261,7 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 68,
+        "line": 69,
         "level": 2,
         "title": "仓库门禁"
       }
@@ -8777,7 +8777,7 @@
     "发现机制": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 26,
+        "line": 27,
         "level": 2,
         "title": "发现机制"
       }
@@ -9445,7 +9445,7 @@
     "四件套契约": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 31,
+        "line": 32,
         "level": 2,
         "title": "四件套契约"
       }
@@ -13037,7 +13037,7 @@
     "故障软降级": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 104,
+        "line": 105,
         "level": 2,
         "title": "故障软降级"
       }
@@ -13107,7 +13107,7 @@
     "文案 i18n": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 54,
+        "line": 57,
         "level": 2,
         "title": "文案 i18n"
       }
@@ -13469,7 +13469,7 @@
     "方言要覆写什么": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 69,
+        "line": 70,
         "level": 2,
         "title": "方言要覆写什么"
       }
@@ -14475,7 +14475,7 @@
     "框架软依赖": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 39,
+        "line": 42,
         "level": 2,
         "title": "框架软依赖"
       }
@@ -15633,7 +15633,7 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 54,
+        "line": 55,
         "level": 2,
         "title": "版本与发布"
       }
@@ -16871,7 +16871,7 @@
     "能力声明": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 97,
+        "line": 98,
         "level": 2,
         "title": "能力声明"
       }
@@ -17859,7 +17859,7 @@
     "输出与退出": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 72,
+        "line": 75,
         "level": 2,
         "title": "输出与退出"
       }
@@ -18057,7 +18057,7 @@
     "连接与执行漏斗": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 81,
+        "line": 82,
         "level": 2,
         "title": "连接与执行漏斗"
       }
@@ -19547,7 +19547,7 @@
     "非 SQL 后端": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 108,
+        "line": 109,
         "level": 2,
         "title": "非 SQL 后端"
       }

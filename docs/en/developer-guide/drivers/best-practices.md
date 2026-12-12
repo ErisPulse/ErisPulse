@@ -46,10 +46,11 @@ Device tests must cover at least: KV read/write, table queries, transaction comm
 
 ## Dependencies and Compatibility
 
-- Declare the compatibility range `ErisPulse>=x.y.z,<3`, where the lower bound is the minimum version of the API you actually use, not a development pre-release version.
+- Declare the compatibility range `ErisPulse>=x.y.z,<3`; the scaffold floor is `2.13.0.dev0` (driving entry point scanning and loading period `min_sdk_version` check for the 2.13 contract), and pip specifications explicitly including the dev number accept pre-release versions.
+- Declare `min_sdk_version` at the package/module level: if the user environment SDK is too low, the framework will explicitly report an error and skip loading during the loading period; if not declared, it will be allowed.
 - Database client dependencies are declared with the package; the framework does not install dependencies at runtime.
-- Published configuration keys must not be renamed or have their semantics changed; new items should be given default values, and old configurations should remain usable without changes.
-- Once a registration name is published, it must remain fixed; renaming it is equivalent to switching backends.
+- Published configuration keys must not be renamed or have their semantics changed; new items are given default values, and old configurations remain usable without any changes.
+- Once a registered name is published, it is fixed; renaming it is equivalent to switching the backend.
 
 ## Version and Release
 

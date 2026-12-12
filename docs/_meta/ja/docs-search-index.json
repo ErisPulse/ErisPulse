@@ -26,14 +26,6 @@
         "title": "1 つでインストールするスクリプト（新規環境に推奨）"
       }
     ],
-    "1 つのパッケージに複数のモジュールを登録できますか？": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 208,
-        "level": 3,
-        "title": "1 つのパッケージに複数のモジュールを登録できますか？"
-      }
-    ],
     "1. BaseAdapter 層（多くの場合 `__init__` をオーバーライドする必要はない）": [
       {
         "document": "developer-guide/adapters/getting-started.md",
@@ -504,6 +496,14 @@
         "title": "1xxxx 動作リクエストエラー（Request Error）"
       }
     ],
+    "1つのパッケージで複数のモジュールを登録できますか？": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 208,
+        "level": 3,
+        "title": "1つのパッケージで複数のモジュールを登録できますか？"
+      }
+    ],
     "2. 3層の DSL 並列構造": [
       {
         "document": "standards/api-action-spec.md",
@@ -552,12 +552,12 @@
         "title": "2. Metaイベントの送信"
       }
     ],
-    "2. PyPI への発行": [
+    "2. PyPI への公開": [
       {
         "document": "developer-guide/publishing.md",
         "line": 78,
         "level": 3,
-        "title": "2. PyPI への発行"
+        "title": "2. PyPI への公開"
       }
     ],
     "2. README ヘッダー": [
@@ -1582,12 +1582,12 @@
         "title": "4. アダプタの起動"
       }
     ],
-    "4. イメージを公開する": [
+    "4. イメージを公開にする": [
       {
         "document": "developer-guide/publishing.md",
         "line": 344,
         "level": 3,
-        "title": "4. イメージを公開する"
+        "title": "4. イメージを公開にする"
       }
     ],
     "4. エコシステムと公式クライアント": [
@@ -1638,6 +1638,14 @@
         "title": "4. 使用方法"
       }
     ],
+    "4. 公開済みモジュールの管理": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 138,
+        "level": 3,
+        "title": "4. 公開済みモジュールの管理"
+      }
+    ],
     "4. 実装要件": [
       {
         "document": "standards/api-response.md",
@@ -1676,14 +1684,6 @@
         "line": 187,
         "level": 3,
         "title": "4. 接続情報の公開"
-      }
-    ],
-    "4. 発行済みモジュールの管理": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 138,
-        "level": 3,
-        "title": "4. 発行済みモジュールの管理"
       }
     ],
     "4. 組み合わせて使用": [
@@ -3260,12 +3260,12 @@
         "title": "Discord 特有のメソッドの使用"
       }
     ],
-    "Docker Hub への同時発行": [
+    "Docker Hub への同時公開": [
       {
         "document": "developer-guide/publishing.md",
         "line": 383,
         "level": 3,
-        "title": "Docker Hub への同時発行"
+        "title": "Docker Hub への同時公開"
       }
     ],
     "Docker を使用する": [
@@ -3276,12 +3276,12 @@
         "title": "Docker を使用する"
       }
     ],
-    "Docker イメージ vs PyPI 発行": [
+    "Docker イメージ vs PyPI 公開": [
       {
         "document": "developer-guide/publishing.md",
         "line": 406,
         "level": 3,
-        "title": "Docker イメージ vs PyPI 発行"
+        "title": "Docker イメージ vs PyPI 公開"
       }
     ],
     "Docker イメージによるアプリケーションの配布": [
@@ -10363,7 +10363,7 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 54,
+        "line": 55,
         "level": 2,
         "title": "バージョンとリリース"
       }
@@ -12846,6 +12846,14 @@
         "title": "リポジトリのアクセス制限"
       }
     ],
+    "リリースとモジュールストアガイド": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 1,
+        "level": 1,
+        "title": "リリースとモジュールストアガイド"
+      }
+    ],
     "リリースガイド": [
       {
         "document": "developer-guide/README.md",
@@ -13336,6 +13344,14 @@
         "title": "一般的使い方"
       }
     ],
+    "一覧表示と発見": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 12,
+        "level": 3,
+        "title": "一覧表示と発見"
+      }
+    ],
     "並列と逐次": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
@@ -13411,7 +13427,7 @@
     "仓库のアクセス制限": [
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 68,
+        "line": 69,
         "level": 2,
         "title": "仓库のアクセス制限"
       }
@@ -13868,12 +13884,52 @@
         "title": "公式規格に従う"
       }
     ],
+    "公開": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 185,
+        "level": 3,
+        "title": "公開"
+      }
+    ],
+    "公開前に品質を確保する": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 420,
+        "level": 3,
+        "title": "公開前に品質を確保する"
+      }
+    ],
+    "公開前チェックリスト": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 152,
+        "level": 2,
+        "title": "公開前チェックリスト"
+      }
+    ],
+    "公開後にユーザーが使いやすいようにする": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 425,
+        "level": 3,
+        "title": "公開後にユーザーが使いやすいようにする"
+      }
+    ],
     "公開文書のないプラットフォーム": [
       {
         "document": "standards/action-coverage.md",
         "line": 190,
         "level": 2,
         "title": "公開文書のないプラットフォーム"
+      }
+    ],
+    "公開済みモジュールの更新": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 144,
+        "level": 2,
+        "title": "公開済みモジュールの更新"
       }
     ],
     "共通インターフェース": [
@@ -13981,7 +14037,7 @@
     "出力と終了": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 72,
+        "line": 75,
         "level": 2,
         "title": "出力と終了"
       }
@@ -14505,7 +14561,7 @@
     "四件套契約": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 31,
+        "line": 32,
         "level": 2,
         "title": "四件套契約"
       }
@@ -16139,7 +16195,7 @@
     "接続と実行のフランジ": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 81,
+        "line": 82,
         "level": 2,
         "title": "接続と実行のフランジ"
       }
@@ -16373,7 +16429,7 @@
     "故障のソフトデグレード": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 104,
+        "line": 105,
         "level": 2,
         "title": "故障のソフトデグレード"
       }
@@ -16397,7 +16453,7 @@
     "文案 i18n": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 54,
+        "line": 57,
         "level": 2,
         "title": "文案 i18n"
       }
@@ -16466,12 +16522,12 @@
         "title": "方法 3: uv tool を使用したインストール（グローバル CLI、推奨）"
       }
     ],
-    "方法1：Web フォームによる登録（初回推奨）": [
+    "方法1：ウェブから登録（初回推奨）": [
       {
         "document": "developer-guide/publishing.md",
         "line": 97,
         "level": 4,
-        "title": "方法1：Web フォームによる登録（初回推奨）"
+        "title": "方法1：ウェブから登録（初回推奨）"
       }
     ],
     "方法1：ローカルプロセス（推奨）": [
@@ -16509,7 +16565,7 @@
     "方言でオーバーライドすべきもの": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 69,
+        "line": 70,
         "level": 2,
         "title": "方言でオーバーライドすべきもの"
       }
@@ -16528,14 +16584,6 @@
         "line": 45,
         "level": 3,
         "title": "既に接続済みのプラットフォーム機能"
-      }
-    ],
-    "既に発行済みのモジュールを更新する": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 144,
-        "level": 2,
-        "title": "既に発行済みのモジュールを更新する"
       }
     ],
     "既知の制限": [
@@ -16835,17 +16883,9 @@
     "框架のソフト依存性": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 39,
+        "line": 42,
         "level": 2,
         "title": "框架のソフト依存性"
-      }
-    ],
-    "検出メカニズム": [
-      {
-        "document": "developer-guide/cli/core-concepts.md",
-        "line": 26,
-        "level": 2,
-        "title": "検出メカニズム"
       }
     ],
     "検索機能": [
@@ -17415,7 +17455,7 @@
       },
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 112,
+        "line": 113,
         "level": 2,
         "title": "次に進む"
       },
@@ -17479,7 +17519,7 @@
       },
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 76,
+        "line": 79,
         "level": 2,
         "title": "次のステップ"
       },
@@ -17491,7 +17531,7 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 72,
+        "line": 73,
         "level": 2,
         "title": "次のステップ"
       },
@@ -17930,44 +17970,12 @@
         "title": "異スレッド非同期API"
       }
     ],
-    "発行": [
+    "発見メカニズム": [
       {
-        "document": "developer-guide/publishing.md",
-        "line": 185,
-        "level": 3,
-        "title": "発行"
-      }
-    ],
-    "発行とモジュールストアガイド": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 1,
-        "level": 1,
-        "title": "発行とモジュールストアガイド"
-      }
-    ],
-    "発行前に品質チェック": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 420,
-        "level": 3,
-        "title": "発行前に品質チェック"
-      }
-    ],
-    "発行前のチェックリスト": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 152,
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 27,
         "level": 2,
-        "title": "発行前のチェックリスト"
-      }
-    ],
-    "発行後にユーザーに使ってもらう": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 425,
-        "level": 3,
-        "title": "発行後にユーザーに使ってもらう"
+        "title": "発見メカニズム"
       }
     ],
     "登録API": [
@@ -18327,7 +18335,7 @@
     "能力宣言": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 97,
+        "line": 98,
         "level": 2,
         "title": "能力宣言"
       }
@@ -19400,12 +19408,12 @@
         "title": "通知タイプ判定"
       }
     ],
-    "速攻発行": [
+    "速攻リリース": [
       {
         "document": "developer-guide/publishing.md",
         "line": 37,
         "level": 2,
-        "title": "速攻発行"
+        "title": "速攻リリース"
       }
     ],
     "速習": [
@@ -19862,14 +19870,6 @@
         "title": "関連リンク"
       }
     ],
-    "閲覧と発見": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 12,
-        "level": 3,
-        "title": "閲覧と発見"
-      }
-    ],
     "降格の意味": [
       {
         "document": "platform-guide/oopz.md",
@@ -19897,7 +19897,7 @@
     "非 SQL バックエンド": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 108,
+        "line": 109,
         "level": 2,
         "title": "非 SQL バックエンド"
       }

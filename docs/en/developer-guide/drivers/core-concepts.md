@@ -5,14 +5,15 @@
 
 ## Registration and Discovery
 
-Backends are discovered through a registry, not limited to the three built-in types. Built-in sqlite registers itself upon import; mysql / postgres are registered via separate official packages (`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`) using entry-points, and external backends have the same status as built-in backends.
+The backend is discovered through a registry, not limited to the three built-in types. The built-in sqlite registers itself upon import; mysql / postgres are registered by separate official packages (`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`) via entry-points, and external backends have the same status as built-in backends.
 
 | Item / Item | Description / Description |
 |---|---|
-| Register | Called when importing a package module: `register_storage_backend(name, cls)`; enable by filling `ErisPulse.storage.backend` with the registered name |
-| Discovery | Declared in `pyproject.toml` as entry-points group `erispulse.driver.storage` (second field driver, third field category; old group `erispulse.storage.backends` is compatible with scanning), framework scans and loads before creating storage instances |
-| Naming | Registered name = `dialect.name` = configuration section name `ErisPulse.storage.<registered name>`, all three match |
-| Unregistered backends | Error and list current available backends, do not silently fall back to sqlite |
+| Register | When the package module is imported, `register_storage_backend(name, cls)` is called; enable by filling the registration name in `ErisPulse.storage.backend` |
+| Discovery | `pyproject.toml` declares entry-points group `erispulse.driver.storage` (second field driver, third field category; old group `erispulse.storage.backends` is compatible with scanning), the framework scans and loads before creating a storage instance |
+| Version Declaration / min_sdk_version | Package module-level attribute `min_sdk_version = "x.y.z"` (scaffold floor `2.13.0.dev0`); framework validates during loading, reports error and skips loading if not satisfied, undeclared is allowed |
+| Name Consistency / Naming | Registration name = `dialect.name` = configuration section name `ErisPulse.storage.<registration name>`, all three are consistent |
+| Unregistered Backend | Report error and list currently available backends, do not silently fall back to sqlite |
 
 Registry query:
 
@@ -24,7 +25,7 @@ from ErisPulse.Core.storage import (
 )
 
 print(get_registered_backends())        # Registered backend names
-print(get_backend_schema("mydb"))       # Schema of form rendered from configuration declaration
+print(get_backend_schema("mydb"))       # Form schema rendered from configuration declaration
 print(get_backend_config_class("mydb")) # ConfigClass itself
 ```
 
