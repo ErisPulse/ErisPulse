@@ -1326,8 +1326,11 @@ token = ""
 """
 
 
-# 存储驱动模板的最低 SDK 地板（与官方存储驱动包声明一致）
-_DRIVER_MIN_SDK_VERSION = "2.12.1"
+# 驱动 / CLI 扩展模板的最低 SDK 地板：入口点组 erispulse.driver.storage /
+# erispulse.cli.commands 的扫描与加载期 min_sdk_version 检查为 2.13 契约。
+# pip 规格显式含 dev 号时接受预发布版本。
+_DRIVER_MIN_SDK_VERSION = "2.13.0.dev0"
+_CLI_MIN_SDK_VERSION = "2.13.0.dev0"
 
 # 驱动类目：storage 已开放生成；client / server 保留选项，规划中
 _DRIVER_CATEGORIES = ("storage", "client", "server")
@@ -1435,6 +1438,8 @@ class {class_name}(Command):
     description = "{name} CLI extension command"
     aliases: ClassVar[list[str]] = []
     category = "misc"
+    # 运行时最低 SDK 版本声明（epsdk 加载期检查，不满足时报错并跳过注册）
+    min_sdk_version = "{min_sdk}"
 
     def add_arguments(self, parser: ArgumentParser) -> None:
         \"\"\"
@@ -1624,6 +1629,9 @@ from .driver import register as _register
 
 __version__ = "1.0.0"
 
+# 运行时最低 SDK 版本声明（框架加载期检查，不满足时报错并跳过加载）
+min_sdk_version = "{min_sdk}"
+
 _register()
 
 __all__ = [
@@ -1632,6 +1640,7 @@ __all__ = [
     "{name}I18nKeys",
     "{name}Storage",
     "__version__",
+    "min_sdk_version",
 ]
 """
 
@@ -2742,6 +2751,7 @@ class CreateCommand(Command):
                 "pkg": pkg,
                 "command": command,
                 "class_name": class_name,
+                "min_sdk": _CLI_MIN_SDK_VERSION,
             }
             (pkg_dir / "__init__.py").write_text(
                 _CLI_INIT.format(name=name), encoding="utf-8"
@@ -2860,7 +2870,10 @@ class CreateCommand(Command):
 
             fmt = {"name": name, "pkg": pkg, "command": registry}
             (pkg_dir / "__init__.py").write_text(
-                _DRIVER_INIT.format(name=name), encoding="utf-8"
+                _DRIVER_INIT.format(
+                    name=name, min_sdk=_DRIVER_MIN_SDK_VERSION
+                ),
+                encoding="utf-8",
             )
             (pkg_dir / "driver.py").write_text(
                 _DRIVER_CORE.format(**fmt), encoding="utf-8"

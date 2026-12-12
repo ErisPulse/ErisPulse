@@ -154,9 +154,12 @@ class CLI:
 
         外部包在 pyproject 声明 Command 子类，安装后自动注册为 epsdk 子命令。
         入口点可指向 Command 子类或含 Command 子类的模块。
+        注册前经 check_component_sdk_version 校验命令类声明的
+        min_sdk_version：不满足时明确报错并跳过该命令；未声明放行。
         """
         import importlib.metadata as _metadata
 
+        from ..loaders.bases.loader import check_component_sdk_version
         from .constants import CLI_COMMANDS_ENTRY_POINT_GROUP
 
         try:
@@ -180,6 +183,8 @@ class CLI:
                     and issubclass(attr, Command)
                     and attr is not Command
                 ):
+                    if not check_component_sdk_version(ep.name, "cli", attr):
+                        continue
                     try:
                         self.registry.register(attr())
                     except Exception as e:

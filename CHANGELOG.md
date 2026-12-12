@@ -90,6 +90,7 @@
 - 轮询为本地文件扫描（mtime/size 快扫 + sha256 确认），不产生任何网络请求；PyPI 远端检测归 CLI（后续版本）
 - 已用 mysql / postgres 存储的用户升级后需补装 ErisPulse-Storage-MySQL / ErisPulse-Storage-Postgres（或经 `ErisPulse[mysql]` / `[postgres]` 安装），配置取值不变；后端包未安装时明确报错并附安装指引，不静默回落 SQLite
 - 文件动作零声明：先透传适配器，返回 `10002` 时框架默认文件后端兜底；原生实现返回成功则照旧透传；文件子系统只持有 id 到资源的映射，发送媒体段的 `ep:` 源仅经映射归一、不触发上传
+- 驱动 / CLI 扩展加载期校验 `min_sdk_version` 声明（脚手架地板 `2.13.0.dev0`）：SDK 过低时明确报错并跳过，升级 SDK 或换用兼容版本组件即可
 
 ### 新增
 
@@ -100,7 +101,7 @@
   - `文档` 新增 `docs/zh-CN/ecosystem/workbench.md`：ErisPulse 工作台（账号、模块管理、托管域名、访问令牌与 OAuth 应用接入）使用指南，并同步 AI 提示词 / 技能生成清单
   - `适配器` 新增按账户组织的连接型基类 `AccountAdapter`（含 `AccountHandle` 与账户状态常量）：子类只实现 `open_account` / `run_account` / `call_api`，每账户一条连接一个任务；指数退避重连、启停、下线上报与事件 `self` 字段补全由基类负责，账户任务以平台名登记归属权、适配器关闭时随框架自动回收
   - `脚手架` `epsdk create adapter --template account`：按账户连接模式模板（账户配置类 / 建连 / 收事件骨架，五语言文案）
-  - `脚手架` `epsdk create` 新增 `cli` / `driver` 类型：CLI 扩展骨架（Command 子类 + `erispulse.cli.commands` 入口点 + 离线测试）；driver 二级类目选择，storage 生成存储驱动四件套骨架（`erispulse.driver.storage` 入口点 + 离线测试），client / server 规划中暂未开放
+  - `脚手架` `epsdk create` 新增 `cli` / `driver` 类型：CLI 扩展骨架（Command 子类 + `erispulse.cli.commands` 入口点 + 离线测试）；driver 二级类目选择，storage 生成存储驱动四件套骨架（`erispulse.driver.storage` 入口点 + 离线测试），client / server 规划中暂未开放；driver / CLI 骨架声明 `min_sdk_version` 地板 `2.13.0.dev0`（module / adapter 保持 `2.10.0`）
   - `示例` 新增 `examples/example-adapter-account`：长轮询 + 游标 + 多账户 API 路由的完整可运行示例
   - `示例` 模块 / 适配器示例与入门文档补齐事件附件直取与文件动作（适配器无原生能力时框架兜底）用法，脚手架适配器骨架对齐模板仓补多账户配置类注释示例
   - `文档` 适配器核心概念新增 AccountAdapter 一节，连接模式选型扩为四种（ws-server / polling / webhook / account）
@@ -110,8 +111,8 @@
   - `配置` TOML 模板渲染支持按当前语言解析 i18n 字典形式的字段描述（`dataclass_to_toml_with_comments` 的 `resolve_i18n` 选项，默认仍用兜底文本）
   - `事件台账` 新增 `sdk.records`：适配器 API 调用（新增 `api.call` 生命周期事件，成功 / 失败 / 作用域拒绝均覆盖）、入站非消息事件、连接状态（适配器与 Bot 上下线、WebSocket 连接断开）统一落库到独立表，可按类别 / 平台 / 链路 ID / 时间窗查询；参数与详情以有界脱敏摘要入库（敏感键掩码），meta 心跳类事件默认不归档
   - `收件箱` 入站消息的 OneBot12 原生消息段随记录保存（`meta.message`）：媒体段以 `file_id` 引用资源，平台扩展段原样保留，二进制载荷不入库
-  - `CLI` 外部命令扩展：entry-points 组 `erispulse.cli.commands`，外部包声明 `Command` 子类安装后自动注册为 `epsdk` 子命令（内置命令发现保留）
-  - `运行时` 统一驱动层：`Core/drivers.py` 按类目组织的驱动注册表 + `finders/driver.py` `DriverFinder(category)` + `loaders/driver.py` `DriverLoader`；存储注册表收敛为注册表类目视图（`erispulse.driver.<类目>`），门面 `sdk.drivers`
+  - `CLI` 外部命令扩展：entry-points 组 `erispulse.cli.commands`，外部包声明 `Command` 子类安装后自动注册为 `epsdk` 子命令（内置命令发现保留）；注册前校验 `min_sdk_version` 声明，不满足时明确报错并跳过，未声明放行
+  - `运行时` 统一驱动层：`Core/drivers.py` 按类目组织的驱动注册表 + `finders/driver.py` `DriverFinder(category)` + `loaders/driver.py` `DriverLoader`；存储注册表收敛为注册表类目视图（`erispulse.driver.<类目>`），门面 `sdk.drivers`；驱动加载期校验 `min_sdk_version` 声明（与模块 / 适配器同口径），不满足时明确报错、撤销导入期自注册并跳过
   - `文件` OneBot12 文件模型框架默认可用：适配器无原生文件能力时 upload_file / get_file 由框架本地文件后端兜底（内容寻址去重、配额上限 + TTL 过期清理、原子写），签发 `ep:` 前缀 file_id 且跨适配器可解析；原生实现返回成功则照旧透传；发送媒体段（Image / Voice / Video / File）的 `ep:` 源经框架文件映射归一为本地资源，上传与平台媒体语义归适配器；新增 `sdk.file` 门面、`[ErisPulse.file]` 配置节；事件附件直取三件套 `event.files`（原始媒体段引用，零 I/O）/ `await event.get_files()`（逐段解析全部媒体段）/ `await event.get_file()`（返回首个，无媒体段为 None）：各段解析为 `ep:` 规范资源，返回项恒含 `segment_type` / `name` / `file_id` / `source_file_id`（平台原始 id）/ `sha256` / `size`，`type` 取 `data` / `path` / `url` / `ref` 附对应载荷，平台 id 解析失败时回退段内自带 URL，单段失败以 `error` 留痕不炸整批，同事件实例结果缓存不重复下载；`inbound_pin` 开启时改为入站媒体到达预取（事件构造即后台解析落盘，默认关闭，消费时按需解析）；单文件大小上限默认 64 MB（0 = 不限，超限拒绝存储）；分片上传 / 下载同口径 10002 兜底（会话缓冲、偏移连续性与总大小校验、SHA256 校验后内容寻址存储）
 
 ### 变更

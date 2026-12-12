@@ -7,12 +7,7 @@
 
 from __future__ import annotations
 
-import importlib.metadata as _metadata
 from typing import Any
-
-from .constants import DRIVER_ENTRY_POINT_PREFIX
-from .i18n import i18n
-from .logger import logger
 
 
 class DriverRegistry:
@@ -24,23 +19,16 @@ class DriverRegistry:
     def discover(self, category: str, legacy_groups: tuple[str, ...] = ()) -> None:
         """扫描某类目驱动入口点（及兼容旧组）并导入触发自注册。
 
+        委托 :class:`~ErisPulse.loaders.driver.DriverLoader`：加载期校验
+        驱动声明的 min_sdk_version，不满足时明确报错并跳过。
+
         :param category: [str] 驱动类目。
         :param legacy_groups: [tuple[str, ...]] 兼容扫描的旧入口点组。
         :return: [None] 无返回值。
         """
-        groups = (f"{DRIVER_ENTRY_POINT_PREFIX}.{category.lower()}", *legacy_groups)
-        for group in groups:
-            try:
-                eps = _metadata.entry_points(group=group)
-            except Exception:
-                continue
-            for ep in eps:
-                try:
-                    ep.load()
-                except Exception as e:
-                    logger.warning(
-                        i18n.t("core.driver.load_failed", name=ep.name, error=e)
-                    )
+        from ..loaders.driver import DriverLoader
+
+        DriverLoader(category, legacy_groups=legacy_groups).load()
 
     def category(self, category: str) -> dict[str, Any]:
         """返回某类目的注册字典（不存在则创建），供子系统作为本地注册表视图。
