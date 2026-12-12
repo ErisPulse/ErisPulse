@@ -3078,12 +3078,12 @@
         "title": "Admin Check"
       }
     ],
-    "Advanced Features Version Quick Reference": [
+    "Advanced Feature Version Quick Reference": [
       {
         "document": "README.md",
-        "line": 122,
+        "line": 121,
         "level": 2,
-        "title": "Advanced Features Version Quick Reference"
+        "title": "Advanced Feature Version Quick Reference"
       }
     ],
     "Advanced HttpRequest Properties": [
@@ -6589,7 +6589,7 @@
     "Development Methods": [
       {
         "document": "README.md",
-        "line": 135,
+        "line": 134,
         "level": 2,
         "title": "Development Methods"
       }
@@ -8987,7 +8987,7 @@
     "Get Help": [
       {
         "document": "README.md",
-        "line": 148,
+        "line": 147,
         "level": 2,
         "title": "Get Help"
       }
@@ -9686,12 +9686,12 @@
         "title": "HttpResponse"
       }
     ],
-    "I. I Want to Use a Robot": [
+    "I. I Want to Use a Bot": [
       {
         "document": "README.md",
         "line": 20,
         "level": 3,
-        "title": "I. I Want to Use a Robot"
+        "title": "I. I Want to Use a Bot"
       }
     ],
     "I18nClass Key Path Rules": [
@@ -9713,7 +9713,7 @@
     "II. I Want to Develop Modules / Adapters": [
       {
         "document": "README.md",
-        "line": 35,
+        "line": 34,
         "level": 3,
         "title": "II. I Want to Develop Modules / Adapters"
       }
@@ -9721,17 +9721,17 @@
     "III. I Want to Deeply Understand the Principles": [
       {
         "document": "README.md",
-        "line": 49,
+        "line": 48,
         "level": 3,
         "title": "III. I Want to Deeply Understand the Principles"
       }
     ],
-    "IV. Ecosystem & Official Clients": [
+    "IV. Ecosystem and Official Clients": [
       {
         "document": "README.md",
-        "line": 96,
+        "line": 95,
         "level": 3,
-        "title": "IV. Ecosystem & Official Clients"
+        "title": "IV. Ecosystem and Official Clients"
       }
     ],
     "Image Processing": [
@@ -12891,7 +12891,7 @@
     "Other": [
       {
         "document": "README.md",
-        "line": 142,
+        "line": 141,
         "level": 2,
         "title": "Other"
       },
@@ -14443,7 +14443,7 @@
     "Related Links": [
       {
         "document": "README.md",
-        "line": 154,
+        "line": 153,
         "level": 2,
         "title": "Related Links"
       },
@@ -18057,7 +18057,7 @@
     "V. I Want to Contribute to ErisPulse": [
       {
         "document": "README.md",
-        "line": 111,
+        "line": 110,
         "level": 3,
         "title": "V. I Want to Contribute to ErisPulse"
       }
