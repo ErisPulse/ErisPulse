@@ -1,0 +1,578 @@
+{
+  "schema": 1,
+  "description": "存储后端一致性夹具数据：verify_items 为真机验证脚本的 12 项（顺序执行、共享存储），cases 为 pytest 一致性用例（互相独立）。值构造器：{$repeat} 文本重复、{$bytes} 十六进制字节、{$indexed_keys} 序号键列表。",
+  "notes": "语义基准为 sqlite：参数绑定 None 的等值条件不匹配任何行；NULL 与空串彼此可区分；LIMIT 0 返回空集、LIMIT -1 不限条数、OFFSET 负数按 0 处理。",
+  "verify_items": [
+    {
+      "id": "kv_basic",
+      "label": "KV 写入/读取",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "verify:basic",
+        "value": "hello"
+      }
+    },
+    {
+      "id": "kv_nested",
+      "label": "KV 嵌套键",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "verify:nested:a:b",
+        "value": 123
+      }
+    },
+    {
+      "id": "kv_json",
+      "label": "JSON 值往返",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "verify:json",
+        "value": {
+          "list": [
+            1,
+            2,
+            3
+          ],
+          "nested": {
+            "ok": true
+          },
+          "ts": 1765555813.123456
+        }
+      }
+    },
+    {
+      "id": "kv_batch",
+      "label": "批量读写(20)",
+      "handler": "kv_batch",
+      "params": {
+        "prefix": "verify:multi:",
+        "count": 20
+      }
+    },
+    {
+      "id": "txn_commit",
+      "label": "事务提交",
+      "handler": "txn_commit",
+      "params": {
+        "key": "verify:tx:commit",
+        "value": "in_tx"
+      }
+    },
+    {
+      "id": "txn_rollback",
+      "label": "事务回滚",
+      "handler": "txn_rollback",
+      "params": {
+        "key": "verify:tx:rollback",
+        "value": "pending"
+      }
+    },
+    {
+      "id": "table_create",
+      "label": "建表/表存在",
+      "handler": "table_create_has",
+      "params": {
+        "table": "verify_{backend}_tbl"
+      }
+    },
+    {
+      "id": "query_builder",
+      "label": "查询构建器+ToDict",
+      "handler": "table_insert_select",
+      "params": {
+        "table": "verify_{backend}_tbl",
+        "columns": [
+          "id",
+          "name"
+        ],
+        "order_by": "id",
+        "rows": [
+          {
+            "id": 1,
+            "name": "alpha"
+          },
+          {
+            "id": 2,
+            "name": "beta"
+          }
+        ],
+        "where": "id > ?",
+        "where_params": [
+          0
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "alpha"
+          },
+          {
+            "id": 2,
+            "name": "beta"
+          }
+        ]
+      }
+    },
+    {
+      "id": "count_where",
+      "label": "条件计数",
+      "handler": "table_count_where",
+      "params": {
+        "table": "verify_{backend}_tbl",
+        "where": "name = ?",
+        "param": "beta",
+        "expected": 1
+      }
+    },
+    {
+      "id": "kv_cleanup",
+      "label": "删除/全键清理",
+      "handler": "kv_cleanup_scan",
+      "params": {
+        "keys": [
+          "verify:basic",
+          "verify:nested:a:b",
+          "verify:json",
+          "verify:tx:commit",
+          "verify:tx:rollback"
+        ],
+        "indexed": {
+          "prefix": "verify:multi:",
+          "count": 20
+        },
+        "scan_prefix": "verify:"
+      }
+    },
+    {
+      "id": "drop_table",
+      "label": "删表",
+      "handler": "table_drop",
+      "params": {
+        "table": "verify_{backend}_tbl"
+      }
+    },
+    {
+      "id": "close",
+      "label": "连接释放",
+      "handler": "close",
+      "params": {}
+    }
+  ],
+  "cases": [
+    {
+      "id": "none_kv_null_roundtrip",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "conf:none:null",
+        "value": null,
+        "cleanup": true
+      }
+    },
+    {
+      "id": "none_kv_empty_vs_null",
+      "handler": "kv_empty_vs_null",
+      "params": {
+        "null_key": "conf:none:null2",
+        "empty_key": "conf:none:empty"
+      }
+    },
+    {
+      "id": "none_kv_missing_default",
+      "handler": "kv_missing_default",
+      "params": {
+        "key": "conf:none:missing",
+        "default": "fallback"
+      }
+    },
+    {
+      "id": "none_table_null_empty",
+      "handler": "table_null_empty",
+      "params": {
+        "table": "conf_none_tbl",
+        "rows": [
+          {
+            "id": 1,
+            "name": null
+          },
+          {
+            "id": 2,
+            "name": ""
+          }
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": null
+          },
+          {
+            "id": 2,
+            "name": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "none_table_bind_none",
+      "handler": "table_bind_none",
+      "params": {
+        "table": "conf_bind_none_tbl"
+      }
+    },
+    {
+      "id": "data_kv_empty_bytes_rejected",
+      "handler": "kv_value_rejected",
+      "params": {
+        "key": "conf:bytes",
+        "value": {
+          "$bytes": ""
+        }
+      }
+    },
+    {
+      "id": "data_kv_long_text",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "conf:long",
+        "value": {
+          "$repeat": {
+            "text": "长文本ab🎉",
+            "count": 12000
+          }
+        },
+        "cleanup": true
+      }
+    },
+    {
+      "id": "data_kv_unicode_emoji_cjk",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "conf:unicode",
+        "value": "中文 🚀🎉 émoji ß 日本語のテキスト 한국어",
+        "cleanup": true
+      }
+    },
+    {
+      "id": "data_kv_nested_big_json",
+      "handler": "kv_nested_big_json",
+      "params": {
+        "key": "conf:bigjson",
+        "depth": 8,
+        "width": 12,
+        "cleanup": true
+      }
+    },
+    {
+      "id": "data_kv_float_precision",
+      "handler": "kv_float_precision",
+      "params": {
+        "key": "conf:float",
+        "cleanup": true
+      }
+    },
+    {
+      "id": "data_kv_timestamp_string",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "conf:ts",
+        "value": "2026-12-12T23:10:13.123456+08:00",
+        "cleanup": true
+      }
+    },
+    {
+      "id": "data_kv_nul_value",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "conf:nul:value",
+        "value": "a\u0000b",
+        "cleanup": true
+      }
+    },
+    {
+      "id": "data_kv_nul_key",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "conf:nul\u0000key",
+        "value": "v",
+        "cleanup": true
+      }
+    },
+    {
+      "id": "data_table_empty_blob",
+      "handler": "table_blob_roundtrip",
+      "params": {
+        "table": "conf_blob_tbl",
+        "value": {
+          "$bytes": ""
+        }
+      }
+    },
+    {
+      "id": "data_table_long_text",
+      "handler": "table_long_text",
+      "params": {
+        "table": "conf_long_tbl",
+        "value": {
+          "$repeat": {
+            "text": "长文本ab🎉",
+            "count": 12000
+          }
+        }
+      }
+    },
+    {
+      "id": "data_table_nul_text",
+      "handler": "table_text_roundtrip",
+      "params": {
+        "table": "conf_nul_tbl",
+        "value": "x\u0000y"
+      }
+    },
+    {
+      "id": "behavior_txn_commit",
+      "handler": "txn_commit",
+      "params": {
+        "key": "conf:tx:commit",
+        "value": "committed",
+        "cleanup": true
+      }
+    },
+    {
+      "id": "behavior_txn_rollback_kv",
+      "handler": "txn_rollback",
+      "params": {
+        "key": "conf:tx:rollback",
+        "value": "pending"
+      }
+    },
+    {
+      "id": "behavior_txn_rollback_table",
+      "handler": "txn_rollback_table",
+      "params": {
+        "table": "conf_tx_tbl",
+        "key": "conf:tx:table"
+      }
+    },
+    {
+      "id": "behavior_txn_nested",
+      "handler": "txn_nested",
+      "params": {
+        "outer_key": "conf:tx:outer",
+        "inner_key": "conf:tx:inner"
+      }
+    },
+    {
+      "id": "behavior_concurrent_two_coroutines",
+      "handler": "concurrent_contention",
+      "params": {
+        "prefix": "conf:conc:",
+        "iterations": 20
+      }
+    },
+    {
+      "id": "behavior_closed_cooling_failfast",
+      "handler": "cooling_failfast",
+      "params": {
+        "key": "conf:cool"
+      }
+    },
+    {
+      "id": "behavior_aclose_reopen",
+      "handler": "aclose_reopen",
+      "params": {
+        "key": "conf:reopen",
+        "value": "v"
+      }
+    },
+    {
+      "id": "page_limit_zero",
+      "handler": "table_pagination",
+      "params": {
+        "table": "conf_page_zero_tbl",
+        "row_count": 3,
+        "limit": 0,
+        "expected_ids": []
+      }
+    },
+    {
+      "id": "page_limit_negative",
+      "handler": "table_pagination",
+      "params": {
+        "table": "conf_page_neg_tbl",
+        "row_count": 3,
+        "limit": -1,
+        "expected_ids": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "page_limit_beyond",
+      "handler": "table_pagination",
+      "params": {
+        "table": "conf_page_beyond_tbl",
+        "row_count": 3,
+        "limit": 100,
+        "expected_ids": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "page_offset_beyond",
+      "handler": "table_pagination",
+      "params": {
+        "table": "conf_offset_beyond_tbl",
+        "row_count": 3,
+        "limit": 100,
+        "offset": 100,
+        "expected_ids": []
+      }
+    },
+    {
+      "id": "page_offset_negative",
+      "handler": "table_pagination",
+      "params": {
+        "table": "conf_offset_neg_tbl",
+        "row_count": 3,
+        "limit": 100,
+        "offset": -1,
+        "expected_ids": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "page_count_ignores_limit",
+      "handler": "table_count_limit",
+      "params": {
+        "table": "conf_page_count_tbl",
+        "row_count": 3,
+        "limit": 1,
+        "expected": 3
+      }
+    },
+    {
+      "id": "contract_kv_basic",
+      "handler": "kv_roundtrip",
+      "params": {
+        "key": "conf:basic",
+        "value": "hello",
+        "cleanup": true
+      }
+    },
+    {
+      "id": "contract_kv_nested_dotted",
+      "handler": "kv_nested_dotted",
+      "params": {
+        "key": "conf_nested.a.b",
+        "value": 123,
+        "root_key": "conf_nested",
+        "expected_root": {
+          "a": {
+            "b": 123
+          }
+        }
+      }
+    },
+    {
+      "id": "contract_json_value",
+      "handler": "json_value_roundtrip",
+      "params": {
+        "key": "conf:json",
+        "value": {
+          "list": [
+            1,
+            2.5,
+            true,
+            null
+          ],
+          "nested": {
+            "ok": true,
+            "deep": {
+              "s": "文本"
+            }
+          }
+        },
+        "cleanup": true
+      }
+    },
+    {
+      "id": "contract_kv_batch",
+      "handler": "kv_batch",
+      "params": {
+        "prefix": "conf:batch:",
+        "count": 20,
+        "cleanup": true
+      }
+    },
+    {
+      "id": "contract_table_lifecycle",
+      "handler": "table_lifecycle",
+      "params": {
+        "table": "conf_life_tbl",
+        "rows": [
+          {
+            "id": 1,
+            "name": "alpha"
+          },
+          {
+            "id": 2,
+            "name": "beta"
+          }
+        ],
+        "where": "id > ?",
+        "where_params": [
+          0
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "name": "alpha"
+          },
+          {
+            "id": 2,
+            "name": "beta"
+          }
+        ],
+        "count_where": "name = ?",
+        "count_param": "beta",
+        "count_expected": 1
+      }
+    },
+    {
+      "id": "guard_table_identifier_nul",
+      "handler": "guard_table_identifier",
+      "params": {
+        "name": "bad\u0000name"
+      }
+    },
+    {
+      "id": "guard_table_identifier_injection",
+      "handler": "guard_table_identifier",
+      "params": {
+        "name": "x; DROP TABLE config"
+      }
+    },
+    {
+      "id": "guard_create_table_column_nul",
+      "handler": "guard_create_table_column",
+      "params": {
+        "table": "conf_guard_tbl",
+        "column": "bad\u0000col"
+      }
+    },
+    {
+      "id": "guard_insert_column_injection",
+      "handler": "guard_insert_column",
+      "params": {
+        "table": "conf_guard_ins_tbl",
+        "column": "bad;col"
+      }
+    }
+  ]
+}
