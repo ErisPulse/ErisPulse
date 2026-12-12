@@ -13,6 +13,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from rich.panel import Panel
 from rich.text import Text
 
+from ..loaders.bases.loader import check_component_sdk_version
 from .base import Command
 from .console import console, print_banner
 from .i18n import i18n
@@ -159,7 +160,6 @@ class CLI:
         """
         import importlib.metadata as _metadata
 
-        from ..loaders.bases.loader import check_component_sdk_version
         from .constants import CLI_COMMANDS_ENTRY_POINT_GROUP
 
         try:
