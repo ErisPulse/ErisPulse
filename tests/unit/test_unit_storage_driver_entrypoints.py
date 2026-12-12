@@ -49,13 +49,18 @@ def test_scan_covers_driver_and_legacy_groups(scan_env, monkeypatch):
 
 
 def test_driver_group_entrypoint_loaded(scan_env, monkeypatch):
-    drivers_mod = importlib.import_module("ErisPulse.Core.drivers")
-
     ep = MagicMock()
     ep.name = "fake-driver-backend"
+
+    class _EntryPoints:
+        def select(self, group):
+            return [ep] if group == "erispulse.driver.storage" else []
+
+        def __iter__(self):
+            return iter(())
+
     monkeypatch.setattr(
-        drivers_mod._metadata, "entry_points",
-        lambda group: [ep] if group == "erispulse.driver.storage" else [],
+        storage_pkg.importlib.metadata, "entry_points", lambda *a, **k: _EntryPoints()
     )
     storage_pkg._load_entrypoint_backends()
     ep.load.assert_called_once()
