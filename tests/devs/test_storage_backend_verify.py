@@ -13,7 +13,9 @@
 连接参数取自 config.toml 的 [ErisPulse.storage.mysql] / [ErisPulse.storage.postgres]
 （或对应 ERISPULSE_STORAGE_* 环境变量）。
 
-覆盖项：
+12 项用例数据与断言实现由一致性夹具提供：
+tests/conformance/storage/fixtures.json（verify_items）+
+tests/conformance/storage/runner.py（handler）。覆盖项：
   KV 基本读写删 / 嵌套键 / JSON 值往返 / 批量读写删 / 全键枚举 /
   事务（提交与回滚）/ 查询构建器（含 ToDict）/ 建表-查在-删表 / 连接释放
 
@@ -27,11 +29,14 @@
 import argparse
 import asyncio
 import sys
-import time
+from pathlib import Path
 
 # Windows GBK 控制台兼容
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+# 仓库根加入 sys.path：导入 tests.conformance.storage 共享夹具
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 PASS = "  [PASS]"
 FAIL = "  [FAIL]"
@@ -45,74 +50,17 @@ def _record(name: str, ok: bool, detail: str = "") -> None:
 
 async def _verify(backend: str) -> bool:
     from ErisPulse.Core.storage import storage
+    from tests.conformance.storage import runner
 
     print(f"\n== 后端: {backend} ==\n")
 
-    # 1. KV 基本读写
-    await storage.aset("verify:basic", "hello")
-    _record("KV 写入/读取", await storage.aget("verify:basic") == "hello")
-
-    # 2. 嵌套键
-    await storage.aset("verify:nested:a:b", 123)
-    _record("KV 嵌套键", await storage.aget("verify:nested:a:b") == 123)
-
-    # 3. JSON 值往返
-    payload = {"list": [1, 2, 3], "nested": {"ok": True}, "ts": time.time()}
-    await storage.aset("verify:json", payload)
-    got = await storage.aget("verify:json")
-    _record("JSON 值往返", got == payload)
-
-    # 4. 批量读写
-    await storage.aset_multi({f"verify:multi:{i}": {"i": i} for i in range(20)})
-    multi = await storage.aget_multi([f"verify:multi:{i}" for i in range(20)])
-    _record("批量读写(20)", len(multi) == 20 and multi["verify:multi:7"] == {"i": 7})
-
-    # 5. 事务提交（事务块内操作自动路由到事务连接，无需传 conn）
-    async with storage.atransaction():
-        await storage.aset("verify:tx:commit", "in_tx")
-    _record("事务提交", await storage.aget("verify:tx:commit") == "in_tx")
-
-    # 6. 事务回滚：事务内写入可见 → 异常触发回滚 → 事务外消失
-    ok, detail = False, ""
-    try:
-        async with storage.atransaction():
-            await storage.aset("verify:tx:rollback", "pending")
-            if await storage.aget("verify:tx:rollback") != "pending":
-                raise RuntimeError("事务内读不到未提交写入")
-            raise RuntimeError("intentional rollback")
-    except RuntimeError as e:
-        if "intentional rollback" in str(e):
-            ok = (await storage.aget("verify:tx:rollback")) is None
-            if not ok:
-                detail = "回滚后仍读到值"
+    for item in runner.load_fixtures()["verify_items"]:
+        try:
+            await runner.execute(storage, item, backend=backend)
+        except Exception as e:
+            _record(item["label"], False, f"{type(e).__name__}: {e}")
         else:
-            ok, detail = False, str(e)
-    _record("事务回滚", ok, detail)
-
-    # 7. 查询构建器 + ToDict
-    table = f"verify_{backend}_tbl"
-    await storage.aCreateTable(table, {"id": "INTEGER PRIMARY KEY", "name": "TEXT"})
-    _record("建表/表存在", await storage.aHasTable(table))
-    storage.Table(table).Insert({"id": 1, "name": "alpha"}).Execute()
-    storage.Table(table).Insert({"id": 2, "name": "beta"}).Execute()
-    rows = await storage.Table(table).Select("id", "name").Where("id > ?", 0).ToDict().OrderBy("id").aExecute()
-    _record("查询构建器+ToDict", rows == [{"id": 1, "name": "alpha"}, {"id": 2, "name": "beta"}], str(rows))
-    count = await storage.Table(table).Where("name = ?", "beta").aCount()
-    _record("条件计数", count == 1)
-
-    # 8. 清理
-    await storage.adelete_multi(
-        ["verify:basic", "verify:nested:a:b", "verify:json", "verify:tx:commit", "verify:tx:rollback"]
-        + [f"verify:multi:{i}" for i in range(20)]
-    )
-    keys = await storage.aget_all_keys()
-    _record("删除/全键清理", not [k for k in keys if k.startswith("verify:")])
-    await storage.aDropTable(table)
-    _record("删表", not await storage.aHasTable(table))
-
-    # 9. 连接释放
-    await storage.aclose()
-    _record("连接释放", True)
+            _record(item["label"], True)
 
     failed = [r for r in _results if not r[1]]
     print(f"\n== 结果: {len(_results) - len(failed)}/{len(_results)} 通过 ==")
