@@ -41,7 +41,7 @@ from ..constants import (
 from ..i18n import i18n
 from .interactive import confirm
 
-# 版本号解析与比较的唯一实现在 runtime/version.py（PEP 440 子集，纯标准库）；
+# 版本号解析与比较的唯一实现在 Core/version.py（PEP 440 子集，纯标准库）；
 # 本模块经下方方法级委托复用同一解析口径，避免双正则导致判定分歧
 
 
@@ -923,12 +923,12 @@ class PackageManager:
         """
         将版本号解析为可比较的元组键
 
-        委托 :func:`ErisPulse.runtime.version.version_key`（框架内唯一实现）。
+        委托 :func:`ErisPulse.Core.version.version_key`（框架内唯一实现）。
 
         :param version: [str] 版本号字符串
         :return: [tuple] 逐段可比较的比较键元组
         """
-        from ...runtime.version import version_key
+        from ...Core.version import version_key
 
         return version_key(version)
 
@@ -936,13 +936,13 @@ class PackageManager:
         """
         比较两个版本号的大小
 
-        委托 :func:`ErisPulse.runtime.version.compare_versions`（框架内唯一实现）。
+        委托 :func:`ErisPulse.Core.version.compare_versions`（框架内唯一实现）。
 
         :param version1: [str] 第一个版本号
         :param version2: [str] 第二个版本号
         :return: [int] version1 大于/等于/小于 version2 时分别返回 1/0/-1
         """
-        from ...runtime.version import compare_versions
+        from ...Core.version import compare_versions
 
         return compare_versions(version1, version2)
 
@@ -1565,14 +1565,14 @@ class PackageManager:
         """
         判断版本号是否为预发布版本
 
-        与 :meth:`_version_key` 共用同一解析口径（:func:`ErisPulse.runtime.version.parse_version`）。
+        与 :meth:`_version_key` 共用同一解析口径（:func:`ErisPulse.Core.version.parse_version`）。
         当版本号含预发布段 (dev/alpha/beta/rc/c/pre) 时返回 True。
         post 版本 (1.0.post1) 与本地版本 (1.0+local) 不视为预发布版本
 
         :param version: [str] 版本号字符串
         :return: [bool] 是预发布版本时返回 True
         """
-        from ...runtime.version import parse_version
+        from ...Core.version import parse_version
 
         parsed = parse_version(version)
         return parsed is not None and parsed["pre_type"] is not None
