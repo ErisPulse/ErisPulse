@@ -694,20 +694,20 @@
         "title": "2. Соглашения об именовании модулей"
       }
     ],
+    "2. Создание GitHub Actions workflow": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 260,
+        "level": 3,
+        "title": "2. Создание GitHub Actions workflow"
+      }
+    ],
     "2. Создание pyproject.toml": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 78,
         "level": 3,
         "title": "2. Создание pyproject.toml"
-      }
-    ],
-    "2. Создание workflow для GitHub Actions": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 260,
-        "level": 3,
-        "title": "2. Создание workflow для GitHub Actions"
       }
     ],
     "2. Стандартизация временных меток": [
@@ -1526,6 +1526,14 @@
         "title": "4. Модули"
       }
     ],
+    "4. Настройка образа как публичного": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 344,
+        "level": 3,
+        "title": "4. Настройка образа как публичного"
+      }
+    ],
     "4. Описание расширенных полей": [
       {
         "document": "platform-guide/maintain-notes.md",
@@ -1598,20 +1606,12 @@
         "title": "4. Удобные методы Event"
       }
     ],
-    "4. Управление опубликованными модулями": [
+    "4. Управление опубликованным модулем": [
       {
         "document": "developer-guide/publishing.md",
         "line": 138,
         "level": 3,
-        "title": "4. Управление опубликованными модулями"
-      }
-    ],
-    "4. Установка образа как публичного": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 344,
-        "level": 3,
-        "title": "4. Установка образа как публичного"
+        "title": "4. Управление опубликованным модулем"
       }
     ],
     "4. Экосистема и официальные клиенты": [
@@ -1766,12 +1766,12 @@
         "title": "5. Инициализация модуля"
       }
     ],
-    "5. Использование пользователями": [
+    "5. Использование пользователем": [
       {
         "document": "developer-guide/publishing.md",
         "line": 351,
         "level": 3,
-        "title": "5. Использование пользователями"
+        "title": "5. Использование пользователем"
       }
     ],
     "5. Обработка неизвестных событий": [
@@ -2804,12 +2804,12 @@
         "title": "Discord"
       }
     ],
-    "Docker-образ vs публикация на PyPI": [
+    "Docker-образ vs PyPI-публикация": [
       {
         "document": "developer-guide/publishing.md",
         "line": 406,
         "level": 3,
-        "title": "Docker-образ vs публикация на PyPI"
+        "title": "Docker-образ vs PyPI-публикация"
       }
     ],
     "Email / MC (Minecraft) / SB (Sandbox) / WH (Webhook)": [
@@ -4267,7 +4267,7 @@
     "i18n-тексты": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 54,
+        "line": 57,
         "level": 2,
         "title": "i18n-тексты"
       }
@@ -4954,6 +4954,14 @@
         "title": "Быстрая инициализация"
       }
     ],
+    "Быстрая публикация": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 37,
+        "level": 2,
+        "title": "Быстрая публикация"
+      }
+    ],
     "Быстрая справка": [
       {
         "document": "user-guide/README.md",
@@ -4976,14 +4984,6 @@
         "line": 18,
         "level": 2,
         "title": "Быстрый опыт"
-      }
-    ],
-    "Быстрый публикационный процесс": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 37,
-        "level": 2,
-        "title": "Быстрый публикационный процесс"
       }
     ],
     "Быстрый старт": [
@@ -5139,7 +5139,7 @@
     "Версии и релизы": [
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 54,
+        "line": 55,
         "level": 2,
         "title": "Версии и релизы"
       }
@@ -5491,7 +5491,7 @@
     "Вывод и завершение": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 72,
+        "line": 75,
         "level": 2,
         "title": "Вывод и завершение"
       }
@@ -5833,13 +5833,13 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 72,
+        "line": 73,
         "level": 2,
         "title": "Далее"
       },
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 112,
+        "line": 113,
         "level": 2,
         "title": "Далее"
       },
@@ -5933,7 +5933,13 @@
     "Дальнейшие действия": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 76,
+        "line": 79,
+        "level": 2,
+        "title": "Дальнейшие действия"
+      },
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 418,
         "level": 2,
         "title": "Дальнейшие действия"
       }
@@ -6440,14 +6446,6 @@
         "line": 18,
         "level": 2,
         "title": "Документы с материалами"
-      }
-    ],
-    "Должно ли имя пакета начинаться с `ErisPulse-`?": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 204,
-        "level": 3,
-        "title": "Должно ли имя пакета начинаться с `ErisPulse-`?"
       }
     ],
     "Доменные имена": [
@@ -8028,14 +8026,6 @@
         "title": "Контекстные токены и ответы"
       }
     ],
-    "Контракт Command": [
-      {
-        "document": "developer-guide/cli/core-concepts.md",
-        "line": 6,
-        "level": 2,
-        "title": "Контракт Command"
-      }
-    ],
     "Контракт выходного кода 42": [
       {
         "document": "advanced/startup.md",
@@ -8047,7 +8037,7 @@
     "Контракт из четырех элементов": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 31,
+        "line": 32,
         "level": 2,
         "title": "Контракт из четырех элементов"
       }
@@ -9073,7 +9063,7 @@
     "Механизм обнаружения": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 26,
+        "line": 27,
         "level": 2,
         "title": "Механизм обнаружения"
       }
@@ -9326,12 +9316,12 @@
         "title": "Модуль «исчез» после горячей перезагрузки?"
       }
     ],
-    "Может ли один пакет регистрировать несколько модулей?": [
+    "Можно ли зарегистрировать несколько модулей в одном пакете?": [
       {
         "document": "developer-guide/publishing.md",
         "line": 208,
         "level": 3,
-        "title": "Может ли один пакет регистрировать несколько модулей?"
+        "title": "Можно ли зарегистрировать несколько модулей в одном пакете?"
       }
     ],
     "Моменты обновления": [
@@ -9353,7 +9343,7 @@
     "Мягкие зависимости фреймворка": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 39,
+        "line": 42,
         "level": 2,
         "title": "Мягкие зависимости фреймворка"
       }
@@ -9361,7 +9351,7 @@
     "Мягкое понижение при сбоях": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 104,
+        "line": 105,
         "level": 2,
         "title": "Мягкое понижение при сбоях"
       }
@@ -9549,7 +9539,7 @@
     "НесQL-бэкенд": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 108,
+        "line": 109,
         "level": 2,
         "title": "НесQL-бэкенд"
       }
@@ -10427,7 +10417,7 @@
     "Объявление возможностей": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 97,
+        "line": 98,
         "level": 2,
         "title": "Объявление возможностей"
       }
@@ -10468,6 +10458,14 @@
         "line": 643,
         "level": 2,
         "title": "Объяснение расширенных полей"
+      }
+    ],
+    "Обязательно ли имя пакета начинается с `ErisPulse-`?": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 204,
+        "level": 3,
+        "title": "Обязательно ли имя пакета начинается с `ErisPulse-`?"
       }
     ],
     "Обязательные поля": [
@@ -10548,12 +10546,12 @@
         "title": "Ограничения циклов событий"
       }
     ],
-    "Одновременная публикация на Docker Hub": [
+    "Одновременная публикация в Docker Hub": [
       {
         "document": "developer-guide/publishing.md",
         "line": 383,
         "level": 3,
-        "title": "Одновременная публикация на Docker Hub"
+        "title": "Одновременная публикация в Docker Hub"
       }
     ],
     "Одноразовая регистрация (once)": [
@@ -12410,6 +12408,14 @@
         "title": "Поддерживаемые стандартные действия"
       }
     ],
+    "Поддерживаемые типы отправки": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 30,
+        "level": 3,
+        "title": "Поддерживаемые типы отправки"
+      }
+    ],
     "Поддерживаемые типы отправки сообщений": [
       {
         "document": "platform-guide/discord.md",
@@ -12494,14 +12500,6 @@
         "line": 178,
         "level": 2,
         "title": "Поддерживаемые типы отправки сообщений"
-      }
-    ],
-    "Поддерживаемые типы публикаций": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 30,
-        "level": 3,
-        "title": "Поддерживаемые типы публикаций"
       }
     ],
     "Поддерживаемые типы файлов": [
@@ -13124,12 +13122,12 @@
         "title": "После обновления при записи возникает ошибка `StorageOperationError`?"
       }
     ],
-    "После публикации: помогите пользователям начать работу": [
+    "После публикации: как заставить пользователей использовать": [
       {
         "document": "developer-guide/publishing.md",
         "line": 425,
         "level": 3,
-        "title": "После публикации: помогите пользователям начать работу"
+        "title": "После публикации: как заставить пользователей использовать"
       }
     ],
     "После улучшения адаптера": [
@@ -14062,6 +14060,14 @@
         "line": 509,
         "level": 1,
         "title": "Проверка, является ли событие нажатием кнопки"
+      }
+    ],
+    "Проверочный список перед публикацией": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 152,
+        "level": 2,
+        "title": "Проверочный список перед публикацией"
       }
     ],
     "Продолжение пути обучения": [
@@ -15089,7 +15095,7 @@
     "Репозиторий с политикой доступа": [
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 68,
+        "line": 69,
         "level": 2,
         "title": "Репозиторий с политикой доступа"
       }
@@ -16412,6 +16418,14 @@
         "line": 105,
         "level": 3,
         "title": "Согласование платформенных расширенных методов"
+      }
+    ],
+    "Соглашение Command": [
+      {
+        "document": "developer-guide/cli/core-concepts.md",
+        "line": 6,
+        "level": 2,
+        "title": "Соглашение Command"
       }
     ],
     "Соглашение metadata": [
@@ -19023,7 +19037,7 @@
     "Фузы для подключения и выполнения": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 81,
+        "line": 82,
         "level": 2,
         "title": "Фузы для подключения и выполнения"
       }
@@ -19360,14 +19374,6 @@
         "title": "Часто используемые методы объекта Event"
       }
     ],
-    "Чек-лист перед публикацией": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 152,
-        "level": 2,
-        "title": "Чек-лист перед публикацией"
-      }
-    ],
     "Через переменные окружения": [
       {
         "document": "advanced/i18n.md",
@@ -19426,12 +19432,6 @@
     ],
     "Что дальше": [
       {
-        "document": "developer-guide/publishing.md",
-        "line": 418,
-        "level": 2,
-        "title": "Что дальше"
-      },
-      {
         "document": "developer-guide/testing.md",
         "line": 156,
         "level": 2,
@@ -19455,7 +19455,7 @@
     "Что нужно переопределить в диалекте": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 69,
+        "line": 70,
         "level": 2,
         "title": "Что нужно переопределить в диалекте"
       }

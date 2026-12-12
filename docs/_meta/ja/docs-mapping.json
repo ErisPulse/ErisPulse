@@ -140,7 +140,7 @@
           "icon": "fa-code"
         },
         {
-          "title": "発行とモジュールストアガイド",
+          "title": "リリースとモジュールストアガイド",
           "path": "developer-guide/publishing.md",
           "level": 1,
           "icon": "fa-upload"

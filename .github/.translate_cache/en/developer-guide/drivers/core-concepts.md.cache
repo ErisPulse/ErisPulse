@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "c05fbb6cefc2dd41408750033e7e5f20",
-  "file_hash": "c05fbb6cefc2dd41408750033e7e5f20",
-  "translated_at": "2026-12-11T09:20:40.683926",
+  "hash": "9ce2c258439e465da17ffa5d64e00891",
+  "file_hash": "9ce2c258439e465da17ffa5d64e00891",
+  "translated_at": "2026-12-12T04:42:53.629523",
   "target_lang": "en",
   "chunks": [
     {
@@ -10,8 +10,8 @@
       "translation": "# Core Concepts of Storage Drivers\n\n> [!TIP]\n> **When to read this**: When you have already run the template and want to understand the contract between registration names, dialect names, configuration sections, and i18n keys, or when you need to implement connection pooling, transactional connections, and statement execution throttling. If you haven't run the template yet, first see [Getting Started with Driver Development](getting-started.md)."
     },
     {
-      "hash": "c897248112a798dbaacda24926d2bcbd",
-      "translation": "## Registration and Discovery\n\nBackends are discovered through a registry, not limited to the three built-in types. Built-in sqlite registers itself upon import; mysql / postgres are registered via separate official packages (`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`) using entry-points, and external backends have the same status as built-in backends.\n\n| Item / Item | Description / Description |\n|---|---|\n| Register | Called when importing a package module: `register_storage_backend(name, cls)`; enable by filling `ErisPulse.storage.backend` with the registered name |\n| Discovery | Declared in `pyproject.toml` as entry-points group `erispulse.driver.storage` (second field driver, third field category; old group `erispulse.storage.backends` is compatible with scanning), framework scans and loads before creating storage instances |\n| Naming | Registered name = `dialect.name` = configuration section name `ErisPulse.storage.<registered name>`, all three match |\n| Unregistered backends | Error and list current available backends, do not silently fall back to sqlite |\n\nRegistry query:\n\n```python\nfrom ErisPulse.Core.storage import (\n    get_backend_config_class,\n    get_backend_schema,\n    get_registered_backends,\n)\n\nprint(get_registered_backends())        # Registered backend names\nprint(get_backend_schema(\"mydb\"))       # Schema of form rendered from configuration declaration\nprint(get_backend_config_class(\"mydb\")) # ConfigClass itself\n```"
+      "hash": "dfc3028f8484ea7c67ef4d20dd72c7ed",
+      "translation": "## Registration and Discovery\n\nThe backend is discovered through a registry, not limited to the three built-in types. The built-in sqlite registers itself upon import; mysql / postgres are registered by separate official packages (`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`) via entry-points, and external backends have the same status as built-in backends.\n\n| Item / Item | Description / Description |\n|---|---|\n| Register | When the package module is imported, `register_storage_backend(name, cls)` is called; enable by filling the registration name in `ErisPulse.storage.backend` |\n| Discovery | `pyproject.toml` declares entry-points group `erispulse.driver.storage` (second field driver, third field category; old group `erispulse.storage.backends` is compatible with scanning), the framework scans and loads before creating a storage instance |\n| Version Declaration / min_sdk_version | Package module-level attribute `min_sdk_version = \"x.y.z\"` (scaffold floor `2.13.0.dev0`); framework validates during loading, reports error and skips loading if not satisfied, undeclared is allowed |\n| Name Consistency / Naming | Registration name = `dialect.name` = configuration section name `ErisPulse.storage.<registration name>`, all three are consistent |\n| Unregistered Backend | Report error and list currently available backends, do not silently fall back to sqlite |\n\nRegistry query:\n\n```python\nfrom ErisPulse.Core.storage import (\n    get_backend_config_class,\n    get_backend_schema,\n    get_registered_backends,\n)\n\nprint(get_registered_backends())        # Registered backend names\nprint(get_backend_schema(\"mydb\"))       # Form schema rendered from configuration declaration\nprint(get_backend_config_class(\"mydb\")) # ConfigClass itself\n```"
     },
     {
       "hash": "1877ed3bb9d275316d64ca6ca42fd1cc",

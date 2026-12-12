@@ -4391,7 +4391,7 @@
     "Capability Declaration": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 97,
+        "line": 98,
         "level": 2,
         "title": "Capability Declaration"
       }
@@ -5685,7 +5685,7 @@
     "Connection and Execution Funnel": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 81,
+        "line": 82,
         "level": 2,
         "title": "Connection and Execution Funnel"
       }
@@ -6755,7 +6755,7 @@
     "Discovery Mechanism": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 26,
+        "line": 27,
         "level": 2,
         "title": "Discovery Mechanism"
       }
@@ -8735,7 +8735,7 @@
     "Framework Soft Dependencies": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 39,
+        "line": 42,
         "level": 2,
         "title": "Framework Soft Dependencies"
       }
@@ -12265,7 +12265,7 @@
       },
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 76,
+        "line": 79,
         "level": 2,
         "title": "Next Steps"
       },
@@ -12277,13 +12277,13 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 72,
+        "line": 73,
         "level": 2,
         "title": "Next Steps"
       },
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 112,
+        "line": 113,
         "level": 2,
         "title": "Next Steps"
       },
@@ -12471,7 +12471,7 @@
     "Non-SQL Backends": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 108,
+        "line": 109,
         "level": 2,
         "title": "Non-SQL Backends"
       }
@@ -13001,7 +13001,7 @@
     "Output and Exit": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 72,
+        "line": 75,
         "level": 2,
         "title": "Output and Exit"
       }
@@ -13570,12 +13570,12 @@
         "title": "PostgreSQL (`ErisPulse.storage.postgres`)"
       }
     ],
-    "Pre-Publish Checklist": [
+    "Pre-release Checklist": [
       {
         "document": "developer-guide/publishing.md",
         "line": 152,
         "level": 2,
-        "title": "Pre-Publish Checklist"
+        "title": "Pre-release Checklist"
       }
     ],
     "Prerequisites": [
@@ -13734,14 +13734,6 @@
         "line": 110,
         "level": 2,
         "title": "Publish Your Module"
-      }
-    ],
-    "Publishing": [
-      {
-        "document": "developer-guide/publishing.md",
-        "line": 185,
-        "level": 3,
-        "title": "Publishing"
       }
     ],
     "Publishing Guide": [
@@ -14530,6 +14522,14 @@
         "title": "Relationship with the OneBot11 Adapter"
       }
     ],
+    "Release": [
+      {
+        "document": "developer-guide/publishing.md",
+        "line": 185,
+        "level": 3,
+        "title": "Release"
+      }
+    ],
     "Renaming Checklist": [
       {
         "document": "developer-guide/cli/getting-started.md",
@@ -14623,7 +14623,7 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 68,
+        "line": 69,
         "level": 2,
         "title": "Repository Access Control"
       }
@@ -16035,7 +16035,7 @@
     "Soft Degradation on Failures": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 104,
+        "line": 105,
         "level": 2,
         "title": "Soft Degradation on Failures"
       }
@@ -17265,7 +17265,7 @@
     "The Four-Part Contract": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 31,
+        "line": 32,
         "level": 2,
         "title": "The Four-Part Contract"
       }
@@ -18111,7 +18111,7 @@
       },
       {
         "document": "developer-guide/drivers/best-practices.md",
-        "line": 54,
+        "line": 55,
         "level": 2,
         "title": "Version and Release"
       }
@@ -18385,7 +18385,7 @@
     "What dialects must override": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
-        "line": 69,
+        "line": 70,
         "level": 2,
         "title": "What dialects must override"
       }
@@ -19439,7 +19439,7 @@
     "i18n for Text Content": [
       {
         "document": "developer-guide/cli/core-concepts.md",
-        "line": 54,
+        "line": 57,
         "level": 2,
         "title": "i18n for Text Content"
       }

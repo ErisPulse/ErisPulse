@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "41e5ec979a0f90a031fe870999ea759b",
-  "file_hash": "41e5ec979a0f90a031fe870999ea759b",
-  "translated_at": "2026-12-11T09:19:27.601084",
+  "hash": "4980fd5b56787aac4ed2108a60d93199",
+  "file_hash": "4980fd5b56787aac4ed2108a60d93199",
+  "translated_at": "2026-12-12T04:43:03.145156",
   "target_lang": "zh-TW",
   "chunks": [
     {
@@ -18,8 +18,8 @@
       "translation": "## 真機驗證\n\n真機腳本放入 `tests/manual/`，由 `conftest` 的 `collect_ignore` 排除，不進入 CI：\n\n```\ntests/\n├── conftest.py          # collect_ignore = [\"manual\"]\n├── test_driver.py       # 離線\n└── manual/\n    └── verify_mydb.py   # 真機：建表 / 讀寫 / 事務 / 斷連冷卻\n```\n\n真機至少需覆蓋：KV 讀寫、表查詢、事務提交與回滾、斷連後快速失敗與冷卻恢復。"
     },
     {
-      "hash": "346e9f8bd4a434fc1bd9f0f25156b4ab",
-      "translation": "## 依賴與相容\n\n- 聲明 `ErisPulse>=x.y.z,<3` 相容區間；下界取你實際用到的 API 的最低版本，不取開發預發布號\n- 資料庫客戶端依賴隨套件宣告，框架不在執行時安裝依賴\n- 已發布的設定鍵不得改名或改語義；新增項目給預設值，舊設定零變動可用\n- 註冊名一旦發布即固定，改名等於換後端"
+      "hash": "3114b7d53a9e198282bce4818732f838",
+      "translation": "## 依賴與相容性\n\n- 聲明 `ErisPulse>=x.y.z,<3` 相容區間；腳手架地板 `2.13.0.dev0`（驅動入口點掃描與加載期 `min_sdk_version` 檢查為 2.13 契約），pip 規格顯式含 dev 號時接受預發布版本\n- 包模組級聲明 `min_sdk_version`：使用者環境 SDK 過低時框架在加載期明確報錯並跳過加載，未聲明則放行\n- 資料庫用戶端依賴隨包聲明，框架不在執行時安裝依賴\n- 已發布的配置鍵不得改名或改語意；新增項目給預設值，舊配置零變動可用\n- 註冊名一旦發布即固定，改名等於換後端"
     },
     {
       "hash": "11b9da11259bd0e4b6fb7fa4b6bf8b03",

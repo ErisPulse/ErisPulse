@@ -153,39 +153,39 @@ curl -X POST https://workbench.erisdev.com/api/modules/submit \
 
 在推送到 PyPI 之前，請逐項確認以下內容：
 
-### 程式碼品質
+### 代碼品質
 
-- [ ] 所有公開 API 有型別註解（函式簽名和回傳值）
+- [ ] 所有公開 API 有類型註解（函數簽名和返回值）
 - [ ] 所有公開方法有文件字串（`"""..."""` 格式，包含 `:param` / `:return` / `:raises`）
 - [ ] 通過 `ruff check`（無警告）
 - [ ] 測試覆蓋率 ≥ 80%
 - [ ] 通過 `pytest` 全部用例
 
-### 相容性
+### 兼容性
 
-- [ ] `pyproject.toml` 宣告了最低 SDK 版本：`dependencies = ["ErisPulse>=x.y.z"]`
-- [ ] 模組在 `get_meta()` 的 `ModuleMeta(min_sdk_version="x.y.z")` 宣告了執行階段最低 SDK 版本（配接器用類別屬性 `min_sdk_version`）——使用者環境 SDK 過低時框架在載入階段明確報錯並跳過，而非報出難以定位的執行階段例外
+- [ ] `pyproject.toml` 聲明了最低 SDK 版本：`dependencies = ["ErisPulse>=x.y.z"]`
+- [ ] 模塊在 `get_meta()` 的 `ModuleMeta(min_sdk_version="x.y.z")` 聲明了運行時最低 SDK 版本（適配器用類屬性 `min_sdk_version`；驅動用包模組級屬性；CLI 扩展用 `Command` 子類類屬性）——用戶環境 SDK 過低時框架在加載期明確報錯並跳過，而非報出難以定位的運行時異常
 - [ ] 測試了 Python 3.10 / 3.11 / 3.12 / 3.13
 - [ ] 測試了目標作業系統（Windows / Linux / macOS，如適用）
-- [ ] 無循環匯入依賴
+- [ ] 無循環導入依賴
 
-### 設定
+### 配置
 
-- [ ] 如果使用宣告式設定（`ConfigClass` + `BaseConfig` / `BotAccountConfig`），設定欄位有 `description`（推薦 i18n 格式）和 `ui` 中繼資料
-- [ ] 如果註冊了 i18n 翻譯鍵，已涵蓋所有 5 種語言（zh-CN / zh-TW / en / ja / ru）
+- [ ] 如果使用宣告式配置（`ConfigClass` + `BaseConfig` / `BotAccountConfig`），配置欄位有 `description`（推薦 i18n 格式）和 `ui` 元數據
+- [ ] 如果註冊了 i18n 翻譯鍵，已覆蓋所有 5 種語言（zh-CN / zh-TW / en / ja / ru）
 - [ ] 敏感欄位標記了 `secret=True`
 
 ### 文件
 
-- [ ] `README.md` 有安裝說明和基本使用範例
-- [ ] `README.md` 說明了設定方式（設定檔範例 + 環境變數）
+- [ ] `README.md` 有安裝說明和基本使用示例
+- [ ] `README.md` 說明了配置方式（配置文件示例 + 環境變數）
 - [ ] `CHANGELOG.md` 記錄了所有變更
-- [ ] 配接器更新了平台特性文件（支援的 Send 類型、事件類型等）
+- [ ] 適配器更新了平台特性文件（支援的 Send 類型、事件類型等）
 
 ### 發布
 
 - [ ] `pyproject.toml` 版本號已更新
-- [ ] 建置通過：`python -m build`
+- [ ] 建構通過：`python -m build`
 - [ ] 已推送到 PyPI：`python -m twine upload dist/*`
 - [ ] 安裝驗證通過：`pip install ErisPulse-xxx && epsdk run`
 

@@ -5,14 +5,15 @@
 
 ## 注冊與發現
 
-後端經註冊表發現，不限於內建三種。內建 sqlite 導入時自註冊；mysql / postgres 由獨立官方套件（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）經 entry-points 注冊，外部後端與內建後端地位相同。
+後端經註冊表發現，不限於內建三種。內建 sqlite 導入時自註冊；mysql / postgres 由獨立官方包（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）經 entry-points 註冊，外部後端與內建後端地位相同。
 
-| 項目 / 項 | 說明 / Description |
+| Item / 項 | Description / 說明 |
 |---|---|
 | 注冊 / Register | 包模組導入時調用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填註冊名即啟用 |
-| 發現 / Discovery | `pyproject.toml` 聲明 entry-points 組 `erispulse.driver.storage`（第二字段 driver、第三字段類別；舊組 `erispulse.storage.backends` 兼容掃描），框架建立儲存實例前掃描並載入 |
-| 名字一致 / Naming | 注冊名 = `dialect.name` = 配置節名 `ErisPulse.storage.<註冊名>`，三處一致 |
-| 未註冊的後端 | 報錯並列出目前可用後端，不靜默回落 sqlite |
+| 發現 / Discovery | `pyproject.toml` 聲明 entry-points 組 `erispulse.driver.storage`（第二字段 driver、第三字段類目；舊組 `erispulse.storage.backends` 兼容掃描），框架建立儲存實例前掃描並載入 |
+| 版本聲明 / min_sdk_version | 包模組級屬性 `min_sdk_version = "x.y.z"`（腳手架地板 `2.13.0.dev0`）；框架載入期校驗，不滿足時明確報錯並跳過載入，未聲明放行 |
+| 名字一致 / Naming | 註冊名 = `dialect.name` = 配置節名 `ErisPulse.storage.<註冊名>`，三處一致 |
+| 未註冊的後端 | 報錯並列出當前可用後端，不靜默回落 sqlite |
 
 註冊表查詢：
 

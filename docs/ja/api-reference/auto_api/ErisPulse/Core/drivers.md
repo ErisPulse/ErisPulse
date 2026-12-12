@@ -28,6 +28,9 @@ ErisPulse 统一驱动注册表。
 
 扫描某类目驱动入口点（及兼容旧组）并导入触发自注册。
 
+委托 :class:`~ErisPulse.loaders.driver.DriverLoader`：加载期校验
+驱动声明的 min_sdk_version，不满足时明确报错并跳过。
+
 - **category** (`str`): 驱动类目。
 - **legacy_groups** (`tuple[str, ...`): ] 兼容扫描的旧入口点组。
 

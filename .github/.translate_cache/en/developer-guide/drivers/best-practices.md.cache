@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "41e5ec979a0f90a031fe870999ea759b",
-  "file_hash": "41e5ec979a0f90a031fe870999ea759b",
-  "translated_at": "2026-12-11T09:19:20.341236",
+  "hash": "4980fd5b56787aac4ed2108a60d93199",
+  "file_hash": "4980fd5b56787aac4ed2108a60d93199",
+  "translated_at": "2026-12-12T04:43:01.730218",
   "target_lang": "en",
   "chunks": [
     {
@@ -18,8 +18,8 @@
       "translation": "## Device Verification\n\nDevice scripts are placed in `tests/manual/` and excluded from CI by `collect_ignore` in `conftest.py`:\n\n```\ntests/\n├── conftest.py          # collect_ignore = [\"manual\"]\n├── test_driver.py       # Offline\n└── manual/\n    └── verify_mydb.py   # Device: table creation / read/write / transactions / disconnection cooldown\n```\n\nDevice tests must cover at least: KV read/write, table queries, transaction commit and rollback, fast failure and cooldown recovery after disconnection, and concurrent write lock contention."
     },
     {
-      "hash": "346e9f8bd4a434fc1bd9f0f25156b4ab",
-      "translation": "## Dependencies and Compatibility\n\n- Declare the compatibility range `ErisPulse>=x.y.z,<3`, where the lower bound is the minimum version of the API you actually use, not a development pre-release version.\n- Database client dependencies are declared with the package; the framework does not install dependencies at runtime.\n- Published configuration keys must not be renamed or have their semantics changed; new items should be given default values, and old configurations should remain usable without changes.\n- Once a registration name is published, it must remain fixed; renaming it is equivalent to switching backends."
+      "hash": "3114b7d53a9e198282bce4818732f838",
+      "translation": "## Dependencies and Compatibility\n\n- Declare the compatibility range `ErisPulse>=x.y.z,<3`; the scaffold floor is `2.13.0.dev0` (driving entry point scanning and loading period `min_sdk_version` check for the 2.13 contract), and pip specifications explicitly including the dev number accept pre-release versions.\n- Declare `min_sdk_version` at the package/module level: if the user environment SDK is too low, the framework will explicitly report an error and skip loading during the loading period; if not declared, it will be allowed.\n- Database client dependencies are declared with the package; the framework does not install dependencies at runtime.\n- Published configuration keys must not be renamed or have their semantics changed; new items are given default values, and old configurations remain usable without any changes.\n- Once a registered name is published, it is fixed; renaming it is equivalent to switching the backend."
     },
     {
       "hash": "11b9da11259bd0e4b6fb7fa4b6bf8b03",

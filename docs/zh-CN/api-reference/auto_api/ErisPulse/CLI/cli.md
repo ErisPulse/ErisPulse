@@ -56,6 +56,8 @@ ErisPulse 命令行接口主类
 
 外部包在 pyproject 声明 Command 子类，安装后自动注册为 epsdk 子命令。
 入口点可指向 Command 子类或含 Command 子类的模块。
+注册前经 check_component_sdk_version 校验命令类声明的
+min_sdk_version：不满足时明确报错并跳过该命令；未声明放行。
 
 ---
 

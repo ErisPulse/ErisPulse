@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "a7de8cd889973b49f9000cd4a74aa913",
-  "file_hash": "a7de8cd889973b49f9000cd4a74aa913",
-  "translated_at": "2026-11-27T16:04:38.394927",
+  "hash": "ed92f19530d3bda02191366495d065fc",
+  "file_hash": "ed92f19530d3bda02191366495d065fc",
+  "translated_at": "2026-12-12T04:42:57.624241",
   "target_lang": "zh-TW",
   "chunks": [
     {
@@ -22,8 +22,8 @@
       "translation": "## 更新已發布模組\n\n1. 更新 `pyproject.toml` 中的 `version`\n2. 重新建置並上傳：`python -m build && python -m twine upload dist/*`\n3. 模組商店會自動同步 PyPI 上的最新版本\n\n使用者透過 `epsdk upgrade MyModule` 即可升級。"
     },
     {
-      "hash": "3270e760b3052c71fb78fc66b25c1981",
-      "translation": "## 發布前檢查清單\n\n在推送到 PyPI 之前，請逐項確認以下內容：\n\n### 程式碼品質\n\n- [ ] 所有公開 API 有型別註解（函式簽名和回傳值）\n- [ ] 所有公開方法有文件字串（`\"\"\"...\"\"\"` 格式，包含 `:param` / `:return` / `:raises`）\n- [ ] 通過 `ruff check`（無警告）\n- [ ] 測試覆蓋率 ≥ 80%\n- [ ] 通過 `pytest` 全部用例\n\n### 相容性\n\n- [ ] `pyproject.toml` 宣告了最低 SDK 版本：`dependencies = [\"ErisPulse>=x.y.z\"]`\n- [ ] 模組在 `get_meta()` 的 `ModuleMeta(min_sdk_version=\"x.y.z\")` 宣告了執行階段最低 SDK 版本（配接器用類別屬性 `min_sdk_version`）——使用者環境 SDK 過低時框架在載入階段明確報錯並跳過，而非報出難以定位的執行階段例外\n- [ ] 測試了 Python 3.10 / 3.11 / 3.12 / 3.13\n- [ ] 測試了目標作業系統（Windows / Linux / macOS，如適用）\n- [ ] 無循環匯入依賴\n\n### 設定\n\n- [ ] 如果使用宣告式設定（`ConfigClass` + `BaseConfig` / `BotAccountConfig`），設定欄位有 `description`（推薦 i18n 格式）和 `ui` 中繼資料\n- [ ] 如果註冊了 i18n 翻譯鍵，已涵蓋所有 5 種語言（zh-CN / zh-TW / en / ja / ru）\n- [ ] 敏感欄位標記了 `secret=True`\n\n### 文件\n\n- [ ] `README.md` 有安裝說明和基本使用範例\n- [ ] `README.md` 說明了設定方式（設定檔範例 + 環境變數）\n- [ ] `CHANGELOG.md` 記錄了所有變更\n- [ ] 配接器更新了平台特性文件（支援的 Send 類型、事件類型等）\n\n### 發布\n\n- [ ] `pyproject.toml` 版本號已更新\n- [ ] 建置通過：`python -m build`\n- [ ] 已推送到 PyPI：`python -m twine upload dist/*`\n- [ ] 安裝驗證通過：`pip install ErisPulse-xxx && epsdk run`"
+      "hash": "ede5cdea74481bc351f0cfda3d74fae9",
+      "translation": "## 發布前檢查清單\n\n在推送到 PyPI 之前，請逐項確認以下內容：\n\n### 代碼品質\n\n- [ ] 所有公開 API 有類型註解（函數簽名和返回值）\n- [ ] 所有公開方法有文件字串（`\"\"\"...\"\"\"` 格式，包含 `:param` / `:return` / `:raises`）\n- [ ] 通過 `ruff check`（無警告）\n- [ ] 測試覆蓋率 ≥ 80%\n- [ ] 通過 `pytest` 全部用例\n\n### 兼容性\n\n- [ ] `pyproject.toml` 聲明了最低 SDK 版本：`dependencies = [\"ErisPulse>=x.y.z\"]`\n- [ ] 模塊在 `get_meta()` 的 `ModuleMeta(min_sdk_version=\"x.y.z\")` 聲明了運行時最低 SDK 版本（適配器用類屬性 `min_sdk_version`；驅動用包模組級屬性；CLI 扩展用 `Command` 子類類屬性）——用戶環境 SDK 過低時框架在加載期明確報錯並跳過，而非報出難以定位的運行時異常\n- [ ] 測試了 Python 3.10 / 3.11 / 3.12 / 3.13\n- [ ] 測試了目標作業系統（Windows / Linux / macOS，如適用）\n- [ ] 無循環導入依賴\n\n### 配置\n\n- [ ] 如果使用宣告式配置（`ConfigClass` + `BaseConfig` / `BotAccountConfig`），配置欄位有 `description`（推薦 i18n 格式）和 `ui` 元數據\n- [ ] 如果註冊了 i18n 翻譯鍵，已覆蓋所有 5 種語言（zh-CN / zh-TW / en / ja / ru）\n- [ ] 敏感欄位標記了 `secret=True`\n\n### 文件\n\n- [ ] `README.md` 有安裝說明和基本使用示例\n- [ ] `README.md` 說明了配置方式（配置文件示例 + 環境變數）\n- [ ] `CHANGELOG.md` 記錄了所有變更\n- [ ] 適配器更新了平台特性文件（支援的 Send 類型、事件類型等）\n\n### 發布\n\n- [ ] `pyproject.toml` 版本號已更新\n- [ ] 建構通過：`python -m build`\n- [ ] 已推送到 PyPI：`python -m twine upload dist/*`\n- [ ] 安裝驗證通過：`pip install ErisPulse-xxx && epsdk run`"
     },
     {
       "hash": "c9db6ccf678a75cd2c69c68be9f752e9",

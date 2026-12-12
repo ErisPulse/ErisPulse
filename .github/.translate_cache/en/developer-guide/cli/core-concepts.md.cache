@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "f2a9c750c94c7256a216ac60c350ecbd",
-  "file_hash": "f2a9c750c94c7256a216ac60c350ecbd",
-  "translated_at": "2026-12-11T09:18:18.782139",
+  "hash": "c90c0f432519c6373962fd90117cb596",
+  "file_hash": "c90c0f432519c6373962fd90117cb596",
+  "translated_at": "2026-12-12T04:43:12.003199",
   "target_lang": "en",
   "chunks": [
     {
@@ -10,12 +10,12 @@
       "translation": "# Core Concepts of CLI Extensions\n\n> [!TIP]\n> **When to read this**: When you have already run through the template and want to understand command categorization, entry point discovery order, framework soft dependency detection, and i18n fallback for documentation. If you haven't run through the template yet, first see [Getting Started with CLI Extension Development](getting-started.md)."
     },
     {
-      "hash": "4810ccc4048d74fcd49abf7dba16ede2",
-      "translation": "## Command Contract\n\n| Member | Required | Description |\n|---|---|---|\n| `name` | Yes | Subcommand name, `epsdk <name>` |\n| `description` | Yes | Help text, also the return value of the `help` attribute |\n| `aliases` | No | List of abbreviations, such as `[\"i\", \"add\"]` |\n| `category` | No | Main help group identifier, empty string falls into `misc` |\n| `add_arguments(parser)` | Yes | Only register arguments, without side effects |\n| `execute(args)` | Yes | Synchronous method, accepts the parsed `Namespace` |\n\n`category` values:\n\n| Value | Classification |\n|---|---|\n| `project` | Project-level operations |\n| `components` | Adapter/module/driver component management |\n| `config` | Configuration read/write |\n| `misc` | Others (default) |"
+      "hash": "47da1d055f75396c7593cd974fd044c5",
+      "translation": "## Command Contract\n\n| Member | Required | Description |\n|---|---|---|\n| `name` | Yes | Subcommand name, `epsdk <name>` |\n| `description` | Yes | Help text, also the return value of the `help` attribute |\n| `aliases` | No | List of abbreviations, such as `[\"i\", \"add\"]` |\n| `category` | No | Main help group identifier; empty string falls into `misc` |\n| `min_sdk_version` | No | Class attribute, minimum required SDK version at runtime (scaffold floor `2.13.0.dev0`); `epsdk` validates during loading, errors and skips registration if not met |\n| `add_arguments(parser)` | Yes | Only registers arguments, does not perform side effects |\n| `execute(args)` | Yes | Synchronous method, receives parsed `Namespace` |\n\n`category` values:\n\n| Value | Classification |\n|---|---|\n| `project` | Project-level operations |\n| `components` | Adapter/module/driver component management |\n| `config` | Configuration reading and writing |\n| `misc` | Other (default) |"
     },
     {
-      "hash": "d57d25d2cf612e0d1ca236045896b711",
-      "translation": "## Discovery Mechanism\n\nWhen `epsdk` starts, two discovery paths are available simultaneously:\n\n1. Built-in commands: Scanning within the package at `ErisPulse/CLI/commands/`\n2. External commands: Scanning entry-points group `erispulse.cli.commands`\n\nThe value of external entry points can be a subclass of `Command`, or a module. When pointing to a module, all `Command` subclasses within the module are instantiated and registered one by one.\n\nCLI loading failure does not interrupt: Warnings are printed and the command is skipped if the entry point fails to import or instantiate, while other commands remain available.\n\nCommand names are unique in the registry; naming conflicts occur if they duplicate built-in commands—check existing names with `epsdk --help` before naming."
+      "hash": "bee33c69184a754033cf8f782a95d54f",
+      "translation": "## Discovery Mechanism\n\nWhen `epsdk` starts, two discovery paths are used in parallel:\n\n1. Built-in commands: Scanning within the package at `ErisPulse/CLI/commands/`\n2. External commands: Scanning entry points group `erispulse.cli.commands`\n\nThe value of external entry points can be a subclass of `Command`, or a module; when pointing to a module, all `Command` subclasses within the module are instantiated and registered one by one.\n\nCLI loading does not stop on errors: warnings are printed and the command is skipped if the entry point import fails or instantiation fails, while other commands remain available.\n\nBefore registering external commands, the `min_sdk_version` declaration is validated (consistent with modules/adapters): if not satisfied, an error is raised and the command is skipped; if not declared, it is allowed.\n\nCommand names must be unique in the registry; conflicts occur if they share a name with built-in commands — check `epsdk --help` before naming."
     },
     {
       "hash": "4c14516f90d87686474107bb6c739413",

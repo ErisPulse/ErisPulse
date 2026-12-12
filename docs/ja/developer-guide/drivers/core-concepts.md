@@ -5,14 +5,15 @@
 
 ## 登録と発見
 
-バックエンドは、組み込みの3種類に限定されず、登録表で発見されます。組み込みの sqlite は、インポート時に自動的に登録されます。mysql / postgres は、独立した公式パッケージ（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）が entry-points を通じて登録され、外部バックエンドと組み込みバックエンドは同等の地位を持ちます。
+バックエンドは、内蔵の3種類に限定されないで登録と発見を行う。内蔵の sqlite はインポート時に自動で登録される。mysql / postgres は、独立した公式パッケージ（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）が entry-points を通じて登録され、外部のバックエンドも内蔵のバックエンドと同じ地位を持つ。
 
-| 項目 / Item | 説明 / Description |
+| 項目 | 説明 |
 |---|---|
-| 登録 / Register | パッケージのインポート時に `register_storage_backend(name, cls)` を呼び出す。`ErisPulse.storage.backend` に登録名を記述することで有効化される。|
-| 発見 / Discovery | `pyproject.toml` で entry-points グループ `erispulse.driver.storage`（2番目のフィールド driver、3番目のフィールドカテゴリ；旧グループ `erispulse.storage.backends` は互換性を保ちスキャン対応）を宣言し、フレームワークがストレージインスタンスを作成する前にスキャンしてロードする。|
-| 名前の一貫性 / Naming | 登録名 = `dialect.name` = 設定セクション名 `ErisPulse.storage.<登録名>`、3箇所で同一である。|
-| 未登録のバックエンド | エラーを出力し、現在利用可能なバックエンドの一覧を表示し、静的な sqlite への降格は行わない。|
+| 登録 / Register | パッケージモジュールをインポートする際に `register_storage_backend(name, cls)` を呼び出す。`ErisPulse.storage.backend` に登録名を記述することで有効化する。|
+| 発見 / Discovery | `pyproject.toml` で entry-points グループ `erispulse.driver.storage` を宣言する（第2フィールドは driver、第3フィールドはカテゴリ；旧グループ `erispulse.storage.backends` もスキャン対応）。フレームワークがストレージインスタンスを作成する前にスキャンしてロードする。|
+| バージョン宣言 / min_sdk_version | パッケージモジュールレベルの属性 `min_sdk_version = "x.y.z"`（フットプリント `2.13.0.dev0`）；フレームワークのロード時に検証し、満たさない場合は明確にエラーを報告してロードをスキップし、宣言されていない場合は許可する。|
+| 名前の一貫性 / Naming | 登録名 = `dialect.name` = 設定セクション名 `ErisPulse.storage.<登録名>`、3つの部分が一致する。|
+| 登録されていないバックエンド | エラーを報告し、現在利用可能なバックエンドをリストアップし、静かに sqlite に降格させない。|
 
 登録表の照会：
 
@@ -23,8 +24,8 @@ from ErisPulse.Core.storage import (
     get_registered_backends,
 )
 
-print(get_registered_backends())        # 登録されたバックエンド名
-print(get_backend_schema("mydb"))       # 設定宣言からレンダリングされたフォームの schema
+print(get_registered_backends())        # 登録されているバックエンド名
+print(get_backend_schema("mydb"))       # 設定宣言からレンダリングされたフォーム schema
 print(get_backend_config_class("mydb")) # ConfigClass 自体
 ```
 

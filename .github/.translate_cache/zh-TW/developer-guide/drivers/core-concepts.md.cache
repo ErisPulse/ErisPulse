@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "c05fbb6cefc2dd41408750033e7e5f20",
-  "file_hash": "c05fbb6cefc2dd41408750033e7e5f20",
-  "translated_at": "2026-12-11T09:20:24.047151",
+  "hash": "9ce2c258439e465da17ffa5d64e00891",
+  "file_hash": "9ce2c258439e465da17ffa5d64e00891",
+  "translated_at": "2026-12-12T04:42:54.402657",
   "target_lang": "zh-TW",
   "chunks": [
     {
@@ -10,8 +10,8 @@
       "translation": "# 存儲驅動核心概念\n\n> [!TIP]\n> **什麼時候需要閱讀本文**：當你已經跑通範本，想要搞清楚註冊名 / 方言名 / 配置節 / i18n 鍵之間的契約，或者想要實現連接池、事務連接與語句執行漏斗。還沒有跑通範本的話，請先閱讀[驅動開發入門](getting-started.md)。"
     },
     {
-      "hash": "c897248112a798dbaacda24926d2bcbd",
-      "translation": "## 注冊與發現\n\n後端經註冊表發現，不限於內建三種。內建 sqlite 導入時自註冊；mysql / postgres 由獨立官方套件（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）經 entry-points 注冊，外部後端與內建後端地位相同。\n\n| 項目 / 項 | 說明 / Description |\n|---|---|\n| 注冊 / Register | 包模組導入時調用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填註冊名即啟用 |\n| 發現 / Discovery | `pyproject.toml` 聲明 entry-points 組 `erispulse.driver.storage`（第二字段 driver、第三字段類別；舊組 `erispulse.storage.backends` 兼容掃描），框架建立儲存實例前掃描並載入 |\n| 名字一致 / Naming | 注冊名 = `dialect.name` = 配置節名 `ErisPulse.storage.<註冊名>`，三處一致 |\n| 未註冊的後端 | 報錯並列出目前可用後端，不靜默回落 sqlite |\n\n註冊表查詢：\n\n```python\nfrom ErisPulse.Core.storage import (\n    get_backend_config_class,\n    get_backend_schema,\n    get_registered_backends,\n)\n\nprint(get_registered_backends())        # 已註冊後端名\nprint(get_backend_schema(\"mydb\"))       # 配置宣告渲染出的表單 schema\nprint(get_backend_config_class(\"mydb\")) # ConfigClass 本身\n```"
+      "hash": "dfc3028f8484ea7c67ef4d20dd72c7ed",
+      "translation": "## 注冊與發現\n\n後端經註冊表發現，不限於內建三種。內建 sqlite 導入時自註冊；mysql / postgres 由獨立官方包（`ErisPulse-Storage-MySQL` / `ErisPulse-Storage-Postgres`）經 entry-points 註冊，外部後端與內建後端地位相同。\n\n| Item / 項 | Description / 說明 |\n|---|---|\n| 注冊 / Register | 包模組導入時調用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填註冊名即啟用 |\n| 發現 / Discovery | `pyproject.toml` 聲明 entry-points 組 `erispulse.driver.storage`（第二字段 driver、第三字段類目；舊組 `erispulse.storage.backends` 兼容掃描），框架建立儲存實例前掃描並載入 |\n| 版本聲明 / min_sdk_version | 包模組級屬性 `min_sdk_version = \"x.y.z\"`（腳手架地板 `2.13.0.dev0`）；框架載入期校驗，不滿足時明確報錯並跳過載入，未聲明放行 |\n| 名字一致 / Naming | 註冊名 = `dialect.name` = 配置節名 `ErisPulse.storage.<註冊名>`，三處一致 |\n| 未註冊的後端 | 報錯並列出當前可用後端，不靜默回落 sqlite |\n\n註冊表查詢：\n\n```python\nfrom ErisPulse.Core.storage import (\n    get_backend_config_class,\n    get_backend_schema,\n    get_registered_backends,\n)\n\nprint(get_registered_backends())        # 已註冊後端名\nprint(get_backend_schema(\"mydb\"))       # 配置宣告渲染出的表單 schema\nprint(get_backend_config_class(\"mydb\")) # ConfigClass 本身\n```"
     },
     {
       "hash": "1877ed3bb9d275316d64ca6ca42fd1cc",
