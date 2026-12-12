@@ -245,12 +245,13 @@ def check_component_sdk_version(
     几乎必然运行异常，提前拦截可给出可操作的诊断（升级 SDK 或换用
     兼容版本组件）。
 
-    版本闸门的唯一实现：entry-point 加载（BaseLoader._check_sdk_version）
-    与本地插件加载（plugin_folder 两处）共用，保证 strict_mode 错误面
-    不因组件安装来源（PyPI / plugins 目录）而不同。
+    版本闸门的唯一实现：entry-point 加载（BaseLoader._check_sdk_version、
+    DriverLoader、CLI 外部命令发现）与本地插件加载（plugin_folder 两处）
+    共用，保证 strict_mode 错误面不因组件安装来源（PyPI / plugins 目录）
+    而不同。
 
     :param name: 组件名称
-    :param component_type: 组件类型（``module`` / ``adapter``，用于日志与严格模式登记）
+    :param component_type: 组件类型（``module`` / ``adapter`` / ``driver`` / ``cli``，用于日志与严格模式登记）
     :param component_obj: 组件类（经统一口径解析其 min_sdk_version 声明）
     :param strict_recorder: 严格模式登记器（需提供 record_failure；None = 不登记）
     :param invalid_key: 声明不可解析的告警文案键（默认 ``loader.{component_type}.sdk_version_invalid``）

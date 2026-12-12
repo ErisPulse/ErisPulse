@@ -11,6 +11,7 @@
 |---|---|
 | 注册 / Register | 包模块导入时调用 `register_storage_backend(name, cls)`；`ErisPulse.storage.backend` 填注册名即启用 |
 | 发现 / Discovery | `pyproject.toml` 声明 entry-points 组 `erispulse.driver.storage`（第二字段 driver、第三字段类目；旧组 `erispulse.storage.backends` 兼容扫描），框架创建存储实例前扫描并加载 |
+| 版本声明 / min_sdk_version | 包模块级属性 `min_sdk_version = "x.y.z"`（脚手架地板 `2.13.0.dev0`）；框架加载期校验，不满足时明确报错并跳过加载，未声明放行 |
 | 名字一致 / Naming | 注册名 = `dialect.name` = 配置节名 `ErisPulse.storage.<注册名>`，三处一致 |
 | 未注册的后端 | 报错并列出当前可用后端，不静默回落 sqlite |
 
