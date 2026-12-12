@@ -19,7 +19,7 @@
 
 ## 统计信息
 
-- **模块总数**: 153
+- **模块总数**: 155
 - **类总数**: 218（包括 6 个嵌套类）
 - **函数总数**: 457
 - **方法总数**: 1986
@@ -429,6 +429,11 @@
 3 个类 | 41 个方法
 
 
+### [ErisPulse.Core.component_gate](ErisPulse/Core/component_gate.md)
+
+2 个函数
+
+
 ### [ErisPulse.Core.config](ErisPulse/Core/config.md)
 
 3 个类 | 47 个方法 | 2 个函数
@@ -451,7 +456,7 @@
 
 ### [ErisPulse.Core.drivers](ErisPulse/Core/drivers.md)
 
-1 个类 | 6 个方法
+1 个类 | 7 个方法
 
 
 ### [ErisPulse.Core.file](ErisPulse/Core/file.md)
@@ -574,6 +579,11 @@
 1 个类 | 37 个方法
 
 
+### [ErisPulse.Core.version](ErisPulse/Core/version.md)
+
+5 个函数
+
+
 ### [ErisPulse.__init__](ErisPulse/__init__.md)
 
 1 个函数
@@ -626,12 +636,12 @@
 
 ### [ErisPulse.loaders.bases.loader](ErisPulse/loaders/bases/loader.md)
 
-1 个类 | 8 个方法 | 2 个函数
+1 个类 | 8 个方法
 
 
 ### [ErisPulse.loaders.driver](ErisPulse/loaders/driver.md)
 
-1 个类 | 2 个方法
+1 个类 | 1 个方法
 
 
 ### [ErisPulse.loaders.module](ErisPulse/loaders/module.md)
@@ -786,7 +796,7 @@
 
 ### [ErisPulse.runtime.version](ErisPulse/runtime/version.md)
 
-5 个函数
+模块文档
 
 
 ### [ErisPulse.sdk](ErisPulse/sdk.md)

@@ -551,7 +551,7 @@ uv 创建的 venv 默认不含 pip（uv 自身可装包）。当 uv 不可用或
 
 将版本号解析为可比较的元组键
 
-委托 :func:`ErisPulse.runtime.version.version_key`（框架内唯一实现）。
+委托 :func:`ErisPulse.Core.version.version_key`（框架内唯一实现）。
 
 - **version** (`str`): 版本号字符串
 
@@ -564,7 +564,7 @@ uv 创建的 venv 默认不含 pip（uv 自身可装包）。当 uv 不可用或
 
 比较两个版本号的大小
 
-委托 :func:`ErisPulse.runtime.version.compare_versions`（框架内唯一实现）。
+委托 :func:`ErisPulse.Core.version.compare_versions`（框架内唯一实现）。
 
 - **version1** (`str`): 第一个版本号
 - **version2** (`str`): 第二个版本号
@@ -697,7 +697,7 @@ uv 创建的 venv 默认不含 pip（uv 自身可装包）。当 uv 不可用或
 
 判断版本号是否为预发布版本
 
-与 :meth:`_version_key` 共用同一解析口径（:func:`ErisPulse.runtime.version.parse_version`）。
+与 :meth:`_version_key` 共用同一解析口径（:func:`ErisPulse.Core.version.parse_version`）。
 当版本号含预发布段 (dev/alpha/beta/rc/c/pre) 时返回 True。
 post 版本 (1.0.post1) 与本地版本 (1.0+local) 不视为预发布版本
 
