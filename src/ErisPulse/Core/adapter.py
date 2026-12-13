@@ -2153,6 +2153,7 @@ class AdapterManager(ManagerBase):
             _scope.bot_id_from_event(data) or None,
             _scope.session_id_from_event(data) or None,
             str(_access_uid) if _access_uid else None,
+            bot_id_alias=_scope.bot_id_alias_from_event(data) or None,
         ):
             logger.trace(
                 i18n.t(
@@ -2442,6 +2443,7 @@ class AdapterManager(ManagerBase):
             scope.bot_id_from_event(data) or None,
             owner,
             scope.session_id_from_event(data) or None,
+            bot_id_alias=scope.bot_id_alias_from_event(data) or None,
         )
 
     @staticmethod

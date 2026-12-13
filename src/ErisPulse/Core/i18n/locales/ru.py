@@ -1032,6 +1032,7 @@ TRANSLATIONS = {
     "core.interaction.remind_requires_action": "[Interaction] remind() требует text или callback",
     "core.scope.config_invalid": "Недопустимый формат конфигурации области {path} ({actual}), секция проигнорирована",
     "core.scope.identity_binding_misplaced": "В конфигурации области {path} напрямую указано {found}: этот раздел сопоставляет идентификаторам привязки, поэтому allow / deny должны находиться под идентификатором (пример: [ErisPulse.scope.{section}.<платформа>.\"<идентификатор>\"] deny = true); правила в этом разделе не действуют",
+    "core.scope.bot_alias_fallback": "Привязка уровня бота в области совпала по старому имени аккаунта {alias} (платформа {platform}, ID пользователя бота {bot_id}): ключи уровня бота теперь используют ID пользователя бота, перенесите привязку на {bot_id}",
     "core.module.config_template_generated": "Сгенерирован шаблон конфигурации по умолчанию для {key}",
     "core.module.start_loading": "Начало загрузки модуля: {name}",
     "core.sendrules.callback_error": "Ошибка выполнения callback правила SendDSL: {error}",

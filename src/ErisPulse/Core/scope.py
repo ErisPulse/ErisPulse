@@ -19,7 +19,8 @@ ErisPulse 作用域（scope）
     default_allow = true          # 全局兜底（未命中任何规则时放行/拒绝）
 
     # ① 模块维度：哪些模块可用（优先级 会话 > Bot > 平台）
-    # Bot 级键取平台 Bot 用户 ID（事件 self.user_id，缺失时代位 self.account_id）
+    # Bot 级键取平台 Bot 用户 ID（事件 self.user_id，缺失时代位 self.account_id）；
+    # 历史按账户名写的 Bot 级键在判定闸口传入别名时回退命中并告警一次
     [ErisPulse.scope.platforms.onebot11]
     modules = ["Chat", "Tool*"]   # 精确名 / glob / re:正则
     blocked = ["re:^Danger"]
@@ -30,7 +31,7 @@ ErisPulse 作用域（scope）
     modules = ["Chat"]
 
     # ② 身份维度：谁的事件收不收（优先级 用户 > 会话 > Bot > 适配器）
-    # Bot 级键与模块维度同口径（事件 self.user_id）
+    # Bot 级键与模块维度同口径（事件 self.user_id），别名回退规则相同
     [ErisPulse.scope.identity.adapters.onebot11]
     deny = true
     [ErisPulse.scope.identity.bots.onebot11."123456"]
@@ -265,6 +266,16 @@ class ScopeManager:
         """{!--< internal-use >!--} 输出配置格式告警（同一路径去重）"""
         self._warn_once(
             f"scope:{path}:{actual}", "core.scope.config_invalid", path=path, actual=actual
+        )
+
+    def _warn_bot_alias_once(self, platform: str, alias: str, bot_id: str) -> None:
+        """{!--< internal-use >!--} 别名回退命中告警（同一 (platform, alias) 只输出一次）"""
+        self._warn_once(
+            f"scope:bot_alias:{platform}:{alias}",
+            "core.scope.bot_alias_fallback",
+            platform=platform,
+            alias=alias,
+            bot_id=bot_id,
         )
 
     def _validated_bucket(self, config: dict, key: str) -> dict:
@@ -598,7 +609,28 @@ class ScopeManager:
             blocked = [blocked]
         return self._compiled_list_matcher(list(modules)), self._compiled_list_matcher(list(blocked))
 
-    def _effective_module_cfg(self, platform: str, bot_id: str | None, session_id: str | None) -> dict | None:
+    @staticmethod
+    def _normalize_bot_alias(bot_id: str | None, bot_id_alias: str | None) -> str | None:
+        """
+        {!--< internal-use >!--}
+        归一化 Bot 级别名：与主键相同或主键缺失时视为未提供（不回退、不告警）
+
+        :param bot_id: 入站 Bot 主键
+        :param bot_id_alias: 旧口径账户名别名
+        :return: 生效的别名键；无需回退时返回 None
+        """
+        alias = str(bot_id_alias) if bot_id_alias else None
+        if alias is None or not bot_id or alias == str(bot_id):
+            return None
+        return alias
+
+    def _effective_module_cfg(
+        self,
+        platform: str,
+        bot_id: str | None,
+        session_id: str | None,
+        bot_id_alias: str | None = None,
+    ) -> dict | None:
         """
         {!--< internal-use >!--}
         沿"平台 → Bot → 会话"解析链计算生效的模块绑定
@@ -607,9 +639,13 @@ class ScopeManager:
         子级绑定含 ``merge = true`` 时与低优先级**逐条目并集**
         （modules / blocked 各自取并集）。``merge`` 为控制键，不进入条目。
 
+        Bot 级主键未命中时按 ``bot_id_alias``（旧口径账户名）再查一次，
+        命中则该绑定生效并告警一次。
+
         :param platform: 平台名称
         :param bot_id: Bot 用户 ID，None 表示不匹配 Bot 级
         :param session_id: 会话 ID（群 / 频道 / 私聊），None 表示不匹配会话级
+        :param bot_id_alias: Bot 级别名键（旧口径账户名），None 表示不回退
         :return: 生效绑定 {"modules": [...], "blocked": [...]}，无绑定时返回 None
         """
         chain: list[tuple[str, str]] = [(self._BUCKET_PLATFORMS, platform)]
@@ -629,6 +665,10 @@ class ScopeManager:
             elif bucket == self._BUCKET_BOTS:
                 plat = bots.get(platform)
                 cfg = plat.get(key) if isinstance(plat, dict) else None
+                if not isinstance(cfg, dict) and bot_id_alias and isinstance(plat, dict):
+                    cfg = plat.get(bot_id_alias)
+                    if isinstance(cfg, dict):
+                        self._warn_bot_alias_once(platform, bot_id_alias, str(key))
             else:
                 plat = sessions.get(platform)
                 cfg = plat.get(key) if isinstance(plat, dict) else None
@@ -648,7 +688,11 @@ class ScopeManager:
         return result
 
     def _get_binding(
-        self, platform: str, bot_id: str | None, session_id: str | None
+        self,
+        platform: str,
+        bot_id: str | None,
+        session_id: str | None,
+        bot_id_alias: str | None = None,
     ) -> tuple[Callable[[str], bool] | None, Callable[[str], bool] | None] | None:
         """
         {!--< internal-use >!--}
@@ -657,9 +701,10 @@ class ScopeManager:
         :param platform: 平台名称
         :param bot_id: Bot 用户 ID，None 表示不匹配 Bot 级
         :param session_id: 会话 ID（群 / 频道 / 私聊），None 表示不匹配会话级
+        :param bot_id_alias: Bot 级别名键（旧口径账户名），None 表示不回退
         :return: (modules 匹配器, blocked 匹配器) 或 None
         """
-        cfg = self._effective_module_cfg(platform, bot_id, session_id)
+        cfg = self._effective_module_cfg(platform, bot_id, session_id, bot_id_alias)
         if cfg is None:
             return None
         return self._normalize(cfg)
@@ -670,6 +715,8 @@ class ScopeManager:
         bot_id: str | None,
         module_name: str | None,
         session_id: str | None = None,
+        *,
+        bot_id_alias: str | None = None,
     ) -> bool:
         """
         判断模块是否允许在指定 Bot / 会话使用（① 模块维度）
@@ -678,10 +725,14 @@ class ScopeManager:
         结果带 LRU 缓存，配置变更 / set / delete 时自动失效。
         无绑定（默认）时遵循 ``default_allow``；模块名为空（框架层资源）始终放行。
 
+        Bot 级绑定主键未命中时，可按 ``bot_id_alias``（旧口径账户名键）回退
+        再查一次，命中则生效并告警一次提示迁移；别名仅在传入且与主键不同时参与。
+
         :param platform: 平台名称
         :param bot_id: Bot 用户 ID，None 表示不匹配 Bot 级绑定
         :param module_name: 模块名称
         :param session_id: 会话 ID（群 / 频道 / 私聊），None 表示不匹配会话级绑定
+        :param bot_id_alias: Bot 级别名键（旧口径账户名），None 表示不回退
         :return: 是否允许
 
         :example:
@@ -699,15 +750,16 @@ class ScopeManager:
         bot_id = str(bot_id) if bot_id else None
         session_id = str(session_id) if session_id else None
         module_key = str(module_name).lower()
+        bot_alias = self._normalize_bot_alias(bot_id, bot_id_alias)
 
-        cache_key = (platform, bot_id, session_id, module_key)
+        cache_key = (platform, bot_id, session_id, module_key, bot_alias)
         cached = self._cache.get(cache_key)
         if cached is not None:
             self._stats["cache_hits"] += 1
             return cached
         self._stats["cache_misses"] += 1
 
-        allowed = self._compute_allowed(platform, bot_id, session_id, module_key)
+        allowed = self._compute_allowed(platform, bot_id, session_id, module_key, bot_alias)
         self._put_cache(self._cache, cache_key, allowed)
         if not allowed:
             self._stats["module_filtered"] += 1
@@ -736,9 +788,16 @@ class ScopeManager:
                 pass
         return allowed
 
-    def _compute_allowed(self, platform: str, bot_id: str | None, session_id: str | None, module_key: str) -> bool:
+    def _compute_allowed(
+        self,
+        platform: str,
+        bot_id: str | None,
+        session_id: str | None,
+        module_key: str,
+        bot_id_alias: str | None = None,
+    ) -> bool:
         """{!--< internal-use >!--} 计算模块是否允许（无缓存）"""
-        binding = self._get_binding(platform, bot_id, session_id)
+        binding = self._get_binding(platform, bot_id, session_id, bot_id_alias)
         if binding is None:
             return self._default_allow
         modules, blocked = binding
@@ -750,19 +809,43 @@ class ScopeManager:
 
     # ==================== ② 身份维度 ====================
 
+    def _bot_level_identity_policy(self, platform: str, bot_key: str) -> str | None:
+        """
+        {!--< internal-use >!--}
+        解析 Bot 级身份策略：精确键优先，未命中再按 glob / ``re:`` 正则匹配
+
+        :param platform: 平台名称
+        :param bot_key: 待匹配的 Bot 键（主键或别名）
+        :return: "allow" / "deny"；该 Bot 键无绑定时返回 None
+        """
+        plat_bots = self._data.get("identity", {}).get(self._IDENTITY_BOTS, {}).get(platform)
+        if not isinstance(plat_bots, dict):
+            return None
+        policy = self._is_identity_binding(plat_bots.get(str(bot_key)))
+        if policy:
+            return policy
+        for key, binding in plat_bots.items():
+            if self._entry_matcher(self._IDENTITY_BOTS, platform, str(key))(str(bot_key)):
+                policy = self._is_identity_binding(binding)
+                if policy:
+                    return policy
+        return None
+
     def _resolve_identity_policy(
         self,
         platform: str,
         bot_id: str | None,
         session_id: str | None,
         user_id: str | None,
+        bot_id_alias: str | None = None,
     ) -> str | None:
         """
         {!--< internal-use >!--}
         按特异性解析生效的身份策略：用户级 > 会话级 > Bot 级 > 适配器级
 
         每个桶内：先精确命中，未命中再按 glob / ``re:`` 正则匹配该平台下全部条目。
-        取第一个产生策略的桶。
+        取第一个产生策略的桶。Bot 级主键未命中时按 ``bot_id_alias``
+        （旧口径账户名）再查一次，命中则告警一次提示迁移。
 
         :return: "allow" / "deny"；均未配置绑定时返回 None
         """
@@ -794,16 +877,14 @@ class ScopeManager:
                             return policy
         # Bot 级
         if bot_id:
-            plat_bots = identity.get(self._IDENTITY_BOTS, {}).get(platform)
-            if isinstance(plat_bots, dict):
-                policy = self._is_identity_binding(plat_bots.get(str(bot_id)))
+            policy = self._bot_level_identity_policy(platform, str(bot_id))
+            if policy:
+                return policy
+            if bot_id_alias:
+                policy = self._bot_level_identity_policy(platform, bot_id_alias)
                 if policy:
+                    self._warn_bot_alias_once(platform, bot_id_alias, str(bot_id))
                     return policy
-                for key, binding in plat_bots.items():
-                    if self._entry_matcher(self._IDENTITY_BOTS, platform, str(key))(str(bot_id)):
-                        policy = self._is_identity_binding(binding)
-                        if policy:
-                            return policy
         # 适配器级
         policy = self._is_identity_binding(identity.get(self._IDENTITY_ADAPTERS, {}).get(platform))
         if policy:
@@ -816,6 +897,8 @@ class ScopeManager:
         bot_id: str | None = None,
         session_id: str | None = None,
         user_id: str | None = None,
+        *,
+        bot_id_alias: str | None = None,
     ) -> bool:
         """
         判断事件是否放行（② 身份维度：谁的事件收不收）
@@ -824,10 +907,14 @@ class ScopeManager:
         已配置绑定；均未配置时遵循 ``default_allow``。
         被拒绝的事件应在分发入口**完全丢弃**（不进入任何处理器）。
 
+        Bot 级绑定主键未命中时，可按 ``bot_id_alias``（旧口径账户名键）回退
+        再查一次，命中则生效并告警一次提示迁移；别名仅在传入且与主键不同时参与。
+
         :param platform: 平台名称（适配器标识）
         :param bot_id: Bot 用户 ID，None 表示不匹配 Bot 级绑定
         :param session_id: 会话 ID（群 / 频道 / 私聊），None 表示不匹配会话级
         :param user_id: 用户 ID，None 表示不匹配用户级
+        :param bot_id_alias: Bot 级别名键（旧口径账户名），None 表示不回退
         :return: 是否放行该事件
 
         :example:
@@ -839,13 +926,16 @@ class ScopeManager:
         bot_id = str(bot_id) if bot_id else None
         session_id = str(session_id) if session_id else None
         user_id = str(user_id) if user_id else None
+        bot_alias = self._normalize_bot_alias(bot_id, bot_id_alias)
 
-        cache_key = (platform, bot_id, session_id, user_id)
+        cache_key = (platform, bot_id, session_id, user_id, bot_alias)
         cached = self._identity_cache.get(cache_key)
         if cached is not None:
             return cached
 
-        policy = self._resolve_identity_policy(platform, bot_id, session_id, user_id)
+        policy = self._resolve_identity_policy(
+            platform, bot_id, session_id, user_id, bot_alias
+        )
         if policy is None:
             result = self._default_allow
         else:
@@ -979,6 +1069,28 @@ class ScopeManager:
             return ""
         if isinstance(self_info, dict):
             return str(self_info.get("account_id") or self_info.get("user_id") or "")
+        return ""
+
+    @staticmethod
+    def bot_id_alias_from_event(event: dict) -> str:
+        """
+        从事件数据提取 Bot 级别名键（旧口径账户名）
+
+        ``self.account_id`` 与 :meth:`bot_id_from_event` 提取结果不同时返回账户名，
+        供判定闸口在 Bot 级主键未命中时回退按账户名再查一次（历史配置常以账户名
+        写 Bot 级绑定）；两者相同（单账户适配器）或缺失时返回空字符串，
+        判定闸口以空值表示不回退。
+
+        出站账户路由（``Using`` / ``Api`` / ``get_file``）不使用本方法；
+        账户标识经 :meth:`account_id_from_event` 提取。
+
+        :param event: 事件数据（dict 或 Event 包装对象）
+        :return: 别名键（账户名），无需回退时返回空字符串
+        """
+        bot_id = ScopeManager.bot_id_from_event(event)
+        account_id = ScopeManager.account_id_from_event(event)
+        if account_id and account_id != bot_id:
+            return account_id
         return ""
 
     @staticmethod

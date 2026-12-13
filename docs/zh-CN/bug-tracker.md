@@ -1352,7 +1352,7 @@ _apply_rate_limit 解析 window=3600（100/hour）
 **原因**: 写入口径与运行时判定口径错位——面板按 Bot 用户 ID（`self.user_id`）写入 `scope.bots` / `scope.identity.bots` 绑定键，而入站分发从事件提取 Bot 标识时按 `account_id` 优先（`self.account_id` 为账户名，如 `main`），Bot 级绑定键不命中，检查退化为"无绑定"放行；同一错误口径还波及命令治理键、会话检查点与交互等待键。关联缺陷：`ignore_self` 自消息比较用账户名比发送者平台用户 ID，两侧恒不相等，机器人自身消息不被忽略而重复分发。
 **影响版本**: 2.8.0 起至 2.13.0
 **修复版本**: 2.13.0
-**修复内容**: 入站 Bot 身份统一为 `self.user_id` 优先、`self.account_id` 仅在 `user_id` 缺失时代位（`scope.bot_id_from_event` / 新增 `event.get_self_bot_id()`），作用域判定、身份准入、命令治理键、会话检查点、交互等待键与自消息忽略全部切换该口径；出站账户路由（`Using` / `Api` / `get_file` / `current_event_account`）保持 `account_id` 优先，新增 `scope.account_id_from_event()` 与 `event.get_self_account_id()` 对齐出站口径。
+**修复内容**: 入站 Bot 身份统一为 `self.user_id` 优先、`self.account_id` 仅在 `user_id` 缺失时代位（`scope.bot_id_from_event` / 新增 `event.get_self_bot_id()`），作用域判定、身份准入、命令治理键、会话检查点、交互等待键与自消息忽略全部切换该口径；出站账户路由（`Using` / `Api` / `get_file` / `current_event_account`）保持 `account_id` 优先，新增 `scope.account_id_from_event()` 与 `event.get_self_account_id()` 对齐出站口径。历史按账户名写的 Bot 级绑定在用户 ID 主键未命中时回退命中（每平台每账户名告警一次提示迁移），升级不静默改变既有拦截结果。
 **修复日期**: 2026/12/13
 **回归测试**: tests/unit/test_unit_scope_bot_identity.py（口径三态矩阵、Bot 级 deny / 模块绑定、ignore_self、治理键与检查点、出站路由锁定）
 

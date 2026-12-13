@@ -479,6 +479,7 @@ class BaseEventHandler:
 
         scope_platform = event.get("platform", UNKNOWN_PLATFORM)
         scope_bot = event.get_self_bot_id()
+        scope_bot_alias = _scope.bot_id_alias_from_event(event)
         scope_session = _scope.session_id_from_event(event)
 
         # 事件准入兜底（scope 身份维度）：适配器分发入口已丢弃未授权事件，
@@ -489,6 +490,7 @@ class BaseEventHandler:
             scope_bot or None,
             scope_session or None,
             str(_access_user) if _access_user else None,
+            bot_id_alias=scope_bot_alias or None,
         ):
             return
 
@@ -525,7 +527,9 @@ class BaseEventHandler:
                     h
                     for h in group
                     if _condition_ok(h)
-                    and self._is_scope_allowed(h, scope_platform, scope_bot, scope_session)
+                    and self._is_scope_allowed(
+                        h, scope_platform, scope_bot, scope_session, scope_bot_alias
+                    )
                     and self._is_scope_handler_ok(h, event)
                 ]
                 if not active:
@@ -642,18 +646,26 @@ class BaseEventHandler:
                 )
 
     @staticmethod
-    def _is_scope_allowed(handler_info: dict, platform: str, bot_id: str, session_id: str) -> bool:
+    def _is_scope_allowed(
+        handler_info: dict,
+        platform: str,
+        bot_id: str,
+        session_id: str,
+        bot_id_alias: str = "",
+    ) -> bool:
         """
         {!--< internal-use >!--}
         判断处理器是否通过模块作用域检查
 
         框架级处理器（``scope_exempt`` 或 owner 为空）始终放行；
         模块级处理器按 owner 与当前事件所属平台/Bot/会话判定。
+        ``bot_id_alias``（旧口径账户名）仅在 Bot 级主键未命中时回退生效。
 
         :param handler_info: 处理器信息字典
         :param platform: 事件平台名称
         :param bot_id: 事件 Bot 标识（可能为空字符串）
         :param session_id: 事件会话标识（群 / 频道 / 私聊，可能为空字符串）
+        :param bot_id_alias: Bot 级别名键（可能为空字符串）
         :return: 是否允许执行
         """
         if handler_info.get("scope_exempt"):
@@ -663,7 +675,13 @@ class BaseEventHandler:
             return True
         from ..scope import scope
 
-        return scope.is_allowed(platform, bot_id or None, owner, session_id or None)
+        return scope.is_allowed(
+            platform,
+            bot_id or None,
+            owner,
+            session_id or None,
+            bot_id_alias=bot_id_alias or None,
+        )
 
     def _is_scope_handler_ok(self, handler_info: dict, event) -> bool:
         """

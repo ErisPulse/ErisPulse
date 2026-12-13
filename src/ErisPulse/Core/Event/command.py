@@ -1271,6 +1271,7 @@ class CommandHandler:
                     event.get_self_bot_id() or None,
                     cmd_owner,
                     scope.session_id_from_event(event) or None,
+                    bot_id_alias=scope.bot_id_alias_from_event(event) or None,
                 ):
                     logger.trace(i18n.t("core.scope.denied", module=cmd_owner))
                     trace_step(
@@ -1917,13 +1918,14 @@ class CommandHandler:
     def _context_from_event(self, event: Any) -> dict[str, str | None]:
         """
         {!--< internal-use >!--}
-        从事件提取作用域查询上下文（platform / bot / session）
+        从事件提取作用域查询上下文（platform / bot / bot 别名 / session）
         """
         from ..scope import scope as _scope_mod
 
         return {
             "platform": event.get("platform") or "",
             "bot_id": _scope_mod.bot_id_from_event(event) or None,
+            "bot_alias": _scope_mod.bot_id_alias_from_event(event) or None,
             "session_id": _scope_mod.session_id_from_event(event) or None,
         }
 
@@ -1938,22 +1940,29 @@ class CommandHandler:
         {!--< internal-use >!--}
         归一查询上下文：event 与显式关键字参数合并（显式参数优先）
 
-        :return: {"platform": str, "bot_id": str|None, "session_id": str|None}；
-                 完全未提供任何上下文时返回 None（不做会话过滤）
+        :return: {"platform": str, "bot_id": str|None, "bot_alias": str|None,
+                 "session_id": str|None}；完全未提供任何上下文时返回 None
+                 （不做会话过滤）；显式给出 bot_id 时不携带事件侧别名
         """
         if event is not None:
             ctx = self._context_from_event(event)
         elif platform is None and bot_id is None and session_id is None:
             return None
         else:
-            ctx = {"platform": "", "bot_id": None, "session_id": None}
+            ctx = {"platform": "", "bot_id": None, "bot_alias": None, "session_id": None}
         if platform is not None:
             ctx["platform"] = platform
         if bot_id is not None:
             ctx["bot_id"] = bot_id
+            ctx["bot_alias"] = None
         if session_id is not None:
             ctx["session_id"] = session_id
-        return {"platform": ctx.get("platform") or "", "bot_id": ctx.get("bot_id"), "session_id": ctx.get("session_id")}
+        return {
+            "platform": ctx.get("platform") or "",
+            "bot_id": ctx.get("bot_id"),
+            "bot_alias": ctx.get("bot_alias"),
+            "session_id": ctx.get("session_id"),
+        }
 
     def _effective_info(self, name: str, info: dict) -> dict:
         """
@@ -2095,7 +2104,8 @@ class CommandHandler:
         判断命令归属模块在给定作用域上下文下是否被模块维度禁用
 
         :param info: 命令信息字典
-        :param ctx: {"platform": str, "bot_id": str|None, "session_id": str|None}
+        :param ctx: {"platform": str, "bot_id": str|None, "bot_alias": str|None,
+                     "session_id": str|None}
         :return: 是否被禁用（owner 为空视为框架层资源，恒不阻止）
         """
         owner = info.get("owner")
@@ -2103,7 +2113,13 @@ class CommandHandler:
             return False
         from ..scope import scope
 
-        return not scope.is_allowed(ctx.get("platform") or "", ctx.get("bot_id"), owner, ctx.get("session_id"))
+        return not scope.is_allowed(
+            ctx.get("platform") or "",
+            ctx.get("bot_id"),
+            owner,
+            ctx.get("session_id"),
+            bot_id_alias=ctx.get("bot_alias"),
+        )
 
 
 command: CommandHandler = CommandHandler()

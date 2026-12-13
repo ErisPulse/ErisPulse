@@ -33,6 +33,8 @@
 > （账户名）属出站账户路由口径（`Using` / `Api` / `get_file`），不用于入站 Bot 级绑定；
 > 运行时可经 `event.get_self_bot_id()` / `scope.bot_id_from_event(event)` 取绑定键，
 > 出站账户标识经 `event.get_self_account_id()` / `scope.account_id_from_event(event)` 取。
+> 历史按账户名写的 Bot 级绑定在主键未命中时回退命中（每平台每账户名告警一次提示迁移），
+> 迁移到用户 ID 后告警消失。
 
 {!--< tips >!--}
 1. 通过 `from ErisPulse.Core import scope` 导入单例（`sdk.scope` 同对象）

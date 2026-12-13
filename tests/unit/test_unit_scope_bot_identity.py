@@ -13,6 +13,7 @@
 
 import asyncio
 import importlib
+import logging
 import time
 import uuid
 from unittest.mock import patch
@@ -507,6 +508,235 @@ class TestOutboundAccountIdentity:
             assert await wait_until(lambda: bool(seen))
 
         assert seen == [ACCOUNT_NAME]
+
+
+# ==================== Bot 键别名过渡（旧账户名绑定） ====================
+
+
+def _warn_hits(caplog, needle: str) -> list[str]:
+    """抽取含指定子串的告警文案"""
+    return [m for m in (r.getMessage() for r in caplog.records) if needle in m]
+
+
+class TestBotAliasFallback:
+    """旧口径账户名绑定（Bot 级键）在双口径事件上仍生效，且只告警一次"""
+
+    def test_bot_id_alias_from_event(self):
+        """别名助手：account_id 与入站 Bot 口径不同时返回账户名，其余三态为空"""
+        mgr = _mgr()
+        assert mgr.bot_id_alias_from_event({"self": {"user_id": "u1", "account_id": "a1"}}) == "a1"
+        assert mgr.bot_id_alias_from_event({"self": {"user_id": "u1"}}) == ""
+        assert mgr.bot_id_alias_from_event({"self": {"account_id": "a1"}}) == ""
+        assert mgr.bot_id_alias_from_event({}) == ""
+
+    def test_account_key_deny_effective_with_single_warning(self, caplog):
+        """旧 account 键 deny 在双口径事件上生效；每 (platform, alias) 只告警一次"""
+        mgr = _mgr(
+            identity={
+                "adapters": {},
+                "bots": {PLATFORM: {ACCOUNT_NAME: {"deny": True}}},
+                "sessions": {},
+                "users": {},
+            }
+        )
+        with caplog.at_level(logging.WARNING, logger="ErisPulse.Core.scope"):
+            assert (
+                mgr.is_identity_allowed(
+                    PLATFORM, BOT_USER_ID, "g1", "alice", bot_id_alias=ACCOUNT_NAME
+                )
+                is False
+            )
+            assert (
+                mgr.is_identity_allowed(
+                    PLATFORM, BOT_USER_ID, "g2", "bob", bot_id_alias=ACCOUNT_NAME
+                )
+                is False
+            )
+
+        hits = _warn_hits(caplog, ACCOUNT_NAME)
+        assert len(hits) == 1, hits
+        assert BOT_USER_ID in hits[0]
+
+    def test_user_id_key_wins_over_alias(self, caplog):
+        """主键（user_id）命中时不再回退别名：allow 覆盖同批账户名的 deny"""
+        mgr = _mgr(
+            identity={
+                "adapters": {},
+                "bots": {
+                    PLATFORM: {
+                        BOT_USER_ID: {"allow": True},
+                        ACCOUNT_NAME: {"deny": True},
+                    }
+                },
+                "sessions": {},
+                "users": {},
+            }
+        )
+        with caplog.at_level(logging.WARNING, logger="ErisPulse.Core.scope"):
+            assert (
+                mgr.is_identity_allowed(
+                    PLATFORM, BOT_USER_ID, "g1", "alice", bot_id_alias=ACCOUNT_NAME
+                )
+                is True
+            )
+
+        assert _warn_hits(caplog, ACCOUNT_NAME) == []
+
+    def test_alias_glob_effective(self):
+        """别名按 glob 键命中（旧规则常以账户名前缀批量书写）"""
+        mgr = _mgr(
+            identity={
+                "adapters": {},
+                "bots": {PLATFORM: {"mai*": {"deny": True}}},
+                "sessions": {},
+                "users": {},
+            }
+        )
+        assert (
+            mgr.is_identity_allowed(
+                PLATFORM, BOT_USER_ID, "g1", "alice", bot_id_alias=ACCOUNT_NAME
+            )
+            is False
+        )
+        assert mgr.is_identity_allowed(PLATFORM, BOT_USER_ID, "g1", "alice") is True
+
+    def test_module_binding_via_alias(self):
+        """模块维度 Bot 级绑定经别名命中"""
+        mgr = _mgr(bots={PLATFORM: {ACCOUNT_NAME: {"modules": ["ModuleA"], "blocked": []}}})
+        assert mgr.is_allowed(PLATFORM, BOT_USER_ID, "ModuleA", bot_id_alias=ACCOUNT_NAME) is True
+        assert mgr.is_allowed(PLATFORM, BOT_USER_ID, "ModuleB", bot_id_alias=ACCOUNT_NAME) is False
+
+    def test_module_cache_key_includes_alias(self):
+        """同一 (platform, bot, module) 带别名与不带别名不共享缓存结果"""
+        mgr = _mgr(bots={PLATFORM: {ACCOUNT_NAME: {"modules": ["ModuleB"], "blocked": []}}})
+        assert mgr.is_allowed(PLATFORM, BOT_USER_ID, "ModuleA") is True
+        assert mgr.is_allowed(PLATFORM, BOT_USER_ID, "ModuleA", bot_id_alias=ACCOUNT_NAME) is False
+        assert mgr.is_allowed(PLATFORM, BOT_USER_ID, "ModuleA") is True
+
+    def test_identity_cache_key_includes_alias(self):
+        """同一 (platform, bot, session, user) 带别名与不带别名不共享缓存结果"""
+        mgr = _mgr(
+            identity={
+                "adapters": {},
+                "bots": {PLATFORM: {ACCOUNT_NAME: {"deny": True}}},
+                "sessions": {},
+                "users": {},
+            }
+        )
+        assert mgr.is_identity_allowed(PLATFORM, BOT_USER_ID, "g1", "alice") is True
+        assert (
+            mgr.is_identity_allowed(
+                PLATFORM, BOT_USER_ID, "g1", "alice", bot_id_alias=ACCOUNT_NAME
+            )
+            is False
+        )
+        assert mgr.is_identity_allowed(PLATFORM, BOT_USER_ID, "g1", "alice") is True
+
+    def test_alias_equal_to_primary_is_noop(self, caplog):
+        """别名与主键相同时不回退也不告警（单账户事件）"""
+        mgr = _mgr(
+            identity={
+                "adapters": {},
+                "bots": {PLATFORM: {ACCOUNT_NAME: {"deny": True}}},
+                "sessions": {},
+                "users": {},
+            }
+        )
+        with caplog.at_level(logging.WARNING, logger="ErisPulse.Core.scope"):
+            assert (
+                mgr.is_identity_allowed(
+                    PLATFORM, ACCOUNT_NAME, "g1", "alice", bot_id_alias=ACCOUNT_NAME
+                )
+                is False
+            )
+
+        assert _warn_hits(caplog, ACCOUNT_NAME) == []
+
+    @pytest.mark.asyncio
+    async def test_emit_honors_legacy_account_deny(self):
+        """分发入口：旧 account 键 Bot 级 deny 仍丢弃事件"""
+        from ErisPulse.Core.adapter import adapter
+        from ErisPulse.Core.Event import message
+        from ErisPulse.runtime.context import current_owner
+
+        mgr = _mgr(
+            identity={
+                "adapters": {},
+                "bots": {PLATFORM: {ACCOUNT_NAME: {"deny": True}}},
+                "sessions": {},
+                "users": {},
+            }
+        )
+        received: list[str] = []
+        with patch.object(scope_module, "scope", mgr):
+            token = current_owner.set("ModuleA")
+            try:
+
+                @message.on_message()
+                async def handler(event):
+                    received.append(str(event.get("user_id")))
+
+            finally:
+                current_owner.reset(token)
+
+            await adapter.emit(_event_data())
+            await asyncio.sleep(0.05)
+            assert received == []
+            await adapter.emit(_event_data(user_id="20002", account_id="alt"))
+            assert await wait_until(lambda: "alice" in received)
+
+    @pytest.mark.asyncio
+    async def test_emit_honors_legacy_account_module_binding(self):
+        """分发入口：旧 account 键 Bot 级模块绑定仍过滤处理器"""
+        from ErisPulse.Core.adapter import adapter
+        from ErisPulse.Core.Event import message
+        from ErisPulse.runtime.context import current_owner
+
+        mgr = _mgr(bots={PLATFORM: {ACCOUNT_NAME: {"modules": ["ModuleA"], "blocked": []}}})
+        received: list[str] = []
+        with patch.object(scope_module, "scope", mgr):
+            for owner, tag in (("ModuleA", "A"), ("ModuleB", "B")):
+                token = current_owner.set(owner)
+                try:
+
+                    @message.on_message()
+                    async def handler(event, _tag=tag):
+                        received.append(_tag)
+
+                finally:
+                    current_owner.reset(token)
+
+            await adapter.emit(_event_data())
+            assert await wait_until(lambda: "A" in received)
+            await asyncio.sleep(0.05)
+
+        assert received == ["A"]
+
+    @pytest.mark.asyncio
+    async def test_command_gate_honors_legacy_account_binding(self, _clean_event_command_state):
+        """命令分发闸口：旧 account 键 Bot 级模块绑定同样阻断命令"""
+        from ErisPulse.Core.adapter import adapter
+        from ErisPulse.Core.Event import command
+        from ErisPulse.runtime.context import current_owner
+
+        executed: list[str] = []
+        token = current_owner.set("ModuleA")
+        try:
+
+            @command("gamma")
+            async def gamma(event):
+                executed.append(str(event.get("user_id")))
+
+        finally:
+            current_owner.reset(token)
+
+        mgr = _mgr(bots={PLATFORM: {ACCOUNT_NAME: {"modules": ["Other"], "blocked": []}}})
+        with patch.object(scope_module, "scope", mgr):
+            await adapter.emit(_event_data(text="/gamma"))
+            await asyncio.sleep(0.05)
+            assert executed == []
+            await adapter.emit(_event_data(user_id="20002", account_id="alt", text="/gamma"))
+            assert await wait_until(lambda: "alice" in executed)
 
 
 # ==================== 命令 ACL（按事件发送者 user_id 判定） ====================

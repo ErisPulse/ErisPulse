@@ -559,15 +559,20 @@ class InteractionManager:
 
         platform = str(event.get("platform") or "")
         bot_id = scope.bot_id_from_event(event) or None
+        bot_alias = scope.bot_id_alias_from_event(event) or None
         user_id = event.get("user_id") or None
         session_id = scope.session_id_from_event(event) or None
 
         # ② 身份维度：用户 / 会话 / Bot / 适配器被拉黑
-        if not scope.is_identity_allowed(platform, bot_id, session_id, user_id):
+        if not scope.is_identity_allowed(
+            platform, bot_id, session_id, user_id, bot_id_alias=bot_alias
+        ):
             return "identity"
 
         # ① 模块维度：owner 模块在该平台 / Bot / 会话已被解绑
-        if entry.owner and not scope.is_allowed(platform, bot_id, entry.owner, session_id):
+        if entry.owner and not scope.is_allowed(
+            platform, bot_id, entry.owner, session_id, bot_id_alias=bot_alias
+        ):
             return "scope"
         return None
 
