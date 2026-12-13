@@ -585,10 +585,13 @@ class TestLegacyAclConfigKeys:
 
     def test_migrated_keys_absent_no_warning(self, caplog):
         """仅使用 overrides.* 时无告警"""
+        import importlib
         import logging
 
-        with patch(
-            "ErisPulse.Core.Event.command.get_event_config",
+        command_module = importlib.import_module("ErisPulse.Core.Event.command")
+        with patch.object(
+            command_module,
+            "get_event_config",
             return_value={"command": {"prefix": "/"}},
         ):
             command_handler._legacy_acl_warned.clear()
