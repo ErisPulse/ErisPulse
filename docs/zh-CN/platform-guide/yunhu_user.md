@@ -6,9 +6,9 @@ YunhuUserAdapter 是基于云湖用户账户协议构建的适配器，通过用
 
 ## 文档信息
 
-- 对应模块版本: 4.6.1
+- 对应模块版本: 4.7.0
 - 维护者: wsu2059
-- 最后更新: 2026-11-10
+- 最后更新: 2026-12-13
 
 ## 基本信息
 
@@ -19,6 +19,16 @@ YunhuUserAdapter 是基于云湖用户账户协议构建的适配器，通过用
 - OneBot12兼容：支持发送 OneBot12 格式消息
 - 通信方式：通过邮箱登录获取 token，使用 WebSocket 接收事件，HTTP + Protobuf 协议发送消息
 - 会话类型：支持私聊（user）、群聊（group）、机器人会话（chat_type=3，4.6.1 起映射为 `private`）
+
+## v4.7.0 协议与契约升级
+
+- **请求体对齐 yhchatAPI 文档**：`friend/apply` → `{chatId, chatType, remark}`；`agree-apply`/`ignore-apply` → `{id, agree/ignore}`；`delete-friend` → `{chatId, chatType}`；`group/invite` 逐成员 `{chatId, chatType, groupId}`；`gag-member` → `gag`
+- **好友申请 request_id**：合成事件的 `request_id` 改为平台申请 ID（兼容按申请方 user_id 解析），`Request.accept/reject` 端到端可用
+- **WS 登录平台**：取值归一化（`mac`→`macos`、`web`→`Web`，新增 `fuchsia`）
+- **WS 事件扩展**：`blocked_message`、`bot_board_message_dismiss`、`invite_apply`、`live_*`、`risk_warning`、`group_live_invite_add`、通用信令（new/bye/offer/answer/candidate/leave/keepalive）
+- **消息字段**：入站 @（Content `at` 字段）、`post_image_url`、`video_duration`、`live_*`；发送响应补充 `sequence` / `live_join_token`
+- **标准动作**：新增 `get_user_info`、`get_friend_list`、`get_group_list`、`get_group_member_info`、`set_group_name`、`upload_file`、`get_file`；`get_group_info` / `get_group_member_list` 返回归一化 data
+- **端点扩展**：消息删除/转发/A2UI 提交/图片列表/下载记录、群标签全套、群消息类型限制/编辑群信息/移除机器人/同意进群/指令列表/语音房间、会话已读/排序/删除、好友免打扰/删除申请、在线设备/下线设备/退出登录/个人资料/好友备注/封禁申诉
 
 ## v5 范式更新（4.2.0）
 
@@ -37,9 +47,16 @@ YunhuUserAdapter 是基于云湖用户账户协议构建的适配器，通过用
 | WS cmd | 事件 | 说明 |
 |--------|------|------|
 | `push_message` | `message` | 私聊/群聊/Bot 会话消息（文本/HTML/Markdown/图片/视频/语音/文件/表情/表单/文章/贴纸/按钮/A2UI） |
+| `blocked_message` | `notice` (`yunhu_user_blocked_message`) | 被拦截/封禁消息推送 |
 | `edit_message` | `notice` (`message_edit`) | 消息编辑通知 |
-| `file_send_message` | `notice` (`yunhu_user_file_send`) | 超级文件分享 |
-| `bot_board_message` | `notice` (`yunhu_user_bot_board`) | 机器人公告看板 |
+| `file_send_message` | `notice` (`yunhu_user_file_send`) | 超级文件分享（官方 FileSend 结构） |
+| `bot_board_message` | `notice` (`yunhu_user_bot_board`) | 机器人公告看板（action=set） |
+| `bot_board_message_dismiss` | `notice` (`yunhu_user_bot_board`) | 机器人看板撤销（action=dismiss） |
+| `invite_apply` | `notice` (`yunhu_user_invite_apply`) | 有人邀请我（仅状态） |
+| `live_*` | `notice` (`yunhu_user_live`) | 音视频通话事件 |
+| `risk_warning` | `notice` (`yunhu_user_risk_warning`) | 风险警告 |
+| `group_live_invite_add` | `notice` (`yunhu_user_live_invite`) | 群语音邀请 |
+| `new`/`bye`/`offer`/`answer`/`candidate`/`leave`/`keepalive` | `notice` (`yunhu_user_signal`) | 通用信令 |
 
 ### Api DSL 方法对照（ YunhuHTTPClient → 用户API v1 端点 ）
 
@@ -51,32 +68,58 @@ YunhuUserAdapter 是基于云湖用户账户协议构建的适配器，通过用
 | 用户 | `edit_avatar(url)` | `/user/edit-avatar` | 修改自己头像 |
 | 好友 | `get_friend_address_book(md5)` | `/friend/address-book-list` | 通讯录（游标翻页） |
 | 好友 | `get_friend_requests()` | `/friend/request-list` | 好友/加群申请列表 |
-| 好友 | `friend_apply(user_id, desc)` | `/friend/apply` | 申请添加好友 |
-| 好友 | `friend_agree_apply(user_id)` | `/friend/agree-apply` | 同意好友申请 |
-| 好友 | `friend_ignore_apply(user_id)` | `/friend/ignore-apply` | 忽略好友申请 |
-| 好友 | `friend_delete(user_id)` | `/friend/delete-friend` | 删除好友 |
-| 群组 | `get_group_info(group_id)` | `/group/info` | 群组信息 |
-| 群组 | `get_group_member_list(group_id)` | `/group/list-member` | 群成员列表（支持关键词） |
+| 好友 | `get_friend_list()` | `/friend/address-book-list` | 标准动作：好友列表（chat_type=1） |
+| 好友 | `friend_apply(user_id, desc, chat_type=1)` | `/friend/apply` | 申请添加（chatId/chatType/remark） |
+| 好友 | `friend_agree_apply(id)` / `friend_handle_apply(id, agree)` | `/friend/agree-apply` | 处理申请（按申请 ID；兼容 user_id 解析） |
+| 好友 | `friend_ignore_apply(id)` / `friend_ignore_apply_by_id(id)` | `/friend/ignore-apply` | 忽略申请 |
+| 好友 | `friend_delete(user_id, chat_type=1)` | `/friend/delete-friend` | 删除好友/群/机器人 |
+| 好友 | `friend_no_notify(chat_id, no_notify)` | `/friend/no-notify` | 会话免打扰 |
+| 好友 | `friend_delete_request(id)` | `/friend/delete-request` | 删除申请记录 |
+| 群组 | `get_group_info(group_id)` | `/group/info` | 群组信息（归一化 data） |
+| 群组 | `get_group_list()` | `/friend/address-book-list` | 标准动作：群列表（chat_type=2） |
+| 群组 | `get_group_member_list(group_id, keywords)` | `/group/list-member` | 群成员列表（归一化 data） |
+| 群组 | `get_group_member_info(group_id, user_id)` | `/group/list-member` | 标准动作：单个群成员 |
 | 群组 | `create_group(name, ...)` | `/group/create-group` | 创建群组 |
 | 群组 | `dismiss_group(group_id)` | `/group/dismiss-group` | 解散群组 |
-| 群组 | `group_invite(group_id, user_ids)` | `/group/invite` | 邀请进群 |
+| 群组 | `edit_group(group_id, **fields)` | `/group/edit-group` | 编辑群信息（覆盖式） |
+| 群组 | `set_group_name(group_id, name)` | `/group/edit-group` | 标准动作：读资料后合并写入 |
+| 群组 | `group_invite(group_id, user_ids, chat_type=1)` | `/group/invite` | 邀请进群（逐成员调用） |
 | 群组 | `group_remove_member(group_id, user_id)` | `/group/remove-member` | 移出群成员 |
-| 群组 | `group_gag_member(group_id, user_id, 秒)` | `/group/gag-member` | 禁言群成员（0=解除） |
+| 群组 | `group_gag_member(group_id, user_id, 秒)` | `/group/gag-member` | 禁言群成员（字段 `gag`） |
+| 群组 | `group_remove_bot(group_id, bot_id)` | `/group/remove-bot` | 移除群内机器人 |
+| 群组 | `group_agree_invite(id, agree)` | `/group/agree-invite` | 同意进群申请/机器人进群 |
+| 群组 | `group_msg_type_limit(group_id, types)` | `/group/msg-type-limit` | 消息类型限制（数字 ID） |
+| 群组 | `get_group_instruction_list(group_id)` | `/group/instruction-list` | 群指令列表 |
+| 群组 | `get_group_live_room(group_id)` | `/group/live-room` | 群语音房间 |
 | 群组 | `get_group_bot_list(group_id)` | `/group/bot-list` | 群内机器人列表 |
 | 会话 | `get_conversation_list(md5)` | `/conversation/list` | 会话列表（游标翻页） |
+| 会话 | `dismiss_conversation(chat_id)` / `sort_conversation(user_id)` / `remove_conversation(chat_id)` | `/conversation/*` | 已读/排序/删除 |
 | 消息 | `get_message_list(chat_id, chat_type, ...)` | `/msg/list-message` | 消息列表（多种翻页变体见 HTTP 客户端） |
 | 消息 | `delete_message(msg_id, chat_id, chat_type)` | `/msg/recall-msg` | 撤回消息（批量撤回见 HTTP 客户端） |
+| 消息 | `msg_delete(chat_id, chat_type, msg_id)` | `/msg/delete` | 删除消息（长按删除） |
+| 消息 | `msg_forward(msg_id, chat_type, targets)` | `/msg/msg-forward` | 转发消息 |
+| 消息 | `a2ui_form_report(...)` | `/msg/a2ui-form-report` | A2UI 表单提交 |
+| 消息 | `get_pic_list(...)` | `/msg/pic-list-message-by-mid-seq` | 消息列表内图片 |
+| 消息 | `file_download_record(msg_id, path)` | `/msg/file-download-record` | 文件下载记录 |
 | 消息 | `button_report(...)` | `/msg/button-report` | 按钮点击上报 |
+| 群标签 | `group_tag_list/create/edit/delete/relate/relate_cancel/members` | `/group-tag/*` | 群标签全套 |
+| 用户 | `get_online_devices()` / `device_offline(id)` / `logout(id)` | `/user/clients` 等 | 在线设备/下线/退出登录 |
+| 用户 | `get_own_profile()` / `save_own_profile(**fields)` | `/user/get-user-data` 等 | 个人资料 |
+| 用户 | `save_user_remarks(...)` / `ban_appeal(...)` | `/user/save-user-remarks` 等 | 好友备注/封禁申诉 |
+| 文件 | `upload_file(*, type, name, ...)` / `get_file(file_id)` | `/misc/qiniu-*` 等 | 标准文件动作（上传到七牛；下载仅支持 URL） |
 | 元动作 | `get_status` / `get_version` / `get_supported_actions` | - | 运行状态/版本/支持动作 |
 
-### 尚未对接（端点已知，full.proto 消息齐备，可按需扩展）
+### 标准动作（OneBot12）
 
-- 用户：验证码登录、勋章、金豆记录、绑定手机/邮箱、通知设置、用户数据存取
-- 好友：免打扰（no-notify）、删除申请记录
-- 群组：指令列表、分类、推荐、直播间、编辑群信息/群昵称/关键词、入群自动审批、群文件限制、事件 SSE
-- 会话：置顶/排序/删除、免打扰
-- 消息：转发、A2UI 提交、消息列表图片获取、文件下载记录
-- 群标签：list / relate / relate-cancel / create / edit / delete / members（端点 `/group-tag/*`）
+已实现：`get_self_info` / `get_user_info` / `get_friend_list` / `get_group_info` / `get_group_list` / `get_group_member_info` / `get_group_member_list` / `set_group_name` / `delete_message`（需 chat_id + chat_type）/ `upload_file` / `get_file` / `get_status` / `get_version` / `get_supported_actions`；`send_message` 经 Send DSL。
+
+### 尚未对接（按需扩展）
+
+- 用户：验证码登录、勋章、金豆记录、绑定手机/邮箱、通知设置、注销账号、推荐/搜索/分享
+- 群组：分类/推荐、编辑我的群昵称/群口令、入群自动审批、群文件限制、群事件 SSE（框架 HTTP 客户端为缓冲读取，暂不提供流式监听）
+- 会话：置顶（sticky）接口、添加/删除群 WebDAV 挂载
+- 消息：群语音/直播细节（live add/close/hang_up）、文章（community）全套
+- 客户端内部：coin/vip/captcha/check/mount-setting/report 等
 
 > 扩展方式：在 `YunhuHTTPClient` 中按既有模式追加方法（`_proto_request` / `_json_request` 通用封装），再在 `Api` 类暴露即可。端点与消息定义参考 `yhchatAPI/src/api/v1/*.md` 与 `yhchatAPI/src/full.proto`。
 
@@ -101,8 +144,8 @@ await yunhu_user.Api.delete_message(msg_id, chat_id, chat_type)  # 撤回
 - **账户配置**：`poll_friend_requests = true`（默认开启）、`poll_interval = 60`（轮询间隔秒，最小 5 秒）；设为 `false` 可关闭轮询
 - **轮询逻辑**：按间隔拉取 `/friend/request-list`，diff 出**新增申请**后合成标准 request 事件：
   - `type="request"`、`detail_type="friend"`
-  - `request_id` = **申请方 user_id**
-  - `user_nickname` / `comment` 来自申请资料，原始条目保留在 `yunhu_user_raw`
+  - `request_id` = **平台申请 ID**（兼容按申请方 user_id 解析）
+  - `user_id` = 申请方 user_id；`user_nickname` / `comment` 来自申请资料，原始条目保留在 `yunhu_user_raw`
 - **事件去重**：已处理的申请不会重复产出事件
 
 ### 模块侧审批（事件方式）
