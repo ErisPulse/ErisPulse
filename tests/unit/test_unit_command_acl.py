@@ -565,11 +565,14 @@ class TestLegacyAclConfigKeys:
 
     def test_legacy_keys_warn_once_each(self, caplog):
         """两个已迁移键各告警一次，重复装载不刷屏"""
+        import importlib
         import logging
 
+        command_module = importlib.import_module("ErisPulse.Core.Event.command")
         command_handler._legacy_acl_warned.clear()
-        with patch(
-            "ErisPulse.Core.Event.command.get_event_config",
+        with patch.object(
+            command_module,
+            "get_event_config",
             return_value=self._legacy_event_config(),
         ):
             with caplog.at_level(logging.WARNING):
