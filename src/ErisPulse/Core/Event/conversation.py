@@ -422,10 +422,11 @@ class Conversation:
         {!--< internal-use >!--}
         生成对话检查点存储键
 
-        含 bot 维度（account_id 优先 / user_id 口径）——多账户部署下同平台
-        多个 bot 与同一用户的检查点互相独立，不再互覆或错恢复；target 维度
-        隔离同一 bot 的多会话。``legacy=True`` 生成不含 bot 维度的旧格式键
-        （升级前写入的数据，恢复时回退读取一次，由检查点 TTL GC 收走）。
+        含 bot 维度（入站 Bot 口径：user_id 优先，account_id 仅在 user_id
+        缺失时代位）——多账户部署下同平台多个 bot 与同一用户的检查点互相
+        独立，不再互覆或错恢复；target 维度隔离同一 bot 的多会话。
+        ``legacy=True`` 生成不含 bot 维度的旧格式键（升级前写入的数据，
+        恢复时回退读取一次，由检查点 TTL GC 收走）。
 
         :param event: 事件对象
         :param legacy: 是否生成旧格式键（升级兼容回退）
@@ -435,12 +436,12 @@ class Conversation:
         user_id = event.get_user_id() if hasattr(event, "get_user_id") else event.get("user_id", "")
         key = f"{CONVERSATION_KEY_PREFIX}:{platform}"
         if not legacy:
-            if hasattr(event, "get_self_account_id"):
-                bot_id = str(event.get_self_account_id() or "")
+            if hasattr(event, "get_self_bot_id"):
+                bot_id = str(event.get_self_bot_id() or "")
             else:
                 self_info = event.get("self") or {}
                 bot_id = str(
-                    self_info.get("account_id") or self_info.get("user_id") or ""
+                    self_info.get("user_id") or self_info.get("account_id") or ""
                 )
             key = f"{key}:{bot_id}"
         key = f"{key}:{user_id}"

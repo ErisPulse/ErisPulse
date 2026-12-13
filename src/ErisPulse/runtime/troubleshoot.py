@@ -154,8 +154,8 @@ def explain_event(event: dict[str, Any]) -> dict[str, Any]:
             return default
 
     platform = _get("platform", "")
-    self_info = _get("self") or {}
-    bot_id = self_info.get("account_id") or self_info.get("user_id") or None
+    bot_id = scope_mgr.bot_id_from_event(event) or None
+    bot_alias = scope_mgr.bot_id_alias_from_event(event) or None
     user_id = _get("user_id") or None
     session_id = scope_mgr.session_id_from_event(event) or None
 
@@ -182,7 +182,7 @@ def explain_event(event: dict[str, Any]) -> dict[str, Any]:
 
     # 身份维度（谁的事件收不收）
     result["identity_allowed"] = scope_mgr.is_identity_allowed(
-        str(platform or ""), bot_id, session_id, user_id
+        str(platform or ""), bot_id, session_id, user_id, bot_id_alias=bot_alias
     )
     if result["identity_allowed"] is False:
         result["reasons"].append(
@@ -193,7 +193,9 @@ def explain_event(event: dict[str, Any]) -> dict[str, Any]:
     from ..Core import module as module_mgr
 
     for mod_name in list(module_mgr._modules.keys()):
-        if scope_mgr.is_allowed(str(platform or ""), bot_id, mod_name, session_id):
+        if scope_mgr.is_allowed(
+            str(platform or ""), bot_id, mod_name, session_id, bot_id_alias=bot_alias
+        ):
             result["available_modules"].append(mod_name)
         else:
             result["blocked_modules"].append(mod_name)

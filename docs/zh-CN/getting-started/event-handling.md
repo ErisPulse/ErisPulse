@@ -396,18 +396,20 @@ async def panel_handler(event):
     await event.reply("欢迎来到管理面板")
 ```
 
-**命令用户 ACL**（`ErisPulse.event.command.acl`）：用户可为任意命令配置用户黑白名单，
+**命令用户 ACL**（`ErisPulse.event.overrides.acl`）：用户可为任意命令配置用户黑白名单，
 命令名支持精确与 glob 模式（如 `"roll*"`），拒绝时回复"权限不足"：
 
 ```toml
 # config.toml —— 仅允许 123456 执行 restart；666 一律拒绝
-[ErisPulse.event.command.acl.restart]
+[ErisPulse.event.overrides.acl.restart]
 allow = ["onebot11:123456"]
 deny = ["onebot11:666"]
 ```
 
+写在 `event.command.acl` / `event.command.default_allow` 下不生效：命令装载时检测到这两个键会告警提示迁移到 `event.overrides.*`。
+
 判定顺序：`deny` 命中 → 拒绝；`allow` 非空且未命中 → 拒绝；未配置 ACL 时遵循
-`event.command.default_allow`（`false` = 严格模式，无 ACL 即拒；`true` 时交给开发者默认
+`event.overrides.acl_default_allow`（`false` = 严格模式，无 ACL 即拒；`true` 时交给开发者默认
 `master=True` / `permission`）。运行时 API（命令名支持 glob）：
 
 ```python

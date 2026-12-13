@@ -1828,11 +1828,11 @@ class AdapterManager(ManagerBase):
             return
 
         # 触发账户注入调用上下文：处理链内的 Send / Api 链路未显式指定
-        # 账户时据此兜底绑定（self.account_id or self.user_id 口径，
-        # 动态账户的代位账户名同样命中）
+        # 账户时据此兜底绑定（出站账户口径 self.account_id or self.user_id，
+        # 动态账户的代位账户名同样命中；入站判定口径见 scope.bot_id_from_event）
         from .scope import scope as _scope
 
-        _account_token = current_event_account.set(_scope.bot_id_from_event(data))
+        _account_token = current_event_account.set(_scope.account_id_from_event(data))
         _trace_token = current_trace_id.set(trace_id)
         try:
             await self._emit_dispatch(
@@ -1948,9 +1948,10 @@ class AdapterManager(ManagerBase):
         {!--< internal-use >!--}
         读取会话账户绑定（``ErisPulse.framework.session_accounts``）
 
-        绑定结构 ``{"平台名": {"会话ID": "账户标识"}}``，账户标识为 bot_id
-        （account_id 优先 / user_id 口径，与事件侧 :func:`scope.bot_id_from_event`
-        同源）。实时读配置（热更新生效）；未配置或会话未绑定返回空串。
+        绑定结构 ``{"平台名": {"会话ID": "账户标识"}}``，账户标识为 Bot 用户 ID
+        或账户名（归属判定按 ``self.user_id`` / ``self.account_id`` 双口径
+        任一命中，见 :meth:`_cross_receipt_check`）。实时读配置（热更新生效）；
+        未配置或会话未绑定返回空串。
 
         :param platform: 平台名
         :param data: 事件数据
@@ -2152,6 +2153,7 @@ class AdapterManager(ManagerBase):
             _scope.bot_id_from_event(data) or None,
             _scope.session_id_from_event(data) or None,
             str(_access_uid) if _access_uid else None,
+            bot_id_alias=_scope.bot_id_alias_from_event(data) or None,
         ):
             logger.trace(
                 i18n.t(
@@ -2433,6 +2435,7 @@ class AdapterManager(ManagerBase):
             scope.bot_id_from_event(data) or None,
             owner,
             scope.session_id_from_event(data) or None,
+            bot_id_alias=scope.bot_id_alias_from_event(data) or None,
         )
 
     @staticmethod

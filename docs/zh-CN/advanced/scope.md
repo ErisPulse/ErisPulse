@@ -28,6 +28,14 @@
 > 实现参数覆写由命令系统自持（`ErisPulse.event.command`），
 > 见 [事件处理入门](../getting-started/event-handling.md) 与 [配置指南](../user-guide/configuration.md)。
 
+> **Bot 级键口径**：`scope.bots` / `scope.identity.bots` 的键为平台 Bot 用户 ID
+> （事件 `self.user_id`，缺失时回退 `self.account_id`）。事件里的 `self.account_id`
+> （账户名）属出站账户路由口径（`Using` / `Api` / `get_file`），不用于入站 Bot 级绑定；
+> 运行时可经 `event.get_self_bot_id()` / `scope.bot_id_from_event(event)` 取绑定键，
+> 出站账户标识经 `event.get_self_account_id()` / `scope.account_id_from_event(event)` 取。
+> 历史按账户名写的 Bot 级绑定在主键未命中时回退命中（每平台每账户名告警一次提示迁移），
+> 迁移到用户 ID 后告警消失。
+
 {!--< tips >!--}
 1. 通过 `from ErisPulse.Core import scope` 导入单例（`sdk.scope` 同对象）
 2. 判定：`scope.is_allowed(...)` / `scope.is_identity_allowed(...)` /
@@ -69,7 +77,7 @@
 > **例外**：③ 出站维度**不受** `default_allow` 影响——它是独立的收紧开关，
 > 默认全允许，仅显式规则才限制（框架层 owner 为空的调用恒放行）。
 > 这样严格的全局模式不会意外掐断所有模块的消息回复。
-> 命令 ACL 有独立的 `ErisPulse.event.command.default_allow` 兜底，互不影响。
+> 命令 ACL 有独立的 `ErisPulse.event.overrides.acl_default_allow` 兜底，互不影响。
 
 ## 配置文件
 
@@ -377,7 +385,7 @@ def on_blocked(data):
 - 模块维度：会话级 > Bot 级 > 平台级，**整体覆盖**（子级 `merge = true` 时逐条目并集）。
   想"平台允许 Chat，Bot 再加 Music"，可在 Bot 级写 `merge = true`，或同时列出两者
 - 身份维度：用户 > 会话 > Bot > 适配器，取**最具体**的已配置策略（可做例外放行）
-- 命令用户黑白名单：精确命令名优先于 glob 键（见 `event.command.acl`）
+- 命令用户黑白名单：精确命令名优先于 glob 键（见 `event.overrides.acl`）
 
 ### 2. 模块/命令没反应
 
