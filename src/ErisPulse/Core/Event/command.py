@@ -803,8 +803,11 @@ class CommandHandler:
         # 发送提示消息（如果提供）
         if prompt and platform:
             try:
+                from ..scope import scope as _scope
+
                 adapter_instance = getattr(adapter, platform)
-                bot_id = event.get("self", {}).get("account_id", "") or event.get("self", {}).get("user_id", "")
+                # 出站账户口径（account_id 优先）：回复路由到触发事件的账户
+                bot_id = _scope.account_id_from_event(event)
                 send_dsl = adapter_instance.Send.To(send_type, target_id)
                 if bot_id:
                     send_dsl = send_dsl.Using(bot_id)
@@ -1265,7 +1268,7 @@ class CommandHandler:
 
                 if not scope.is_allowed(
                     event.get("platform", UNKNOWN_PLATFORM),
-                    event.get_self_account_id() or None,
+                    event.get_self_bot_id() or None,
                     cmd_owner,
                     scope.session_id_from_event(event) or None,
                 ):
@@ -1637,8 +1640,11 @@ class CommandHandler:
             send_type, target_id = get_send_type_and_target_id(event, platform)
 
             if platform and hasattr(adapter, platform):
+                from ..scope import scope as _scope
+
                 adapter_instance = getattr(adapter, platform)
-                bot_id = event.get("self", {}).get("account_id", "") or event.get("self", {}).get("user_id", "")
+                # 出站账户口径（account_id 优先）：回复路由到触发事件的账户
+                bot_id = _scope.account_id_from_event(event)
                 send_dsl = adapter_instance.Send.To(send_type, target_id)
                 if bot_id:
                     send_dsl = send_dsl.Using(bot_id)

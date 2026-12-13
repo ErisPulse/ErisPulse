@@ -28,6 +28,12 @@
 > 实现参数覆写由命令系统自持（`ErisPulse.event.command`），
 > 见 [事件处理入门](../getting-started/event-handling.md) 与 [配置指南](../user-guide/configuration.md)。
 
+> **Bot 级键口径**：`scope.bots` / `scope.identity.bots` 的键为平台 Bot 用户 ID
+> （事件 `self.user_id`，缺失时回退 `self.account_id`）。事件里的 `self.account_id`
+> （账户名）属出站账户路由口径（`Using` / `Api` / `get_file`），不用于入站 Bot 级绑定；
+> 运行时可经 `event.get_self_bot_id()` / `scope.bot_id_from_event(event)` 取绑定键，
+> 出站账户标识经 `event.get_self_account_id()` / `scope.account_id_from_event(event)` 取。
+
 {!--< tips >!--}
 1. 通过 `from ErisPulse.Core import scope` 导入单例（`sdk.scope` 同对象）
 2. 判定：`scope.is_allowed(...)` / `scope.is_identity_allowed(...)` /

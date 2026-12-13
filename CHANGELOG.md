@@ -91,6 +91,7 @@
 - 已用 mysql / postgres 存储的用户升级后需补装 ErisPulse-Storage-MySQL / ErisPulse-Storage-Postgres（或经 `ErisPulse[mysql]` / `[postgres]` 安装），配置取值不变；后端包未安装时明确报错并附安装指引，不静默回落 SQLite
 - 文件动作零声明：先透传适配器，返回 `10002` 时框架默认文件后端兜底；原生实现返回成功则照旧透传；文件子系统只持有 id 到资源的映射，发送媒体段的 `ep:` 源仅经映射归一、不触发上传
 - 驱动 / CLI 扩展加载期校验 `min_sdk_version` 声明（脚手架地板 `2.13.0.dev0`）：SDK 过低时明确报错并跳过，升级 SDK 或换用兼容版本组件即可
+- 作用域 / 身份 Bot 级绑定键为平台 Bot 用户 ID（事件 `self.user_id`）：此前按账户名（`account_id`）优先提取，多账户适配器上 Bot 级 deny 与模块绑定被绕过；升级后须按用户 ID 写绑定，命令治理键与会话检查点的 Bot 维度随之切换，旧口径键在 TTL 内自然回收
 
 ### 新增
 
@@ -106,6 +107,7 @@
   - `示例` 模块 / 适配器示例与入门文档补齐事件附件直取与文件动作（适配器无原生能力时框架兜底）用法，脚手架适配器骨架对齐模板仓补多账户配置类注释示例
   - `文档` 适配器核心概念新增 AccountAdapter 一节，连接模式选型扩为四种（ws-server / polling / webhook / account）
   - `文档` 新增 `docs/zh-CN/standards/action-coverage.md`：OneBot12 31 标准动作逐适配器覆盖对照（N/P/U/? 矩阵、unsupported 摘要、无公开文档平台与签名偏离注记），并同步 AI 提示词 / 技能生成清单
+  - `作用域` 入站 Bot 身份与出站账户身份拆为两个口径助手：`event.get_self_bot_id()` / `scope.bot_id_from_event()`（`self.user_id` 优先）与 `scope.account_id_from_event()`（`account_id` 优先），两者边界写入 docstring（出站 `Using` / `Api` / `get_file` 用账户口径）
   - `存储` 存储后端配置改为声明式：后端以 `ConfigClass` 声明配置项（字段 / 默认值 / 控件 / 多语言描述），框架据此补默认值并在 `config.full.example` 生成后端段，面板与 CLI 经统一入口取声明渲染表单；翻译键同走声明式（`I18nClass`，注册时自动登记，声明方式与模块一致）；外部后端包声明后同样生效
   - `存储` SQLite 后端新增 `journal_mode` / `synchronous_mode` 配置项（此前固定为 WAL + NORMAL）
   - `配置` TOML 模板渲染支持按当前语言解析 i18n 字典形式的字段描述（`dataclass_to_toml_with_comments` 的 `resolve_i18n` 选项，默认仍用兜底文本）
@@ -127,6 +129,8 @@
 
 - @wsu2059q
   - `配置` 校验器枚举检查理解 multiselect 值形态：json 字符串 / 原生数组逐成员比对候选项，mask 位掩码不做成员校验；此前整值比对使多选字段恒报选项非法，面板误显配置不完整
+  - `作用域` Bot 级绑定（模块 / 身份）改按平台 Bot 用户 ID 命中（`self.user_id`，缺失时回退 `self.account_id`）：此前按账户名优先提取，与面板按用户 ID 写入的绑定错位，Bot 级 deny 与模块绑定在多账户适配器上被绕过；命令治理键、会话检查点与交互等待键同口径切换，出站路由（`Using` / `get_file` / `current_event_account`）保持账户名优先
+  - `事件` 自消息忽略的比较基准改为 `self.user_id`：多账户适配器 `account_id` 与平台用户 ID 不同时，机器人自身消息此前不被忽略而重复分发
   - `适配器` 事件转换基类补齐默认 `sub_type`、保留秒级时间精度并深拷贝原始事件；脚手架与示例补齐消息 ID、群 ID，规范明确 OneBot12 基线与 ErisPulse 扩展边界
   - `事件台账` 查询排序加 `id` 稳定 tiebreaker：等时间戳（Windows 时钟分辨率粗）时按插入序稳定返回，不再顺序翻车
   - `命令` `must_at_bot` 的点名判定改为本账户双身份口径（`self.user_id` / `self.account_id`，与跨账户点名豁免一致）：两者并存时按 `user_id` 点名本账户即可触发

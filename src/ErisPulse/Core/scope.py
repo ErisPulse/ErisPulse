@@ -19,6 +19,7 @@ ErisPulse 作用域（scope）
     default_allow = true          # 全局兜底（未命中任何规则时放行/拒绝）
 
     # ① 模块维度：哪些模块可用（优先级 会话 > Bot > 平台）
+    # Bot 级键取平台 Bot 用户 ID（事件 self.user_id，缺失时代位 self.account_id）
     [ErisPulse.scope.platforms.onebot11]
     modules = ["Chat", "Tool*"]   # 精确名 / glob / re:正则
     blocked = ["re:^Danger"]
@@ -29,6 +30,7 @@ ErisPulse 作用域（scope）
     modules = ["Chat"]
 
     # ② 身份维度：谁的事件收不收（优先级 用户 > 会话 > Bot > 适配器）
+    # Bot 级键与模块维度同口径（事件 self.user_id）
     [ErisPulse.scope.identity.adapters.onebot11]
     deny = true
     [ErisPulse.scope.identity.bots.onebot11."123456"]
@@ -934,10 +936,42 @@ class ScopeManager:
     @staticmethod
     def bot_id_from_event(event: dict) -> str:
         """
-        从事件数据提取 Bot 标识
+        从事件数据提取入站 Bot 标识
+
+        入站口径：``self.user_id``（平台 Bot 用户 ID）优先，``self.account_id``
+        仅在 ``user_id`` 缺失时回退（动态账户尚未取得平台 ID 前的账户名代位）。
+        模块 / 身份绑定、命令治理键、会话检查点与记录归因等入站判定统一使用
+        本口径，与管理面按 Bot 用户 ID 写入的绑定键一致。
+
+        口径边界：入站判定用本方法；出站账户绑定（``Using`` / ``Api`` /
+        ``get_file`` / ``current_event_account``）用
+        :meth:`account_id_from_event`（account_id 优先）。
 
         :param event: 事件数据（dict 或 Event 包装对象）
-        :return: Bot 标识（account_id 优先，回退 user_id），无法识别时返回空字符串
+        :return: 入站 Bot 标识（user_id 优先，回退 account_id），无法识别时返回空字符串
+        """
+        try:
+            self_info = event.get("self") or {}
+        except Exception:
+            return ""
+        if isinstance(self_info, dict):
+            return str(self_info.get("user_id") or self_info.get("account_id") or "")
+        return ""
+
+    @staticmethod
+    def account_id_from_event(event: dict) -> str:
+        """
+        从事件数据提取出站账户标识
+
+        出站口径：``self.account_id``（ErisPulse 账户名，多 Bot 模式下
+        ``Using`` / ``Api`` 路由的账户键）优先，``self.user_id`` 兜底
+        （OneBot12 基线，单账户适配器未填 account_id 时账户解析退化为平台 ID）。
+
+        口径边界：出站路由用本方法；入站判定（作用域 / 身份 / 记录）用
+        :meth:`bot_id_from_event`（user_id 优先）。
+
+        :param event: 事件数据（dict 或 Event 包装对象）
+        :return: 出站账户标识（account_id 优先，回退 user_id），无法识别时返回空字符串
         """
         try:
             self_info = event.get("self") or {}

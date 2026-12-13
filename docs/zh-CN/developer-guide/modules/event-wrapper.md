@@ -174,7 +174,8 @@ async def friend_add_handler(event: Event):
 #### 机器人信息
 - `get_self_platform()` - 获取机器人平台名称
 - `get_self_user_id()` - 获取机器人用户ID
-- `get_self_account_id()` - 获取机器人账户ID（多Bot模式）
+- `get_self_bot_id()` - 获取入站 Bot 标识（作用域 / 身份 / 记录口径：`self.user_id` 优先，缺失时回退 `self.account_id`）
+- `get_self_account_id()` - 获取机器人账户ID（出站路由口径：`self.account_id` 优先，`get_file` / `Using` 等出站调用据此绑定账户）
 - `get_self_info()` - 获取机器人完整信息字典
 
 #### 会话标识

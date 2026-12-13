@@ -464,12 +464,11 @@ class BaseEventHandler:
             },
         )
 
-        # 忽略自己发送的消息（self 标识取 account_id or user_id，与全框架口径一致：
-        # 仅填 self.account_id 的适配器此前会漏判导致机器人消息自激分发）
+        # 忽略自己发送的消息（入站 Bot 口径：self.user_id 优先，
+        # account_id 仅在 user_id 缺失时代位）
         if self.event_type == EVENT_TYPE_MESSAGE:
-            _self_info = event.get("self") or {}
-            _self_id = _self_info.get("account_id") or _self_info.get("user_id")
-            if _self_id is not None and str(_self_id) == str(event.get("user_id")):
+            _self_id = event.get_self_bot_id()
+            if _self_id and str(_self_id) == str(event.get("user_id")):
                 event_config = get_event_config()
                 ignore_self = event_config.get("message", {}).get("ignore_self", True)
                 if ignore_self:
@@ -479,7 +478,7 @@ class BaseEventHandler:
         from ..scope import scope as _scope
 
         scope_platform = event.get("platform", UNKNOWN_PLATFORM)
-        scope_bot = event.get_self_account_id()
+        scope_bot = event.get_self_bot_id()
         scope_session = _scope.session_id_from_event(event)
 
         # 事件准入兜底（scope 身份维度）：适配器分发入口已丢弃未授权事件，

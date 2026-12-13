@@ -690,6 +690,24 @@ class TestEventWrapper:
         """测试获取机器人ID"""
         assert sample_event.get_self_user_id() == "bot_123"
 
+    def test_get_self_bot_id_prefers_user_id(self):
+        """get_self_bot_id 按入站口径优先返回 self.user_id，缺失时回退 account_id"""
+        event = Event(
+            {
+                "self": {"platform": "test", "user_id": "u1", "account_id": "a1"},
+                "user_id": "sender",
+            }
+        )
+        assert event.get_self_bot_id() == "u1"
+
+        standin = Event(
+            {"self": {"platform": "test", "account_id": "MyAccount"}, "user_id": "sender"}
+        )
+        # 动态账户未获取 user_id 时的账户名代位
+        assert standin.get_self_bot_id() == "MyAccount"
+
+        assert Event({"self": {}}).get_self_bot_id() == ""
+
     def test_get_self_account_id_prefers_account_id(self):
         """get_self_account_id 按代位语义优先返回 account_id，缺失时回退 user_id"""
         event = Event(
