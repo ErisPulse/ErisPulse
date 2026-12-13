@@ -1205,3 +1205,18 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 **严重性**: 🟢 轻微（长驻部署进程表缓慢累积 pid，重启实例即清零）
 **类型**: CLI / 运行时
+
+---
+
+### [BUG-057] 作用域 Bot 级绑定身份口径不一致：Bot 级 deny 与模块隔离对账户型适配器整体失效
+
+**问题**: 管理面按 Bot 用户 ID（`self.user_id`）写入 `scope.identity.bots.*` / `scope.platforms.*.bots.*` 绑定，运行时判定却按 `account_id`（账户名，如 `main`）解析 Bot 标识；账户型适配器事件同时携带两者且不同，导致 Bot 级 deny / 模块白名单与拉黑永不命中，表现为作用域配置失效（fail-open）；同类口径还导致机器人自身消息忽略失效。
+**原因**: `scope.bot_id_from_event` 与各准入闸口复用了出站路由的"account_id 优先"账户口径作为授权口径。
+**影响版本**: 0.x 起（账户型适配器引入后必现）
+**修复版本**: 2.12.4
+**修复内容**: 入站 Bot 身份统一为 `self.user_id` 优先（`scope.bot_id_from_event` / `Event.get_self_bot_id()`），出站路由保持 account_id 优先（`Event.get_self_account_id()` / `scope.account_id_from_event`）；7 个准入/过滤闸口与治理键、记录归因全部切换；Bot 级绑定保留账户名别名回退与迁移告警；自消息忽略改双口径集合比较；命令 ACL 文档键更正并新增旧键告警。
+**修复日期**: 2026/12/13
+**回归测试**: tests/unit/test_unit_scope_bot_identity.py；tests/unit/test_unit_scope.py；tests/unit/test_unit_event.py
+
+**严重性**: 🔴 高（Bot 级拉黑与模块隔离可被绕过；自身消息回流可自激）
+**类型**: 作用域 / 事件系统

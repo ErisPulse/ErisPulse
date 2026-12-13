@@ -548,3 +548,59 @@ class TestContextAwareQueries:
         scope_manager.delete("platforms.onebot11", persist=False)
         assert "alpha" in command_handler.get_visible_commands(event=ev)
 
+
+
+class TestLegacyAclConfigKeys:
+    """event.command.acl / event.command.default_allow 为已迁移键：装载时告警"""
+
+    @staticmethod
+    def _legacy_event_config() -> dict:
+        return {
+            "command": {
+                "prefix": "/",
+                "acl": {"restart": {"allow": ["onebot11:123456"]}},
+                "default_allow": False,
+            }
+        }
+
+    def test_legacy_keys_warn_once_each(self, caplog):
+        """两个已迁移键各告警一次，重复装载不刷屏"""
+        import importlib
+        import logging
+
+        command_module = importlib.import_module("ErisPulse.Core.Event.command")
+
+        command_handler._legacy_acl_warned.clear()
+        with patch.object(
+            command_module,
+            "get_event_config",
+            return_value=self._legacy_event_config(),
+        ):
+            with caplog.at_level(logging.WARNING):
+                command_handler._refresh_command_config()
+                command_handler._refresh_command_config()
+
+        messages = [r.getMessage() for r in caplog.records]
+        acl_hits = [m for m in messages if "event.command.acl" in m]
+        default_hits = [m for m in messages if "event.command.default_allow" in m]
+        assert len(acl_hits) == 1, messages
+        assert len(default_hits) == 1, messages
+        assert "overrides" in acl_hits[0]
+
+    def test_migrated_keys_absent_no_warning(self, caplog):
+        """仅使用 overrides.* 时无告警"""
+        import importlib
+        import logging
+
+        command_module = importlib.import_module("ErisPulse.Core.Event.command")
+        with patch.object(
+            command_module,
+            "get_event_config",
+            return_value={"command": {"prefix": "/"}},
+        ):
+            command_handler._legacy_acl_warned.clear()
+            with caplog.at_level(logging.WARNING):
+                command_handler._refresh_command_config()
+
+        messages = [r.getMessage() for r in caplog.records]
+        assert not [m for m in messages if "event.command.acl" in m], messages

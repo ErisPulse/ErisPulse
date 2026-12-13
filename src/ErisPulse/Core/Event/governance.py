@@ -137,11 +137,11 @@ def cooldown_scope_key(kind: str, event: "Event") -> str:
     """
     if kind == "global":
         return "global"
-    platform = event.get("platform", UNKNOWN_PLATFORM)
-    bot_id = event.get_self_account_id() or ""
-    if kind == "session":
-        from ..scope import scope
+    from ..scope import scope
 
+    platform = event.get("platform", UNKNOWN_PLATFORM)
+    bot_id = scope.bot_id_from_event(event) or ""
+    if kind == "session":
         target = scope.session_id_from_event(event) or ""
         return f"{platform}:{bot_id}:{target}"
     return f"{platform}:{bot_id}:{event.get('user_id', '')}"
