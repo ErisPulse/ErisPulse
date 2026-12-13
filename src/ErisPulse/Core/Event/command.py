@@ -49,6 +49,7 @@ from ..constants import (
 from ..di import extract_depends, resolve_depends
 from ..i18n import i18n
 from ..logger import logger
+from ..scope import ScopeManager
 from . import overrides
 from .base import BaseEventHandler
 from .command_args import (
@@ -835,11 +836,9 @@ class CommandHandler:
         # 发送提示消息（如果提供）
         if prompt and platform:
             try:
-                from ..scope import scope as _scope
-
                 adapter_instance = getattr(adapter, platform)
                 # 出站账户口径（account_id 优先）：回复路由到触发事件的账户
-                bot_id = _scope.account_id_from_event(event)
+                bot_id = ScopeManager.account_id_from_event(event)
                 send_dsl = adapter_instance.Send.To(send_type, target_id)
                 if bot_id:
                     send_dsl = send_dsl.Using(bot_id)
@@ -1673,11 +1672,9 @@ class CommandHandler:
             send_type, target_id = get_send_type_and_target_id(event, platform)
 
             if platform and hasattr(adapter, platform):
-                from ..scope import scope as _scope
-
                 adapter_instance = getattr(adapter, platform)
                 # 出站账户口径（account_id 优先）：回复路由到触发事件的账户
-                bot_id = _scope.account_id_from_event(event)
+                bot_id = ScopeManager.account_id_from_event(event)
                 send_dsl = adapter_instance.Send.To(send_type, target_id)
                 if bot_id:
                     send_dsl = send_dsl.Using(bot_id)

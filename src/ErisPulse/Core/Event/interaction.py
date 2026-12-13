@@ -54,6 +54,7 @@ from ..constants import (
 )
 from ..i18n import i18n
 from ..logger import logger
+from ..scope import ScopeManager
 from ..text_match import compile_text_matcher
 from .session_type import get_send_type_and_target_id
 
@@ -270,12 +271,10 @@ class InteractionManager:
         :param event: 事件数据（Event 或 dict）
         :return: 会话键字符串
         """
-        from ..scope import scope
-
         platform = event.get("platform")
         user_id = event.get("user_id")
         _send_type, target_id = get_send_type_and_target_id(event, platform)
-        bot_id = scope.bot_id_from_event(event)
+        bot_id = ScopeManager.bot_id_from_event(event)
         return f"{platform}:{bot_id}:{user_id}:{target_id}"
 
     @staticmethod
@@ -290,11 +289,9 @@ class InteractionManager:
         :param event: 事件数据（Event 或 dict）
         :return: 会话域键字符串
         """
-        from ..scope import scope
-
         platform = event.get("platform")
         _send_type, target_id = get_send_type_and_target_id(event, platform)
-        bot_id = scope.bot_id_from_event(event)
+        bot_id = ScopeManager.bot_id_from_event(event)
         # 并入 detail_type：同平台同 bot 下 user_id 与 group_id 数值碰撞时
         # （如 user 123 与 group 123），私聊与群聊的会话级等待不再互相命中
         detail_type = event.get("detail_type") or ""
