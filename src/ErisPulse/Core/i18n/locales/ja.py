@@ -775,6 +775,7 @@ TRANSLATIONS = {
     "core.event.command.permission_denied": "このコマンドを実行する権限がありません",
     "core.event.command.send_permission_denied_failed": "権限不足メッセージの送信に失敗しました: {error}",
     "core.event.command.config_watch_failed": "コマンド設定ホットリロードイベントの購読に失敗したため、コマンド設定のホットアップデートが無効になりました: {error}",
+    "core.event.command.legacy_acl_key": "設定キー {key} は {target} へ移行済みのため現在のキーは無効です（コマンドユーザー ACL はイベント上書きシステムが保持します）",
     "core.event.command.auto_resume_failed": "会話の自動再開に失敗しました、コマンド配送を継続します: {error}",
     "core.event.command.execution_failed": "コマンド実行エラー: {error}",
     "core.event.command.send_error_failed": "コマンドエラーメッセージの送信に失敗しました: {error}",

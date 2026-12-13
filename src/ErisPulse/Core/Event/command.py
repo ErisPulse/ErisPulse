@@ -103,6 +103,9 @@ class CommandHandler:
         # 如 "admin add"；匹配阶段据此决定最长前缀尝试次数，注册/注销时重算）
         self._max_name_tokens: int = 1
 
+        # 已迁移 ACL 配置键的告警去重（event.command.acl / default_allow → event.overrides.*）
+        self._legacy_acl_warned: set[str] = set()
+
         # 从配置读取命令解析参数（并订阅热更新）
         self._refresh_command_config()
         try:
@@ -149,6 +152,7 @@ class CommandHandler:
         前缀 / 大小写 / 空格前缀 / 点名归属等解析参数。
         """
         command_config = get_event_config().get("command", {})
+        self._warn_legacy_acl_keys(command_config)
         # prefix 支持字符串（单个）或列表（多个），保持原始类型以向后兼容
         self.prefix = command_config.get("prefix", DEFAULT_COMMAND_PREFIX)
         # 归一化为列表，用于内部统一处理
@@ -162,6 +166,34 @@ class CommandHandler:
         )
         # 命令命中后是否阻断向低优先级处理器传播（认领不受此开关影响）
         self.block = command_config.get("block", DEFAULT_COMMAND_BLOCK)
+
+    def _warn_legacy_acl_keys(self, command_config: dict) -> None:
+        """
+        {!--< internal-use >!--}
+        对已迁移的 ACL 配置键告警（``event.command.acl`` / ``event.command.default_allow``）
+
+        命令用户 ACL 由事件覆写系统持有（``event.overrides.acl`` /
+        ``event.overrides.acl_default_allow``），写在本节下不生效；
+        同一键在进程内只告警一次。
+
+        :param command_config: ``event.command`` 配置节
+        """
+        if not isinstance(command_config, dict):
+            return
+        for legacy_key, target in (
+            ("acl", "event.overrides.acl"),
+            ("default_allow", "event.overrides.acl_default_allow"),
+        ):
+            if legacy_key not in command_config or legacy_key in self._legacy_acl_warned:
+                continue
+            self._legacy_acl_warned.add(legacy_key)
+            logger.warning(
+                i18n.t(
+                    "core.event.command.legacy_acl_key",
+                    key=f"event.command.{legacy_key}",
+                    target=target,
+                )
+            )
 
     def _on_config_updated(self, _data: dict) -> None:
         """配置变更回调：刷新命令解析参数、实现参数覆盖与用户 ACL"""

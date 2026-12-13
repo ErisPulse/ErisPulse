@@ -775,6 +775,7 @@ TRANSLATIONS = {
     "core.event.command.permission_denied": "Недостаточно прав для выполнения этой команды",
     "core.event.command.send_permission_denied_failed": "Не удалось отправить сообщение об отказе в доступе: {error}",
     "core.event.command.config_watch_failed": "Не удалось подписаться на события горячего обновления конфигурации команд, горячее обновление конфигурации команд отключено: {error}",
+    "core.event.command.legacy_acl_key": "Ключ конфигурации {key} перенесён в {target} и не действует (ACL пользователей команд хранится в системе переопределений событий)",
     "core.event.command.auto_resume_failed": "Ошибка автоматического возобновления диалога, диспетчеризация команд продолжается: {error}",
     "core.event.command.execution_failed": "Ошибка выполнения команды: {error}",
     "core.event.command.send_error_failed": "Не удалось отправить сообщение об ошибке команды: {error}",

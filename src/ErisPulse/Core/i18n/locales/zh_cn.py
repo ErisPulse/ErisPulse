@@ -775,6 +775,7 @@ TRANSLATIONS = {
     "core.event.command.permission_denied": "权限不足，无法执行该命令",
     "core.event.command.send_permission_denied_failed": "发送权限拒绝消息失败: {error}",
     "core.event.command.config_watch_failed": "订阅命令配置热更新事件失败，命令配置热更新已失效: {error}",
+    "core.event.command.legacy_acl_key": "配置键 {key} 已迁移至 {target}，当前键不生效（命令用户 ACL 由事件覆写系统持有）",
     "core.event.command.auto_resume_failed": "对话自动恢复失败，继续命令分发: {error}",
     "core.event.command.execution_failed": "命令执行出错: {error}",
     "core.event.command.send_error_failed": "发送命令错误消息失败: {error}",

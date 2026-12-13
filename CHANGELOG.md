@@ -91,7 +91,7 @@
 - 已用 mysql / postgres 存储的用户升级后需补装 ErisPulse-Storage-MySQL / ErisPulse-Storage-Postgres（或经 `ErisPulse[mysql]` / `[postgres]` 安装），配置取值不变；后端包未安装时明确报错并附安装指引，不静默回落 SQLite
 - 文件动作零声明：先透传适配器，返回 `10002` 时框架默认文件后端兜底；原生实现返回成功则照旧透传；文件子系统只持有 id 到资源的映射，发送媒体段的 `ep:` 源仅经映射归一、不触发上传
 - 驱动 / CLI 扩展加载期校验 `min_sdk_version` 声明（脚手架地板 `2.13.0.dev0`）：SDK 过低时明确报错并跳过，升级 SDK 或换用兼容版本组件即可
-- 作用域 / 身份 Bot 级绑定键为平台 Bot 用户 ID（事件 `self.user_id`）：此前按账户名（`account_id`）优先提取，多账户适配器上 Bot 级 deny 与模块绑定被绕过；升级后须按用户 ID 写绑定，命令治理键与会话检查点的 Bot 维度随之切换，旧口径键在 TTL 内自然回收。历史按账户名写的 Bot 级绑定仍回退命中（每平台每账户名告警一次），迁移到用户 ID 后告警消失
+- 作用域 / 身份 Bot 级绑定键为平台 Bot 用户 ID（事件 `self.user_id`）：此前按账户名（`account_id`）优先提取，多账户适配器上 Bot 级 deny 与模块绑定被绕过；升级后须按用户 ID 写绑定，命令治理键与会话检查点的 Bot 维度随之切换，旧口径键在 TTL 内自然回收。历史按账户名写的 Bot 级绑定仍回退命中（每平台每账户名告警一次），迁移到用户 ID 后告警消失；命令 ACL 配置键为 `event.overrides.acl` / `event.overrides.acl_default_allow`，写在 `event.command.*` 下装载时告警且不生效
 
 ### 新增
 
@@ -131,6 +131,7 @@
   - `配置` 校验器枚举检查理解 multiselect 值形态：json 字符串 / 原生数组逐成员比对候选项，mask 位掩码不做成员校验；此前整值比对使多选字段恒报选项非法，面板误显配置不完整
   - `作用域` Bot 级绑定（模块 / 身份）改按平台 Bot 用户 ID 命中（`self.user_id`，缺失时回退 `self.account_id`）：此前按账户名优先提取，与面板按用户 ID 写入的绑定错位，Bot 级 deny 与模块绑定在多账户适配器上被绕过；命令治理键、会话检查点与交互等待键同口径切换，出站路由（`Using` / `get_file` / `current_event_account`）保持账户名优先。旧口径账户名绑定在主键未命中时回退再查一次（每平台每账户名告警一次提示迁移），升级不静默改变既有拦截结果；作用域诊断与命令帮助的会话过滤同口径取入站 Bot 键
   - `事件` 自消息忽略的比较基准改为 `self.user_id`：多账户适配器 `account_id` 与平台用户 ID 不同时，机器人自身消息此前不被忽略而重复分发
+  - `命令` ACL 配置键更正为 `event.overrides.acl` / `event.overrides.acl_default_allow`：文档原写作 `event.command.acl`，照写不生效（拒绝名单静默失效）；装载时检测到旧键发 WARNING 提示迁移
   - `适配器` 事件转换基类补齐默认 `sub_type`、保留秒级时间精度并深拷贝原始事件；脚手架与示例补齐消息 ID、群 ID，规范明确 OneBot12 基线与 ErisPulse 扩展边界
   - `事件台账` 查询排序加 `id` 稳定 tiebreaker：等时间戳（Windows 时钟分辨率粗）时按插入序稳定返回，不再顺序翻车
   - `命令` `must_at_bot` 的点名判定改为本账户双身份口径（`self.user_id` / `self.account_id`，与跨账户点名豁免一致）：两者并存时按 `user_id` 点名本账户即可触发

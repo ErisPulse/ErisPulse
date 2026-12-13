@@ -775,6 +775,7 @@ TRANSLATIONS = {
     "core.event.command.permission_denied": "Insufficient permissions to execute this command",
     "core.event.command.send_permission_denied_failed": "Failed to send permission denied message: {error}",
     "core.event.command.config_watch_failed": "Failed to subscribe command config hot-reload events, command config hot-update disabled: {error}",
+    "core.event.command.legacy_acl_key": "Config key {key} has moved to {target} and has no effect (command user ACL lives in the event override system)",
     "core.event.command.auto_resume_failed": "Conversation auto-resume failed, continuing command dispatch: {error}",
     "core.event.command.execution_failed": "Command execution error: {error}",
     "core.event.command.send_error_failed": "Failed to send command error message: {error}",
