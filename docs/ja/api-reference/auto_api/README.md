@@ -21,7 +21,7 @@
 
 - **模块总数**: 155
 - **类总数**: 218（包括 6 个嵌套类）
-- **函数总数**: 457
+- **函数总数**: 458
 - **方法总数**: 1993
 
 ---
@@ -416,7 +416,7 @@
 
 ### [ErisPulse.Core.adapter](ErisPulse/Core/adapter.md)
 
-1 个类 | 73 个方法
+1 个类 | 73 个方法 | 1 个函数
 
 
 ### [ErisPulse.Core.assets.__init__](ErisPulse/Core/assets/__init__.md)

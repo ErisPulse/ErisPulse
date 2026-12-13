@@ -11,6 +11,27 @@ ErisPulse 适配器系统
 
 ---
 
+## 函数列表
+
+
+### `_receive_payload(*, platform: str, event_type: str, raw_event_type: str, trace_id: str, raw_event: dict) -> dict`
+
+**内部方法** ``adapter.event.receive`` 生命周期载荷
+
+信封契约：``event`` / ``timestamp`` / ``source`` / ``msg`` 为生命周期消费者保留键，
+``event`` 必须为字符串事件名或不出现；原始事件体挂 ``data`` 键（引用传递）。
+
+- **platform**: 适配器平台名
+- **event_type**: 归一事件类型
+- **raw_event_type**: 平台原始事件类型
+- **trace_id**: 链路追踪 ID
+- **raw_event**: 平台原始事件体（引用传到消费者）
+
+**返回值**: 生命周期载荷字典
+
+---
+
+
 ## 类列表
 
 
