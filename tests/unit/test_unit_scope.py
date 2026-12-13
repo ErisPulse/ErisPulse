@@ -236,12 +236,22 @@ class TestScopeManager:
         }
 
     def test_bot_id_from_event(self):
-        """从事件提取 Bot 标识（account_id 优先，回退 user_id）"""
+        """从事件提取入站 Bot 标识（user_id 优先，回退 account_id）"""
         mgr = self._make_mgr({"platforms": {}, "bots": {}})
-        assert mgr.bot_id_from_event({"self": {"account_id": "a1", "user_id": "u1"}}) == "a1"
+        assert mgr.bot_id_from_event({"self": {"account_id": "a1", "user_id": "u1"}}) == "u1"
         assert mgr.bot_id_from_event({"self": {"user_id": "u1"}}) == "u1"
+        assert mgr.bot_id_from_event({"self": {"account_id": "a1"}}) == "a1"
         assert mgr.bot_id_from_event({}) == ""
         assert mgr.bot_id_from_event({"self": {}}) == ""
+
+    def test_account_id_from_event(self):
+        """从事件提取出站账户标识（account_id 优先，回退 user_id）"""
+        mgr = self._make_mgr({"platforms": {}, "bots": {}})
+        assert mgr.account_id_from_event({"self": {"account_id": "a1", "user_id": "u1"}}) == "a1"
+        assert mgr.account_id_from_event({"self": {"account_id": "a1"}}) == "a1"
+        assert mgr.account_id_from_event({"self": {"user_id": "u1"}}) == "u1"
+        assert mgr.account_id_from_event({}) == ""
+        assert mgr.account_id_from_event({"self": {}}) == ""
 
     def test_config_hot_reload(self):
         """配置变更后绑定缓存重建"""

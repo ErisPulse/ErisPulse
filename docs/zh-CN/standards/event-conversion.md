@@ -372,7 +372,7 @@ email       subject           email_subject
 |------|------|------|
 | `self.user_name` | `string` | 机器人昵称 |
 | `self.avatar` | `string` | 机器人头像 URL |
-| `self.account_id` | `string` | **限定扩展键（账户名代位）**：动态注入的账户在尚未获取机器人 `user_id` 时，以账户名 / 账户标识代位填充，保证事件可归属；`self.user_id` 可用后必须优先填入。框架按 `account_id or user_id` 口径兼容两者——账户名代位时 `reply()` 绑定经账户名匹配解析回正确账户 |
+| `self.account_id` | `string` | **限定扩展键（账户名代位）**：动态注入的账户在尚未获取机器人 `user_id` 时，以账户名 / 账户标识代位填充，保证事件可归属；`self.user_id` 可用后必须优先填入。框架按 `account_id or user_id` 口径兼容两者——账户名代位时 `reply()` 绑定经账户名匹配解析回正确账户；入站作用域 / 身份 Bot 级判定以 `self.user_id` 为键（缺失时回退 `self.account_id`），`account_id` 不用于入站 Bot 级绑定 |
 
 > **运行期边界：事件必须始终携带 `self.user_id`（含绑定未建立的窗口）**。连接层在绑定表回填、connect meta 到达之前收到的事件，同样要注入已知标识：机器人 `user_id` 尚未获取时以账户名填充 `self.account_id` 代位（框架按 `account_id or user_id` 口径解析，账户名可经账户名匹配路由回正确账户），已获取则优先填 `self.user_id`——框架在事件的任何阶段都需要能判断「这条事件来自哪个账户」。缺失时的后果是确定的：`event.reply()` 不注入账户、未指定账户的发送回落第一个启用账户，多账户适配器即表现为「从默认账户发出」。
 

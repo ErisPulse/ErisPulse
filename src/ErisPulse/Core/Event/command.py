@@ -49,6 +49,7 @@ from ..constants import (
 from ..di import extract_depends, resolve_depends
 from ..i18n import i18n
 from ..logger import logger
+from ..scope import ScopeManager
 from . import overrides
 from .base import BaseEventHandler
 from .command_args import (
@@ -103,6 +104,9 @@ class CommandHandler:
         # 如 "admin add"；匹配阶段据此决定最长前缀尝试次数，注册/注销时重算）
         self._max_name_tokens: int = 1
 
+        # 已迁移 ACL 配置键的告警去重（event.command.acl / default_allow → event.overrides.*）
+        self._legacy_acl_warned: set[str] = set()
+
         # 从配置读取命令解析参数（并订阅热更新）
         self._refresh_command_config()
         try:
@@ -149,6 +153,7 @@ class CommandHandler:
         前缀 / 大小写 / 空格前缀 / 点名归属等解析参数。
         """
         command_config = get_event_config().get("command", {})
+        self._warn_legacy_acl_keys(command_config)
         # prefix 支持字符串（单个）或列表（多个），保持原始类型以向后兼容
         self.prefix = command_config.get("prefix", DEFAULT_COMMAND_PREFIX)
         # 归一化为列表，用于内部统一处理
@@ -162,6 +167,34 @@ class CommandHandler:
         )
         # 命令命中后是否阻断向低优先级处理器传播（认领不受此开关影响）
         self.block = command_config.get("block", DEFAULT_COMMAND_BLOCK)
+
+    def _warn_legacy_acl_keys(self, command_config: dict) -> None:
+        """
+        {!--< internal-use >!--}
+        对已迁移的 ACL 配置键告警（``event.command.acl`` / ``event.command.default_allow``）
+
+        命令用户 ACL 由事件覆写系统持有（``event.overrides.acl`` /
+        ``event.overrides.acl_default_allow``），写在本节下不生效；
+        同一键在进程内只告警一次。
+
+        :param command_config: ``event.command`` 配置节
+        """
+        if not isinstance(command_config, dict):
+            return
+        for legacy_key, target in (
+            ("acl", "event.overrides.acl"),
+            ("default_allow", "event.overrides.acl_default_allow"),
+        ):
+            if legacy_key not in command_config or legacy_key in self._legacy_acl_warned:
+                continue
+            self._legacy_acl_warned.add(legacy_key)
+            logger.warning(
+                i18n.t(
+                    "core.event.command.legacy_acl_key",
+                    key=f"event.command.{legacy_key}",
+                    target=target,
+                )
+            )
 
     def _on_config_updated(self, _data: dict) -> None:
         """配置变更回调：刷新命令解析参数、实现参数覆盖与用户 ACL"""
@@ -804,7 +837,8 @@ class CommandHandler:
         if prompt and platform:
             try:
                 adapter_instance = getattr(adapter, platform)
-                bot_id = event.get("self", {}).get("account_id", "") or event.get("self", {}).get("user_id", "")
+                # 出站账户口径（account_id 优先）：回复路由到触发事件的账户
+                bot_id = ScopeManager.account_id_from_event(event)
                 send_dsl = adapter_instance.Send.To(send_type, target_id)
                 if bot_id:
                     send_dsl = send_dsl.Using(bot_id)
@@ -1265,9 +1299,10 @@ class CommandHandler:
 
                 if not scope.is_allowed(
                     event.get("platform", UNKNOWN_PLATFORM),
-                    event.get_self_account_id() or None,
+                    event.get_self_bot_id() or None,
                     cmd_owner,
                     scope.session_id_from_event(event) or None,
+                    bot_id_alias=scope.bot_id_alias_from_event(event) or None,
                 ):
                     logger.trace(i18n.t("core.scope.denied", module=cmd_owner))
                     trace_step(
@@ -1638,7 +1673,8 @@ class CommandHandler:
 
             if platform and hasattr(adapter, platform):
                 adapter_instance = getattr(adapter, platform)
-                bot_id = event.get("self", {}).get("account_id", "") or event.get("self", {}).get("user_id", "")
+                # 出站账户口径（account_id 优先）：回复路由到触发事件的账户
+                bot_id = ScopeManager.account_id_from_event(event)
                 send_dsl = adapter_instance.Send.To(send_type, target_id)
                 if bot_id:
                     send_dsl = send_dsl.Using(bot_id)
@@ -1911,13 +1947,14 @@ class CommandHandler:
     def _context_from_event(self, event: Any) -> dict[str, str | None]:
         """
         {!--< internal-use >!--}
-        从事件提取作用域查询上下文（platform / bot / session）
+        从事件提取作用域查询上下文（platform / bot / bot 别名 / session）
         """
         from ..scope import scope as _scope_mod
 
         return {
             "platform": event.get("platform") or "",
             "bot_id": _scope_mod.bot_id_from_event(event) or None,
+            "bot_alias": _scope_mod.bot_id_alias_from_event(event) or None,
             "session_id": _scope_mod.session_id_from_event(event) or None,
         }
 
@@ -1932,22 +1969,29 @@ class CommandHandler:
         {!--< internal-use >!--}
         归一查询上下文：event 与显式关键字参数合并（显式参数优先）
 
-        :return: {"platform": str, "bot_id": str|None, "session_id": str|None}；
-                 完全未提供任何上下文时返回 None（不做会话过滤）
+        :return: {"platform": str, "bot_id": str|None, "bot_alias": str|None,
+                 "session_id": str|None}；完全未提供任何上下文时返回 None
+                 （不做会话过滤）；显式给出 bot_id 时不携带事件侧别名
         """
         if event is not None:
             ctx = self._context_from_event(event)
         elif platform is None and bot_id is None and session_id is None:
             return None
         else:
-            ctx = {"platform": "", "bot_id": None, "session_id": None}
+            ctx = {"platform": "", "bot_id": None, "bot_alias": None, "session_id": None}
         if platform is not None:
             ctx["platform"] = platform
         if bot_id is not None:
             ctx["bot_id"] = bot_id
+            ctx["bot_alias"] = None
         if session_id is not None:
             ctx["session_id"] = session_id
-        return {"platform": ctx.get("platform") or "", "bot_id": ctx.get("bot_id"), "session_id": ctx.get("session_id")}
+        return {
+            "platform": ctx.get("platform") or "",
+            "bot_id": ctx.get("bot_id"),
+            "bot_alias": ctx.get("bot_alias"),
+            "session_id": ctx.get("session_id"),
+        }
 
     def _effective_info(self, name: str, info: dict) -> dict:
         """
@@ -2089,7 +2133,8 @@ class CommandHandler:
         判断命令归属模块在给定作用域上下文下是否被模块维度禁用
 
         :param info: 命令信息字典
-        :param ctx: {"platform": str, "bot_id": str|None, "session_id": str|None}
+        :param ctx: {"platform": str, "bot_id": str|None, "bot_alias": str|None,
+                     "session_id": str|None}
         :return: 是否被禁用（owner 为空视为框架层资源，恒不阻止）
         """
         owner = info.get("owner")
@@ -2097,7 +2142,13 @@ class CommandHandler:
             return False
         from ..scope import scope
 
-        return not scope.is_allowed(ctx.get("platform") or "", ctx.get("bot_id"), owner, ctx.get("session_id"))
+        return not scope.is_allowed(
+            ctx.get("platform") or "",
+            ctx.get("bot_id"),
+            owner,
+            ctx.get("session_id"),
+            bot_id_alias=ctx.get("bot_alias"),
+        )
 
 
 command: CommandHandler = CommandHandler()
