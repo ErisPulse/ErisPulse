@@ -4,11 +4,11 @@ YunhuUserAdapter — это адаптер, построенный на осно
 
 ---
 
-## Информация о документе
+## Информация о документации
 
-- Версия модуля: 4.6.1
-- Ответственный за поддержку: wsu2059
-- Последнее обновление: 2026-11-10
+- Соответствующая версия модуля: 4.7.0
+- Ответственный: wsu2059
+- Последнее обновление: 2026-12-13
 
 ## Основная информация
 
@@ -20,6 +20,16 @@ YunhuUserAdapter — это адаптер, построенный на осно
 - Способ связи: получение token через вход по электронной почте, приём событий через WebSocket, отправка сообщений по протоколу HTTP + Protobuf
 - Типы диалогов: поддерживаются личный чат (user), групповой чат (group), диалог с ботом (chat_type=3, начиная с 4.6.1 отображается как `private`)
 
+## Обновление протокола и контракта v4.7.0
+
+- **Выравнивание тела запроса по документации yhchatAPI**: `friend/apply` → `{chatId, chatType, remark}`; `agree-apply`/`ignore-apply` → `{id, agree/ignore}`; `delete-friend` → `{chatId, chatType}`; `group/invite` по каждому участнику → `{chatId, chatType, groupId}`; `gag-member` → `gag`
+- **好友申请 request_id**: `request_id` синтезированного события изменен на ID заявки платформы (совместимо с анализом по user_id заявителя), `Request.accept/reject` доступны для конечных пользователей
+- **WS-платформа входа**: нормализация значений (`mac`→`macos`, `web`→`Web`, добавлено `fuchsia`)
+- **Расширение WS-событий**: `blocked_message`, `bot_board_message_dismiss`, `invite_apply`, `live_*`, `risk_warning`, `group_live_invite_add`, универсальные сигнальные сообщения (new/bye/offer/answer/candidate/leave/keepalive)
+- **Поля сообщений**: входящие @ (поле Content `at`), `post_image_url`, `video_duration`, `live_*`; дополнительные поля в ответе на отправку: `sequence` / `live_join_token`
+- **Стандартные действия**: добавлены `get_user_info`, `get_friend_list`, `get_group_list`, `get_group_member_info`, `set_group_name`, `upload_file`, `get_file`; `get_group_info` / `get_group_member_list` возвращают нормализованные данные
+- **Расширение эндпоинтов**: удаление/пересылка сообщений/A2UI-подтверждение/список изображений/загрузки, полный набор тегов для групп, ограничение/редактирование типа сообщений в группе/удаление бота/подтверждение входа в группу/список команд/голосовые комнаты, отметка прочтения/сортировка/удаление чата, отключение уведомлений/удаление заявки, онлайн-устройства/отключение устройства/выход из аккаунта/личные данные/заметки к друзьям/апелляция на блокировку
+
 ## Обновление парадигмы v5 (4.2.0)
 
 - **Наследование BaseConverter**; **принадлежность задач spawn_background** (задачи прослушивания WS)
@@ -30,82 +40,115 @@ YunhuUserAdapter — это адаптер, построенный на осно
   - Диалоги: список диалогов; сообщения: список / отзыв / отчёт о нажатии кнопок
 - **Мягкая зависимость от фреймворка**: проверка ErisPulse>=2.7.1 во время выполнения с уведомлением; вывод журнала версий при запуске
 
-## Список интегрированных функций платформы
+## Список функций, уже подключенных к платформе
 
-### Приём событий (WebSocket, кодирование protobuf)
+### Прием событий (WebSocket, protobuf-кодировка)
 
-| Команда WS | Событие | Описание |
-|--------|------|------|
-| `push_message` | `message` | Сообщения личного чата/группового чата/диалога с ботом (текст/HTML/Markdown/изображения/видео/аудио/файлы/эмодзи/формы/статьи/стикеры/кнопки/A2UI) |
-| `edit_message` | `notice` (`message_edit`) | Уведомление о редактировании сообщения |
-| `file_send_message` | `notice` (`yunhu_user_file_send`) | Супер-передача файлов |
-| `bot_board_message` | `notice` (`yunhu_user_bot_board`) | Доска объявлений бота |
+| WS cmd | Событие | Описание |
+|--------|---------|----------|
+| `push_message` | `message` | Личные сообщения/чаты/сессии с ботом (текст/HTML/Markdown/изображения/видео/аудио/файлы/эмодзи/формы/статьи/стикеры/кнопки/A2UI) |
+| `blocked_message` | `notice` (`yunhu_user_blocked_message`) | Уведомление о заблокированном/забаненном сообщении |
+| `edit_message` | `notice` (`message_edit`) | Уведомление об изменении сообщения |
+| `file_send_message` | `notice` (`yunhu_user_file_send`) | Супер-файловый обмен (официальная структура FileSend) |
+| `bot_board_message` | `notice` (`yunhu_user_bot_board`) | Доска объявлений бота (action=set) |
+| `bot_board_message_dismiss` | `notice` (`yunhu_user_bot_board`) | Отмена объявления бота (action=dismiss) |
+| `invite_apply` | `notice` (`yunhu_user_invite_apply`) | Кто-то пригласил меня (только статус) |
+| `live_*` | `notice` (`yunhu_user_live`) | События аудио/видео-звонков |
+| `risk_warning` | `notice` (`yunhu_user_risk_warning`) | Предупреждение о риске |
+| `group_live_invite_add` | `notice` (`yunhu_user_live_invite`) | Приглашение в групповой аудио-чат |
+| `new`/`bye`/`offer`/`answer`/`candidate`/`leave`/`keepalive` | `notice` (`yunhu_user_signal`) | Общие сигнальные сообщения |
 
-### Соответствие методов Api DSL ( YunhuHTTPClient → пользовательские API v1 эндпоинты )
+### Сопоставление методов Api DSL (YunhuHTTPClient → UserAPI v1 endpoint)
 
 | Категория | Метод Api | Эндпоинт | Описание |
-|------|---------|------|------|
-| Аккаунт | `get_self_info()` | `/user/info` | Информация о вошедшем пользователе (ник/аватар/user_id) |
+|-----------|-----------|----------|----------|
+| Аккаунт | `get_self_info()` | `/user/info` | Информация о пользователе (ник/аватар/user_id) |
 | Пользователь | `get_user(user_id)` | `/user/get-user` | Подробная информация о пользователе |
-| Пользователь | `edit_nickname(nickname)` | `/user/edit-nickname` | Изменение своего ника |
-| Пользователь | `edit_avatar(url)` | `/user/edit-avatar` | Изменение своего аватара |
-| Друг | `get_friend_address_book(md5)` | `/friend/address-book-list` | Адресная книга (курсорная пагинация) |
-| Друг | `get_friend_requests()` | `/friend/request-list` | Список заявок в друзья/в группу |
-| Друг | `friend_apply(user_id, desc)` | `/friend/apply` | Отправка заявки в друзья |
-| Друг | `friend_agree_apply(user_id)` | `/friend/agree-apply` | Принятие заявки в друзья |
-| Друг | `friend_ignore_apply(user_id)` | `/friend/ignore-apply` | Игнорирование заявки в друзья |
-| Друг | `friend_delete(user_id)` | `/friend/delete-friend` | Удаление друга |
-| Группа | `get_group_info(group_id)` | `/group/info` | Информация о группе |
-| Группа | `get_group_member_list(group_id)` | `/group/list-member` | Список участников группы (с поддержкой ключевых слов) |
-| Группа | `create_group(name, ...)` | `/group/create-group` | Создание группы |
-| Группа | `dismiss_group(group_id)` | `/group/dismiss-group` | Роспуск группы |
-| Группа | `group_invite(group_id, user_ids)` | `/group/invite` | Приглашение в группу |
-| Группа | `group_remove_member(group_id, user_id)` | `/group/remove-member` | Исключение участника из группы |
-| Группа | `group_gag_member(group_id, user_id, секунд)` | `/group/gag-member` | Мут участника группы (0=снятие) |
-| Группа | `get_group_bot_list(group_id)` | `/group/bot-list` | Список ботов в группе |
-| Диалог | `get_conversation_list(md5)` | `/conversation/list` | Список диалогов (курсорная пагинация) |
-| Сообщение | `get_message_list(chat_id, chat_type, ...)` | `/msg/list-message` | Список сообщений (различные варианты пагинации см. в HTTP-клиенте) |
-| Сообщение | `delete_message(msg_id, chat_id, chat_type)` | `/msg/recall-msg` | Отзыв сообщения (массовый отзыв см. в HTTP-клиенте) |
-| Сообщение | `button_report(...)` | `/msg/button-report` | Отчёт о нажатии кнопки |
-| Мета-действия | `get_status` / `get_version` / `get_supported_actions` | - | Состояние работы/версия/поддерживаемые действия |
+| Пользователь | `edit_nickname(nickname)` | `/user/edit-nickname` | Изменение собственного имени |
+| Пользователь | `edit_avatar(url)` | `/user/edit-avatar` | Изменение собственного аватара |
+| Друзья | `get_friend_address_book(md5)` | `/friend/address-book-list` | Адресная книга (постраничный доступ) |
+| Друзья | `get_friend_requests()` | `/friend/request-list` | Список запросов на добавление в друзья/в группы |
+| Друзья | `get_friend_list()` | `/friend/address-book-list` | Стандартное действие: список друзей (chat_type=1) |
+| Друзья | `friend_apply(user_id, desc, chat_type=1)` | `/friend/apply` | Запрос на добавление (chatId/chatType/заметка) |
+| Друзья | `friend_agree_apply(id)` / `friend_handle_apply(id, agree)` | `/friend/agree-apply` | Обработка запроса (по ID заявки; совместимость с парсингом user_id) |
+| Друзья | `friend_ignore_apply(id)` / `friend_ignore_apply_by_id(id)` | `/friend/ignore-apply` | Игнорирование запроса |
+| Друзья | `friend_delete(user_id, chat_type=1)` | `/friend/delete-friend` | Удаление друга/группы/бота |
+| Друзья | `friend_no_notify(chat_id, no_notify)` | `/friend/no-notify` | Отключение уведомлений для чата |
+| Друзья | `friend_delete_request(id)` | `/friend/delete-request` | Удаление записи запроса |
+| Группы | `get_group_info(group_id)` | `/group/info` | Информация о группе (нормализованные данные) |
+| Группы | `get_group_list()` | `/friend/address-book-list` | Стандартное действие: список групп (chat_type=2) |
+| Группы | `get_group_member_list(group_id, keywords)` | `/group/list-member` | Список участников группы (нормализованные данные) |
+| Группы | `get_group_member_info(group_id, user_id)` | `/group/list-member` | Стандартное действие: информация об участнике |
+| Группы | `create_group(name, ...)` | `/group/create-group` | Создание группы |
+| Группы | `dismiss_group(group_id)` | `/group/dismiss-group` | Удаление группы |
+| Группы | `edit_group(group_id, **fields)` | `/group/edit-group` | Изменение информации о группе (перезапись) |
+| Группы | `set_group_name(group_id, name)` | `/group/edit-group` | Стандартное действие: чтение данных и объединение |
+| Группы | `group_invite(group_id, user_ids, chat_type=1)` | `/group/invite` | Приглашение в группу (по одному пользователю) |
+| Группы | `group_remove_member(group_id, user_id)` | `/group/remove-member` | Удаление участника из группы |
+| Группы | `group_gag_member(group_id, user_id, секунды)` | `/group/gag-member` | Замолчание участника (поле `gag`) |
+| Группы | `group_remove_bot(group_id, bot_id)` | `/group/remove-bot` | Удаление бота из группы |
+| Группы | `group_agree_invite(id, agree)` | `/group/agree-invite` | Подтверждение приглашения/входа бота в группу |
+| Группы | `group_msg_type_limit(group_id, types)` | `/group/msg-type-limit` | Ограничение типов сообщений (цифровые ID) |
+| Группы | `get_group_instruction_list(group_id)` | `/group/instruction-list` | Список команд группы |
+| Группы | `get_group_live_room(group_id)` | `/group/live-room` | Голосовой чат группы |
+| Группы | `get_group_bot_list(group_id)` | `/group/bot-list` | Список ботов в группе |
+| Сессии | `get_conversation_list(md5)` | `/conversation/list` | Список сессий (постраничный доступ) |
+| Сессии | `dismiss_conversation(chat_id)` / `sort_conversation(user_id)` / `remove_conversation(chat_id)` | `/conversation/*` | Пометка прочитанным/сортировка/удаление |
+| Сообщения | `get_message_list(chat_id, chat_type, ...)` | `/msg/list-message` | Список сообщений (разные варианты постраничного доступа) |
+| Сообщения | `delete_message(msg_id, chat_id, chat_type)` | `/msg/recall-msg` | Отмена сообщения (массовая отмена в HTTP-клиенте) |
+| Сообщения | `msg_delete(chat_id, chat_type, msg_id)` | `/msg/delete` | Удаление сообщения (удаление через долгое нажатие) |
+| Сообщения | `msg_forward(msg_id, chat_type, targets)` | `/msg/msg-forward` | Пересылка сообщения |
+| Сообщения | `a2ui_form_report(...)` | `/msg/a2ui-form-report` | Отправка формы A2UI |
+| Сообщения | `get_pic_list(...)` | `/msg/pic-list-message-by-mid-seq` | Список изображений в сообщении |
+| Сообщения | `file_download_record(msg_id, path)` | `/msg/file-download-record` | Запись загрузки файла |
+| Сообщения | `button_report(...)` | `/msg/button-report` | Отчет о нажатии кнопки |
+| Групповые теги | `group_tag_list/create/edit/delete/relate/relate_cancel/members` | `/group-tag/*` | Полный набор операций с тегами |
+| Пользователь | `get_online_devices()` / `device_offline(id)` / `logout(id)` | `/user/clients` и др. | Список онлайн-устройств/выход/выход из аккаунта |
+| Пользователь | `get_own_profile()` / `save_own_profile(**fields)` | `/user/get-user-data` и др. | Личная информация |
+| Пользователь | `save_user_remarks(...)` / `ban_appeal(...)` | `/user/save-user-remarks` и др. | Заметки о друзьях/обжалование блокировки |
+| Файлы | `upload_file(*, type, name, ...)` / `get_file(file_id)` | `/misc/qiniu-*` и др. | Стандартные действия с файлами (загрузка на Qiniu; скачивание только по URL) |
+| Общие действия | `get_status` / `get_version` / `get_supported_actions` | - | Статус работы/версия/поддерживаемые действия |
 
-### Ещё не интегрировано (эндпоинты известны, сообщения full.proto полностью описаны, можно расширять по мере необходимости)
+### Стандартные действия (OneBot12)
 
-- Пользователи: вход по коду подтверждения, медали, история золотых бобов, привязка телефона/почты, настройки уведомлений, доступ к пользовательским данным
-- Друзья: «не беспокоить» (no-notify), удаление записей заявок
-- Группы: список команд, категории, рекомендации, прямые эфиры, редактирование информации о группе/ники в группе/ключевых слов, автоматическое одобрение заявок в группу, ограничения на файлы группы, SSE событий
-- Диалоги: закрепление/сортировка/удаление, «не беспокоить»
-- Сообщения: пересылка, отправка A2UI, получение изображений из списка сообщений, история скачивания файлов
-- Теги групп: list / relate / relate-cancel / create / edit / delete / members (эндпоинты `/group-tag/*`)
+Реализовано: `get_self_info` / `get_user_info` / `get_friend_list` / `get_group_info` / `get_group_list` / `get_group_member_info` / `get_group_member_list` / `set_group_name` / `delete_message` (требуется chat_id + chat_type) / `upload_file` / `get_file` / `get_status` / `get_version` / `get_supported_actions`; `send_message` через Send DSL.
 
-> Способ расширения: добавьте методы в `YunhuHTTPClient` по существующим шаблонам (универсальные обёртки `_proto_request` / `_json_request`), а затем откройте их в классе `Api`. Определения эндпоинтов и сообщений см. в `yhchatAPI/src/api/v1/*.md` и `yhchatAPI/src/full.proto`.
+### Не реализовано (дополнение по необходимости)
 
-### Пример пользовательских API
+- Пользователь: вход по коду подтверждения, значки, записи о золотых бобах, привязка телефона/почты, настройки уведомлений, удаление аккаунта, рекомендации/поиск/поделиться
+- Группы: категории/рекомендации, редактирование собственного имени/пароля, автоматическое одобрение входа, ограничение файлов, события SSE (HTTP-клиент кадрирует поток, временно не поддерживается потоковая подписка)
+- Сессии: интерфейс "прикрепить наверх", добавление/удаление WebDAV-подключений к группе
+- Сообщения: детали голосовых/видео-чата (live add/close/hang_up), статьи (community) полностью
+- Внутренние клиентские функции: coin/vip/captcha/check/mount-setting/report и др.
+
+> Способ расширения: добавление методов в `YunhuHTTPClient` по существующему шаблону (`_proto_request` / `_json_request` — общие обёртки), затем их экспортирование в классе `Api`. Эндпоинты и определения сообщений смотрите в `yhchatAPI/src/api/v1/*.md` и `yhchatAPI/src/full.proto`.
+
+### Примеры UserAPI
 
 ```python
 from ErisPulse import sdk
 yunhu_user = sdk.adapter.get("yunhu_user")
 
 result = await yunhu_user.Api.get_self_info()
-result = await yunhu_user.Api.get_friend_requests()          # список заявок в друзья
-await yunhu_user.Api.friend_agree_apply(user_id)             # принять заявку в друзья
+result = await yunhu_user.Api.get_friend_requests()          # Список запросов на добавление друзей
+await yunhu_user.Api.friend_agree_apply(user_id)             # Подтверждение запроса на добавление
 result = await yunhu_user.Api.get_group_member_list(group_id)
-result = await yunhu_user.Api.get_conversation_list()        # список диалогов
-await yunhu_user.Api.delete_message(msg_id, chat_id, chat_type)  # отзыв
+result = await yunhu_user.Api.get_conversation_list()        # Список сессий
+await yunhu_user.Api.delete_message(msg_id, chat_id, chat_type)  # Отмена сообщения
 ```
 
-## Обработка заявок в друзья (добавлено в 4.6.0)
+## Обработка запросов на добавление в друзья (добавлено в 4.6.0)
 
-WebSocket пользовательского клиента Yunhu **не отправляет события заявок в друзья**, поэтому адаптер по умолчанию включает опрос для получения списка заявок и синтезирует стандартное событие запроса (в соответствии со [спецификацией операций с запросами](../standards/request-action-spec.md)):
+**WebSocket клиентское приложение Yunhu не отправляет события запросов на добавление в друзья**, адаптер по умолчанию включает опрос и получение списка заявок, а также синтез стандартных событий запросов (соответствует [спецификации действий запроса](../standards/request-action-spec.md)):
 
-- **Настройка аккаунта**: `poll_friend_requests = true` (включено по умолчанию), `poll_interval = 60` (интервал опроса в секундах, минимум 5 секунд); установите `false`, чтобы отключить опрос
-- **Логика опроса**: по интервалу запрашивается `/friend/request-list`, после вычисления diff определяются **новые заявки** и синтезируется стандартное событие request:
-  - `type="request"`, `detail_type="friend"`
-  - `request_id` = **user_id отправителя заявки**
-  - `user_nickname` / `comment` берутся из данных заявки, исходная запись сохраняется в `yunhu_user_raw`
-- **Дедупликация событий**: обработанные заявки не генерируют повторных событий
+- **Конфигурация аккаунта**: `poll_friend_requests = true` (включено по умолчанию), `poll_interval = 60` (интервал опроса в секундах, минимум 5 секунд); установка в `false` отключает опрос
+- **Логика опроса**: по интервалу получает `/friend/request-list`, выявляет **новые заявки** и синтезирует стандартное событие request:
+  - `type="request"` и `detail_type="friend"`
+  - `request_id` = **ID заявки на платформе** (совместимо с анализом по user_id заявителя)
+  - `user_id` = user_id заявителя; `user_nickname` / `comment` берутся из заявки, исходный элемент сохраняется в `yunhu_user_raw`
+- **Удаление дубликатов событий**: обработанные заявки не будут повторно генерировать события
 
-### Одобрение на стороне модуля (через события)
+### Утверждение на стороне модуля (через события)
 
 ```python
 from ErisPulse.Core.Event import request
@@ -118,29 +161,29 @@ async def handle_friend_request(event):
     applicant = event.get("user_id")
     nickname = event.get("user_nickname", "")
     comment = event.get("comment", "")
-    print(f"Заявка в друзья: {nickname}({applicant}) сообщение: {comment}")
+    print(f"Заявка на добавление в друзья: {nickname}({applicant}) с комментарием: {comment}")
 
-    # Принять заявку в друзья (accept = принять в друзья)
+    # Одобрение заявки на добавление в друзья (accept = одобрить заявку)
     await event.approve()
-    # Или игнорировать заявку (reject = игнорировать)
+    # Или игнорирование заявки (reject = проигнорировать заявку)
     # await event.reject()
 ```
 
-### Прямой вызов адаптера (Request DSL)
+### Прямое обращение к адаптеру (DSL запросов)
 
 ```python
 from ErisPulse.Core import adapter
 yunhu_user = adapter.get("yunhu_user")
 
-# request_id — это user_id отправителя заявки
-await yunhu_user.Request("user_id_отправителя").accept()   # accept = принять в друзья
-await yunhu_user.Request("user_id_отправителя").reject()   # reject = игнорировать заявку
+# request_id — это user_id заявителя
+await yunhu_user.Request("user_id заявителя").accept()   # accept = одобрить заявку
+await yunhu_user.Request("user_id заявителя").reject()   # reject = проигнорировать заявку
 
-# Несколько аккаунтов: одобрение с указанием аккаунта
-await yunhu_user.Request("user_id_отправителя").Using("default").accept()
+# Для нескольких аккаунтов: указание аккаунта для утверждения
+await yunhu_user.Request("user_id заявителя").Using("default").accept()
 ```
 
-> `accept()` внутри вызывает `/friend/agree-apply`, `reject()` вызывает `/friend/ignore-apply`; оба возвращают стандартный ответ (`status` / `retcode` / `message` / `yunhu_user_raw`).
+> `accept()` вызывает `/friend/agree-apply`, `reject()` вызывает `/friend/ignore-apply`; оба возвращают стандартный ответ (`status` / `retcode` / `message` / `yunhu_user_raw`).
 
 ## Соответствие стандартизации (4.6.1)
 

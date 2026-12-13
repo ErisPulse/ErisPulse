@@ -1,21 +1,21 @@
 # イベントシステム API
 
 > [!TIP]
-> **このドキュメントを読むべきタイミング**：コマンドの登録、メッセージ/通知/リクエストイベントのリッスン、または `event.reply()` / `wait_reply()` / `confirm()` などのイベントインタラクションメソッドを使用する必要がある場合に、本文を参照してください。不要であればスキップしてください。
+> **読むタイミング**：コマンドの登録、メッセージ/通知/リクエストイベントの監視、または `event.reply()` / `wait_reply()` / `confirm()` などのイベント対話メソッドを使用する必要がある場合に本文を参照してください。必要がない場合は飛ばしてください。
 
-本ドキュメントでは、ErisPulse イベントシステムの API について詳しく説明します。
+本文では、ErisPulse イベントシステムの API について詳しく説明します。
 
-イベントシステムは、プラットフォームイベントをタイプごとに 5 種類のハンドラーへディスパッチします：
+イベントシステムは、プラットフォームのイベントをタイプに応じて5つのハンドラに分類します。
 
 ```mermaid
 flowchart LR
     A["プラットフォームイベント<br/>（OneBot12 標準）"] --> B{"イベントタイプ"}
-    B --> C["command<br/>コマンドハンドラー"]
-    B --> D["message<br/>メッセージハンドラー"]
-    B --> E["notice<br/>通知ハンドラー"]
-    B --> F["request<br/>リクエストハンドラー"]
-    B --> G["meta<br/>メタイベントハンドラー"]
-    C & D & E & F & G --> H["Event ラッパークラス<br/>reply / get_text / done など"]
+    B --> C["command<br/>コマンドハンドラ"]
+    B --> D["message<br/>メッセージハンドラ"]
+    B --> E["notice<br/>通知ハンドラ"]
+    B --> F["request<br/>リクエストハンドラ"]
+    B --> G["meta<br/>メタイベントハンドラ"]
+    C & D & E & F & G --> H["Eventラッパークラス<br/>reply / get_text / done 等"]
 ```
 
 ## Command コマンドモジュール
@@ -25,17 +25,17 @@ flowchart LR
 ```python
 from ErisPulse.Core.Event import command
 
-# 基本コマンド
-@command("hello", help="挨拶を送る")
+# 基本的なコマンド
+@command("hello", help="挨拶を送信")
 async def hello_handler(event):
     await event.reply("こんにちは！")
 
-# エイリアス付きコマンド
-@command(["help", "h"], aliases=["ヘルプ"], help="ヘルプを表示")
+# 別名付きのコマンド
+@command(["help", "h"], aliases=["help"], help="ヘルプを表示")
 async def help_handler(event):
     pass
 
-# 権限付きコマンド
+# 権限付きのコマンド
 def is_admin(event):
     return event.get("user_id") in admin_ids
 
@@ -43,8 +43,8 @@ def is_admin(event):
 async def admin_handler(event):
     pass
 
-# 非表示コマンド
-@command("secret", hidden=True, help="シークレットコマンド")
+# 非表示のコマンド
+@command("secret", hidden=True, help="秘密コマンド")
 async def secret_handler(event):
     pass
 
@@ -53,52 +53,52 @@ async def secret_handler(event):
 async def reload_handler(event):
     pass
 
-# サブコマンド（スペース区切りの複数トークンからなるコマンド名）
-# マッチングには最長プレフィックスを採用：/admin add x は admin add に優先的にヒット（args は ["x"]）。
-# サブコマンドで permission が宣言されていない場合、親チェーン上で最も近い位置で権限を宣言している祖先コマンドを継承します
+# サブコマンド（スペースで区切られた複数トークンのコマンド名）
+# 最長前接辞一致でマッチング：/admin add x は admin add（args が ["x"]）に優先的にマッチ；
+# 子コマンドに permission が宣言されていない場合、直近の祖先コマンドの権限を継承
 @command("admin add", help="管理者を追加")
 async def admin_add_handler(event):
     pass
 ```
 
-**命名競合ルール**：コマンド名はエイリアスよりも優先されます。既存のコマンドと同名のエイリアスを登録した場合、そのエイリアスは無効となり警告が出力されます。既存のエイリアスと同名のコマンドを登録した場合はコマンド名が優先して有効となり、無効となったエイリアスは自動的に削除されます——いずれの競合の場合も WARNING ログが出力され、サイレントに乗っ取られることはありません。
+**名前の衝突ルール**：コマンド名は別名よりも優先されます。既存のコマンドと重複する別名を登録した場合、その別名は無効となり警告が表示されます。また、既存の別名と重複するコマンド名を登録した場合、コマンド名が優先され、死んだ別名は自動的に削除されます。この2つの衝突はすべて WARNING ログとして出力され、静かに乗っ取られることはありません。
 
 ### コマンド情報
 
-すべてのコマンド照会 API はオプションの**セッションコンテキスト**をサポートしています：`event=`（Event または dict）を渡すか、明示的に `platform=` / `bot_id=` / `session_id=` を渡します（event と併用した場合は明示的パラメータが優先されます）。これにより、スコープモジュールの次元で現在のセッションにおいて利用不可のモジュールのコマンドがフィルタリングされます（詳細は advanced/scope.md を参照）。すべてオプションのキーワード引数であり、渡さない場合は従来通りの全量動作が維持されます。
+すべてのコマンド情報取得 API は、オプションの**セッションコンテキスト**をサポートしています。`event=`（Event または dict）または明示的な `platform=` / `bot_id=` / `session_id=`（event と重複する場合、明示的なパラメータが優先）を渡すことで、現在のセッションで利用できないモジュールのコマンドを作用域モジュール次元でフィルタリングします（advanced/scope.md を参照）。すべてがオプションのキーワード引数であり、渡さない場合は従来の全量動作を保持します。
 
 ```python
-# コマンドヘルプを取得
+# コマンドのヘルプを取得
 help_text = command.help()
 
-# セッション認識ヘルプ：現在のセッションで利用可能なコマンドのみを一覧表示
+# セッション感知ヘルプ：現在のセッションで利用可能なコマンドのみを表示
 help_text = command.help(event=event)
 
-# 特定のコマンドを取得（マージ・オーバーライド後の有効なパラメータを返す。セッションで利用不可の場合は None を返す）
+# 特定のコマンドを取得（有効なパラメータがマージ・上書きされたものを返す；セッションで利用できない場合は None を返す）
 cmd_info = command.get_command("admin")
 cmd_info = command.get_command("admin", event=event)
 
-# すべてのコマンドを取得（セッション認識時は利用不可モジュールのコマンドをフィルタリング）
+# すべてのコマンドを取得（セッション感知時は利用できないモジュールのコマンドをフィルタリング）
 all_commands = command.get_commands()
 all_commands = command.get_commands(event=event)
 
-# コマンドグループ内のすべてのコマンドを取得（セッション認識フィルタリングに対応）
+# コマンドグループ内のすべてのコマンドを取得（セッション感知フィルタリングをサポート）
 admin_commands = command.get_group_commands("admin")
 admin_commands = command.get_group_commands("admin", event=event)
 
-# すべての可視コマンドを取得
+# すべての表示可能なコマンドを取得
 visible_commands = command.get_visible_commands()
 
-# セッション認識の可視コマンド（event または明示的キーワードのいずれかで可）
+# セッション感知の表示可能なコマンド（event または明示的なキーワード引数のいずれかで可能）
 visible_commands = command.get_visible_commands(event=event)
 visible_commands = command.get_visible_commands(
     platform=event.get("platform"),
-    bot_id=event.get_self_account_id(),
+    bot_id=event.get_self_bot_id(),
     session_id=event.get_session_id(),
 )
 ```
 
-### 返信を待つ
+### レプリを待つ
 
 ```python
 # ユーザーの返信を待つ
@@ -106,15 +106,15 @@ visible_commands = command.get_visible_commands(
 async def ask_command(event):
     reply = await command.wait_reply(
         event,
-        prompt="お名前を入力してください:",  # すでに上で送信済み
+        prompt="名前を入力してください:",  # すでに上に送信済み
         timeout=30.0
     )
     
     if reply:
         name = reply.get_text()
-        await event.reply(f"こんにちは、{name}さん！")
+        await event.reply(f"こんにちは、{name}！")
 
-# 検証付きの返信待ち
+# 検証付きの待機レプリ
 def validate_age(event_data):
     try:
         age = int(event_data.get_text())
@@ -136,19 +136,19 @@ async def age_command(event):
         age = int(reply.get_text())
         await event.reply(f"あなたの年齢は {age} 歳です")
 
-# コールバック付きの返信待ち
+# コールバック付きの待機レプリ
 async def handle_confirmation(reply_event):
     text = reply_event.get_text().lower()
     if text in ["はい", "yes", "y"]:
         await event.reply("操作が確認されました！")
     else:
-        await event.reply("操作はキャンセルされました。")
+        await event.reply("操作がキャンセルされました。")
 
-@command("confirm", help="操作を確認")
+@command("confirm", help="操作を確認する")
 async def confirm_command(event):
     await command.wait_reply(
         event,
-        prompt="'はい'または'いいえ'を入力してください:",
+        prompt="「はい」または「いいえ」を入力してください:",
         callback=handle_confirmation
     )
 ```
@@ -160,39 +160,39 @@ async def confirm_command(event):
 ```python
 from ErisPulse.Core.Event import message
 
-# すべてのメッセージをリッスン
+# すべてのメッセージを監視
 @message.on_message()
 async def message_handler(event):
-    sdk.logger.info(f"メッセージを受信: {event.get_text()}")
+    sdk.logger.info(f"メッセージを受け取りました: {event.get_text()}")
 
-# プライベートメッセージをリッスン
+# プライベートメッセージを監視
 @message.on_private_message()
 async def private_handler(event):
     user_id = event.get_user_id()
-    sdk.logger.info(f"プライベートチャットから: {user_id}")
+    sdk.logger.info(f"プライベートメッセージ来自: {user_id}")
 
-# グループメッセージをリッスン
+# グループメッセージを監視
 @message.on_group_message()
 async def group_handler(event):
     group_id = event.get_group_id()
-    sdk.logger.info(f"グループチャットから: {group_id}")
+    sdk.logger.info(f"グループメッセージ来自: {group_id}")
 
-# @メッセージをリッスン
+# @メッセージを監視
 @message.on_at_message()
 async def at_handler(event):
     mentions = event.get_mentions()
     sdk.logger.info(f"メンションされたユーザー: {mentions}")
 ```
 
-### 条件付きリッスン
+### 条件付き監視
 
 ```python
-# 優先度を使用して実行順序を制御
+# 優先度で実行順序を制御
 @message.on_message(priority=10)  # 数値が大きいほど優先度が高い
 async def high_priority_handler(event):
     pass
 
-# ハンドラー内部で条件フィルタリングを実装
+# ハンドラ内で条件フィルタリングを実装
 @message.on_message()
 async def filtered_handler(event):
     if "キーワード" not in event.get_text():
@@ -208,29 +208,29 @@ async def filtered_handler(event):
 ```python
 from ErisPulse.Core.Event import notice
 
-# フレンド追加
+# 友達追加
 @notice.on_friend_add()
 async def friend_add_handler(event):
     user_id = event.get_user_id()
-    await event.reply("フレンド追加ありがとうございます！")
+    await event.reply("友達追加ありがとうございます！")
 
-# フレンド削除
+# 友達削除
 @notice.on_friend_remove()
 async def friend_remove_handler(event):
     user_id = event.get_user_id()
-    sdk.logger.info(f"フレンド削除: {user_id}")
+    sdk.logger.info(f"友達削除: {user_id}")
 
-# グループメンバーの追加
+# グループメンバー増加
 @notice.on_group_increase()
 async def member_increase_handler(event):
     user_id = event.get_user_id()
-    await event.reply(f"新しいメンバーを歓迎します！")
+    await event.reply(f"新メンバー歓迎！")
 
-# グループメンバーの減少
+# グループメンバー減少
 @notice.on_group_decrease()
 async def member_decrease_handler(event):
     user_id = event.get_user_id()
-    sdk.logger.info(f"グループメンバーが退出: {user_id}")
+    sdk.logger.info(f"グループメンバー退会: {user_id}")
 ```
 
 ## Request リクエストモジュール
@@ -240,19 +240,19 @@ async def member_decrease_handler(event):
 ```python
 from ErisPulse.Core.Event import request
 
-# フレンドリクエスト
+# 友達リクエスト
 @request.on_friend_request()
 async def friend_request_handler(event):
     user_id = event.get_user_id()
     comment = event.get_comment()
-    sdk.logger.info(f"フレンドリクエスト: {user_id}, コメント: {comment}")
+    sdk.logger.info(f"友達リクエスト: {user_id}, 備考: {comment}")
 
 # グループ招待リクエスト
 @request.on_group_request()
 async def group_request_handler(event):
     group_id = event.get_group_id()
     user_id = event.get_user_id()
-    sdk.logger.info(f"グループ招待: {group_id}, 送信者: {user_id}")
+    sdk.logger.info(f"グループ招待: {group_id}, 来自: {user_id}")
 ```
 
 ## Meta メタイベントモジュール
@@ -266,7 +266,7 @@ from ErisPulse.Core.Event import meta
 @meta.on_connect()
 async def connect_handler(event):
     platform = event.get_platform()
-    sdk.logger.info(f"プラットフォーム {platform} が正常に接続されました")
+    sdk.logger.info(f"プラットフォーム {platform} に接続成功")
 
 # 切断イベント
 @meta.on_disconnect()
@@ -277,64 +277,64 @@ async def disconnect_handler(event):
 # ハートビートイベント
 @meta.on_heartbeat()
 async def heartbeat_handler(event):
-    sdk.logger.debug("ハートビートを受信")
+    sdk.logger.debug("ハートビートを受け取りました")
 ```
 
-### Bot ステータス照会
+### Bot 状態の照会
 
-アダプターがメタイベントを送信すると、フレームワークは自動的に Bot のステータスを追跡します。照会 API とライフサイクルイベントのリッスンについては、[アダプターシステム API - Bot ステータス管理](adapter-system.md#bot-ステータス管理) を参照してください。
+アダプターがメタイベントを送信した後、フレームワークは自動的に Bot 状態を追跡します。照会 API とライフサイクルイベントの監視については、[アダプターシステム API - Bot 状態管理](adapter-system.md#bot-状態管理)を参照してください。
 
 ## Event ラッパークラス
 
-Event モジュールのイベントハンドラーは、Event ラッパークラスのインスタンスを受け取ります。これは dict を継承し、便利なメソッドを提供します。メソッドの完全な一覧、パラメータシグネチャ、および動作の詳細については [Event ラッパークラス詳解](../developer-guide/modules/event-wrapper.md) を参照してください。このセクションでは概要のみを紹介します。
+Event モジュールのイベントハンドラは、Event ラッパークラスのインスタンスを受け取ります。このクラスは dict を継承し、便利なメソッドを提供します。完全なメソッドリスト、パラメータの署名と動作は、[Event ラッパークラスの詳細](../developer-guide/modules/event-wrapper.md)を参照してください。本節では、概要のみを紹介します。
 
-### 機能概要
+### 機能の概要
 
-- **イベント基本情報**：`get_id()` / `get_time()` / `get_type()` / `get_detail_type()` / `get_platform()`
-- **ボット情報**：`get_self_platform()` / `get_self_user_id()` / `get_self_account_id()` / `get_self_info()`
-- **セッション識別**：`get_target_id()`（統一ターゲット ID。`group_id` → `channel_id` → `guild_id` → `thread_id` → `user_id` の順で最初の空でない値を取得）；`get_session_id()`（形式は `{platform}:{detail_type}:{target_id}`、例：`"telegram:private:12345"`）
+- **イベントの基本情報**：`get_id()` / `get_time()` / `get_type()` / `get_detail_type()` / `get_platform()`
+- **ロボットの情報**：`get_self_platform()` / `get_self_user_id()` / `get_self_bot_id()` / `get_self_account_id()` / `get_self_info()`
+- **セッション識別子**：`get_target_id()`（統一されたターゲット ID、`group_id` → `channel_id` → `guild_id` → `thread_id` → `user_id` の順に最初の非空値を取得）；`get_session_id()`（形式 `{platform}:{detail_type}:{target_id}`、例: `"telegram:private:12345"`）
 - **メッセージ内容と送信者**：`get_message()` / `get_alt_message()` / `get_text()` / `get_user_id()` / `get_sender()` / `get_group_id()` など
-- **メッセージタイプ判定**：`is_message()` / `is_private_message()` / `is_group_message()` / `is_at_message()` / `has_mention()` / `get_mentions()`
-- **返信**：`reply(content, method=..., at_sender=..., quote=..., at_users=..., reply_to=..., at_all=..., via=...)` / `reply_ob12()`；プラットフォーム機能の照会 `supports()` / `available_methods()`；自由送信チェーン `send_chain()` は [SendDSL 詳解](../developer-guide/adapters/send-dsl.md#方法2eventsend_chain) を参照
+- **メッセージタイプの判断**：`is_message()` / `is_private_message()` / `is_group_message()` / `is_at_message()` / `has_mention()` / `get_mentions()`
+- **返信**：`reply(content, method=..., at_sender=..., quote=..., at_users=..., reply_to=..., at_all=..., via=...)` / `reply_ob12()`；プラットフォームの能力を照会する `supports()` / `available_methods()`；自由な送信チェーン `send_chain()` は [SendDSL の詳細](../developer-guide/adapters/send-dsl.md#方式二eventsend_chain)を参照
 - **コマンド情報**：`get_command_name()` / `get_command_args()` / `is_command()` など
-- **インタラクティブセッション**：`wait_reply()` / `confirm()` / `choose()` / `collect()` / `wait_for()` / `conversation()`
+- **対話セッション**：`wait_reply()` / `confirm()` / `choose()` / `collect()` / `wait_for()` / `conversation()`
 - **ツール**：`to_dict()`（内部キーをフィルタリング）/ `get_raw()` / `get_raw_type()`
 
-> 各メソッドの完全なパラメータ説明と例については [Event ラッパークラス詳解](../developer-guide/modules/event-wrapper.md) を参照してください。マルチターン対話の高度な内容は [Conversation マルチターン対話](../advanced/conversation.md) を参照してください。
+> 各メソッドの完全なパラメータの説明と例は、[Event ラッパークラスの詳細](../developer-guide/modules/event-wrapper.md)を参照してください。複数回対話の高度な機能については、[Conversation 複数回対話](../advanced/conversation.md)を参照してください。
 
-### チェーン制御
+### フロー制御
 
-`event.done(claim=, stop=)` は「クレーム（claim）」と「ブロック（stop）」という 2 つの直交するセマンティクスを統一的に制御します：
+`event.done(claim=, stop=)` は「認領」および「阻止」の2つの正交的な意味を統一的に制御します：
 
-- **クレーム（claim）**：イベントが処理済みであることをマークし（`_processed`）、コマンドディスパッチャーはこれに基づいて重複排除をスキップします
-- **ブロック（stop）**：低優先度ハンドラーへの伝播を阻止します（`_propagation_stopped`）
+- **認領（claim）**：イベントが処理済みであることをマーク（`_processed`）し、コマンドディスパッチャーはこれに基づいて重複処理をスキップします
+- **阻止（stop）**：低優先度のハンドラへの伝播を阻止します（`_propagation_stopped`）
 
 ```python
-# クレーム + ブロック（デフォルト）
+# 認領 + 阻止（デフォルト）
 event.done()
 
-# クレームのみ、ブロックなし（低優先度のオブザーバーも引き続き確認できる）
+# 認領のみ、阻止なし（低優先度の観測者はまだ見える）
 event.done(stop=False)
 
-# ブロックのみ、クレームなし（ファイアウォール / レート制限など）
+# 阻止のみ、認領なし（例：ファイアウォール / 限流）
 event.done(claim=False)
 
-# mark_processed が本体メソッド、done はそのエイリアス
+# mark_processed が主メソッド、done はその別名
 event.mark_processed()             # event.done() と同等
 event.mark_processed(stop=False)   # event.done(stop=False) と同等
 
-# ステータスの照会
-event.is_processed()  # クレーム済みかどうか
-event.is_stopped()    # 伝播がブロック済みかどうか
+# 状態を照会
+event.is_processed()  # 既に認領されているか
+event.is_stopped()    # 伝播が阻止されているか
 ```
 
 ### プラットフォーム拡張メソッド
 
-アダプターは Event にプラットフォーム固有のメソッドを登録でき、そのメソッドは対応するプラットフォームのインスタンスでのみ利用できます。
+アダプターは Event にプラットフォーム固有のメソッドを登録でき、対応するプラットフォームのインスタンスでのみ利用可能です。
 
-#### ユーザー：プラットフォーム拡張メソッドの利用
+#### ユーザー：プラットフォーム拡張メソッドの使用
 
-アダプターがプラットフォーム固有のメソッドを登録すると、イベントハンドラー内で直接呼び出せるようになります。メソッドはプラットフォームごとに異なるため、対応する [プラットフォームドキュメント](../platform-guide/) を参照してください。
+アダプターがプラットフォーム固有のメソッドを登録した後、イベントハンドラ内で直接呼び出すことができます。各プラットフォームのメソッドは異なりますので、対応する [プラットフォームドキュメント](../platform-guide/) を参照してください。
 
 ```python
 from ErisPulse.Core.Event import message
@@ -349,12 +349,12 @@ async def handle_message(event):
         attachments = event.get_attachments()   # メール固有
 ```
 
-#### プラットフォームに登録済みのメソッドの照会
+#### プラットフォーム登録メソッドの照会
 
 ```python
 from ErisPulse.Core.Event import get_platform_event_methods
 
-# 特定のプラットフォームに登録されているメソッドを確認
+# 特定のプラットフォームに登録されたメソッドを照会
 methods = get_platform_event_methods("email")
 # ["get_subject", "get_from", "get_attachments", ...]
 
@@ -369,12 +369,12 @@ for method_name in get_platform_event_methods(event.get_platform()):
 異なるプラットフォームで登録されたメソッドは互いに干渉しません：
 
 ```python
-# メールイベント - メールのメソッドのみ
+# メールイベント - メール固有のメソッドのみ
 event = Event({"platform": "email", "email_raw": {"subject": "Hello"}})
 event.get_subject()      # ✅ "Hello"
 event.get_chat_type()    # ❌ AttributeError
 
-# Telegram イベント - Telegram のメソッドのみ
+# Telegram イベント - Telegram 固有のメソッドのみ
 event = Event({"platform": "telegram", "telegram_raw": {"chat": {"type": "private"}}})
 event.get_chat_type()    # ✅ "private"
 event.get_subject()      # ❌ AttributeError
@@ -383,13 +383,13 @@ event.get_subject()      # ❌ AttributeError
 #### `hasattr` / `dir` のサポート
 
 ```python
-hasattr(event, "get_subject")   # platform="email" の場合のみ True を返す
-"get_subject" in dir(event)     # 同様
+hasattr(event, "get_subject")   # platform="email" のみ True を返す
+"get_subject" in dir(event)     # 同上
 ```
 
 ### アダプター：プラットフォーム拡張メソッドの登録
 
-アダプターはデコレーターを通じて Event にプラットフォーム固有のメソッドを登録できます。メソッドの最初のパラメータは `self`（Event インスタンス）で、イベントデータに自由にアクセスできます。
+アダプターはデコレータを使って Event にプラットフォーム固有のメソッドを登録でき、メソッドの最初の引数は `self`（Event インスタンス）であり、イベントデータに自由にアクセスできます。
 
 #### 単一メソッドの登録
 
@@ -403,13 +403,13 @@ def get_subject(self):
 
 @register_event_method("email")
 def get_from(self):
-    """送信者を取得"""
+    """送信元を取得"""
     return self.get("email_raw", {}).get("from", {})
 ```
 
-#### 一括登録（Mixin クラス）
+#### 複数メソッドの登録（Mixin クラス）
 
-メソッドが多い場合は、Mixin クラスによる一括登録が推奨されます：
+メソッドが多い場合は、Mixin クラスを使って一括で登録することを推奨します：
 
 ```python
 from ErisPulse.Core.Event import register_event_mixin
@@ -424,84 +424,84 @@ class EmailEventMixin:
     def get_attachments(self):
         return self.get("email_raw", {}).get("attachments", [])
 
-# すべてのメソッドを一度に登録
+# 一括で登録
 register_event_mixin("email", EmailEventMixin)
 ```
 
 #### 戻り値の規約
 
-| シナリオ | 戻り値 | ユーザーの使用方法 |
+| 情報 | 戻り値 | ユーザーの使用方法 |
 |------|--------|------------|
-| データを返す（テキスト、辞書など） | 値をそのまま返す | `subject = event.get_subject()` |
-| 操作を実行する（メッセージ送信など） | `asyncio.Task` を返す | `task = event.do_something()` `await` は任意 |
+| データを返す（テキスト、辞書など） | 直接返す | `subject = event.get_subject()` |
+| 操作を実行する（メッセージ送信など） | `asyncio.Task` を返す | `task = event.do_something()` 任意に `await` できる |
 
-> **推奨**：データを返さないメソッドは `asyncio.Task` を返すようにしてください。そうすることで、`await` するかどうかをユーザーが自由に決定でき、`await` しなかった場合でも操作は最後まで実行されます。
+> **推奨**：データ以外のメソッドは `asyncio.Task` を返すようにし、ユーザーが `await` するかどうかを自由に選択できるようにします。`await` しなくても、操作はバックグラウンドで完了します。
 
 ```python
 @register_event_method("email")
 def forward_email(self, to_address: str):
-    """メールを転送する — Task を返し、ユーザーが await するかどうかを自由に決定できる"""
+    """メールを転送する — Task を返すため、ユーザーは await を選択できる"""
     import asyncio
     return asyncio.create_task(
         self._do_forward(to_address)
     )
 
-# ユーザーは await で結果を待つことができる
+# ユーザーは結果を待つこともできる
 await event.forward_email("user@example.com")
 
-# await しない場合でも、操作はバックグラウンドで実行される
+# または await しなくても、操作はバックグラウンドで実行される
 event.forward_email("user@example.com")
 ```
 
-#### メソッドの登録解除
+#### メソッドの解除
 
 ```python
 from ErisPulse.Core.Event import unregister_event_method, unregister_platform_event_methods
 
-# 単一メソッドの登録解除
+# 単一メソッドの解除
 unregister_event_method("email", "get_subject")
 
-# 特定プラットフォームの全メソッドの登録解除（アダプターの shutdown 時に呼び出す）
+# 特定プラットフォームの全メソッドの解除（アダプターのシャットダウン時に呼び出す）
 unregister_platform_event_methods("email")
 ```
 
-#### 組み込みメソッドのオーバーライド
+#### 内置メソッドの上書き
 
-`register_event_mixin` / `register_event_method` は、Event の組み込みメソッド（`confirm`、`choose`、`collect`、`wait_reply`、`reply` など）のオーバーライドをサポートしています。登録されたプラットフォームメソッドは `Event.__getattribute__` を経由して組み込みメソッドより優先的に有効になるため、アダプターはプラットフォーム特有のインタラクション実装を提供できます。
+`register_event_mixin` / `register_event_method` は Event 内置メソッド（`confirm`、`choose`、`collect`、`wait_reply`、`reply` など）の上書きもサポートしています。登録されたプラットフォームメソッドは `Event.__getattribute__` により、内置メソッドよりも優先して有効になるため、アダプターはプラットフォーム特有の対話実装を提供できます。
 
-組み込み実装は `_builtin_*` 関数としてエクスポートされており、オーバーライド側はこれらをフォールバックとして呼び出せます：
+内置実装は `_builtin_*` 関数としてエクスポートされ、上書きした方でそれらを回退として呼び出すことができます：
 
 ```python
 from ErisPulse.Core.Event import register_event_mixin, _builtin_choose
 
 class YunhuEventMixin:
     async def choose(self, prompt, options, timeout=60, method="Text"):
-        # Yunhu プラットフォームではボタンコンポーネントを使用
+        # 云湖プラットフォームではボタンコンポーネントを使用
         buttons = [[{"text": opt} for opt in options]]
         await self.reply(prompt)
-        # ...ボタンコールバックまたはテキスト返信を待つ...
-        # 組み込みロジックへフォールバック
+        # ...ボタンのコールバックまたはテキスト返信を待つ...
+        # 内置ロジックに回退
         return await _builtin_choose(self, None, options, timeout, "Text")
 
 register_event_mixin("yunhu", YunhuEventMixin)
 ```
 
-## クロスプラットフォーム拡張（ワイルドカード）
+## 跨プラットフォーム拡張（ワイルドカード）
 
-`register_event_method` と `register_event_mixin` は、プラットフォーム名として `"*"` を渡すことをサポートしており、登録されたメソッドは**すべてのプラットフォーム**の Event インスタンスで利用できます。AI 対話、コンテキスト管理など、クロスプラットフォームでの再利用が必要な機能モジュールに適しています。
+`register_event_method` および `register_event_mixin` は `"*"` をプラットフォーム名として渡すことで、登録されたメソッドは**すべてのプラットフォーム**の Event インスタンスで利用可能になります。AI 対話、コンテキスト管理など、跨プラットフォームで再利用可能な機能モジュールに適しています。
 
-### クロスプラットフォームメソッドの登録
+### 跨プラットフォームメソッドの登録
 
 ```python
 from ErisPulse.Core.Event.wrapper import register_event_method
 
 @register_event_method("*")
 async def ai_chat(self, prompt: str):
-    """self は Event インスタンスであり、イベントデータや組み込みメソッドに自由にアクセスできる"""
+    """self は Event インスタンスであり、イベントデータや内置メソッドに自由にアクセスできる"""
     await self.reply(f"AI: {prompt}")
 ```
 
-登録後、すべてのプラットフォームのイベントハンドラーから呼び出せます：
+登録後、すべてのプラットフォームのイベントハンドラで呼び出すことができます：
 
 ```python
 from ErisPulse.Core.Event import message
@@ -511,39 +511,39 @@ async def handler(event):
     await event.ai_chat(event.get_text())
 ```
 
-### メソッド解決の優先順位
+### メソッドの優先順位
 
-属性アクセスで Event メソッドを取得する際の解決順序は次の通りです：
+Event のメソッドを属性アクセスで取得する際の優先順位は以下の通りです：
 
-1. **プラットフォーム固有メソッド**（現在のプラットフォームのオーバーライド）
-2. **ワイルドカードメソッド**（`"*"` で登録されたクロスプラットフォームメソッド）
-3. **組み込みメソッド**（`reply`、`confirm` など）
-4. **辞書キーとしてのアクセス**
+1. **プラットフォーム固有のメソッド**（現在のプラットフォームの上書き）
+2. **ワイルドカードメソッド**（`"*"` で登録された跨プラットフォームメソッド）
+3. **内置メソッド**（`reply`、`confirm` など）
+4. **辞書キーのアクセス**
 
-> そのため、ワイルドカードメソッドは組み込みメソッド（`reply` など）をオーバーライドできますが、同名のプラットフォーム固有メソッドがあればさらにそちらが優先されます。
+> したがって、ワイルドカードメソッドは内置メソッド（例：`reply`）を上書きできますが、同名のプラットフォーム固有のメソッドによってさらに上書きされます。
 
 ## 優先度システム
 
-イベントハンドラーは優先度をサポートしており、数値が大きいほど優先度が高くなります：
+イベントハンドラは優先度をサポートしており、数値が大きいほど優先度が高くなります：
 
 ```python
-# 高優先度のハンドラーが先に実行される
+# 高優先度ハンドラが先に実行される
 @message.on_message(priority=10)
 async def high_priority_handler(event):
     pass
 
-# 低優先度のハンドラーが後に実行される
+# 低優先度ハンドラが後に実行される
 @message.on_message(priority=0)
 async def low_priority_handler(event):
     pass
 ```
 
-## 関連ドキュメント
+## 関連文書
 
-**API の参照を続ける**：
+**API をさらに調べる**：
 - [コアモジュール API](core-modules.md) - コアモジュール API
 - [アダプターシステム API](adapter-system.md) - Adapter 管理 API
 
-**サンプルからイベント処理を学ぶ**：
-- [モジュール開発ガイド](../developer-guide/modules/) - カスタムモジュールの開発
-- [イベント処理](../getting-started/event-handling.md) - イベント処理入門チュートリアル
+**イベント処理の例から学ぶ**：
+- [モジュール開発ガイド](../developer-guide/modules/) - 自定義モジュールの開発
+- [イベント処理](../getting-started/event-handling.md) - イベント処理の入門チュートリアル

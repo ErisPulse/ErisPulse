@@ -6,9 +6,9 @@ YunhuUserAdapter is an adapter built based on the Yunhu user account protocol, w
 
 ## Document Information
 
-- Corresponding Module Version: 4.6.1
+- Corresponding Module Version: 4.7.0
 - Maintainer: wsu2059
-- Last Updated: 2026-11-10
+- Last Updated: 2026-12-13
 
 ## Basic Information
 
@@ -20,6 +20,16 @@ YunhuUserAdapter is an adapter built based on the Yunhu user account protocol, w
 - Communication Method: Uses email login to obtain a token, receives events via WebSocket, and sends messages using HTTP + Protobuf protocol.
 - Session Types: Supports private chat (`user`), group chat (`group`), and bot session (`chat_type=3`, mapped to `private` since 4.6.1).
 
+## v4.7.0 Protocol and Contract Upgrade
+
+- **Request body aligned with yhchatAPI documentation**: `friend/apply` → `{chatId, chatType, remark}`; `agree-apply`/`ignore-apply` → `{id, agree/ignore}`; `delete-friend` → `{chatId, chatType}`; `group/invite` per member → `{chatId, chatType, groupId}`; `gag-member` → `gag`
+- **Friend request request_id**: The `request_id` of synthetic events is changed to the platform application ID (compatible with parsing by the requester's user_id), and `Request.accept/reject` is available end-to-end
+- **WS login platform**: Standardized values (e.g., `mac` → `macos`, `web` → `Web`, new `fuchsia`)
+- **WS event extensions**: `blocked_message`, `bot_board_message_dismiss`, `invite_apply`, `live_*`, `risk_warning`, `group_live_invite_add`, generic signaling (new/bye/offer/answer/candidate/leave/keepalive)
+- **Message fields**: Incoming @ (Content `at` field), `post_image_url`, `video_duration`, `live_*`; Outgoing response includes `sequence` / `live_join_token`
+- **Standard actions**: Added `get_user_info`, `get_friend_list`, `get_group_list`, `get_group_member_info`, `set_group_name`, `upload_file`, `get_file`; `get_group_info` / `get_group_member_list` return standardized data
+- **Endpoint extensions**: Message deletion/forward/A2UI submission/image list/download records, full set of group tags, group message type restrictions/edit group info/remove bot/accept group join/command list/voice room, read status/sorting/deletion of conversations, friend do-not-disturb/delete application, online devices/offline devices/logout/personal profile/friend remark/ban appeal
+
 ## v5 Paradigm Update (4.2.0)
 
 - **BaseConverter Inheritance**; **spawn_background Task Assignment** (WS listening task)
@@ -30,55 +40,88 @@ YunhuUserAdapter is an adapter built based on the Yunhu user account protocol, w
   - Conversations: Conversation list; Messages: list / recall / button report
 - **Framework Soft Dependency**: Runtime detection of ErisPulse>=2.7.1 with prompt; outputs version logs on startup
 
-## Features Already Connected to the Platform
+## Platform Integration Feature List
 
-### Event Reception (WebSocket, protobuf encoding)
+### Event Reception (WebSocket, protobuf encoded)
 
 | WS cmd | Event | Description |
 |--------|-------|-------------|
-| `push_message` | `message` | Private chat/group chat/Bot session messages (text/HTML/Markdown/image/video/audio/file/emoji/article/sticker/button/A2UI) |
+| `push_message` | `message` | Private chat/group chat/Bot conversation messages (text/HTML/Markdown/image/video/audio/file/emoji/form/article/sticker/button/A2UI) |
+| `blocked_message` | `notice` (`yunhu_user_blocked_message`) | Push for blocked/banned messages |
 | `edit_message` | `notice` (`message_edit`) | Message edit notification |
-| `file_send_message` | `notice` (`yunhu_user_file_send`) | Super file sharing |
-| `bot_board_message` | `notice` (`yunhu_user_bot_board`) | Bot announcement board |
+| `file_send_message` | `notice` (`yunhu_user_file_send`) | Super file sharing (official FileSend structure) |
+| `bot_board_message` | `notice` (`yunhu_user_bot_board`) | Robot bulletin board (action=set) |
+| `bot_board_message_dismiss` | `notice` (`yunhu_user_bot_board`) | Robot board dismissal (action=dismiss) |
+| `invite_apply` | `notice` (`yunhu_user_invite_apply`) | Someone invites me (only status) |
+| `live_*` | `notice` (`yunhu_user_live`) | Audio/video call events |
+| `risk_warning` | `notice` (`yunhu_user_risk_warning`) | Risk warning |
+| `group_live_invite_add` | `notice` (`yunhu_user_live_invite`) | Group voice invite |
+| `new`/`bye`/`offer`/`answer`/`candidate`/`leave`/`keepalive` | `notice` (`yunhu_user_signal`) | General signaling |
 
-### Api DSL Method Mapping (YunhuHTTPClient → User API v1 endpoint)
+### API DSL Method Mapping (YunhuHTTPClient → UserAPI v1 Endpoints)
 
-| Category | Api Method | Endpoint | Description |
+| Category | API Method | Endpoint | Description |
 |----------|------------|----------|-------------|
-| Account | `get_self_info()` | `/user/info` | Logged-in user information (nickname/avatar/user_id) |
-| User | `get_user(user_id)` | `/user/get-user` | User details |
-| User | `edit_nickname(nickname)` | `/user/edit-nickname` | Change own nickname |
-| User | `edit_avatar(url)` | `/user/edit-avatar` | Change own avatar |
-| Friends | `get_friend_address_book(md5)` | `/friend/address-book-list` | Address book (cursor pagination) |
-| Friends | `get_friend_requests()` | `/friend/request-list` | Friend/group join application list |
-| Friends | `friend_apply(user_id, desc)` | `/friend/apply` | Apply to add friend |
-| Friends | `friend_agree_apply(user_id)` | `/friend/agree-apply` | Agree to friend application |
-| Friends | `friend_ignore_apply(user_id)` | `/friend/ignore-apply` | Ignore friend application |
-| Friends | `friend_delete(user_id)` | `/friend/delete-friend` | Delete friend |
-| Groups | `get_group_info(group_id)` | `/group/info` | Group information |
-| Groups | `get_group_member_list(group_id)` | `/group/list-member` | Group member list (supports keyword) |
-| Groups | `create_group(name, ...)` | `/group/create-group` | Create group |
-| Groups | `dismiss_group(group_id)` | `/group/dismiss-group` | Dismiss group |
-| Groups | `group_invite(group_id, user_ids)` | `/group/invite` | Invite into group |
-| Groups | `group_remove_member(group_id, user_id)` | `/group/remove-member` | Remove group member |
-| Groups | `group_gag_member(group_id, user_id, seconds)` | `/group/gag-member` | Mute group member (0=unmute) |
-| Groups | `get_group_bot_list(group_id)` | `/group/bot-list` | List of bots in group |
-| Conversations | `get_conversation_list(md5)` | `/conversation/list` | Conversation list (cursor pagination) |
-| Messages | `get_message_list(chat_id, chat_type, ...)` | `/msg/list-message` | Message list (various pagination variants available in HTTP client) |
-| Messages | `delete_message(msg_id, chat_id, chat_type)` | `/msg/recall-msg` | Recall message (batch recall available in HTTP client) |
-| Messages | `button_report(...)` | `/msg/button-report` | Button click report |
+| Account | `get_self_info()` | `/user/info` | Login user information (nickname/avatar/user_id) |
+| User | `get_user(user_id)` | `/user/get-user` | Detailed user information |
+| User | `edit_nickname(nickname)` | `/user/edit-nickname` | Modify own nickname |
+| User | `edit_avatar(url)` | `/user/edit-avatar` | Modify own avatar |
+| Friend | `get_friend_address_book(md5)` | `/friend/address-book-list` | Address book (cursor pagination) |
+| Friend | `get_friend_requests()` | `/friend/request-list` | Friend/group join application list |
+| Friend | `get_friend_list()` | `/friend/address-book-list` | Standard action: friend list (chat_type=1) |
+| Friend | `friend_apply(user_id, desc, chat_type=1)` | `/friend/apply` | Apply to add (chatId/chatType/remark) |
+| Friend | `friend_agree_apply(id)` / `friend_handle_apply(id, agree)` | `/friend/agree-apply` | Handle application (by application ID; compatible with user_id parsing) |
+| Friend | `friend_ignore_apply(id)` / `friend_ignore_apply_by_id(id)` | `/friend/ignore-apply` | Ignore application |
+| Friend | `friend_delete(user_id, chat_type=1)` | `/friend/delete-friend` | Delete friend/group/robot |
+| Friend | `friend_no_notify(chat_id, no_notify)` | `/friend/no-notify` | Mute notifications for conversation |
+| Friend | `friend_delete_request(id)` | `/friend/delete-request` | Delete application record |
+| Group | `get_group_info(group_id)` | `/group/info` | Group information (normalized data) |
+| Group | `get_group_list()` | `/friend/address-book-list` | Standard action: group list (chat_type=2) |
+| Group | `get_group_member_list(group_id, keywords)` | `/group/list-member` | Group member list (normalized data) |
+| Group | `get_group_member_info(group_id, user_id)` | `/group/list-member` | Standard action: single group member |
+| Group | `create_group(name, ...)` | `/group/create-group` | Create group |
+| Group | `dismiss_group(group_id)` | `/group/dismiss-group` | Dissolve group |
+| Group | `edit_group(group_id, **fields)` | `/group/edit-group` | Edit group information (overwriting) |
+| Group | `set_group_name(group_id, name)` | `/group/edit-group` | Standard action: read data then merge-write |
+| Group | `group_invite(group_id, user_ids, chat_type=1)` | `/group/invite` | Invite into group (call per member) |
+| Group | `group_remove_member(group_id, user_id)` | `/group/remove-member` | Remove group member |
+| Group | `group_gag_member(group_id, user_id, seconds)` | `/group/gag-member` | Mute group member (field `gag`) |
+| Group | `group_remove_bot(group_id, bot_id)` | `/group/remove-bot` | Remove robot from group |
+| Group | `group_agree_invite(id, agree)` | `/group/agree-invite` | Agree to join group/robot group invitation |
+| Group | `group_msg_type_limit(group_id, types)` | `/group/msg-type-limit` | Message type limit (numeric ID) |
+| Group | `get_group_instruction_list(group_id)` | `/group/instruction-list` | Group instruction list |
+| Group | `get_group_live_room(group_id)` | `/group/live-room` | Group voice room |
+| Group | `get_group_bot_list(group_id)` | `/group/bot-list` | List of robots in group |
+| Conversation | `get_conversation_list(md5)` | `/conversation/list` | Conversation list (cursor pagination) |
+| Conversation | `dismiss_conversation(chat_id)` / `sort_conversation(user_id)` / `remove_conversation(chat_id)` | `/conversation/*` | Mark as read/sort/delete |
+| Message | `get_message_list(chat_id, chat_type, ...)` | `/msg/list-message` | Message list (multiple pagination variants in HTTP client) |
+| Message | `delete_message(msg_id, chat_id, chat_type)` | `/msg/recall-msg` | Recall message (batch recall in HTTP client) |
+| Message | `msg_delete(chat_id, chat_type, msg_id)` | `/msg/delete` | Delete message (long press delete) |
+| Message | `msg_forward(msg_id, chat_type, targets)` | `/msg/msg-forward` | Forward message |
+| Message | `a2ui_form_report(...)` | `/msg/a2ui-form-report` | A2UI form submission |
+| Message | `get_pic_list(...)` | `/msg/pic-list-message-by-mid-seq` | Images within message list |
+| Message | `file_download_record(msg_id, path)` | `/msg/file-download-record` | File download record |
+| Message | `button_report(...)` | `/msg/button-report` | Button click report |
+| Group Tag | `group_tag_list/create/edit/delete/relate/relate_cancel/members` | `/group-tag/*` | Full set of group tag actions |
+| User | `get_online_devices()` / `device_offline(id)` / `logout(id)` | `/user/clients` etc. | Online devices/offline/logout |
+| User | `get_own_profile()` / `save_own_profile(**fields)` | `/user/get-user-data` etc. | Personal profile |
+| User | `save_user_remarks(...)` / `ban_appeal(...)` | `/user/save-user-remarks` etc. | Friend remarks/ban appeal |
+| File | `upload_file(*, type, name, ...)` / `get_file(file_id)` | `/misc/qiniu-*` etc. | Standard file actions (upload to Qiniu; download only via URL) |
 | Meta Actions | `get_status` / `get_version` / `get_supported_actions` | - | Runtime status/version/supported actions |
 
-### Not Yet Connected (endpoints known, full.proto messages complete, can be extended as needed)
+### Standard Actions (OneBot12)
 
-- User: Verification code login, badges, gold bean records, bind phone/email, notification settings, user data storage
-- Friends: Do not disturb (no-notify), delete request records
-- Groups: Command list, categories, recommendations, live room, edit group info/group nickname/keywords, auto-approval on group join, file limit in group, event SSE
-- Conversations: Pin/sort/delete, do not disturb
-- Messages: Forward, A2UI submission, message list image retrieval, file download records
-- Group tags: list / relate / relate-cancel / create / edit / delete / members (endpoints `/group-tag/*`)
+Implemented: `get_self_info` / `get_user_info` / `get_friend_list` / `get_group_info` / `get_group_list` / `get_group_member_info` / `get_group_member_list` / `set_group_name` / `delete_message` (requires chat_id + chat_type) / `upload_file` / `get_file` / `get_status` / `get_version` / `get_supported_actions`; `send_message` via Send DSL.
 
-> Extension method: Add methods in `YunhuHTTPClient` following existing patterns (`_proto_request` / `_json_request` generic wrapper), then expose in `Api` class. Endpoint and message definitions refer to `yhchatAPI/src/api/v1/*.md` and `yhchatAPI/src/full.proto`.
+### Not Yet Integrated (Expand as Needed)
+
+- User: SMS login, badges, gold bean records, bind phone/email, notification settings, account deactivation, recommendations/search/share
+- Group: Categories/recommendations, edit my group nickname/group password, automatic approval for group join, group file restrictions, group event SSE (HTTP client framework buffers reads, no streaming listener provided)
+- Conversation: Sticky (置顶) interface, add/remove group WebDAV mount
+- Message: Group voice/live details (live add/close/hang_up), article (community) full set
+- Client internal: coin/vip/captcha/check/mount-setting/report etc.
+
+> Extension method: Add methods in `YunhuHTTPClient` following existing patterns (`_proto_request` / `_json_request` general wrappers), then expose in `Api` class. Endpoints and message definitions refer to `yhchatAPI/src/api/v1/*.md` and `yhchatAPI/src/full.proto`.
 
 ### User API Example
 
@@ -94,18 +137,18 @@ result = await yunhu_user.Api.get_conversation_list()        # Conversation list
 await yunhu_user.Api.delete_message(msg_id, chat_id, chat_type)  # Recall message
 ```
 
-## Friend Application Handling (Added in 4.6.0)
+## Handling Friend Requests (Added in 4.6.0)
 
-Yunhu user-side WebSocket **does not push friend application events**. The adapter defaults to enabling polling to fetch application lists and synthesizes standard request events (following [Request Action Specification](../standards/request-action-spec.md)):
+The Yunhu user client WebSocket **does not push friend request events**. By default, the adapter enables polling to fetch the request list and synthesizes standard request events (following the [Request Action Specification](../standards/request-action-spec.md)):
 
 - **Account Configuration**: `poll_friend_requests = true` (default enabled), `poll_interval = 60` (polling interval in seconds, minimum 5 seconds); set to `false` to disable polling
-- **Polling Logic**: Pulls `/friend/request-list` at intervals, diffing out **new applications** and synthesizing standard request events:
+- **Polling Logic**: Pulls `/friend/request-list` at intervals, diffs out **new requests** and synthesizes standard request events:
   - `type="request"`, `detail_type="friend"`
-  - `request_id` = **applicant's user_id**
-  - `user_nickname` / `comment` from application data, original entries preserved in `yunhu_user_raw`
-- **Event Deduplication**: Processed applications will not be re-issued as events
+  - `request_id` = **Platform Request ID** (compatible with parsing by applicant's user_id)
+  - `user_id` = Applicant's user_id; `user_nickname` / `comment` comes from the application profile, original entries remain in `yunhu_user_raw`
+- **Event Deduplication**: Processed requests will not be repeatedly output as events
 
-### Approval via Module Side (Event-based)
+### Approving from Module Side (Event-based)
 
 ```python
 from ErisPulse.Core.Event import request
@@ -118,15 +161,15 @@ async def handle_friend_request(event):
     applicant = event.get("user_id")
     nickname = event.get("user_nickname", "")
     comment = event.get("comment", "")
-    print(f"Friend application: {nickname}({applicant}) with comment: {comment}")
+    print(f"Friend request: {nickname}({applicant}) Comment: {comment}")
 
-    # Approve friend application (accept = approve friend)
+    # Approve friend request (accept = approve friend)
     await event.approve()
-    # Or ignore application (reject = ignore)
+    # Or ignore request (reject = ignore)
     # await event.reject()
 ```
 
-### Direct Call via Adapter (Request DSL)
+### Directly Calling the Adapter (Request DSL)
 
 ```python
 from ErisPulse.Core import adapter
@@ -134,9 +177,9 @@ yunhu_user = adapter.get("yunhu_user")
 
 # request_id is the applicant's user_id
 await yunhu_user.Request("applicant_user_id").accept()   # accept = approve friend
-await yunhu_user.Request("applicant_user_id").reject()   # reject = ignore application
+await yunhu_user.Request("applicant_user_id").reject()   # reject = ignore request
 
-# Multi-account: specify account for approval
+# Multiple accounts: specify account for approval
 await yunhu_user.Request("applicant_user_id").Using("default").accept()
 ```
 

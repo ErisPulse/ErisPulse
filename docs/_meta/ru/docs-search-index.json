@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2223,
+  "total_keywords": 2229,
   "keywords": {
     "0 Успех (OK)": [
       {
@@ -16,14 +16,6 @@
         "line": 8,
         "level": 2,
         "title": "0. Соглашения о ключевых словах"
-      }
-    ],
-    "1. Configuration Hierarchy and Overwrite": [
-      {
-        "document": "advanced/scope.md",
-        "line": 352,
-        "level": 3,
-        "title": "1. Configuration Hierarchy and Overwrite"
       }
     ],
     "1. Базовая информация": [
@@ -48,6 +40,14 @@
         "line": 427,
         "level": 3,
         "title": "1. Защита чувствительных данных"
+      }
+    ],
+    "1. Иерархия и перекрытие конфигурации": [
+      {
+        "document": "advanced/scope.md",
+        "line": 322,
+        "level": 3,
+        "title": "1. Иерархия и перекрытие конфигурации"
       }
     ],
     "1. Использование Mixin-класса для массовой регистрации (рекомендуется)": [
@@ -427,7 +427,7 @@
     "10. Связанные документы": [
       {
         "document": "standards/event-conversion.md",
-        "line": 597,
+        "line": 596,
         "level": 2,
         "title": "10. Связанные документы"
       }
@@ -478,14 +478,6 @@
         "line": 70,
         "level": 4,
         "title": "1xxxx Ошибка запроса действия (Request Error)"
-      }
-    ],
-    "2. Module/Command Not Responding": [
-      {
-        "document": "advanced/scope.md",
-        "line": 359,
-        "level": 3,
-        "title": "2. Module/Command Not Responding"
       }
     ],
     "2. systemd (сервер Linux)": [
@@ -572,6 +564,14 @@
         "line": 467,
         "level": 3,
         "title": "2. Механизм выбора аккаунта"
+      }
+    ],
+    "2. Модуль/команда не реагирует": [
+      {
+        "document": "advanced/scope.md",
+        "line": 328,
+        "level": 3,
+        "title": "2. Модуль/команда не реагирует"
       }
     ],
     "2. Неправильный формат временной метки": [
@@ -769,7 +769,7 @@
     "2. Требования к стандартным полям": [
       {
         "document": "standards/event-conversion.md",
-        "line": 14,
+        "line": 13,
         "level": 2,
         "title": "2. Требования к стандартным полям"
       }
@@ -833,7 +833,7 @@
     "2.1 Основные поля": [
       {
         "document": "standards/event-conversion.md",
-        "line": 16,
+        "line": 15,
         "level": 3,
         "title": "2.1 Основные поля"
       }
@@ -945,7 +945,7 @@
     "2.2 Поля сообщений": [
       {
         "document": "standards/event-conversion.md",
-        "line": 38,
+        "line": 37,
         "level": 3,
         "title": "2.2 Поля сообщений"
       }
@@ -969,7 +969,7 @@
     "2.3 Поля уведомлений": [
       {
         "document": "standards/event-conversion.md",
-        "line": 47,
+        "line": 46,
         "level": 3,
         "title": "2.3 Поля уведомлений"
       }
@@ -1001,7 +1001,7 @@
     "2.4 Поля запросов": [
       {
         "document": "standards/event-conversion.md",
-        "line": 54,
+        "line": 53,
         "level": 3,
         "title": "2.4 Поля запросов"
       }
@@ -1062,14 +1062,6 @@
         "title": "3. Docker / docker-compose"
       }
     ],
-    "3. Outbound Action Rejection Troubleshooting": [
-      {
-        "document": "advanced/scope.md",
-        "line": 374,
-        "level": 3,
-        "title": "3. Outbound Action Rejection Troubleshooting"
-      }
-    ],
     "3. Адаптеры": [
       {
         "document": "getting-started/basic-concepts.md",
@@ -1108,6 +1100,14 @@
         "line": 257,
         "level": 2,
         "title": "3. Именование платформенно-специфичных методов"
+      }
+    ],
+    "3. Исходящее действие отклонено при диагностике": [
+      {
+        "document": "advanced/scope.md",
+        "line": 342,
+        "level": 3,
+        "title": "3. Исходящее действие отклонено при диагностике"
       }
     ],
     "3. Отправка в магазин модулей (ErisPulse Workbench)": [
@@ -1174,12 +1174,12 @@
         "title": "3. Понятное управление конфигурацией"
       }
     ],
-    "3. Примеры форматов событий": [
+    "3. Примеры формата событий": [
       {
         "document": "standards/event-conversion.md",
-        "line": 71,
+        "line": 70,
         "level": 2,
-        "title": "3. Примеры форматов событий"
+        "title": "3. Примеры формата событий"
       }
     ],
     "3. Процесс стандартизации (как новая возможность попадает в стандарт)": [
@@ -1321,7 +1321,7 @@
     "3.1 Сообщение (message)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 73,
+        "line": 72,
         "level": 3,
         "title": "3.1 Сообщение (message)"
       }
@@ -1377,7 +1377,7 @@
     "3.2 Уведомление (notice)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 108,
+        "line": 107,
         "level": 3,
         "title": "3.2 Уведомление (notice)"
       }
@@ -1385,7 +1385,7 @@
     "3.3 Запрос (request)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 130,
+        "line": 129,
         "level": 3,
         "title": "3.3 Запрос (request)"
       }
@@ -1478,14 +1478,6 @@
         "title": "4. PM2 (экосистема Node)"
       }
     ],
-    "4. Session Identifier Cross-Platform Isolation": [
-      {
-        "document": "advanced/scope.md",
-        "line": 385,
-        "level": 3,
-        "title": "4. Session Identifier Cross-Platform Isolation"
-      }
-    ],
     "4. Автоматическое обнаружение поля `self`": [
       {
         "document": "developer-guide/adapters/best-practices.md",
@@ -1566,6 +1558,14 @@
         "title": "4. Реализация обязательных методов"
       }
     ],
+    "4. Сессионный идентификатор изолирован по платформе": [
+      {
+        "document": "advanced/scope.md",
+        "line": 353,
+        "level": 3,
+        "title": "4. Сессионный идентификатор изолирован по платформе"
+      }
+    ],
     "4. Соглашения об именовании параметров": [
       {
         "document": "standards/send-method-spec.md",
@@ -1585,7 +1585,7 @@
     "4. Стандартные сегменты сообщений": [
       {
         "document": "standards/event-conversion.md",
-        "line": 152,
+        "line": 151,
         "level": 2,
         "title": "4. Стандартные сегменты сообщений"
       }
@@ -1662,20 +1662,20 @@
         "title": "4.1 Список методов Event"
       }
     ],
-    "4.1 Стандартные сегменты сообщений": [
+    "4.1 Стандартные сегменты": [
       {
         "document": "standards/event-conversion.md",
-        "line": 154,
+        "line": 153,
         "level": 3,
-        "title": "4.1 Стандартные сегменты сообщений"
+        "title": "4.1 Стандартные сегменты"
       }
     ],
-    "4.1.1 Сегмент кнопки/внутренней клавиатуры `keyboard` (универсальный для платформ)": [
+    "4.1.1 Сегмент кнопок/внутренней клавиатуры (обобщённый)": [
       {
         "document": "standards/event-conversion.md",
-        "line": 201,
+        "line": 200,
         "level": 3,
-        "title": "4.1.1 Сегмент кнопки/внутренней клавиатуры `keyboard` (универсальный для платформ)"
+        "title": "4.1.1 Сегмент кнопок/внутренней клавиатуры (обобщённый)"
       }
     ],
     "4.2 Использование пользовательских типов": [
@@ -1689,7 +1689,7 @@
     "4.2 Платформенные расширенные сегменты сообщений": [
       {
         "document": "standards/event-conversion.md",
-        "line": 239,
+        "line": 238,
         "level": 3,
         "title": "4.2 Платформенные расширенные сегменты сообщений"
       }
@@ -1777,7 +1777,7 @@
     "5. Обработка неизвестных событий": [
       {
         "document": "standards/event-conversion.md",
-        "line": 256,
+        "line": 255,
         "level": 2,
         "title": "5. Обработка неизвестных событий"
       }
@@ -2073,7 +2073,7 @@
     "6. Нормы именования расширений": [
       {
         "document": "standards/event-conversion.md",
-        "line": 278,
+        "line": 277,
         "level": 2,
         "title": "6. Нормы именования расширений"
       }
@@ -2134,20 +2134,20 @@
         "title": "6. Чистый Python пользовательский супервайзер"
       }
     ],
-    "6.1 Именование полей": [
-      {
-        "document": "standards/event-conversion.md",
-        "line": 284,
-        "level": 3,
-        "title": "6.1 Именование полей"
-      }
-    ],
     "6.1 Модель преобразования": [
       {
         "document": "standards/send-method-spec.md",
         "line": 311,
         "level": 3,
         "title": "6.1 Модель преобразования"
+      }
+    ],
+    "6.1 Нормы именования полей": [
+      {
+        "document": "standards/event-conversion.md",
+        "line": 283,
+        "level": 3,
+        "title": "6.1 Нормы именования полей"
       }
     ],
     "6.1 Отправка сообщения": [
@@ -2158,12 +2158,12 @@
         "title": "6.1 Отправка сообщения"
       }
     ],
-    "6.2 Именование типа сегментов сообщений": [
+    "6.2 Нормы именования типа сегментов сообщений": [
       {
         "document": "standards/event-conversion.md",
-        "line": 303,
+        "line": 302,
         "level": 3,
-        "title": "6.2 Именование типа сегментов сообщений"
+        "title": "6.2 Нормы именования типа сегментов сообщений"
       }
     ],
     "6.2 Ответ на событие": [
@@ -2182,12 +2182,12 @@
         "title": "6.2 Спецификация реализации `Raw_ob12`"
       }
     ],
-    "6.3 Именование полей исходных данных": [
+    "6.3 Нормы именования полей исходных данных": [
       {
         "document": "standards/event-conversion.md",
-        "line": 309,
+        "line": 308,
         "level": 3,
-        "title": "6.3 Именование полей исходных данных"
+        "title": "6.3 Нормы именования полей исходных данных"
       }
     ],
     "6.3 Обработка команд": [
@@ -2230,12 +2230,12 @@
         "title": "6.3.3 Обработка составных сегментов сообщений"
       }
     ],
-    "6.4 Примеры платформенных специфичных полей": [
+    "6.4 Примеры платформенных полей": [
       {
         "document": "standards/event-conversion.md",
-        "line": 323,
+        "line": 322,
         "level": 3,
-        "title": "6.4 Примеры платформенных специфичных полей"
+        "title": "6.4 Примеры платформенных полей"
       }
     ],
     "6.4 Связь `Raw_ob12` со стандартными методами": [
@@ -2249,7 +2249,7 @@
     "6.5 Вложенные расширенные поля": [
       {
         "document": "standards/event-conversion.md",
-        "line": 340,
+        "line": 339,
         "level": 3,
         "title": "6.5 Вложенные расширенные поля"
       }
@@ -2262,12 +2262,12 @@
         "title": "6.5 Пример реализации"
       }
     ],
-    "6.6 Расширенные поля `self`": [
+    "6.6 Расширенные поля объекта `self`": [
       {
         "document": "standards/event-conversion.md",
-        "line": 363,
+        "line": 362,
         "level": 3,
-        "title": "6.6 Расширенные поля `self`"
+        "title": "6.6 Расширенные поля объекта `self`"
       }
     ],
     "7. Обнаружение методов": [
@@ -2294,12 +2294,12 @@
         "title": "7. Расширение кодов ошибок"
       }
     ],
-    "7. Расширенные типы сессий": [
+    "7. Расширение типов сессии": [
       {
         "document": "standards/event-conversion.md",
-        "line": 379,
+        "line": 378,
         "level": 2,
-        "title": "7. Расширенные типы сессий"
+        "title": "7. Расширение типов сессии"
       }
     ],
     "7. Реализация класса Request (операции запроса)": [
@@ -2393,7 +2393,7 @@
     "8. Руководство для разработчиков модулей": [
       {
         "document": "standards/event-conversion.md",
-        "line": 415,
+        "line": 414,
         "level": 2,
         "title": "8. Руководство для разработчиков модулей"
       }
@@ -2431,7 +2431,7 @@
     "8.1 Доступ к расширенным полям": [
       {
         "document": "standards/event-conversion.md",
-        "line": 417,
+        "line": 416,
         "level": 3,
         "title": "8.1 Доступ к расширенным полям"
       }
@@ -2439,23 +2439,23 @@
     "8.2 Обработка расширенных сегментов сообщений": [
       {
         "document": "standards/event-conversion.md",
-        "line": 446,
+        "line": 445,
         "level": 3,
         "title": "8.2 Обработка расширенных сегментов сообщений"
       }
     ],
-    "8.3 Наилучшие практики": [
+    "8.3 Лучшие практики": [
       {
         "document": "standards/event-conversion.md",
-        "line": 467,
+        "line": 466,
         "level": 3,
-        "title": "8.3 Наилучшие практики"
+        "title": "8.3 Лучшие практики"
       }
     ],
     "8.4 Обработка запросов": [
       {
         "document": "standards/event-conversion.md",
-        "line": 483,
+        "line": 482,
         "level": 3,
         "title": "8.4 Обработка запросов"
       }
@@ -2463,7 +2463,7 @@
     "9. Вывод типа сессии для событий notice / request": [
       {
         "document": "standards/event-conversion.md",
-        "line": 530,
+        "line": 529,
         "level": 2,
         "title": "9. Вывод типа сессии для событий notice / request"
       }
@@ -2500,18 +2500,18 @@
         "title": "9. Связанные документы"
       }
     ],
-    "9.1 Проблемный контекст": [
+    "9.1 Проблема": [
       {
         "document": "standards/event-conversion.md",
-        "line": 532,
+        "line": 531,
         "level": 3,
-        "title": "9.1 Проблемный контекст"
+        "title": "9.1 Проблема"
       }
     ],
     "9.2 Правила вывода": [
       {
         "document": "standards/event-conversion.md",
-        "line": 547,
+        "line": 546,
         "level": 3,
         "title": "9.2 Правила вывода"
       }
@@ -2519,7 +2519,7 @@
     "9.3 Вывод цели `event.reply()`": [
       {
         "document": "standards/event-conversion.md",
-        "line": 560,
+        "line": 559,
         "level": 3,
         "title": "9.3 Вывод цели `event.reply()`"
       }
@@ -2527,7 +2527,7 @@
     "9.4 Рекомендации для разработчиков адаптеров": [
       {
         "document": "standards/event-conversion.md",
-        "line": 582,
+        "line": 581,
         "level": 3,
         "title": "9.4 Рекомендации для разработчиков адаптеров"
       }
@@ -2546,6 +2546,14 @@
         "line": 614,
         "level": 4,
         "title": "API SseEmitter"
+      }
+    ],
+    "API во время выполнения": [
+      {
+        "document": "advanced/scope.md",
+        "line": 192,
+        "level": 2,
+        "title": "API во время выполнения"
       }
     ],
     "API для переопределения во время выполнения": [
@@ -2596,6 +2604,14 @@
         "title": "API системы событий"
       }
     ],
+    "API топологии": [
+      {
+        "document": "advanced/scope.md",
+        "line": 357,
+        "level": 2,
+        "title": "API топологии"
+      }
+    ],
     "API чтения и удаления конфигурации": [
       {
         "document": "user-guide/configuration.md",
@@ -2626,14 +2642,6 @@
         "line": 49,
         "level": 2,
         "title": "AdapterManager (менеджер адаптеров)"
-      }
-    ],
-    "Advanced: Dictionary-style Dot-separated Path Fallback": [
-      {
-        "document": "advanced/scope.md",
-        "line": 298,
-        "level": 3,
-        "title": "Advanced: Dictionary-style Dot-separated Path Fallback"
       }
     ],
     "Allons": [
@@ -2684,22 +2692,6 @@
         "title": "BaseI18n / I18nKey (декларативные ключи перевода)"
       }
     ],
-    "Binding Inheritance (merge)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 131,
-        "level": 3,
-        "title": "Binding Inheritance (merge)"
-      }
-    ],
-    "Cache and Hot Update": [
-      {
-        "document": "advanced/scope.md",
-        "line": 337,
-        "level": 2,
-        "title": "Cache and Hot Update"
-      }
-    ],
     "Client (Сетевой клиент)": [
       {
         "document": "getting-started/basic-concepts.md",
@@ -2708,36 +2700,12 @@
         "title": "Client (Сетевой клиент)"
       }
     ],
-    "Common Issues and Notes": [
-      {
-        "document": "advanced/scope.md",
-        "line": 350,
-        "level": 2,
-        "title": "Common Issues and Notes"
-      }
-    ],
     "Config (Конфигурация)": [
       {
         "document": "getting-started/basic-concepts.md",
         "line": 211,
         "level": 3,
         "title": "Config (Конфигурация)"
-      }
-    ],
-    "Configuration File": [
-      {
-        "document": "advanced/scope.md",
-        "line": 63,
-        "level": 2,
-        "title": "Configuration File"
-      }
-    ],
-    "Configuration Format Validation": [
-      {
-        "document": "advanced/scope.md",
-        "line": 345,
-        "level": 2,
-        "title": "Configuration Format Validation"
       }
     ],
     "Conversation: многоходовой диалог": [
@@ -2778,22 +2746,6 @@
         "line": 290,
         "level": 2,
         "title": "DSL-интерфейс для отправки сообщений"
-      }
-    ],
-    "Decision (Three Questions)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 226,
-        "level": 3,
-        "title": "Decision (Three Questions)"
-      }
-    ],
-    "Decision Semantics": [
-      {
-        "document": "advanced/scope.md",
-        "line": 192,
-        "level": 3,
-        "title": "Decision Semantics"
       }
     ],
     "Discord": [
@@ -2948,22 +2900,6 @@
         "title": "Gateway Intents"
       }
     ],
-    "General": [
-      {
-        "document": "advanced/scope.md",
-        "line": 286,
-        "level": 3,
-        "title": "General"
-      }
-    ],
-    "Global Fallback: `default_allow`": [
-      {
-        "document": "advanced/scope.md",
-        "line": 48,
-        "level": 2,
-        "title": "Global Fallback: `default_allow`"
-      }
-    ],
     "HTTP-декораторы": [
       {
         "document": "advanced/router.md",
@@ -3023,7 +2959,7 @@
     "ID бота в событиях": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 752,
+        "line": 797,
         "level": 3,
         "title": "ID бота в событиях"
       }
@@ -3034,14 +2970,6 @@
         "line": 147,
         "level": 3,
         "title": "Interaction — `Core/Event/interaction.py`"
-      }
-    ],
-    "Interception Observability: `scope.blocked` Event": [
-      {
-        "document": "advanced/scope.md",
-        "line": 314,
-        "level": 2,
-        "title": "Interception Observability: `scope.blocked` Event"
       }
     ],
     "Kook": [
@@ -3090,14 +3018,6 @@
         "line": 163,
         "level": 3,
         "title": "Markdown / Ark / Embed / Keyboard"
-      }
-    ],
-    "Matching Entry Syntax (Unified Across All Systems)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 35,
-        "level": 2,
-        "title": "Matching Entry Syntax (Unified Across All Systems)"
       }
     ],
     "MessageBuilder подробно": [
@@ -3268,14 +3188,6 @@
         "title": "RPC: module.call"
       }
     ],
-    "Related Documents": [
-      {
-        "document": "advanced/scope.md",
-        "line": 427,
-        "level": 2,
-        "title": "Related Documents"
-      }
-    ],
     "Reply 方法": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
@@ -3290,22 +3202,6 @@
         "line": 253,
         "level": 3,
         "title": "Router (Маршрутизация)"
-      }
-    ],
-    "Rule Form (Inline Table)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 173,
-        "level": 3,
-        "title": "Rule Form (Inline Table)"
-      }
-    ],
-    "Runtime API": [
-      {
-        "document": "advanced/scope.md",
-        "line": 216,
-        "level": 2,
-        "title": "Runtime API"
       }
     ],
     "SDK отладка": [
@@ -3346,14 +3242,6 @@
         "line": 48,
         "level": 3,
         "title": "SQLite (`ErisPulse.storage.sqlite`)"
-      }
-    ],
-    "Scope": [
-      {
-        "document": "advanced/scope.md",
-        "line": 1,
-        "level": 1,
-        "title": "Scope"
       }
     ],
     "Send наследует BaseAdapter.Send": [
@@ -3434,14 +3322,6 @@
         "line": 62,
         "level": 2,
         "title": "TestBot API"
-      }
-    ],
-    "Topology Tree API": [
-      {
-        "document": "advanced/scope.md",
-        "line": 389,
-        "level": 2,
-        "title": "Topology Tree API"
       }
     ],
     "UI-метаданные (подтаблица `metadata[\"ui\"]`)": [
@@ -4195,7 +4075,7 @@
     "detail_type, поддерживаемые OneBot12": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 336,
+        "line": 379,
         "level": 3,
         "title": "detail_type, поддерживаемые OneBot12"
       }
@@ -4661,7 +4541,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 170,
+        "line": 213,
         "level": 3,
         "title": "Аккаунты и несколько аккаунтов"
       }
@@ -5341,13 +5221,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 406,
+        "line": 444,
         "level": 2,
         "title": "Возвращаемые значения методов отправки"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 287,
+        "line": 330,
         "level": 2,
         "title": "Возвращаемые значения методов отправки"
       }
@@ -5563,7 +5443,7 @@
     "Вызовы API": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 719,
+        "line": 762,
         "level": 2,
         "title": "Вызовы API"
       }
@@ -6368,14 +6248,6 @@
         "title": "Документация по функциям Telegram"
       }
     ],
-    "Документация по функциям Yunhu Platform": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 1,
-        "level": 1,
-        "title": "Документация по функциям Yunhu Platform"
-      }
-    ],
     "Документация по функциям платформы Bilibili": [
       {
         "document": "platform-guide/bilibili.md",
@@ -6438,6 +6310,14 @@
         "line": 1,
         "level": 1,
         "title": "Документация по функциям платформы SnowLuma"
+      }
+    ],
+    "Документация по функциям платформы Yunhu": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 1,
+        "level": 1,
+        "title": "Документация по функциям платформы Yunhu"
       }
     ],
     "Документы с материалами": [
@@ -6646,14 +6526,6 @@
         "title": "Единый вход для получения модуля"
       }
     ],
-    "Ещё не интегрировано (эндпоинты известны, сообщения full.proto полностью описаны, можно расширять по мере необходимости)": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 72,
-        "level": 3,
-        "title": "Ещё не интегрировано (эндпоинты известны, сообщения full.proto полностью описаны, можно расширять по мере необходимости)"
-      }
-    ],
     "Жизненные циклы событий": [
       {
         "document": "api-reference/adapter-system.md",
@@ -6794,12 +6666,12 @@
         "title": "Заметки о расхождениях подписей"
       }
     ],
-    "Замкнутый цикл аккаунтов и многоаккаунтность": [
+    "Замкнутый цикл аккаунтов и нескольких аккаунтов": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 65,
+        "line": 79,
         "level": 3,
-        "title": "Замкнутый цикл аккаунтов и многоаккаунтность"
+        "title": "Замкнутый цикл аккаунтов и нескольких аккаунтов"
       }
     ],
     "Запись в лог": [
@@ -6993,7 +6865,7 @@
     "Идентификация аккаунта в событиях": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 669,
+        "line": 712,
         "level": 3,
         "title": "Идентификация аккаунта в событиях"
       }
@@ -7028,6 +6900,14 @@
         "line": 163,
         "level": 3,
         "title": "Изменение конфигурации"
+      }
+    ],
+    "Изменение структуры ответа": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 97,
+        "level": 3,
+        "title": "Изменение структуры ответа"
       }
     ],
     "Изменение структуры таблицы": [
@@ -7252,6 +7132,12 @@
         "line": 609,
         "level": 2,
         "title": "Интерфейс управления"
+      },
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 834,
+        "level": 3,
+        "title": "Интерфейс управления"
       }
     ],
     "Интерфейсы для модулей": [
@@ -7264,14 +7150,8 @@
     ],
     "Интерфейсы управления": [
       {
-        "document": "platform-guide/yunhu.md",
-        "line": 789,
-        "level": 3,
-        "title": "Интерфейсы управления"
-      },
-      {
         "document": "platform-guide/yunhu_user.md",
-        "line": 701,
+        "line": 744,
         "level": 3,
         "title": "Интерфейсы управления"
       }
@@ -7279,7 +7159,7 @@
     "Информация в журнале": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 691,
+        "line": 734,
         "level": 3,
         "title": "Информация в журнале"
       }
@@ -7368,6 +7248,12 @@
         "line": 7,
         "level": 2,
         "title": "Информация о документации"
+      },
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 7,
+        "level": 2,
+        "title": "Информация о документации"
       }
     ],
     "Информация о документе": [
@@ -7415,12 +7301,6 @@
       },
       {
         "document": "platform-guide/wecom.md",
-        "line": 7,
-        "level": 2,
-        "title": "Информация о документе"
-      },
-      {
-        "document": "platform-guide/yunhu_user.md",
         "line": 7,
         "level": 2,
         "title": "Информация о документе"
@@ -7501,17 +7381,9 @@
     "Использование Send DSL для указания бота": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 730,
+        "line": 775,
         "level": 3,
         "title": "Использование Send DSL для указания бота"
-      }
-    ],
-    "Использование event.reply() для автоматического ответа (будет выбран правильный способ отправки в зависимости от платформы)": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 517,
-        "level": 1,
-        "title": "Использование event.reply() для автоматического ответа (будет выбран правильный способ отправки в зависимости от платформы)"
       }
     ],
     "Использование i18n в модулях": [
@@ -7658,6 +7530,14 @@
         "title": "Использование транзакций"
       }
     ],
+    "Используйте event.reply() для автоматической отправки ответа (платформа автоматически выберет правильный способ отправки)": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 562,
+        "level": 1,
+        "title": "Используйте event.reply() для автоматической отправки ответа (платформа автоматически выберет правильный способ отправки)"
+      }
+    ],
     "Исправление маршрутизации аккаунта Api.Using() (0.3.1)": [
       {
         "document": "platform-guide/bilibili.md",
@@ -7685,7 +7565,7 @@
     "Исправления полей событий": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 163,
+        "line": 206,
         "level": 3,
         "title": "Исправления полей событий"
       }
@@ -7825,7 +7705,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 306,
+        "line": 349,
         "level": 3,
         "title": "Ключевые отличия"
       }
@@ -8126,14 +8006,6 @@
         "title": "Конфигурация (`[ErisPulse.records]`)"
       }
     ],
-    "Конфигурация Multi-Bot": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 697,
-        "level": 2,
-        "title": "Конфигурация Multi-Bot"
-      }
-    ],
     "Конфигурация pyproject.toml": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -8277,9 +8149,17 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 599,
+        "line": 642,
         "level": 2,
         "title": "Конфигурация нескольких аккаунтов"
+      }
+    ],
+    "Конфигурация нескольких ботов": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 742,
+        "level": 2,
+        "title": "Конфигурация нескольких ботов"
       }
     ],
     "Конфигурация области действия (scope)": [
@@ -8444,6 +8324,14 @@
         "title": "Критические изменения внутри серии 2.5.x"
       }
     ],
+    "Кэш и горячая перезагрузка": [
+      {
+        "document": "advanced/scope.md",
+        "line": 310,
+        "level": 2,
+        "title": "Кэш и горячая перезагрузка"
+      }
+    ],
     "Легенда": [
       {
         "document": "standards/action-coverage.md",
@@ -8463,7 +8351,7 @@
     "Логи": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 780,
+        "line": 825,
         "level": 3,
         "title": "Логи"
       }
@@ -8632,12 +8520,12 @@
         "title": "Мгновенная передача / Коллекция эмодзи / Низкоуровневые каналы"
       }
     ],
-    "Медиа сообщения и защита от кражи (4.6.3)": [
+    "Медиа-сообщения и защита от кражи (4.6.3)": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 357,
+        "line": 392,
         "level": 4,
-        "title": "Медиа сообщения и защита от кражи (4.6.3)"
+        "title": "Медиа-сообщения и защита от кражи (4.6.3)"
       }
     ],
     "Международная локализация": [
@@ -8895,7 +8783,7 @@
     "Методы получения сообщений": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 157,
+        "line": 171,
         "level": 3,
         "title": "Методы получения сообщений"
       }
@@ -8946,18 +8834,16 @@
         "title": "Методы уведомлений"
       }
     ],
-    "Методы управления группами": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 137,
-        "level": 3,
-        "title": "Методы управления группами"
-      }
-    ],
     "Методы управления группой": [
       {
         "document": "platform-guide/snowluma.md",
         "line": 162,
+        "level": 3,
+        "title": "Методы управления группой"
+      },
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 151,
         "level": 3,
         "title": "Методы управления группой"
       }
@@ -9360,6 +9246,14 @@
         "title": "Мягкое понижение при сбоях"
       }
     ],
+    "Наблюдаемость блокировок: событие `scope.blocked`": [
+      {
+        "document": "advanced/scope.md",
+        "line": 288,
+        "level": 2,
+        "title": "Наблюдаемость блокировок: событие `scope.blocked`"
+      }
+    ],
     "Наблюдение за слушателями (has_handlers)": [
       {
         "document": "advanced/lifecycle.md",
@@ -9414,6 +9308,14 @@
         "line": 684,
         "level": 3,
         "title": "Наследование"
+      }
+    ],
+    "Наследование привязки (merge)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 114,
+        "level": 3,
+        "title": "Наследование привязки (merge)"
       }
     ],
     "Настраиваемые заголовки по умолчанию": [
@@ -9484,6 +9386,28 @@
         "line": 167,
         "level": 3,
         "title": "Не поддерживаемые стандартные действия"
+      },
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 407,
+        "level": 3,
+        "title": "Не поддерживаемые стандартные действия"
+      }
+    ],
+    "Не реализовано (дополнение по необходимости)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 116,
+        "level": 3,
+        "title": "Не реализовано (дополнение по необходимости)"
+      }
+    ],
+    "Невозможные события больше не игнорируются": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 115,
+        "level": 3,
+        "title": "Невозможные события больше не игнорируются"
       }
     ],
     "Независимый Renderer": [
@@ -9502,14 +9426,6 @@
         "title": "Незаметные синтаксические улучшения"
       }
     ],
-    "Неизвестные события больше не игнорируются": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 101,
-        "level": 3,
-        "title": "Неизвестные события больше не игнорируются"
-      }
-    ],
     "Немедленная загрузка": [
       {
         "document": "developer-guide/modules/core-concepts.md",
@@ -9522,12 +9438,6 @@
       {
         "document": "platform-guide/minecraft.md",
         "line": 195,
-        "level": 3,
-        "title": "Неподдерживаемые стандартные действия"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 372,
         "level": 3,
         "title": "Неподдерживаемые стандартные действия"
       }
@@ -9752,6 +9662,14 @@
         "title": "Обзор функций"
       }
     ],
+    "Область видимости (scope)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 1,
+        "level": 1,
+        "title": "Область видимости (scope)"
+      }
+    ],
     "Область просмотра и форматы вывода": [
       {
         "document": "ecosystem/takumi.md",
@@ -9792,20 +9710,20 @@
         "title": "Обновление до v5 (4.2.0)"
       }
     ],
-    "Обновление до парадигмы v5 (4.4.0)": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 21,
-        "level": 2,
-        "title": "Обновление до парадигмы v5 (4.4.0)"
-      }
-    ],
     "Обновление до парадигмы v5 (начиная с 4.3.0)": [
       {
         "document": "platform-guide/onebot11.md",
         "line": 21,
         "level": 2,
         "title": "Обновление до парадигмы v5 (начиная с 4.3.0)"
+      }
+    ],
+    "Обновление до стандарта v5 (4.4.0)": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 21,
+        "level": 2,
+        "title": "Обновление до стандарта v5 (4.4.0)"
       }
     ],
     "Обновление до формата v5 (4.2.0)": [
@@ -9838,6 +9756,14 @@
         "line": 144,
         "level": 2,
         "title": "Обновление опубликованного модуля"
+      }
+    ],
+    "Обновление официального API до v4.7.0": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 61,
+        "level": 2,
+        "title": "Обновление официального API до v4.7.0"
       }
     ],
     "Обновление парадигмы v5 (1.1.0)": [
@@ -9889,7 +9815,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 23,
+        "line": 33,
         "level": 2,
         "title": "Обновление парадигмы v5 (4.2.0)"
       }
@@ -9900,6 +9826,14 @@
         "line": 21,
         "level": 2,
         "title": "Обновление парадигмы v5 (4.3.0)"
+      }
+    ],
+    "Обновление протокола и контракта v4.7.0": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 23,
+        "level": 2,
+        "title": "Обновление протокола и контракта v4.7.0"
       }
     ],
     "Обработка групповых сообщений": [
@@ -9926,20 +9860,20 @@
         "title": "Обработка запросов и событий (начиная с 0.3.3)"
       }
     ],
+    "Обработка запросов на добавление в друзья (добавлено в 4.6.0)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 140,
+        "level": 2,
+        "title": "Обработка запросов на добавление в друзья (добавлено в 4.6.0)"
+      }
+    ],
     "Обработка заявок в друзья": [
       {
         "document": "platform-guide/oopz.md",
         "line": 105,
         "level": 2,
         "title": "Обработка заявок в друзья"
-      }
-    ],
-    "Обработка заявок в друзья (добавлено в 4.6.0)": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 97,
-        "level": 2,
-        "title": "Обработка заявок в друзья (добавлено в 4.6.0)"
       }
     ],
     "Обработка изменений участников": [
@@ -9953,7 +9887,7 @@
     "Обработка изменения настроек бота": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 530,
+        "line": 575,
         "level": 1,
         "title": "Обработка изменения настроек бота"
       }
@@ -9999,7 +9933,7 @@
     "Обработка медиафайлов": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 204,
+        "line": 247,
         "level": 3,
         "title": "Обработка медиафайлов"
       }
@@ -10199,7 +10133,7 @@
     "Обработка события быстрого меню": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 525,
+        "line": 570,
         "level": 1,
         "title": "Обработка события быстрого меню"
       }
@@ -10207,7 +10141,7 @@
     "Обработка события кнопки A2UI": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 535,
+        "line": 580,
         "level": 1,
         "title": "Обработка события кнопки A2UI"
       }
@@ -10308,6 +10242,14 @@
         "title": "Общая схема запуска"
       }
     ],
+    "Общее": [
+      {
+        "document": "advanced/scope.md",
+        "line": 261,
+        "level": 3,
+        "title": "Общее"
+      }
+    ],
     "Общие интерфейсы": [
       {
         "document": "platform-guide/README.md",
@@ -10380,6 +10322,14 @@
         "title": "Общий метод request"
       }
     ],
+    "Общий обходной путь: `default_allow`": [
+      {
+        "document": "advanced/scope.md",
+        "line": 45,
+        "level": 2,
+        "title": "Общий обходной путь: `default_allow`"
+      }
+    ],
     "Объединённая пересылка": [
       {
         "document": "platform-guide/snowluma.md",
@@ -10434,6 +10384,14 @@
         "title": "Объявление возможностей"
       }
     ],
+    "Объявление действий (get_supported_actions)": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 381,
+        "level": 4,
+        "title": "Объявление действий (get_supported_actions)"
+      }
+    ],
     "Объявление зависимостей драйвера": [
       {
         "document": "developer-guide/drivers/getting-started.md",
@@ -10467,7 +10425,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 643,
+        "line": 688,
         "level": 2,
         "title": "Объяснение расширенных полей"
       }
@@ -10572,14 +10530,6 @@
         "line": 94,
         "level": 3,
         "title": "Одноразовая регистрация (once)"
-      }
-    ],
-    "Одобрение на стороне модуля (через события)": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 108,
-        "level": 3,
-        "title": "Одобрение на стороне модуля (через события)"
       }
     ],
     "Одобрение/отклонение запроса (approve / reject)": [
@@ -10775,13 +10725,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 699,
+        "line": 744,
         "level": 3,
         "title": "Описание конфигурации"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 601,
+        "line": 644,
         "level": 3,
         "title": "Описание конфигурации"
       }
@@ -10819,7 +10769,7 @@
     "Описание параметра кнопок": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 216,
+        "line": 259,
         "level": 3,
         "title": "Описание параметра кнопок"
       }
@@ -10881,7 +10831,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 509,
+        "line": 552,
         "level": 2,
         "title": "Описание расширенных полей"
       }
@@ -11413,7 +11363,7 @@
     "Основные различия": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 427,
+        "line": 465,
         "level": 3,
         "title": "Основные различия"
       }
@@ -11445,7 +11395,7 @@
     "Особые типы сегментов сообщений": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 518,
+        "line": 561,
         "level": 3,
         "title": "Особые типы сегментов сообщений"
       }
@@ -11453,7 +11403,7 @@
     "Особые типы событий": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 302,
+        "line": 345,
         "level": 2,
         "title": "Особые типы событий"
       }
@@ -11617,7 +11567,7 @@
     "Отправка A2UI сообщения": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 572,
+        "line": 617,
         "level": 1,
         "title": "Отправка A2UI сообщения"
       }
@@ -11819,17 +11769,17 @@
     "Отправка сообщения с кнопками в группу": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 558,
+        "line": 603,
         "level": 1,
         "title": "Отправка сообщения с кнопками в группу"
       }
     ],
-    "Отправка сообщения с кнопками в личный чат": [
+    "Отправка сообщения с кнопками в личную переписку": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 561,
+        "line": 606,
         "level": 1,
-        "title": "Отправка сообщения с кнопками в личный чат"
+        "title": "Отправка сообщения с кнопками в личную переписку"
       }
     ],
     "Отправка стандартных сегментов OneBot12": [
@@ -11995,7 +11945,7 @@
     "Параметры кнопок": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 194,
+        "line": 208,
         "level": 3,
         "title": "Параметры кнопок"
       }
@@ -12234,20 +12184,14 @@
         "line": 174,
         "level": 3,
         "title": "Платформенные расширенные действия"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 379,
-        "level": 3,
-        "title": "Платформенные расширенные действия"
       }
     ],
-    "Платформенные расширенные действия (call / Api методы)": [
+    "Платформенные расширенные действия (методы call / Api)": [
       {
         "document": "platform-guide/yunhu.md",
         "line": 31,
         "level": 3,
-        "title": "Платформенные расширенные действия (call / Api методы)"
+        "title": "Платформенные расширенные действия (методы call / Api)"
       }
     ],
     "Платформенные расширенные поля": [
@@ -12389,7 +12333,7 @@
     "Поддерживаемые исходные типы событий": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 325,
+        "line": 368,
         "level": 3,
         "title": "Поддерживаемые исходные типы событий"
       }
@@ -12423,7 +12367,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 346,
+        "line": 364,
         "level": 3,
         "title": "Поддерживаемые стандартные действия"
       }
@@ -12511,13 +12455,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 111,
+        "line": 125,
         "level": 2,
         "title": "Поддерживаемые типы отправки сообщений"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 178,
+        "line": 221,
         "level": 2,
         "title": "Поддерживаемые типы отправки сообщений"
       }
@@ -12555,7 +12499,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 303,
+        "line": 317,
         "level": 3,
         "title": "Поддержка OneBot12 сообщений"
       }
@@ -12613,7 +12557,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 266,
+        "line": 309,
         "level": 3,
         "title": "Поддержка сообщений OneBot12"
       }
@@ -13380,6 +13324,14 @@
         "title": "Приглашения в комнаты"
       }
     ],
+    "Прием событий (WebSocket, protobuf-кодировка)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 45,
+        "level": 3,
+        "title": "Прием событий (WebSocket, protobuf-кодировка)"
+      }
+    ],
     "Пример Jinja-шаблона": [
       {
         "document": "ecosystem/takumi.md",
@@ -13516,14 +13468,6 @@
         "title": "Пример полей события"
       }
     ],
-    "Пример пользовательских API": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 83,
-        "level": 3,
-        "title": "Пример пользовательских API"
-      }
-    ],
     "Пример преобразования сообщений с мультимедиа": [
       {
         "document": "developer-guide/adapters/converter.md",
@@ -13543,7 +13487,7 @@
     "Пример события доски объявлений бота": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 415,
+        "line": 458,
         "level": 3,
         "title": "Пример события доски объявлений бота"
       }
@@ -13551,7 +13495,7 @@
     "Пример события сообщения": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 344,
+        "line": 387,
         "level": 3,
         "title": "Пример события сообщения"
       }
@@ -13559,7 +13503,7 @@
     "Пример события супер-передачи файлов": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 391,
+        "line": 434,
         "level": 3,
         "title": "Пример события супер-передачи файлов"
       }
@@ -13575,7 +13519,7 @@
     "Пример уведомления о редактировании сообщения": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 370,
+        "line": 413,
         "level": 3,
         "title": "Пример уведомления о редактировании сообщения"
       }
@@ -13600,6 +13544,14 @@
         "line": 361,
         "level": 3,
         "title": "Примеры"
+      }
+    ],
+    "Примеры UserAPI": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 126,
+        "level": 3,
+        "title": "Примеры UserAPI"
       }
     ],
     "Примеры интерактивных методов": [
@@ -13647,7 +13599,7 @@
     "Примеры обработки событий": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 441,
+        "line": 484,
         "level": 3,
         "title": "Примеры обработки событий"
       }
@@ -13663,7 +13615,7 @@
     "Примеры получения сообщений": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 284,
+        "line": 298,
         "level": 3,
         "title": "Примеры получения сообщений"
       }
@@ -13717,7 +13669,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 444,
+        "line": 486,
         "level": 3,
         "title": "Примеры специальных полей"
       }
@@ -13730,12 +13682,12 @@
         "title": "Примеры стандартных действий API"
       }
     ],
-    "Примеры управления группами": [
+    "Примеры управления группой": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 241,
+        "line": 255,
         "level": 3,
-        "title": "Примеры управления группами"
+        "title": "Примеры управления группой"
       }
     ],
     "Примеры цепочечного вызова": [
@@ -13747,7 +13699,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 228,
+        "line": 242,
         "level": 3,
         "title": "Примеры цепочечного вызова"
       }
@@ -13781,7 +13733,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 250,
+        "line": 293,
         "level": 3,
         "title": "Примеры цепочных вызовов"
       }
@@ -13942,12 +13894,12 @@
         "title": "Приоритет совместимости"
       }
     ],
-    "Приём событий (WebSocket, кодирование protobuf)": [
+    "Проверка (три вопроса)": [
       {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 35,
+        "document": "advanced/scope.md",
+        "line": 202,
         "level": 3,
-        "title": "Приём событий (WebSocket, кодирование protobuf)"
+        "title": "Проверка (три вопроса)"
       }
     ],
     "Проверка в группе": [
@@ -14066,12 +14018,20 @@
         "title": "Проверка установки"
       }
     ],
-    "Проверка, является ли событие нажатием кнопки": [
+    "Проверка формата конфигурации": [
+      {
+        "document": "advanced/scope.md",
+        "line": 316,
+        "level": 2,
+        "title": "Проверка формата конфигурации"
+      }
+    ],
+    "Проверка, является ли событие кликом кнопки": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 509,
+        "line": 554,
         "level": 1,
-        "title": "Проверка, является ли событие нажатием кнопки"
+        "title": "Проверка, является ли событие кликом кнопки"
       }
     ],
     "Проверочный список перед публикацией": [
@@ -14336,12 +14296,12 @@
         "title": "Прочее"
       }
     ],
-    "Прямой вызов адаптера (Request DSL)": [
+    "Прямое обращение к адаптеру (DSL запросов)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 129,
+        "line": 172,
         "level": 3,
-        "title": "Прямой вызов адаптера (Request DSL)"
+        "title": "Прямое обращение к адаптеру (DSL запросов)"
       }
     ],
     "Прямой доступ к вложениям и действия с файлами": [
@@ -14632,6 +14592,14 @@
         "title": "Расширения QQ Пространства"
       }
     ],
+    "Расширения методов Event Mixin": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 651,
+        "level": 2,
+        "title": "Расширения методов Event Mixin"
+      }
+    ],
     "Расширения протокола OB11 (общие для NapCat/go-cqhttp/SnowLuma)": [
       {
         "document": "platform-guide/onebot11.md",
@@ -14700,12 +14668,6 @@
         "line": 297,
         "level": 2,
         "title": "Расширенные методы Event Mixin"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 606,
-        "level": 2,
-        "title": "Расширенные методы Event Mixin"
       }
     ],
     "Расширенные методы событий": [
@@ -14726,6 +14688,14 @@
         "line": 124,
         "level": 2,
         "title": "Расширенные методы событий"
+      }
+    ],
+    "Расширенные платформенные действия": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 417,
+        "level": 3,
+        "title": "Расширенные платформенные действия"
       }
     ],
     "Расширенные поля": [
@@ -14788,6 +14758,14 @@
         "line": 1,
         "level": 1,
         "title": "Расширенные темы"
+      }
+    ],
+    "Расширенный: словарный обходной путь с точечным путем": [
+      {
+        "document": "advanced/scope.md",
+        "line": 273,
+        "level": 3,
+        "title": "Расширенный: словарный обходной путь с точечным путем"
       }
     ],
     "Реализация SendDSL": [
@@ -15442,6 +15420,12 @@
         "title": "Связанные документы"
       },
       {
+        "document": "advanced/scope.md",
+        "line": 394,
+        "level": 2,
+        "title": "Связанные документы"
+      },
+      {
         "document": "advanced/shadow.md",
         "line": 95,
         "level": 2,
@@ -15619,7 +15603,7 @@
     "Сегмент A2UI (a2ui)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 584,
+        "line": 627,
         "level": 4,
         "title": "Сегмент A2UI (a2ui)"
       }
@@ -15635,7 +15619,7 @@
     "Сегмент кнопок (yunhu_user_button)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 571,
+        "line": 614,
         "level": 4,
         "title": "Сегмент кнопок (yunhu_user_button)"
       }
@@ -15664,10 +15648,18 @@
         "title": "Сегмент сообщения Mention"
       }
     ],
+    "Сегмент сообщения эмодзи/стикера (yunhu_expression)": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 700,
+        "level": 3,
+        "title": "Сегмент сообщения эмодзи/стикера (yunhu_expression)"
+      }
+    ],
     "Сегмент статьи (yunhu_user_post)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 533,
+        "line": 576,
         "level": 4,
         "title": "Сегмент статьи (yunhu_user_post)"
       }
@@ -15675,7 +15667,7 @@
     "Сегмент стикера (yunhu_user_sticker)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 554,
+        "line": 597,
         "level": 4,
         "title": "Сегмент стикера (yunhu_user_sticker)"
       }
@@ -15683,17 +15675,9 @@
     "Сегмент формы (yunhu_user_form)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 520,
+        "line": 563,
         "level": 4,
         "title": "Сегмент формы (yunhu_user_form)"
-      }
-    ],
-    "Сегмент эмоций/стикеров (yunhu_expression)": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 655,
-        "level": 3,
-        "title": "Сегмент эмоций/стикеров (yunhu_expression)"
       }
     ],
     "Семантика выгрузки и очистки": [
@@ -15724,6 +15708,14 @@
         "line": 144,
         "level": 3,
         "title": "Семантика и границы"
+      }
+    ],
+    "Семантика проверки": [
+      {
+        "document": "advanced/scope.md",
+        "line": 171,
+        "level": 3,
+        "title": "Семантика проверки"
       }
     ],
     "Семантика триггеров": [
@@ -15850,6 +15842,14 @@
         "line": 454,
         "level": 3,
         "title": "Синтаксис отправки с несколькими аккаунтами"
+      }
+    ],
+    "Синтаксис совпадения элементов (общий для всей системы)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 32,
+        "level": 2,
+        "title": "Синтаксис совпадения элементов (общий для всей системы)"
       }
     ],
     "Синхронная инициализация": [
@@ -16424,20 +16424,12 @@
         "title": "Совместимость"
       }
     ],
-    "Совместимость старой конфигурации": [
+    "Совместимость со старой конфигурацией": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 805,
+        "line": 850,
         "level": 3,
-        "title": "Совместимость старой конфигурации"
-      }
-    ],
-    "Согласование платформенных расширенных методов": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 105,
-        "level": 3,
-        "title": "Согласование платформенных расширенных методов"
+        "title": "Совместимость со старой конфигурацией"
       }
     ],
     "Соглашение Command": [
@@ -16494,6 +16486,14 @@
         "line": 57,
         "level": 3,
         "title": "Соглашение по отправке"
+      }
+    ],
+    "Соглашения по расширенным платформенным методам": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 119,
+        "level": 3,
+        "title": "Соглашения по расширенным платформенным методам"
       }
     ],
     "Содержание": [
@@ -16636,14 +16636,6 @@
         "title": "Сообщения с типом discord_embed"
       }
     ],
-    "Соответствие методов Api DSL ( YunhuHTTPClient → пользовательские API v1 эндпоинты )": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 44,
-        "level": 3,
-        "title": "Соответствие методов Api DSL ( YunhuHTTPClient → пользовательские API v1 эндпоинты )"
-      }
-    ],
     "Соответствие стандартам": [
       {
         "document": "platform-guide/onebot11.md",
@@ -16691,7 +16683,7 @@
     "Соответствие стандартизации (4.6.1)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 145,
+        "line": 188,
         "level": 2,
         "title": "Соответствие стандартизации (4.6.1)"
       }
@@ -16726,6 +16718,14 @@
         "line": 205,
         "level": 3,
         "title": "Сопоставление detail_type событий сообщений"
+      }
+    ],
+    "Сопоставление методов Api DSL (YunhuHTTPClient → UserAPI v1 endpoint)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 61,
+        "level": 3,
+        "title": "Сопоставление методов Api DSL (YunhuHTTPClient → UserAPI v1 endpoint)"
       }
     ],
     "Сопоставление с платформами": [
@@ -16939,7 +16939,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 153,
+        "line": 196,
         "level": 3,
         "title": "Спецификация кодов ошибок"
       }
@@ -17040,12 +17040,6 @@
         "line": 201,
         "level": 2,
         "title": "Специфические типы событий"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 423,
-        "level": 2,
-        "title": "Специфические типы событий"
       }
     ],
     "Специфические типы событий (notice)": [
@@ -17078,14 +17072,6 @@
         "line": 38,
         "level": 2,
         "title": "Список изменений имен"
-      }
-    ],
-    "Список интегрированных функций платформы": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 33,
-        "level": 2,
-        "title": "Список интегрированных функций платформы"
       }
     ],
     "Список исключений": [
@@ -17134,6 +17120,14 @@
         "line": 120,
         "level": 2,
         "title": "Список точек останова хуков"
+      }
+    ],
+    "Список функций, уже подключенных к платформе": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 43,
+        "level": 2,
+        "title": "Список функций, уже подключенных к платформе"
       }
     ],
     "Способ 1: Локальный процесс (рекомендуется)": [
@@ -17447,7 +17441,7 @@
     "Стандартизация (4.6.2)": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 61,
+        "line": 75,
         "level": 2,
         "title": "Стандартизация (4.6.2)"
       }
@@ -17518,6 +17512,12 @@
       {
         "document": "platform-guide/kook.md",
         "line": 69,
+        "level": 3,
+        "title": "Стандартизация кодов ошибок"
+      },
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 85,
         "level": 3,
         "title": "Стандартизация кодов ошибок"
       }
@@ -17627,7 +17627,7 @@
     "Стандартные API действия (ApiDSL)": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 319,
+        "line": 333,
         "level": 2,
         "title": "Стандартные API действия (ApiDSL)"
       }
@@ -17670,6 +17670,14 @@
         "line": 338,
         "level": 3,
         "title": "Стандартные действия"
+      }
+    ],
+    "Стандартные действия (OneBot12)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 112,
+        "level": 3,
+        "title": "Стандартные действия (OneBot12)"
       }
     ],
     "Стандартные действия API": [
@@ -17738,14 +17746,6 @@
         "title": "Стандартные действия API ErisPulse"
       }
     ],
-    "Стандартные коды ошибок": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 71,
-        "level": 3,
-        "title": "Стандартные коды ошибок"
-      }
-    ],
     "Стандартные поля": [
       {
         "document": "platform-guide/wecom.md",
@@ -17803,7 +17803,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 149,
+        "line": 192,
         "level": 3,
         "title": "Стандартный ответ"
       }
@@ -17978,12 +17978,6 @@
       {
         "document": "platform-guide/oopz.md",
         "line": 44,
-        "level": 3,
-        "title": "Структура ответа"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 83,
         "level": 3,
         "title": "Структура ответа"
       }
@@ -18525,7 +18519,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 647,
+        "line": 690,
         "level": 3,
         "title": "Указание аккаунта через Send DSL"
       }
@@ -18560,6 +18554,14 @@
         "line": 202,
         "level": 3,
         "title": "Универсальная точка входа для действий"
+      }
+    ],
+    "Уникальные типы событий": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 461,
+        "level": 2,
+        "title": "Уникальные типы событий"
       }
     ],
     "Управление access_token": [
@@ -18896,6 +18898,14 @@
         "title": "Установка через CLI"
       }
     ],
+    "Утверждение на стороне модуля (через события)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 151,
+        "level": 3,
+        "title": "Утверждение на стороне модуля (через события)"
+      }
+    ],
     "Утверждения для исходящих сообщений": [
       {
         "document": "developer-guide/testing.md",
@@ -18942,6 +18952,14 @@
         "line": 46,
         "level": 2,
         "title": "Фабрика событий"
+      }
+    ],
+    "Файл конфигурации": [
+      {
+        "document": "advanced/scope.md",
+        "line": 56,
+        "level": 2,
+        "title": "Файл конфигурации"
       }
     ],
     "Файл конфигурации аккаунта": [
@@ -18998,6 +19016,14 @@
         "line": 147,
         "level": 2,
         "title": "Фильтрация сообщений"
+      }
+    ],
+    "Форма правила (встроенная таблица)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 154,
+        "level": 3,
+        "title": "Форма правила (встроенная таблица)"
       }
     ],
     "Формат возвращаемых значений": [
@@ -19184,16 +19210,18 @@
         "title": "Цепочечные модификаторы"
       }
     ],
+    "Цепочечные модификаторы (могут быть комбинированы)": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 233,
+        "level": 3,
+        "title": "Цепочечные модификаторы (могут быть комбинированы)"
+      }
+    ],
     "Цепочечные модификаторы (можно комбинировать)": [
       {
         "document": "platform-guide/snowluma.md",
         "line": 220,
-        "level": 3,
-        "title": "Цепочечные модификаторы (можно комбинировать)"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 219,
         "level": 3,
         "title": "Цепочечные модификаторы (можно комбинировать)"
       }
@@ -19295,7 +19323,7 @@
     "Цепочные методы модификации (можно комбинировать)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 239,
+        "line": 282,
         "level": 3,
         "title": "Цепочные методы модификации (можно комбинировать)"
       }
@@ -19370,6 +19398,14 @@
         "line": 1,
         "level": 1,
         "title": "Часто задаваемые вопросы (FAQ)"
+      }
+    ],
+    "Часто задаваемые вопросы и замечания": [
+      {
+        "document": "advanced/scope.md",
+        "line": 320,
+        "level": 2,
+        "title": "Часто задаваемые вопросы и замечания"
       }
     ],
     "Часто используемые команды": [
@@ -19634,50 +19670,50 @@
         "title": "Ящик с транскриптами сессий (Transcript)"
       }
     ],
-    "① Module Dimension": [
+    "① Измерение модуля": [
       {
         "document": "advanced/scope.md",
-        "line": 101,
+        "line": 94,
         "level": 2,
-        "title": "① Module Dimension"
+        "title": "① Измерение модуля"
       },
       {
         "document": "advanced/scope.md",
-        "line": 239,
+        "line": 215,
         "level": 3,
-        "title": "① Module Dimension"
+        "title": "① Измерение модуля"
       }
     ],
-    "② Identity Dimension": [
+    "② Измерение идентичности": [
       {
         "document": "advanced/scope.md",
-        "line": 259,
+        "line": 234,
         "level": 3,
-        "title": "② Identity Dimension"
+        "title": "② Измерение идентичности"
       }
     ],
-    "② Identity Dimension (Event Admission)": [
+    "② Измерение идентичности (допуск событий)": [
       {
         "document": "advanced/scope.md",
-        "line": 147,
+        "line": 130,
         "level": 2,
-        "title": "② Identity Dimension (Event Admission)"
+        "title": "② Измерение идентичности (допуск событий)"
       }
     ],
-    "③ Outbound Dimension": [
+    "③ Измерение исходящих": [
       {
         "document": "advanced/scope.md",
-        "line": 272,
+        "line": 247,
         "level": 3,
-        "title": "③ Outbound Dimension"
+        "title": "③ Измерение исходящих"
       }
     ],
-    "③ Outbound Dimension (Limiting Module Outbound Calls)": [
+    "③ Измерение исходящих (ограничение модуля на исходящие вызовы)": [
       {
         "document": "advanced/scope.md",
-        "line": 166,
+        "line": 148,
         "level": 2,
-        "title": "③ Outbound Dimension (Limiting Module Outbound Calls)"
+        "title": "③ Измерение исходящих (ограничение модуля на исходящие вызовы)"
       }
     ],
     "不等待结果": [

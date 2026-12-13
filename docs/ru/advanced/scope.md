@@ -1,85 +1,78 @@
-# Scope
+# Область видимости (scope)
 
 > [!TIP]
-> **When to read this**: When you need to control module availability, event admission, or outbound action restrictions. Skip if not needed, it won't affect other features.
+> **Когда читать эту статью:** Когда нужно контролировать доступность модулей, допуск событий или ограничение исходящих действий. Если не нужно, пропустите, это не повлияет на использование других функций.
 
-> **After reading, you will know**: The configuration paths, priority, and rejection behavior for the three scope dimensions (module availability / event admission / outbound actions), the usage of runtime APIs, and how to observe blocking (via the `scope.blocked` event).
+> **После прочтения вы узнаете:** О путях конфигурации, приоритетах и поведении отклонения для трех измерений области видимости (доступность модулей, допуск событий, исходящие действия), о способах использования API во время выполнения и о том, как просматривать блокировки (`scope.blocked` событие).
 >
-> **This article does not cover**: Resource ownership and unloading (see [Ownership (owner) system](ownership.md)); Command ACL and event overwrites (see [Event Handling Introduction](../getting-started/event-handling.md)).
+> **В этой статье не рассматривается:** Принадлежность ресурсов и сбор мусора (см. [Система владельцев (owner)](ownership.md)); ACL команд и перекрытие событий (см. [Введение в обработку событий](../getting-started/event-handling.md)).
 
 > [!NOTE]
-> This feature requires ErisPulse **2.8.0+**.
+> Эта функция требует ErisPulse **2.8.0+**.
 
-Scope answers four questions: **Which modules are available, who's events are received, what text a module processes, and what actions a module can perform outwardly**. Control is fully given to the user: at the **upper level** of module / adapter / processor / outbound call registration (configured via `ErisPulse.scope` or runtime `sdk.scope`), the event pipeline automatically reads and executes at the entry, processor filtering, and outbound gate.
+Область видимости отвечает на четыре вопроса: **Какие модули доступны, какие события принимаются, какие тексты обрабатывает модуль, какие действия может совершать модуль**. Контроль полностью предоставляется пользователю: на верхнем уровне (в конфигурации `ErisPulse.scope` или во время выполнения `sdk.scope`) объявляются модули / адаптеры / обработчики / исходящие вызовы, а входная точка, фильтрация обработчиков и исходные ворота автоматически читают и выполняют.
 
-| Dimension | Controls what | Rejection behavior | Configuration path |
+| Измерение | Что контролируется | Поведение при отказе | Путь конфигурации |
 |------|---------|---------|---------|
-| **① Module** | Which modules are available (platform / Bot / session three levels) | Filtered modules do not trigger or reply (broadcast `scope.blocked` event; matched commands are still blocked) | `scope.platforms / bots / sessions` |
-| **② Identity** | Whether to receive events (adapter / Bot / session / user four levels) | Completely discard at entry (broadcast `scope.blocked` event) | `scope.identity.*` |
-| **③ Outbound** | Which outbound calls a module can initiate (messages / API / requests, method-level white/black lists) | Fail response (`retcode=34601`) | `scope.actions` |
+| **① Модуль** | Какие модули доступны (три уровня: платформа / Bot / сессия) | Отфильтрованные модули не запускаются и не отвечают (блокирует событие `scope.blocked`; заблокированные команды по-прежнему распознаются и блокируются) | `scope.platforms / bots / sessions` |
+| **② Идентичность** | Принимать ли события (четыре уровня: адаптер / Bot / сессия / пользователь) | Полностью отбрасывает на входе (блокирует событие `scope.blocked`) | `scope.identity.*` |
+| **③ Исходящие** | Какие исходящие вызовы может совершать модуль (сообщения / API / запросы, белый и черный списки на уровне методов) | Неудачный ответ ( `retcode=34601` ) | `scope.actions` |
 
-> **Related systems**: Commands are special message event handlers, their user white/black lists (ACL) and implementation parameter overwrites are managed by the command system itself (`ErisPulse.event.command`), see [Event Handling Introduction](../getting-started/event-handling.md) and [Configuration Guide](../user-guide/configuration.md).
+> **Связанные системы:** Команды являются специальными обработчиками сообщений, их пользовательские белые и черные списки (ACL) и перекрытие реализации управляются самой системой команд (`ErisPulse.event.command`), см. [Введение в обработку событий](../getting-started/event-handling.md) и [Руководство по конфигурации](../user-guide/configuration.md).
+
+> **Ключи уровня Bot:** `scope.bots` / `scope.identity.bots` имеют ключи в виде идентификаторов пользователя Bot платформы (событие `self.user_id`, при отсутствии возвращается `self.account_id`). `self.account_id` в событии (имя аккаунта) относится к области маршрутизации исходящего аккаунта (`Using` / `Api` / `get_file`), не используется для входящего привязывания на уровне Bot; во время выполнения можно получить связанный ключ через `event.get_self_bot_id()` / `scope.bot_id_from_event(event)`, идентификатор исходящего аккаунта через `event.get_self_account_id()` / `scope.account_id_from_event(event)`. Исторические привязки на уровне Bot по имени аккаунта при отсутствии основного ключа будут соответствовать (предупреждение о каждой платформе и имени аккаунта, рекомендация перейти на идентификатор), после перехода на идентификатор предупреждение исчезнет.
 
 {!--< tips >!--}
-1. Import the singleton via `from ErisPulse.Core import scope` (`sdk.scope` is the same object)
-2. Decision: `scope.is_allowed(...)` / `scope.is_identity_allowed(...)` /
-   `scope.is_action_allowed(...)` correspond to the three gates ①②③
-3. Read/write: Dimensional parameter methods (IDE can complete) —
-   `scope.set_module(...)` / `scope.set_identity(...)` / `scope.set_action(...)`;
-   There is also a dictionary-style fallback `scope.get(path)` / `scope.set(path, v)` / `scope.delete(path)`
-4. Event handler text condition overwrite see
-   [Event Handling Introduction · Event Overwrite](../getting-started/event-handling.md#event-overwrite-no-code-change-to-overwrite-any-event-type-behavior);
-   Command ACL / parameter overwrite see [Event Handling Introduction](../getting-started/event-handling.md)
+1. Импортируйте одиночный экземпляр через `from ErisPulse.Core import scope` (объект `sdk.scope` идентичен)
+2. Проверка: `scope.is_allowed(...)` / `scope.is_identity_allowed(...)` / `scope.is_action_allowed(...)` соответствует трем воротам ①②③
+3. Чтение и запись: методы с параметрами по измерениям (IDE может дополнять) — `scope.set_module(...)` / `scope.set_identity(...)` / `scope.set_action(...)`; также есть словарный обходной путь `scope.get(path)` / `scope.set(path, v)` / `scope.delete(path)`
+4. Переопределение текста обработчиком события см. [Введение в обработку событий · Переопределение событий](../getting-started/event-handling.md#переопределение-событий-без-изменения-кода-модуля-переопределяет-поведение-любого-типа-событий); ACL команд / переопределение параметров см. [Введение в обработку событий](../getting-started/event-handling.md)
 {!--< /tips >!--}
 
-## Matching Entry Syntax (Unified Across All Systems)
+## Синтаксис совпадения элементов (общий для всей системы)
 
-All "name lists" in scope (module names, identity keys, outbound entries) share the same matching syntax (`ErisPulse.Core.text_match`):
+Все "списки имен" в области видимости (имена модулей, ключи идентичности, элементы исходящих) используют один и тот же синтаксис совпадения (`ErisPulse.Core.text_match`):
 
-| Syntax | Example | Description |
+| Синтаксис | Пример | Описание |
 |------|------|------|
-| Exact name | `"Chat"` | Full value comparison, **case-insensitive** |
-| Glob | `"Tool*"`、`"spam_*"` | `*` for any string / `?` for single character / `[seq]` for character set, case-insensitive |
-| Regular expression | `"re:^Danger.*"` | Prefix with `re:` for regex `search` match, default case-insensitive |
+| Точное имя | `"Chat"` | Полное сравнение, **регистр не учитывается** |
+| glob | `"Tool*"`、`"spam_*"` | `*` произвольная строка / `?` один символ / `[seq]` набор символов, регистр не учитывается |
+| Регулярное выражение | `"re:^Danger.*"` | Объявляется с префиксом `re:`; совпадение с помощью `search`, по умолчанию регистр не учитывается |
 
-- Invalid regex **silently degrades** to "no match" (no error, no crash)
-- Decorator parameters (`pattern=` / `regex=`) have fixed semantics: `pattern` is glob, `regex` is regex source (without `re:` prefix); Regex entries in scope configuration **must** have the `re:` prefix
+- Недопустимые регулярные выражения **тихо понижаются** до "не совпадения" (не выбрасывают ошибку, не крашатся)
+- Параметры декоратора ( `pattern=` / `regex=` ) имеют фиксированную семантику: `pattern` - это glob, `regex` - это исходный код регулярного выражения (без префикса `re:`); элементы регулярных выражений в конфигурации области видимости **должны** иметь префикс `re:`
 
-## Global Fallback: `default_allow`
+## Общий обходной путь: `default_allow`
 
-`default_allow` is the **single global fallback** switch (default `true`), affecting two decision dimensions:
+`default_allow` - это **единственный** обходной путь (по умолчанию `true`), который влияет на два измерения проверки:
 
-- **Module dimension**: If no binding is matched → `default_allow` decides allow / deny
-- **Identity dimension**: If no policy is matched → `default_allow` decides allow / deny
+- **Измерение модуля:** При отсутствии соответствия любому привязке → `default_allow` определяет разрешение / отказ
+- **Измерение идентичности:** При отсутствии соответствия любому правилу → `default_allow` определяет разрешение / отказ
 
-Setting it to `false` enables "implicit deny" strict mode: whitelist management,
-**everything not explicitly allowed is denied**.
+Установка в `false` включает строгий режим "явного отказа": управление по белому списку, **все, что не явно разрешено, будет отклонено**.
 
-> **Exception**: The outbound dimension is **not** affected by `default_allow`—it is an independent tightening switch,
-> defaulting to full allow, only explicit rules restrict (framework-level owner-empty calls are always allowed).
-> This strict global mode won't accidentally cut off all module message replies.
-> Command ACL has an independent `ErisPulse.event.command.default_allow` fallback, unaffected.
+> **Исключение:** Измерение ③ исходящих **не** подвержено влиянию `default_allow` — это отдельный переключатель, по умолчанию все разрешено, только явные правила ограничивают (вызовы без владельца на уровне фреймворка всегда разрешены). Такой строгий глобальный режим не случайно перекроет все сообщения модуля. ACL команд имеет отдельный обходной путь `ErisPulse.event.overrides.acl_default_allow`, не влияющий друг на друга.
 
-## Configuration File
+## Файл конфигурации
 
 ```toml
 [ErisPulse.scope]
-default_allow = true        # Global fallback (false = implicit deny strict mode)
-cache_size = 1024           # LRU cache size
+default_allow = true        # Общий обходной путь (false = строгий режим явного отказа)
+cache_size = 1024           # Размер кэша LRU
 
-# ── ① Module dimension (priority: session > Bot > platform) ──
+# ── ① Измерение модуля (приоритет: сессия > Bot > платформа)──
 [ErisPulse.scope.platforms.onebot11]
-modules = ["Chat", "Tool*"]   # Whitelist: exact name / glob / re: regex
+modules = ["Chat", "Tool*"]   # Белый список: точное имя / glob / re: регулярное выражение
 blocked = ["re:^Danger"]
 [ErisPulse.scope.bots.onebot11."123456"]
 modules = ["Chat"]
-merge = true                  # Append on top of platform-level binding (default is overall overwrite)
+merge = true                  # Добавление на основе привязки платформы (по умолчанию - полная замена)
 [ErisPulse.scope.sessions.onebot11."789012345"]
 modules = ["Chat"]
 
-# ── ② Identity dimension (priority: user > session > Bot > adapter) ──
+# ── ② Измерение идентичности (приоритет: пользователь > сессия > Bot > адаптер)──
 [ErisPulse.scope.identity.adapters.onebot11]
-deny = true                   # Discard all events from this adapter
+deny = true                   # Все события адаптера полностью отбрасываются
 [ErisPulse.scope.identity.bots.onebot11."123456"]
 deny = true
 [ErisPulse.scope.identity.sessions.onebot11."g_blocked"]
@@ -88,134 +81,117 @@ deny = true
 allow = true
 [ErisPulse.scope.identity.users.onebot11."u_bad"]
 deny = true
-[ErisPulse.scope.identity.users.onebot11."spam_*"]   # Name supports glob / re: regex
+[ErisPulse.scope.identity.users.onebot11."spam_*"]   # Имена таблиц поддерживают glob / re: регулярное выражение
 deny = true
 
-# ── ③ Outbound dimension (default allow, only explicit rules restrict) ──
+# ── ③ Измерение исходящих (по умолчанию все разрешено, явное ограничение запрещает)──
 [ErisPulse.scope.actions.MyModule]
-send = { deny = true }                                    # Disable all sending
-api = { allow = ["get_*"] }                               # Only allow standard query APIs
-request = { deny = true }                                 # Disable request handling
+send = { deny = true }                                    # Полный запрет отправки
+api = { allow = ["get_*"] }                               # Только разрешенные стандартные API для запросов
+request = { deny = true }                                 # Запрет обработки запросов
 ```
 
-## ① Module Dimension
+## ① Измерение модуля
 
-**In a sentence**: Control "which modules are available in this context" via platform / Bot / session three-level binding; filtered modules do not trigger or reply (matched commands are still blocked).
+**Кратко:** Трехуровневая привязка по платформе / Bot / сессии контролирует "какие модули доступны в этом контексте", отфильтрованные модули не запускаются и не отвечают (заблокированные команды по-прежнему распознаются и блокируются).
 
-Answer "which modules are available in a certain context". By default, all are open; filtering starts only after configuration binding,
-**modules and adapters require no changes**.
+Отвечает на вопрос "какие модули доступны в определенном контексте". По умолчанию все открыто; только после настройки привязки начинается фильтрация, **модули и адаптеры не требуют никаких изменений**.
 
 ```mermaid
 flowchart TD
-    A["Event arrives at a module's processor/command"] --> B{"scope.is_allowed<br/>(platform, bot, module, session)"}
-    B --> C{"Parse chain: session level > Bot level > platform level<br/>(if sub-level merge = true, merge entries)"}
-    C -->|"Matched"| D["blocked matched → deny<br/>modules non-empty → only whitelist allowed<br/>both empty → default_allow"]
-    C -->|"Not matched"| E["default_allow (default true = allow)"]
-    D -->|"Deny"| Z["No reply<br/>(broadcast `scope.blocked` lifecycle event; matched commands still blocked)"]
+    A["Событие поступает в обработчик/команду модуля"] --> B{"scope.is_allowed<br/>(platform, bot, module, session)"}
+    B --> C{"Анализ цепочки: сессионный уровень > уровень Bot > уровень платформы<br/>(при merge = true подуровень объединяется поэлементно)"}
+    C -->|"Соответствие"| D["Заблокировано → отклонение<br/>modules не пустой → только белый список разрешен<br/>оба пустые → default_allow"]
+    C -->|"Не соответствует"| E["default_allow (по умолчанию true = разрешение)"]
+    D -->|"Отклонение"| Z["Не отвечает<br/>(транслирует событие `scope.blocked` жизненного цикла; заблокированные команды по-прежнему распознаются и блокируются)"]
 ```
 
-- **Parse priority: session level > Bot level > platform level**, higher priority bindings **fully overwrite** lower priority;
-  if a sub-level binding writes `merge = true`, it changes to **entry-by-entry union** with lower priority (both `modules` and `blocked` are merged individually,
-  `merge` itself is a control key, not an entry)
-- **Default semantics**: Filtered module commands and processors do not trigger or reply, visible in TRACE-level logs
-  (`core.scope.denied`); interception also broadcasts the `scope.blocked` lifecycle event (subscribe to observe who is blocked and why);
-  matched **commands** are still blocked—command text is no longer passed to lower-level message processors, eliminating the ambiguity of "dual response" when a command is rejected and then a message processor responds again
-- **Framework-level processors** (`scope_exempt=True` or owner is empty) are unaffected; module names that are empty (framework-level resources) are always allowed
-- **Session-aware help and command queries**: Command query APIs (`command.help` /
-  `get_command` / `get_commands` / `get_group_commands` / `get_visible_commands`,
-  and `module.get_commands_overview`) all support optional `event=` or explicit
-  `platform=` / `bot_id=` / `session_id=` keywords—commands from modules not available in the current session
-  no longer appear in the results (`get_command` returns None, single command help is handled as "not registered",
-  consistent with default semantics); if no context is provided, full behavior is maintained
+- **Приоритет анализа:** Сессионный уровень > уровень Bot > уровень платформы, более высокий уровень привязки **полностью заменяет** более низкий уровень; при записи `merge = true` в подуровне заменяется на **объединение поэлементно** (modules / blocked объединяются отдельно, `merge` сам является ключом управления, не считается элементом)
+- **По умолчанию:** Отфильтрованные модули не запускаются и не отвечают, TRACE-уровень логов виден (`core.scope.denied`); блокировка одновременно транслирует событие жизненного цикла `scope.blocked` (подписка делает видимым, кто заблокирован и почему); заблокированные **команды** по-прежнему распознаются и блокируются — текст команды больше не передается низшим обработчикам сообщений, устраняя двойной ответ при "команде, отклоненной, но обработчик сообщения отвечает еще раз"
+- **Обработчики фреймворка** (`scope_exempt=True` или owner пустой) не затрагиваются; модуль с пустым именем (ресурс фреймворка) всегда разрешен
+- **Помощь и запросы команд с сессионным осознанием:** API запроса команд (`command.help` / `get_command` / `get_commands` / `get_group_commands` / `get_visible_commands`, а также `module.get_commands_overview`) поддерживают необязательный ключ `event=` или явный `platform=` / `bot_id=` / `session_id=` — команды модуля, недоступные в текущей сессии, больше не появляются в результатах (`get_command` возвращает None, одиночное руководство по команде обрабатывается как "не зарегистрировано", в соответствии с поведением по умолчанию); если контекст не передается, поведение остается полным
 
-### Binding Inheritance (merge)
+### Наследование привязки (merge)
 
-The default semantics of full overwrite are clear and predictable; when you need to **append** on top of an upper-level binding, write `merge = true` in the sub-level:
+По умолчанию семантика полной замены ясна и предсказуема; если нужно **добавить** в верхний уровень, в подуровне напишите `merge = true`:
 
 ```toml
 [ErisPulse.scope.platforms.onebot11]
-modules = ["Chat", "Tool"]      # Platform level: allow Chat, Tool
+modules = ["Chat", "Tool"]      # Уровень платформы: разрешены Chat, Tool
 
 [ErisPulse.scope.bots.onebot11."123456"]
 modules = ["Music"]
-merge = true                    # The actual effective for this Bot = ["Chat", "Tool", "Music"]
+merge = true                    # Уровень Bot фактически生效 = ["Chat", "Tool", "Music"]
 ```
 
-- **Merge rules**: `modules` and `blocked` each take the **union**; within a binding, `blocked` still takes precedence over `modules`
-- **Chain merge**: Platform → Bot → Session merge step by step, each level independently decides `merge` or overwrite
+- **Правила объединения:** `modules` и `blocked` объединяются **поэлементно**; `blocked` внутри привязки по-прежнему имеет приоритет над `modules`
+- **Цепочное объединение:** Платформа → Bot → Сессия объединяются поэтапно, каждый уровень независимо решает `merge` или замену
 
-## ② Identity Dimension (Event Admission)
+## ② Измерение идентичности (допуск событий)
 
-**In a sentence**: Control "who's events are received" by denying events at the distribution entry (deny takes precedence over allow) via user / session / Bot / adapter four-level policies.
+**Кратко:** Четырехуровневые стратегии по пользователю / сессии / Bot / адаптеру на входе полностью отбрасывают "нужно ли принимать события", `deny` имеет приоритет над `allow`.
 
-Answer "who's events are received". Events that are rejected are **completely discarded at the distribution entry**—
-not entering middleware or any processor (including framework-level), visible only in TRACE-level logs (`core.scope.identity_denied`).
+Отвечает на вопрос "кому принимать события". Заблокированные события полностью отбрасываются на **входе распределения** — не поступают в промежуточные слои и любые обработчики (включая фреймворк), видны только на TRACE-уровне логов (`core.scope.identity_denied`).
 
-- **Parse priority: user > session > Bot > adapter**, take the most specific configured policy; deny takes precedence over allow
-- Each identity has one binding, with a binary policy: `allow = true` or `deny = true`; identity ID (adapter name / Bot ID / session ID / user ID) as table name
-- When identity ID is used as table name, glob / regex is supported (e.g. `"spam_*"` to block a batch of spam users)
-- Typical use case—上级 deny, individual allow for "exceptional allowance":
+- **Приоритет анализа:** Пользователь > Сессия > Bot > Адаптер, выбирается наиболее конкретная настроенная стратегия; `deny` имеет приоритет над `allow`
+- Каждая идентичность имеет одну привязку, привязка представляет собой двоичную стратегию: `allow = true` или `deny = true`; идентификатор (имя адаптера / Bot ID / ID сессии / ID пользователя) используется в качестве имени таблицы
+- При использовании идентификатора в качестве имени таблицы поддерживаются glob / регулярные выражения (например, `"spam_*"` для блокировки группы спам-пользователей)
+- Типичное использование — `deny` на верхнем уровне, `allow` на личном уровне для "исключения разрешения":
 
 ```toml
 [ErisPulse.scope.identity.adapters.onebot11]
 deny = true
 [ErisPulse.scope.identity.users.onebot11."u_admin"]
-allow = true   # Even if adapter-level deny, u_admin's events are still allowed
+allow = true   # Даже если адаптер-уровень отклоняет, события u_admin все еще разрешены
 ```
 
-## ③ Outbound Dimension (Limiting Module Outbound Calls)
+## ③ Измерение исходящих (ограничение модуля на исходящие вызовы)
 
-**In a sentence**: Restrict module-initiated outbound calls (messages / API / requests) with method-level white/black lists; rejected calls do not initiate any network requests, directly returning `retcode=34601`.
+**Кратко:** Белый и черный списки на уровне методов ограничивают исходящие вызовы, совершаемые модулем, отклоненные вызовы не инициируют никаких сетевых запросов, возвращают `retcode=34601`.
 
-Restrict the **outbound actions** initiated by modules: message sending / standard API actions / request operations.
-Three types of actions correspond to the underlying DSL: `Event.reply` and `Send` (send), `Api` / `call_api` (api), and `Request`'s accept/reject (request). Outbound calls initiated by modules during event handler execution carry the module owner and are uniformly judged by this dimension.
+Ограничение исходящих действий, совершаемых модулем: отправка сообщений / стандартные API-действия / операции запроса. Три типа действий соответствуют нижележащему DSL: `Event.reply` и `Send` (send), `Api` / `call_api` (api), `Request` accept/reject (request). Исходящие вызовы, совершаемые модулем во время обработки событий, сопровождаются именем владельца модуля и проверяются этим измерением.
 
-### Rule Form (Inline Table)
+### Форма правила (встроенная таблица)
 
-Each action's rule is an inline table: `{ allow = [...], deny = true|[...] }`.
-Only one rule is allowed per action (TOML keys are not repeatable, choose between full deny and fine-grained):
+Правило для каждого действия представляет собой встроенную таблицу: `{ allow = [...], deny = true|[...] }`. Для одного действия может быть только одно правило (ключ TOML не может повторяться, только полный запрет или детализированный выбор):
 
 ```toml
 [ErisPulse.scope.actions.MyModule]
-send = { deny = true }                                  # Disable all message sending (Event.reply / Send DSL)
-# Or fine-grained method-level: send = { allow = ["Text", "Image*"], deny = ["File"] }
-api = { allow = ["get_*"] }                             # Only allow query-type standard APIs
-# Or action-level blacklist: api = { deny = ["set_*", "leave_*"] }
-request = { deny = true }                               # Disable request handling accept/reject
+send = { deny = true }                                  # Полный запрет отправки сообщений (Event.reply / Send DSL)
+# Или детализированный по методам: send = { allow = ["Text", "Image*"], deny = ["File"] }
+api = { allow = ["get_*"] }                             # Только разрешены стандартные API для запросов
+# Или черный список по действиям: api = { deny = ["set_*", "leave_*"] }
+request = { deny = true }                               # Запрет обработки запросов accept/reject
 ```
 
-- `send` entries match **send method names** (`Text` / `Image` / `File` ...),
-  `api` entries match **standard action names** (`get_group_info` / `set_group_name` ...)
-- Entries support exact names / glob / `re:` regex (consistent with unified system syntax, case-insensitive)
-- Writing `allow` as a single string is equivalent to a single-entry list: `send = { allow = "Text" }`
+- Элементы `send` соответствуют **именам методов отправки** (`Text` / `Image` / `File` ...), `api` соответствуют **именам стандартных действий** (`get_group_info` / `set_group_name` ...)
+- Элементы поддерживают точное имя / glob / `re:` регулярное выражение (согласуется с единым синтаксисом всей системы, регистр не учитывается)
+- Запись `allow` в виде одного строки эквивалентна списку из одного элемента: `send = { allow = "Text" }`
 
-### Decision Semantics
+### Семантика проверки
 
-**Default is full allow**—if not configured, or owner is empty (internal framework calls), allow.
-After configuring rules, the following order is used for judgment:
+**По умолчанию все разрешено** — не настроено или owner пустой (внутренние вызовы фреймворка) всегда разрешены. После настройки правила проверяется в следующем порядке:
 
-1. `deny = true` → Reject
-2. `deny` list matches the call name → Reject
-3. `allow` list is non-empty and the call name is not matched (or the call has no name) → Reject
-4. Otherwise allow
+1. `deny = true` → отклонить
+2. `deny` список содержит вызов → отклонить
+3. `allow` список не пуст и вызов не попал в него (или вызов не имеет имени) → отклонить
+4. остальное → разрешить
 
-Rejected calls do not initiate any network requests, directly returning the standard failure response
-(`retcode = 34601`, see [api-response §5.3](../standards/api-response.md#53-framework-extended-return-codes-34xxx-customization-in-the-lowest-three-digits-of-the-platform-error-segment)).
-The three actions are independent, and only one can be limited.
+Отклоненные вызовы не инициируют никаких сетевых запросов, возвращают стандартный ответ об ошибке (`retcode = 34601`, см. [api-response §5.3](../standards/api-response.md#53-рамочная-расширение-возвращаемый-код-34xxx-самые-младшие-три-цифры-платформы-ошибки-самостоятельно-определенные)), три действия независимы, можно ограничить только один из них.
 
 ```python
-# Runtime API
-sdk.scope.set_action("MyModule", "send", deny=True)              # Disable all message sending
-sdk.scope.set_action("MyModule", "send", allow=["Text"])         # Allow only text messages
+# API во время выполнения
+sdk.scope.set_action("MyModule", "send", deny=True)              # Полный запрет отправки сообщений
+sdk.scope.set_action("MyModule", "send", allow=["Text"])         # Только разрешена отправка текста
 sdk.scope.is_action_allowed("MyModule", "send", name="Image")    # False
-sdk.scope.is_action_allowed("MyModule", "api", name="get_user_info")  # Judged by rules
-sdk.scope.delete_action("MyModule", "send")                      # Restore allow
-sdk.scope.get_action("MyModule", "send")                         # Current rule for this action
+sdk.scope.is_action_allowed("MyModule", "api", name="get_user_info")  # Проверка по правилам
+sdk.scope.delete_action("MyModule", "send")                      # Восстановить разрешение
+sdk.scope.get_action("MyModule", "send")                         # Текущее правило для этого действия
 ```
 
-## Runtime API
+## API во время выполнения
 
-The scope runtime API is layered in three tiers: **Decision** (three questions), **Dimensional read/write** (per dimension `set` / `get` / `delete` parameterized methods, fully type-annotated, IDE can complete), and **Dictionary-style fallback** (dot-separated path to any section).
+API области видимости во время выполнения разделены на три уровня: **проверка** (три вопроса), **чтение и запись по измерениям** (методы параметризации `set` / `get` / `delete` для каждого измерения, подписи с полной типизацией, дополняются IDE), **словарный обходной путь** (точечный путь для прямого доступа к любому разделу).
 
 ```python
 from ErisPulse import sdk
@@ -223,180 +199,171 @@ from ErisPulse import sdk
 scope = sdk.scope
 ```
 
-### Decision (Three Questions)
+### Проверка (три вопроса)
 
 ```python
-scope.is_allowed("onebot11", "123456", "Chat")                 # ① Module dimension
-scope.is_allowed("onebot11", "123456", "Chat", "789012345")    # With session level
-scope.is_allowed("onebot11", "123456", None)                   # Framework-level resource -> True
+scope.is_allowed("onebot11", "123456", "Chat")                 # ① Измерение модуля
+scope.is_allowed("onebot11", "123456", "Chat", "789012345")    # С учетом сессионного уровня
+scope.is_allowed("onebot11", "123456", None)                   # Ресурсы фреймворка -> True
 
-scope.is_identity_allowed("onebot11", "123456", "group_9", "u1")   # ② Identity dimension
+scope.is_identity_allowed("onebot11", "123456", "group_9", "u1")   # ② Измерение идентичности
 
-scope.is_action_allowed("MyModule", "send")                    # ④ Outbound dimension
-scope.is_action_allowed("MyModule", "send", name="Image")      # Fine-grained method-level
+scope.is_action_allowed("MyModule", "send")                    # ④ Измерение исходящих
+scope.is_action_allowed("MyModule", "send", name="Image")      # Детализация по методу
 ```
 
-### ① Module Dimension
+### ① Измерение модуля
 
 ```python
-# Binding (level determined by parameters: session_id > bot_id > platform level)
+# Привязка (уровень определяется параметрами: session_id > bot_id > платформа)
 scope.set_module("onebot11", bot_id="123456", modules=["Chat", "Tool*"])
-scope.set_module("onebot11", blocked=["re:^Danger"])                       # Platform level
-scope.set_module("onebot11", bot_id="123456", session_id="g9", modules=["Chat"])  # Session level
-scope.set_module("onebot11", bot_id="123456", modules=["Music"], merge=True)      # Union with existing entries
-scope.set_module("onebot11", bot_id="123456", modules=["Chat"], persist=False)    # Runtime only
+scope.set_module("onebot11", blocked=["re:^Danger"])                       # Платформа
+scope.set_module("onebot11", bot_id="123456", session_id="g9", modules=["Chat"])  # Сессия
+scope.set_module("onebot11", bot_id="123456", modules=["Music"], merge=True)      # Объединение с существующими элементами
+scope.set_module("onebot11", bot_id="123456", modules=["Chat"], persist=False)    # Только во время выполнения
 
-# Read / Delete
+# Чтение / удаление
 scope.get_module("onebot11", bot_id="123456")   # {"modules": ["Chat"], "blocked": []}
 scope.delete_module("onebot11", bot_id="123456")
 ```
 
-> `merge=True` is **union at write time** (merges with existing bindings at this level); the `merge = true` configuration key during cross-level parsing is described above in [Binding Inheritance](#binding-inheritancemerge) — these are independent mechanisms.
+> `merge=True` означает **объединение при записи** (объединение элементов с существующей привязкой); `merge = true` конфигурация на уровне анализа см. выше в разделе [Наследование привязки](#наследование-привязки-merge) — это отдельные механизмы.
 
-> **Runtime binding (persist=False) semantics**: Runtime bindings are saved in a separate overlay layer,
-> **any subsequent configuration writes / hot configuration updates will not overwrite them** (the configuration tree is rebuilt and automatically replayed in write order, including runtime deletions). They are not persisted, and are lost after process restart; runtime bindings written by a module are cleaned up when the module is unloaded. Subsequent `persist=True` writes (user-persistent semantics) to the same path will replace runtime rules.
+> **Привязка во время выполнения (persist=False)**: Привязка во время выполнения сохраняется в отдельном слое перекрытия, **никакие последующие записи конфигурации / горячая перезагрузка конфигурации не перезапишут их** (после перестройки дерева конфигурации они автоматически воспроизводятся в порядке записи, включая удаление во время выполнения). Они не сохраняются на диск, теряются после перезапуска процесса; при выгрузке модуля привязки, записанные этим модулем во время выполнения, будут очищены. Затем выполнение `persist=True` для той же записи (пользовательская постоянная семантика) заменит правила во время выполнения.
 
-### ② Identity Dimension
+### ② Измерение идентичности
 
 ```python
-# Binding policies (level determined by parameters: user > session > bot > adapter; choose one of allow / deny)
+# Привязка стратегии (уровень определяется параметрами: user > session > bot > adapter; allow / deny выбор одного)
 scope.set_identity("onebot11", user_id="u_bad", deny=True)
-scope.set_identity("onebot11", user_id="spam_*", deny=True)    # Key supports glob / re: regex
+scope.set_identity("onebot11", user_id="spam_*", deny=True)    # Ключ поддерживает glob / re: регулярное выражение
 scope.set_identity("onebot11", bot_id="123456", session_id="g9", allow=True)
 
-# Read / Delete
+# Чтение / удаление
 scope.get_identity("onebot11", user_id="u_bad")   # {"deny": True}
 scope.delete_identity("onebot11", user_id="u_bad")
 ```
 
-### ③ Outbound Dimension
+### ③ Измерение исходящих
 
 ```python
-# Set restriction rules (allow: str|list; deny: bool|str|list; whole rule replacement semantics)
-scope.set_action("MyModule", "send", deny=True)                    # Disable all sending
-scope.set_action("MyModule", "send", allow=["Text"])               # Allow only text messages
-scope.set_action("MyModule", "api", deny=["set_*", "leave_*"])     # Disable management APIs
+# Установка ограничений (allow: str|list; deny: bool|str|list; замена всего правила)
+scope.set_action("MyModule", "send", deny=True)                    # Полный запрет отправки
+scope.set_action("MyModule", "send", allow=["Text"])               # Только разрешена отправка текста
+scope.set_action("MyModule", "api", deny=["set_*", "leave_*"])     # Запрет управления API
 
-# Read / Delete
-scope.get_action("MyModule", "send")       # {"allow": ["Text"]} original rule
-scope.delete_action("MyModule", "send")    # Remove single action
-scope.delete_action("MyModule")            # Remove all action restrictions for this module
+# Чтение / удаление
+scope.get_action("MyModule", "send")       # {"allow": ["Text"]} исходное правило
+scope.delete_action("MyModule", "send")    # Удалить одно действие
+scope.delete_action("MyModule")            # Удалить все ограничения действия для этого модуля
 ```
 
-### General
+### Общее
 
 ```python
-scope.get("platforms")   # Dictionary-style fallback: dot-separated path to any section
-scope.topology()         # Full configuration tree (for Dashboard)
+scope.get("platforms")   # Словарный обходной путь: точечный путь для чтения любого раздела
+scope.topology()         # Полное дерево конфигурации (для Dashboard)
 scope.stats()
 # {"module_calls": .., "module_filtered": .., "identity_checks": .., "identity_denied": ..,
 #  "action_checks": .., "action_denied": .., "cache_hits": .., "cache_misses": ..}
 scope.reset_stats()
-scope.clear()           # Clear all configurations (in-memory only)
+scope.clear()           # Очистить всю конфигурацию (только в памяти)
 ```
 
-### Advanced: Dictionary-style Dot-separated Path Fallback
+### Расширенный: словарный обходной путь с точечным путем
 
-Dimensional methods cover daily scenarios; when you need to access any node directly (or future added dimensions), use the dictionary-style API—`get` / `set` / `delete` accepts dot-separated paths (deep dict merge, immediate read after write),
-and provides `scope[path]` / `scope[path] = v` / `del scope[path]` / `path in scope` protocols:
+Методы по измерениям покрывают повседневные сценарии; при необходимости прямого доступа к любому узлу (или будущим новым измерениям) можно использовать словарный API — `get` / `set` / `delete` принимают точечный путь (глубокое объединение словарей, запись мгновенно читается), а также предоставляют протокол `scope[path]` / `scope[path] = v` / `del scope[path]` / `path in scope`:
 
 ```python
 scope.set("bots.onebot11.123456", {"modules": ["Chat"], "blocked": []})
 scope.set("identity.users.onebot11.u_bad", {"deny": True})
 scope.get("actions.MyModule.send")
 
-scope["platforms.onebot11"]        # Read (raises KeyError if not exists)
-scope["platforms.onebot11"] = {...}  # Write
-del scope["platforms.onebot11"]      # Delete
-"actions.MyModule" in scope          # Existence check
+scope["platforms.onebot11"]        # Чтение (выбрасывает KeyError при отсутствии)
+scope["platforms.onebot11"] = {...}  # Запись
+del scope["platforms.onebot11"]      # Удаление
+"actions.MyModule" in scope          # Проверка существования
 ```
 
-## Interception Observability: `scope.blocked` Event
+## Наблюдаемость блокировок: событие `scope.blocked`
 
-When scope interception (module filtering / identity rejection) occurs, the **`scope.blocked`** lifecycle event is broadcast,
-making it possible to subscribe, count, and present "who is blocked and at which level" in a Dashboard—interception defaults to no reply, but is no longer an opaque black box.
+При блокировке области видимости (фильтрация модуля / отказ в допуске идентичности) транслируется событие жизненного цикла **`scope.blocked`**, позволяя "кто заблокирован, на каком уровне заблокирован" можно подписаться, статистика и отображение в Dashboard — блокировка по умолчанию не отвечает, но не является непроницаемой черной коробкой.
 
-| Field | Description |
+| Поле | Описание |
 |------|------|
-| `dimension` | `"module"` (module dimension filtering) / `"identity"` (identity admission rejection) |
-| `module` | The filtered module name (module dimension only) |
-| `platform` / `bot_id` / `session_id` / `user_id` | The context where the interception occurred |
+| `dimension` | `"module"` (фильтрация по измерению модуля) / `"identity"` (отказ в допуске идентичности) |
+| `module` | Имя отфильтрованного модуля (только по измерению модуля) |
+| `platform` / `bot_id` / `session_id` / `user_id` | Контекст, в котором произошла блокировка |
 
 ```python
 from ErisPulse.Core.lifecycle import lifecycle
 
 @lifecycle.on("scope.blocked")
 def on_blocked(data):
-    print(f"Blocked: {data['dimension']} {data.get('module') or data.get('user_id')}")
+    print(f"Заблокировано: {data['dimension']} {data.get('module') or data.get('user_id')}")
 ```
 
-- The event is broadcast asynchronously via `fire` (zero overhead if no listeners, does not slow hot paths)
-- Repeated interception hits in the cache **do not** broadcast repeatedly—the same combination broadcasts only once when the cache expires
-- Distinct from `adapter.event.blocked` (event-level discard): this event is for module/identity filtering at the scope admission gate
+- Событие транслируется фоновым `fire` (при отсутствии слушателей нулевые накладные расходы, не тормозит горячие пути)
+- Повторные блокировки в кэше **не** транслируются повторно — одно и то же сочетание транслируется только при сбросе кэша
+- Отличается от `adapter.event.blocked` (отказ на уровне событий): это событие относится к фильтрации модуля / идентичности на входе области видимости
 
-## Cache and Hot Update
+## Кэш и горячая перезагрузка
 
-- `is_allowed` / `is_identity_allowed` / `is_action_allowed` results are cached with **LRU cache**
-  (`scope.cache_size` is adjustable), `set` / `delete` /
-  configuration hot update (`config.updated` / `config.set`) automatically invalidate
-- All dimension configurations take effect immediately, no restart needed
-- Scope is "per-event" judgment, not cross-event memory: configurations change, the next event follows the new rules
+- Результаты `is_allowed` / `is_identity_allowed` / `is_action_allowed` сопровождаются **LRU-кэшем** (`scope.cache_size` настраивается), `set` / `delete` / горячая перезагрузка конфигурации (`config.updated` / `config.set`) автоматически сбрасывают кэш
+- Все изменения конфигурации измерений **немедленно вступают в силу**, без перезапуска
+- Область видимости проверяет "по событию", не запоминает события: конфигурация изменилась, следующее событие сразу проверяется по новым правилам
 
-## Configuration Format Validation
+## Проверка формата конфигурации
 
-Configuration format is validated section by section during loading / hot update: type errors in sections (e.g. `platforms` written as a string), invalid outbound rules (e.g. `allow` written as a number), unknown action names, unknown top-level keys (e.g. `alow` with a typo)
-output **WARNING** and ignore the corresponding section / entry, other valid configurations still take effect—mistakes are no longer silently failed.
+При загрузке / горячей перезагрузке проверяется формат каждой секции: тип ошибки секции (например, `platforms` записано как строка), недопустимое правило исходящих (например, `allow` записано как число), неизвестное имя действия, неизвестный верхний ключ (например, `alow` с ошибкой опечатки) выводит **ПРЕДУПРЕЖДЕНИЕ** и игнорирует соответствующую секцию / элемент, остальная легальная конфигурация применяется — ошибка записи больше не тихо отключает.
 
-## Common Issues and Notes
+## Часто задаваемые вопросы и замечания
 
-### 1. Configuration Hierarchy and Overwrite
+### 1. Иерархия и перекрытие конфигурации
 
-- Module dimension: session level > Bot level > platform level, **full overwrite** (if sub-level `merge = true`, merge entries individually).
-  If you want "platform allows Chat, Bot adds Music", you can write `merge = true` at the Bot level, or list both
-- Identity dimension: user > session > Bot > adapter, take the **most specific** configured policy (can do exceptional allowance)
-- Command user white/black lists: exact command names take precedence over glob keys (see `event.command.acl`)
+- Измерение модуля: сессионный уровень > уровень Bot > уровень платформы, **полное перекрытие** (при `merge = true` в подуровне поэлементное объединение). Если нужно "платформа разрешает Chat, Bot добавляет Music", можно в уровне Bot записать `merge = true`, или перечислить оба элемента
+- Измерение идентичности: пользователь > сессия > Bot > адаптер, выбирается **самый конкретный** настроенный стратегия (можно сделать исключение)
+- Белый и черный списки команд: точное имя команды имеет приоритет над ключом glob (см. `event.overrides.acl`)
 
-### 2. Module/Command Not Responding
+### 2. Модуль/команда не реагирует
 
-First suspect scope rather than the module itself:
+Сначала подозревайте область видимости, а не сам модуль:
 
 ```python
 from ErisPulse import sdk
 
 print(sdk.scope.is_allowed(event.get_platform(), bot_id, "MyModule", session_id))
 print(sdk.scope.is_identity_allowed(event.get_platform(), bot_id, session_id, user_id))
-print(sdk.scope.stats())   # module_filtered / identity_denied > 0 indicates interception records
+print(sdk.scope.stats())   # module_filtered / identity_denied > 0 означает, что есть записи блокировки
 ```
 
-Filtered modules default to no reply (module dimension and identity dimension, to avoid exposing rules), but broadcast the `scope.blocked` lifecycle event, and statistics continue to accumulate;
-command dimension ACL rejection replies explicitly with "insufficient permissions".
+Отфильтрованный по умолчанию не отвечает (измерение модуля и идентичности, чтобы не раскрывать правила), но транслирует событие жизненного цикла `scope.blocked`, статистика накапливается; отказ в ACL команды явно отвечает "недостаточно прав".
 
-### 3. Outbound Action Rejection Troubleshooting
+### 3. Исходящее действие отклонено при диагностике
 
 ```python
 from ErisPulse import sdk
 
 print(sdk.scope.get("actions.MyModule"))
-print(sdk.scope.stats())   # action_denied > 0 indicates intercepted calls
+print(sdk.scope.stats())   # action_denied > 0 означает, что есть отклоненные вызовы
 ```
 
-Rejection is **explicit**: rejected calls return the standard failure response (`retcode = 34601`) without initiating network requests.
+Отклонение является **явным**: отклоненный вызов возвращает стандартный ответ об ошибке (`retcode = 34601`, не инициируя сетевой запрос).
 
-### 4. Session Identifier Cross-Platform Isolation
+### 4. Сессионный идентификатор изолирован по платформе
 
-The `(platform, session_id)` combination is the unique identifier. `scope.sessions.onebot11."789"` only applies to onebot11, not affecting sessions with the same `789` on telegram. The same applies to identity dimension user keys.
+Комбинация `(platform, session_id)` является уникальным идентификатором. `scope.sessions.onebot11."789"` действует только на onebot11, не влияя на сессию с `789` на telegram. То же самое касается ключей идентичности пользователя.
 
-## Topology Tree API
+## API топологии
 
-`ModuleManager.get_topology()` and `AdapterManager.get_topology()` provide module/adapter ownership relationship data,
-`sdk.get_topology()` aggregates them (including scope):
+`ModuleManager.get_topology()` и `AdapterManager.get_topology()` предоставляют данные о принадлежности модулей/адаптеров, `sdk.get_topology()` объединяет их (включая область видимости `scope`):
 
 ```python
 from ErisPulse import sdk
 
 topology = sdk.get_topology()
 # {
-#   "modules": {                                   # Module → Owned resources
+#   "modules": {                                   # Модуль → Ресурсы
 #     "Chat": {
 #       "loaded": True, "enabled": True,
 #       "commands": ["chat", "translate"],
@@ -405,14 +372,14 @@ topology = sdk.get_topology()
 #       "lifecycle_hooks": 3,
 #     }
 #   },
-#   "adapters": {                                  # Adapter → Bot → Scope
+#   "adapters": {                                  # Адаптер → Bot → Область видимости
 #     "onebot11": {
 #       "status": "started", "enabled": True,
 #       "bots": {"123456": {"status": "online", "scope": {...}}},
 #       "scope": {"modules": [...], "blocked": [...]},
 #     }
 #   },
-#   "scope": {                                     # Scope (module / identity / outbound actions)
+#   "scope": {                                     # Область видимости (модуль / идентичность / исходящие действия)
 #     "platforms": {...}, "bots": {...}, "sessions": {...},
 #     "identity": {"adapters": {...}, "bots": {...}, "sessions": {...}, "users": {...}},
 #     "actions": {...},
@@ -420,15 +387,15 @@ topology = sdk.get_topology()
 # }
 ```
 
-- Module topology aggregates commands, event handlers, HTTP/WS/SSE routes, and lifecycle hooks registered by the module, useful for drawing module resource trees.
-- Adapter topology aggregates adapter status, subordinate Bot status, and platform/Bot-level scope bindings (module dimension).
-- **JSON-safe output**: `get_topology(json_safe=...)` defaults to `True`, returning a structure that can be directly `json.dumps`—module `info` retains only the pure data `meta` sub-table (discarding `module_class` / `strategy` runtime objects), and other nodes (including arbitrary objects inserted by adapter authors into Bot `info`) are sanitized (class objects get `__name__`, unserializable objects fall back to `str()`). Dashboard / WebUI can directly serialize the return; for original objects, pass `json_safe=False`.
+- Топология модуля объединяет зарегистрированные команды, обработчики событий, HTTP/WS/SSE маршруты и хуки жизненного цикла модуля, полезна для построения дерева ресурсов модуля.
+- Топология адаптера объединяет статус каждого адаптера, статус подчиненных ботов и привязки области видимости на уровне платформы/бота (модуль).
+- **JSON-безопасный вывод**: `get_topology(json_safe=...)` по умолчанию `True`, возвращаемая структура может быть напрямую сериализована с помощью `json.dumps` — `info` модуля сохраняет только чистые данные из подтаблицы `meta` (отбрасывая `module_class` / `strategy` и другие объекты во время выполнения), и для остальных узлов (включая произвольные объекты, вставленные автором адаптера в `info` бота) выполняется базовая очистка (классы объектов получают `__name__`, непоследовательные объекты сводятся к `str()`). Dashboard / WebUI могут напрямую сериализовать возвращаемые данные; для получения оригинальных объектов передайте `json_safe=False`.
 
-## Related Documents
+## Связанные документы
 
-Choose the next step based on your intent:
+Выберите следующий шаг в зависимости от намерений:
 
-- **Want to control resource ownership and unloading** → [Ownership (owner) system](ownership.md) — Scope controls whether resources are active, ownership controls who owns resources and who unloads them when unloaded
-- **Want to audit cross-module calls** → [Module Communication](module-communication.md) — How `module.call` passes through the outbound gate with caller identity
-- **Want to gray-release a new module version** → [Shadow Modules and Gray Promotion](shadow.md) — Run in parallel with a separate owner
-- **Check configuration section syntax and hot update behavior** → [Configuration Guide](../user-guide/configuration.md)
+- **Хотите контролировать принадлежность ресурсов и сбор мусора** → [Система владельцев (owner)](ownership.md) — область видимости контролирует "доступны ли ресурсы", система владельцев контролирует "кому принадлежат ресурсы, кто при выгрузке их освобождает"
+- **Хотите аудит межмодульных вызовов** → [Межмодульное взаимодействие](module-communication.md) — `module.call` как вызывающий модуль проходит через исходные ворота
+- **Хотите серийный выпуск новой версии модуля** → [Теневые модули и серийное внедрение](shadow.md) — параллельная пробная работа с отдельным владельцем
+- **Проверьте формат конфигурации и поведение горячей перезагрузки** → [Руководство по конфигурации](../user-guide/configuration.md)

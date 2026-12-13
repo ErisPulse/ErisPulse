@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2160,
+  "total_keywords": 2164,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -2517,7 +2517,7 @@
     "A2UI Message Segment (a2ui)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 584,
+        "line": 627,
         "level": 4,
         "title": "A2UI Message Segment (a2ui)"
       }
@@ -2539,9 +2539,17 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 719,
+        "line": 762,
         "level": 2,
         "title": "API Calls"
+      }
+    ],
+    "API DSL Method Mapping (YunhuHTTPClient → UserAPI v1 Endpoints)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 61,
+        "level": 3,
+        "title": "API DSL Method Mapping (YunhuHTTPClient → UserAPI v1 Endpoints)"
       }
     ],
     "API Error Handling": [
@@ -2757,7 +2765,7 @@
     "Account Information in Events": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 669,
+        "line": 712,
         "level": 3,
         "title": "Account Information in Events"
       }
@@ -2810,18 +2818,18 @@
         "title": "Account and Multi-Account"
       }
     ],
-    "Account and Multi-Account Closed Loop": [
+    "Account and Multi-Account Loop": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 65,
+        "line": 79,
         "level": 3,
-        "title": "Account and Multi-Account Closed Loop"
+        "title": "Account and Multi-Account Loop"
       }
     ],
     "Account and Multi-account": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 170,
+        "line": 213,
         "level": 3,
         "title": "Account and Multi-account"
       }
@@ -2862,6 +2870,14 @@
         "line": 37,
         "level": 3,
         "title": "Accounts and Multi-Account Support"
+      }
+    ],
+    "Action Declaration (`get_supported_actions`)": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 381,
+        "level": 4,
+        "title": "Action Declaration (`get_supported_actions`)"
       }
     ],
     "Action and Error Code Standardization": [
@@ -3198,14 +3214,6 @@
         "title": "Animation Example"
       }
     ],
-    "Api DSL Method Mapping (YunhuHTTPClient → User API v1 endpoint)": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 44,
-        "level": 3,
-        "title": "Api DSL Method Mapping (YunhuHTTPClient → User API v1 endpoint)"
-      }
-    ],
     "Api Signature Alignment": [
       {
         "document": "platform-guide/kook.md",
@@ -3246,12 +3254,12 @@
         "title": "Application Process"
       }
     ],
-    "Approval via Module Side (Event-based)": [
+    "Approving from Module Side (Event-based)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 108,
+        "line": 151,
         "level": 3,
-        "title": "Approval via Module Side (Event-based)"
+        "title": "Approving from Module Side (Event-based)"
       }
     ],
     "Architecture Design": [
@@ -3279,7 +3287,7 @@
     "Article Message Segment (yunhu_user_post)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 533,
+        "line": 576,
         "level": 4,
         "title": "Article Message Segment (yunhu_user_post)"
       }
@@ -4103,7 +4111,7 @@
     "Bot Announcement Board Event Example": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 415,
+        "line": 458,
         "level": 3,
         "title": "Bot Announcement Board Event Example"
       }
@@ -4116,12 +4124,12 @@
         "title": "Bot Command Message Segment (ideaura_command)"
       }
     ],
-    "Bot Identification in Events": [
+    "Bot Identifier in Events": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 752,
+        "line": 797,
         "level": 3,
-        "title": "Bot Identification in Events"
+        "title": "Bot Identifier in Events"
       }
     ],
     "Bot Information": [
@@ -4281,7 +4289,7 @@
     "Button Message Segment (yunhu_user_button)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 571,
+        "line": 614,
         "level": 4,
         "title": "Button Message Segment (yunhu_user_button)"
       }
@@ -4289,13 +4297,13 @@
     "Button Parameter Description": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 194,
+        "line": 208,
         "level": 3,
         "title": "Button Parameter Description"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 216,
+        "line": 259,
         "level": 3,
         "title": "Button Parameter Description"
       }
@@ -4492,8 +4500,14 @@
     ],
     "Chainable Modifier Methods (Can be Combined)": [
       {
+        "document": "platform-guide/yunhu.md",
+        "line": 233,
+        "level": 3,
+        "title": "Chainable Modifier Methods (Can be Combined)"
+      },
+      {
         "document": "platform-guide/yunhu_user.md",
-        "line": 239,
+        "line": 282,
         "level": 3,
         "title": "Chainable Modifier Methods (Can be Combined)"
       }
@@ -4543,13 +4557,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 228,
+        "line": 242,
         "level": 3,
         "title": "Chained Call Examples"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 250,
+        "line": 293,
         "level": 3,
         "title": "Chained Call Examples"
       }
@@ -4588,14 +4602,6 @@
         "line": 162,
         "level": 3,
         "title": "Chained Modifier Methods (Combinable)"
-      }
-    ],
-    "Chained Modifier Methods (Composable)": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 219,
-        "level": 3,
-        "title": "Chained Modifier Methods (Composable)"
       }
     ],
     "Chained Modifier Methods (combinable)": [
@@ -4646,12 +4652,12 @@
         "title": "Check Platform Status"
       }
     ],
-    "Check whether it is a button click event": [
+    "Check if it is a button click event": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 509,
+        "line": 554,
         "level": 1,
-        "title": "Check whether it is a button click event"
+        "title": "Check if it is a button click event"
       }
     ],
     "Checking if a Table Exists": [
@@ -5336,14 +5342,8 @@
         "title": "Configuration Description"
       },
       {
-        "document": "platform-guide/yunhu.md",
-        "line": 699,
-        "level": 3,
-        "title": "Configuration Description"
-      },
-      {
         "document": "platform-guide/yunhu_user.md",
-        "line": 601,
+        "line": 644,
         "level": 3,
         "title": "Configuration Description"
       }
@@ -5380,6 +5380,14 @@
         "line": 490,
         "level": 3,
         "title": "Configuration Example"
+      }
+    ],
+    "Configuration Explanation": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 744,
+        "level": 3,
+        "title": "Configuration Explanation"
       }
     ],
     "Configuration Field Descriptions": [
@@ -5941,13 +5949,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 427,
+        "line": 465,
         "level": 3,
         "title": "Core Differences"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 306,
+        "line": 349,
         "level": 3,
         "title": "Core Differences"
       }
@@ -6682,14 +6690,6 @@
         "title": "Direct Attachment Access and File Actions"
       }
     ],
-    "Direct Call via Adapter (Request DSL)": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 129,
-        "level": 3,
-        "title": "Direct Call via Adapter (Request DSL)"
-      }
-    ],
     "Directed Events: lifecycle.emit with to parameter": [
       {
         "document": "advanced/module-communication.md",
@@ -6704,6 +6704,14 @@
         "line": 73,
         "level": 3,
         "title": "Directed Propagation (emit to=)"
+      }
+    ],
+    "Directly Calling the Adapter (Request DSL)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 172,
+        "level": 3,
+        "title": "Directly Calling the Adapter (Request DSL)"
       }
     ],
     "Directory Structure": [
@@ -7100,12 +7108,12 @@
         "title": "Email with Attachments"
       }
     ],
-    "Emoji/Sticker Message Segment (yunhu_expression)": [
+    "Emoji/Pack Message Segment (yunhu_expression)": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 655,
+        "line": 700,
         "level": 3,
-        "title": "Emoji/Sticker Message Segment (yunhu_expression)"
+        "title": "Emoji/Pack Message Segment (yunhu_expression)"
       }
     ],
     "Enable IDE Completion (Optional)": [
@@ -7495,13 +7503,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 71,
+        "line": 85,
         "level": 3,
         "title": "Error Code Specification"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 153,
+        "line": 196,
         "level": 3,
         "title": "Error Code Specification"
       }
@@ -7721,7 +7729,7 @@
     "Event Field Corrections": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 163,
+        "line": 206,
         "level": 3,
         "title": "Event Field Corrections"
       }
@@ -7835,7 +7843,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 441,
+        "line": 484,
         "level": 3,
         "title": "Event Handling Example"
       }
@@ -7921,7 +7929,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 606,
+        "line": 651,
         "level": 2,
         "title": "Event Mixin Extension Methods"
       }
@@ -7958,12 +7966,12 @@
         "title": "Event Receiving and Processing"
       }
     ],
-    "Event Reception (WebSocket, protobuf encoding)": [
+    "Event Reception (WebSocket, protobuf encoded)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 35,
+        "line": 45,
         "level": 3,
-        "title": "Event Reception (WebSocket, protobuf encoding)"
+        "title": "Event Reception (WebSocket, protobuf encoded)"
       }
     ],
     "Event Record Configuration (records)": [
@@ -8305,7 +8313,7 @@
     "Extended Field Description": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 509,
+        "line": 552,
         "level": 2,
         "title": "Extended Field Description"
       }
@@ -8350,12 +8358,6 @@
         "line": 341,
         "level": 2,
         "title": "Extension Field Description"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 643,
-        "level": 2,
-        "title": "Extension Field Description"
       }
     ],
     "Extension Field Descriptions": [
@@ -8383,6 +8385,12 @@
         "document": "platform-guide/onebot11.md",
         "line": 425,
         "level": 3,
+        "title": "Extension Field Explanation"
+      },
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 688,
+        "level": 2,
         "title": "Extension Field Explanation"
       }
     ],
@@ -8450,14 +8458,6 @@
         "line": 101,
         "level": 3,
         "title": "Feature Overview"
-      }
-    ],
-    "Features Already Connected to the Platform": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 33,
-        "level": 2,
-        "title": "Features Already Connected to the Platform"
       }
     ],
     "Field Descriptions": [
@@ -8663,7 +8663,7 @@
     "Form Message Segment (yunhu_user_form)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 520,
+        "line": 563,
         "level": 4,
         "title": "Form Message Segment (yunhu_user_form)"
       }
@@ -8766,14 +8766,6 @@
         "line": 643,
         "level": 3,
         "title": "Friend Addition"
-      }
-    ],
-    "Friend Application Handling (Added in 4.6.0)": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 97,
-        "level": 2,
-        "title": "Friend Application Handling (Added in 4.6.0)"
       }
     ],
     "Friend Offline Event": [
@@ -9139,7 +9131,7 @@
     "Group Management Examples": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 241,
+        "line": 255,
         "level": 3,
         "title": "Group Management Examples"
       }
@@ -9147,7 +9139,7 @@
     "Group Management Methods": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 137,
+        "line": 151,
         "level": 3,
         "title": "Group Management Methods"
       }
@@ -9332,28 +9324,28 @@
         "title": "HTTPStatusError"
       }
     ],
-    "Handle A2UI button events": [
+    "Handle A2UI button event": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 535,
+        "line": 580,
         "level": 1,
-        "title": "Handle A2UI button events"
+        "title": "Handle A2UI button event"
       }
     ],
-    "Handle bot setting changes": [
+    "Handle quick menu event": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 530,
+        "line": 570,
         "level": 1,
-        "title": "Handle bot setting changes"
+        "title": "Handle quick menu event"
       }
     ],
-    "Handle shortcut menu events": [
+    "Handle robot setting change": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 525,
+        "line": 575,
         "level": 1,
-        "title": "Handle shortcut menu events"
+        "title": "Handle robot setting change"
       }
     ],
     "Handler Throttling (throttle=) and Debouncing (debounce=)": [
@@ -9392,6 +9384,14 @@
         "line": 470,
         "level": 3,
         "title": "Handling Emoji Reactions"
+      }
+    ],
+    "Handling Friend Requests (Added in 4.6.0)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 140,
+        "level": 2,
+        "title": "Handling Friend Requests (Added in 4.6.0)"
       }
     ],
     "Handling Group Messages": [
@@ -10354,14 +10354,6 @@
         "title": "Learning Path"
       }
     ],
-    "Legacy Configuration Compatibility": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 805,
-        "level": 3,
-        "title": "Legacy Configuration Compatibility"
-      }
-    ],
     "Legacy Configuration Migration": [
       {
         "document": "platform-guide/telegram.md",
@@ -10597,13 +10589,13 @@
     "Log Information": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 780,
+        "line": 825,
         "level": 3,
         "title": "Log Information"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 691,
+        "line": 734,
         "level": 3,
         "title": "Log Information"
       }
@@ -10773,13 +10765,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 789,
+        "line": 834,
         "level": 3,
         "title": "Management Interface"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 701,
+        "line": 744,
         "level": 3,
         "title": "Management Interface"
       }
@@ -10923,7 +10915,7 @@
     "Media File Handling": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 204,
+        "line": 247,
         "level": 3,
         "title": "Media File Handling"
       }
@@ -10936,12 +10928,12 @@
         "title": "Media File Notes"
       }
     ],
-    "Media Messages and Hotlink Protection (4.6.3)": [
+    "Media Messages and Anti-Stealing (4.6.3)": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 357,
+        "line": 392,
         "level": 4,
-        "title": "Media Messages and Hotlink Protection (4.6.3)"
+        "title": "Media Messages and Anti-Stealing (4.6.3)"
       }
     ],
     "Media Send Methods": [
@@ -11065,7 +11057,7 @@
     "Message Edit Notification Example": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 370,
+        "line": 413,
         "level": 3,
         "title": "Message Edit Notification Example"
       }
@@ -11105,7 +11097,7 @@
     "Message Event Example": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 344,
+        "line": 387,
         "level": 3,
         "title": "Message Event Example"
       }
@@ -11233,7 +11225,7 @@
     "Message Query Examples": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 284,
+        "line": 298,
         "level": 3,
         "title": "Message Query Examples"
       }
@@ -11241,7 +11233,7 @@
     "Message Query Methods": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 157,
+        "line": 171,
         "level": 3,
         "title": "Message Query Methods"
       }
@@ -12035,7 +12027,7 @@
     "Multi-Bot Configuration": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 697,
+        "line": 742,
         "level": 2,
         "title": "Multi-Bot Configuration"
       }
@@ -12083,7 +12075,7 @@
     "Multi-account Configuration": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 599,
+        "line": 642,
         "level": 2,
         "title": "Multi-account Configuration"
       }
@@ -12462,12 +12454,12 @@
         "title": "Not Waiting for the Result"
       }
     ],
-    "Not Yet Connected (endpoints known, full.proto messages complete, can be extended as needed)": [
+    "Not Yet Integrated (Expand as Needed)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 72,
+        "line": 116,
         "level": 3,
-        "title": "Not Yet Connected (endpoints known, full.proto messages complete, can be extended as needed)"
+        "title": "Not Yet Integrated (Expand as Needed)"
       }
     ],
     "Notes": [
@@ -12676,6 +12668,14 @@
         "title": "Official Online Services"
       }
     ],
+    "Old Configuration Compatibility": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 850,
+        "level": 3,
+        "title": "Old Configuration Compatibility"
+      }
+    ],
     "One-Click Installation Script (Recommended for New Environments)": [
       {
         "document": "quick-start.md",
@@ -12729,13 +12729,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 303,
+        "line": 317,
         "level": 3,
         "title": "OneBot12 Message Support"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 266,
+        "line": 309,
         "level": 3,
         "title": "OneBot12 Message Support"
       }
@@ -12805,7 +12805,7 @@
     "OneBot12 Supported detail_type": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 336,
+        "line": 379,
         "level": 3,
         "title": "OneBot12 Supported detail_type"
       }
@@ -13239,7 +13239,7 @@
     "Platform Extension Actions": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 379,
+        "line": 417,
         "level": 3,
         "title": "Platform Extension Actions"
       }
@@ -13288,12 +13288,12 @@
         "title": "Platform Extension Message Segments"
       }
     ],
-    "Platform Extension Method Conventions": [
+    "Platform Extension Method Convention": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 105,
+        "line": 119,
         "level": 3,
-        "title": "Platform Extension Method Conventions"
+        "title": "Platform Extension Method Convention"
       }
     ],
     "Platform Extension Methods": [
@@ -13318,6 +13318,14 @@
         "line": 1,
         "level": 1,
         "title": "Platform Features Document for Huafeng Coffeehouse (RockyChat)"
+      }
+    ],
+    "Platform Integration Feature List": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 43,
+        "level": 2,
+        "title": "Platform Integration Feature List"
       }
     ],
     "Platform Limitations": [
@@ -13414,14 +13422,8 @@
         "title": "Platform-Specific Event Types"
       },
       {
-        "document": "platform-guide/yunhu.md",
-        "line": 423,
-        "level": 2,
-        "title": "Platform-Specific Event Types"
-      },
-      {
         "document": "platform-guide/yunhu_user.md",
-        "line": 302,
+        "line": 345,
         "level": 2,
         "title": "Platform-Specific Event Types"
       }
@@ -13461,7 +13463,7 @@
     "Platform-Specific Message Segment Types": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 518,
+        "line": 561,
         "level": 3,
         "title": "Platform-Specific Message Segment Types"
       }
@@ -14883,7 +14885,7 @@
     "Response Structure Adjustment": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 83,
+        "line": 97,
         "level": 3,
         "title": "Response Structure Adjustment"
       }
@@ -15476,6 +15478,14 @@
         "title": "Semi-finished Base Classes for Connection Patterns"
       }
     ],
+    "Send A2UI message": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 617,
+        "level": 1,
+        "title": "Send A2UI message"
+      }
+    ],
     "Send Chainable Calls": [
       {
         "document": "platform-guide/README.md",
@@ -15561,13 +15571,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 406,
+        "line": 444,
         "level": 2,
         "title": "Send Method Return Values"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 287,
+        "line": 330,
         "level": 2,
         "title": "Send Method Return Values"
       }
@@ -15648,28 +15658,20 @@
         "title": "Send Target Mapping"
       }
     ],
-    "Send a message with buttons to a group": [
+    "Send message with buttons to group": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 558,
+        "line": 603,
         "level": 1,
-        "title": "Send a message with buttons to a group"
+        "title": "Send message with buttons to group"
       }
     ],
-    "Send a message with buttons to a user in private chat": [
+    "Send message with buttons to private chat with user": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 561,
+        "line": 606,
         "level": 1,
-        "title": "Send a message with buttons to a user in private chat"
-      }
-    ],
-    "Send an A2UI message": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 572,
-        "level": 1,
-        "title": "Send an A2UI message"
+        "title": "Send message with buttons to private chat with user"
       }
     ],
     "Send to Conversation (SnowLuma extension, group/private auto-routing)": [
@@ -16067,7 +16069,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 444,
+        "line": 486,
         "level": 3,
         "title": "Special Field Examples"
       }
@@ -16078,14 +16080,6 @@
         "line": 1184,
         "level": 3,
         "title": "Specify Account for Sending"
-      }
-    ],
-    "Specifying a Bot with the Send DSL": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 730,
-        "level": 3,
-        "title": "Specifying a Bot with the Send DSL"
       }
     ],
     "Specifying the Sending Account": [
@@ -16169,7 +16163,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 319,
+        "line": 333,
         "level": 2,
         "title": "Standard API Actions (ApiDSL)"
       }
@@ -16180,6 +16174,14 @@
         "line": 340,
         "level": 3,
         "title": "Standard Actions"
+      }
+    ],
+    "Standard Actions (OneBot12)": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 112,
+        "level": 3,
+        "title": "Standard Actions (OneBot12)"
       }
     ],
     "Standard Api Action Example": [
@@ -16307,7 +16309,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 149,
+        "line": 192,
         "level": 3,
         "title": "Standard Response"
       }
@@ -16407,7 +16409,7 @@
     "Standardization Alignment (4.6.1)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 145,
+        "line": 188,
         "level": 2,
         "title": "Standardization Alignment (4.6.1)"
       }
@@ -16415,7 +16417,7 @@
     "Standardization Alignment (4.6.2)": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 61,
+        "line": 75,
         "level": 2,
         "title": "Standardization Alignment (4.6.2)"
       }
@@ -16561,7 +16563,7 @@
     "Sticker Message Segment (yunhu_user_sticker)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 554,
+        "line": 597,
         "level": 4,
         "title": "Sticker Message Segment (yunhu_user_sticker)"
       }
@@ -16759,7 +16761,7 @@
     "Super File Sharing Event Example": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 391,
+        "line": 434,
         "level": 3,
         "title": "Super File Sharing Event Example"
       }
@@ -16806,12 +16808,6 @@
       {
         "document": "platform-guide/sandbox.md",
         "line": 96,
-        "level": 2,
-        "title": "Supported Message Send Types"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 111,
         "level": 2,
         "title": "Supported Message Send Types"
       }
@@ -16884,8 +16880,14 @@
         "title": "Supported Message Sending Types"
       },
       {
+        "document": "platform-guide/yunhu.md",
+        "line": 125,
+        "level": 2,
+        "title": "Supported Message Sending Types"
+      },
+      {
         "document": "platform-guide/yunhu_user.md",
-        "line": 178,
+        "line": 221,
         "level": 2,
         "title": "Supported Message Sending Types"
       }
@@ -16909,7 +16911,7 @@
     "Supported Raw Event Types": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 325,
+        "line": 368,
         "level": 3,
         "title": "Supported Raw Event Types"
       }
@@ -16935,7 +16937,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 346,
+        "line": 364,
         "level": 3,
         "title": "Supported Standard Actions"
       }
@@ -17600,14 +17602,20 @@
         "line": 124,
         "level": 2,
         "title": "Unique Event Types"
-      }
-    ],
-    "Unknown Events Are No Longer Silently Dropped": [
+      },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 101,
+        "line": 461,
+        "level": 2,
+        "title": "Unique Event Types"
+      }
+    ],
+    "Unknown Events No Longer Silently Discarded": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 115,
         "level": 3,
-        "title": "Unknown Events Are No Longer Silently Dropped"
+        "title": "Unknown Events No Longer Silently Discarded"
       }
     ],
     "Unload Process": [
@@ -17689,7 +17697,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 372,
+        "line": 407,
         "level": 3,
         "title": "Unsupported Standard Actions"
       }
@@ -17824,18 +17832,18 @@
         "title": "Usage Instructions"
       }
     ],
-    "Use event.reply() for automatic reply (it automatically selects the correct send method based on the platform)": [
+    "Use event.reply() to automatically reply (will automatically choose the correct sending method based on the platform)": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 517,
+        "line": 562,
         "level": 1,
-        "title": "Use event.reply() for automatic reply (it automatically selects the correct send method based on the platform)"
+        "title": "Use event.reply() to automatically reply (will automatically choose the correct sending method based on the platform)"
       }
     ],
     "User API Example": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 83,
+        "line": 126,
         "level": 3,
         "title": "User API Example"
       }
@@ -17953,9 +17961,17 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 647,
+        "line": 690,
         "level": 3,
         "title": "Using Send DSL to Specify Account"
+      }
+    ],
+    "Using Send DSL to Specify Bot": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 775,
+        "level": 3,
+        "title": "Using Send DSL to Specify Bot"
       }
     ],
     "Using Translations": [
@@ -18596,12 +18612,12 @@
         "title": "YHU (Yunhu User Client)"
       }
     ],
-    "Yunhu Platform Features Documentation": [
+    "Yunhu Platform Feature Documentation": [
       {
         "document": "platform-guide/yunhu.md",
         "line": 1,
         "level": 1,
-        "title": "Yunhu Platform Features Documentation"
+        "title": "Yunhu Platform Feature Documentation"
       }
     ],
     "Yunhu User Adapter Feature Documentation": [
@@ -19720,6 +19736,22 @@
         "title": "uv tool Separated Deployment (CLI and Project Environment Isolation)"
       }
     ],
+    "v4.7.0 Official Open API Upgrade": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 61,
+        "level": 2,
+        "title": "v4.7.0 Official Open API Upgrade"
+      }
+    ],
+    "v4.7.0 Protocol and Contract Upgrade": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 23,
+        "level": 2,
+        "title": "v4.7.0 Protocol and Contract Upgrade"
+      }
+    ],
     "v5 Paradigm Update (1.1.0)": [
       {
         "document": "platform-guide/terminal.md",
@@ -19775,7 +19807,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 23,
+        "line": 33,
         "level": 2,
         "title": "v5 Paradigm Update (4.2.0)"
       }

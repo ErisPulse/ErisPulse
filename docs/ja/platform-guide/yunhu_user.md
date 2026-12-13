@@ -4,11 +4,11 @@ YunhuUserAdapter は、云湖用户账户协议に基づき構築されたアダ
 
 ---
 
-## 文書情報
+## ドキュメント情報
 
-- 対応モジュールバージョン: 4.6.1
-- 維持者: wsu2059
-- 最終更新: 2026-11-10
+- 対応モジュールバージョン: 4.7.0
+- 管理者: wsu2059
+- 最終更新日: 2026-12-13
 
 ## 基本情報
 
@@ -20,6 +20,16 @@ YunhuUserAdapter は、云湖用户账户协议に基づき構築されたアダ
 - 通信方式: メールアドレスでログインし、token を取得し、WebSocket を使用してイベントを受信し、HTTP + Protobuf 協定でメッセージを送信。
 - 会話タイプ: プライベートチャット（user）、グループチャット（group）、ロボット会話（chat_type=3、4.6.1から `private` にマッピング）をサポート。
 
+## v4.7.0 プロトコルと契約のアップグレード
+
+- **リクエストボディの yhchatAPI ドキュメントへの対応**：`friend/apply` → `{chatId, chatType, remark}`；`agree-apply`/`ignore-apply` → `{id, agree/ignore}`；`delete-friend` → `{chatId, chatType}`；`group/invite` はメンバーごとに逐次 `{chatId, chatType, groupId}`；`gag-member` → `gag`
+- **友達申請の request_id**：合成イベントの `request_id` はプラットフォームの申請IDに変更（申請者の user_id による解析にも対応）、`Request.accept/reject` はエンドツーエンドで利用可能
+- **WS ログインプラットフォーム**：値の正規化（`mac`→`macos`、`web`→`Web`、`fuchsia` を追加）
+- **WS イベントの拡張**：`blocked_message`、`bot_board_message_dismiss`、`invite_apply`、`live_*`、`risk_warning`、`group_live_invite_add`、一般的なシグナリング（new/bye/offer/answer/candidate/leave/keepalive）
+- **メッセージフィールド**：受信時の @（Content の `at` フィールド）、`post_image_url`、`video_duration`、`live_*`；送信応答に `sequence` / `live_join_token` を追加
+- **標準アクション**：`get_user_info`、`get_friend_list`、`get_group_list`、`get_group_member_info`、`set_group_name`、`upload_file`、`get_file` を追加；`get_group_info` / `get_group_member_list` の返り値を正規化
+- **エンドポイントの拡張**：メッセージの削除/転送/A2UIの送信/画像リスト/ダウンロード記録、グループタグの全機能、グループメッセージの種類制限/グループ情報を編集/ロボットの削除/グループ参加の承認/コマンド一覧/音声ルーム、会話の既読/並べ替え/削除、友達の迷惑防止/申請の削除、オンラインデバイス/オフラインデバイス/ログアウト/個人情報/友達の備考/ブロックの異議申し立て
+
 ## v5 ファンタム更新（4.2.0）
 
 - **BaseConverter 継承**；**spawn_background タスクの所属**（WS 監視タスク）
@@ -30,55 +40,88 @@ YunhuUserAdapter は、云湖用户账户协议に基づき構築されたアダ
   - 会話：会話一覧；メッセージ：一覧 / 撤回 / ボタン報告
 - **フレームワークソフト依存**：ErisPulse>=2.7.1 の実行時検出と警告表示；起動時にバージョンログを出力
 
-## 対応プラットフォーム機能リスト
+## 対応済みプラットフォーム機能一覧
 
-### イベント受信（WebSocket、protobuf エンコード）
+### イベント受信（WebSocket、protobuf 編碼）
 
 | WS cmd | イベント | 説明 |
-|--------|--------|------|
-| `push_message` | `message` | プライベートチャット/グループ/Bot 会話メッセージ（テキスト/HTML/Markdown/画像/動画/音声/ファイル/絵文字/フォーム/記事/ステッカー/ボタン/A2UI） |
+|--------|------|------|
+| `push_message` | `message` | プライベートチャット/グループチャット/Botセッションメッセージ（テキスト/HTML/Markdown/画像/動画/音声/ファイル/絵文字/フォーム/記事/ステッカー/ボタン/A2UI） |
+| `blocked_message` | `notice` (`yunhu_user_blocked_message`) | 拒否/ブロックされたメッセージのプッシュ |
 | `edit_message` | `notice` (`message_edit`) | メッセージ編集通知 |
-| `file_send_message` | `notice` (`yunhu_user_file_send`) | スーパーファイル共有 |
-| `bot_board_message` | `notice` (`yunhu_user_bot_board`) | ロボット公告ボード |
+| `file_send_message` | `notice` (`yunhu_user_file_send`) | スーパーファイル共有（公式 FileSend 構造） |
+| `bot_board_message` | `notice` (`yunhu_user_bot_board`) | ロボット公告看板（action=set） |
+| `bot_board_message_dismiss` | `notice` (`yunhu_user_bot_board`) | ロボット看板の取り下げ（action=dismiss） |
+| `invite_apply` | `notice` (`yunhu_user_invite_apply`) | 他人からの招待（ステータスのみ） |
+| `live_*` | `notice` (`yunhu_user_live`) | 音声/ビデオ通話イベント |
+| `risk_warning` | `notice` (`yunhu_user_risk_warning`) | リスク警告 |
+| `group_live_invite_add` | `notice` (`yunhu_user_live_invite`) | グループ音声招待 |
+| `new`/`bye`/`offer`/`answer`/`candidate`/`leave`/`keepalive` | `notice` (`yunhu_user_signal`) | 一般的なシグナリング |
 
-### Api DSL メソッド対照表（ YunhuHTTPClient → ユーザーAPI v1 エンドポイント ）
+### Api DSL メソッド対照表（YunhuHTTPClient → ユーザーAPI v1 エンドポイント）
 
 | 分類 | Api メソッド | エンドポイント | 説明 |
-|------|-------------|---------------|------|
-| アカウント | `get_self_info()` | `/user/info` | ログインユーザー情報（ニックネーム/プロフィール画像/user_id） |
-| ユーザー | `get_user(user_id)` | `/user/get-user` | ユーザーの詳細情報 |
+|------|---------|------|------|
+| アカウント | `get_self_info()` | `/user/info` | ログインユーザー情報（ニックネーム/アイコン/user_id） |
+| ユーザー | `get_user(user_id)` | `/user/get-user` | ユーザー詳細情報 |
 | ユーザー | `edit_nickname(nickname)` | `/user/edit-nickname` | 自分のニックネームを変更 |
-| ユーザー | `edit_avatar(url)` | `/user/edit-avatar` | 自分のプロフィール画像を変更 |
-| 友人 | `get_friend_address_book(md5)` | `/friend/address-book-list` | アドレスブック（カーソル付きページング） |
-| 友人 | `get_friend_requests()` | `/friend/request-list` | 友人/グループ参加申請リスト |
-| 友人 | `friend_apply(user_id, desc)` | `/friend/apply` | 友人追加申請 |
-| 友人 | `friend_agree_apply(user_id)` | `/friend/agree-apply` | 友人申請を承認 |
-| 友人 | `friend_ignore_apply(user_id)` | `/friend/ignore-apply` | 友人申請を無視 |
-| 友人 | `friend_delete(user_id)` | `/friend/delete-friend` | 友人を削除 |
-| グループ | `get_group_info(group_id)` | `/group/info` | グループ情報 |
-| グループ | `get_group_member_list(group_id)` | `/group/list-member` | グループメンバー一覧（キーワード検索対応） |
+| ユーザー | `edit_avatar(url)` | `/user/edit-avatar` | 自分のアイコンを変更 |
+| フレンド | `get_friend_address_book(md5)` | `/friend/address-book-list` | 連絡先（カーソルによるページング） |
+| フレンド | `get_friend_requests()` | `/friend/request-list` | フレンド/グループ参加申請リスト |
+| フレンド | `get_friend_list()` | `/friend/address-book-list` | 標準アクション：フレンドリスト（chat_type=1） |
+| フレンド | `friend_apply(user_id, desc, chat_type=1)` | `/friend/apply` | フレンド追加申請（chatId/chatType/備考） |
+| フレンド | `friend_agree_apply(id)` / `friend_handle_apply(id, agree)` | `/friend/agree-apply` | 申請処理（申請IDで処理；user_id 解析も可能） |
+| フレンド | `friend_ignore_apply(id)` / `friend_ignore_apply_by_id(id)` | `/friend/ignore-apply` | 申請を無視 |
+| フレンド | `friend_delete(user_id, chat_type=1)` | `/friend/delete-friend` | フレンド/グループ/ロボットの削除 |
+| フレンド | `friend_no_notify(chat_id, no_notify)` | `/friend/no-notify` | 会話の通知無効化 |
+| フレンド | `friend_delete_request(id)` | `/friend/delete-request` | 申請記録の削除 |
+| グループ | `get_group_info(group_id)` | `/group/info` | グループ情報（正規化された data） |
+| グループ | `get_group_list()` | `/friend/address-book-list` | 標準アクション：グループリスト（chat_type=2） |
+| グループ | `get_group_member_list(group_id, keywords)` | `/group/list-member` | グループメンバー一覧（正規化された data） |
+| グループ | `get_group_member_info(group_id, user_id)` | `/group/list-member` | 標準アクション：特定メンバー情報 |
 | グループ | `create_group(name, ...)` | `/group/create-group` | グループ作成 |
 | グループ | `dismiss_group(group_id)` | `/group/dismiss-group` | グループ解散 |
-| グループ | `group_invite(group_id, user_ids)` | `/group/invite` | グループに招待 |
-| グループ | `group_remove_member(group_id, user_id)` | `/group/remove-member` | グループメンバーを除外 |
-| グループ | `group_gag_member(group_id, user_id, 秒)` | `/group/gag-member` | グループメンバーを一時停止（0=解除） |
-| グループ | `get_group_bot_list(group_id)` | `/group/bot-list` | グループ内のロボット一覧 |
-| 会話 | `get_conversation_list(md5)` | `/conversation/list` | 会話一覧（カーソル付きページング） |
-| メッセージ | `get_message_list(chat_id, chat_type, ...)` | `/msg/list-message` | メッセージ一覧（HTTP クライアントのページング変体参照） |
-| メッセージ | `delete_message(msg_id, chat_id, chat_type)` | `/msg/recall-msg` | メッセージ撤回（バッチ撤回は HTTP クライアント参照） |
-| メッセージ | `button_report(...)` | `/msg/button-report` | ボタンクリック報告 |
-| メタアクション | `get_status` / `get_version` / `get_supported_actions` | - | 実行状態/バージョン/サポートアクション |
+| グループ | `edit_group(group_id, **fields)` | `/group/edit-group` | グループ情報を編集（上書き） |
+| グループ | `set_group_name(group_id, name)` | `/group/edit-group` | 標準アクション：取得後、マージして書き込み |
+| グループ | `group_invite(group_id, user_ids, chat_type=1)` | `/group/invite` | グループへの招待（個別に呼び出し） |
+| グループ | `group_remove_member(group_id, user_id)` | `/group/remove-member` | グループからメンバーを削除 |
+| グループ | `group_gag_member(group_id, user_id, 秒)` | `/group/gag-member` | グループメンバーのミュート（`gag` フィールド） |
+| グループ | `group_remove_bot(group_id, bot_id)` | `/group/remove-bot` | グループ内のロボットを削除 |
+| グループ | `group_agree_invite(id, agree)` | `/group/agree-invite` | グループ参加申請/ロボット参加の承認 |
+| グループ | `group_msg_type_limit(group_id, types)` | `/group/msg-type-limit` | メッセージタイプ制限（数字 ID） |
+| グループ | `get_group_instruction_list(group_id)` | `/group/instruction-list` | グループコマンドリスト |
+| グループ | `get_group_live_room(group_id)` | `/group/live-room` | グループ音声ルーム |
+| グループ | `get_group_bot_list(group_id)` | `/group/bot-list` | グループ内のロボットリスト |
+| 会話 | `get_conversation_list(md5)` | `/conversation/list` | 会話リスト（カーソルによるページング） |
+| 会話 | `dismiss_conversation(chat_id)` / `sort_conversation(user_id)` / `remove_conversation(chat_id)` | `/conversation/*` | 読み取り済み/並べ替え/削除 |
+| メッセージ | `get_message_list(chat_id, chat_type, ...)` | `/msg/list-message` | メッセージリスト（ページングのバリエーションあり） |
+| メッセージ | `delete_message(msg_id, chat_id, chat_type)` | `/msg/recall-msg` | メッセージの撤回（バッチ撤回も可能） |
+| メッセージ | `msg_delete(chat_id, chat_type, msg_id)` | `/msg/delete` | メッセージの削除（長押し削除） |
+| メッセージ | `msg_forward(msg_id, chat_type, targets)` | `/msg/msg-forward` | メッセージの転送 |
+| メッセージ | `a2ui_form_report(...)` | `/msg/a2ui-form-report` | A2UI フォームの送信 |
+| メッセージ | `get_pic_list(...)` | `/msg/pic-list-message-by-mid-seq` | メッセージリスト内の画像 |
+| メッセージ | `file_download_record(msg_id, path)` | `/msg/file-download-record` | ファイルのダウンロード記録 |
+| メッセージ | `button_report(...)` | `/msg/button-report` | ボタンクリックの報告 |
+| グループタグ | `group_tag_list/create/edit/delete/relate/relate_cancel/members` | `/group-tag/*` | グループタグの全機能 |
+| ユーザー | `get_online_devices()` / `device_offline(id)` / `logout(id)` | `/user/clients` など | オンラインデバイス/オフライン/ログアウト |
+| ユーザー | `get_own_profile()` / `save_own_profile(**fields)` | `/user/get-user-data` など | プロフィール情報 |
+| ユーザー | `save_user_remarks(...)` / `ban_appeal(...)` | `/user/save-user-remarks` など | フレンドの備考/ブロックの異議申し立て |
+| ファイル | `upload_file(*, type, name, ...)` / `get_file(file_id)` | `/misc/qiniu-*` など | 標準的なファイル操作（七牛にアップロード；ダウンロードはURLのみ） |
+| 一般操作 | `get_status` / `get_version` / `get_supported_actions` | - | 実行状態/バージョン/サポートされる操作 |
 
-### 未対応（エンドポイントは既知、full.proto メッセージは完全、必要に応じて拡張可能）
+### 標準アクション（OneBot12）
 
-- ユーザー：認証コードログイン、バッジ、金豆記録、電話番号/メールアドレスの紐付け、通知設定、ユーザーデータの保存と取得
-- 友人：ノーノイズ（no-notify）、申請記録の削除
-- グループ：コマンドリスト、分類、おすすめ、ライブ配信、グループ情報/グループニックネーム/キーワードの編集、グループ参加の自動承認、グループファイル制限、イベント SSE
-- 会話：固定/並べ替え/削除、ノーノイズ
-- メッセージ：転送、A2UIの提出、メッセージ一覧の画像取得、ファイルのダウンロード記録
-- グループタグ：list / relate / relate-cancel / create / edit / delete / members（エンドポイント `/group-tag/*`）
+対応済み：`get_self_info` / `get_user_info` / `get_friend_list` / `get_group_info` / `get_group_list` / `get_group_member_info` / `get_group_member_list` / `set_group_name` / `delete_message`（chat_id + chat_type 必須）/ `upload_file` / `get_file` / `get_status` / `get_version` / `get_supported_actions`；`send_message` は Send DSL を経由。
 
-> 拡張方法：`YunhuHTTPClient` に既存のパターンに従ってメソッドを追加する（`_proto_request` / `_json_request` は共通のラッパー）、`Api` クラスで公開するだけ。エンドポイントとメッセージ定義は `yhchatAPI/src/api/v1/*.md` と `yhchatAPI/src/full.proto` を参照。
+### 未対応（必要に応じて拡張）
+
+- ユーザー：認証コードログイン、バッジ、金豆記録、電話番号/メールアドレスの登録、通知設定、アカウント削除、おすすめ/検索/共有
+- グループ：分類/おすすめ、自分のグループニックネーム/グループパスワードの編集、グループ参加の自動承認、グループファイル制限、グループイベント SSE（フレームワーク HTTP クライアントはバッファ読み取りのみ、ストリーム監視は提供しない）
+- 会話：ピン留め（sticky）インターフェース、グループ WebDAV マウントの追加/削除
+- メッセージ：グループ音声/ライブの詳細（live add/close/hang_up）、記事（community）全機能
+- クライアント内部：coin/vip/captcha/check/mount-setting/report など
+
+> 拡張方法：`YunhuHTTPClient` に既存のパターンに従ってメソッドを追加（`_proto_request` / `_json_request` は一般的なラッパー）、`Api` クラスで公開する。エンドポイントとメッセージ定義は `yhchatAPI/src/api/v1/*.md` と `yhchatAPI/src/full.proto` を参照。
 
 ### ユーザーAPIの例
 
@@ -87,23 +130,23 @@ from ErisPulse import sdk
 yunhu_user = sdk.adapter.get("yunhu_user")
 
 result = await yunhu_user.Api.get_self_info()
-result = await yunhu_user.Api.get_friend_requests()          # 友人申請リスト
-await yunhu_user.Api.friend_agree_apply(user_id)             # 友人申請を承認
+result = await yunhu_user.Api.get_friend_requests()          # フレンド申請リスト
+await yunhu_user.Api.friend_agree_apply(user_id)             # フレンド申請の承認
 result = await yunhu_user.Api.get_group_member_list(group_id)
 result = await yunhu_user.Api.get_conversation_list()        # 会話リスト
-await yunhu_user.Api.delete_message(msg_id, chat_id, chat_type)  # 撤回
+await yunhu_user.Api.delete_message(msg_id, chat_id, chat_type)  # メッセージの撤回
 ```
 
-## 友人申請処理（4.6.0 新規追加）
+## 友達申請処理（4.6.0 追加）
 
-云湖ユーザーのWebSocketは**友人申請イベントをプッシュしません**。アダプタはデフォルトで申請リストをポーリングし、標準リクエストイベントに合成します（[リクエスト操作規範](../standards/request-action-spec.md)に従います）：
+雲湖ユーザーサイドの WebSocket は **友達申請イベントをプッシュしません**。アダプタはデフォルトで、リクエストリストをポーリングして取得し、標準のリクエストイベントを合成します（[リクエスト操作規格](../standards/request-action-spec.md)に準拠）：
 
-- **アカウント設定**：`poll_friend_requests = true`（デフォルトで有効）、`poll_interval = 60`（ポーリング間隔秒、最小5秒）；`false`に設定するとポーリングを無効にできます
-- **ポーリングロジック**：`/friend/request-list`を間隔で取得し、**新規申請**を差分で合成し、標準リクエストイベントに変換します：
+- **アカウント設定**：`poll_friend_requests = true`（デフォルトで有効）、`poll_interval = 60`（ポーリング間隔（秒）、最小 5 秒）；`false` に設定するとポーリングを無効にできます
+- **ポーリングロジック**：`/friend/request-list` を間隔ごとに取得し、**新規申請**を差分で検出し、標準の request イベントを合成します：
   - `type="request"`、`detail_type="friend"`
-  - `request_id` = **申請者の user_id**
-  - `user_nickname` / `comment` は申請資料から取得し、元の項目は `yunhu_user_raw` に保持されます
-- **イベントの重複除去**：処理済みの申請は重複してイベントを生成しません
+  - `request_id` = **プラットフォームの申請 ID**（申請者 user_id による解析にも対応）
+  - `user_id` = 申請者の user_id；`user_nickname` / `comment` は申請資料から取得、元の項目は `yunhu_user_raw` に保持されます
+- **イベントの重複除去**：既に処理済みの申請は、イベントとして重複して出力されません
 
 ### モジュール側の承認（イベント方式）
 
@@ -118,29 +161,29 @@ async def handle_friend_request(event):
     applicant = event.get("user_id")
     nickname = event.get("user_nickname", "")
     comment = event.get("comment", "")
-    print(f"友人申請: {nickname}({applicant}) 附言: {comment}")
+    print(f"友達申請: {nickname}({applicant}) 附言: {comment}")
 
-    # 友人申請を承認（accept = 友人追加）
+    # 友達申請を承認（accept = 友達を承認）
     await event.approve()
     # または申請を無視（reject = 無視）
     # await event.reject()
 ```
 
-### 直接アダプタを呼び出す（Request DSL）
+### アダプタを直接呼び出す（Request DSL）
 
 ```python
 from ErisPulse.Core import adapter
 yunhu_user = adapter.get("yunhu_user")
 
-# request_id は申請者の user_id
-await yunhu_user.Request("申请人user_id").accept()   # accept = 友人追加
-await yunhu_user.Request("申请人user_id").reject()   # reject = 無視
+# request_id は申請者の user_id です
+await yunhu_user.Request("申請者の user_id").accept()   # accept = 友達を承認
+await yunhu_user.Request("申請者の user_id").reject()   # reject = 申請を無視
 
-# 複数アカウント：アカウントを指定して承認
-await yunhu_user.Request("申请人user_id").Using("default").accept()
+# 複数アカウントの場合：アカウントを指定して承認
+await yunhu_user.Request("申請者の user_id").Using("default").accept()
 ```
 
-> `accept()` は内部で `/friend/agree-apply` を呼び出し、`reject()` は `/friend/ignore-apply` を呼び出します。両方とも `status` / `retcode` / `message` / `yunhu_user_raw` の標準レスポンスを返します。
+> `accept()` は内部で `/friend/agree-apply` を呼び出し、`reject()` は `/friend/ignore-apply` を呼び出します。両方とも標準のレスポンス（`status` / `retcode` / `message` / `yunhu_user_raw`）を返します。
 
 ## 標準化の一致（4.6.1）
 

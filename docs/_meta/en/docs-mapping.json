@@ -317,7 +317,7 @@
           "icon": "fa-envelope"
         },
         {
-          "title": "Yunhu Platform Features Documentation",
+          "title": "Yunhu Platform Feature Documentation",
           "path": "platform-guide/yunhu.md",
           "level": 1,
           "icon": "fa-cloud"

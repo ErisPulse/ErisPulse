@@ -317,7 +317,7 @@
           "icon": "fa-envelope"
         },
         {
-          "title": "Документация по функциям Yunhu Platform",
+          "title": "Документация по функциям платформы Yunhu",
           "path": "platform-guide/yunhu.md",
           "level": 1,
           "icon": "fa-cloud"
@@ -519,7 +519,7 @@
           "icon": "fa-language"
         },
         {
-          "title": "Scope",
+          "title": "Область видимости (scope)",
           "path": "advanced/scope.md",
           "level": 1,
           "icon": "fa-shield-halved"

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2231,
+  "total_keywords": 2235,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -336,12 +336,12 @@
         "title": "1. 発見層：Finder"
       }
     ],
-    "1. 設定階層と上書き": [
+    "1. 設定の階層と上書き": [
       {
         "document": "advanced/scope.md",
-        "line": 324,
+        "line": 322,
         "level": 3,
-        "title": "1. 設定階層と上書き"
+        "title": "1. 設定の階層と上書き"
       }
     ],
     "1. 設計背景": [
@@ -683,7 +683,7 @@
     "2. モジュール/コマンドが反応しない": [
       {
         "document": "advanced/scope.md",
-        "line": 330,
+        "line": 328,
         "level": 3,
         "title": "2. モジュール/コマンドが反応しない"
       }
@@ -1257,7 +1257,7 @@
     "3. 出力アクションが拒否された場合のトラブルシューティング": [
       {
         "document": "advanced/scope.md",
-        "line": 344,
+        "line": 342,
         "level": 3,
         "title": "3. 出力アクションが拒否された場合のトラブルシューティング"
       }
@@ -1601,7 +1601,7 @@
     "4. セッション識別子のプラットフォーム間隔離": [
       {
         "document": "advanced/scope.md",
-        "line": 355,
+        "line": 353,
         "level": 3,
         "title": "4. セッション識別子のプラットフォーム間隔離"
       }
@@ -2647,7 +2647,7 @@
     "A2UI 形式メッセージセグメント (a2ui)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 584,
+        "line": 627,
         "level": 4,
         "title": "A2UI 形式メッセージセグメント (a2ui)"
       }
@@ -2655,7 +2655,7 @@
     "A2UIボタンイベントを処理": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 535,
+        "line": 580,
         "level": 1,
         "title": "A2UIボタンイベントを処理"
       }
@@ -2663,7 +2663,7 @@
     "A2UIメッセージを送信": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 572,
+        "line": 617,
         "level": 1,
         "title": "A2UIメッセージを送信"
       }
@@ -2723,7 +2723,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 719,
+        "line": 762,
         "level": 2,
         "title": "API 呼び出し"
       }
@@ -2848,12 +2848,12 @@
         "title": "Allons"
       }
     ],
-    "Api DSL メソッド対照表（ YunhuHTTPClient → ユーザーAPI v1 エンドポイント ）": [
+    "Api DSL メソッド対照表（YunhuHTTPClient → ユーザーAPI v1 エンドポイント）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 44,
+        "line": 61,
         "level": 3,
-        "title": "Api DSL メソッド対照表（ YunhuHTTPClient → ユーザーAPI v1 エンドポイント ）"
+        "title": "Api DSL メソッド対照表（YunhuHTTPClient → ユーザーAPI v1 エンドポイント）"
       }
     ],
     "Api 署名対応": [
@@ -2990,12 +2990,6 @@
         "line": 244,
         "level": 3,
         "title": "Bot ステータス照会"
-      },
-      {
-        "document": "api-reference/event-system.md",
-        "line": 283,
-        "level": 3,
-        "title": "Bot ステータス照会"
       }
     ],
     "Bot ステータス管理": [
@@ -3015,6 +3009,12 @@
       }
     ],
     "Bot 状態の照会": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 283,
+        "level": 3,
+        "title": "Bot 状態の照会"
+      },
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 1297,
@@ -3537,7 +3537,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 606,
+        "line": 651,
         "level": 2,
         "title": "Event Mixin 拡張メソッド"
       }
@@ -4047,7 +4047,7 @@
     "OneBot12 がサポートする detail_type": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 336,
+        "line": 379,
         "level": 3,
         "title": "OneBot12 がサポートする detail_type"
       }
@@ -4117,7 +4117,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 266,
+        "line": 309,
         "level": 3,
         "title": "OneBot12メッセージのサポート"
       }
@@ -4131,7 +4131,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 303,
+        "line": 317,
         "level": 3,
         "title": "OneBot12メッセージサポート"
       }
@@ -4467,7 +4467,7 @@
     "Send DSLを使用してBotを指定": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 730,
+        "line": 775,
         "level": 3,
         "title": "Send DSLを使用してBotを指定"
       }
@@ -4771,7 +4771,7 @@
     "Using() メソッドでアカウントを指定して Send DSL を使用する": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 647,
+        "line": 690,
         "level": 3,
         "title": "Using() メソッドでアカウントを指定して Send DSL を使用する"
       }
@@ -5807,7 +5807,7 @@
     "event.reply()を使用して返信（プラットフォームに応じて正しい送信方法を選択する）": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 517,
+        "line": 562,
         "level": 1,
         "title": "event.reply()を使用して返信（プラットフォームに応じて正しい送信方法を選択する）"
       }
@@ -6196,6 +6196,22 @@
         "title": "uv のインストール"
       }
     ],
+    "v4.7.0 プロトコルと契約のアップグレード": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 23,
+        "level": 2,
+        "title": "v4.7.0 プロトコルと契約のアップグレード"
+      }
+    ],
+    "v4.7.0 官方開放 API のアップグレード": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 61,
+        "level": 2,
+        "title": "v4.7.0 官方開放 API のアップグレード"
+      }
+    ],
     "v5 パラダイム更新（1.1.0）": [
       {
         "document": "platform-guide/terminal.md",
@@ -6269,7 +6285,7 @@
     "v5 ファンタム更新（4.2.0）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 23,
+        "line": 33,
         "level": 2,
         "title": "v5 ファンタム更新（4.2.0）"
       }
@@ -6325,13 +6341,13 @@
     "① モジュール次元": [
       {
         "document": "advanced/scope.md",
-        "line": 95,
+        "line": 94,
         "level": 2,
         "title": "① モジュール次元"
       },
       {
         "document": "advanced/scope.md",
-        "line": 217,
+        "line": 215,
         "level": 3,
         "title": "① モジュール次元"
       }
@@ -6339,33 +6355,33 @@
     "② 身元次元": [
       {
         "document": "advanced/scope.md",
-        "line": 236,
+        "line": 234,
         "level": 3,
         "title": "② 身元次元"
       }
     ],
-    "② 身元次元（イベント受信制限）": [
+    "② 身元次元（イベント受信）": [
       {
         "document": "advanced/scope.md",
-        "line": 131,
+        "line": 130,
         "level": 2,
-        "title": "② 身元次元（イベント受信制限）"
+        "title": "② 身元次元（イベント受信）"
       }
     ],
     "③ 出力次元": [
       {
         "document": "advanced/scope.md",
-        "line": 249,
+        "line": 247,
         "level": 3,
         "title": "③ 出力次元"
       }
     ],
-    "③ 出力次元（モジュールが外部に実行するアクションの制限）": [
+    "③ 出力次元（モジュールが発行する出力呼び出しの制限）": [
       {
         "document": "advanced/scope.md",
-        "line": 149,
+        "line": 148,
         "level": 2,
-        "title": "③ 出力次元（モジュールが外部に実行するアクションの制限）"
+        "title": "③ 出力次元（モジュールが発行する出力呼び出しの制限）"
       }
     ],
     "あなたの道を選択してください": [
@@ -6547,7 +6563,7 @@
     "アカウントと多アカウントの完結": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 65,
+        "line": 79,
         "level": 3,
         "title": "アカウントと多アカウントの完結"
       }
@@ -6567,7 +6583,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 170,
+        "line": 213,
         "level": 3,
         "title": "アカウントと複数アカウント"
       }
@@ -6782,6 +6798,14 @@
         "line": 88,
         "level": 4,
         "title": "アダプタの起動"
+      }
+    ],
+    "アダプタを直接呼び出す（Request DSL）": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 172,
+        "level": 3,
+        "title": "アダプタを直接呼び出す（Request DSL）"
       }
     ],
     "アダプタアーキテクチャ": [
@@ -7319,7 +7343,7 @@
     "イベントフィールド修正": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 163,
+        "line": 206,
         "level": 3,
         "title": "イベントフィールド修正"
       }
@@ -7387,7 +7411,7 @@
     "イベント内のBot識別子": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 752,
+        "line": 797,
         "level": 3,
         "title": "イベント内のBot識別子"
       }
@@ -7395,7 +7419,7 @@
     "イベント内のアカウント識別子": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 669,
+        "line": 712,
         "level": 3,
         "title": "イベント内のアカウント識別子"
       }
@@ -7445,7 +7469,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 441,
+        "line": 484,
         "level": 3,
         "title": "イベント処理の例"
       }
@@ -7496,12 +7520,12 @@
         "title": "イベント受信と処理"
       }
     ],
-    "イベント受信（WebSocket、protobuf エンコード）": [
+    "イベント受信（WebSocket、protobuf 編碼）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 35,
+        "line": 45,
         "level": 3,
-        "title": "イベント受信（WebSocket、protobuf エンコード）"
+        "title": "イベント受信（WebSocket、protobuf 編碼）"
       }
     ],
     "イベント台帳設定（records）": [
@@ -7889,13 +7913,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 71,
+        "line": 85,
         "level": 3,
         "title": "エラーコード規格"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 153,
+        "line": 196,
         "level": 3,
         "title": "エラーコード規格"
       }
@@ -8101,7 +8125,7 @@
     "キャッシュとホットアップデート": [
       {
         "document": "advanced/scope.md",
-        "line": 312,
+        "line": 310,
         "level": 2,
         "title": "キャッシュとホットアップデート"
       }
@@ -8184,22 +8208,6 @@
         "title": "クエリ（モジュール API）"
       }
     ],
-    "クロスプラットフォームメソッドの登録": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 493,
-        "level": 3,
-        "title": "クロスプラットフォームメソッドの登録"
-      }
-    ],
-    "クロスプラットフォーム拡張（ワイルドカード）": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 489,
-        "level": 2,
-        "title": "クロスプラットフォーム拡張（ワイルドカード）"
-      }
-    ],
     "クールスタート時の再再生": [
       {
         "document": "advanced/module-communication.md",
@@ -8219,7 +8227,7 @@
     "グループにボタン付きメッセージを送信": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 558,
+        "line": 603,
         "level": 1,
         "title": "グループにボタン付きメッセージを送信"
       }
@@ -8337,7 +8345,7 @@
     "グループ管理の例": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 241,
+        "line": 255,
         "level": 3,
         "title": "グループ管理の例"
       }
@@ -8345,7 +8353,7 @@
     "グループ管理メソッド": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 137,
+        "line": 151,
         "level": 3,
         "title": "グループ管理メソッド"
       }
@@ -8369,7 +8377,7 @@
     "グローバルバックアップ：`default_allow`": [
       {
         "document": "advanced/scope.md",
-        "line": 46,
+        "line": 45,
         "level": 2,
         "title": "グローバルバックアップ：`default_allow`"
       }
@@ -8898,24 +8906,12 @@
         "line": 167,
         "level": 3,
         "title": "サポートされていない標準アクション"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 372,
-        "level": 3,
-        "title": "サポートされていない標準アクション"
       }
     ],
     "サポートされている標準アクション": [
       {
         "document": "platform-guide/bilibili.md",
         "line": 156,
-        "level": 3,
-        "title": "サポートされている標準アクション"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 346,
         "level": 3,
         "title": "サポートされている標準アクション"
       }
@@ -9083,7 +9079,7 @@
     "ショートカットメニューイベントを処理": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 525,
+        "line": 570,
         "level": 1,
         "title": "ショートカットメニューイベントを処理"
       }
@@ -9155,7 +9151,7 @@
     "ステッカー形式メッセージセグメント (yunhu_user_sticker)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 554,
+        "line": 597,
         "level": 4,
         "title": "ステッカー形式メッセージセグメント (yunhu_user_sticker)"
       }
@@ -9275,7 +9271,7 @@
     "スーパーファイル共有イベントの例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 391,
+        "line": 434,
         "level": 3,
         "title": "スーパーファイル共有イベントの例"
       }
@@ -9493,7 +9489,7 @@
     "チェーン修飾メソッド（組み合わせ可能）": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 219,
+        "line": 233,
         "level": 3,
         "title": "チェーン修飾メソッド（組み合わせ可能）"
       }
@@ -9517,17 +9513,9 @@
     "チェーン修飾子メソッド（組み合わせて使用可能）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 239,
+        "line": 282,
         "level": 3,
         "title": "チェーン修飾子メソッド（組み合わせて使用可能）"
-      }
-    ],
-    "チェーン制御": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 305,
-        "level": 3,
-        "title": "チェーン制御"
       }
     ],
     "チェーン呼び出し": [
@@ -9553,13 +9541,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 228,
+        "line": 242,
         "level": 3,
         "title": "チェーン呼び出しの例"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 250,
+        "line": 293,
         "level": 3,
         "title": "チェーン呼び出しの例"
       }
@@ -9944,6 +9932,14 @@
         "title": "データ脱敏契約"
       }
     ],
+    "トポロジツリーAPI": [
+      {
+        "document": "advanced/scope.md",
+        "line": 357,
+        "level": 2,
+        "title": "トポロジツリーAPI"
+      }
+    ],
     "トラブルシューティングのアプローチ": [
       {
         "document": "advanced/ownership.md",
@@ -10172,6 +10168,12 @@
         "line": 7,
         "level": 2,
         "title": "ドキュメント情報"
+      },
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 7,
+        "level": 2,
+        "title": "ドキュメント情報"
       }
     ],
     "ドキュメント構造規格": [
@@ -10279,7 +10281,7 @@
     "バインディング継承（merge）": [
       {
         "document": "advanced/scope.md",
-        "line": 115,
+        "line": 114,
         "level": 3,
         "title": "バインディング継承（merge）"
       }
@@ -10616,6 +10618,14 @@
         "title": "フレームワーク設定"
       }
     ],
+    "フロー制御": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 305,
+        "level": 3,
+        "title": "フロー制御"
+      }
+    ],
     "ブラックリストフィルタリング": [
       {
         "document": "getting-started/common-tasks.md",
@@ -10624,12 +10634,12 @@
         "title": "ブラックリストフィルタリング"
       }
     ],
-    "ブロッキングの観測：`scope.blocked` イベント": [
+    "ブロックの観測：`scope.blocked` イベント": [
       {
         "document": "advanced/scope.md",
-        "line": 290,
+        "line": 288,
         "level": 2,
-        "title": "ブロッキングの観測：`scope.blocked` イベント"
+        "title": "ブロックの観測：`scope.blocked` イベント"
       }
     ],
     "ブロードキャスト": [
@@ -10684,14 +10694,6 @@
         "line": 205,
         "level": 3,
         "title": "プライベートメッセージ送信"
-      }
-    ],
-    "プラットフォームに登録済みのメソッドの照会": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 352,
-        "level": 4,
-        "title": "プラットフォームに登録済みのメソッドの照会"
       }
     ],
     "プラットフォームの一覧表示": [
@@ -10836,12 +10838,6 @@
         "line": 174,
         "level": 3,
         "title": "プラットフォーム拡張アクション"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 379,
-        "level": 3,
-        "title": "プラットフォーム拡張アクション"
       }
     ],
     "プラットフォーム拡張アクション（call / Api メソッド）": [
@@ -10889,7 +10885,7 @@
     "プラットフォーム拡張メソッドの約定": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 105,
+        "line": 119,
         "level": 3,
         "title": "プラットフォーム拡張メソッドの約定"
       }
@@ -10908,12 +10904,28 @@
         "title": "プラットフォーム拡張メッセージセグメント"
       }
     ],
+    "プラットフォーム拡張動作": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 417,
+        "level": 3,
+        "title": "プラットフォーム拡張動作"
+      }
+    ],
     "プラットフォーム拡張動作（oopz.*）": [
       {
         "document": "platform-guide/oopz.md",
         "line": 84,
         "level": 3,
         "title": "プラットフォーム拡張動作（oopz.*）"
+      }
+    ],
+    "プラットフォーム登録メソッドの照会": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 352,
+        "level": 4,
+        "title": "プラットフォーム登録メソッドの照会"
       }
     ],
     "プラットフォーム能力の確認": [
@@ -11119,7 +11131,7 @@
     "ボタンクリックイベントかどうかを確認": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 509,
+        "line": 554,
         "level": 1,
         "title": "ボタンクリックイベントかどうかを確認"
       }
@@ -11127,13 +11139,13 @@
     "ボタンパラメータの説明": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 194,
+        "line": 208,
         "level": 3,
         "title": "ボタンパラメータの説明"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 216,
+        "line": 259,
         "level": 3,
         "title": "ボタンパラメータの説明"
       }
@@ -11141,7 +11153,7 @@
     "ボタン形式メッセージセグメント (yunhu_user_button)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 571,
+        "line": 614,
         "level": 4,
         "title": "ボタン形式メッセージセグメント (yunhu_user_button)"
       }
@@ -11186,12 +11198,12 @@
         "title": "マスターシステム設定"
       }
     ],
-    "マッチング条目構文（全システム共通）": [
+    "マッチングエントリの構文（全システムで統一）": [
       {
         "document": "advanced/scope.md",
-        "line": 33,
+        "line": 32,
         "level": 2,
-        "title": "マッチング条目構文（全システム共通）"
+        "title": "マッチングエントリの構文（全システムで統一）"
       }
     ],
     "マテリアルドキュメント": [
@@ -11320,12 +11332,20 @@
         "title": "ミドルウェア：配信前の変更または拒否"
       }
     ],
-    "メソッドの登録解除": [
+    "メソッドの優先順位": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 514,
+        "level": 3,
+        "title": "メソッドの優先順位"
+      }
+    ],
+    "メソッドの解除": [
       {
         "document": "api-reference/event-system.md",
         "line": 456,
         "level": 4,
-        "title": "メソッドの登録解除"
+        "title": "メソッドの解除"
       }
     ],
     "メソッドの詳細情報の取得": [
@@ -11366,14 +11386,6 @@
         "line": 72,
         "level": 3,
         "title": "メソッド署名"
-      }
-    ],
-    "メソッド解決の優先順位": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 514,
-        "level": 3,
-        "title": "メソッド解決の優先順位"
       }
     ],
     "メソッド速查表": [
@@ -11569,7 +11581,7 @@
     "メッセージイベントの例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 344,
+        "line": 387,
         "level": 3,
         "title": "メッセージイベントの例"
       }
@@ -11747,7 +11759,7 @@
     "メッセージ検索の例": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 284,
+        "line": 298,
         "level": 3,
         "title": "メッセージ検索の例"
       }
@@ -11755,7 +11767,7 @@
     "メッセージ検索メソッド": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 157,
+        "line": 171,
         "level": 3,
         "title": "メッセージ検索メソッド"
       }
@@ -11795,7 +11807,7 @@
     "メッセージ編集通知の例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 370,
+        "line": 413,
         "level": 3,
         "title": "メッセージ編集通知の例"
       }
@@ -11901,17 +11913,17 @@
     "メディアファイル処理": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 204,
+        "line": 247,
         "level": 3,
         "title": "メディアファイル処理"
       }
     ],
-    "メディアメッセージとホットリンク保護（4.6.3）": [
+    "メディアメッセージと盗み防止（4.6.3）": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 357,
+        "line": 392,
         "level": 4,
-        "title": "メディアメッセージとホットリンク保護（4.6.3）"
+        "title": "メディアメッセージと盗み防止（4.6.3）"
       }
     ],
     "メディアメッセージの送信": [
@@ -12213,7 +12225,7 @@
     "モジュール側の承認（イベント方式）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 108,
+        "line": 151,
         "level": 3,
         "title": "モジュール側の承認（イベント方式）"
       }
@@ -12387,7 +12399,7 @@
     "ユーザーAPIの例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 83,
+        "line": 126,
         "level": 3,
         "title": "ユーザーAPIの例"
       }
@@ -12403,7 +12415,7 @@
     "ユーザーのプライベートチャットにボタン付きメッセージを送信": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 561,
+        "line": 606,
         "level": 1,
         "title": "ユーザーのプライベートチャットにボタン付きメッセージを送信"
       }
@@ -12440,12 +12452,12 @@
         "title": "ユーザー状態変更イベント"
       }
     ],
-    "ユーザー：プラットフォーム拡張メソッドの利用": [
+    "ユーザー：プラットフォーム拡張メソッドの使用": [
       {
         "document": "api-reference/event-system.md",
         "line": 335,
         "level": 4,
-        "title": "ユーザー：プラットフォーム拡張メソッドの利用"
+        "title": "ユーザー：プラットフォーム拡張メソッドの使用"
       }
     ],
     "ユーティリティ": [
@@ -12970,6 +12982,14 @@
         "title": "レスポンス返却の約束（2.10+）"
       }
     ],
+    "レプリを待つ": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 101,
+        "level": 3,
+        "title": "レプリを待つ"
+      }
+    ],
     "レンダラーインスタンス": [
       {
         "document": "ecosystem/takumi.md",
@@ -13037,13 +13057,13 @@
     "ログ情報": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 780,
+        "line": 825,
         "level": 3,
         "title": "ログ情報"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 691,
+        "line": 734,
         "level": 3,
         "title": "ログ情報"
       }
@@ -13075,7 +13095,7 @@
     "ロボットの設定変更": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 530,
+        "line": 575,
         "level": 1,
         "title": "ロボットの設定変更"
       }
@@ -13091,7 +13111,7 @@
     "ロボット公告ボードイベントの例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 415,
+        "line": 458,
         "level": 3,
         "title": "ロボット公告ボードイベントの例"
       }
@@ -13204,14 +13224,6 @@
         "title": "一括構築モード（Build）"
       }
     ],
-    "一括登録（Mixin クラス）": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 410,
-        "level": 4,
-        "title": "一括登録（Mixin クラス）"
-      }
-    ],
     "一括送信": [
       {
         "document": "getting-started/common-tasks.md",
@@ -13223,7 +13235,7 @@
     "一般": [
       {
         "document": "advanced/scope.md",
-        "line": 263,
+        "line": 261,
         "level": 3,
         "title": "一般"
       }
@@ -13279,7 +13291,7 @@
     "一般的な問題と注意事項": [
       {
         "document": "advanced/scope.md",
-        "line": 322,
+        "line": 320,
         "level": 2,
         "title": "一般的な問題と注意事項"
       }
@@ -13958,6 +13970,14 @@
         "title": "内容作成規格"
       }
     ],
+    "内置メソッドの上書き": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 468,
+        "level": 4,
+        "title": "内置メソッドの上書き"
+      }
+    ],
     "内置確認語": [
       {
         "document": "getting-started/event-handling.md",
@@ -14140,14 +14160,6 @@
         "title": "初期化段階の詳細"
       }
     ],
-    "判定の意味": [
-      {
-        "document": "advanced/scope.md",
-        "line": 173,
-        "level": 3,
-        "title": "判定の意味"
-      }
-    ],
     "判定チェーンと実行時追加": [
       {
         "document": "user-guide/configuration.md",
@@ -14156,10 +14168,18 @@
         "title": "判定チェーンと実行時追加"
       }
     ],
+    "判定意味": [
+      {
+        "document": "advanced/scope.md",
+        "line": 171,
+        "level": 3,
+        "title": "判定意味"
+      }
+    ],
     "判定（3つの質問）": [
       {
         "document": "advanced/scope.md",
-        "line": 204,
+        "line": 202,
         "level": 3,
         "title": "判定（3つの質問）"
       }
@@ -14256,6 +14276,14 @@
         "line": 41,
         "level": 2,
         "title": "動作原理"
+      }
+    ],
+    "動作宣言（get_supported_actions）": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 381,
+        "level": 4,
+        "title": "動作宣言（get_supported_actions）"
       }
     ],
     "動的コンテンツ": [
@@ -14362,14 +14390,6 @@
         "title": "友人申請の処理"
       }
     ],
-    "友人申請処理（4.6.0 新規追加）": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 97,
-        "level": 2,
-        "title": "友人申請処理（4.6.0 新規追加）"
-      }
-    ],
     "友達オフラインイベント": [
       {
         "document": "platform-guide/ideaura.md",
@@ -14416,6 +14436,14 @@
         "line": 195,
         "level": 3,
         "title": "友達操作メソッド"
+      }
+    ],
+    "友達申請処理（4.6.0 追加）": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 140,
+        "level": 2,
+        "title": "友達申請処理（4.6.0 追加）"
       }
     ],
     "友達追加": [
@@ -15025,7 +15053,7 @@
     "多Bot設定": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 697,
+        "line": 742,
         "level": 2,
         "title": "多Bot設定"
       }
@@ -15291,7 +15319,7 @@
     "実行時API": [
       {
         "document": "advanced/scope.md",
-        "line": 194,
+        "line": 192,
         "level": 2,
         "title": "実行時API"
       }
@@ -15462,6 +15490,14 @@
         "title": "対応している標準動作"
       }
     ],
+    "対応しない標準動作": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 407,
+        "level": 3,
+        "title": "対応しない標準動作"
+      }
+    ],
     "対応する i18n フィールド": [
       {
         "document": "advanced/i18n.md",
@@ -15499,7 +15535,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 178,
+        "line": 221,
         "level": 2,
         "title": "対応するメッセージ送信タイプ"
       }
@@ -15507,9 +15543,17 @@
     "対応する元のイベントタイプ": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 325,
+        "line": 368,
         "level": 3,
         "title": "対応する元のイベントタイプ"
+      }
+    ],
+    "対応する標準動作": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 364,
+        "level": 3,
+        "title": "対応する標準動作"
       }
     ],
     "対応プラットフォーム機能": [
@@ -15518,14 +15562,6 @@
         "line": 72,
         "level": 3,
         "title": "対応プラットフォーム機能"
-      }
-    ],
-    "対応プラットフォーム機能リスト": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 33,
-        "level": 2,
-        "title": "対応プラットフォーム機能リスト"
       }
     ],
     "対応・非対応のメッセージセグメント": [
@@ -15548,6 +15584,14 @@
         "line": 133,
         "level": 3,
         "title": "対応済みプラットフォーム機能"
+      }
+    ],
+    "対応済みプラットフォーム機能一覧": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 43,
+        "level": 2,
+        "title": "対応済みプラットフォーム機能一覧"
       }
     ],
     "対話の作成": [
@@ -15739,7 +15783,7 @@
     "応答構造の調整": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 83,
+        "line": 97,
         "level": 3,
         "title": "応答構造の調整"
       }
@@ -15992,14 +16036,6 @@
         "title": "抽象型"
       }
     ],
-    "拓撲ツリーアプリケーションプログラミングインターフェース": [
-      {
-        "document": "advanced/scope.md",
-        "line": 359,
-        "level": 2,
-        "title": "拓撲ツリーアプリケーションプログラミングインターフェース"
-      }
-    ],
     "拡張 API（call_api）": [
       {
         "document": "platform-guide/wechatclaw.md",
@@ -16097,13 +16133,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 643,
+        "line": 688,
         "level": 2,
         "title": "拡張フィールドの説明"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 509,
+        "line": 552,
         "level": 2,
         "title": "拡張フィールドの説明"
       }
@@ -16329,7 +16365,7 @@
     "支持するメッセージ送信タイプ": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 111,
+        "line": 125,
         "level": 2,
         "title": "支持するメッセージ送信タイプ"
       }
@@ -16404,14 +16440,6 @@
         "line": 25,
         "level": 3,
         "title": "敏感な設定はバージョン管理に含めない"
-      }
-    ],
-    "文書情報": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 7,
-        "level": 2,
-        "title": "文書情報"
       }
     ],
     "文案 i18n": [
@@ -16569,7 +16597,7 @@
     "旧設定の互換性": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 805,
+        "line": 850,
         "level": 3,
         "title": "旧設定の互換性"
       }
@@ -16688,18 +16716,18 @@
         "title": "最適実践"
       }
     ],
-    "未対応（エンドポイントは既知、full.proto メッセージは完全、必要に応じて拡張可能）": [
+    "未対応（必要に応じて拡張）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 72,
+        "line": 116,
         "level": 3,
-        "title": "未対応（エンドポイントは既知、full.proto メッセージは完全、必要に応じて拡張可能）"
+        "title": "未対応（必要に応じて拡張）"
       }
     ],
     "未知のイベントは静かに破棄されない": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 101,
+        "line": 115,
         "level": 3,
         "title": "未知のイベントは静かに破棄されない"
       }
@@ -16736,12 +16764,12 @@
         "title": "条件フィルタ"
       }
     ],
-    "条件付きリッスン": [
+    "条件付き監視": [
       {
         "document": "api-reference/event-system.md",
         "line": 187,
         "level": 3,
-        "title": "条件付きリッスン"
+        "title": "条件付き監視"
       }
     ],
     "条目テンプレート": [
@@ -16814,18 +16842,16 @@
         "title": "核心的な違い"
       },
       {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 306,
+        "document": "platform-guide/yunhu.md",
+        "line": 465,
         "level": 3,
         "title": "核心的な違い"
-      }
-    ],
-    "核心的な違い点": [
+      },
       {
-        "document": "platform-guide/yunhu.md",
-        "line": 427,
+        "document": "platform-guide/yunhu_user.md",
+        "line": 349,
         "level": 3,
-        "title": "核心的な違い点"
+        "title": "核心的な違い"
       }
     ],
     "核心能力": [
@@ -16954,6 +16980,12 @@
         "line": 74,
         "level": 2,
         "title": "標準 API 動作（ApiDSL）"
+      },
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 333,
+        "level": 2,
+        "title": "標準 API 動作（ApiDSL）"
       }
     ],
     "標準 Api 動作": [
@@ -16978,14 +17010,6 @@
         "line": 70,
         "level": 2,
         "title": "標準APIアクション（Api DSL）"
-      }
-    ],
-    "標準APIアクション（ApiDSL）": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 319,
-        "level": 2,
-        "title": "標準APIアクション（ApiDSL）"
       }
     ],
     "標準APIアクション（Api）": [
@@ -17088,6 +17112,14 @@
         "title": "標準アクションの非サポート"
       }
     ],
+    "標準アクション（OneBot12）": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 112,
+        "level": 3,
+        "title": "標準アクション（OneBot12）"
+      }
+    ],
     "標準イベント例": [
       {
         "document": "platform-guide/email.md",
@@ -17151,7 +17183,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 149,
+        "line": 192,
         "level": 3,
         "title": "標準レスポンス"
       }
@@ -17175,7 +17207,7 @@
     "標準化の一致（4.6.1）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 145,
+        "line": 188,
         "level": 2,
         "title": "標準化の一致（4.6.1）"
       }
@@ -17327,7 +17359,7 @@
     "標準化対応（4.6.2）": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 61,
+        "line": 75,
         "level": 2,
         "title": "標準化対応（4.6.2）"
       }
@@ -17366,6 +17398,12 @@
     ],
     "機能の概要": [
       {
+        "document": "api-reference/event-system.md",
+        "line": 291,
+        "level": 3,
+        "title": "機能の概要"
+      },
+      {
         "document": "ecosystem/app.md",
         "line": 14,
         "level": 2,
@@ -17389,12 +17427,6 @@
       }
     ],
     "機能概要": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 291,
-        "level": 3,
-        "title": "機能概要"
-      },
       {
         "document": "user-guide/deployment.md",
         "line": 101,
@@ -17752,14 +17784,8 @@
         "title": "特有のイベントタイプ"
       },
       {
-        "document": "platform-guide/yunhu.md",
-        "line": 423,
-        "level": 2,
-        "title": "特有のイベントタイプ"
-      },
-      {
         "document": "platform-guide/yunhu_user.md",
-        "line": 302,
+        "line": 345,
         "level": 2,
         "title": "特有のイベントタイプ"
       }
@@ -17776,6 +17802,12 @@
         "line": 200,
         "level": 2,
         "title": "特有イベントタイプ"
+      },
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 461,
+        "level": 2,
+        "title": "特有イベントタイプ"
       }
     ],
     "特有イベントタイプ（notice）": [
@@ -17789,7 +17821,7 @@
     "特有メッセージセグメントタイプ": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 518,
+        "line": 561,
         "level": 3,
         "title": "特有メッセージセグメントタイプ"
       }
@@ -17809,7 +17841,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 444,
+        "line": 486,
         "level": 3,
         "title": "特殊フィールドの例"
       }
@@ -18038,14 +18070,6 @@
         "title": "目次構造"
       }
     ],
-    "直接アダプタを呼び出す（Request DSL）": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 129,
-        "level": 3,
-        "title": "直接アダプタを呼び出す（Request DSL）"
-      }
-    ],
     "確認対話 (confirm)": [
       {
         "document": "getting-started/event-handling.md",
@@ -18085,13 +18109,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 789,
+        "line": 834,
         "level": 3,
         "title": "管理インターフェース"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 701,
+        "line": 744,
         "level": 3,
         "title": "管理インターフェース"
       }
@@ -18158,14 +18182,6 @@
         "line": 405,
         "level": 3,
         "title": "終了コード 42 の契約"
-      }
-    ],
-    "組み込みメソッドのオーバーライド": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 468,
-        "level": 4,
-        "title": "組み込みメソッドのオーバーライド"
       }
     ],
     "結合転送": [
@@ -18411,7 +18427,7 @@
     "表形式メッセージセグメント (yunhu_user_form)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 520,
+        "line": 563,
         "level": 4,
         "title": "表形式メッセージセグメント (yunhu_user_form)"
       }
@@ -18419,7 +18435,7 @@
     "表情/ステッカー形式のメッセージセグメント (yunhu_expression)": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 655,
+        "line": 700,
         "level": 3,
         "title": "表情/ステッカー形式のメッセージセグメント (yunhu_expression)"
       }
@@ -18465,7 +18481,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 599,
+        "line": 642,
         "level": 2,
         "title": "複数アカウントの設定"
       }
@@ -18500,6 +18516,14 @@
         "line": 118,
         "level": 3,
         "title": "複数サーバー送信"
+      }
+    ],
+    "複数メソッドの登録（Mixin クラス）": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 410,
+        "level": 4,
+        "title": "複数メソッドの登録（Mixin クラス）"
       }
     ],
     "複数回対話 (conversation)": [
@@ -18558,12 +18582,12 @@
         "title": "要求承認（approve / reject）"
       }
     ],
-    "規則の形態（インライン表）": [
+    "規則形態（インライン表）": [
       {
         "document": "advanced/scope.md",
-        "line": 155,
+        "line": 154,
         "level": 3,
-        "title": "規則の形態（インライン表）"
+        "title": "規則形態（インライン表）"
       }
     ],
     "言語の切り替え": [
@@ -18593,7 +18617,7 @@
     "記事形式メッセージセグメント (yunhu_user_post)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 533,
+        "line": 576,
         "level": 4,
         "title": "記事形式メッセージセグメント (yunhu_user_post)"
       }
@@ -18689,13 +18713,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 699,
+        "line": 744,
         "level": 3,
         "title": "設定の説明"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 601,
+        "line": 644,
         "level": 3,
         "title": "設定の説明"
       }
@@ -18761,7 +18785,7 @@
     "設定ファイル": [
       {
         "document": "advanced/scope.md",
-        "line": 57,
+        "line": 56,
         "level": 2,
         "title": "設定ファイル"
       },
@@ -18815,7 +18839,7 @@
     "設定フォーマットの検証": [
       {
         "document": "advanced/scope.md",
-        "line": 318,
+        "line": 316,
         "level": 2,
         "title": "設定フォーマットの検証"
       }
@@ -19036,7 +19060,21 @@
         "title": "起動時間"
       }
     ],
+    "跨プラットフォームメソッドの登録": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 493,
+        "level": 3,
+        "title": "跨プラットフォームメソッドの登録"
+      }
+    ],
     "跨プラットフォーム拡張（ワイルドカード）": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 489,
+        "level": 2,
+        "title": "跨プラットフォーム拡張（ワイルドカード）"
+      },
       {
         "document": "developer-guide/modules/event-wrapper.md",
         "line": 533,
@@ -19074,14 +19112,6 @@
         "line": 65,
         "level": 3,
         "title": "近接マッピング原則"
-      }
-    ],
-    "返信を待つ": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 101,
-        "level": 3,
-        "title": "返信を待つ"
       }
     ],
     "返信メールイベント（email_reply）": [
@@ -19233,7 +19263,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 287,
+        "line": 330,
         "level": 2,
         "title": "送信メソッドの戻り値"
       }
@@ -19241,7 +19271,7 @@
     "送信メソッドの返り値": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 406,
+        "line": 444,
         "level": 2,
         "title": "送信メソッドの返り値"
       }
@@ -19737,7 +19767,7 @@
       },
       {
         "document": "advanced/scope.md",
-        "line": 396,
+        "line": 394,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -19786,12 +19816,6 @@
       {
         "document": "api-reference/core-modules.md",
         "line": 530,
-        "level": 2,
-        "title": "関連ドキュメント"
-      },
-      {
-        "document": "api-reference/event-system.md",
-        "line": 541,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -19880,6 +19904,14 @@
         "line": 368,
         "level": 2,
         "title": "関連リンク"
+      }
+    ],
+    "関連文書": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 541,
+        "level": 2,
+        "title": "関連文書"
       }
     ],
     "降格の意味": [
@@ -20000,20 +20032,20 @@
         "title": "高度な機能のバージョン別速見表"
       }
     ],
-    "高度：辞書式ドット区切りパスバックアップ": [
-      {
-        "document": "advanced/scope.md",
-        "line": 275,
-        "level": 3,
-        "title": "高度：辞書式ドット区切りパスバックアップ"
-      }
-    ],
     "高級トピック": [
       {
         "document": "advanced/README.md",
         "line": 1,
         "level": 1,
         "title": "高級トピック"
+      }
+    ],
+    "高級：辞書式ドット区切りパスバックアップ": [
+      {
+        "document": "advanced/scope.md",
+        "line": 273,
+        "level": 3,
+        "title": "高級：辞書式ドット区切りパスバックアップ"
       }
     ]
   }

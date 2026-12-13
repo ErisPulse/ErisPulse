@@ -6,9 +6,9 @@ YunhuAdapterは、Yunhuプロトコルに基づいて構築されたアダプタ
 
 ## ドキュメント情報
 
-- 対応モジュールバージョン: 4.6.2
-- メンテナ: ErisPulse
-- 最終更新日: 2026-11-10
+- 対応モジュールバージョン: 4.7.0
+- メンテナー: ErisPulse
+- 最終更新日: 2026-12-13
 
 ## 基本情報
 
@@ -57,6 +57,20 @@ async def handle_button(event):
 ```
 
 > 完全な標準説明は[跨プラットフォーム相互作用コンポーネント標準](../standards/standardization-guide.md)をご覧ください。
+
+## v4.7.0 官方開放 API のアップグレード
+
+このバージョンでは、対象雲湖公式ドキュメント v2 のサーバーサイド API とイベントフィールドを統一しました：
+
+- **公式グループ照会**：`get_group_list`（GET /bot/groups）、`get_group_member_list` / `get_group_member_info`（GET /group/members、メンバー一覧の許可がグループオーナー/管理者によって有効化されている必要があります）
+- **ロボット情報の公式化**：`get_self_info` は GET /bot/info を使用します（無効化/封禁状態を含む）；bot_id の取得は起動時に公式インターフェースを使用し、空のグループの検出はバックアップとしてのみ使用されます
+- **グループ情報の公式化**：`get_group_info` は GET /group/info を使用します。返却される権限（allowEditGroupInfo など）、メッセージタイプの制限と封禁状態
+- **@ 通知**：グループメッセージの送信時に `content.at` にユーザー ID のリストを記録します（@されたユーザーは通知を受け取ります）
+- **ボタン規格**：ボタン行の出力は `text` / `actionType` を標準化します（1: 画面遷移、2: コピー、3: クリック報告）；元の `{text, actionType}` 構造はそのまま透過されます
+- **コンテンツタイプ**：新規に記事 `yunhu_post`、音声・ビデオ通話 `yunhu_live` および不明なタイプの降格段 `yunhu_content` を追加
+- **エラーコード**：プラットフォーム 1002 → 10003；1003/1004/1005/1007 → 34100（message が透過されます）
+- **メディア制限**：画像のアップロード上限は 10MB、ビデオ/ファイルは 20MB です。ミュート期間は 0/600/3600/21600/43200/-1 のみを受け入れます
+- **未認識イベント**：`notice` + `detail_type="yunhu.unrecognized_event"` に変更されます（`type="unknown"` は生成されません）
 
 ## 標準化対応（4.6.2）
 
@@ -316,50 +330,71 @@ ob12_msg = [{"type": "text", "data": {"text": "返信メッセージ"}}]
 await yunhu.Send.To("group", group_id).Reply(msg_id).Raw_ob12(ob12_msg)
 ```
 
-## 標準APIアクション（ApiDSL）
+## 標準 API 動作（ApiDSL）
 
 > [!NOTE]
-> この機能には ErisPulse **2.7.0+** および YunhuAdapter **4.3.0+** が必要です。
+> この機能は ErisPulse **2.7.0+** および YunhuAdapter **4.3.0+** が必要です。
 
-`Send` チェーン送信に加えて、アダプターは `Api` 内部クラスを提供しており、OneBot12 標準 API アクションと Yunhu プラットフォームの拡張アクションを公開しています。すべてのメソッドは標準レスポンス形式を返します。
+`Send` のチェーン送信に加え、アダプタは OneBot12 標準 API 動作と Yunhu プラットフォーム拡張動作を公開する `Api` 内部クラスを提供します。すべてのメソッドは標準レスポンス形式を返します。
 
 ```python
 from ErisPulse.Core import adapter
 yunhu = adapter.get("yunhu")
 
-# 情報照会（公開 Web API 経由、認証不要）
-result = await yunhu.Api.get_self_info()              # ボット自身の情報
-result = await yunhu.Api.get_user_info("7058262")     # 任意のユーザー情報
-result = await yunhu.Api.get_group_info("635409929")  # グループ情報
+# 情報照会（get_self_info/get_group_info/get_group_list は公式オープン API を経由；get_user_info は公開 Web API を経由）
+result = await yunhu.Api.get_self_info()              # ロボット自身の情報（ブロック状態含む）
+result = await yunhu.Api.get_user_info("7058262")     # 任意のユーザー情報（公開 Web API）
+result = await yunhu.Api.get_group_info("635409929")  # グループ情報（ロボット権限含む）
+result = await yunhu.Api.get_group_list()             # ロボットが所属するグループリスト
+result = await yunhu.Api.get_group_member_list("635409929")  # グループメンバー（権限が必要）
+result = await yunhu.Api.get_status()                 # 実行状態
+result = await yunhu.Api.get_version()                # バージョン情報
 
 # ファイル操作
 result = await yunhu.Api.upload_file(type="path", name="a.png", path="./a.png")
 result = await yunhu.Api.get_file("https://chat-file.jwznb.com/xxx")
 
-# メッセージの取り消し（chat_id + chat_type の追加指定が必要）
+# メッセージ撤回（chat_id + chat_type の追加が必要）
 await yunhu.Api.delete_message("msg_id", chat_id="123", chat_type="group")
 
-# マルチアカウント：Bot アカウントを指定
+# 複数アカウント：特定の Bot アカウントを指定
 info = await yunhu.Api.Using("bot1").get_self_info()
 ```
 
-### サポートされている標準アクション
+### 対応する標準動作
 
 | メソッド | 説明 | データソース |
 |------|------|---------|
-| `get_self_info()` | ボット自身の情報 | 公開 Web API（bot-info） |
-| `get_user_info(user_id)` | ユーザー情報（任意のユーザーを照会可能） | 公開 Web API（user/homepage） |
-| `get_group_info(group_id)` | グループ情報 | 公開 Web API（group-info） |
-| `upload_file(*, type, name, ...)` | ファイルのアップロード（image/video/file を自動判定） | Bot オープン API |
-| `get_file(file_id)` | ファイルの取得（file_id は URL そのもの、Referer を自動付与してダウンロードし base64 で返す） | プロキシダウンロード |
-| `delete_message(message_id, *, chat_id, chat_type)` | メッセージの取り消し | Bot オープン API（/bot/recall） |
+| `get_self_info()` | ロボット自身の情報 | 公式オープン API（GET /bot/info；失敗時は公開 Web API にフォールバック） |
+| `get_user_info(user_id)` | ユーザー情報（任意のユーザーが照会可能） | 公開 Web API（user/homepage） |
+| `get_group_info(group_id)` | グループ情報（資料/権限/ブロック/メッセージタイプ制限） | 公式オープン API（GET /group/info） |
+| `get_group_list(page=1, size=20)` | ロボットが所属するグループリスト | 公式オープン API（GET /bot/groups） |
+| `get_group_member_list(group_id, page=1, size=100)` | グループメンバー一覧（メンバー一覧の権限が必要） | 公式オープン API（GET /group/members） |
+| `get_group_member_info(group_id, user_id)` | 単一のグループメンバー情報（ページングでスキャンして一致するものを探す） | 公式オープン API（GET /group/members） |
+| `upload_file(*, type, name, ...)` | ファイルのアップロード（image/video/file、画像は 10MB、動画/ファイルは 20MB まで）；`call_api("upload_file", ...)` は同ルート | Bot のオープン API |
+| `get_file(file_id)` | ファイルの取得（file_id は URL、自動的に Referer を付けてダウンロードし base64 で返す）；`call_api("get_file", ...)` は同ルート | 代理ダウンロード |
+| `delete_message(message_id, *, chat_id, chat_type)` | メッセージの撤回 | Bot のオープン API（/bot/recall） |
+| `get_status()` | 実行状態（ローカル応答） | アダプタのローカル |
+| `get_version()` | バージョン情報（ローカル応答） | アダプタのローカル |
+| `get_supported_actions()` | 対応する動作名のリスト（ローカル応答、アカウントやネットワークに依存しない）；`call_api("get_supported_actions")` は同 | アダプタのローカル |
 
-#### メディアメッセージとホットリンク保護（4.6.3）
+#### 動作宣言（get_supported_actions）
 
-Yunhu メディア CDN（`chat-img.jwznb.com` など）では **Referer によるホットリンク保護** が有効になっています：Referer なしの `GET` は一律 `403` となるため、`Referer: https://im.jwzhd.com/` を付与する必要があります。
+`data` はソートされた動作名の配列で、アダプタ側でローカル実装されている標準動作のみを列挙します：
 
-- メディアメッセージ（image/video/file/audio）を受信した際、イベント内のメディアセグメントの `data.headers.Referer` には既にこの値が含まれています。独自にダウンロードするモジュールはこのヘッダーを付与してください
-- または `call_api("get_file", file_id=<url>)` を直接使用すると、アダプターがプロキシダウンロードして base64 を返します（ホットリンク保護を自動処理）
+`delete_message` / `get_file` / `get_group_info` / `get_group_list` / `get_group_member_info` / `get_group_member_list` / `get_self_info` / `get_status` / `get_supported_actions` / `get_user_info` / `get_version` / `upload_file`
+
+- `delete_message` は `chat_id` + `chat_type` の追加が必要（不足時は 10003 を返す）；`upload_file` は自動的に image/video/file の種類を判定する
+- 未実装の標準動作（下記参照）はアカウント解析やネットワークに依らずローカルで 10002 を返し、宣言には含まれない
+- プラットフォームエンドポイント（例: `/bot/send`）や `yunhu.*` 拡張動作はオープン API を透過するため、宣言には含まれない
+- `send_message` は Send DSL を経由するため、`call_api` 動作宣言には含まれない；`call_api("send_message")` は直接呼び出すと 10002 を返す
+
+#### メディアメッセージと盗み防止（4.6.3）
+
+Yunhu メディア CDN（`chat-img.jwznb.com` など）は **Referer 盗み防止**を有効にしています：直接の `GET` はすべて `403` となり、`Referer: https://im.jwzhd.com/` を含める必要があります。
+
+- メディアメッセージ（image/video/file/audio）を受信した際、イベント内のメディアセグメントの `data.headers.Referer` にはすでにこの値が含まれています；自分でダウンロードするモジュールはこのヘッダーを含める必要があります
+- または `call_api("get_file", file_id=<url>)` を直接使用し、アダプタが代理でダウンロードして base64 で返します（盗み防止処理を自動で行います）
 
 ```python
 seg = event["message"][0]          # {"type": "image", "data": {...}}
@@ -367,41 +402,44 @@ img = await bot.call_api("get_file", file_id=seg["data"]["url"])
 raw_bytes = base64.b64decode(img["data"]["base64"])
 ```
 
-> **注意**：`get_self_info` / `get_user_info` / `get_group_info` は**非公式の公開 Web API**（chat-web-go.jwzhd.com）で実装されています。これらのインターフェースは認証不要ですが公式ドキュメントではないため、プラットフォームの更新により変更される可能性があります。失敗時には標準エラーレスポンスが返されます。
+> **注意**：`get_user_info` は**非公式の公開 Web API**（chat-web-go.jwzhd.com）を経由して実現されています；`get_self_info` / `get_group_info` は公式オープン API に切り替えられました；`get_self_info` が失敗した場合は公開 Web API にフォールバックします。失敗時はすべて標準のエラーレスポンスを返します。
 
-### サポートされていない標準アクション
+### 対応しない標準動作
 
-以下の標準アクションには Yunhu に対応する API が存在せず、呼び出すと `retcode=10002`（サポートされていない操作）が返されます：
-- `get_friend_list`（Bot オープン API の「ボットユーザーリスト」はまだリリース待ちの状態です）
-- `get_group_list` / `get_group_member_info` / `get_group_member_list`
+以下の標準動作は Yunhu には対応する API がなく、呼び出すと `retcode=10002`（サポートされていない操作）を返します：
+- `get_friend_list`（Bot のオープン API の「ロボットユーザー一覧」はまだリリース予定）
 - `set_group_name` / `leave_group`
+- チャンネル（Guild）体系の動作：`get_guild_info` / `get_guild_list` / `set_guild_name` / `get_guild_member_info` / `get_guild_member_list` / `leave_guild` / `get_channel_info` / `get_channel_list` / `set_channel_name` / `get_channel_member_info` / `get_channel_member_list` / `leave_channel`
+- 元動作 `get_latest_events`
+- `send_message`（`call_api` での直接呼び出しのみ；送信は Send DSL を使用）
+- `upload_file_fragmented` / `get_file_fragmented`（prepare/transfer/finish 階段のメソッド；Yunhu には分割転送インターフェースがありません）
 
-### プラットフォーム拡張アクション
+### プラットフォーム拡張動作
 
-`Api.call("yunhu.xxx", **params)` を使用して Yunhu 固有のアクションを呼び出します（パラメータは OB12 スタイルの命名を採用し、アダプターが自動的に Yunhu のフィールドへ変換します）：
+`Api.call("yunhu.xxx", **params)` を使用して Yunhu 特有の動作を呼び出し（パラメータは OB12 風の命名を使用し、アダプタが自動的に Yunhu フィールドに翻訳します）：
 
-| 拡張アクション | 説明 | 同等の Send メソッド |
+| 拡張動作 | 説明 | 等価 Send メソッド |
 |---------|------|---------------|
-| `yunhu.recall` | メッセージの取り消し（msg_id, chat_id, chat_type） | `Send.To(...).Recall(msg_id)` |
-| `yunhu.kick` | グループメンバーの削除（group_id, user_id） | `Send.To("group", g).Kick(uid)` |
-| `yunhu.ban` | ミュート（group_id, user_id, duration） | `Send.To("group", g).Ban(uid, duration)` |
-| `yunhu.unban` | ミュート解除（group_id, user_id） | `Send.To("group", g).Ban(uid, duration=0)` |
+| `yunhu.recall` | メッセージの撤回（msg_id, chat_id, chat_type） | `Send.To(...).Recall(msg_id)` |
+| `yunhu.kick` | グループメンバーの排除（group_id, user_id） | `Send.To("group", g).Kick(uid)` |
+| `yunhu.ban` | 禁言（group_id, user_id, duration） | `Send.To("group", g).Ban(uid, duration)` |
+| `yunhu.unban` | 禁言の解除（group_id, user_id） | `Send.To("group", g).Ban(uid, duration=0)` |
 | `yunhu.tag.create/edit/delete/list` | グループタグの CRUD（group_id, ...） | `Send.To("group", g).CreateTag(...)` など |
-| `yunhu.tag.relate` / `yunhu.tag.relate_cancel` | ユーザーへのタグ追加/削除 | `Send.To("group", g).AddUserTag(...)` など |
-| `yunhu.set_member_title` / `yunhu.unset_member_title` | **メンバータイトルのセマンティックエイリアス**（タグ≈タイトル、内部的に tag.relate にマッピング） | — |
-| `yunhu.msg_type_limit` | グループメッセージタイプの制限（group_id, type） | `Send.To("group", g).SetMsgTypeLimit(...)` |
-| `yunhu.get_messages` | 履歴メッセージの取得（chat_id, chat_type, message_id?, before?, after?） | `Send.To(...).GetMessages(...)` |
+| `yunhu.tag.relate` / `yunhu.tag.relate_cancel` | ユーザーにタグを追加/削除 | `Send.To("group", g).AddUserTag(...)` など |
+| `yunhu.set_member_title` / `yunhu.unset_member_title` | **メンバーの頭語の別名**（タグ ≈ 頭語、内部で tag.relate にマッピング） | — |
+| `yunhu.msg_type_limit` | グループのメッセージタイプ制限（group_id, type） | `Send.To("group", g).SetMsgTypeLimit(...)` |
+| `yunhu.get_messages` | 歴史メッセージの取得（chat_id, chat_type, message_id?, before?, after?） | `Send.To(...).GetMessages(...)` |
 | `yunhu.bot_info` | 公開 bot-info 照会（bot_id） | — |
-| `yunhu.user_homepage` | 公開ユーザーホームページ照会（user_id） | — |
+| `yunhu.user_homepage` | 公開ユーザーのホームページ照会（user_id） | — |
 
 ```python
-# プラットフォーム拡張の例
+# プラットフォーム拡展示例
 await yunhu.Api.call("yunhu.kick", group_id="123", user_id="456")
 await yunhu.Api.call("yunhu.set_member_title", group_id="123", user_id="456", title="VIP")
 result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="group", before=10)
 ```
 
-> **タグとタイトル**：Yunhu の「タグ」は OneBot12 のグループメンバー `title` とセマンティクス上同等です。`yunhu.set_member_title` は `yunhu.tag.relate` のネイティブなセマンティックエイリアスであり、両者は内部的に同じエンドポイントへマッピングされます。グループメッセージイベントにおける送信者の役割は、`senderUserLevel` から標準の `role` フィールド（owner/admin/member）へマッピングされます。
+> **タグと頭語**：Yunhu の「タグ」は OneBot12 グループメンバーの `title` と同等の意味を持ちます。`yunhu.set_member_title` は `yunhu.tag.relate` の元の意味の別名であり、内部では同一エンドポイントにマッピングされます。グループメッセージイベントで送信者の役割は `senderUserLevel` から標準の `role` フィールド（owner/admin/member）にマッピングされます。
 
 ## 送信メソッドの返り値
 
@@ -420,36 +458,40 @@ result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="gr
 
 > **4.6.2 変更点**：元の返り値の非標準 `self` フィールドは `data.self_info` に移動しました。bot_id を取得するには `result["data"]["self_info"]["user_id"]` を使用してください。
 
-## 特有のイベントタイプ
+## 特有イベントタイプ
 
-`platform=="yunhu"` を検証してから本プラットフォームの特有機能を使用する必要があります。
+プラットフォームが "yunhu" であることを検証した上で、このプラットフォームの機能を使用してください。
 
-### 核心的な違い点
+### 核心的な違い
 
 1. 特有のイベントタイプ：
-    - 表形式（例: 表形式のコマンド）: yunhu_form
-    - 表情/ステッカー形式のメッセージ: yunhu_expression
-    - ボタンクリック: yunhu_button_click
-    - A2UIボタンクリック: yunhu_a2ui_button
-    - ロボットの設定: yunhu_bot_setting
-    - ショートカットメニュー: yunhu_shortcut_menu
-2. 標準フィールドの拡張（4.3.0+）:
-    - メッセージイベントに標準の `role` フィールドが追加されました（Yunhu の `senderUserLevel` から `owner`/`admin`/`member` にマッピング）
-    - 新たに `user_avatar` フィールドが追加されました（送信者のアバター URL）
-3. 拡張フィールド:
-    - すべての特有フィールドは `yunhu_` で始まるプレフィックスが付いています
-    - 元のデータは `yunhu_raw` フィールドに保持されます
-    - プライベートチャットでは `self.user_id` はロボットのIDを表します
+    - フォーム（フォームコマンドなど）：yunhu_form
+    - 表情パック/ステッカーのメッセージセグメント：yunhu_expression
+    - 記事メッセージセグメント：yunhu_post（post_id/post_title/post_content/post_content_type）
+    - 音声・動画通話メッセージセグメント：yunhu_live（live_video/live_audio）
+    - ボタンクリック：yunhu_button_click
+    - A2UIボタンクリック：yunhu_a2ui_button
+    - ロボット設定：yunhu_bot_setting
+    - ショートカットメニュー：yunhu_shortcut_menu
+    - 未認識のイベント：notice + `detail_type="yunhu.unrecognized_event"`（元のタイプは yunhu_raw_type に格納）
+    - 未認識のメッセージタイプ：yunhu_content メッセージセグメント（元の content はそのまま保持）
+2. 標準フィールドの拡張（4.3.0以降）：
+    - メッセージイベントに標準の `role` フィールドが追加されました（雲湖の `senderUserLevel` から `owner`/`admin`/`member` にマッピング）
+    - `user_avatar` フィールドが追加されました（送信者のアバターURL）
+3. 拡張フィールド：
+    - すべての特有フィールドは yunhu_ で始まります
+    - 元のデータは yunhu_raw に保持されます
+    - プライベートチャットでは self.user_id はロボットのIDを表します
 
 ### 特殊フィールドの例
 
 ```python
-# 表形式のコマンド
+# フォームコマンド
 {
   "type": "message",
   "detail_type": "private",
   "yunhu_command": {
-    "name": "表形式のコマンド名",
+    "name": "フォームコマンド名",
     "id": "コマンドID",
     "form": {
       "フィールドID1": {
@@ -470,12 +512,15 @@ result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="gr
   "user_nickname": "ユーザーのニックネーム",
   "message_id": "メッセージID",
   "yunhu_button": {
-    "id": "ボタンID（空の場合あり）",
-    "value": "ボタンの値"
+    "id": "ボタンID（プラットフォームが提供していない場合は空）",
+    "value": "ボタン値",
+    "msg_id": "メッセージID",
+    "recv_id": "受信者ID",
+    "recv_type": "受信者タイプ"
   }
 }
 
-# A2UIボタンクリックイベント
+# A2UIボタンイベント
 {
   "type": "notice",
   "detail_type": "yunhu_a2ui_button",
@@ -486,7 +531,7 @@ result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="gr
     "recv_id": "受信者ID",
     "recv_type": "受信者タイプ",
     "action_name": "操作名",
-    "source_component_id": "元のコンポーネントID",
+    "source_component_id": "ソースコンポーネントID",
     "form_context": {},
     "interaction_json": "インタラクションデータのJSON文字列"
   }
@@ -499,11 +544,11 @@ from ErisPulse.Core.Event import notice
 
 @notice.on_notice()
 async def handle_yunhu_notice(event):
-    """Yunhu通知イベントを処理する
+    """雲湖の通知イベントを処理する
 
-    すべての通知イベントを処理するには、on_notice()デコレータを使用し、
-    detail_typeで異なるタイプの通知を区別する
-    event.reply()は自動的にYunhuプラットフォームで返信する
+    すべての通知イベントを処理するために一般的な on_notice() デコレータを使用し、
+    detail_type で異なるタイプの通知を区別します。
+    event.reply() は自動的に雲湖プラットフォームを通じて返信されます。
     """
 
 # ボタンクリックイベントかどうかを確認

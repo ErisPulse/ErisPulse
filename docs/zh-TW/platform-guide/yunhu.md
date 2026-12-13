@@ -6,9 +6,9 @@ YunhuAdapter 是基於雲湖協議建構的適配器，整合了所有雲湖功�
 
 ## 文件資訊
 
-- 對應模組版本: 4.6.2
+- 對應模組版本: 4.7.0
 - 維護者: ErisPulse
-- 最後更新: 2026-11-10
+- 最後更新: 2026-12-13
 
 ## 基本資訊
 
@@ -57,6 +57,20 @@ async def handle_button(event):
 ```
 
 > 完整標準說明見 [跨平台互動元件標準](../standards/standardization-guide.md)。
+
+## v4.7.0 官方開放 API 升級
+
+本版本對齊雲湖官方文件 v2 的服務端 API 與事件欄位：
+
+- **官方群組查詢**：`get_group_list`（GET /bot/groups）、`get_group_member_list` / `get_group_member_info`（GET /group/members，需群組管理者開啟成員列表授權）
+- **機器人資訊官方化**：`get_self_info` 使用 GET /bot/info（含停用/封禁狀態）；啟動 bot_id 獲取改用官方介面，空群探測僅作兜底
+- **群資訊官方化**：`get_group_info` 使用 GET /group/info，回傳權限（allowEditGroupInfo 等）、訊息類型限制與封禁狀態
+- **@ 通知**：群訊息發送寫入 `content.at` 用戶 ID 列表（被 @ 用戶會收到通知）
+- **按鈕規範**：標準化按鈕行輸出 `text` / `actionType`（1 跳轉、2 複製、3 點擊回報）；原生 `{text, actionType}` 結構原樣透傳
+- **內容類型**：新增文章 `yunhu_post`、音視訊通話 `yunhu_live` 與未知類型降級段 `yunhu_content`
+- **錯誤碼**：平台 1002 → 10003；1003/1004/1005/1007 → 34100（message 透傳）
+- **媒體限制**：上傳圖片上限 10MB、音訊/檔案上限 20MB；禁言時長僅接受 0/600/3600/21600/43200/-1
+- **未識別事件**：改為 `notice` + `detail_type="yunhu.unrecognized_event"`（不再產出 `type="unknown"`）
 
 ## 標準化對齊（4.6.2）
 
@@ -318,48 +332,69 @@ await yunhu.Send.To("group", group_id).Reply(msg_id).Raw_ob12(ob12_msg)
 
 ## 標準 API 動作（ApiDSL）
 
-> [!NOTE]
+> [!NOTE]  
 > 本特性需要 ErisPulse **2.7.0+** 且 YunhuAdapter **4.3.0+**。
 
-除了 `Send` 鏈式發送，適配器還提供 `Api` 內部類，揭露 OneBot12 標準 API 動作與雲湖平台擴展動作。所有方法回傳標準回應格式。
+除了 `Send` 鏈式發送，適配器還提供 `Api` 內部類，暴露 OneBot12 標準 API 動作與雲湖平台擴展動作。所有方法返回標準響應格式。
 
 ```python
 from ErisPulse.Core import adapter
 yunhu = adapter.get("yunhu")
 
-# 信息查詢（透過公開 Web API，無需鑑權）
-result = await yunhu.Api.get_self_info()              # 機器人自身資訊
-result = await yunhu.Api.get_user_info("7058262")     # 任意使用者資訊
-result = await yunhu.Api.get_group_info("635409929")  # 群資訊
+# 信息查詢（get_self_info/get_group_info/get_group_list 等走官方開放 API；get_user_info 走公開 Web API）
+result = await yunhu.Api.get_self_info()              # 机器人自身信息（含封禁状态）
+result = await yunhu.Api.get_user_info("7058262")     # 任意用户信息（公开 Web API）
+result = await yunhu.Api.get_group_info("635409929")  # 群信息（含机器人权限）
+result = await yunhu.Api.get_group_list()             # 机器人所在群列表
+result = await yunhu.Api.get_group_member_list("635409929")  # 群成员（需授权）
+result = await yunhu.Api.get_status()                 # 运行状态
+result = await yunhu.Api.get_version()                # 版本信息
 
-# 檔案操作
+# 文件操作
 result = await yunhu.Api.upload_file(type="path", name="a.png", path="./a.png")
 result = await yunhu.Api.get_file("https://chat-file.jwznb.com/xxx")
 
-# 撤回訊息（需額外提供 chat_id + chat_type）
+# 撤回消息（需额外提供 chat_id + chat_type）
 await yunhu.Api.delete_message("msg_id", chat_id="123", chat_type="group")
 
-# 多帳戶：指定 Bot 帳號
+# 多账户：指定 Bot 账号
 info = await yunhu.Api.Using("bot1").get_self_info()
 ```
 
-### 支援的標準動作
+### 支持的标准动作
 
-| 方法 | 說明 | 資料來源 |
+| 方法 | 说明 | 数据来源 |
 |------|------|---------|
-| `get_self_info()` | 機器人自身資訊 | 公開 Web API（bot-info） |
-| `get_user_info(user_id)` | 使用者資訊（任意使用者可查） | 公開 Web API（user/homepage） |
-| `get_group_info(group_id)` | 群資訊 | 公開 Web API（group-info） |
-| `upload_file(*, type, name, ...)` | 上傳檔案（自動判定 image/video/file） | Bot 開放 API |
-| `get_file(file_id)` | 獲取檔案（file_id 即 URL，自動攜帶 Referer 下載並回傳 base64） | 代理下載 |
-| `delete_message(message_id, *, chat_id, chat_type)` | 撤回訊息 | Bot 開放 API（/bot/recall） |
+| `get_self_info()` | 机器人自身信息 | 官方开放 API（GET /bot/info；失败回退公开 Web API） |
+| `get_user_info(user_id)` | 用户信息（任意用户可查） | 公开 Web API（user/homepage） |
+| `get_group_info(group_id)` | 群信息（资料/权限/封禁/消息类型限制） | 官方开放 API（GET /group/info） |
+| `get_group_list(page=1, size=20)` | 机器人所在群列表 | 官方开放 API（GET /bot/groups） |
+| `get_group_member_list(group_id, page=1, size=100)` | 群成员列表（需成员列表授权） | 官方开放 API（GET /group/members） |
+| `get_group_member_info(group_id, user_id)` | 单个群成员信息（分页扫描匹配） | 官方开放 API（GET /group/members） |
+| `upload_file(*, type, name, ...)` | 上传文件（image/video/file，图片 10MB、视频/文件 20MB 上限）；`call_api("upload_file", ...)` 同路由 | Bot 开放 API |
+| `get_file(file_id)` | 获取文件（file_id 即 URL，自动携带 Referer 下载并返回 base64）；`call_api("get_file", ...)` 同路由 | 代理下载 |
+| `delete_message(message_id, *, chat_id, chat_type)` | 撤回消息 | Bot 开放 API（/bot/recall） |
+| `get_status()` | 运行状态（本地应答） | 适配器本地 |
+| `get_version()` | 版本信息（本地应答） | 适配器本地 |
+| `get_supported_actions()` | 支持的动作名列表（本地应答，不依赖账户与网络）；`call_api("get_supported_actions")` 同 | 适配器本地 |
 
-#### 媒體訊息與防盜鏈（4.6.3）
+#### 动作声明（get_supported_actions）
+
+data 为排序动作名数组，仅列适配器侧有本地实现的标准动作：
+
+`delete_message` / `get_file` / `get_group_info` / `get_group_list` / `get_group_member_info` / `get_group_member_list` / `get_self_info` / `get_status` / `get_supported_actions` / `get_user_info` / `get_version` / `upload_file`
+
+- `delete_message` 需额外 `chat_id` + `chat_type`（缺省返回 10003）；`upload_file` 自动判定 image/video/file 类别
+- 未实现的标准动作（见下节）在账户解析与网络之前本地返回 10002，不列入声明
+- 平台端点（如 `/bot/send`）与 `yunhu.*` 扩展动作透传开放 API，不列入声明
+- `send_message` 经 Send DSL 发送，不在 call_api 动作声明内；`call_api("send_message")` 直调返回 10002
+
+#### 媒体消息与防盗链（4.6.3）
 
 雲湖媒體 CDN（`chat-img.jwznb.com` 等）啟用 **Referer 防盜鏈**：裸 `GET` 一律 `403`，必須攜帶 `Referer: https://im.jwzhd.com/`。
 
-- 收到媒體訊息（image/video/file/audio）時，事件內媒體段的 `data.headers.Referer` 已附帶該值；自行下載的模組請攜帶此頭
-- 或者直接用 `call_api("get_file", file_id=<url>)`，適配器代理下載並回傳 base64（自動處理防盜鏈）
+- 收到媒體消息（image/video/file/audio）時，事件內媒體段的 `data.headers.Referer` 已附帶該值；自行下載的模組請攜帶此頭
+- 或者直接用 `call_api("get_file", file_id=<url>)`，適配器代理下載並返回 base64（自動處理防盜鏈）
 
 ```python
 seg = event["message"][0]          # {"type": "image", "data": {...}}
@@ -367,41 +402,44 @@ img = await bot.call_api("get_file", file_id=seg["data"]["url"])
 raw_bytes = base64.b64decode(img["data"]["base64"])
 ```
 
-> **注意**：`get_self_info` / `get_user_info` / `get_group_info` 透過**非官方公開 Web API**（chat-web-go.jwzhd.com）實現，這些接口無需鑑權但非官方文件、可能隨平台更新變動；失敗時回傳標準錯誤回應。
+> **注意**：`get_user_info` 通過**非官方公開 Web API**（chat-web-go.jwzhd.com）實現；`get_self_info` / `get_group_info` 已切換到官方開放 API；`get_self_info` 失敗時回退公開 Web API。失敗統一返回標準錯誤響應。
 
-### 不支援的標準動作
+### 不支持的标准动作
 
-以下標準動作雲湖無對應 API，調用時回傳 `retcode=10002`（不支援的操作）：
-- `get_friend_list`（Bot 開放 API 的"機器人使用者列表"尚在待上線狀態）
-- `get_group_list` / `get_group_member_info` / `get_group_member_list`
+以下标准动作雲湖無對應 API，調用時返回 `retcode=10002`（不支持的操作）：
+- `get_friend_list`（Bot 開放 API 的"機器人用戶列表"尚在待上線狀態）
 - `set_group_name` / `leave_group`
+- 頻道（Guild）體系動作：`get_guild_info` / `get_guild_list` / `set_guild_name` / `get_guild_member_info` / `get_guild_member_list` / `leave_guild` / `get_channel_info` / `get_channel_list` / `set_channel_name` / `get_channel_member_info` / `get_channel_member_list` / `leave_channel`
+- 元動作 `get_latest_events`
+- `send_message`（僅 `call_api` 直調；發送請走 Send DSL）
+- `upload_file_fragmented` / `get_file_fragmented`（含 prepare/transfer/finish 階段方法；雲湖無分片傳輸接口）
 
 ### 平台擴展動作
 
 透過 `Api.call("yunhu.xxx", **params)` 調用雲湖特有動作（參數採用 OB12 風格命名，適配器自動翻譯為雲湖字段）：
 
-| 擴展動作 | 說明 | 等價 Send 方法 |
+| 扩展动作 | 说明 | 等价 Send 方法 |
 |---------|------|---------------|
-| `yunhu.recall` | 撤回訊息（msg_id, chat_id, chat_type） | `Send.To(...).Recall(msg_id)` |
-| `yunhu.kick` | 移除群成員（group_id, user_id） | `Send.To("group", g).Kick(uid)` |
+| `yunhu.recall` | 撤回消息（msg_id, chat_id, chat_type） | `Send.To(...).Recall(msg_id)` |
+| `yunhu.kick` | 移除群成员（group_id, user_id） | `Send.To("group", g).Kick(uid)` |
 | `yunhu.ban` | 禁言（group_id, user_id, duration） | `Send.To("group", g).Ban(uid, duration)` |
 | `yunhu.unban` | 解除禁言（group_id, user_id） | `Send.To("group", g).Ban(uid, duration=0)` |
-| `yunhu.tag.create/edit/delete/list` | 群標籤 CRUD（group_id, ...） | `Send.To("group", g).CreateTag(...)` 等 |
-| `yunhu.tag.relate` / `yunhu.tag.relate_cancel` | 給使用者新增/移除標籤 | `Send.To("group", g).AddUserTag(...)` 等 |
-| `yunhu.set_member_title` / `yunhu.unset_member_title` | **成員頭銜語義別名**（標籤≈頭銜，內部映射到 tag.relate） | — |
-| `yunhu.msg_type_limit` | 群訊息類型限制（group_id, type） | `Send.To("group", g).SetMsgTypeLimit(...)` |
-| `yunhu.get_messages` | 獲取歷史訊息（chat_id, chat_type, message_id?, before?, after?） | `Send.To(...).GetMessages(...)` |
-| `yunhu.bot_info` | 公開 bot-info 查詢（bot_id） | — |
-| `yunhu.user_homepage` | 公開使用者主頁查詢（user_id） | — |
+| `yunhu.tag.create/edit/delete/list` | 群标签 CRUD（group_id, ...） | `Send.To("group", g).CreateTag(...)` 等 |
+| `yunhu.tag.relate` / `yunhu.tag.relate_cancel` | 給用戶添加/移除標籤 | `Send.To("group", g).AddUserTag(...)` 等 |
+| `yunhu.set_member_title` / `yunhu.unset_member_title` | **成员头衔语义别名**（标签≈头衔，内部映射到 tag.relate） | — |
+| `yunhu.msg_type_limit` | 群消息类型限制（group_id, type） | `Send.To("group", g).SetMsgTypeLimit(...)` |
+| `yunhu.get_messages` | 获取历史消息（chat_id, chat_type, message_id?, before?, after?） | `Send.To(...).GetMessages(...)` |
+| `yunhu.bot_info` | 公开 bot-info 查询（bot_id） | — |
+| `yunhu.user_homepage` | 公开用户主页查询（user_id） | — |
 
 ```python
-# 平台擴展示例
+# 平台扩展示例
 await yunhu.Api.call("yunhu.kick", group_id="123", user_id="456")
 await yunhu.Api.call("yunhu.set_member_title", group_id="123", user_id="456", title="VIP")
 result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="group", before=10)
 ```
 
-> **標籤與頭銜**：雲湖的"標籤"語義等同 OneBot12 群成員 `title`。`yunhu.set_member_title` 是 `yunhu.tag.relate` 的原生語義別名，二者內部映射到同一端點。群訊息事件中發送者角色由 `senderUserLevel` 映射到標準 `role` 字段（owner/admin/member）。
+> **标签与头衔**：雲湖的"标签"语义等同 OneBot12 群成员 `title`。`yunhu.set_member_title` 是 `yunhu.tag.relate` 的原生语义别名，二者内部映射到同一端点。群消息事件中发送者角色由 `senderUserLevel` 映射到标准 `role` 字段（owner/admin/member）。
 
 ## 發送方法回傳值
 
@@ -429,19 +467,23 @@ result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="gr
 1. 特有事件類型：
     - 表單（如表單指令）：yunhu_form
     - 表情包/貼紙訊息段：yunhu_expression
+    - 文章訊息段：yunhu_post（post_id/post_title/post_content/post_content_type）
+    - 音視頻通話訊息段：yunhu_live（live_video/live_audio）
     - 按鈕點擊：yunhu_button_click
     - A2UI按鈕點擊：yunhu_a2ui_button
     - 機器人設定：yunhu_bot_setting
     - 快捷選單：yunhu_shortcut_menu
-2. 標準字段擴展（4.3.0+）：
-    - 訊息事件新增標準 `role` 字段（由雲湖 `senderUserLevel` 映射為 `owner`/`admin`/`member`）
-    - 新增 `user_avatar` 字段（發送者頭像 URL）
-3. 擴展字段：
-    - 所有特有字段均以yunhu_前綴標識
-    - 保留原始資料在yunhu_raw字段
+    - 未識別事件：notice + `detail_type="yunhu.unrecognized_event"`（原始類型在 yunhu_raw_type）
+    - 未識別訊息類型：yunhu_content 訊息段（原始 content 保留）
+2. 標準欄位擴展（4.3.0+）：
+    - 訊息事件新增標準 `role` 欄位（由雲湖 `senderUserLevel` 映射為 `owner`/`admin`/`member`）
+    - 新增 `user_avatar` 欄位（發送者頭像 URL）
+3. 擴展欄位：
+    - 所有特有欄位均以yunhu_前綴標識
+    - 保留原始資料在yunhu_raw欄位
     - 私聊中self.user_id表示機器人ID
 
-### 特殊字段範例
+### 特殊欄位示例
 
 ```python
 # 表單命令
@@ -466,12 +508,15 @@ result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="gr
 {
   "type": "notice",
   "detail_type": "yunhu_button_click",
-  "user_id": "點擊按鈕的使用者ID",
-  "user_nickname": "使用者暱稱",
+  "user_id": "點擊按鈕的用戶ID",
+  "user_nickname": "用戶暱稱",
   "message_id": "訊息ID",
   "yunhu_button": {
-    "id": "按鈕ID（可能為空）",
-    "value": "按鈕值"
+    "id": "按鈕ID（平台未提供時為空）",
+    "value": "按鈕值",
+    "msg_id": "訊息ID",
+    "recv_id": "接收者ID",
+    "recv_type": "接收者類型"
   }
 }
 
@@ -479,8 +524,8 @@ result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="gr
 {
   "type": "notice",
   "detail_type": "yunhu_a2ui_button",
-  "user_id": "操作使用者ID",
-  "user_nickname": "使用者暱稱",
+  "user_id": "操作用戶ID",
+  "user_nickname": "用戶暱稱",
   "message_id": "訊息ID",
   "yunhu_a2ui": {
     "recv_id": "接收者ID",
@@ -488,11 +533,11 @@ result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="gr
     "action_name": "操作名稱",
     "source_component_id": "來源組件ID",
     "form_context": {},
-    "interaction_json": "互動資料JSON字串"
+    "interaction_json": "交互資料JSON字串"
   }
 }
 
-### 按鈕點擊事件處理範例
+### 按鈕點擊事件處理示例
 
 ```python
 from ErisPulse.Core.Event import notice

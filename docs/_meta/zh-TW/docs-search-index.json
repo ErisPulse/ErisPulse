@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2177,
+  "total_keywords": 2184,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -2535,7 +2535,7 @@
     "A2UI 訊息段 (a2ui)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 584,
+        "line": 627,
         "level": 4,
         "title": "A2UI 訊息段 (a2ui)"
       }
@@ -2568,14 +2568,6 @@
         "line": 1,
         "level": 1,
         "title": "API 參考"
-      }
-    ],
-    "API 呼叫": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 719,
-        "level": 2,
-        "title": "API 呼叫"
       }
     ],
     "API 响應標準": [
@@ -2660,6 +2652,12 @@
         "line": 174,
         "level": 2,
         "title": "API 調用"
+      },
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 762,
+        "level": 2,
+        "title": "API 調用"
       }
     ],
     "API 錯誤處理": [
@@ -2718,12 +2716,12 @@
         "title": "Allons"
       }
     ],
-    "Api DSL 方法對照（ YunhuHTTPClient → 使用者 API v1 端點 ）": [
+    "Api DSL 方法對照（ YunhuHTTPClient → 使用者API v1 端點 ）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 44,
+        "line": 61,
         "level": 3,
-        "title": "Api DSL 方法對照（ YunhuHTTPClient → 使用者 API v1 端點 ）"
+        "title": "Api DSL 方法對照（ YunhuHTTPClient → 使用者API v1 端點 ）"
       }
     ],
     "Api 簽名對齊": [
@@ -3309,7 +3307,7 @@
     "Event Mixin 擴展方法": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 606,
+        "line": 651,
         "level": 2,
         "title": "Event Mixin 擴展方法"
       }
@@ -3779,7 +3777,7 @@
     "OneBot12 支援的 detail_type": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 336,
+        "line": 379,
         "level": 3,
         "title": "OneBot12 支援的 detail_type"
       }
@@ -3844,12 +3842,6 @@
         "line": 193,
         "level": 3,
         "title": "OneBot12 訊息支援"
-      },
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 266,
-        "level": 3,
-        "title": "OneBot12 訊息支援"
       }
     ],
     "OneBot12訊息支援": [
@@ -3867,7 +3859,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 303,
+        "line": 317,
+        "level": 3,
+        "title": "OneBot12訊息支援"
+      },
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 309,
         "level": 3,
         "title": "OneBot12訊息支援"
       }
@@ -5766,6 +5764,22 @@
         "title": "uv tool 方式"
       }
     ],
+    "v4.7.0 協議與契約升級": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 23,
+        "level": 2,
+        "title": "v4.7.0 協議與契約升級"
+      }
+    ],
+    "v4.7.0 官方開放 API 升級": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 61,
+        "level": 2,
+        "title": "v4.7.0 官方開放 API 升級"
+      }
+    ],
     "v5 範式更新 (4.2.0)": [
       {
         "document": "platform-guide/email.md",
@@ -5829,7 +5843,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 23,
+        "line": 33,
         "level": 2,
         "title": "v5 範式更新（4.2.0）"
       }
@@ -6228,6 +6242,14 @@
         "title": "下一步"
       }
     ],
+    "不支持的标准动作": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 407,
+        "level": 3,
+        "title": "不支持的标准动作"
+      }
+    ],
     "不支援的方法呼叫": [
       {
         "document": "platform-guide/onebot12.md",
@@ -6246,12 +6268,6 @@
       {
         "document": "platform-guide/minecraft.md",
         "line": 195,
-        "level": 3,
-        "title": "不支援的標準動作"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 372,
         "level": 3,
         "title": "不支援的標準動作"
       }
@@ -6401,21 +6417,23 @@
     "事件中的Bot標識": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 752,
+        "line": 797,
         "level": 3,
         "title": "事件中的Bot標識"
+      }
+    ],
+    "事件中的帳戶標識": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 712,
+        "level": 3,
+        "title": "事件中的帳戶標識"
       }
     ],
     "事件中的帳戶識別": [
       {
         "document": "platform-guide/ideaura.md",
         "line": 507,
-        "level": 3,
-        "title": "事件中的帳戶識別"
-      },
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 669,
         "level": 3,
         "title": "事件中的帳戶識別"
       }
@@ -6503,7 +6521,7 @@
     "事件接收（WebSocket，protobuf 編碼）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 35,
+        "line": 45,
         "level": 3,
         "title": "事件接收（WebSocket，protobuf 編碼）"
       }
@@ -6567,7 +6585,7 @@
     "事件欄位修正": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 163,
+        "line": 206,
         "level": 3,
         "title": "事件欄位修正"
       }
@@ -6793,7 +6811,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 441,
+        "line": 484,
         "level": 3,
         "title": "事件處理範例"
       }
@@ -7258,12 +7276,6 @@
         "line": 489,
         "level": 3,
         "title": "使用 Send DSL 指定帳戶"
-      },
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 647,
-        "level": 3,
-        "title": "使用 Send DSL 指定帳戶"
       }
     ],
     "使用 epsdk create 生成": [
@@ -7283,7 +7295,7 @@
     "使用 event.reply() 自動回覆（會根據平台自動選擇正確的發送方式）": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 517,
+        "line": 562,
         "level": 1,
         "title": "使用 event.reply() 自動回覆（會根據平台自動選擇正確的發送方式）"
       }
@@ -7307,9 +7319,17 @@
     "使用Send DSL指定Bot": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 730,
+        "line": 775,
         "level": 3,
         "title": "使用Send DSL指定Bot"
+      }
+    ],
+    "使用Send DSL指定帳戶": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 690,
+        "level": 3,
+        "title": "使用Send DSL指定帳戶"
       }
     ],
     "使用平台擴展方法": [
@@ -7404,12 +7424,12 @@
         "title": "使用翻譯"
       }
     ],
-    "使用者 API 範例": [
+    "使用者API範例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 83,
+        "line": 126,
         "level": 3,
-        "title": "使用者 API 範例"
+        "title": "使用者API範例"
       }
     ],
     "使用者數據存儲": [
@@ -8264,6 +8284,14 @@
         "title": "加載失敗時的診斷資訊"
       }
     ],
+    "动作声明（get_supported_actions）": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 381,
+        "level": 4,
+        "title": "动作声明（get_supported_actions）"
+      }
+    ],
     "動作與錯誤碼規範": [
       {
         "document": "platform-guide/ideaura.md",
@@ -9011,7 +9039,7 @@
     "回應結構調整": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 83,
+        "line": 97,
         "level": 3,
         "title": "回應結構調整"
       }
@@ -9665,7 +9693,7 @@
     "多Bot配置": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 697,
+        "line": 742,
         "level": 2,
         "title": "多Bot配置"
       }
@@ -9754,12 +9782,6 @@
         "line": 138,
         "level": 3,
         "title": "多帳戶設定"
-      },
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 599,
-        "level": 2,
-        "title": "多帳戶設定"
       }
     ],
     "多帳戶配置": [
@@ -9772,6 +9794,12 @@
       {
         "document": "platform-guide/ideaura.md",
         "line": 449,
+        "level": 2,
+        "title": "多帳戶配置"
+      },
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 642,
         "level": 2,
         "title": "多帳戶配置"
       }
@@ -9931,7 +9959,7 @@
     "好友申請處理（4.6.0 新增）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 97,
+        "line": 140,
         "level": 2,
         "title": "好友申請處理（4.6.0 新增）"
       }
@@ -9976,6 +10004,14 @@
         "title": "如何支援多平台？"
       }
     ],
+    "媒体消息与防盗链（4.6.3）": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 392,
+        "level": 4,
+        "title": "媒体消息与防盗链（4.6.3）"
+      }
+    ],
     "媒體來源與檔案映射邊界": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
@@ -10009,7 +10045,7 @@
     "媒體檔案處理": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 204,
+        "line": 247,
         "level": 3,
         "title": "媒體檔案處理"
       }
@@ -10028,14 +10064,6 @@
         "line": 113,
         "level": 3,
         "title": "媒體發送（Image / Voice / Video / File）"
-      }
-    ],
-    "媒體訊息與防盜鏈（4.6.3）": [
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 357,
-        "level": 4,
-        "title": "媒體訊息與防盜鏈（4.6.3）"
       }
     ],
     "子命令": [
@@ -10568,12 +10596,12 @@
         "title": "導入方式"
       }
     ],
-    "尚未對接（端點已知，full.proto 訊息齊備，可按需擴充）": [
+    "尚未對接（按需擴展）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 72,
+        "line": 116,
         "level": 3,
-        "title": "尚未對接（端點已知，full.proto 訊息齊備，可按需擴充）"
+        "title": "尚未對接（按需擴展）"
       }
     ],
     "就近映射原則": [
@@ -10715,7 +10743,7 @@
     "已對接平台功能清單": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 33,
+        "line": 43,
         "level": 2,
         "title": "已對接平台功能清單"
       }
@@ -10817,7 +10845,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 170,
+        "line": 213,
         "level": 3,
         "title": "帳戶與多帳戶"
       }
@@ -10825,7 +10853,7 @@
     "帳戶與多帳戶封閉": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 65,
+        "line": 79,
         "level": 3,
         "title": "帳戶與多帳戶封閉"
       }
@@ -11099,7 +11127,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 379,
+        "line": 417,
         "level": 3,
         "title": "平台擴展動作"
       }
@@ -11149,7 +11177,7 @@
     "平台擴展方法約定": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 105,
+        "line": 119,
         "level": 3,
         "title": "平台擴展方法約定"
       }
@@ -11919,13 +11947,13 @@
     "按鈕參數說明": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 194,
+        "line": 208,
         "level": 3,
         "title": "按鈕參數說明"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 216,
+        "line": 259,
         "level": 3,
         "title": "按鈕參數說明"
       }
@@ -11933,7 +11961,7 @@
     "按鈕訊息段 (yunhu_user_button)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 571,
+        "line": 614,
         "level": 4,
         "title": "按鈕訊息段 (yunhu_user_button)"
       }
@@ -12116,12 +12144,6 @@
         "line": 341,
         "level": 2,
         "title": "擴充欄位說明"
-      },
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 509,
-        "level": 2,
-        "title": "擴充欄位說明"
       }
     ],
     "擴展動作": [
@@ -12151,7 +12173,7 @@
     "擴展字段說明": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 643,
+        "line": 688,
         "level": 2,
         "title": "擴展字段說明"
       }
@@ -12182,6 +12204,12 @@
         "line": 240,
         "level": 2,
         "title": "擴展欄位說明"
+      },
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 552,
+        "level": 2,
+        "title": "擴展欄位說明"
       }
     ],
     "擴展：添加更多功能": [
@@ -12190,6 +12218,14 @@
         "line": 111,
         "level": 2,
         "title": "擴展：添加更多功能"
+      }
+    ],
+    "支持的标准动作": [
+      {
+        "document": "platform-guide/yunhu.md",
+        "line": 364,
+        "level": 3,
+        "title": "支持的标准动作"
       }
     ],
     "支持的消息发送类型": [
@@ -12219,7 +12255,7 @@
     "支援的原始事件類型": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 325,
+        "line": 368,
         "level": 3,
         "title": "支援的原始事件類型"
       }
@@ -12248,12 +12284,6 @@
       {
         "document": "platform-guide/oopz.md",
         "line": 76,
-        "level": 3,
-        "title": "支援的標準動作"
-      },
-      {
-        "document": "platform-guide/yunhu.md",
-        "line": 346,
         "level": 3,
         "title": "支援的標準動作"
       }
@@ -12353,13 +12383,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 111,
+        "line": 125,
         "level": 2,
         "title": "支援的訊息發送類型"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 178,
+        "line": 221,
         "level": 2,
         "title": "支援的訊息發送類型"
       }
@@ -12665,7 +12695,7 @@
     "文章訊息段 (yunhu_user_post)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 533,
+        "line": 576,
         "level": 4,
         "title": "文章訊息段 (yunhu_user_post)"
       }
@@ -12901,13 +12931,13 @@
     "日誌資訊": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 780,
+        "line": 825,
         "level": 3,
         "title": "日誌資訊"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 691,
+        "line": 734,
         "level": 3,
         "title": "日誌資訊"
       }
@@ -13105,7 +13135,7 @@
     "未知事件不再靜默丟棄": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 101,
+        "line": 115,
         "level": 3,
         "title": "未知事件不再靜默丟棄"
       }
@@ -13339,13 +13369,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 427,
+        "line": 465,
         "level": 3,
         "title": "核心差異點"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 306,
+        "line": 349,
         "level": 3,
         "title": "核心差異點"
       }
@@ -13549,7 +13579,7 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 319,
+        "line": 333,
         "level": 2,
         "title": "標準 API 動作（ApiDSL）"
       }
@@ -13658,6 +13688,14 @@
         "line": 344,
         "level": 3,
         "title": "標準動作"
+      }
+    ],
+    "標準動作（OneBot12）": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 112,
+        "level": 3,
+        "title": "標準動作（OneBot12）"
       }
     ],
     "標準化回應": [
@@ -13795,7 +13833,7 @@
     "標準化對齊（4.6.1）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 145,
+        "line": 188,
         "level": 2,
         "title": "標準化對齊（4.6.1）"
       }
@@ -13803,7 +13841,7 @@
     "標準化對齊（4.6.2）": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 61,
+        "line": 75,
         "level": 2,
         "title": "標準化對齊（4.6.2）"
       }
@@ -13817,7 +13855,7 @@
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 149,
+        "line": 192,
         "level": 3,
         "title": "標準回應"
       }
@@ -13942,6 +13980,14 @@
         "title": "模組側介面"
       }
     ],
+    "模組側審批（事件方式）": [
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 151,
+        "level": 3,
+        "title": "模組側審批（事件方式）"
+      }
+    ],
     "模組加載策略": [
       {
         "document": "architecture.md",
@@ -14058,14 +14104,6 @@
         "title": "模組發現機制"
       }
     ],
-    "模組端審核（事件方式）": [
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 108,
-        "level": 3,
-        "title": "模組端審核（事件方式）"
-      }
-    ],
     "模組管理": [
       {
         "document": "ecosystem/workbench.md",
@@ -14173,7 +14211,7 @@
     "機器人公告看板事件範例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 415,
+        "line": 458,
         "level": 3,
         "title": "機器人公告看板事件範例"
       }
@@ -14213,7 +14251,7 @@
     "檢查是否是按鈕點擊事件": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 509,
+        "line": 554,
         "level": 1,
         "title": "檢查是否是按鈕點擊事件"
       }
@@ -14919,13 +14957,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 423,
+        "line": 461,
         "level": 2,
         "title": "特有事件類型"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 302,
+        "line": 345,
         "level": 2,
         "title": "特有事件類型"
       }
@@ -14941,17 +14979,17 @@
     "特有訊息段類型": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 518,
+        "line": 561,
         "level": 3,
         "title": "特有訊息段類型"
       }
     ],
-    "特殊字段範例": [
+    "特殊欄位示例": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 444,
+        "line": 486,
         "level": 3,
-        "title": "特殊字段範例"
+        "title": "特殊欄位示例"
       }
     ],
     "特殊欄位範例": [
@@ -15321,7 +15359,7 @@
     "發送A2UI訊息": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 572,
+        "line": 617,
         "level": 1,
         "title": "發送A2UI訊息"
       }
@@ -15359,7 +15397,7 @@
     "發送帶按鈕的訊息到使用者私聊": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 561,
+        "line": 606,
         "level": 1,
         "title": "發送帶按鈕的訊息到使用者私聊"
       }
@@ -15367,7 +15405,7 @@
     "發送帶按鈕的訊息到群組": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 558,
+        "line": 603,
         "level": 1,
         "title": "發送帶按鈕的訊息到群組"
       }
@@ -15425,13 +15463,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 406,
+        "line": 444,
         "level": 2,
         "title": "發送方法回傳值"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 287,
+        "line": 330,
         "level": 2,
         "title": "發送方法回傳值"
       }
@@ -15608,12 +15646,12 @@
         "title": "目錄結構"
       }
     ],
-    "直接呼叫適配器（Request DSL）": [
+    "直接調用適配器（Request DSL）": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 129,
+        "line": 172,
         "level": 3,
-        "title": "直接呼叫適配器（Request DSL）"
+        "title": "直接調用適配器（Request DSL）"
       }
     ],
     "相关文件": [
@@ -16023,13 +16061,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 789,
+        "line": 834,
         "level": 3,
         "title": "管理介面"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 701,
+        "line": 744,
         "level": 3,
         "title": "管理介面"
       }
@@ -16393,7 +16431,7 @@
     "群組管理方法": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 137,
+        "line": 151,
         "level": 3,
         "title": "群組管理方法"
       }
@@ -16401,7 +16439,7 @@
     "群組管理範例": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 241,
+        "line": 255,
         "level": 3,
         "title": "群組管理範例"
       }
@@ -16743,7 +16781,7 @@
     "舊配置相容": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 805,
+        "line": 850,
         "level": 3,
         "title": "舊配置相容"
       }
@@ -16759,7 +16797,7 @@
     "處理A2UI按鈕事件": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 535,
+        "line": 580,
         "level": 1,
         "title": "處理A2UI按鈕事件"
       }
@@ -16783,7 +16821,7 @@
     "處理快捷選單事件": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 525,
+        "line": 570,
         "level": 1,
         "title": "處理快捷選單事件"
       }
@@ -16799,7 +16837,7 @@
     "處理機器人設定變更": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 530,
+        "line": 575,
         "level": 1,
         "title": "處理機器人設定變更"
       }
@@ -16893,7 +16931,7 @@
     "表單訊息段 (yunhu_user_form)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 520,
+        "line": 563,
         "level": 4,
         "title": "表單訊息段 (yunhu_user_form)"
       }
@@ -16901,7 +16939,7 @@
     "表情包/貼紙訊息段 (yunhu_expression)": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 655,
+        "line": 700,
         "level": 3,
         "title": "表情包/貼紙訊息段 (yunhu_expression)"
       }
@@ -17037,7 +17075,7 @@
     "訊息事件範例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 344,
+        "line": 387,
         "level": 3,
         "title": "訊息事件範例"
       }
@@ -17101,7 +17139,7 @@
     "訊息查詢方法": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 157,
+        "line": 171,
         "level": 3,
         "title": "訊息查詢方法"
       }
@@ -17109,7 +17147,7 @@
     "訊息查詢範例": [
       {
         "document": "platform-guide/yunhu.md",
-        "line": 284,
+        "line": 298,
         "level": 3,
         "title": "訊息查詢範例"
       }
@@ -17193,7 +17231,7 @@
     "訊息編輯通知範例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 370,
+        "line": 413,
         "level": 3,
         "title": "訊息編輯通知範例"
       }
@@ -17291,12 +17329,6 @@
         "document": "platform-guide/wecom.md",
         "line": 51,
         "level": 2,
-        "title": "設定說明"
-      },
-      {
-        "document": "platform-guide/yunhu_user.md",
-        "line": 601,
-        "level": 3,
         "title": "設定說明"
       }
     ],
@@ -17700,12 +17732,12 @@
         "title": "貢獻流程"
       }
     ],
-    "貼圖訊息段 (yunhu_user_sticker)": [
+    "貼紙訊息段 (yunhu_user_sticker)": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 554,
+        "line": 597,
         "level": 4,
-        "title": "貼圖訊息段 (yunhu_user_sticker)"
+        "title": "貼紙訊息段 (yunhu_user_sticker)"
       }
     ],
     "資料持久化": [
@@ -17767,7 +17799,7 @@
     "超級檔案分享事件範例": [
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 391,
+        "line": 434,
         "level": 3,
         "title": "超級檔案分享事件範例"
       }
@@ -18969,7 +19001,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 699,
+        "line": 744,
+        "level": 3,
+        "title": "配置說明"
+      },
+      {
+        "document": "platform-guide/yunhu_user.md",
+        "line": 644,
         "level": 3,
         "title": "配置說明"
       }
@@ -19187,13 +19225,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 71,
+        "line": 85,
         "level": 3,
         "title": "錯誤碼規範"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 153,
+        "line": 196,
         "level": 3,
         "title": "錯誤碼規範"
       }
@@ -19375,13 +19413,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 219,
+        "line": 233,
         "level": 3,
         "title": "鏈式修飾方法（可組合使用）"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 239,
+        "line": 282,
         "level": 3,
         "title": "鏈式修飾方法（可組合使用）"
       }
@@ -19453,13 +19491,13 @@
       },
       {
         "document": "platform-guide/yunhu.md",
-        "line": 228,
+        "line": 242,
         "level": 3,
         "title": "鏈式呼叫範例"
       },
       {
         "document": "platform-guide/yunhu_user.md",
-        "line": 250,
+        "line": 293,
         "level": 3,
         "title": "鏈式呼叫範例"
       }
