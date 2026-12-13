@@ -782,12 +782,42 @@ class Event(dict):
         """
         return (self.get("self") or {}).get("user_id", "")
 
+    def get_self_bot_id(self) -> str:
+        """
+        获取入站 Bot 标识（作用域 / 身份 / 记录口径）
+
+        优先返回 ``self.user_id``（平台 Bot 用户 ID，OneBot12 基线），
+        ``self.account_id`` 仅在 ``user_id`` 缺失时回退（动态账户尚未取得
+        平台 ID 前的账户名代位）。作用域绑定、身份准入、命令治理键、会话
+        检查点与记录归因统一使用本口径，与管理面按 Bot 用户 ID 写入的绑定
+        键一致。
+
+        口径边界：入站判定用本方法；出站账户绑定（``Using`` / ``Api`` /
+        ``get_file``）用 :meth:`get_self_account_id`（account_id 优先）。
+
+        :return: 入站 Bot 标识
+
+        :example:
+        >>> event = Event({"self": {"user_id": "10001", "account_id": "main"}})
+        >>> event.get_self_bot_id()
+        '10001'
+        >>> event.get_self_account_id()
+        'main'
+        """
+        self_info = self.get("self") or {}
+        return self_info.get("user_id", "") or self_info.get("account_id", "")
+
     def get_self_account_id(self) -> str:
         """
-        获取机器人账户标识（多Bot模式）
+        获取机器人账户标识（多Bot模式，出站路由口径）
 
         优先返回 account_id（ErisPulse 扩展，动态账户未获取 user_id 前的
-        账户名代位），若不存在则回退到 user_id（OneBot12 基线标准）
+        账户名代位），若不存在则回退到 user_id（OneBot12 基线标准）。
+        出站账户绑定（``Using`` / ``Api`` / ``get_file`` /
+        ``current_event_account``）据此解析账户。
+
+        口径边界：出站路由用本方法；入站判定（作用域 / 身份 / 自消息忽略 /
+        记录）用 :meth:`get_self_bot_id`（user_id 优先）。
 
         :return: 机器人账户标识
         """

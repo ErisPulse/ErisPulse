@@ -54,6 +54,7 @@ from ..constants import (
 )
 from ..i18n import i18n
 from ..logger import logger
+from ..scope import ScopeManager
 from ..text_match import compile_text_matcher
 from .session_type import get_send_type_and_target_id
 
@@ -273,8 +274,7 @@ class InteractionManager:
         platform = event.get("platform")
         user_id = event.get("user_id")
         _send_type, target_id = get_send_type_and_target_id(event, platform)
-        self_info = event.get("self") or {}
-        bot_id = self_info.get("account_id", "") or self_info.get("user_id", "")
+        bot_id = ScopeManager.bot_id_from_event(event)
         return f"{platform}:{bot_id}:{user_id}:{target_id}"
 
     @staticmethod
@@ -291,8 +291,7 @@ class InteractionManager:
         """
         platform = event.get("platform")
         _send_type, target_id = get_send_type_and_target_id(event, platform)
-        self_info = event.get("self") or {}
-        bot_id = self_info.get("account_id", "") or self_info.get("user_id", "")
+        bot_id = ScopeManager.bot_id_from_event(event)
         # 并入 detail_type：同平台同 bot 下 user_id 与 group_id 数值碰撞时
         # （如 user 123 与 group 123），私聊与群聊的会话级等待不再互相命中
         detail_type = event.get("detail_type") or ""
@@ -556,17 +555,21 @@ class InteractionManager:
         from ..scope import scope
 
         platform = str(event.get("platform") or "")
-        self_info = event.get("self") or {}
-        bot_id = self_info.get("account_id", "") or self_info.get("user_id", "") or None
+        bot_id = scope.bot_id_from_event(event) or None
+        bot_alias = scope.bot_id_alias_from_event(event) or None
         user_id = event.get("user_id") or None
         session_id = scope.session_id_from_event(event) or None
 
         # ② 身份维度：用户 / 会话 / Bot / 适配器被拉黑
-        if not scope.is_identity_allowed(platform, bot_id, session_id, user_id):
+        if not scope.is_identity_allowed(
+            platform, bot_id, session_id, user_id, bot_id_alias=bot_alias
+        ):
             return "identity"
 
         # ① 模块维度：owner 模块在该平台 / Bot / 会话已被解绑
-        if entry.owner and not scope.is_allowed(platform, bot_id, entry.owner, session_id):
+        if entry.owner and not scope.is_allowed(
+            platform, bot_id, entry.owner, session_id, bot_id_alias=bot_alias
+        ):
             return "scope"
         return None
 

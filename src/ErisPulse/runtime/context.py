@@ -78,10 +78,10 @@ current_trace_id: ContextVar[str | None] = ContextVar("current_trace_id", defaul
 
 #: 当前事件处理链路的触发账户标识。
 #:
-#: 由 ``Core/adapter.py:emit`` 在事件入站时写入（``self.account_id or
-#: self.user_id`` 口径），随事件分发复制到各 handler Task 的上下文；
-#: Send / Api 链路未显式指定账户时据此兜底绑定，使模块处理事件时无需
-#: 显式 ``.Using()`` 即可回复到正确的接收账户。
+#: 由 ``Core/adapter.py:emit`` 在事件入站时写入（出站账户口径 ``self.account_id
+#: or self.user_id``，见 ``Core/scope.py:account_id_from_event``），随事件分发
+#: 复制到各 handler Task 的上下文；Send / Api 链路未显式指定账户时据此兜底
+#: 绑定，使模块处理事件时无需显式 ``.Using()`` 即可回复到正确的接收账户。
 current_event_account: ContextVar[str] = ContextVar("current_event_account", default="")
 
 #: 消息回执账本（message transaction）。

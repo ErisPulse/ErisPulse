@@ -1345,3 +1345,16 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 **严重性**: 🟡 中等（出站记录全部缺失，收发功能不受影响；Dashboard 的调用侧兜底在框架修复后自动退化为去重守护）
 **类型**: 收件箱
+
+### [BUG-064] Bot 级作用域与身份绑定按账户名判定，面板按 Bot 用户 ID 写入的 deny 被绕过
+
+**问题**: 在面板（Dashboard）对某个 Bot 配置 Bot 级模块绑定或身份 deny 后不生效：该 Bot 的消息照常分发、模块照常响应。同一配置在单账户适配器（仅填 `self.user_id`）上正常，多账户适配器（`self.user_id` 与 `self.account_id` 并存）上被绕过。
+**原因**: 写入口径与运行时判定口径错位——面板按 Bot 用户 ID（`self.user_id`）写入 `scope.bots` / `scope.identity.bots` 绑定键，而入站分发从事件提取 Bot 标识时按 `account_id` 优先（`self.account_id` 为账户名，如 `main`），Bot 级绑定键不命中，检查退化为"无绑定"放行；同一错误口径还波及命令治理键、会话检查点与交互等待键。关联缺陷：`ignore_self` 自消息比较用账户名比发送者平台用户 ID，两侧恒不相等，机器人自身消息不被忽略而重复分发。
+**影响版本**: 2.8.0 起至 2.13.0
+**修复版本**: 2.13.0
+**修复内容**: 入站 Bot 身份统一为 `self.user_id` 优先、`self.account_id` 仅在 `user_id` 缺失时代位（`scope.bot_id_from_event` / 新增 `event.get_self_bot_id()`），作用域判定、身份准入、命令治理键、会话检查点、交互等待键与自消息忽略全部切换该口径；出站账户路由（`Using` / `Api` / `get_file` / `current_event_account`）保持 `account_id` 优先，新增 `scope.account_id_from_event()` 与 `event.get_self_account_id()` 对齐出站口径。历史按账户名写的 Bot 级绑定在用户 ID 主键未命中时回退命中（每平台每账户名告警一次提示迁移），升级不静默改变既有拦截结果。
+**修复日期**: 2026/12/13
+**回归测试**: tests/unit/test_unit_scope_bot_identity.py（口径三态矩阵、Bot 级 deny / 模块绑定、ignore_self、治理键与检查点、出站路由锁定）
+
+**严重性**: 🔴 严重（安全：Bot 级身份拒绝可被绕过；相关作用域过滤失效）
+**类型**: 事件系统 / 适配器
