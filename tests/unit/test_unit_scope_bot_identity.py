@@ -468,6 +468,10 @@ class TestOutboundAccountIdentity:
     """出站账户口径锁定：账户绑定保持 account_id 优先"""
 
     @pytest.mark.asyncio
+    @pytest.mark.skipif(
+        not hasattr(Event, "_call_adapter_get_file"),
+        reason="2.12 无文件路由内部面（2.13 引入）",
+    )
     async def test_get_file_routes_with_account_id(self):
         """事件附件解析的 get_file 路由用 account_id（账户名）绑定"""
         from ErisPulse.Core.adapter import adapter
