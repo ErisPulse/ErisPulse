@@ -565,9 +565,8 @@ class TestLegacyAclConfigKeys:
 
     def test_legacy_keys_warn_once_each(self, caplog):
         """两个已迁移键各告警一次，重复装载不刷屏"""
-        import logging
-
         import importlib
+        import logging
 
         command_module = importlib.import_module("ErisPulse.Core.Event.command")
 
@@ -590,9 +589,8 @@ class TestLegacyAclConfigKeys:
 
     def test_migrated_keys_absent_no_warning(self, caplog):
         """仅使用 overrides.* 时无告警"""
-        import logging
-
         import importlib
+        import logging
 
         command_module = importlib.import_module("ErisPulse.Core.Event.command")
         with patch.object(
