@@ -223,11 +223,15 @@ def manager(tmp_path, monkeypatch):
     from ErisPulse.Core.config import config as _config
 
     monkeypatch.chdir(tmp_path)
-    # config 单例的内存缓存跨用例残留会把 disable 写入的 False 带给后续用例
+    # config 单例创建时已把 CONFIG_FILE 解析为绝对路径，chdir 不能隔离写入面：
+    # 重定向到用例私有文件，避免 disable()/enable() 的持久化状态跨用例/跨 worker 残留
+    monkeypatch.setattr(_config, "CONFIG_FILE", str(tmp_path / "config.toml"))
+    # 单例内存缓存同样跨用例残留（会把禁用状态带给后续用例）
     with _config._lock:
         _config._cache.clear()
         _config._dirty_keys.clear()
         _config._flush_deadline = None
+        _config._last_self_write_mtime = 0.0
 
     manager = ModuleManager()
     manager._modules.clear()
