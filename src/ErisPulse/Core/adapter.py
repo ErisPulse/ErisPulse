@@ -69,6 +69,35 @@ _request_logger = logger.get_child("Request", relative=False)
 _meta_logger = logger.get_child("Meta", relative=False)
 
 
+def _receive_payload(
+    *,
+    platform: str,
+    event_type: str,
+    raw_event_type: str,
+    trace_id: str,
+    raw_event: dict,
+) -> dict:
+    """{!--< internal-use >!--} ``adapter.event.receive`` 生命周期载荷
+
+    信封契约：``event`` / ``timestamp`` / ``source`` / ``msg`` 为生命周期消费者保留键，
+    ``event`` 必须为字符串事件名或不出现；原始事件体挂 ``data`` 键（引用传递）。
+
+    :param platform: 适配器平台名
+    :param event_type: 归一事件类型
+    :param raw_event_type: 平台原始事件类型
+    :param trace_id: 链路追踪 ID
+    :param raw_event: 平台原始事件体（引用传到消费者）
+    :return: 生命周期载荷字典
+    """
+    return {
+        "platform": platform,
+        "event_type": event_type,
+        "raw_event_type": raw_event_type,
+        "_trace_id": trace_id,
+        "data": raw_event,
+    }
+
+
 class AdapterManager(ManagerBase):
     """
     适配器管理器
@@ -2168,13 +2197,13 @@ class AdapterManager(ManagerBase):
         # data 传引用（非拷贝）：事件台账等消费者按类型归档原始事件体
         lifecycle.fire(
             "adapter.event.receive",
-            {
-                "platform": platform,
-                "event_type": event_type,
-                "raw_event_type": raw_event_type,
-                "_trace_id": trace_id,
-                "data": data,
-            },
+            _receive_payload(
+                platform=platform,
+                event_type=event_type,
+                raw_event_type=raw_event_type,
+                trace_id=trace_id,
+                raw_event=data,
+            ),
         )
 
         # 会话收件箱：入站消息自动记录（role="user"；未启用时内部直接跳过）。
