@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2219,
+  "total_keywords": 2223,
   "keywords": {
     "0 Успех (OK)": [
       {
@@ -141,7 +141,7 @@
     "1. Обработка исключений": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1111,
+        "line": 1114,
         "level": 3,
         "title": "1. Обработка исключений"
       }
@@ -523,7 +523,7 @@
     "2. Запись логов": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1129,
+        "line": 1132,
         "level": 3,
         "title": "2. Запись логов"
       }
@@ -1265,7 +1265,7 @@
     "3. Условная обработка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1145,
+        "line": 1148,
         "level": 3,
         "title": "3. Условная обработка"
       }
@@ -4040,20 +4040,28 @@
         "title": "[BUG-061] Ошибки пользовательского кода ошибочно диагностируются как внутренние ошибки фреймворка"
       }
     ],
-    "[BUG-062] PostgreSQL-бэкенд: запись сообщений с NUL-байтами в содержимое терпит сбой": [
+    "[BUG-062] PostgreSQL-бэкенд: при содержании NUL-байта в данных запись всей строки терпит неудачу": [
       {
         "document": "bug-tracker.md",
         "line": 1348,
         "level": 3,
-        "title": "[BUG-062] PostgreSQL-бэкенд: запись сообщений с NUL-байтами в содержимое терпит сбой"
+        "title": "[BUG-062] PostgreSQL-бэкенд: при содержании NUL-байта в данных запись всей строки терпит неудачу"
       }
     ],
-    "[BUG-063] Исходящие сообщения SendDSL не попадают в ящик сессии (async def методы / именованные вызовы / ключ личной сессии)": [
+    "[BUG-063] Исходящие сообщения SendDSL не попадают в ящик полученных сообщений (async def-методы / именованные вызовы / приватные сессии)": [
       {
         "document": "bug-tracker.md",
         "line": 1361,
         "level": 3,
-        "title": "[BUG-063] Исходящие сообщения SendDSL не попадают в ящик сессии (async def методы / именованные вызовы / ключ личной сессии)"
+        "title": "[BUG-063] Исходящие сообщения SendDSL не попадают в ящик полученных сообщений (async def-методы / именованные вызовы / приватные сессии)"
+      }
+    ],
+    "[BUG-064] Привязка уровня бота и идентификация по имени аккаунта, но панель Dashboard записывает deny по ID пользователя бота, что приводит к обходу": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1374,
+        "level": 3,
+        "title": "[BUG-064] Привязка уровня бота и идентификация по имени аккаунта, но панель Dashboard записывает deny по ID пользователя бота, что приводит к обходу"
       }
     ],
     "__init__.py": [
@@ -4666,6 +4674,14 @@
         "title": "Активация виртуального окружения"
       }
     ],
+    "Аргументы команды": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 127,
+        "level": 3,
+        "title": "Аргументы команды"
+      }
+    ],
     "Архитектура": [
       {
         "document": "advanced/sql-builder.md",
@@ -4822,14 +4838,6 @@
         "line": 13,
         "level": 2,
         "title": "Базовая информация"
-      }
-    ],
-    "Базовая команда": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 98,
-        "level": 3,
-        "title": "Базовая команда"
       }
     ],
     "Базовая отправка": [
@@ -5211,7 +5219,7 @@
     "Внедрение зависимостей (Depends)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 256,
+        "line": 253,
         "level": 3,
         "title": "Внедрение зависимостей (Depends)"
       }
@@ -5419,7 +5427,7 @@
     "Встроенные слова подтверждения": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 964,
+        "line": 967,
         "level": 3,
         "title": "Встроенные слова подтверждения"
       }
@@ -5459,7 +5467,7 @@
     "Выбор меню (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 860,
+        "line": 863,
         "level": 3,
         "title": "Выбор меню (choose)"
       }
@@ -5675,7 +5683,7 @@
     "Глубокое изучение интерактивных возможностей": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 552,
+        "line": 553,
         "level": 3,
         "title": "Глубокое изучение интерактивных возможностей"
       }
@@ -5801,7 +5809,7 @@
     "Группы команд": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 293,
+        "line": 290,
         "level": 3,
         "title": "Группы команд"
       }
@@ -5887,7 +5895,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1162,
+        "line": 1165,
         "level": 2,
         "title": "Далее"
       },
@@ -6096,14 +6104,6 @@
         "title": "Декларативные методы расширения событий (v2.7.0+)"
       }
     ],
-    "Декларативные параметры и опции (args= / options=)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 143,
-        "level": 3,
-        "title": "Декларативные параметры и опции (args= / options=)"
-      }
-    ],
     "Декларативный многоконтактный диалог: `.got()` цепочка (2.11+)": [
       {
         "document": "advanced/interaction.md",
@@ -6235,7 +6235,7 @@
     "Добавление друга": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 635,
+        "line": 638,
         "level": 3,
         "title": "Добавление друга"
       }
@@ -6545,7 +6545,7 @@
     "Доступ к данным события": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 971,
+        "line": 974,
         "level": 2,
         "title": "Доступ к данным события"
       }
@@ -6826,10 +6826,18 @@
         "title": "Запрос данных"
       }
     ],
+    "Запрос зарегистрированных методов": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 511,
+        "level": 3,
+        "title": "Запрос зарегистрированных методов"
+      }
+    ],
     "Запрос зарегистрированных методов платформы": [
       {
         "document": "api-reference/event-system.md",
-        "line": 353,
+        "line": 352,
         "level": 4,
         "title": "Запрос зарегистрированных методов платформы"
       }
@@ -6845,7 +6853,7 @@
     "Запрос на группу": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 685,
+        "line": 688,
         "level": 3,
         "title": "Запрос на группу"
       }
@@ -6853,21 +6861,15 @@
     "Запрос на добавление друга": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 669,
+        "line": 672,
         "level": 3,
         "title": "Запрос на добавление друга"
       }
     ],
     "Запрос состояния бота": [
       {
-        "document": "api-reference/event-system.md",
-        "line": 283,
-        "level": 3,
-        "title": "Запрос состояния бота"
-      },
-      {
         "document": "getting-started/event-handling.md",
-        "line": 723,
+        "line": 726,
         "level": 3,
         "title": "Запрос состояния бота"
       }
@@ -6983,7 +6985,7 @@
     "Идентификаторы сессии": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 177,
+        "line": 178,
         "level": 4,
         "title": "Идентификаторы сессии"
       }
@@ -7063,7 +7065,7 @@
     "Изоляция методов платформ": [
       {
         "document": "api-reference/event-system.md",
-        "line": 368,
+        "line": 367,
         "level": 4,
         "title": "Изоляция методов платформ"
       }
@@ -7209,7 +7211,7 @@
     "Интерактивная обработка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 745,
+        "line": 748,
         "level": 2,
         "title": "Интерактивная обработка"
       }
@@ -7231,7 +7233,7 @@
     "Интерактивные методы": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 324,
+        "line": 325,
         "level": 4,
         "title": "Интерактивные методы"
       }
@@ -7301,7 +7303,7 @@
     "Информация о группе/канале": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 194,
+        "line": 195,
         "level": 4,
         "title": "Информация о группе/канале"
       }
@@ -7427,7 +7429,7 @@
     "Информация о запросе": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 227,
+        "line": 228,
         "level": 4,
         "title": "Информация о запросе"
       }
@@ -7443,7 +7445,7 @@
     "Информация о команде": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 474,
+        "line": 475,
         "level": 3,
         "title": "Информация о команде"
       }
@@ -7459,17 +7461,17 @@
     "Информация об операторе": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 214,
+        "line": 215,
         "level": 4,
         "title": "Информация об операторе"
       }
     ],
-    "Информация отправителя": [
+    "Информация об отправителе": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 189,
+        "line": 190,
         "level": 4,
-        "title": "Информация отправителя"
+        "title": "Информация об отправителе"
       }
     ],
     "Инъекция полей событий": [
@@ -7571,7 +7573,7 @@
     "Использование метода reply для отправки ответа": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 747,
+        "line": 750,
         "level": 3,
         "title": "Использование метода reply для отправки ответа"
       }
@@ -7608,12 +7610,12 @@
         "title": "Использование перевода"
       }
     ],
-    "Использование платформенно-специфических методов": [
+    "Использование платформенных методов": [
       {
         "document": "api-reference/event-system.md",
-        "line": 336,
+        "line": 335,
         "level": 4,
-        "title": "Использование платформенно-специфических методов"
+        "title": "Использование платформенных методов"
       }
     ],
     "Использование с Event для ответа": [
@@ -7707,7 +7709,7 @@
     "Исходные данные": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 483,
+        "line": 484,
         "level": 3,
         "title": "Исходные данные"
       }
@@ -8537,7 +8539,7 @@
     "Лучшие практики обработки событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1109,
+        "line": 1112,
         "level": 2,
         "title": "Лучшие практики обработки событий"
       }
@@ -8585,8 +8587,8 @@
     "Массовая регистрация (через Mixin)": [
       {
         "document": "api-reference/event-system.md",
-        "line": 411,
-        "level": 5,
+        "line": 410,
+        "level": 4,
         "title": "Массовая регистрация (через Mixin)"
       }
     ],
@@ -8678,6 +8680,14 @@
         "title": "Менеджер маршрутов"
       }
     ],
+    "Мета-события": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 260,
+        "level": 3,
+        "title": "Мета-события"
+      }
+    ],
     "Мета-события (Meta Events)": [
       {
         "document": "platform-guide/onebot12.md",
@@ -8692,14 +8702,6 @@
         "line": 123,
         "level": 3,
         "title": "Метаинформация модуля"
-      }
-    ],
-    "Метасобытия": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 260,
-        "level": 3,
-        "title": "Метасобытия"
       }
     ],
     "Метод `call_api`": [
@@ -8791,7 +8793,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 225,
+        "line": 226,
         "level": 3,
         "title": "Методы запросов"
       }
@@ -8914,17 +8916,19 @@
         "title": "Методы расширения событий (WebhookEventMixin)"
       }
     ],
+    "Методы событий сообщений": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 182,
+        "level": 3,
+        "title": "Методы событий сообщений"
+      }
+    ],
     "Методы сообщений": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
         "line": 45,
         "level": 2,
-        "title": "Методы сообщений"
-      },
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 181,
-        "level": 3,
         "title": "Методы сообщений"
       }
     ],
@@ -8937,7 +8941,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 212,
+        "line": 213,
         "level": 3,
         "title": "Методы уведомлений"
       }
@@ -9127,7 +9131,7 @@
     "Многошаговый диалог (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 937,
+        "line": 940,
         "level": 3,
         "title": "Многошаговый диалог (conversation)"
       }
@@ -9260,12 +9264,12 @@
         "title": "Модуль Message (Сообщения)"
       }
     ],
-    "Модуль Meta (Метасобытия)": [
+    "Модуль Meta (Мета-события)": [
       {
         "document": "api-reference/event-system.md",
         "line": 258,
         "level": 2,
-        "title": "Модуль Meta (Метасобытия)"
+        "title": "Модуль Meta (Мета-события)"
       }
     ],
     "Модуль Module": [
@@ -9431,7 +9435,7 @@
     "Настройка блока для команд и ответов": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 617,
+        "line": 620,
         "level": 3,
         "title": "Настройка блока для команд и ответов"
       }
@@ -10003,7 +10007,7 @@
     "Обработка мета-событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 696,
+        "line": 699,
         "level": 2,
         "title": "Обработка мета-событий"
       }
@@ -10147,7 +10151,7 @@
     "Обработка событий запроса": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 667,
+        "line": 670,
         "level": 2,
         "title": "Обработка событий запроса"
       }
@@ -10187,7 +10191,7 @@
     "Обработка событий уведомлений": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 633,
+        "line": 636,
         "level": 2,
         "title": "Обработка событий уведомлений"
       }
@@ -10414,6 +10418,14 @@
         "title": "Объявление i18n-полей"
       }
     ],
+    "Объявление аргументов и опций (args= / options=)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 143,
+        "level": 3,
+        "title": "Объявление аргументов и опций (args= / options=)"
+      }
+    ],
     "Объявление возможностей": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
@@ -10506,12 +10518,12 @@
         "title": "Ограничение скорости"
       }
     ],
-    "Ограничение частоты обработчиков (throttle=) и дебаунс (debounce=)": [
+    "Ограничение скорости обработчиков (throttle=) и дебаунс (debounce=)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 232,
+        "line": 231,
         "level": 3,
-        "title": "Ограничение частоты обработчиков (throttle=) и дебаунс (debounce=)"
+        "title": "Ограничение скорости обработчиков (throttle=) и дебаунс (debounce=)"
       }
     ],
     "Ограничения возможностей": [
@@ -10562,20 +10574,20 @@
         "title": "Одноразовая регистрация (once)"
       }
     ],
-    "Одобрение запроса (approve / reject)": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 235,
-        "level": 4,
-        "title": "Одобрение запроса (approve / reject)"
-      }
-    ],
     "Одобрение на стороне модуля (через события)": [
       {
         "document": "platform-guide/yunhu_user.md",
         "line": 108,
         "level": 3,
         "title": "Одобрение на стороне модуля (через события)"
+      }
+    ],
+    "Одобрение/отклонение запроса (approve / reject)": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 236,
+        "level": 4,
+        "title": "Одобрение/отклонение запроса (approve / reject)"
       }
     ],
     "Ожидание ответа": [
@@ -10589,7 +10601,7 @@
     "Ожидание ответа пользователя": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 775,
+        "line": 778,
         "level": 3,
         "title": "Ожидание ответа пользователя"
       }
@@ -10597,7 +10609,7 @@
     "Ожидание ответа с обратным вызовом": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 822,
+        "line": 825,
         "level": 3,
         "title": "Ожидание ответа с обратным вызовом"
       }
@@ -10605,7 +10617,7 @@
     "Ожидание ответа с проверкой": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 795,
+        "line": 798,
         "level": 3,
         "title": "Ожидание ответа с проверкой"
       }
@@ -10621,7 +10633,7 @@
     "Ожидание произвольного события (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 916,
+        "line": 919,
         "level": 3,
         "title": "Ожидание произвольного события (wait_for)"
       }
@@ -10882,12 +10894,34 @@
         "title": "Описание режимов шифрования"
       }
     ],
+    "Определение типа запроса": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 231,
+        "level": 4,
+        "title": "Определение типа запроса"
+      }
+    ],
     "Определение типа сообщения": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
         "line": 58,
         "level": 2,
         "title": "Определение типа сообщения"
+      },
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 205,
+        "level": 3,
+        "title": "Определение типа сообщения"
+      }
+    ],
+    "Определение типа уведомления": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 219,
+        "level": 4,
+        "title": "Определение типа уведомления"
       }
     ],
     "Оптимизация": [
@@ -10920,6 +10954,14 @@
         "line": 98,
         "level": 3,
         "title": "Оригинальные сообщения (meta.message)"
+      }
+    ],
+    "Основа команды": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 477,
+        "level": 4,
+        "title": "Основа команды"
       }
     ],
     "Основная архитектура SDK": [
@@ -11052,14 +11094,6 @@
         "title": "Основная информация"
       }
     ],
-    "Основная информация о команде": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 476,
-        "level": 4,
-        "title": "Основная информация о команде"
-      }
-    ],
     "Основная информация о событии": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
@@ -11142,12 +11176,28 @@
         "title": "Основной API"
       }
     ],
+    "Основной ответ": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 271,
+        "level": 4,
+        "title": "Основной ответ"
+      }
+    ],
     "Основные возможности": [
       {
         "document": "ecosystem/qvqchat.md",
         "line": 17,
         "level": 2,
         "title": "Основные возможности"
+      }
+    ],
+    "Основные команды": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 98,
+        "level": 3,
+        "title": "Основные команды"
       }
     ],
     "Основные компоненты": [
@@ -11288,14 +11338,6 @@
         "title": "Основные особенности"
       }
     ],
-    "Основные ответы": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 270,
-        "level": 4,
-        "title": "Основные ответы"
-      }
-    ],
     "Основные отличия": [
       {
         "document": "platform-guide/discord.md",
@@ -11363,7 +11405,7 @@
     "Основные проверки": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 206,
+        "line": 207,
         "level": 4,
         "title": "Основные проверки"
       }
@@ -11454,12 +11496,6 @@
         "line": 71,
         "level": 2,
         "title": "Ответы"
-      },
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 268,
-        "level": 3,
-        "title": "Ответы"
       }
     ],
     "Ответы API": [
@@ -11528,14 +11564,6 @@
         "line": 200,
         "level": 3,
         "title": "Отмена сообщения"
-      }
-    ],
-    "Относящиеся к @ сообщениям": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 200,
-        "level": 4,
-        "title": "Относящиеся к @ сообщениям"
       }
     ],
     "Отношение к SDK": [
@@ -11919,7 +11947,7 @@
     "Параллельная обработка событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 415,
+        "line": 418,
         "level": 3,
         "title": "Параллельная обработка событий"
       }
@@ -11978,14 +12006,6 @@
         "line": 67,
         "level": 2,
         "title": "Параметры командной строки"
-      }
-    ],
-    "Параметры команды": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 127,
-        "level": 3,
-        "title": "Параметры команды"
       }
     ],
     "Параметры команды в формате dict": [
@@ -12055,7 +12075,7 @@
     "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа событий": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 520,
+        "line": 523,
         "level": 2,
         "title": "Перезапись событий: без изменения кода модуля, перезаписать поведение любого типа событий"
       }
@@ -12095,8 +12115,8 @@
     "Переопределение встроенных методов": [
       {
         "document": "api-reference/event-system.md",
-        "line": 469,
-        "level": 5,
+        "line": 468,
+        "level": 4,
         "title": "Переопределение встроенных методов"
       }
     ],
@@ -12191,19 +12211,19 @@
     "Платформенные расширения": [
       {
         "document": "api-reference/event-system.md",
-        "line": 332,
+        "line": 331,
         "level": 3,
         "title": "Платформенные расширения"
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 488,
+        "line": 489,
         "level": 3,
         "title": "Платформенные расширения"
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1019,
+        "line": 1022,
         "level": 3,
         "title": "Платформенные расширения"
       }
@@ -12286,12 +12306,12 @@
         "title": "Повтор при сбое + отмена по таймауту"
       }
     ],
-    "Повторная обработка на разных аккаунтах": [
+    "Повторная обработка для нескольких аккаунтов": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 301,
+        "line": 302,
         "level": 4,
-        "title": "Повторная обработка на разных аккаунтах"
+        "title": "Повторная обработка для нескольких аккаунтов"
       }
     ],
     "Повторное изучение предварительных знаний": [
@@ -12540,20 +12560,20 @@
         "title": "Поддержка OneBot12 сообщений"
       }
     ],
+    "Поддержка `hasattr` и `dir`": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 520,
+        "level": 3,
+        "title": "Поддержка `hasattr` и `dir`"
+      }
+    ],
     "Поддержка hasattr / dir": [
       {
         "document": "api-reference/event-system.md",
-        "line": 384,
+        "line": 383,
         "level": 4,
         "title": "Поддержка hasattr / dir"
-      }
-    ],
-    "Поддержка hasattr и dir": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 519,
-        "level": 3,
-        "title": "Поддержка hasattr и dir"
       }
     ],
     "Поддержка i18n для метаинформации": [
@@ -12657,7 +12677,7 @@
     "Подкоманды": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 307,
+        "line": 304,
         "level": 3,
         "title": "Подкоманды"
       }
@@ -12761,7 +12781,7 @@
     "Подтверждение диалога (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 843,
+        "line": 846,
         "level": 3,
         "title": "Подтверждение диалога (confirm)"
       }
@@ -13226,20 +13246,20 @@
         "title": "Пояснение параметров"
       }
     ],
-    "Права доступа к командам": [
+    "Права доступа и управление доступом команд": [
       {
         "document": "getting-started/event-handling.md",
         "line": 353,
         "level": 3,
-        "title": "Права доступа к командам"
+        "title": "Права доступа и управление доступом команд"
       }
     ],
-    "Правила возвращаемых значений": [
+    "Правила возврата значений": [
       {
         "document": "api-reference/event-system.md",
-        "line": 432,
-        "level": 5,
-        "title": "Правила возвращаемых значений"
+        "line": 431,
+        "level": 4,
+        "title": "Правила возврата значений"
       }
     ],
     "Правила для модулей": [
@@ -13585,7 +13605,7 @@
     "Примеры интерактивных методов": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 363,
+        "line": 364,
         "level": 4,
         "title": "Примеры интерактивных методов"
       }
@@ -13885,9 +13905,17 @@
     "Приоритет команд": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 402,
+        "line": 405,
         "level": 3,
         "title": "Приоритет команд"
+      }
+    ],
+    "Приоритет методов": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 514,
+        "level": 3,
+        "title": "Приоритет методов"
       }
     ],
     "Приоритет пользователя: зона действия владельца определяется пользователем": [
@@ -13904,14 +13932,6 @@
         "line": 569,
         "level": 3,
         "title": "Приоритет разрешения аккаунтов"
-      }
-    ],
-    "Приоритет разрешения методов": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 515,
-        "level": 3,
-        "title": "Приоритет разрешения методов"
       }
     ],
     "Приоритет совместимости": [
@@ -13936,14 +13956,6 @@
         "line": 324,
         "level": 3,
         "title": "Проверка в группе"
-      }
-    ],
-    "Проверка зарегистрированных методов": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 510,
-        "level": 3,
-        "title": "Проверка зарегистрированных методов"
       }
     ],
     "Проверка качества перед публикацией": [
@@ -13981,7 +13993,7 @@
     "Проверка поддержки платформой": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 284,
+        "line": 285,
         "level": 4,
         "title": "Проверка поддержки платформой"
       }
@@ -14089,7 +14101,7 @@
     "Продолжение пути разработки модулей": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 547,
+        "line": 548,
         "level": 3,
         "title": "Продолжение пути разработки модулей"
       }
@@ -14145,7 +14157,7 @@
     "Промежуточные слои: изменение или отклонение до распределения": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 458,
+        "line": 461,
         "level": 2,
         "title": "Промежуточные слои: изменение или отклонение до распределения"
       }
@@ -14343,17 +14355,17 @@
     "Прямой доступ к вложениям события": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1048,
+        "line": 1051,
         "level": 2,
         "title": "Прямой доступ к вложениям события"
       }
     ],
-    "Псевдонимы команды": [
+    "Псевдонимы команд": [
       {
         "document": "getting-started/event-handling.md",
         "line": 114,
         "level": 3,
-        "title": "Псевдонимы команды"
+        "title": "Псевдонимы команд"
       }
     ],
     "Публикация": [
@@ -14572,20 +14584,20 @@
         "title": "Расширение API (call_api)"
       }
     ],
-    "Расширение для всех платформ (подстановочный знак)": [
+    "Расширение для всех платформ (шаблоны)": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 526,
+        "line": 527,
         "level": 3,
-        "title": "Расширение для всех платформ (подстановочный знак)"
+        "title": "Расширение для всех платформ (шаблоны)"
       }
     ],
-    "Расширение для кросс-платформ (шаблоны)": [
+    "Расширение для кросс-платформ (шаблон звёздочка)": [
       {
         "document": "api-reference/event-system.md",
-        "line": 490,
+        "line": 489,
         "level": 2,
-        "title": "Расширение для кросс-платформ (шаблоны)"
+        "title": "Расширение для кросс-платформ (шаблон звёздочка)"
       }
     ],
     "Расширение методов платформенных событий": [
@@ -14843,7 +14855,7 @@
     "Регистрация кросс-платформенных методов": [
       {
         "document": "api-reference/event-system.md",
-        "line": 494,
+        "line": 493,
         "level": 3,
         "title": "Регистрация кросс-платформенных методов"
       }
@@ -14867,8 +14879,8 @@
     "Регистрация одного метода": [
       {
         "document": "api-reference/event-system.md",
-        "line": 395,
-        "level": 5,
+        "line": 394,
+        "level": 4,
         "title": "Регистрация одного метода"
       }
     ],
@@ -14880,12 +14892,12 @@
         "title": "Регистрация перевода конфигурации"
       }
     ],
-    "Регистрация платформенно-специфических методов адаптером": [
+    "Регистрация платформенных методов адаптером": [
       {
         "document": "api-reference/event-system.md",
-        "line": 391,
-        "level": 4,
-        "title": "Регистрация платформенно-специфических методов адаптером"
+        "line": 390,
+        "level": 3,
+        "title": "Регистрация платформенных методов адаптером"
       }
     ],
     "Регистрация промежуточного обработчика": [
@@ -15287,7 +15299,7 @@
     "Сбор анкеты (collect)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 896,
+        "line": 899,
         "level": 3,
         "title": "Сбор анкеты (collect)"
       }
@@ -15467,7 +15479,7 @@
       },
       {
         "document": "api-reference/event-system.md",
-        "line": 542,
+        "line": 541,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -15509,7 +15521,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 545,
+        "line": 546,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -15524,6 +15536,14 @@
         "line": 214,
         "level": 2,
         "title": "Связанные документы"
+      }
+    ],
+    "Связанные с @ упоминаниями": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 201,
+        "level": 4,
+        "title": "Связанные с @ упоминаниями"
       }
     ],
     "Связанные с обратными запросами": [
@@ -15913,7 +15933,7 @@
     "Система приоритетов": [
       {
         "document": "api-reference/event-system.md",
-        "line": 526,
+        "line": 525,
         "level": 2,
         "title": "Система приоритетов"
       }
@@ -16087,7 +16107,7 @@
     "Событие heartbeat": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 714,
+        "line": 717,
         "level": 3,
         "title": "Событие heartbeat"
       }
@@ -16199,7 +16219,7 @@
     "Событие подключения": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 698,
+        "line": 701,
         "level": 3,
         "title": "Событие подключения"
       }
@@ -16496,12 +16516,12 @@
         "title": "Содержание"
       }
     ],
-    "Содержимое сообщения": [
+    "Содержание сообщения": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 183,
+        "line": 184,
         "level": 4,
-        "title": "Содержимое сообщения"
+        "title": "Содержание сообщения"
       }
     ],
     "Создание виртуального окружения": [
@@ -16790,6 +16810,14 @@
         "line": 49,
         "level": 2,
         "title": "Составной первичный ключ и совместная уникальность"
+      }
+    ],
+    "Состояние бота": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 283,
+        "level": 3,
+        "title": "Состояние бота"
       }
     ],
     "Состояние подключения хранилища": [
@@ -18186,14 +18214,6 @@
         "title": "Типовые шаблоны потоков"
       }
     ],
-    "Типы запросов": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 230,
-        "level": 4,
-        "title": "Типы запросов"
-      }
-    ],
     "Типы контейнеров (`list[T]` / `dict[str, T]`)": [
       {
         "document": "developer-guide/configuration.md",
@@ -18290,24 +18310,10 @@
     ],
     "Типы сообщений": [
       {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 204,
-        "level": 3,
-        "title": "Типы сообщений"
-      },
-      {
         "document": "platform-guide/discord.md",
         "line": 364,
         "level": 3,
         "title": "Типы сообщений"
-      }
-    ],
-    "Типы уведомлений": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 218,
-        "level": 4,
-        "title": "Типы уведомлений"
       }
     ],
     "Типы целей": [
@@ -18441,7 +18447,7 @@
     "Увеличение участников группы": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 647,
+        "line": 650,
         "level": 3,
         "title": "Увеличение участников группы"
       }
@@ -18481,8 +18487,8 @@
     "Удаление методов": [
       {
         "document": "api-reference/event-system.md",
-        "line": 457,
-        "level": 5,
+        "line": 456,
+        "level": 4,
         "title": "Удаление методов"
       }
     ],
@@ -18543,7 +18549,7 @@
     "Уменьшение участников группы": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 657,
+        "line": 660,
         "level": 3,
         "title": "Уменьшение участников группы"
       }
@@ -18737,7 +18743,7 @@
     "Управление цепочкой": [
       {
         "document": "api-reference/event-system.md",
-        "line": 306,
+        "line": 305,
         "level": 3,
         "title": "Управление цепочкой"
       }
@@ -18745,7 +18751,7 @@
     "Управление цепочкой (done / is_processed / is_stopped)": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 260,
+        "line": 261,
         "level": 4,
         "title": "Управление цепочкой (done / is_processed / is_stopped)"
       }
@@ -18753,7 +18759,7 @@
     "Управление цепочкой: присвоение и блокировка": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 582,
+        "line": 585,
         "level": 2,
         "title": "Управление цепочкой: присвоение и блокировка"
       }
@@ -18782,12 +18788,12 @@
         "title": "Условное отображение/отключение (взаимодействие полей)"
       }
     ],
-    "Условное отслеживание": [
+    "Условное слушание": [
       {
         "document": "api-reference/event-system.md",
         "line": 187,
         "level": 3,
-        "title": "Условное отслеживание"
+        "title": "Условное слушание"
       }
     ],
     "Успешная отправка сообщения": [
@@ -18965,7 +18971,7 @@
     "Фильтрация по области: почему мой модуль не получил сообщение": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 490,
+        "line": 493,
         "level": 2,
         "title": "Фильтрация по области: почему мой модуль не получил сообщение"
       }
@@ -19042,6 +19048,14 @@
         "title": "Фузы для подключения и выполнения"
       }
     ],
+    "Функции ответа": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 269,
+        "level": 3,
+        "title": "Функции ответа"
+      }
+    ],
     "Функции управления": [
       {
         "document": "platform-guide/onebot12.md",
@@ -19061,7 +19075,7 @@
     "Функция ожидания ответа": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 312,
+        "line": 313,
         "level": 3,
         "title": "Функция ожидания ответа"
       }
@@ -19069,7 +19083,7 @@
     "Функция пересылки": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 288,
+        "line": 289,
         "level": 4,
         "title": "Функция пересылки"
       }
@@ -19233,7 +19247,7 @@
     "Цепочка принятия решений по командам: почему команда не сработала": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 482,
+        "line": 485,
         "level": 2,
         "title": "Цепочка принятия решений по командам: почему команда не сработала"
       }
@@ -19369,7 +19383,7 @@
     "Часто используемые методы объекта Event": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 973,
+        "line": 976,
         "level": 3,
         "title": "Часто используемые методы объекта Event"
       }

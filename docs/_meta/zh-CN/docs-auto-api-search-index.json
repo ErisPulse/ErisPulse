@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2734,
+  "total_keywords": 2741,
   "keywords": {
     "ErisPulse API 文档": [
       {
@@ -2975,7 +2975,7 @@
     "`__call__(name: str | list[str] | None = None, aliases: list[str] | None = None, group: str | None = None, priority: int = 0, permission: Callable | None = None, help: str | None = None, usage: str | None = None, hidden: bool = False, master: bool = False, args: str | None = None, options: dict | None = None, cooldown: str | None = None, cooldown_key: str = 'user', cooldown_reply: str | None = None, rate_limit: str | None = None, rate_limit_key: str = 'user', rate_limit_reply: str | None = None, usage_limit: str | None = None, usage_limit_key: str = 'user', usage_limit_reply: str | None = None, deprecated: str | None = None, deprecated_reject: bool = False)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 182,
+        "line": 196,
         "level": 5,
         "title": "`__call__(name: str | list[str] | None = None, aliases: list[str] | None = None, group: str | None = None, priority: int = 0, permission: Callable | None = None, help: str | None = None, usage: str | None = None, hidden: bool = False, master: bool = False, args: str | None = None, options: dict | None = None, cooldown: str | None = None, cooldown_key: str = 'user', cooldown_reply: str | None = None, rate_limit: str | None = None, rate_limit_key: str = 'user', rate_limit_reply: str | None = None, usage_limit: str | None = None, usage_limit_key: str = 'user', usage_limit_reply: str | None = None, deprecated: str | None = None, deprecated_reject: bool = False)`"
       }
@@ -3021,7 +3021,7 @@
     "`__contains__(path: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 790,
+        "line": 886,
         "level": 5,
         "title": "`__contains__(path: str) -> bool`"
       }
@@ -3029,7 +3029,7 @@
     "`__contains__(platform: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1290,
+        "line": 1291,
         "level": 5,
         "title": "`__contains__(platform: str) -> bool`"
       }
@@ -3045,7 +3045,7 @@
     "`__delitem__(path: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 783,
+        "line": 879,
         "level": 5,
         "title": "`__delitem__(path: str) -> None`"
       }
@@ -3053,7 +3053,7 @@
     "`__dir__() -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1745,
+        "line": 1778,
         "level": 5,
         "title": "`__dir__() -> list[str]`"
       },
@@ -3095,7 +3095,7 @@
     "`__getattr__(name: str) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1729,
+        "line": 1762,
         "level": 5,
         "title": "`__getattr__(name: str) -> Any`"
       },
@@ -3171,7 +3171,7 @@
     "`__getattr__(platform: str) -> BaseAdapter`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1277,
+        "line": 1278,
         "level": 5,
         "title": "`__getattr__(platform: str) -> BaseAdapter`"
       }
@@ -3179,7 +3179,7 @@
     "`__getattribute__(name: str) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1715,
+        "line": 1748,
         "level": 5,
         "title": "`__getattribute__(name: str) -> Any`"
       },
@@ -3201,7 +3201,7 @@
     "`__getitem__(path: str)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 769,
+        "line": 865,
         "level": 5,
         "title": "`__getitem__(path: str)`"
       }
@@ -3737,7 +3737,7 @@
     "`__repr__() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1752,
+        "line": 1785,
         "level": 5,
         "title": "`__repr__() -> str`"
       },
@@ -3783,7 +3783,7 @@
     "`__setitem__(path: str, value) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 776,
+        "line": 872,
         "level": 5,
         "title": "`__setitem__(path: str, value) -> None`"
       }
@@ -3935,7 +3935,7 @@
     "`_apply_tree(tree: dict) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 171,
+        "line": 181,
         "level": 5,
         "title": "`_apply_tree(tree: dict) -> None`"
       }
@@ -3991,7 +3991,7 @@
     "`_auto_register_bot(platform: str, self_info: dict) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 860,
+        "line": 861,
         "level": 5,
         "title": "`_auto_register_bot(platform: str, self_info: dict) -> bool`"
       }
@@ -4078,6 +4078,14 @@
         "line": 33,
         "level": 3,
         "title": "`_bool_value(raw: str, arg_name: str = '?') -> bool`"
+      }
+    ],
+    "`_bot_level_identity_policy(platform: str, bot_key: str) -> str | None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
+        "line": 398,
+        "level": 5,
+        "title": "`_bot_level_identity_policy(platform: str, bot_key: str) -> str | None`"
       }
     ],
     "`_bound_segments(segments: Any) -> list[dict[str, Any]]`（staticmethod）": [
@@ -4403,7 +4411,7 @@
     "`_checkpoint_ttl() -> float`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 330,
+        "line": 331,
         "level": 5,
         "title": "`_checkpoint_ttl() -> float`（staticmethod）"
       }
@@ -4467,7 +4475,7 @@
     "`_clear_commands()`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 525,
+        "line": 539,
         "level": 5,
         "title": "`_clear_commands()`"
       }
@@ -4483,7 +4491,7 @@
     "`_clear_handlers()`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/base.md",
-        "line": 195,
+        "line": 197,
         "level": 5,
         "title": "`_clear_handlers()`"
       }
@@ -4539,7 +4547,7 @@
     "`_clear_runtime_overrides(prefix: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 208,
+        "line": 218,
         "level": 5,
         "title": "`_clear_runtime_overrides(prefix: str) -> None`"
       }
@@ -4731,7 +4739,7 @@
     "`_compiled_list_matcher(entries) -> 'Callable[[str], bool] | None'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 258,
+        "line": 268,
         "level": 5,
         "title": "`_compiled_list_matcher(entries) -> 'Callable[[str], bool] | None'`"
       }
@@ -4747,17 +4755,17 @@
     "`_compute_action_allowed(owner: str, action: str, name: str | None) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 432,
+        "line": 482,
         "level": 5,
         "title": "`_compute_action_allowed(owner: str, action: str, name: str | None) -> bool`"
       }
     ],
-    "`_compute_allowed(platform: str, bot_id: str | None, session_id: str | None, module_key: str) -> bool`": [
+    "`_compute_allowed(platform: str, bot_id: str | None, session_id: str | None, module_key: str, bot_id_alias: str | None = None) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 359,
+        "line": 391,
         "level": 5,
-        "title": "`_compute_allowed(platform: str, bot_id: str | None, session_id: str | None, module_key: str) -> bool`"
+        "title": "`_compute_allowed(platform: str, bot_id: str | None, session_id: str | None, module_key: str, bot_id_alias: str | None = None) -> bool`"
       }
     ],
     "`_condition_arg(cond: Condition | bool) -> Condition`": [
@@ -4841,7 +4849,7 @@
     "`_context_from_event(event: Any) -> dict[str, str | None]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 614,
+        "line": 628,
         "level": 5,
         "title": "`_context_from_event(event: Any) -> dict[str, str | None]`"
       }
@@ -4873,7 +4881,7 @@
     "`_cooldown_scope_key(kind: str, event: 'Event') -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 474,
+        "line": 488,
         "level": 5,
         "title": "`_cooldown_scope_key(kind: str, event: 'Event') -> str`（staticmethod）"
       }
@@ -5001,7 +5009,7 @@
     "`_cross_receipt_check(data: dict, platform: str, trace_id: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 716,
+        "line": 717,
         "level": 5,
         "title": "`_cross_receipt_check(data: dict, platform: str, trace_id: str) -> bool`"
       }
@@ -5049,7 +5057,7 @@
     "`_deep_merge(dst: dict, src: dict) -> None`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 125,
+        "line": 128,
         "level": 5,
         "title": "`_deep_merge(dst: dict, src: dict) -> None`（staticmethod）"
       }
@@ -5205,7 +5213,7 @@
     "`_dispatch_handler_task(func: Callable, data: Any, *, event_type: str = 'unknown', platform: str = 'unknown', owner: str | None = None) -> asyncio.Task | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 839,
+        "line": 840,
         "level": 5,
         "title": "`_dispatch_handler_task(func: Callable, data: Any, *, event_type: str = 'unknown', platform: str = 'unknown', owner: str | None = None) -> asyncio.Task | None`"
       }
@@ -5277,17 +5285,17 @@
     "`_effective_info(name: str, info: dict) -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 634,
+        "line": 649,
         "level": 5,
         "title": "`_effective_info(name: str, info: dict) -> dict`"
       }
     ],
-    "`_effective_module_cfg(platform: str, bot_id: str | None, session_id: str | None) -> dict | None`": [
+    "`_effective_module_cfg(platform: str, bot_id: str | None, session_id: str | None, bot_id_alias: str | None = None) -> dict | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 299,
+        "line": 322,
         "level": 5,
-        "title": "`_effective_module_cfg(platform: str, bot_id: str | None, session_id: str | None) -> dict | None`"
+        "title": "`_effective_module_cfg(platform: str, bot_id: str | None, session_id: str | None, bot_id_alias: str | None = None) -> dict | None`"
       }
     ],
     "`_effective_retention() -> tuple[int, float]`": [
@@ -5545,7 +5553,7 @@
     "`_entry_matcher(bucket: str, platform: str, key: str) -> 'Callable[[str], bool]'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 270,
+        "line": 280,
         "level": 5,
         "title": "`_entry_matcher(bucket: str, platform: str, key: str) -> 'Callable[[str], bool]'`"
       }
@@ -5617,7 +5625,7 @@
     "`_evict_offline_bots(expiry_secs: int | None = None) -> int`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 902,
+        "line": 903,
         "level": 5,
         "title": "`_evict_offline_bots(expiry_secs: int | None = None) -> int`"
       }
@@ -5987,17 +5995,17 @@
     "`_get_adapter_and_target() -> tuple[Any, str, str, str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 995,
+        "line": 1028,
         "level": 5,
         "title": "`_get_adapter_and_target() -> tuple[Any, str, str, str]`"
       }
     ],
-    "`_get_binding(platform: str, bot_id: str | None, session_id: str | None) -> tuple[Callable[[str], bool] | None, Callable[[str], bool] | None] | None`": [
+    "`_get_binding(platform: str, bot_id: str | None, session_id: str | None, bot_id_alias: str | None = None) -> tuple[Callable[[str], bool] | None, Callable[[str], bool] | None] | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 317,
+        "line": 344,
         "level": 5,
-        "title": "`_get_binding(platform: str, bot_id: str | None, session_id: str | None) -> tuple[Callable[[str], bool] | None, Callable[[str], bool] | None] | None`"
+        "title": "`_get_binding(platform: str, bot_id: str | None, session_id: str | None, bot_id_alias: str | None = None) -> tuple[Callable[[str], bool] | None, Callable[[str], bool] | None] | None`"
       }
     ],
     "`_get_caller() -> str`": [
@@ -6141,7 +6149,7 @@
     "`_get_handler_queue_limit() -> int`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 800,
+        "line": 801,
         "level": 5,
         "title": "`_get_handler_queue_limit() -> int`"
       }
@@ -6149,7 +6157,7 @@
     "`_get_handler_semaphore() -> asyncio.Semaphore`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 787,
+        "line": 788,
         "level": 5,
         "title": "`_get_handler_semaphore() -> asyncio.Semaphore`"
       }
@@ -6405,7 +6413,7 @@
     "`_identity_path(platform: str, bot_id: str | None, session_id: str | None, user_id: str | None) -> str`（classmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 513,
+        "line": 609,
         "level": 5,
         "title": "`_identity_path(platform: str, bot_id: str | None, session_id: str | None, user_id: str | None) -> str`（classmethod）"
       }
@@ -6453,7 +6461,7 @@
     "`_inherited_permission(name: str) -> Callable | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 107,
+        "line": 121,
         "level": 5,
         "title": "`_inherited_permission(name: str) -> Callable | None`"
       }
@@ -6597,7 +6605,7 @@
     "`_invalidate_cache() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 251,
+        "line": 261,
         "level": 5,
         "title": "`_invalidate_cache() -> None`"
       }
@@ -6659,7 +6667,7 @@
     "`_is_command_text(text: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 375,
+        "line": 389,
         "level": 5,
         "title": "`_is_command_text(text: str) -> bool`"
       }
@@ -6715,7 +6723,7 @@
     "`_is_handler_match(handler_wrapper: dict, data: dict, detail_type: str, raw: bool = False) -> bool`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 765,
+        "line": 766,
         "level": 5,
         "title": "`_is_handler_match(handler_wrapper: dict, data: dict, detail_type: str, raw: bool = False) -> bool`（staticmethod）"
       }
@@ -6723,7 +6731,7 @@
     "`_is_handler_scope_allowed(handler_wrapper: dict, data: dict) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 749,
+        "line": 750,
         "level": 5,
         "title": "`_is_handler_scope_allowed(handler_wrapper: dict, data: dict) -> bool`"
       }
@@ -6731,7 +6739,7 @@
     "`_is_identity_binding(binding) -> str | None`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 95,
+        "line": 98,
         "level": 5,
         "title": "`_is_identity_binding(binding) -> str | None`（staticmethod）"
       }
@@ -6838,18 +6846,18 @@
         "title": "`_is_remote_target() -> bool`"
       }
     ],
-    "`_is_scope_allowed(handler_info: dict, platform: str, bot_id: str, session_id: str) -> bool`（staticmethod）": [
+    "`_is_scope_allowed(handler_info: dict, platform: str, bot_id: str, session_id: str, bot_id_alias: str = '') -> bool`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/base.md",
         "line": 160,
         "level": 5,
-        "title": "`_is_scope_allowed(handler_info: dict, platform: str, bot_id: str, session_id: str) -> bool`（staticmethod）"
+        "title": "`_is_scope_allowed(handler_info: dict, platform: str, bot_id: str, session_id: str, bot_id_alias: str = '') -> bool`（staticmethod）"
       }
     ],
     "`_is_scope_handler_ok(handler_info: dict, event) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/base.md",
-        "line": 178,
+        "line": 180,
         "level": 5,
         "title": "`_is_scope_handler_ok(handler_info: dict, event) -> bool`"
       }
@@ -6953,7 +6961,7 @@
     "`_leading_mention_hits_other(event: 'Event') -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 358,
+        "line": 372,
         "level": 5,
         "title": "`_leading_mention_hits_other(event: 'Event') -> bool`"
       }
@@ -7009,7 +7017,7 @@
     "`_load_config() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 164,
+        "line": 174,
         "level": 5,
         "title": "`_load_config() -> None`"
       }
@@ -7183,7 +7191,7 @@
     "`_logger_trace(message: str) -> None`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 499,
+        "line": 595,
         "level": 5,
         "title": "`_logger_trace(message: str) -> None`（staticmethod）"
       }
@@ -7335,7 +7343,7 @@
     "`_mention_state(event: 'Event') -> tuple[bool, bool]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 342,
+        "line": 356,
         "level": 5,
         "title": "`_mention_state(event: 'Event') -> tuple[bool, bool]`"
       }
@@ -7413,7 +7421,7 @@
     "`_module_path(platform: str, bot_id: str | None, session_id: str | None) -> str`（classmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 506,
+        "line": 602,
         "level": 5,
         "title": "`_module_path(platform: str, bot_id: str | None, session_id: str | None) -> str`（classmethod）"
       }
@@ -7453,7 +7461,7 @@
     "`_node_at(path: str)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 688,
+        "line": 784,
         "level": 5,
         "title": "`_node_at(path: str)`"
       }
@@ -7469,7 +7477,7 @@
     "`_normalize(cfg: dict) -> 'tuple[Callable[[str], bool] | None, Callable[[str], bool] | None]'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 284,
+        "line": 294,
         "level": 5,
         "title": "`_normalize(cfg: dict) -> 'tuple[Callable[[str], bool] | None, Callable[[str], bool] | None]'`"
       }
@@ -7477,9 +7485,17 @@
     "`_normalize_action_rule(rule) -> dict | None`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 107,
+        "line": 110,
         "level": 5,
         "title": "`_normalize_action_rule(rule) -> dict | None`（staticmethod）"
+      }
+    ],
+    "`_normalize_bot_alias(bot_id: str | None, bot_id_alias: str | None) -> str | None`（staticmethod）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
+        "line": 309,
+        "level": 5,
+        "title": "`_normalize_bot_alias(bot_id: str | None, bot_id_alias: str | None) -> str | None`（staticmethod）"
       }
     ],
     "`_normalize_container_members(value, kind: str, member_hint, config_class: type)`": [
@@ -7643,7 +7659,7 @@
     "`_on_config_updated(_data: dict) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 72,
+        "line": 86,
         "level": 5,
         "title": "`_on_config_updated(_data: dict) -> None`"
       }
@@ -7671,7 +7687,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 237,
+        "line": 247,
         "level": 5,
         "title": "`_on_config_updated(data: dict) -> None`"
       }
@@ -7703,7 +7719,7 @@
     "`_on_framework_config_changed(_data: dict) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 829,
+        "line": 830,
         "level": 5,
         "title": "`_on_framework_config_changed(_data: dict) -> None`"
       }
@@ -7751,7 +7767,7 @@
     "`_owner_blocked(info: dict, ctx: dict[str, str | None]) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 676,
+        "line": 691,
         "level": 5,
         "title": "`_owner_blocked(info: dict, ctx: dict[str, str | None]) -> bool`"
       }
@@ -8169,7 +8185,7 @@
     "`_put_cache(cache: OrderedDict, key: tuple, value: bool) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 492,
+        "line": 588,
         "level": 5,
         "title": "`_put_cache(cache: OrderedDict, key: tuple, value: bool) -> None`"
       }
@@ -8257,7 +8273,7 @@
     "`_recompute_max_name_tokens() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 79,
+        "line": 93,
         "level": 5,
         "title": "`_recompute_max_name_tokens() -> None`"
       }
@@ -8273,7 +8289,7 @@
     "`_record_handler_queue_drop(handler: str, event_type: str, platform: str, size: int) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 814,
+        "line": 815,
         "level": 5,
         "title": "`_record_handler_queue_drop(handler: str, event_type: str, platform: str, size: int) -> None`"
       }
@@ -8297,7 +8313,7 @@
     "`_record_runtime_owner(path: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 201,
+        "line": 211,
         "level": 5,
         "title": "`_record_runtime_owner(path: str) -> None`"
       }
@@ -8391,7 +8407,7 @@
     "`_register_dispatcher() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 517,
+        "line": 531,
         "level": 5,
         "title": "`_register_dispatcher() -> None`"
       }
@@ -8551,7 +8567,7 @@
     "`_replay_runtime_overrides() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 178,
+        "line": 188,
         "level": 5,
         "title": "`_replay_runtime_overrides() -> None`"
       }
@@ -8637,7 +8653,7 @@
     "`_resolve_command_tokens(parts: list[str]) -> tuple[str | None, str | None, int]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 90,
+        "line": 104,
         "level": 5,
         "title": "`_resolve_command_tokens(parts: list[str]) -> tuple[str | None, str | None, int]`"
       }
@@ -8704,12 +8720,12 @@
         "title": "`_resolve_i18n_text(value, i18n_mgr)`"
       }
     ],
-    "`_resolve_identity_policy(platform: str, bot_id: str | None, session_id: str | None, user_id: str | None) -> str | None`": [
+    "`_resolve_identity_policy(platform: str, bot_id: str | None, session_id: str | None, user_id: str | None, bot_id_alias: str | None = None) -> str | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 366,
+        "line": 411,
         "level": 5,
-        "title": "`_resolve_identity_policy(platform: str, bot_id: str | None, session_id: str | None, user_id: str | None) -> str | None`"
+        "title": "`_resolve_identity_policy(platform: str, bot_id: str | None, session_id: str | None, user_id: str | None, bot_id_alias: str | None = None) -> str | None`"
       }
     ],
     "`_resolve_ignore_dirs() -> 'list[str] | None'`（staticmethod）": [
@@ -8839,7 +8855,7 @@
     "`_resolve_query_context(event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, str | None] | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 622,
+        "line": 636,
         "level": 5,
         "title": "`_resolve_query_context(event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, str | None] | None`"
       }
@@ -8903,7 +8919,7 @@
     "`_restore_inmemory(snapshot: dict) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 192,
+        "line": 202,
         "level": 5,
         "title": "`_restore_inmemory(snapshot: dict) -> None`"
       }
@@ -9173,7 +9189,7 @@
     "`_schedule_checkpoint()`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 340,
+        "line": 341,
         "level": 5,
         "title": "`_schedule_checkpoint()`"
       }
@@ -9181,7 +9197,7 @@
     "`_schedule_checkpoint_clear()`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 347,
+        "line": 348,
         "level": 5,
         "title": "`_schedule_checkpoint_clear()`"
       }
@@ -9189,7 +9205,7 @@
     "`_schedule_file_prefetch() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 535,
+        "line": 568,
         "level": 5,
         "title": "`_schedule_file_prefetch() -> None`"
       }
@@ -9213,7 +9229,7 @@
     "`_scope() -> Any`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 170,
+        "line": 184,
         "level": 5,
         "title": "`_scope() -> Any`（staticmethod）"
       }
@@ -9229,7 +9245,7 @@
     "`_scope_service()`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 635,
+        "line": 668,
         "level": 5,
         "title": "`_scope_service()`"
       }
@@ -9245,7 +9261,7 @@
     "`_segment_source_url(data: dict[str, Any]) -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 570,
+        "line": 603,
         "level": 5,
         "title": "`_segment_source_url(data: dict[str, Any]) -> str`（staticmethod）"
       }
@@ -9277,7 +9293,7 @@
     "`_self_identity_ids(event: 'Event') -> 'set[str] | None'`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 330,
+        "line": 344,
         "level": 5,
         "title": "`_self_identity_ids(event: 'Event') -> 'set[str] | None'`（staticmethod）"
       }
@@ -9521,7 +9537,7 @@
     "`_split_path(path: str) -> list[str]`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 681,
+        "line": 777,
         "level": 5,
         "title": "`_split_path(path: str) -> list[str]`（staticmethod）"
       }
@@ -10005,7 +10021,7 @@
     "`_update_bot_heartbeat(platform: str, self_info: dict) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 891,
+        "line": 892,
         "level": 5,
         "title": "`_update_bot_heartbeat(platform: str, self_info: dict) -> None`"
       }
@@ -10013,7 +10029,7 @@
     "`_update_bot_status(platform: str, bot_id: str, status: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 879,
+        "line": 880,
         "level": 5,
         "title": "`_update_bot_status(platform: str, bot_id: str, status: str) -> None`"
       }
@@ -10029,7 +10045,7 @@
     "`_usage_line(cmd_name: str, effective: dict, display_prefix: str | None = None) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 487,
+        "line": 501,
         "level": 5,
         "title": "`_usage_line(cmd_name: str, effective: dict, display_prefix: str | None = None) -> str`"
       }
@@ -10149,7 +10165,7 @@
     "`_validated_actions(scope_config: dict) -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 230,
+        "line": 240,
         "level": 5,
         "title": "`_validated_actions(scope_config: dict) -> dict`"
       }
@@ -10157,7 +10173,7 @@
     "`_validated_bucket(config: dict, key: str) -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 146,
+        "line": 156,
         "level": 5,
         "title": "`_validated_bucket(config: dict, key: str) -> dict`"
       }
@@ -10165,7 +10181,7 @@
     "`_validated_identity_bucket(identity: dict[str, Any], key: str) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 153,
+        "line": 163,
         "level": 5,
         "title": "`_validated_identity_bucket(identity: dict[str, Any], key: str) -> dict[str, Any]`"
       }
@@ -10205,7 +10221,7 @@
     "`_walk_to(tree: dict, parts: list[str]) -> dict`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 185,
+        "line": 195,
         "level": 5,
         "title": "`_walk_to(tree: dict, parts: list[str]) -> dict`（staticmethod）"
       }
@@ -10216,6 +10232,14 @@
         "line": 46,
         "level": 3,
         "title": "`_warn_account_unconsumed(adapter) -> None`"
+      }
+    ],
+    "`_warn_bot_alias_once(platform: str, alias: str, bot_id: str) -> None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
+        "line": 149,
+        "level": 5,
+        "title": "`_warn_bot_alias_once(platform: str, alias: str, bot_id: str) -> None`"
       }
     ],
     "`_warn_coro_fn_failed(error: Exception) -> None`": [
@@ -10251,15 +10275,23 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 139,
+        "line": 142,
         "level": 5,
         "title": "`_warn_invalid(path: str, actual: str) -> None`"
+      }
+    ],
+    "`_warn_legacy_acl_keys(command_config: dict) -> None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
+        "line": 72,
+        "level": 5,
+        "title": "`_warn_legacy_acl_keys(command_config: dict) -> None`"
       }
     ],
     "`_warn_once(dedup_key: str, message_key: str, **params: Any) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 132,
+        "line": 135,
         "level": 5,
         "title": "`_warn_once(dedup_key: str, message_key: str, **params: Any) -> None`"
       }
@@ -10382,6 +10414,14 @@
         "line": 797,
         "level": 5,
         "title": "`accept(**kwargs: Any) -> Awaitable[Any]`"
+      }
+    ],
+    "`account_id_from_event(event: dict) -> str`（staticmethod）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
+        "line": 509,
+        "level": 5,
+        "title": "`account_id_from_event(event: dict) -> str`（staticmethod）"
       }
     ],
     "`account_ready(account: AccountHandle) -> bool`": [
@@ -10681,7 +10721,7 @@
     "`async _adopt_framework_file(record: dict[str, Any], file_id: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 577,
+        "line": 610,
         "level": 5,
         "title": "`async _adopt_framework_file(record: dict[str, Any], file_id: str) -> None`"
       }
@@ -10689,7 +10729,7 @@
     "`async _adopt_platform_file(record: dict[str, Any], file_id: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 584,
+        "line": 617,
         "level": 5,
         "title": "`async _adopt_platform_file(record: dict[str, Any], file_id: str) -> None`"
       }
@@ -10697,7 +10737,7 @@
     "`async _adopt_segment_bytes(record: dict[str, Any], content: bytes, name: str | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 598,
+        "line": 631,
         "level": 5,
         "title": "`async _adopt_segment_bytes(record: dict[str, Any], content: bytes, name: str | None = None) -> None`"
       }
@@ -10705,7 +10745,7 @@
     "`async _adopt_segment_source(record: dict[str, Any], *, type: str, url: str | None = None, path: str | None = None, name: str | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 605,
+        "line": 638,
         "level": 5,
         "title": "`async _adopt_segment_source(record: dict[str, Any], *, type: str, url: str | None = None, path: str | None = None, name: str | None = None) -> None`"
       }
@@ -10845,7 +10885,7 @@
     "`async _call_adapter_get_file(file_id: str, type: str) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 591,
+        "line": 624,
         "level": 5,
         "title": "`async _call_adapter_get_file(file_id: str, type: str) -> dict[str, Any]`"
       }
@@ -10853,7 +10893,7 @@
     "`async _check_pending_reply(event: 'Event')`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 411,
+        "line": 425,
         "level": 5,
         "title": "`async _check_pending_reply(event: 'Event')`"
       }
@@ -10869,7 +10909,7 @@
     "`async _checkpoint(save: bool)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 354,
+        "line": 355,
         "level": 5,
         "title": "`async _checkpoint(save: bool)`"
       }
@@ -11095,7 +11135,7 @@
     "`async _emit_dispatch(data: Any, platform: str, event_type: str, detail_type: str, platform_raw: Any, raw_event_type: Any, trace_id: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 742,
+        "line": 743,
         "level": 5,
         "title": "`async _emit_dispatch(data: Any, platform: str, event_type: str, detail_type: str, platform_raw: Any, raw_event_type: Any, trace_id: str) -> None`"
       }
@@ -11225,7 +11265,7 @@
     "`async _gc_expired_checkpoints() -> int`（classmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 473,
+        "line": 474,
         "level": 5,
         "title": "`async _gc_expired_checkpoints() -> int`（classmethod）"
       }
@@ -11249,7 +11289,7 @@
     "`async _get_file_records() -> list[dict[str, Any]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 549,
+        "line": 582,
         "level": 5,
         "title": "`async _get_file_records() -> list[dict[str, Any]]`"
       }
@@ -11297,7 +11337,7 @@
     "`async _handle_message(event: dict[str, Any])`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 318,
+        "line": 332,
         "level": 5,
         "title": "`async _handle_message(event: dict[str, Any])`"
       }
@@ -11305,7 +11345,7 @@
     "`async _handle_request_action(action: str, comment: str | None = None) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 954,
+        "line": 987,
         "level": 5,
         "title": "`async _handle_request_action(action: str, comment: str | None = None) -> Any`"
       }
@@ -11425,7 +11465,7 @@
     "`async _platform_source_url(record: dict[str, Any]) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 612,
+        "line": 645,
         "level": 5,
         "title": "`async _platform_source_url(record: dict[str, Any]) -> str`"
       }
@@ -11449,7 +11489,7 @@
     "`async _prefetch_files() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 542,
+        "line": 575,
         "level": 5,
         "title": "`async _prefetch_files() -> None`"
       }
@@ -11493,7 +11533,7 @@
     "`async _project_file_record(record: dict[str, Any], type: str) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 619,
+        "line": 652,
         "level": 5,
         "title": "`async _project_file_record(record: dict[str, Any], type: str) -> dict[str, Any]`"
       }
@@ -11627,7 +11667,7 @@
     "`async _resolve_file_segment(segment: dict[str, Any]) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 563,
+        "line": 596,
         "level": 5,
         "title": "`async _resolve_file_segment(segment: dict[str, Any]) -> dict[str, Any]`"
       }
@@ -11635,7 +11675,7 @@
     "`async _resolve_file_segments(segments: list[dict[str, Any]], previous: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 556,
+        "line": 589,
         "level": 5,
         "title": "`async _resolve_file_segments(segments: list[dict[str, Any]], previous: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]`"
       }
@@ -11767,7 +11807,7 @@
     "`async _send_args_error(event: dict[str, Any], text: str)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 461,
+        "line": 475,
         "level": 5,
         "title": "`async _send_args_error(event: dict[str, Any], text: str)`"
       }
@@ -11775,7 +11815,7 @@
     "`async _send_command_error(event: dict[str, Any], error: str)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 448,
+        "line": 462,
         "level": 5,
         "title": "`async _send_command_error(event: dict[str, Any], error: str)`"
       }
@@ -11791,7 +11831,7 @@
     "`async _send_event_text(event: dict[str, Any], text: str, *, error_log_key: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 424,
+        "line": 438,
         "level": 5,
         "title": "`async _send_event_text(event: dict[str, Any], text: str, *, error_log_key: str) -> None`"
       }
@@ -11799,7 +11839,7 @@
     "`async _send_permission_denied(event: dict[str, Any])`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 436,
+        "line": 450,
         "level": 5,
         "title": "`async _send_permission_denied(event: dict[str, Any])`"
       }
@@ -11831,7 +11871,7 @@
     "`async _try_execute_command(event: 'Event', original_text: str, prefix: str) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 393,
+        "line": 407,
         "level": 5,
         "title": "`async _try_execute_command(event: 'Event', original_text: str, prefix: str) -> str`"
       }
@@ -12179,7 +12219,7 @@
     "`async approve(comment: str | None = None) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 904,
+        "line": 937,
         "level": 5,
         "title": "`async approve(comment: str | None = None) -> Any`"
       }
@@ -12335,7 +12375,7 @@
     "`async choose(prompt: str, options: list[str], timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, method: str = DEFAULT_SEND_METHOD, options_format: str | Callable[[list[str]], str] = 'auto', merge_prompt: bool = False, placeholder: str = '{options}') -> int | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1239,
+        "line": 1272,
         "level": 5,
         "title": "`async choose(prompt: str, options: list[str], timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, method: str = DEFAULT_SEND_METHOD, options_format: str | Callable[[list[str]], str] = 'auto', merge_prompt: bool = False, placeholder: str = '{options}') -> int | None`"
       }
@@ -12363,7 +12403,7 @@
     "`async clear_saved() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 414,
+        "line": 415,
         "level": 5,
         "title": "`async clear_saved() -> None`"
       }
@@ -12437,7 +12477,7 @@
     "`async collect(fields: list[dict[str, Any]], timeout_per_field: float = 60.0) -> dict[str, str] | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1301,
+        "line": 1334,
         "level": 5,
         "title": "`async collect(fields: list[dict[str, Any]], timeout_per_field: float = 60.0) -> dict[str, str] | None`"
       }
@@ -12461,7 +12501,7 @@
     "`async confirm(prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, yes_words: set[str] | frozenset[str] | None = None, no_words: set[str] | frozenset[str] | None = None, method: str = DEFAULT_SEND_METHOD, hint: bool = False) -> bool | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1210,
+        "line": 1243,
         "level": 5,
         "title": "`async confirm(prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, yes_words: set[str] | frozenset[str] | None = None, no_words: set[str] | frozenset[str] | None = None, method: str = DEFAULT_SEND_METHOD, hint: bool = False) -> bool | None`"
       }
@@ -12755,7 +12795,7 @@
     "`async get_file(type: str = 'data') -> dict[str, Any] | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 512,
+        "line": 545,
         "level": 5,
         "title": "`async get_file(type: str = 'data') -> dict[str, Any] | None`"
       }
@@ -12779,7 +12819,7 @@
     "`async get_files(type: str = 'data') -> list[dict[str, Any]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 474,
+        "line": 507,
         "level": 5,
         "title": "`async get_files(type: str = 'data') -> list[dict[str, Any]]`"
       }
@@ -12947,7 +12987,7 @@
     "`async history(n: int = 20) -> list[dict[str, Any]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1510,
+        "line": 1543,
         "level": 5,
         "title": "`async history(n: int = 20) -> list[dict[str, Any]]`"
       }
@@ -13353,7 +13393,7 @@
     "`async reject(comment: str | None = None) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 930,
+        "line": 963,
         "level": 5,
         "title": "`async reject(comment: str | None = None) -> Any`"
       }
@@ -13447,7 +13487,7 @@
     "`async reply(content: str, method: str | None = None, at_sender: bool = False, quote: bool = False, at_users: list[str] | None = None, reply_to: str | None = None, at_all: bool = False, via: list | None = None, **kwargs) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1006,
+        "line": 1039,
         "level": 5,
         "title": "`async reply(content: str, method: str | None = None, at_sender: bool = False, quote: bool = False, at_users: list[str] | None = None, reply_to: str | None = None, at_all: bool = False, via: list | None = None, **kwargs) -> Any`"
       }
@@ -13455,7 +13495,7 @@
     "`async reply_ob12(message: list[dict[str, Any]] | dict[str, Any]) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1067,
+        "line": 1100,
         "level": 5,
         "title": "`async reply_ob12(message: list[dict[str, Any]] | dict[str, Any]) -> Any`"
       }
@@ -13533,7 +13573,7 @@
     "`async resume(event: 'Event | None' = None, with_history: int = 10) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 382,
+        "line": 383,
         "level": 5,
         "title": "`async resume(event: 'Event | None' = None, with_history: int = 10) -> bool`"
       }
@@ -13589,7 +13629,7 @@
     "`async save() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 361,
+        "line": 362,
         "level": 5,
         "title": "`async save() -> None`"
       }
@@ -13613,7 +13653,7 @@
     "`async select(*expectations: Expectation, timeout: float | None = None) -> 'tuple[int | None, Event | None]'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1560,
+        "line": 1593,
         "level": 5,
         "title": "`async select(*expectations: Expectation, timeout: float | None = None) -> 'tuple[int | None, Event | None]'`"
       }
@@ -13895,7 +13935,7 @@
     "`async try_auto_resume(event: 'Event') -> bool`（classmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 458,
+        "line": 459,
         "level": 5,
         "title": "`async try_auto_resume(event: 'Event') -> bool`（classmethod）"
       }
@@ -13997,7 +14037,7 @@
     "`async wait_for(event_type: str = 'message', condition: Callable[['Event'], bool] | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS) -> Optional['Event']`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1339,
+        "line": 1372,
         "level": 5,
         "title": "`async wait_for(event_type: str = 'message', condition: Callable[['Event'], bool] | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS) -> Optional['Event']`"
       }
@@ -14005,7 +14045,7 @@
     "`async wait_reply(event: dict[str, Any], prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, callback: Callable[[dict[str, Any]], Awaitable[Any]] | None = None, validator: Callable[[dict[str, Any]], bool] | None = None, method: str = DEFAULT_SEND_METHOD, pattern: str | None = None, regex: str | None = None, session: bool = False, cmdpass: bool | None = None) -> dict[str, Any] | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 289,
+        "line": 303,
         "level": 5,
         "title": "`async wait_reply(event: dict[str, Any], prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, callback: Callable[[dict[str, Any]], Awaitable[Any]] | None = None, validator: Callable[[dict[str, Any]], bool] | None = None, method: str = DEFAULT_SEND_METHOD, pattern: str | None = None, regex: str | None = None, session: bool = False, cmdpass: bool | None = None) -> dict[str, Any] | None`"
       }
@@ -14013,7 +14053,7 @@
     "`async wait_reply(prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, callback: Callable[[dict[str, Any]], Awaitable[Any]] | None = None, validator: Callable[[dict[str, Any]], bool] | None = None, method: str = DEFAULT_SEND_METHOD, pattern: str | None = None, regex: str | None = None, cmdpass: bool | None = None, session: bool = False) -> Optional['Event']`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1182,
+        "line": 1215,
         "level": 5,
         "title": "`async wait_reply(prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, callback: Callable[[dict[str, Any]], Awaitable[Any]] | None = None, validator: Callable[[dict[str, Any]], bool] | None = None, method: str = DEFAULT_SEND_METHOD, pattern: str | None = None, regex: str | None = None, cmdpass: bool | None = None, session: bool = False) -> Optional['Event']`"
       }
@@ -14121,7 +14161,7 @@
     "`available_methods() -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1166,
+        "line": 1199,
         "level": 5,
         "title": "`available_methods() -> list[str]`"
       }
@@ -14219,7 +14259,7 @@
     "`bind_message_handler(handler: BaseEventHandler) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 504,
+        "line": 518,
         "level": 5,
         "title": "`bind_message_handler(handler: BaseEventHandler) -> None`"
       }
@@ -14240,10 +14280,18 @@
         "title": "`bindings() -> 'dict[str, str]'`"
       }
     ],
+    "`bot_id_alias_from_event(event: dict) -> str`（staticmethod）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
+        "line": 527,
+        "level": 5,
+        "title": "`bot_id_alias_from_event(event: dict) -> str`（staticmethod）"
+      }
+    ],
     "`bot_id_from_event(event: dict) -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 439,
+        "line": 489,
         "level": 5,
         "title": "`bot_id_from_event(event: dict) -> str`（staticmethod）"
       }
@@ -15663,7 +15711,7 @@
     "`class ScopeManager`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 73,
+        "line": 76,
         "level": 3,
         "title": "`class ScopeManager`"
       }
@@ -16285,7 +16333,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 797,
+        "line": 893,
         "level": 5,
         "title": "`clear() -> None`"
       }
@@ -16589,7 +16637,7 @@
     "`conversation(timeout: float = DEFAULT_WAIT_TIMEOUT_SECS) -> 'Conversation'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1370,
+        "line": 1403,
         "level": 5,
         "title": "`conversation(timeout: float = DEFAULT_WAIT_TIMEOUT_SECS) -> 'Conversation'`"
       }
@@ -16863,7 +16911,7 @@
     "`delete(path: str, persist: bool = True) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 745,
+        "line": 841,
         "level": 5,
         "title": "`delete(path: str, persist: bool = True) -> bool`"
       }
@@ -16871,7 +16919,7 @@
     "`delete_action(module: str, action: str | None = None, persist: bool = True) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 668,
+        "line": 764,
         "level": 5,
         "title": "`delete_action(module: str, action: str | None = None, persist: bool = True) -> bool`"
       }
@@ -16879,7 +16927,7 @@
     "`delete_identity(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None, persist: bool = True) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 616,
+        "line": 712,
         "level": 5,
         "title": "`delete_identity(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None, persist: bool = True) -> bool`"
       }
@@ -16887,7 +16935,7 @@
     "`delete_module(platform: str, bot_id: str | None = None, session_id: str | None = None, persist: bool = True) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 561,
+        "line": 657,
         "level": 5,
         "title": "`delete_module(platform: str, bot_id: str | None = None, session_id: str | None = None, persist: bool = True) -> bool`"
       }
@@ -17005,7 +17053,7 @@
     "`done(claim: bool = True, stop: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1675,
+        "line": 1708,
         "level": 5,
         "title": "`done(claim: bool = True, stop: bool = True) -> None`"
       }
@@ -17203,7 +17251,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1488,
+        "line": 1521,
         "level": 5,
         "title": "`escalate(delay: float, callback: Any) -> Any`"
       }
@@ -17291,7 +17339,7 @@
     "`expect(pattern: str | None = None, regex: str | None = None, validator: Any = None, user: str | None = None, session: bool = False) -> Expectation`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1535,
+        "line": 1568,
         "level": 5,
         "title": "`expect(pattern: str | None = None, regex: str | None = None, validator: Any = None, user: str | None = None, session: bool = False) -> Expectation`（staticmethod）"
       }
@@ -17369,7 +17417,7 @@
     "`files -> list[dict[str, Any]]`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 461,
+        "line": 494,
         "level": 5,
         "title": "`files -> list[dict[str, Any]]`（property）"
       }
@@ -17599,7 +17647,7 @@
     "`get(name: str | None = None, *, platform: str | None = None) -> BaseAdapter | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1098,
+        "line": 1099,
         "level": 5,
         "title": "`get(name: str | None = None, *, platform: str | None = None) -> BaseAdapter | None`"
       }
@@ -17639,7 +17687,7 @@
     "`get(path: str, default: Any = None) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 695,
+        "line": 791,
         "level": 5,
         "title": "`get(path: str, default: Any = None) -> Any`"
       }
@@ -17677,7 +17725,7 @@
     "`get_action(module: str, action: str, default: Any = None) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 655,
+        "line": 751,
         "level": 5,
         "title": "`get_action(module: str, action: str, default: Any = None) -> Any`"
       }
@@ -17751,7 +17799,7 @@
     "`get_alt_message() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 431,
+        "line": 464,
         "level": 5,
         "title": "`get_alt_message() -> str`"
       }
@@ -17783,7 +17831,7 @@
     "`get_bot_info(platform: str, bot_id: str) -> dict | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 918,
+        "line": 919,
         "level": 5,
         "title": "`get_bot_info(platform: str, bot_id: str) -> dict | None`"
       }
@@ -17799,7 +17847,7 @@
     "`get_channel_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 708,
+        "line": 741,
         "level": 5,
         "title": "`get_channel_id() -> str`"
       }
@@ -17823,7 +17871,7 @@
     "`get_command(name: str, *, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 535,
+        "line": 549,
         "level": 5,
         "title": "`get_command(name: str, *, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict | None`"
       }
@@ -17831,7 +17879,7 @@
     "`get_command_args() -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1423,
+        "line": 1456,
         "level": 5,
         "title": "`get_command_args() -> list[str]`"
       }
@@ -17839,7 +17887,7 @@
     "`get_command_info() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1441,
+        "line": 1474,
         "level": 5,
         "title": "`get_command_info() -> dict[str, Any]`"
       }
@@ -17847,7 +17895,7 @@
     "`get_command_name() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1414,
+        "line": 1447,
         "level": 5,
         "title": "`get_command_name() -> str`"
       }
@@ -17855,7 +17903,7 @@
     "`get_command_raw() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1432,
+        "line": 1465,
         "level": 5,
         "title": "`get_command_raw() -> str`"
       }
@@ -17863,7 +17911,7 @@
     "`get_commands(*, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, dict]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 560,
+        "line": 574,
         "level": 5,
         "title": "`get_commands(*, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, dict]`"
       }
@@ -17879,7 +17927,7 @@
     "`get_comment() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 884,
+        "line": 917,
         "level": 5,
         "title": "`get_comment() -> str`"
       }
@@ -17903,7 +17951,7 @@
     "`get_connection_info(platform: str) -> dict[str, Any] | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1168,
+        "line": 1169,
         "level": 5,
         "title": "`get_connection_info(platform: str) -> dict[str, Any] | None`"
       }
@@ -18047,7 +18095,7 @@
     "`get_group_commands(group: str, *, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 578,
+        "line": 592,
         "level": 5,
         "title": "`get_group_commands(group: str, *, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> list[str]`"
       }
@@ -18055,7 +18103,7 @@
     "`get_group_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 699,
+        "line": 732,
         "level": 5,
         "title": "`get_group_id() -> str`"
       }
@@ -18071,7 +18119,7 @@
     "`get_guild_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 717,
+        "line": 750,
         "level": 5,
         "title": "`get_guild_id() -> str`"
       }
@@ -18111,7 +18159,7 @@
     "`get_identity(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None, default: Any = None) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 600,
+        "line": 696,
         "level": 5,
         "title": "`get_identity(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None, default: Any = None) -> Any`"
       }
@@ -18127,7 +18175,7 @@
     "`get_info(platform: str) -> dict[str, Any] | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1043,
+        "line": 1044,
         "level": 5,
         "title": "`get_info(platform: str) -> dict[str, Any] | None`"
       }
@@ -18181,7 +18229,7 @@
     "`get_leading_mentions() -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 651,
+        "line": 684,
         "level": 5,
         "title": "`get_leading_mentions() -> list[str]`"
       }
@@ -18237,7 +18285,7 @@
     "`get_mentions() -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 642,
+        "line": 675,
         "level": 5,
         "title": "`get_mentions() -> list[str]`"
       }
@@ -18245,7 +18293,7 @@
     "`get_message() -> list[dict[str, Any]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 422,
+        "line": 455,
         "level": 5,
         "title": "`get_message() -> list[dict[str, Any]]`"
       }
@@ -18253,7 +18301,7 @@
     "`get_message_text() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 452,
+        "line": 485,
         "level": 5,
         "title": "`get_message_text() -> str`"
       }
@@ -18277,7 +18325,7 @@
     "`get_meta(platform: str, *, resolve_i18n: bool = True) -> dict[str, Any] | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1070,
+        "line": 1071,
         "level": 5,
         "title": "`get_meta(platform: str, *, resolve_i18n: bool = True) -> dict[str, Any] | None`"
       }
@@ -18285,7 +18333,7 @@
     "`get_module(platform: str, bot_id: str | None = None, session_id: str | None = None, default: Any = None) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 546,
+        "line": 642,
         "level": 5,
         "title": "`get_module(platform: str, bot_id: str | None = None, session_id: str | None = None, default: Any = None) -> Any`"
       }
@@ -18355,7 +18403,7 @@
     "`get_operator_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 821,
+        "line": 854,
         "level": 5,
         "title": "`get_operator_id() -> str`"
       }
@@ -18363,7 +18411,7 @@
     "`get_operator_nickname() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 830,
+        "line": 863,
         "level": 5,
         "title": "`get_operator_nickname() -> str`"
       }
@@ -18459,7 +18507,7 @@
     "`get_raw() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1396,
+        "line": 1429,
         "level": 5,
         "title": "`get_raw() -> dict[str, Any]`"
       }
@@ -18467,7 +18515,7 @@
     "`get_raw_type() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1405,
+        "line": 1438,
         "level": 5,
         "title": "`get_raw_type() -> str`"
       }
@@ -18499,7 +18547,7 @@
     "`get_request_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 893,
+        "line": 926,
         "level": 5,
         "title": "`get_request_id() -> str`"
       }
@@ -18523,15 +18571,23 @@
     "`get_self_account_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 401,
+        "line": 429,
         "level": 5,
         "title": "`get_self_account_id() -> str`"
+      }
+    ],
+    "`get_self_bot_id() -> str`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
+        "line": 401,
+        "level": 5,
+        "title": "`get_self_bot_id() -> str`"
       }
     ],
     "`get_self_info() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 413,
+        "line": 446,
         "level": 5,
         "title": "`get_self_info() -> dict[str, Any]`"
       }
@@ -18579,7 +18635,7 @@
     "`get_sender() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 776,
+        "line": 809,
         "level": 5,
         "title": "`get_sender() -> dict[str, Any]`"
       }
@@ -18595,7 +18651,7 @@
     "`get_session_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 755,
+        "line": 788,
         "level": 5,
         "title": "`get_session_id() -> str`"
       }
@@ -18611,7 +18667,7 @@
     "`get_status_summary() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 976,
+        "line": 977,
         "level": 5,
         "title": "`get_status_summary() -> dict[str, Any]`"
       },
@@ -18641,7 +18697,7 @@
     "`get_target_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 735,
+        "line": 768,
         "level": 5,
         "title": "`get_target_id() -> str`"
       }
@@ -18665,7 +18721,7 @@
     "`get_text() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 440,
+        "line": 473,
         "level": 5,
         "title": "`get_text() -> str`"
       }
@@ -18673,7 +18729,7 @@
     "`get_thread_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 726,
+        "line": 759,
         "level": 5,
         "title": "`get_thread_id() -> str`"
       }
@@ -18697,7 +18753,7 @@
     "`get_topology(*, json_safe: bool = True) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1013,
+        "line": 1014,
         "level": 5,
         "title": "`get_topology(*, json_safe: bool = True) -> dict[str, Any]`"
       },
@@ -18749,7 +18805,7 @@
     "`get_user_id() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 663,
+        "line": 696,
         "level": 5,
         "title": "`get_user_id() -> str`"
       }
@@ -18757,7 +18813,7 @@
     "`get_user_nickname() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 690,
+        "line": 723,
         "level": 5,
         "title": "`get_user_nickname() -> str`"
       }
@@ -18765,7 +18821,7 @@
     "`get_visible_commands(*, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, dict]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 595,
+        "line": 609,
         "level": 5,
         "title": "`get_visible_commands(*, event: Any = None, platform: str | None = None, bot_id: str | None = None, session_id: str | None = None) -> dict[str, dict]`"
       }
@@ -18885,7 +18941,7 @@
     "`has_mention() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 626,
+        "line": 659,
         "level": 5,
         "title": "`has_mention() -> bool`"
       }
@@ -18947,7 +19003,7 @@
     "`help(command_name: str | None = None, show_hidden: bool = False, event: Any = None) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 647,
+        "line": 662,
         "level": 5,
         "title": "`help(command_name: str | None = None, show_hidden: bool = False, event: Any = None) -> str`"
       }
@@ -19121,7 +19177,7 @@
     "`is_action_allowed(owner: str, action: str, name: str | None = None) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 404,
+        "line": 454,
         "level": 5,
         "title": "`is_action_allowed(owner: str, action: str, name: str | None = None) -> bool`"
       }
@@ -19142,18 +19198,18 @@
         "title": "`is_allowed(command_name: str, platform: str, user_id: str) -> bool`"
       }
     ],
-    "`is_allowed(platform: str, bot_id: str | None, module_name: str | None, session_id: str | None = None) -> bool`": [
+    "`is_allowed(platform: str, bot_id: str | None, module_name: str | None, session_id: str | None = None, *, bot_id_alias: str | None = None) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 331,
+        "line": 359,
         "level": 5,
-        "title": "`is_allowed(platform: str, bot_id: str | None, module_name: str | None, session_id: str | None = None) -> bool`"
+        "title": "`is_allowed(platform: str, bot_id: str | None, module_name: str | None, session_id: str | None = None, *, bot_id_alias: str | None = None) -> bool`"
       }
     ],
     "`is_at_message() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 812,
+        "line": 845,
         "level": 5,
         "title": "`is_at_message() -> bool`"
       }
@@ -19161,7 +19217,7 @@
     "`is_bot_online(platform: str, bot_id: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 957,
+        "line": 958,
         "level": 5,
         "title": "`is_bot_online(platform: str, bot_id: str) -> bool`"
       }
@@ -19177,7 +19233,7 @@
     "`is_command() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1450,
+        "line": 1483,
         "level": 5,
         "title": "`is_command() -> bool`"
       }
@@ -19225,7 +19281,7 @@
     "`is_friend_add() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 866,
+        "line": 899,
         "level": 5,
         "title": "`is_friend_add() -> bool`"
       }
@@ -19233,7 +19289,7 @@
     "`is_friend_delete() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 875,
+        "line": 908,
         "level": 5,
         "title": "`is_friend_delete() -> bool`"
       }
@@ -19241,7 +19297,7 @@
     "`is_friend_request() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 977,
+        "line": 1010,
         "level": 5,
         "title": "`is_friend_request() -> bool`"
       }
@@ -19249,7 +19305,7 @@
     "`is_group_member_decrease() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 857,
+        "line": 890,
         "level": 5,
         "title": "`is_group_member_decrease() -> bool`"
       }
@@ -19257,7 +19313,7 @@
     "`is_group_member_increase() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 848,
+        "line": 881,
         "level": 5,
         "title": "`is_group_member_increase() -> bool`"
       }
@@ -19265,7 +19321,7 @@
     "`is_group_message() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 803,
+        "line": 836,
         "level": 5,
         "title": "`is_group_message() -> bool`"
       }
@@ -19273,17 +19329,17 @@
     "`is_group_request() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 986,
+        "line": 1019,
         "level": 5,
         "title": "`is_group_request() -> bool`"
       }
     ],
-    "`is_identity_allowed(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None) -> bool`": [
+    "`is_identity_allowed(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None, *, bot_id_alias: str | None = None) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 379,
+        "line": 425,
         "level": 5,
-        "title": "`is_identity_allowed(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None) -> bool`"
+        "title": "`is_identity_allowed(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None, *, bot_id_alias: str | None = None) -> bool`"
       }
     ],
     "`is_interactive() -> bool`": [
@@ -19321,7 +19377,7 @@
     "`is_master() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 672,
+        "line": 705,
         "level": 5,
         "title": "`is_master() -> bool`"
       }
@@ -19337,7 +19393,7 @@
     "`is_message() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 785,
+        "line": 818,
         "level": 5,
         "title": "`is_message() -> bool`"
       }
@@ -19359,7 +19415,7 @@
     "`is_notice() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 839,
+        "line": 872,
         "level": 5,
         "title": "`is_notice() -> bool`"
       }
@@ -19367,7 +19423,7 @@
     "`is_private_message() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 794,
+        "line": 827,
         "level": 5,
         "title": "`is_private_message() -> bool`"
       }
@@ -19375,7 +19431,7 @@
     "`is_processed() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1632,
+        "line": 1665,
         "level": 5,
         "title": "`is_processed() -> bool`"
       }
@@ -19391,7 +19447,7 @@
     "`is_request() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 968,
+        "line": 1001,
         "level": 5,
         "title": "`is_request() -> bool`"
       }
@@ -19421,7 +19477,7 @@
     "`is_running(name: str | None = None, *, platform: str | None = None) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1133,
+        "line": 1134,
         "level": 5,
         "title": "`is_running(name: str | None = None, *, platform: str | None = None) -> bool`"
       }
@@ -19461,7 +19517,7 @@
     "`is_stopped() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1704,
+        "line": 1737,
         "level": 5,
         "title": "`is_stopped() -> bool`"
       }
@@ -19597,7 +19653,7 @@
     "`leading_mention_ids_from_event(event: dict[str, Any]) -> list[str]`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 478,
+        "line": 574,
         "level": 5,
         "title": "`leading_mention_ids_from_event(event: dict[str, Any]) -> list[str]`（staticmethod）"
       }
@@ -19677,7 +19733,7 @@
     "`list_bots(platform: str | None = None) -> dict[str, dict[str, dict]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 937,
+        "line": 938,
         "level": 5,
         "title": "`list_bots(platform: str | None = None) -> dict[str, dict[str, dict]]`"
       }
@@ -19779,7 +19835,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1152,
+        "line": 1153,
         "level": 5,
         "title": "`list_running() -> list[str]`"
       },
@@ -19801,7 +19857,7 @@
     "`list_sends(platform: str) -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1210,
+        "line": 1211,
         "level": 5,
         "title": "`list_sends(platform: str) -> list[str]`"
       }
@@ -19929,7 +19985,7 @@
     "`mark_processed(claim: bool = True, stop: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1641,
+        "line": 1674,
         "level": 5,
         "title": "`mark_processed(claim: bool = True, stop: bool = True) -> None`"
       }
@@ -19953,7 +20009,7 @@
     "`mention_ids_from_event(event: dict[str, Any]) -> list[str]`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 467,
+        "line": 563,
         "level": 5,
         "title": "`mention_ids_from_event(event: dict[str, Any]) -> list[str]`（staticmethod）"
       }
@@ -19961,7 +20017,7 @@
     "`message_tx() -> '_MessageTx'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1592,
+        "line": 1625,
         "level": 5,
         "title": "`message_tx() -> '_MessageTx'`"
       }
@@ -20477,7 +20533,7 @@
     "`parse_rate_limit(spec: str) -> 'tuple[int, float]'`（classmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 125,
+        "line": 139,
         "level": 5,
         "title": "`parse_rate_limit(spec: str) -> 'tuple[int, float]'`（classmethod）"
       }
@@ -20493,7 +20549,7 @@
     "`parse_usage(spec: str) -> 'tuple[int, str] | str'`（classmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 141,
+        "line": 155,
         "level": 5,
         "title": "`parse_usage(spec: str) -> 'tuple[int, str] | str'`（classmethod）"
       }
@@ -20553,7 +20609,7 @@
     "`platforms -> list[str]`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1262,
+        "line": 1263,
         "level": 5,
         "title": "`platforms -> list[str]`（property）"
       }
@@ -21033,7 +21089,7 @@
     "`register_resume_handler(platform: str | None = None) -> Callable`（classmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/conversation.md",
-        "line": 429,
+        "line": 430,
         "level": 5,
         "title": "`register_resume_handler(platform: str | None = None) -> Callable`（classmethod）"
       }
@@ -21141,7 +21197,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1459,
+        "line": 1492,
         "level": 5,
         "title": "`remind(delay: float, text: str | None = None, *, callback: Any = None) -> Any`"
       }
@@ -21421,7 +21477,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 818,
+        "line": 914,
         "level": 5,
         "title": "`reset_stats() -> None`"
       }
@@ -21613,7 +21669,7 @@
     "`send_chain() -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1110,
+        "line": 1143,
         "level": 5,
         "title": "`send_chain() -> Any`"
       }
@@ -21629,7 +21685,7 @@
     "`send_info(platform: str, method_name: str) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/adapter.md",
-        "line": 1233,
+        "line": 1234,
         "level": 5,
         "title": "`send_info(platform: str, method_name: str) -> dict[str, Any]`"
       }
@@ -21659,7 +21715,7 @@
     "`session_id_from_event(event: dict) -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 450,
+        "line": 546,
         "level": 5,
         "title": "`session_id_from_event(event: dict) -> str`（staticmethod）"
       }
@@ -21707,7 +21763,7 @@
     "`set(path: str, value: Any, persist: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 717,
+        "line": 813,
         "level": 5,
         "title": "`set(path: str, value: Any, persist: bool = True) -> None`"
       }
@@ -21739,7 +21795,7 @@
     "`set_action(module: str, action: str, *, allow: str | list[str] | None = None, deny: bool | str | list[str] | None = None, persist: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 631,
+        "line": 727,
         "level": 5,
         "title": "`set_action(module: str, action: str, *, allow: str | list[str] | None = None, deny: bool | str | list[str] | None = None, persist: bool = True) -> None`"
       }
@@ -21817,7 +21873,7 @@
     "`set_identity(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None, *, allow: bool | None = None, deny: bool | None = None, persist: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 575,
+        "line": 671,
         "level": 5,
         "title": "`set_identity(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None, *, allow: bool | None = None, deny: bool | None = None, persist: bool = True) -> None`"
       }
@@ -21879,7 +21935,7 @@
     "`set_module(platform: str, bot_id: str | None = None, session_id: str | None = None, *, modules: list[str] | None = None, blocked: list[str] | None = None, merge: bool = False, persist: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 520,
+        "line": 616,
         "level": 5,
         "title": "`set_module(platform: str, bot_id: str | None = None, session_id: str | None = None, *, modules: list[str] | None = None, blocked: list[str] | None = None, merge: bool = False, persist: bool = True) -> None`"
       }
@@ -22261,7 +22317,7 @@
     "`stats() -> dict[str, int]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 804,
+        "line": 900,
         "level": 5,
         "title": "`stats() -> dict[str, int]`"
       }
@@ -22497,7 +22553,7 @@
     "`supports(method: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1148,
+        "line": 1181,
         "level": 5,
         "title": "`supports(method: str) -> bool`"
       }
@@ -22609,7 +22665,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/wrapper.md",
-        "line": 1620,
+        "line": 1653,
         "level": 5,
         "title": "`to_dict() -> dict[str, Any]`"
       }
@@ -22639,7 +22695,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 825,
+        "line": 921,
         "level": 5,
         "title": "`topology() -> dict`"
       }
@@ -22763,7 +22819,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 266,
+        "line": 280,
         "level": 5,
         "title": "`unregister(handler: Callable) -> bool`"
       },
@@ -22841,7 +22897,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 215,
+        "line": 225,
         "level": 5,
         "title": "`unregister_by_owner(caller: str) -> int`"
       }
@@ -22855,7 +22911,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 277,
+        "line": 291,
         "level": 5,
         "title": "`unregister_by_owner(owner: str) -> int`"
       },
@@ -23109,7 +23165,7 @@
     "`usage_period_key(unit: str) -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
-        "line": 156,
+        "line": 170,
         "level": 5,
         "title": "`usage_period_key(unit: str) -> str`（staticmethod）"
       }
@@ -24415,7 +24471,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 92,
+        "line": 95,
         "level": 4,
         "title": "方法列表"
       },
@@ -26043,7 +26099,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/scope.md",
-        "line": 70,
+        "line": 73,
         "level": 2,
         "title": "类列表"
       },

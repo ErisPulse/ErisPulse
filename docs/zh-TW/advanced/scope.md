@@ -1,43 +1,51 @@
 # 作用域（scope）
 
 > [!TIP]
-> **什麼時候需要讀這篇**：需要控制模組可用性、事件准入或出站動作限制時。不需要則跳過，不影響其它功能的使用。
+> **何時需要閱讀本文**：當需要控制模組可用性、事件准入或出站動作限制時。若不需要則跳過，不會影響其他功能的使用。
 
-> **讀完你會知道**：三個作用域維度（模組可用性 / 事件准入 / 出站動作）各自的配置路徑、
-> 判定優先級與拒絕行為，執行階段 API 的用法，以及攔截如何可觀測（`scope.blocked` 事件）。
+> **閱讀完你會知道**：三個作用域維度（模組可用性 / 事件准入 / 出站動作）各自的配置路徑、
+> 判定優先級與拒絕行為，運行時 API 的用法，以及如何監控攔截（`scope.blocked` 事件）。
 >
-> **本篇不涉及**：資源的歸屬與卸載回收（見[歸屬權（owner）系統](ownership.md)）；
-> 命令 ACL 與事件覆寫（見[事件處理入門](../getting-started/event-handling.md)）。
+> **本文不涉及**：資源的歸屬與卸載回收（請見[歸屬權（owner）系統](ownership.md)）；
+> 命令 ACL 與事件覆寫（請見[事件處理入門](../getting-started/event-handling.md)）。
 
 > [!NOTE]
-> 本功能需要 ErisPulse **2.8.0+**。
+> 本特性需要 ErisPulse **2.8.0+**。
 
 作用域回答四個問題：**哪些模組可用、誰的事件收不收、某模組處理什麼文字、
 模組能向外做什麼**。
-控制權完全交給使用者：在模組 / 配接器 / 處理器 / 出站呼叫註冊的**上層**（配置
-`ErisPulse.scope` 或執行階段 `sdk.scope`）統一宣告，事件管線在入口、處理器過濾
+控制權完全交給使用者：在模組 / 適配器 / 處理器 / 出站呼叫註冊的**上層**（配置
+`ErisPulse.scope` 或運行時 `sdk.scope`）統一聲明，事件管線在入口、處理器過濾
 與出站閘口自動讀取並執行。
 
 | 維度 | 控制什麼 | 拒絕行為 | 配置路徑 |
 |------|---------|---------|---------|
-| **① 模組** | 哪些模組可用（平台 / Bot / 會話三級） | 被過濾模組不觸發、不回覆（攔截廣播 `scope.blocked` 事件；命中的命令仍被認領阻斷） | `scope.platforms / bots / sessions` |
-| **② 身分** | 事件收不收（配接器 / Bot / 會話 / 使用者四級） | 入口完全丟棄（攔截廣播 `scope.blocked` 事件） | `scope.identity.*` |
-| **③ 出站** | 模組能發起哪些出站呼叫（訊息 / API / 請求，方法級白黑名單） | 失敗回應（`retcode=34601`） | `scope.actions` |
+| **① 模組** | 哪些模組可用（平台 / Bot / 會話三級） | 被過濾的模組不觸發、不回覆（攔截廣播 `scope.blocked` 事件；命中的命令仍被認領阻斷） | `scope.platforms / bots / sessions` |
+| **② 身份** | 事件收不收（適配器 / Bot / 會話 / 用戶四級） | 入口完全丟棄（攔截廣播 `scope.blocked` 事件） | `scope.identity.*` |
+| **③ 出站** | 模組能發起哪些出站呼叫（訊息 / API / 請求，方法級白名單與黑名單） | 失敗回應（`retcode=34601`） | `scope.actions` |
 
-> **相關系統**：命令是特殊的訊息事件處理器，其使用者黑白名單（ACL）與
-> 實作參數覆寫由命令系統自持（`ErisPulse.event.command`），
-> 見 [事件處理入門](../getting-started/event-handling.md) 與 [配置指南](../user-guide/configuration.md)。
+> **相關系統**：命令是特殊的訊息事件處理器，其用戶黑白名單（ACL）與
+> 實現參數覆寫由命令系統自持（`ErisPulse.event.command`），
+> 請見 [事件處理入門](../getting-started/event-handling.md) 與 [配置指南](../user-guide/configuration.md)。
+
+> **Bot 級鍵口徑**：`scope.bots` / `scope.identity.bots` 的鍵為平台 Bot 用戶 ID
+> （事件 `self.user_id`，缺失時回退 `self.account_id`）。事件裡的 `self.account_id`
+> （帳戶名）屬出站帳戶路由口徑（`Using` / `Api` / `get_file`），不適用於入站 Bot 級綁定；
+> 運行時可經 `event.get_self_bot_id()` / `scope.bot_id_from_event(event)` 取綁定鍵，
+> 出站帳戶標識經 `event.get_self_account_id()` / `scope.account_id_from_event(event)` 取。
+> 歷史按帳戶名寫的 Bot 級綁定在主鍵未命中時回退命中（每平台每帳戶名警告一次提示遷移），
+> 遷移到用戶 ID 後警告消失。
 
 {!--< tips >!--}
-1. 透過 `from ErisPulse.Core import scope` 匯入單例（`sdk.scope` 同物件）
+1. 透過 `from ErisPulse.Core import scope` 導入單例（`sdk.scope` 同物件）
 2. 判定：`scope.is_allowed(...)` / `scope.is_identity_allowed(...)` /
    `scope.is_action_allowed(...)` 對應 ①②③ 三個閘口
 3. 讀寫：維度化參數方法（IDE 可補全）——
    `scope.set_module(...)` / `scope.set_identity(...)` / `scope.set_action(...)`；
    另有字典式兜底 `scope.get(path)` / `scope.set(path, v)` / `scope.delete(path)`
-4. 事件處理器文字條件覆寫見
-   [事件處理入門 · 事件覆寫](../getting-started/event-handling.md#事件覆寫不改模組程式碼覆寫任意事件類型的行為)；
-   命令 ACL / 參數覆寫見[事件處理入門](../getting-started/event-handling.md)
+4. 事件處理器文字條件覆寫請見
+   [事件處理入門 · 事件覆寫](../getting-started/event-handling.md#事件覆寫不改模組代碼覆寫任意事件類型的行為)；
+   命令 ACL / 參數覆寫請見[事件處理入門](../getting-started/event-handling.md)
 {!--< /tips >!--}
 
 ## 匹配條目語法（全系統統一）
@@ -57,19 +65,19 @@
 
 ## 全局兜底：`default_allow`
 
-`default_allow` 是**全局唯一**的兜底開關（預設 `true`），
+`default_allow` 是**全域唯一**的兜底開關（預設值為 `true`），  
 對兩個判定維度統一生效：
 
-- **模組維度**：未命中任何綁定 → `default_allow` 決定放行 / 拒絕
-- **身份維度**：未命中任何策略 → `default_allow` 決定放行 / 拒絕
+- **模組維度**：未命中任何綁定 → `default_allow` 決定放行 / 拒絕  
+- **身份維度**：未命中任何策略 → `default_allow` 決定放行 / 拒絕  
 
-設為 `false` 即開啟"隱式拒絕"嚴格模式：白名單式管理，
-**沒顯式允許的一律拒絕**。
+設為 `false` 即開啟「隱式拒絕」嚴格模式：白名單式管理，  
+**未明確允許的全部拒絕**。
 
-> **例外**：③ 出站維度**不受** `default_allow` 影響——它是獨立的緊收開關，
-> 預設全允許，僅顯式規則才限制（框架層 owner 為空的呼叫恆放行）。
-> 這樣嚴格的全局模式不會意外掐斷所有模組的訊息回覆。
-> 命令 ACL 有獨立的 `ErisPulse.event.command.default_allow` 兜底，互不影響。
+> **例外**：③ 出站維度**不受** `default_allow` 影響——它是獨立的收緊開關，  
+> 預設全允許，僅顯式規則才限制（框架層 owner 為空的呼叫恆放行）。  
+> 這樣嚴格的全域模式不會意外掐斷所有模組的消息回覆。  
+> 命令 ACL 有獨立的 `ErisPulse.event.overrides.acl_default_allow` 兜底，互不影響。
 
 ## 配置文件
 
@@ -375,9 +383,9 @@ def on_blocked(data):
 ### 1. 配置層級與覆蓋
 
 - 模組維度：會話級 > Bot 級 > 平台級，**整體覆蓋**（子級 `merge = true` 時逐條目並集）。
-  想"平台允許 Chat，Bot 再加 Music"，可在 Bot 級寫 `merge = true`，或同時列出兩者
-- 身份維度：用戶 > 會話 > Bot > 適配器，取**最具體**的已配置策略（可做例外放行）
-- 命令用戶黑白名單：精確命令名優先於 glob 鍵（見 `event.command.acl`）
+  想「平台允許 Chat，Bot 再加 Music」，可在 Bot 級寫 `merge = true`，或同時列出兩者
+- 身份維度：使用者 > 會話 > Bot > 適配器，取**最具體**的已配置策略（可做例外放行）
+- 命令使用者黑白名單：精確命令名優先於 glob 鍵（見 `event.overrides.acl`）
 
 ### 2. 模組/命令沒反應
 
@@ -388,11 +396,11 @@ from ErisPulse import sdk
 
 print(sdk.scope.is_allowed(event.get_platform(), bot_id, "MyModule", session_id))
 print(sdk.scope.is_identity_allowed(event.get_platform(), bot_id, session_id, user_id))
-print(sdk.scope.stats())   # module_filtered / identity_denied > 0 說明有攔截記錄
+print(sdk.scope.stats())   # module_filtered / identity_denied > 0 說明有拦截記錄
 ```
 
-被過濾預設不回覆（模組維度與身份維度，避免暴露規則），但會廣播 `scope.blocked` 生命週期事件、統計持續累計；
-命令維度被 ACL 拒絕會顯式回覆"權限不足"。
+被過濾預設不回應（模組維度與身份維度，避免暴露規則），但會廣播 `scope.blocked` 生命週期事件、統計持續累計；
+命令維度被 ACL 拒絕會顯式回應「權限不足」。
 
 ### 3. 出站動作被拒時排查
 
@@ -400,15 +408,15 @@ print(sdk.scope.stats())   # module_filtered / identity_denied > 0 說明有攔�
 from ErisPulse import sdk
 
 print(sdk.scope.get("actions.MyModule"))
-print(sdk.scope.stats())   # action_denied > 0 說明有呼叫被攔截
+print(sdk.scope.stats())   # action_denied > 0 說明有呼叫被拦截
 ```
 
-攔截是**顯式**的：被拒呼叫返回 `retcode = 34601` 的標準失敗回應（不發起網路請求）。
+拦截是**顯式**的：被拒呼叫返回 `retcode = 34601` 的標準失敗回應（不發起網路請求）。
 
 ### 4. 會話標識跨平台隔離
 
 `(platform, session_id)` 組合才是唯一標識。`scope.sessions.onebot11."789"`
-只作用於 onebot11，不影響 telegram 上同為 `789` 的會話。身份維度的用戶鍵同理。
+只作用於 onebot11，不會影響 telegram 上同為 `789` 的會話。身份維度的使用者鍵同理。
 
 ## 拓撲樹 API
 

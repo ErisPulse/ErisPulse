@@ -53,30 +53,25 @@ async def secret_handler(event):
 async def reload_handler(event):
     pass
 
-# 子命令（空格分隔的多 token 命令名）
-# 匹配採用最長前綴：/admin add x 優先命中 admin add（args 為 ["x"]）；
-# 子命令未聲明 permission 時繼承父鏈上最近聲明權限的祖先命令
+# 子命令（以空格分隔的多 token 命令名）
+# 匹配採用最長前綴：/admin add x 會優先命中 admin add（args 為 ["x"]）；
+# 子命令未聲明 permission 時會繼承父鏈上最近聲明權限的祖先命令
 @command("admin add", help="新增管理員")
 async def admin_add_handler(event):
     pass
 ```
 
-**命名衝突規則**：命令名優先於別名。註冊與既有命令重名的別名時該別名不生效並輸出
-警告；註冊與既有別名重名的命令時命令名優先生效、死別名自動移除——兩類衝突均有
-WARNING 日誌，不會靜默劫持。
+**命名衝突規則**：命令名優先於別名。註冊與既有命令重名的別名時，該別名無效並輸出警告；註冊與既有別名重名的命令時，命令名優先生效、死別名自動移除——這兩類衝突均有 WARNING 日誌，不會靜默劫持。
 
 ### 命令資訊
 
-所有命令查詢 API 均支援可選的**會話上下文**：傳 `event=`（Event 或 dict）或
-顯式 `platform=` / `bot_id=` / `session_id=`（與 event 叠加時顯式參數優先），
-即按作用域模組維度過濾當前會話不可用模組的命令（詳見 advanced/scope.md）；
-全部為可選關鍵字參數，不傳時保持原有全量行為。
+所有命令查詢 API 均支援可選的**會話上下文**：傳 `event=`（Event 或 dict）或顯式 `platform=` / `bot_id=` / `session_id=`（與 event 重疊時，顯式參數優先），即按作用域模組維度過濾當前會話不可用模組的命令（詳見 advanced/scope.md）；全部為可選關鍵字參數，不傳時保持原有全量行為。
 
 ```python
 # 獲取命令幫助
 help_text = command.help()
 
-# 會話感知幫助：只列出當前會話可用的命令
+# 會話感知幫助：僅列出當前會話可用的命令
 help_text = command.help(event=event)
 
 # 獲取特定命令（返回合併覆蓋後的生效參數；會話不可用時返回 None）
@@ -98,7 +93,7 @@ visible_commands = command.get_visible_commands()
 visible_commands = command.get_visible_commands(event=event)
 visible_commands = command.get_visible_commands(
     platform=event.get("platform"),
-    bot_id=event.get_self_account_id(),
+    bot_id=event.get_self_bot_id(),
     session_id=event.get_session_id(),
 )
 ```
@@ -296,7 +291,7 @@ Event 模組的事件處理器接收一個 Event 包裝類實例，它繼承自 
 ### 能力速覽
 
 - **事件基礎資訊**：`get_id()` / `get_time()` / `get_type()` / `get_detail_type()` / `get_platform()`
-- **機器人資訊**：`get_self_platform()` / `get_self_user_id()` / `get_self_account_id()` / `get_self_info()`
+- **機器人資訊**：`get_self_platform()` / `get_self_user_id()` / `get_self_bot_id()` / `get_self_account_id()` / `get_self_info()`
 - **會話標識**：`get_target_id()`（統一目標 ID，按 `group_id` → `channel_id` → `guild_id` → `thread_id` → `user_id` 取首個非空值）；`get_session_id()`（格式 `{platform}:{detail_type}:{target_id}`，如 `"telegram:private:12345"`）
 - **訊息內容與發送者**：`get_message()` / `get_alt_message()` / `get_text()` / `get_user_id()` / `get_sender()` / `get_group_id()` 等
 - **訊息類型判斷**：`is_message()` / `is_private_message()` / `is_group_message()` / `is_at_message()` / `has_mention()` / `get_mentions()`
@@ -338,7 +333,7 @@ event.is_stopped()    # 是否已阻斷傳播
 
 適配器可以為 Event 註冊平台專有方法，僅在對應平台的實例上可用。
 
-#### 使用者：使用平台擴展方法
+#### 使用平台擴展方法
 
 當適配器註冊了平台專有方法後，你可以在事件處理器中直接調用。各平台的方法不同，請參閱對應的 [平台文件](../platform-guide/)。
 
@@ -386,7 +381,7 @@ event.get_chat_type()    # ✅ "private"
 event.get_subject()      # ❌ AttributeError
 ```
 
-#### `hasattr` / `dir` 支援
+#### `hasattr` / `dir` 支持
 
 ```python
 hasattr(event, "get_subject")   # 僅當 platform="email" 時返回 True
@@ -404,12 +399,12 @@ from ErisPulse.Core.Event import register_event_method
 
 @register_event_method("email")
 def get_subject(self):
-    """獲取郵件主旨"""
+    """取得郵件主題"""
     return self.get("email_raw", {}).get("subject", "")
 
 @register_event_method("email")
 def get_from(self):
-    """獲取寄件人"""
+    """取得寄件人"""
     return self.get("email_raw", {}).get("from", {})
 ```
 
@@ -436,23 +431,23 @@ register_event_mixin("email", EmailEventMixin)
 
 #### 回傳值規範
 
-| 場景 | 回傳值 | 使用者使用方式 |
+| 情境 | 回傳值 | 用戶使用方式 |
 |------|--------|------------|
 | 回傳資料（文字、字典等） | 直接回傳值 | `subject = event.get_subject()` |
 | 執行操作（發送訊息等） | 回傳 `asyncio.Task` | `task = event.do_something()` 可選 `await` |
 
-> **建議**：非資料回傳的方法回傳 `asyncio.Task`，這樣使用者可以自行決定是否 `await`，即使不 `await` 操作也會執行完成。
+> **建議**：非資料回傳的方法回傳 `asyncio.Task`，這樣用戶可以自行決定是否 `await`，即使不 `await` 操作也會執行完成。
 
 ```python
 @register_event_method("email")
 def forward_email(self, to_address: str):
-    """轉發郵件 — 回傳 Task，使用者可自行決定是否 await"""
+    """轉發郵件 — 回傳 Task，用戶可自行決定是否 await"""
     import asyncio
     return asyncio.create_task(
         self._do_forward(to_address)
     )
 
-# 使用者可以 await 等待結果
+# 用戶可以 await 等待結果
 await event.forward_email("user@example.com")
 
 # 也可以不 await，操作在背景執行

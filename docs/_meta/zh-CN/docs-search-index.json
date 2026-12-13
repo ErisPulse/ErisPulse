@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2095,
+  "total_keywords": 2096,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -209,7 +209,7 @@
     "1. 异常处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1155,
+        "line": 1157,
         "level": 3,
         "title": "1. 异常处理"
       }
@@ -345,7 +345,7 @@
     "1. 配置层级与覆盖": [
       {
         "document": "advanced/scope.md",
-        "line": 375,
+        "line": 383,
         "level": 3,
         "title": "1. 配置层级与覆盖"
       }
@@ -639,7 +639,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1173,
+        "line": 1175,
         "level": 3,
         "title": "2. 日志记录"
       }
@@ -695,7 +695,7 @@
     "2. 模块/命令没反应": [
       {
         "document": "advanced/scope.md",
-        "line": 382,
+        "line": 390,
         "level": 3,
         "title": "2. 模块/命令没反应"
       }
@@ -1093,7 +1093,7 @@
     "3. 出站动作被拒时排查": [
       {
         "document": "advanced/scope.md",
-        "line": 397,
+        "line": 405,
         "level": 3,
         "title": "3. 出站动作被拒时排查"
       }
@@ -1189,7 +1189,7 @@
     "3. 条件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1189,
+        "line": 1191,
         "level": 3,
         "title": "3. 条件处理"
       }
@@ -1493,7 +1493,7 @@
     "4. 会话标识跨平台隔离": [
       {
         "document": "advanced/scope.md",
-        "line": 408,
+        "line": 416,
         "level": 3,
         "title": "4. 会话标识跨平台隔离"
       }
@@ -2523,7 +2523,7 @@
     "@消息相关": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 203,
+        "line": 204,
         "level": 4,
         "title": "@消息相关"
       }
@@ -2859,7 +2859,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 763,
+        "line": 765,
         "level": 3,
         "title": "Bot 状态查询"
       }
@@ -3347,7 +3347,7 @@
     "Event 对象常用方法": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1017,
+        "line": 1019,
         "level": 3,
         "title": "Event 对象常用方法"
       }
@@ -5092,6 +5092,14 @@
         "title": "[BUG-063] SendDSL 出站消息不进会话收件箱（async def 方法 / 具名调用 / 私聊会话键）"
       }
     ],
+    "[BUG-064] Bot 级作用域与身份绑定按账户名判定，面板按 Bot 用户 ID 写入的 deny 被绕过": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1349,
+        "level": 3,
+        "title": "[BUG-064] Bot 级作用域与身份绑定按账户名判定，面板按 Bot 用户 ID 写入的 deny 被绕过"
+      }
+    ],
     "__init__.py": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -5127,7 +5135,7 @@
     "`hasattr` 和 `dir` 支持": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 525,
+        "line": 526,
         "level": 3,
         "title": "`hasattr` 和 `dir` 支持"
       }
@@ -5869,13 +5877,13 @@
     "① 模块维度": [
       {
         "document": "advanced/scope.md",
-        "line": 112,
+        "line": 120,
         "level": 2,
         "title": "① 模块维度"
       },
       {
         "document": "advanced/scope.md",
-        "line": 254,
+        "line": 262,
         "level": 3,
         "title": "① 模块维度"
       }
@@ -5883,7 +5891,7 @@
     "② 身份维度": [
       {
         "document": "advanced/scope.md",
-        "line": 278,
+        "line": 286,
         "level": 3,
         "title": "② 身份维度"
       }
@@ -5891,7 +5899,7 @@
     "② 身份维度（事件准入）": [
       {
         "document": "advanced/scope.md",
-        "line": 159,
+        "line": 167,
         "level": 2,
         "title": "② 身份维度（事件准入）"
       }
@@ -5899,7 +5907,7 @@
     "③ 出站维度": [
       {
         "document": "advanced/scope.md",
-        "line": 291,
+        "line": 299,
         "level": 3,
         "title": "③ 出站维度"
       }
@@ -5907,7 +5915,7 @@
     "③ 出站维度（限制模块发起出站调用）": [
       {
         "document": "advanced/scope.md",
-        "line": 178,
+        "line": 186,
         "level": 2,
         "title": "③ 出站维度（限制模块发起出站调用）"
       }
@@ -6141,7 +6149,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1206,
+        "line": 1208,
         "level": 2,
         "title": "下一步"
       },
@@ -6425,7 +6433,7 @@
     "中间件：分发前改写与否决": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 490,
+        "line": 492,
         "level": 2,
         "title": "中间件：分发前改写与否决"
       }
@@ -6655,7 +6663,7 @@
     "事件处理最佳实践": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1153,
+        "line": 1155,
         "level": 2,
         "title": "事件处理最佳实践"
       }
@@ -6829,7 +6837,7 @@
     "事件数据访问": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1015,
+        "line": 1017,
         "level": 2,
         "title": "事件数据访问"
       }
@@ -6973,7 +6981,7 @@
     "事件覆写：不改模块代码，覆写任意事件类型的行为": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 557,
+        "line": 559,
         "level": 2,
         "title": "事件覆写：不改模块代码，覆写任意事件类型的行为"
       }
@@ -7035,7 +7043,7 @@
     "事件附件直取": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1092,
+        "line": 1094,
         "level": 2,
         "title": "事件附件直取"
       }
@@ -7171,7 +7179,7 @@
     "交互式处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 785,
+        "line": 787,
         "level": 2,
         "title": "交互式处理"
       }
@@ -7193,7 +7201,7 @@
     "交互方法": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 330,
+        "line": 331,
         "level": 4,
         "title": "交互方法"
       }
@@ -7201,7 +7209,7 @@
     "交互方法示例": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 369,
+        "line": 370,
         "level": 4,
         "title": "交互方法示例"
       }
@@ -7381,7 +7389,7 @@
     "会话标识": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 180,
+        "line": 181,
         "level": 4,
         "title": "会话标识"
       }
@@ -7445,7 +7453,7 @@
     "作用域过滤：为什么我的模块没收到消息": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 522,
+        "line": 524,
         "level": 2,
         "title": "作用域过滤：为什么我的模块没收到消息"
       }
@@ -7501,7 +7509,7 @@
     "使用 reply 方法发送回复": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 787,
+        "line": 789,
         "level": 3,
         "title": "使用 reply 方法发送回复"
       }
@@ -7763,7 +7771,7 @@
     "元事件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 736,
+        "line": 738,
         "level": 2,
         "title": "元事件处理"
       }
@@ -7841,7 +7849,7 @@
     "全局兜底：`default_allow`": [
       {
         "document": "advanced/scope.md",
-        "line": 58,
+        "line": 66,
         "level": 2,
         "title": "全局兜底：`default_allow`"
       }
@@ -8057,7 +8065,7 @@
     "内置确认词": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1008,
+        "line": 1010,
         "level": 3,
         "title": "内置确认词"
       }
@@ -8333,7 +8341,7 @@
     "判定语义": [
       {
         "document": "advanced/scope.md",
-        "line": 206,
+        "line": 214,
         "level": 3,
         "title": "判定语义"
       }
@@ -8349,7 +8357,7 @@
     "判定（三问）": [
       {
         "document": "advanced/scope.md",
-        "line": 241,
+        "line": 249,
         "level": 3,
         "title": "判定（三问）"
       }
@@ -8473,7 +8481,7 @@
     "匹配条目语法（全系统统一）": [
       {
         "document": "advanced/scope.md",
-        "line": 43,
+        "line": 51,
         "level": 2,
         "title": "匹配条目语法（全系统统一）"
       }
@@ -8585,7 +8593,7 @@
     "原始数据": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 489,
+        "line": 490,
         "level": 3,
         "title": "原始数据"
       }
@@ -8999,7 +9007,7 @@
     "发送者信息": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 192,
+        "line": 193,
         "level": 4,
         "title": "发送者信息"
       }
@@ -9255,7 +9263,7 @@
     "命令与回复的 block 配置": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 657,
+        "line": 659,
         "level": 3,
         "title": "命令与回复的 block 配置"
       }
@@ -9271,7 +9279,7 @@
     "命令优先级": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 434,
+        "line": 436,
         "level": 3,
         "title": "命令优先级"
       }
@@ -9285,7 +9293,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 480,
+        "line": 481,
         "level": 3,
         "title": "命令信息"
       }
@@ -9301,7 +9309,7 @@
     "命令分发决策链：为什么命令没触发": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 514,
+        "line": 516,
         "level": 2,
         "title": "命令分发决策链：为什么命令没触发"
       }
@@ -9325,7 +9333,7 @@
     "命令基础": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 482,
+        "line": 483,
         "level": 4,
         "title": "命令基础"
       }
@@ -9483,7 +9491,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 274,
+        "line": 275,
         "level": 3,
         "title": "回复功能"
       }
@@ -9969,7 +9977,7 @@
     "基础判断": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 209,
+        "line": 210,
         "level": 4,
         "title": "基础判断"
       }
@@ -10023,7 +10031,7 @@
     "基础回复": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 276,
+        "line": 277,
         "level": 4,
         "title": "基础回复"
       }
@@ -10459,7 +10467,7 @@
     "多轮对话 (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 981,
+        "line": 983,
         "level": 3,
         "title": "多轮对话 (conversation)"
       }
@@ -10539,7 +10547,7 @@
     "好友添加": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 675,
+        "line": 677,
         "level": 3,
         "title": "好友添加"
       }
@@ -10571,7 +10579,7 @@
     "好友请求": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 709,
+        "line": 711,
         "level": 3,
         "title": "好友请求"
       }
@@ -11381,7 +11389,7 @@
     "带回调的等待回复": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 866,
+        "line": 868,
         "level": 3,
         "title": "带回调的等待回复"
       }
@@ -11397,7 +11405,7 @@
     "带验证的等待回复": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 839,
+        "line": 841,
         "level": 3,
         "title": "带验证的等待回复"
       }
@@ -11491,7 +11499,7 @@
     "常见问题与注意事项": [
       {
         "document": "advanced/scope.md",
-        "line": 373,
+        "line": 381,
         "level": 2,
         "title": "常见问题与注意事项"
       }
@@ -11605,13 +11613,13 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 494,
+        "line": 495,
         "level": 3,
         "title": "平台扩展方法"
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1063,
+        "line": 1065,
         "level": 3,
         "title": "平台扩展方法"
       }
@@ -11703,7 +11711,7 @@
     "平台能力查询": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 290,
+        "line": 291,
         "level": 4,
         "title": "平台能力查询"
       }
@@ -11727,7 +11735,7 @@
     "并行事件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 447,
+        "line": 449,
         "level": 3,
         "title": "并行事件处理"
       }
@@ -12039,7 +12047,7 @@
     "心跳事件": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 754,
+        "line": 756,
         "level": 3,
         "title": "心跳事件"
       }
@@ -12599,7 +12607,7 @@
     "拓扑树 API": [
       {
         "document": "advanced/scope.md",
-        "line": 413,
+        "line": 421,
         "level": 2,
         "title": "拓扑树 API"
       }
@@ -12607,7 +12615,7 @@
     "拦截可观测：`scope.blocked` 事件": [
       {
         "document": "advanced/scope.md",
-        "line": 334,
+        "line": 342,
         "level": 2,
         "title": "拦截可观测：`scope.blocked` 事件"
       }
@@ -13007,7 +13015,7 @@
     "收集表单 (collect)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 940,
+        "line": 942,
         "level": 3,
         "title": "收集表单 (collect)"
       }
@@ -13877,7 +13885,7 @@
     "查询已注册方法": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 516,
+        "line": 517,
         "level": 3,
         "title": "查询已注册方法"
       }
@@ -15165,7 +15173,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 184,
+        "line": 185,
         "level": 3,
         "title": "消息事件方法"
       }
@@ -15225,7 +15233,7 @@
     "消息内容": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 186,
+        "line": 187,
         "level": 4,
         "title": "消息内容"
       }
@@ -15435,7 +15443,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 207,
+        "line": 208,
         "level": 3,
         "title": "消息类型判断"
       }
@@ -15515,7 +15523,7 @@
     "深入交互能力": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 558,
+        "line": 559,
         "level": 3,
         "title": "深入交互能力"
       }
@@ -16169,7 +16177,7 @@
       },
       {
         "document": "advanced/scope.md",
-        "line": 451,
+        "line": 459,
         "level": 2,
         "title": "相关文档"
       },
@@ -16271,7 +16279,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 551,
+        "line": 552,
         "level": 2,
         "title": "相关文档"
       },
@@ -16325,7 +16333,7 @@
     "确认对话 (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 887,
+        "line": 889,
         "level": 3,
         "title": "确认对话 (confirm)"
       }
@@ -16411,7 +16419,7 @@
     "等待任意事件 (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 960,
+        "line": 962,
         "level": 3,
         "title": "等待任意事件 (wait_for)"
       }
@@ -16435,7 +16443,7 @@
     "等待回复功能": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 318,
+        "line": 319,
         "level": 3,
         "title": "等待回复功能"
       }
@@ -16451,7 +16459,7 @@
     "等待用户回复": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 815,
+        "line": 817,
         "level": 3,
         "title": "等待用户回复"
       }
@@ -16629,7 +16637,7 @@
     "绑定继承（merge）": [
       {
         "document": "advanced/scope.md",
-        "line": 143,
+        "line": 151,
         "level": 3,
         "title": "绑定继承（merge）"
       }
@@ -16699,7 +16707,7 @@
     "继续模块开发路径": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 553,
+        "line": 554,
         "level": 3,
         "title": "继续模块开发路径"
       }
@@ -16721,7 +16729,7 @@
     "缓存与热更新": [
       {
         "document": "advanced/scope.md",
-        "line": 359,
+        "line": 367,
         "level": 2,
         "title": "缓存与热更新"
       }
@@ -16753,7 +16761,7 @@
     "群成员减少": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 697,
+        "line": 699,
         "level": 3,
         "title": "群成员减少"
       }
@@ -16761,7 +16769,7 @@
     "群成员增加": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 687,
+        "line": 689,
         "level": 3,
         "title": "群成员增加"
       }
@@ -16807,7 +16815,7 @@
     "群组/频道信息": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 197,
+        "line": 198,
         "level": 4,
         "title": "群组/频道信息"
       }
@@ -16847,7 +16855,7 @@
     "群邀请请求": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 725,
+        "line": 727,
         "level": 3,
         "title": "群邀请请求"
       }
@@ -17151,7 +17159,7 @@
     "规则形态（内联表）": [
       {
         "document": "advanced/scope.md",
-        "line": 187,
+        "line": 195,
         "level": 3,
         "title": "规则形态（内联表）"
       }
@@ -17347,7 +17355,7 @@
     "请求事件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 707,
+        "line": 709,
         "level": 2,
         "title": "请求事件处理"
       }
@@ -17379,7 +17387,7 @@
     "请求事件方法": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 228,
+        "line": 229,
         "level": 3,
         "title": "请求事件方法"
       }
@@ -17395,7 +17403,7 @@
     "请求信息": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 230,
+        "line": 231,
         "level": 4,
         "title": "请求信息"
       }
@@ -17411,7 +17419,7 @@
     "请求审批（approve / reject）": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 238,
+        "line": 239,
         "level": 4,
         "title": "请求审批（approve / reject）"
       }
@@ -17493,7 +17501,7 @@
     "请求类型判断": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 233,
+        "line": 234,
         "level": 4,
         "title": "请求类型判断"
       }
@@ -17731,7 +17739,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 532,
+        "line": 533,
         "level": 3,
         "title": "跨平台扩展（通配符）"
       }
@@ -17755,7 +17763,7 @@
     "跨账户重复受理": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 307,
+        "line": 308,
         "level": 4,
         "title": "跨账户重复受理"
       }
@@ -17819,7 +17827,7 @@
     "转发功能": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 294,
+        "line": 295,
         "level": 4,
         "title": "转发功能"
       }
@@ -17907,7 +17915,7 @@
     "运行时 API": [
       {
         "document": "advanced/scope.md",
-        "line": 230,
+        "line": 238,
         "level": 2,
         "title": "运行时 API"
       }
@@ -18065,7 +18073,7 @@
     "连接事件": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 738,
+        "line": 740,
         "level": 3,
         "title": "连接事件"
       }
@@ -18385,7 +18393,7 @@
     "选择菜单 (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 904,
+        "line": 906,
         "level": 3,
         "title": "选择菜单 (choose)"
       }
@@ -18393,7 +18401,7 @@
     "通用": [
       {
         "document": "advanced/scope.md",
-        "line": 305,
+        "line": 313,
         "level": 3,
         "title": "通用"
       }
@@ -18511,7 +18519,7 @@
     "通知事件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 673,
+        "line": 675,
         "level": 2,
         "title": "通知事件处理"
       }
@@ -18525,7 +18533,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 215,
+        "line": 216,
         "level": 3,
         "title": "通知事件方法"
       }
@@ -18541,7 +18549,7 @@
     "通知操作者": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 217,
+        "line": 218,
         "level": 4,
         "title": "通知操作者"
       }
@@ -18549,7 +18557,7 @@
     "通知类型判断": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 221,
+        "line": 222,
         "level": 4,
         "title": "通知类型判断"
       }
@@ -18799,7 +18807,7 @@
     "配置文件": [
       {
         "document": "advanced/scope.md",
-        "line": 74,
+        "line": 82,
         "level": 2,
         "title": "配置文件"
       },
@@ -18829,7 +18837,7 @@
     "配置格式校验": [
       {
         "document": "advanced/scope.md",
-        "line": 367,
+        "line": 375,
         "level": 2,
         "title": "配置格式校验"
       }
@@ -19299,7 +19307,7 @@
     "链路控制（done / is_processed / is_stopped）": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 265,
+        "line": 266,
         "level": 4,
         "title": "链路控制（done / is_processed / is_stopped）"
       }
@@ -19307,7 +19315,7 @@
     "链路控制：认领与阻断": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 622,
+        "line": 624,
         "level": 2,
         "title": "链路控制：认领与阻断"
       }
@@ -19681,7 +19689,7 @@
     "高级：字典式点分路径兜底": [
       {
         "document": "advanced/scope.md",
-        "line": 317,
+        "line": 325,
         "level": 3,
         "title": "高级：字典式点分路径兜底"
       }

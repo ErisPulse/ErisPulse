@@ -106,7 +106,7 @@ async def help_handler(event):
     help_text = """
 可用命令：
 /help - 顯示幫助
-/ping - 測試連接
+/ping - 測試連線
 /info - 查看資訊
     """
     await event.reply(help_text)
@@ -139,14 +139,11 @@ async def echo_handler(event):
         await event.reply(f"你說了: {' '.join(args)}")
 ```
 
-參數保留使用者輸入的原始大小寫（即使配置為大小寫不敏感，
-命令名匹配歸一也不會影響參數內容）。
+參數保留使用者輸入的原始大小寫（即使配置為大小寫不敏感，命令名匹配歸一也不會影響參數內容）。
 
 ### 聲明式參數與選項（args= / options=）
 
-手動解析參數需要自己處理類型轉換與錯誤提示。聲明 `args=` / `options=` 後，
-框架在權限檢查通過後自動解析命令參數並**按名注入處理器**；使用者輸入錯誤時
-自動回覆本地化提示與用法（不會拋例外崩潰），`/help <命令>` 也會自動展示用法：
+手動解析參數需要自己處理類型轉換與錯誤提示。聲明 `args=` / `options=` 後，框架在權限檢查通過後自動解析命令參數並**按名注入處理器**；使用者輸入錯誤時自動回覆本地化提示與用法（不會拋異常崩潰），`/help <命令>` 也會自動展示用法：
 
 ```python
 @command(
@@ -171,10 +168,7 @@ async def roll_handler(event, count: int, sides: int = 6, verbose: bool = False,
 | `duration` | `90s`、`1h30m`、`1d` | 時長，按秒折算為 float |
 | `rest` | `<text:rest>` | 剩餘全部文本（必須位於最後） |
 
-`options=` 選項為字典式聲明：鍵為處理器參數名，值為旗標形式（多個別名以 `/` 分隔）。
-註解為 `bool` 的參數是布林旗標（出現即 `True`）；其餘（缺省按 `str`）是帶值選項，
-支援 `--label hello` 與 `--label=hello` 兩種取值，類型跟隨處理器註解。
-選項先被識別剔除，剩餘 token 再按 `args=` 解析（`rest` 覆蓋剔除選項後的剩餘文本）。
+`options=` 選項為字典式聲明：鍵為處理器參數名，值為旗標形式（多個別名以 `/` 分隔）。註解為 `bool` 的參數是布林旗標（出現即 `True`）；其餘（缺省按 `str`）是帶值選項，支援 `--label hello` 與 `--label=hello` 兩種取值，類型跟隨處理器註解。選項先被識別剔除，剩餘 token 再按 `args=` 解析（`rest` 覆蓋剔除選項後的剩餘文本）。
 
 **行為要點**：
 
@@ -200,7 +194,7 @@ async def daily_handler(event):
 ```python
 @command("search", rate_limit="5/minute", rate_limit_key="user")
 async def search_handler(event):
-    await event.reply("搜尋結果")
+    await event.reply("搜索結果")
 ```
 
 **配額**——周期內總次數上限（如 `"100/day"`、`"10/hour"`、`"500/30d"`），超限拒絕執行：
@@ -249,7 +243,7 @@ async def handler(event): ...
 ```
 
 防抖與節流互補：**視窗內只執行最後一條**，前序待執行任務自動取消（適合
-"停止輸入後再處理"的搜尋聯想類場景）：
+"停止輸入後再處理"的搜索聯想類場景）：
 
 ```python
 @sdk.message.on_message(debounce="2s", debounce_key="user")
@@ -268,8 +262,8 @@ async def search(event): ...
 
 ### 依賴注入（Depends）
 
-公共依賴（資料庫會話、配置讀取等）可抽為依賴函數，處理器以
-`Depends(依賴函數)` 作為參數預設值聲明，框架在呼叫前以上下文物件
+公共依賴（資料庫會話、設定讀取等）可抽為依賴函數，處理器以
+`Depends(依賴函數)` 作為參數預設值聲明，框架在呼叫前自動以上下文物件
 呼叫依賴函數並按名注入：
 
 ```python
@@ -285,7 +279,7 @@ async def admin_handler(event, db=Depends(get_session)):
 
 預設開啟**請求級快取**：同一次事件分發內，相同依賴函數只解析一次、所有
 注入點共享結果（如 `get_db` 在一次事件中只建一次資料庫會話）；跨請求自動
-不複用。可用 `Depends(get_db, use_cache=False)` 關閉單條依賴的快取。
+不復用。可用 `Depends(get_db, use_cache=False)` 關閉單條依賴的快取。
 
 覆蓋全部框架注入點——命令處理器、事件處理器（`message.on_message()` 等）、
 生命週期鉤子（`sdk.lifecycle.on`）、SSE 路由處理器。依賴函數的第一個參數
@@ -307,9 +301,9 @@ async def query_handler(event, session=Depends.module("DB", "get_session")):
 **行為要點**：
 
 - 聲明在註冊期校驗（fail-fast）：依賴不可呼叫、或與 `args=` / `options=` 參數重名時拋 `ValueError`
-- 依賴函數拋出的例外與處理器自身例外同口徑處理（命令自動回覆錯誤）
+- 依賴函數拋出的異常與處理器自身異常同口徑處理（命令自動回覆錯誤）
 - 不聲明 `Depends` 的處理器零開銷（分發期無任何反射）
-- 生命週期鉤子經 `lifecycle.emit_sync` 觸發且聲明了異步依賴（含 `Depends.module`）時，鉤子整體調度到事件循環執行，`emit_sync` 返回時不保證已執行完；同步入口 `sdk.module.disable()` 呼叫的 `on_unload` 須使用同步依賴
+- 生命週期鉤子經 `lifecycle.emit_sync` 觸發且聲明了異步依賴（含 `Depends.module`）時，鉤子整體調度到事件迴圈執行，`emit_sync` 返回時不保證已執行完；同步入口 `sdk.module.disable()` 調用的 `on_unload` 須使用同步依賴
 - FastAPI 承載的 HTTP 路由請使用 FastAPI 原生 `fastapi.Depends`
 
 ### 命令組
@@ -329,17 +323,17 @@ async def stop_handler(event):
 
 ### 子命令
 
-命令名支援**空格分隔**的多 token 形式，實現 `/admin add`、`/admin user ban` 這樣的子命令：
+命令名支援**空白分隔**的多 token 形式，實現 `/admin add`、`/admin user ban` 這樣的子命令：
 
 ```python
 @command("admin", help="管理命令")
 async def admin_handler(event):
     await event.reply("用法：/admin add | /admin remove")
 
-@command("admin add", help="添加管理員")
+@command("admin add", help="新增管理員")
 async def admin_add_handler(event):
     target = event.get_command_args()[0]
-    await event.reply(f"已添加 {target}")
+    await event.reply(f"已新增 {target}")
 
 @command("admin remove", aliases=["a remove"], help="移除管理員")
 async def admin_remove_handler(event):
@@ -348,8 +342,8 @@ async def admin_remove_handler(event):
 
 匹配規則（**最長前綴匹配**）：
 
-- `/admin add x` 優先命中 `admin add`，`event.get_command_args()` 返回 `["x"]`（子命令名之後的參數）
-- 僅註冊了 `admin` 時，`/admin add x` 命中 `admin`，`get_command_args()` 返回 `["add", "x"]`（歷史行為不變）
+- `/admin add x` 优先命中 `admin add`，`event.get_command_args()` 返回 `["x"]`（子命令名之後的參數）
+- 仅註冊了 `admin` 時，`/admin add x` 命中 `admin`，`get_command_args()` 返回 `["add", "x"]`（歷史行為不變）
 - 別名支援多 token 形式（如 `a remove`），也可用單 token 別名（如 `a`）指向子命令
 - 父子命令同時註冊時，未註冊的子命令輸入（如 `/admin list x`）回落到父命令
 
@@ -365,7 +359,7 @@ async def admin_handler(event):
     ...
 
 # 無需重複聲明 permission，自動繼承 is_admin
-@command("admin add", help="添加管理員")
+@command("admin add", help="新增管理員")
 async def admin_add_handler(event):
     ...
 ```
@@ -376,12 +370,12 @@ async def admin_add_handler(event):
 `/help` 的命令總覽中，子命令會自動掛到可見的父命令下縮進展示
 （`admin` → `admin add` 縮進一級，`admin user` → `admin user ban` 縮進兩級）。
 
-### 命令權限與存取控制
+### 命令權限與訪問控制
 
 命令權限分三層，從上到下逐層判定（**上層拒絕則不再看下層**）：
 
 ```python
-# ① 命令權限 ACL（使用者側配置）：按命令的使用者黑白名單，拒絕時回覆"權限不足"
+# ① 命令權限 ACL（使用者側設定）：按命令的使用者黑白名單，拒絕時回覆"權限不足"
 # ② master=True —— 僅框架主人可執行（框架自動檢查，拒絕時回覆"權限不足"）
 @command("restart", master=True, help="重啟模組")
 async def restart_handler(event):
@@ -396,19 +390,21 @@ async def panel_handler(event):
     await event.reply("歡迎來到管理面板")
 ```
 
-**命令使用者 ACL**（`ErisPulse.event.command.acl`）：使用者可為任意命令配置使用者黑白名單，
+**命令使用者 ACL**（`ErisPulse.event.overrides.acl`）：使用者可為任意命令設定使用者黑白名單，
 命令名支援精確與 glob 模式（如 `"roll*"`），拒絕時回覆"權限不足"：
 
 ```toml
 # config.toml —— 僅允許 123456 執行 restart；666 一律拒絕
-[ErisPulse.event.command.acl.restart]
+[ErisPulse.event.overrides.acl.restart]
 allow = ["onebot11:123456"]
 deny = ["onebot11:666"]
 ```
 
-判定順序：`deny` 命中 → 拒絕；`allow` 非空且未命中 → 拒絕；未配置 ACL 時遵循
-`event.command.default_allow`（`false` = 嚴格模式，無 ACL 即拒；`true` 時交給開發者預設
-`master=True` / `permission`）。運行時 API（命令名支援 glob）：
+寫在 `event.command.acl` / `event.command.default_allow` 下不生效：命令載入時檢測到這兩個鍵會告警提示遷移到 `event.overrides.*`。
+
+判定順序：`deny` 命中 → 拒絕；`allow` 非空且未命中 → 拒絕；未設定 ACL 時遵循
+`event.overrides.acl_default_allow`（`false` = 嚴格模式，無 ACL 即拒；`true` 時交給開發者預設
+`master=True` / `permission`）。執行時 API（命令名支援 glob）：
 
 ```python
 from ErisPulse.Core.Event import command
@@ -420,16 +416,16 @@ command.get_acl("restart")                             # 查詢當前名單
 ```
 
 > 命令處理器從事件包導入：`from ErisPulse.Core.Event import command`；
-> 也可經 SDK 事件包訪問：`sdk.Event.command`（兩者為同一單例）。
+> 也可經 SDK 事件包存取：`sdk.Event.command`（兩者為同一單例）。
 > 在模組內通常已隨命令裝飾器導入（`from ErisPulse.Core.Event import command`）。
 
-跨命令 / 跨使用者的**事件級**存取控制（某人 / 某群 / 某 Bot 的訊息收不收）
+跨命令 / 跨使用者的**事件級**訪問控制（某人 / 某群 / 某 Bot 的訊息收不收）
 走作用域**身份維度**（`scope.identity`）；**模組級**可用性（哪些模組能用）
 走作用域**模組維度**（`scope.platforms / bots / sessions`）。
 詳見[作用域（scope）](../advanced/scope.md)。
 
 > 建議：命令內部需要聯動業務邏輯的用 `master=True` / `permission`；純按使用者 / 群做
-> 存取控制的用作用域身份維度；控制模組可用性的用作用域模組維度。
+> 訪問控制的用作用域身份維度；控制模組可用性的用作用域模組維度。
 
 ### 命令優先級
 
@@ -465,7 +461,7 @@ priority=0 組: [處理器A ||處理器B] 並行 → 合併結果
 - **中斷機制**：任意處理器呼叫 `event.done()`（預設）或 `event.done(claim=False)` 後，跳過後續低優先級組。認領與阻斷的區別見下文[「鏈路控制：認領與阻斷」](#鏈路控制認領與阻斷)
 
 ```python
-# 示例：同優先級處理器並行執行
+# 範例：同優先級處理器並行執行
 @message.on_message(priority=0)
 async def handler_a(event):
     # 處理任務A
@@ -483,7 +479,7 @@ async def handler_c(event):
     pass
 ```
 
-> **併發上限**：所有匹配 handler 的 Task 會**立即建立**，但透過一個訊號量限制**同時在途執行數**，預設上限 **64**（`ErisPulse.framework.handler_max_concurrency`，支援熱更新）。超過上限的 Task 在訊號量上排隊，等前面的完成後再進。事件洪峰時這就是你的「泄壓閥」。
+> **併發上限**：所有匹配 handler 的 Task 會**立即建立**，但透過一個信號量限制**同時在途執行數**，預設上限 **64**（`ErisPulse.framework.handler_max_concurrency`，支援熱更新）。超過上限的 Task 在信號量上排隊，等前面的完成後再進。事件洪峰時這就是你的「泄壓閥」。
 >
 > **慢日誌**：單個處理器耗時超過 **1 秒**時，框架會在日誌打 WARNING（`handler_slow`）。`wait_reply` 的等待時間會從耗時裡剔除，不會因為「等人回覆」誤報慢。
 

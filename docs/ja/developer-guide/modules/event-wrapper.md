@@ -160,34 +160,35 @@ async def friend_add_handler(event: Event):
     await event.reply("友達追加ありがとうございます！")
 ```
 
-## メソッド早見表
+## メソッド速查表
 
 ### コアメソッド
 
-#### イベント基本情報
+#### イベントの基本情報
 - `get_id()` - イベントIDを取得
-- `get_time()` - イベントのタイムスタンプを取得（Unix秒単位）
-- `get_type()` - イベントタイプを取得（message/notice/request/meta）
-- `get_detail_type()` - イベントの詳細タイプを取得（private/group/friend など）
+- `get_time()` - イベントのタイムスタンプ（Unix秒単位）
+- `get_type()` - イベントの種類（message/notice/request/meta）
+- `get_detail_type()` - イベントの詳細種類（private/group/friendなど）
 - `get_platform()` - プラットフォーム名を取得
 
-#### ボット情報
-- `get_self_platform()` - ボットのプラットフォーム名を取得
-- `get_self_user_id()` - ボットのユーザーIDを取得
-- `get_self_account_id()` - ボットのアカウントIDを取得（マルチBotモード）
-- `get_self_info()` - ボットの完全な情報辞書を取得
+#### ロボット情報
+- `get_self_platform()` - ロボットのプラットフォーム名を取得
+- `get_self_user_id()` - ロボットのユーザーIDを取得
+- `get_self_bot_id()` - インバウンド Bot 識別子を取得（スコープ/アイデンティティ/記録口径：`self.user_id` が優先、不足時は `self.account_id` に降格）
+- `get_self_account_id()` - ロボットのアカウントIDを取得（アウトバウンドルーティング口径：`self.account_id` が優先、`get_file` / `Using` などのアウトバウンド呼び出しはこれに基づいてアカウントをバインド）
+- `get_self_info()` - ロボットの完全な情報辞書を取得
 
-#### セッション識別子
-- `get_target_id()` - 統一ターゲット ID を取得（グループチャットは `group_id`、チャンネルは `channel_id`、個人チャットは `user_id` を返し、group → channel → guild → thread → user の順で最初の非空値を取得）
-- `get_session_id()` - セッションの一意識別子を取得。形式は `{platform}:{detail_type}:{target_id}`
+#### 会話識別子
+- `get_target_id()` - 統一されたターゲットIDを取得（グループチャットは `group_id` を返す、チャンネルは `channel_id` を返す、プライベートは `user_id` を返す、順序は group → channel → guild → thread → user で最初の非空値を取得）
+- `get_session_id()` - セッションのユニークな識別子を取得、形式は `{platform}:{detail_type}:{target_id}`
 
 ### メッセージイベントメソッド
 
 #### メッセージ内容
-- `get_message()` - メッセージセグメント配列を取得（OneBot12形式）
+- `get_message()` - メッセージセグメントの配列を取得（OneBot12形式）
 - `get_alt_message()` - メッセージの代替テキストを取得
-- `get_text()` - プレーンテキスト内容を取得（`get_alt_message()` のエイリアス）
-- `get_message_text()` - プレーンテキスト内容を取得（`get_alt_message()` のエイリアス）
+- `get_text()` - 純粋なテキスト内容を取得（`get_alt_message()` の別名）
+- `get_message_text()` - 純粋なテキスト内容を取得（`get_alt_message()` の別名）
 
 #### 送信者情報
 - `get_user_id()` - 送信者のユーザーIDを取得
@@ -195,62 +196,62 @@ async def friend_add_handler(event: Event):
 - `get_sender()` - 送信者の完全な情報辞書を取得
 
 #### グループ/チャンネル情報
-- `get_group_id()` - グループIDを取得（グループチャットメッセージ）
+- `get_group_id()` - グループIDを取得（グループメッセージ）
 - `get_channel_id()` - チャンネルIDを取得（チャンネルメッセージ）
 - `get_guild_id()` - サーバーIDを取得（サーバーメッセージ）
 - `get_thread_id()` - トピック/サブチャンネルIDを取得（トピックメッセージ）
 
 #### @メッセージ関連
-- `has_mention()` - ボットへのメンションを含むか
-- `get_mentions()` - メンションされたすべてのユーザーIDのリストを取得
+- `has_mention()` - @ロボットが含まれているか
+- `get_mentions()` - すべての@されたユーザーIDリストを取得
 
-### メッセージタイプ判定
+### メッセージタイプの判断
 
-#### 基本判定
-- `is_message()` - メッセージイベントか
-- `is_private_message()` - 個人チャットメッセージか
-- `is_group_message()` - グループチャットメッセージか
-- `is_at_message()` - メンションメッセージか（`has_mention()` のエイリアス）
+#### 基本判断
+- `is_message()` - メッセージイベントかどうか
+- `is_private_message()` - プライベートメッセージかどうか
+- `is_group_message()` - グループメッセージかどうか
+- `is_at_message()` - @メッセージかどうか（`has_mention()` の別名）
 
 ### 通知イベントメソッド
 
-#### 通知のオペレーター
-- `get_operator_id()` - オペレーターIDを取得
-- `get_operator_nickname()` - オペレーターのニックネームを取得
+#### 通知操作者
+- `get_operator_id()` - 操作者のIDを取得
+- `get_operator_nickname()` - 操作者のニックネームを取得
 
-#### 通知タイプ判定
-- `is_notice()` - 通知イベントか
-- `is_group_member_increase()` - グループメンバー追加イベント
-- `is_group_member_decrease()` - グループメンバー削除イベント
+#### 通知タイプの判断
+- `is_notice()` - 通知イベントかどうか
+- `is_group_member_increase()` - グループメンバー増加イベント
+- `is_group_member_decrease()` - グループメンバー減少イベント
 - `is_friend_add()` - 友達追加イベント（`detail_type == "friend_increase"` に一致）
 - `is_friend_delete()` - 友達削除イベント（`detail_type == "friend_decrease"` に一致）
 
-### リクエストイベントメソッド
+### 要求イベントメソッド
 
-#### リクエスト情報
-- `get_comment()` - リクエストの付添メッセージを取得
+#### 要求情報
+- `get_comment()` - 要求の付言を取得
 
-#### リクエストタイプ判定
-- `is_request()` - リクエストイベントか
-- `is_friend_request()` - 友達リクエストか
-- `is_group_request()` - グループリクエストか
+#### 要求タイプの判断
+- `is_request()` - 要求イベントかどうか
+- `is_friend_request()` - 友達要求かどうか
+- `is_group_request()` - グループ要求かどうか
 
-#### リクエストの承認・拒否（approve / reject）
+#### 要求承認（approve / reject）
 
-リクエストハンドラーを登録し、リクエストに対して判断を行います：
+要求ハンドラを登録し、要求に対して決定を下す：
 
 ```python
 from ErisPulse.Core.Event import request
 
 @request.on_friend_request()
 async def handle_friend(event):
-    request_id = event.get_request_id()   # リクエスト識別子（欠落時は approve/reject が ValueError を送出）
-    if event.get_comment() == "合言葉":
-        result = await event.approve()    # 同意（備考を付けられます：approve(comment="ようこそ")）
+    request_id = event.get_request_id()   # 要求識別子（不足時は approve/reject で ValueError をスロー）
+    if event.get_comment() == "暗号":
+        result = await event.approve()    # 承認（備考を付けることも可能：approve(comment="歓迎")）
     else:
-        result = await event.reject()     # 拒否
+        result = await event.reject()     # 拒絶
     if result.get("status") != "ok":
-        # 標準レスポンス形式。失敗時は message で理由を説明（例：34001 リクエストが期限切れ）
+        # 標準的なレスポンス形式、失敗時は原因を message に説明（例：34001 要求が期限切れ）
         pass
 
 @request.on_group_request()               # グループ申請 / グループ招待
@@ -258,115 +259,115 @@ async def handle_group(event):
     await event.approve()
 ```
 
-> 承認アクションはアダプターの `Request` DSL を経由して実行されます。戻り値、エラーコード、アダプター実装の要件については
-> [リクエスト操作仕様](../../standards/request-action-spec.md) を参照してください。汎用レジストラ
-> `request.on_request()`（タイプを区別しない）も同様に利用できます。
+> 承認アクションはアダプターの `Request` DSL によって実行されます。返り値、エラーコード、およびアダプターの実装要件については、
+> [要求操作仕様](../../standards/request-action-spec.md) を参照してください。汎用登録器
+> `request.on_request()`（タイプを区別しない）も同様に使用可能です。
 
-#### チェーン制御（done / is_processed / is_stopped）
+#### リンク制御（done / is_processed / is_stopped）
 
-- `done(claim=True)` - クレーム（デフォルト）または後続の低優先度ハンドラーのブロックのみを行う
-- `is_processed()` - 現在のイベントがすでにクレーム済みか
-- `is_stopped()` - 現在のイベント処理チェーンがブロックされているか
+- `done(claim=True)` - 認領（デフォルト）または後続の低優先度ハンドラを単にブロック
+- `is_processed()` - 現在のイベントが認領されたかどうか
+- `is_stopped()` - 現在のイベント処理チェーンがブロックされたかどうか
 
-クレームとブロックの完全なセマンティクス（優先度との相互作用、コマンドによるクレーム）については
-[イベント処理入門 · チェーン制御：クレームとブロック](../../getting-started/event-handling.md#チェーン制御クレームとブロック) を参照してください。
+認領とブロックの完全な意味（優先度の相互作用、コマンド認領）については、
+[イベント処理入門 · リンク制御：認領とブロック](../../getting-started/event-handling.md#リンク制御認領とブロック) を参照してください。
 
 ### 返信機能
 
 #### 基本返信
-- `reply(content, method="Text", at_sender=False, quote=False, at_users=None, reply_to=None, at_all=False, via=None, **kwargs)` - 汎用返信メソッド
-  - `content`: 送信内容（テキスト、URL など）
-  - `method`: 送信メソッド。デフォルトは "Text"。"Image"/"Voice"/"Video"/"File" などが選択可能
-  - `at_sender`: 送信者を@するか（user_id を自動抽出）
-  - `quote`: 現在のメッセージを引用返信するか（message_id を自動抽出）
-  - `at_users`: @するユーザーのリスト。例：`["user1", "user2"]`
-  - `reply_to`: 返信先のメッセージ ID を手動指定
-  - `at_all`: 全体メンバーを@するか
-  - `**kwargs`: 追加パラメータ（Mention メソッドの user_id など）
+- `reply(content, method="Text", at_sender=False, quote=False, at_users=None, reply_to=None, at_all=False, via=None, **kwargs)` - 一般的な返信メソッド
+  - `content`: 送信内容（テキスト、URLなど）
+  - `method`: 送信方法、デフォルトは "Text"、"Image"/"Voice"/"Video"/"File" などから選択可能
+  - `at_sender`: 送信者を@するかどうか（自動的に user_id を抽出）
+  - `quote`: 現在のメッセージを引用して返信するかどうか（自動的に message_id を抽出）
+  - `at_users`: @するユーザーのリスト、例：`["user1", "user2"]`
+  - `reply_to`: 手動で指定する返信メッセージID
+  - `at_all`: 全員を@するかどうか
+  - `**kwargs`: 余分なパラメータ（例：Mentionメソッドの user_id）
 
-- `reply_ob12(message)` - OneBot12 メッセージセグメントによる返信
-  - `message`: OneBot12 メッセージセグメントのリストまたは辞書。MessageBuilder との併用で構築可能
+- `reply_ob12(message)` - OneBot12メッセージセグメントを使って返信
+  - `message`: OneBot12メッセージセグメントのリストまたは辞書、MessageBuilderを使って構築可能
 
-#### プラットフォーム機能の照会
-- `supports(method)` - 現在のプラットフォームが特定の送信メソッド（`"Image"`、`"Voice"` など）をサポートするか確認し、`bool` を返す
-- `available_methods()` - 現在のプラットフォームで利用可能なすべての送信メソッドを列挙し、メソッド名のリストを返す
+#### プラットフォーム能力の確認
+- `supports(method)` - 現在のプラットフォームが特定の送信方法（例：`"Image"`、`"Voice"`）をサポートしているか確認し、`bool`を返す
+- `available_methods()` - 現在のプラットフォームで利用可能なすべての送信方法をリストで返す
 
 #### 転送機能
 
-> **注意**：転送機能はアダプターの Send DSL を通じて実装する必要があり、Event ラッパークラス自体は直接的な転送メソッドを提供しません。
+> **注意**: 転送機能はアダプターの Send DSL によって実装される必要がある。Eventラッパークラス自体は直接的な転送メソッドを提供しない。
 
 ```python
-# メッセージをグループへ転送
+# メッセージをグループに転送
 adapter = sdk.adapter.get(event.get_platform())
-target_id = event.get_group_id()  # または別のグループIDを指定
+target_id = event.get_group_id()  # または他のグループIDを指定
 await adapter.Send.To("group", target_id).Text(event.get_text())
 ```
 
-> **マルチアカウントデプロイ**：イベント処理のチェーン内での送信は**アカウントを明示的に指定する必要がありません**――フレームワークはイベントディスパッチの入口で、イベントをトリガーしたアカウントの識別子を呼び出しコンテキストに注入し、`Send` / `Api` / `Request` チェーンで明示的に指定されていない場合は自動的にそのアカウントにバインドします（明示的な `Using()` が常に優先。タイマーなどイベントコンテキストのないシナリオではデフォルトアカウントを使用）。つまり上記の例の転送は「このイベントを受信したアカウント」から送信され、追加コードは不要です。
+> **多アカウント展開**: イベント処理のチェーン内での送信には、**明示的にアカウントを指定する必要はない**——フレームワークはイベント配信エントリポイントで、イベントをトリガーしたアカウント識別子を呼び出しコンテキストに注入し、`Send` / `Api` / `Request` チェーンで明示的に指定されていない場合、自動的にイベントをトリガーしたアカウントにバインドされる（明示的な `Using()` は常に優先；タイマーやイベントコンテキストのない場面ではデフォルトアカウントを使用）。つまり、上記の転送は「このイベントを受け取ったアカウント」から行われ、追加のコードは不要。
 
-#### クロスアカウント重複受信
+#### 複数アカウントでの重複受領
 
-マルチアカウントが同じグループにいる場合、同一の物理メッセージが複数のアカウント経由でそれぞれ 1 回ずつ受信されることがあります。フレームワークは `ErisPulse.framework.cross_account_policy` に従って処理します（デフォルトは `off` で関連付けを行いません）：
+複数のアカウントが同じグループにいる場合、同じ物理メッセージが複数のアカウントごとに1回ずつ受信される可能性がある。フレームワークは `ErisPulse.framework.cross_account_policy` で処理する（デフォルトは `off` で関連付けない）：
 
-- `mark`：後続のコピーは通常どおりディスパッチされますが、イベントのトップレベルに `multi_receipt` フィールドが注入されます（`{"event_id": 最初に受理されたイベントのid, "self_id": 最初に受理したアカウント}`）――モジュールはこのフィールドを読み取り、レスポンスをスキップするかどうかを自身で判断します
-- `drop`：コピーはディスパッチの入口で直接破棄され、モジュールはそれを感知しません
-- **at 指名の優遇**：mention ターゲットが自アカウントの ID（`self.user_id` / `self.account_id`）に一致するコピーは関連付けの対象外です（`multi_receipt` は注入されず、`drop` もされません）――@ されたアカウントのモジュール（`on_at_message` で駆動）は常に自身のイベントを受信できます
-- **セッションのアカウントバインド**：`ErisPulse.framework.session_accounts` により、セッションを唯一の所属アカウントに正確にバインドできます（バインドされたセッションは所属アカウントにのみディスパッチされ、他のアカウントのコピーは破棄されます。ポリシーとは独立して機能し、at 指名の優遇も同様に保持されます）
+- `mark`: 後続のコピーは通常配信されるが、イベントの最上層に `multi_receipt` フィールド（`{"event_id": 最初の受領イベントid, "self_id": 最初の受領アカウント}`）が注入される——モジュールはこのフィールドを読み取り、応答をスキップするかどうかを独自に決定
+- `drop`: コピーは配信エントリポイントで直接破棄され、モジュールは感覚しない
+- **@メンション優遇**: 送信先が本アカウントのアイデンティティ（`self.user_id` / `self.account_id`）に一致するコピーは関連付け対象外（`multi_receipt` に注入されず、`drop` されない）——@されたアカウントのモジュール（`on_at_message` 駆動）は常に自分のイベントを受け取ることができる
+- **セッションアカウントバインディング**: `ErisPulse.framework.session_accounts` はセッションを正確に1つの所属アカウントにバインディングできる（バインディングされたセッションは所属アカウントのみ配信され、他のアカウントのコピーは破棄される；独立して戦略が有効、@メンション優遇も同様に保持される）
 
-> 設定形式、プレフィックスキーの記法、3層重複排除の役割分担の詳細は[アダプターのコア概念](../adapters/core-concepts.md)と[設定ファイルの説明](../../user-guide/configuration.md)を参照してください。
+> 設定形式、接頭辞キーの書き方、3層の重複除去の役割分担については、[アダプターのコアコンセプト](../adapters/core-concepts.md) と [設定ファイルの説明](../../user-guide/configuration.md) を参照してください。
 
-### 返信待機機能
+### 返信待ち機能
 
-- `wait_reply(prompt=None, timeout=60.0, callback=None, validator=None, method="Text", pattern=None, regex=None)` - ユーザーの返信を待機
-  - `prompt`: プロンプトメッセージ。指定した場合はユーザーに送信されます
-  - `timeout`: 待機タイムアウト時間（秒）。デフォルトは 60 秒
-  - `callback`: コールバック関数。返信を受信した際に実行されます
-  - `validator`: 検証関数。返信が有効かどうかの検証に使用します
-  - `method`: プロンプトメッセージの送信メソッド。デフォルトは "Text"
-  - `pattern`: glob ワイルドカード（`*` / `?` / `[seq]`）。返信テキストは一致する必要があり、一致しない場合は待機を続けます
-  - `regex`: 正規表現。返信テキストは一致する必要があります（`pattern` と `regex` はどちらか一方）。一致しない場合は待機を続けます
-  - ユーザーの返信である Event オブジェクトを返し、タイムアウト時は None を返します
+- `wait_reply(prompt=None, timeout=60.0, callback=None, validator=None, method="Text", pattern=None, regex=None)` - ユーザーの返信を待つ
+  - `prompt`: プロンプトメッセージ、提供された場合ユーザーに送信される
+  - `timeout`: 待機のタイムアウト時間（秒）、デフォルトは60秒
+  - `callback`: 返信を受け取ったときに実行されるコールバック関数
+  - `validator`: 返信が有効かどうかを検証する関数
+  - `method`: プロンプトメッセージを送信する方法、デフォルトは "Text"、"Image"/"Markdown" など非テキスト形式もサポート
+  - `pattern`: glob 通配符（`*` / `?` / `[seq]`）、返信テキストが一致する必要があり、一致しない場合は待機を続ける
+  - `regex`: 正規表現、返信テキストが一致する必要がある（`pattern` と `regex` のどちらか一方を選択）、一致しない場合は待機を続ける
+  - ユーザーの返信の Event オブジェクトを返す、タイムアウト時は None を返す
 
-#### 対話メソッド
+#### インタラクティブメソッド
 
 - `confirm(prompt=None, timeout=60.0, yes_words=None, no_words=None, method="Text", hint=False)` - 確認対話
-  - `True`（確認）/ `False`（否定）/ `None`（タイムアウト）を返します
-  - 内蔵の中国語・英語確認ワードを自動認識し、ワードセットのカスタマイズも可能
-  - `method`: 送信メソッド。デフォルトは "Text"。"Image"/"Markdown" などの非テキスト方式でのプロンプト送信に対応
-  - `hint`: プロンプトの末尾に確認ワードのヒント（例："（はい/いいえ）"）を自動追加するか。デフォルトは False
+  - `True`（確認）/ `False`（否定）/ `None`（タイムアウト）を返す
+  - 内部的に中英確認語を自動認識し、独自の語集をカスタマイズ可能
+  - `method`: 送信方法、デフォルトは "Text"、"Image"/"Markdown" など非テキスト形式もサポート
+  - `hint`: プロンプトの末尾に自動的に確認語のヒント（例："（はい/いいえ）"）を追加するかどうか、デフォルトは False
 
 - `choose(prompt, options, timeout=60.0, method="Text", options_format="auto", merge_prompt=False, placeholder="{options}")` - 選択メニュー
-  - `options`: 選択肢テキストのリスト
-  - 選択肢のインデックス（0-based）を返し、タイムアウト時は `None` を返します
-  - `method`: 送信メソッド。デフォルトは "Text"。テキスト系メソッド (Text/Markdown/md/Html/h5) はデフォルトで選択肢を末尾に結合します
-  - `options_format`: 選択肢の形式（デフォルト: "auto"。method に応じて内蔵スタイルを自動選択）
-    - `"auto"`：Markdown→箇条書きリスト（`- 1.選択肢`）、Html→番号付きリスト（`<ol>`）、その他→プレーンテキストリスト
-    - `"list"`：1 行に 1 つ。例：``1. 選択肢A\n2. 選択肢B``
-    - `"inline"`：1 行で表示。例：``1.A | 2.B``
-    - `"md"`：Markdown 箇条書きリスト
-    - `"html"`：Html 番号付きリスト
-    - `callable`：カスタム関数。``list[str]`` を受け取り ``str`` を返します
-  - `merge_prompt`: 1 つのメッセージに強制統合して送信するか。デフォルトは False
-    - `False`（デフォルト）：テキスト系メソッドは自動統合。非テキストメソッドは prompt を送信してから Text で選択肢を送信
-    - `True`：method に関わらず 1 つのメッセージに統合し、ユーザー指定の method で送信
-  - `placeholder`: 選択肢挿入のプレースホルダー。デフォルトは `{options}`。prompt 内でこのマーカーが現れる位置が選択肢テキストに置き換えられ、空文字列に設定すると常に末尾に追加されます
+  - `options`: 選択肢のテキストリスト
+  - 選択肢のインデックス（0ベース）を返す、タイムアウト時は `None` を返す
+  - `method`: 送信方法、デフォルトは "Text"、テキスト系メソッド (Text/Markdown/md/Html/h5) はデフォルトで選択肢を末尾に結合
+  - `options_format`: 選択肢のフォーマット（デフォルト: "auto"、method に応じて自動選択）
+    - `"auto"`: Markdown→箇条書き（`- 1.選択肢`）、Html→順序付きリスト（`<ol>`）、その他→純粋なテキストリスト
+    - `"list"`: 各行1つずつ、例：``1. 選択肢A\n2. 選択肢B``
+    - `"inline"`: 1行に表示、例：``1.A | 2.B``
+    - `"md"`: Markdown 箇条書き
+    - `"html"`: Html 順序付きリスト
+    - `callable`: 自定義関数、``list[str]`` を受け取り ``str`` を返す
+  - `merge_prompt`: 強制的に1つのメッセージとして送信するかどうか、デフォルトは False
+    - `False`（デフォルト）: テキスト系メソッドは自動的に結合；非テキスト系メソッドはまず prompt を送信し、次に Text の選択肢を送信
+    - `True`: どんな method でも1つのメッセージに結合し、ユーザーが指定した method で送信
+  - `placeholder`: 選択肢を挿入するプレースホルダ、デフォルトは `{options}`；prompt にこのマーカーが含まれる位置に選択肢テキストを置換し、空文字列に設定すると常に末尾に追加
 
 - `collect(fields, timeout_per_field=60.0)` - フォーム収集
-  - `fields`: フィールドのリスト。各項目は `key`、`prompt`、オプションの `validator`、オプションの `method` を含みます
-  - `{key: value}` の辞書を返し、いずれかのフィールドがタイムアウトすると `None` を返します
-  - 各 field は `method` キーで送信メソッドを指定できます。例：画像の収集には `{"key": "avatar", "prompt": "アイコンを送信してください", "method": "Image"}` を使用します
-  - 各 field にはオプションで `options` キー（リスト）を指定でき、指定するとそのフィールドは選択式の質問になります（choose のロジックを自動呼び出し）
-  - 各 field にはオプションで `options_format`、`merge_prompt`、`placeholder` キーを指定でき、選択肢の形式、メッセージ統合の動作、プレースホルダーを制御できます
+  - `fields`: フィールドのリスト、各項目には `key`、`prompt`、オプションの `validator`、オプションの `method` が含まれる
+  - `{key: value}` の辞書を返す、いずれかのフィールドがタイムアウトした場合は `None` を返す
+  - 各 field は `method` キーで送信方法を指定可能、例：画像を収集する場合 `{"key": "avatar", "prompt": "プロフィール画像を送信してください", "method": "Image"}`
+  - 各 field はオプションの `options` キー（リスト）を提供し、該当するフィールドは選択式（自動的に choose ロジックを呼び出す）
+  - 各 field はオプションの `options_format`、`merge_prompt`、`placeholder` キーを制御し、選択肢のフォーマット、メッセージの結合動作、プレースホルダを制御
 
-- `wait_for(event_type="message", condition=None, timeout=60.0)` - 任意のイベントを待機
-  - `condition`: フィルタ関数。`True` を返した場合にマッチします
-  - マッチした Event オブジェクトを返し、タイムアウト時は `None` を返します
+- `wait_for(event_type="message", condition=None, timeout=60.0)` - 任意のイベントを待つ
+  - `condition`: フィルタリング関数、`True` を返した場合に一致
+  - 一致する Event オブジェクトを返す、タイムアウト時は `None` を返す
 
-- `conversation(timeout=60.0)` - マルチターン対話コンテキストを作成
-  - `Conversation` オブジェクトを返します。`say()`/`wait()`/`confirm()`/`choose()`/`collect()`/`stop()` に対応
-  - `is_active` 属性は対話がアクティブかどうかを示します
+- `conversation(timeout=60.0)` - マルチホップ対話コンテキストを作成
+  - `Conversation` オブジェクトを返し、`say()`/`wait()`/`confirm()`/`choose()`/`collect()`/`stop()` をサポート
+  - `is_active` 属性は対話がアクティブかどうかを示す
 
-#### 対話メソッドの使用例
+#### インタラクティブメソッドの例
 
 **confirm() - 確認対話：**
 
@@ -376,18 +377,18 @@ from ErisPulse.Core.Event import Event
 async def delete_handler(event: Event):
     if await event.confirm("すべてのデータを削除してもよろしいですか？"):
         sdk.storage.delete("all_data")
-        await event.reply("データを削除しました")
+        await event.reply("データが削除されました")
     else:
         await event.reply("キャンセルしました")
 ```
 
-**confirm() - ヒントワード付き：**
+**confirm() - プロンプト付き：**
 
 ```python
-# hint=True を指定するとプロンプトの末尾に "（はい/いいえ）" が追加されます
-if await event.confirm("続行しますか？", hint=True):
+# hint=True はプロンプトの末尾に "（はい/いいえ）" を追加
+if await event.confirm("続行してもよろしいですか？", hint=True):
     await event.reply("続行しました")
-# ユーザーに表示される内容：続行しますか？（はい/いいえ）
+# ユーザーが見るのは：続行してもよろしいですか？（はい/いいえ）
 ```
 
 **choose() - 選択メニュー：**
@@ -399,51 +400,51 @@ async def color_handler(event: Event):
     choice = await event.choose("色を選択してください：", ["赤", "緑", "青"])
     if choice is not None:
         colors = ["赤", "緑", "青"]
-        await event.reply(f"選択した色：{colors[choice]}")
+        await event.reply(f"選択しました：{colors[choice]}")
 ```
 
-**choose() - 選択肢のフォーマットとメッセージ統合：**
+**choose() - 選択肢のフォーマットとメッセージの結合：**
 
 ```python
-# inline 形式：選択肢を同じ行に表示
+# inline 形式：選択肢を1行に表示
 choice = await event.choose("選択してください：", ["A", "B", "C"], options_format="inline")
 # 出力：1.A | 2.B | 3.C
 
-# カスタム形式
+# 自定義フォーマット
 choice = await event.choose("選択してください：", ["猫", "犬"],
     options_format=lambda opts: " / ".join(opts))
 # 出力：猫 / 犬
 
 # options_format="auto"（デフォルト）：method に応じて内蔵スタイルを自動選択
-# Markdown → 箇条書きリスト
+# Markdown → 箇条書き
 choice = await event.choose(
     "## 選択してください", ["猫", "犬"],
-    method="Markdown",  # auto は md リストとして自動認識
+    method="Markdown",  # auto は md リストを自動識別
 )
 # 出力：
 # ## 選択してください
 # - 1. 猫
 # - 2. 犬
 
-# Html → 番号付きリスト
+# Html → 順序付きリスト
 choice = await event.choose(
     "<h2>選択してください</h2>", ["猫", "犬"],
-    method="Html", merge_prompt=True,  # auto は html リストとして自動認識
+    method="Html", merge_prompt=True,  # auto は html リストを自動識別
 )
 # 出力：
 # <h2>選択してください</h2>
 # <ol><li>1. 猫</li><li>2. 犬</li></ol>
 
-# 統合モード + プレースホルダー
+# 合併モード + プレースホルダ
 choice = await event.choose(
-    "## 選択してください\n{options}\n番号で返信してください",
+    "## 選択してください\n{options}\n番号を返信してください",
     ["猫", "犬"],
     method="Markdown", merge_prompt=True,
 )
 
-# カスタムプレースホルダー
+# 自定義プレースホルダ
 choice = await event.choose(
-    "選択: [choices]",
+    "選択してください: [choices]",
     ["猫", "犬"],
     placeholder="[choices]",
 )
@@ -461,10 +462,10 @@ async def register_handler(event: Event):
          "validator": lambda e: e.get_text().isdigit()},
     ])
     if data:
-        await event.reply(f"登録成功！{data['name']}さん、{data['age']}歳")
+        await event.reply(f"登録が完了しました！{data['name']}、{data['age']}歳")
 ```
 
-**Text 以外のメソッドでの reply：**
+**非 Text メソッドの reply：**
 
 ```python
 await event.reply("http://example.com/img.jpg", method="Image")
@@ -475,27 +476,27 @@ segments = MessageBuilder.text("この画像を見てください：").image("ht
 await event.reply_ob12(segments)
 ```
 
-> Conversation によるマルチターン対話の完全な使い方は [Conversation マルチターン対話](../../advanced/conversation.md) を参照してください。
+> 完全な Conversation マルチホップ対話の使い方は [Conversation マルチホップ対話](../../advanced/conversation.md) を参照してください。
 
 ### コマンド情報
 
-#### コマンド基本
+#### コマンドの基礎
 - `get_command_name()` - コマンド名を取得
 - `get_command_args()` - コマンド引数のリストを取得
-- `get_command_raw()` - コマンドの生テキストを取得
-- `get_command_info()` - 完全なコマンド情報辞書を取得
+- `get_command_raw()` - コマンドの元のテキストを取得
+- `get_command_info()` - 完全なコマンド情報の辞書を取得
 - `is_command()` - コマンドかどうか
 
-### 生データ
+### 元データ
 
-- `get_raw()` - プラットフォームの生イベントデータを取得
-- `get_raw_type()` - プラットフォームの生イベントタイプを取得
+- `get_raw()` - プラットフォームの元のイベントデータを取得
+- `get_raw_type()` - プラットフォームの元のイベントタイプを取得
 
 ### プラットフォーム拡張メソッド
 
-アダプターは Event ラッパークラスにプラットフォーム固有のメソッドを登録できます。メソッドは対応するプラットフォームの Event インスタンスでのみ利用可能で、他のプラットフォームからアクセスすると `AttributeError` が送出されます。
+アダプターは Eventラッパークラスにプラットフォーム固有のメソッドを登録できる。メソッドは対応するプラットフォームの Event インスタンスでのみ利用可能で、他のプラットフォームでアクセスすると `AttributeError` がスローされる。
 
-プラットフォームメソッドは `Event.__getattribute__` を通じて内蔵メソッドより優先して機能するため、`confirm`、`choose`、`collect`、`wait_reply` などの内蔵対話メソッドをオーバーライドし、プラットフォーム独自の実装（ボタン、カードなど）を提供できます。内蔵実装は `_builtin_*` 関数としてエクスポートされ、オーバーライド側から呼び出せます。
+プラットフォームメソッドは `Event.__getattribute__` によって、組み込みメソッドよりも優先的に有効になるため、`confirm`、`choose`、`collect`、`wait_reply` などの組み込みインタラクティブメソッドを覆い、プラットフォームの特色実装（例：ボタン、カードなど）を提供できる。組み込み実装は覆い方用に `_builtin_*` 関数としてエクスポートされている。
 
 ```python
 # メールイベント - メールメソッドのみ
@@ -508,12 +509,12 @@ event = Event({"platform": "telegram", "telegram_raw": {"chat": {"type": "privat
 event.get_chat_type()    # ✅ "private" を返す
 event.get_subject()      # ❌ AttributeError
 
-# 内蔵メソッドは常に利用可能
+# 組み込みメソッドは常に利用可能
 event.get_text()         # ✅ どのプラットフォームでも
 event.reply("hi")        # ✅ どのプラットフォームでも
 ```
 
-### 登録済みメソッドの照会
+### 登録されたメソッドの照会
 
 ```python
 from ErisPulse.Core.Event import get_platform_event_methods
@@ -525,28 +526,28 @@ methods = get_platform_event_methods("email")
 ### `hasattr` と `dir` のサポート
 
 ```python
-hasattr(event, "get_subject")   # platform="email" の場合のみ True を返す
+hasattr(event, "get_subject")   # platform="email" のみで True を返す
 "get_subject" in dir(event)     # 同上
 ```
 
-### クロスプラットフォーム拡張（ワイルドカード）
+### 跨プラットフォーム拡張（ワイルドカード）
 
-`register_event_method` と `register_event_mixin` は `"*"` をプラットフォーム名として渡すことに対応しており、登録されたメソッドは**すべてのプラットフォーム**の Event インスタンスで利用可能になります。AI 対話、コンテキスト管理など、クロスプラットフォームでの再利用が必要な機能に適しています。
+`register_event_method` と `register_event_mixin` は `"*"` をプラットフォーム名として渡すことで、登録されたメソッドを**すべてのプラットフォーム**の Event インスタンスで利用可能にする。AI対話、コンテキスト管理など、跨プラットフォームで再利用可能な機能に適している。
 
 ```python
 from ErisPulse.Core.Event.wrapper import register_event_method
 
 @register_event_method("*")
 async def ai_chat(self, prompt: str):
-    # self は Event インスタンスで、イベントデータと内蔵メソッドにアクセス可能
+    # self は Event インスタンス、イベントデータや組み込みメソッドにアクセス可能
     await self.reply(f"AI: {prompt}")
 ```
 
-登録後、どのプラットフォームのイベントハンドラーからでも `event.ai_chat(...)` を呼び出せます。
+登録後、どのプラットフォームのイベントハンドラでも `event.ai_chat(...)` を呼び出すことができる。
 
-メソッド解決の優先順位（高い順）：プラットフォーム固有メソッド → ワイルドカードメソッド → 内蔵メソッド → 辞書キーアクセス。
+メソッドの優先順位（高い順）：プラットフォーム固有のメソッド → ワイルドカードメソッド → 組み込みメソッド → 辞書キーのアクセス。
 
-> アダプター開発者が拡張メソッドを登録する方法については [イベントシステム API - クロスプラットフォーム拡張](../../api-reference/event-system.md#クロスプラットフォーム拡張ワイルドカード) を参照してください。
+> アダプター開発者が拡張メソッドを登録する方法については、[イベントシステム API - 跨プラットフォーム拡張（ワイルドカード）](../../api-reference/event-system.md#跨プラatform拡張ワイルドカード) を参照してください。
 
 ## 関連ドキュメント
 

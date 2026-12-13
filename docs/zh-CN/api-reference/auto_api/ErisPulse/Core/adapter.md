@@ -701,9 +701,10 @@ at 点名优待判定：mention 目标命中本账户身份（user_id / account_
 **内部方法**
 读取会话账户绑定（``ErisPulse.framework.session_accounts``）
 
-绑定结构 ``{"平台名": {"会话ID": "账户标识"}}``，账户标识为 bot_id
-（account_id 优先 / user_id 口径，与事件侧 :func:`scope.bot_id_from_event`
-同源）。实时读配置（热更新生效）；未配置或会话未绑定返回空串。
+绑定结构 ``{"平台名": {"会话ID": "账户标识"}}``，账户标识为 Bot 用户 ID
+或账户名（归属判定按 ``self.user_id`` / ``self.account_id`` 双口径
+任一命中，见 :meth:`_cross_receipt_check`）。实时读配置（热更新生效）；
+未配置或会话未绑定返回空串。
 
 - **platform**: 平台名
 - **data**: 事件数据

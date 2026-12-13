@@ -3,7 +3,7 @@
 > [!NOTE]
 > **L1 核心必讀**——首頁「閱讀路徑」中的五篇核心文件之一，模組開發必備。
 
-處理器中的 `event` 參數之所以能直接 `.get_text()` / `.reply()` / `.wait_reply()`，靠的就是 Event 包裝類。本篇是它的完整方法清單——寫事件處理器時按需查閱，方法簽名與行為都以這裡為準。
+處理器裡的 `event` 參數之所以能直接 `.get_text()` / `.reply()` / `.wait_reply()`，靠的就是 Event 包裝類。本篇是它的完整方法清單——寫事件處理器時按需查閱，方法簽名與行為都以這裡為準。
 
 ## 為 event 參數添加類型註解
 
@@ -24,7 +24,7 @@ async def handler(event: Event):
 
 ## 核心特性
 
-- **完全兼容字典**：Event 繼承自 dict
+- **完全相容字典**：Event 繼承自 dict
 - **便捷方法**：提供大量便捷方法
 - **點式存取**：支援使用點號存取事件欄位
 - **向後相容**：所有方法都是可選的
@@ -108,7 +108,7 @@ await event.send_chain.At(event.user_id).Text("內容")     # 鏈式修飾 + 發
 > 本節能力需要 ErisPulse **2.8.0+**。
 
 ```python
-# 會話定時提醒：5 分鐘無回覆則提醒，用戶回覆後自動取消
+# 會話定時提醒：5 分鐘無回覆則提醒，使用者回覆後自動取消
 reminder = event.remind(300, "還在嗎？不想聊了回覆「退出」")
 reminder.cancel()  # 也可手動取消
 
@@ -173,7 +173,8 @@ async def friend_add_handler(event: Event):
 #### 機器人資訊
 - `get_self_platform()` - 獲取機器人平台名稱
 - `get_self_user_id()` - 獲取機器人用戶ID
-- `get_self_account_id()` - 獲取機器人帳號ID（多Bot模式）
+- `get_self_bot_id()` - 獲入站 Bot 標識（作用域 / 身份 / 記錄口徑：`self.user_id` 优先，缺失時回退 `self.account_id`）
+- `get_self_account_id()` - 獲取機器人帳戶ID（出站路由口徑：`self.account_id` 优先，`get_file` / `Using` 等出站調用据此綁定帳戶）
 - `get_self_info()` - 獲取機器人完整資訊字典
 
 #### 會話標識
@@ -197,7 +198,7 @@ async def friend_add_handler(event: Event):
 - `get_group_id()` - 獲取群組ID（群聊消息）
 - `get_channel_id()` - 獲取頻道ID（頻道消息）
 - `get_guild_id()` - 獲取伺服器ID（伺服器消息）
-- `get_thread_id()` - 獵取話題/子頻道ID（話題消息）
+- `get_thread_id()` - 獲取話題/子頻道ID（話題消息）
 
 #### @消息相關
 - `has_mention()` - 是否包含@機器人
@@ -249,7 +250,7 @@ async def handle_friend(event):
     else:
         result = await event.reject()     # 拒絕
     if result.get("status") != "ok":
-        # 標準回應格式，失敗時 message 說明原因（如 34001 請求已過期）
+        # 標準響應格式，失敗時 message 說明原因（如 34001 請求已過期）
         pass
 
 @request.on_group_request()               # 群申請 / 群邀請
@@ -257,7 +258,7 @@ async def handle_group(event):
     await event.approve()
 ```
 
-> 審批動作經適配器 `Request` DSL 執行；回應值、錯誤碼與適配器實現要求見
+> 審批動作經適配器 `Request` DSL 執行；返回值、錯誤碼與適配器實現要求見
 > [請求操作規範](../../standards/request-action-spec.md)。通用註冊器
 > `request.on_request()`（不區分類型）同樣可用。
 
@@ -281,7 +282,7 @@ async def handle_group(event):
   - `at_users`: @用戶列表，如 `["user1", "user2"]`
   - `reply_to`: 手動指定回覆的消息 ID
   - `at_all`: 是否@全體成員
-  - `**kwargs`: 預留參數（如 Mention 方法的 user_id）
+  - `**kwargs`: 額外參數（如 Mention 方法的 user_id）
 
 - `reply_ob12(message)` - 使用 OneBot12 消息段回覆
   - `message`: OneBot12 消息段列表或字典，可配合 MessageBuilder 構建
@@ -301,30 +302,30 @@ target_id = event.get_group_id()  # 或指定其他群組ID
 await adapter.Send.To("group", target_id).Text(event.get_text())
 ```
 
-> **多帳號部署**：處理事件的鏈路內發送**無需顯式指定帳號**——框架在事件分發入口把觸發事件的帳號標識注入呼叫上下文，`Send` / `Api` / `Request` 鏈路未顯式指定時自動綁定觸發事件的帳號（顯式 `Using()` 永遠優先；定時器等無事件上下文場景走預設帳號）。即上例轉發會從「收到這條事件的帳號」發出，無需額外程式碼。
+> **多帳戶部署**：處理事件的鏈路內發送**無需顯式指定帳戶**——框架在事件分發入口把觸發事件的帳戶標識注入呼叫上下文，`Send` / `Api` / `Request` 鏈路未顯式指定時自動綁定觸發事件的帳戶（顯式 `Using()` 永遠優先；定時器等無事件上下文場景走預設帳戶）。即上例轉發會從「收到這條事件的帳戶」發出，無需額外程式碼。
 
-#### 跨帳號重複受理
+#### 跨帳戶重複受理
 
-多帳號同群時，同一物理訊息可能經多個帳號各收到一遍。框架按 `ErisPulse.framework.cross_account_policy` 處理（預設 `off` 不關聯）：
+多帳戶同群時，同一物理消息可能經多個帳戶各收到一遍。框架按 `ErisPulse.framework.cross_account_policy` 處理（預設 `off` 不關聯）：
 
-- `mark`：後續副本照常分發，但事件頂層注入 `multi_receipt` 字段（`{"event_id": 首個受理事件id, "self_id": 首個受理帳號}`）——模組讀取該字段自行裁決是否跳過回應
+- `mark`：後續副本照常分發，但事件頂層注入 `multi_receipt` 字段（`{"event_id": 首個受理事件id, "self_id": 首個受理帳戶}`）——模組讀取該字段自行裁決是否跳過回應
 - `drop`：副本在分發入口直接丟棄，模組無感
-- **at 點名優待**：mention 目標命中本帳號身份（`self.user_id` / `self.account_id`）的副本不參與關聯（不注入 `multi_receipt`、不被 `drop`）——被 @ 的帳號模組（`on_at_message` 驅動）始終能收到自己的事件
-- **會話帳號綁定**：`ErisPulse.framework.session_accounts` 可把會話精確綁定到唯一歸屬帳號（綁定會話僅歸屬帳號分發，其他帳號副本丟棄；獨立於策略生效，at 點名優待同樣保留）
+- **at 點名優待**：mention 目標命中本帳戶身份（`self.user_id` / `self.account_id`）的副本不參與關聯（不注入 `multi_receipt`、不被 `drop`）——被 @ 的帳戶模組（`on_at_message` 驅動）始終能收到自己的事件
+- **會話帳戶綁定**：`ErisPulse.framework.session_accounts` 可把會話精確綁定到唯一歸屬帳戶（綁定會話僅歸屬帳戶分發，其他帳戶副本丟棄；獨立於策略生效，at 點名優待同樣保留）
 
 > 配置格式、前綴鍵寫法與三層去重分工詳見[適配器核心概念](../adapters/core-concepts.md)與[配置文件說明](../../user-guide/configuration.md)。
 
 ### 等待回覆功能
 
-- `wait_reply(prompt=None, timeout=60.0, callback=None, validator=None, method="Text", pattern=None, regex=None)` - 等待用戶回覆
-  - `prompt`: 提示訊息，如果提供會發送給用戶
+- `wait_reply(prompt=None, timeout=60.0, callback=None, validator=None, method="Text", pattern=None, regex=None)` - 等待使用者回覆
+  - `prompt`: 提示訊息，如果提供會發送給使用者
   - `timeout`: 等待超時時間（秒），預設60秒
   - `callback`: 回調函數，當收到回覆時執行
   - `validator`: 驗證函數，用於驗證回覆是否有效
   - `method`: 發送提示訊息的方法，預設 "Text"
   - `pattern`: glob 通配符（`*` / `?` / `[seq]`），回覆文本必須匹配，不匹配則繼續等待
   - `regex`: 正則表達式，回覆文本必須匹配（`pattern` 與 `regex` 二選一），不匹配則繼續等待
-  - 回傳用戶回覆的 Event 對象，超時回傳 None
+  - 回傳使用者回覆的 Event 對象，超時回傳 None
 
 #### 互動方法
 
@@ -334,7 +335,7 @@ await adapter.Send.To("group", target_id).Text(event.get_text())
   - `method`: 發送方法，預設 "Text"；支援 "Image"/"Markdown" 等非文字方式發送提示
   - `hint`: 是否在提示末尾自動追加確認詞提示（如 "（是/否）"），預設 False
 
-- `choose(prompt, options, timeout=60.0, method="Text", options_format="auto", merge_prompt=False, placeholder="{options}")` - 選擇選單
+- `choose(prompt, options, timeout=60.0, method="Text", options_format="auto", merge_prompt=False, placeholder="{options}")` - 選擇菜單
   - `options`: 選項文本列表
   - 回傳選項索引（0-based），超時回傳 `None`
   - `method`: 發送方法，預設 "Text"；文字類方法 (Text/Markdown/md/Html/h5) 預設合併選項到末尾
@@ -347,19 +348,19 @@ await adapter.Send.To("group", target_id).Text(event.get_text())
     - `callable`：自訂函數，接收 ``list[str]`` 回傳 ``str``
   - `merge_prompt`: 是否強制合併為一條訊息發送，預設 False
     - `False`（預設）：文字類方法自動合併；非文字方法先發 prompt 再發 Text 選項
-    - `True`：無論什麼 method 都合併為一條訊息，用用戶指定的 method 發送
-  - `placeholder`: 選項插入佔位符，預設 `{options}`；prompt 中出現該標記的位置替換為選項文本，設為空字串則始終追加到末尾
+    - `True`：無論什麼 method 都合併為一條訊息，用使用者指定的 method 發送
+  - `placeholder`: 選項插入占位符，預設 `{options}`；prompt 中出現該標記的位置替換為選項文本，設為空字串則始終追加到末尾
 
 - `collect(fields, timeout_per_field=60.0)` - 表單收集
-  - `fields`: 字段列表，每項包含 `key`、`prompt`、可選 `validator`、可選 `method`
-  - 回傳 `{key: value}` 字典，任一字段超時回傳 `None`
+  - `fields`: 欄位列表，每項包含 `key`、`prompt`、可選 `validator`、可選 `method`
+  - 回傳 `{key: value}` 字典，任一欄位超時回傳 `None`
   - 每個 field 支援 `method` 鍵指定發送方法，例如收集圖片時用 `{"key": "avatar", "prompt": "請發送頭像", "method": "Image"}`
-  - 每個 field 可選 `options` 鍵（列表），提供時該字段變為選擇題（自動調用 choose 逻辑）
-  - 每個 field 可選 `options_format`、`merge_prompt`、`placeholder` 鍵，控制選項格式、訊息合併行為和佔位符
+  - 每個 field 可選 `options` 鍵（列表），提供時該欄位變為選擇題（自動調用 choose 逻辑）
+  - 每個 field 可選 `options_format`、`merge_prompt`、`placeholder` 鍵，控制選項格式、訊息合併行為和占位符
 
 - `wait_for(event_type="message", condition=None, timeout=60.0)` - 等待任意事件
   - `condition`: 過濾函數，回傳 `True` 時匹配
-  - 回傳匹配的 Event 對象，超時回傳 `None`
+  - 回傳匹配的 Event 對象，超時回傳 None
 
 - `conversation(timeout=60.0)` - 創建多輪對話上下文
   - 回傳 `Conversation` 對象，支援 `say()`/`wait()`/`confirm()`/`choose()`/`collect()`/`stop()`
@@ -371,11 +372,11 @@ await adapter.Send.To("group", target_id).Text(event.get_text())
 
 ```python
 from ErisPulse.Core.Event import Event
-@command("delete", help="刪除數據")
+@command("delete", help="刪除資料")
 async def delete_handler(event: Event):
-    if await event.confirm("確定要刪除所有數據嗎？"):
+    if await event.confirm("確定要刪除所有資料嗎？"):
         sdk.storage.delete("all_data")
-        await event.reply("數據已刪除")
+        await event.reply("資料已刪除")
     else:
         await event.reply("已取消")
 ```
@@ -389,7 +390,7 @@ if await event.confirm("確定繼續？", hint=True):
 # 用戶看到：確定繼續？（是/否）
 ```
 
-**choose() - 選擇選單：**
+**choose() - 選擇菜單：**
 
 ```python
 from ErisPulse.Core.Event import Event
@@ -433,14 +434,14 @@ choice = await event.choose(
 # <h2>請選擇</h2>
 # <ol><li>1. 貓</li><li>2. 狗</li></ol>
 
-# 合併模式 + 佔位符
+# 合併模式 + 占位符
 choice = await event.choose(
     "## 請選擇\n{options}\n請回覆編號",
     ["貓", "狗"],
     method="Markdown", merge_prompt=True,
 )
 
-# 自訂佔位符
+# 自訂占位符
 choice = await event.choose(
     "請選擇: [choices]",
     ["貓", "狗"],
@@ -494,17 +495,17 @@ await event.reply_ob12(segments)
 
 適配器可以為 Event 包裝類註冊平台專有方法。方法僅在對應平台的 Event 實例上可用，其他平台存取時拋出 `AttributeError`。
 
-平台方法透過 `Event.__getattribute__` 優先於內建方法生效，因此可以覆寫 `confirm`、`choose`、`collect`、`wait_reply` 等內建互動方法，提供平台特色實作（如按鈕、卡片等）。內建實作為 `_builtin_*` 函數導出供覆寫方調用。
+平台方法透過 `Event.__getattribute__` 优先於內建方法生效，因此可以覆寫 `confirm`、`choose`、`collect`、`wait_reply` 等內建互動方法，提供平台特色實現（如按鈕、卡片等）。內建實現作為 `_builtin_*` 函數導出供覆寫方調用。
 
 ```python
 # 郵件事件 - 只有郵件方法
 event = Event({"platform": "email", "email_raw": {"subject": "Hello"}})
-event.get_subject()      # ✅ 回傳 "Hello"
+event.get_subject()      # ✅ 返回 "Hello"
 event.get_chat_type()    # ❌ AttributeError
 
 # Telegram 事件 - 只有 Telegram 方法
 event = Event({"platform": "telegram", "telegram_raw": {"chat": {"type": "private"}}})
-event.get_chat_type()    # ✅ 回傳 "private"
+event.get_chat_type()    # ✅ 返回 "private"
 event.get_subject()      # ❌ AttributeError
 
 # 內建方法始終可用
