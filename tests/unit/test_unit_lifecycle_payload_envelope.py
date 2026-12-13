@@ -30,8 +30,11 @@ class TestReceivePayloadEnvelope:
 class TestRecordsConsumeDataKey:
     def _prepare(self):
         rm = RecordsManager()
-        rm.enabled = True
-        rm._config = lambda: {"events": True, "meta_events": False}  # type: ignore[method-assign]
+        rm._config = lambda: {  # type: ignore[method-assign]
+            "enabled": True,
+            "events": True,
+            "meta_events": False,
+        }
         captured: list[dict] = []
         rm.record = lambda *a, **kw: captured.append(kw)  # type: ignore[method-assign]
         return rm, captured
