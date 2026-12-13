@@ -6,9 +6,9 @@ YunhuAdapter 是基于云湖协议构建的适配器，整合了所有云湖功�
 
 ## 文档信息
 
-- 对应模块版本: 4.6.2
+- 对应模块版本: 4.7.0
 - 维护者: ErisPulse
-- 最后更新: 2026-11-10
+- 最后更新: 2026-12-13
 
 ## 基本信息
 
@@ -57,6 +57,20 @@ async def handle_button(event):
 ```
 
 > 完整标准说明见 [跨平台交互组件标准](../standards/standardization-guide.md)。
+
+## v4.7.0 官方开放 API 升级
+
+本版本对齐云湖官方文档 v2 的服务端 API 与事件字段：
+
+- **官方群组查询**：`get_group_list`（GET /bot/groups）、`get_group_member_list` / `get_group_member_info`（GET /group/members，需群主/管理员开启成员列表授权）
+- **机器人信息官方化**：`get_self_info` 使用 GET /bot/info（含停用/封禁状态）；启动 bot_id 获取改用官方接口，空群探测仅作兜底
+- **群信息官方化**：`get_group_info` 使用 GET /group/info，返回权限（allowEditGroupInfo 等）、消息类型限制与封禁状态
+- **@ 通知**：群消息发送写入 `content.at` 用户 ID 列表（被 @ 用户会收到通知）
+- **按钮规范**：标准化按钮行输出 `text` / `actionType`（1 跳转、2 复制、3 点击汇报）；原生 `{text, actionType}` 结构原样透传
+- **内容类型**：新增文章 `yunhu_post`、音视频通话 `yunhu_live` 与未知类型降级段 `yunhu_content`
+- **错误码**：平台 1002 → 10003；1003/1004/1005/1007 → 34100（message 透传）
+- **媒体限制**：上传图片上限 10MB、视频/文件上限 20MB；禁言时长仅接受 0/600/3600/21600/43200/-1
+- **未识别事件**：改为 `notice` + `detail_type="yunhu.unrecognized_event"`（不再产出 `type="unknown"`）
 
 ## 标准化对齐（4.6.2）
 
@@ -326,10 +340,14 @@ await yunhu.Send.To("group", group_id).Reply(msg_id).Raw_ob12(ob12_msg)
 from ErisPulse.Core import adapter
 yunhu = adapter.get("yunhu")
 
-# 信息查询（通过公开 Web API，无需鉴权）
-result = await yunhu.Api.get_self_info()              # 机器人自身信息
-result = await yunhu.Api.get_user_info("7058262")     # 任意用户信息
-result = await yunhu.Api.get_group_info("635409929")  # 群信息
+# 信息查询（get_self_info/get_group_info/get_group_list 等走官方开放 API；get_user_info 走公开 Web API）
+result = await yunhu.Api.get_self_info()              # 机器人自身信息（含封禁状态）
+result = await yunhu.Api.get_user_info("7058262")     # 任意用户信息（公开 Web API）
+result = await yunhu.Api.get_group_info("635409929")  # 群信息（含机器人权限）
+result = await yunhu.Api.get_group_list()             # 机器人所在群列表
+result = await yunhu.Api.get_group_member_list("635409929")  # 群成员（需授权）
+result = await yunhu.Api.get_status()                 # 运行状态
+result = await yunhu.Api.get_version()                # 版本信息
 
 # 文件操作
 result = await yunhu.Api.upload_file(type="path", name="a.png", path="./a.png")
@@ -346,12 +364,29 @@ info = await yunhu.Api.Using("bot1").get_self_info()
 
 | 方法 | 说明 | 数据来源 |
 |------|------|---------|
-| `get_self_info()` | 机器人自身信息 | 公开 Web API（bot-info） |
+| `get_self_info()` | 机器人自身信息 | 官方开放 API（GET /bot/info；失败回退公开 Web API） |
 | `get_user_info(user_id)` | 用户信息（任意用户可查） | 公开 Web API（user/homepage） |
-| `get_group_info(group_id)` | 群信息 | 公开 Web API（group-info） |
-| `upload_file(*, type, name, ...)` | 上传文件（自动判定 image/video/file） | Bot 开放 API |
-| `get_file(file_id)` | 获取文件（file_id 即 URL，自动携带 Referer 下载并返回 base64） | 代理下载 |
+| `get_group_info(group_id)` | 群信息（资料/权限/封禁/消息类型限制） | 官方开放 API（GET /group/info） |
+| `get_group_list(page=1, size=20)` | 机器人所在群列表 | 官方开放 API（GET /bot/groups） |
+| `get_group_member_list(group_id, page=1, size=100)` | 群成员列表（需成员列表授权） | 官方开放 API（GET /group/members） |
+| `get_group_member_info(group_id, user_id)` | 单个群成员信息（分页扫描匹配） | 官方开放 API（GET /group/members） |
+| `upload_file(*, type, name, ...)` | 上传文件（image/video/file，图片 10MB、视频/文件 20MB 上限）；`call_api("upload_file", ...)` 同路由 | Bot 开放 API |
+| `get_file(file_id)` | 获取文件（file_id 即 URL，自动携带 Referer 下载并返回 base64）；`call_api("get_file", ...)` 同路由 | 代理下载 |
 | `delete_message(message_id, *, chat_id, chat_type)` | 撤回消息 | Bot 开放 API（/bot/recall） |
+| `get_status()` | 运行状态（本地应答） | 适配器本地 |
+| `get_version()` | 版本信息（本地应答） | 适配器本地 |
+| `get_supported_actions()` | 支持的动作名列表（本地应答，不依赖账户与网络）；`call_api("get_supported_actions")` 同 | 适配器本地 |
+
+#### 动作声明（get_supported_actions）
+
+data 为排序动作名数组，仅列适配器侧有本地实现的标准动作：
+
+`delete_message` / `get_file` / `get_group_info` / `get_group_list` / `get_group_member_info` / `get_group_member_list` / `get_self_info` / `get_status` / `get_supported_actions` / `get_user_info` / `get_version` / `upload_file`
+
+- `delete_message` 需额外 `chat_id` + `chat_type`（缺省返回 10003）；`upload_file` 自动判定 image/video/file 类别
+- 未实现的标准动作（见下节）在账户解析与网络之前本地返回 10002，不列入声明
+- 平台端点（如 `/bot/send`）与 `yunhu.*` 扩展动作透传开放 API，不列入声明
+- `send_message` 经 Send DSL 发送，不在 call_api 动作声明内；`call_api("send_message")` 直调返回 10002
 
 #### 媒体消息与防盗链（4.6.3）
 
@@ -366,14 +401,17 @@ img = await bot.call_api("get_file", file_id=seg["data"]["url"])
 raw_bytes = base64.b64decode(img["data"]["base64"])
 ```
 
-> **注意**：`get_self_info` / `get_user_info` / `get_group_info` 通过**非官方公开 Web API**（chat-web-go.jwzhd.com）实现，这些接口无需鉴权但非官方文档、可能随平台更新变动；失败时返回标准错误响应。
+> **注意**：`get_user_info` 通过**非官方公开 Web API**（chat-web-go.jwzhd.com）实现；`get_self_info` / `get_group_info` 已切换到官方开放 API；`get_self_info` 失败时回退公开 Web API。失败统一返回标准错误响应。
 
 ### 不支持的标准动作
 
 以下标准动作云湖无对应 API，调用时返回 `retcode=10002`（不支持的操作）：
 - `get_friend_list`（Bot 开放 API 的"机器人用户列表"尚在待上线状态）
-- `get_group_list` / `get_group_member_info` / `get_group_member_list`
 - `set_group_name` / `leave_group`
+- 频道（Guild）体系动作：`get_guild_info` / `get_guild_list` / `set_guild_name` / `get_guild_member_info` / `get_guild_member_list` / `leave_guild` / `get_channel_info` / `get_channel_list` / `set_channel_name` / `get_channel_member_info` / `get_channel_member_list` / `leave_channel`
+- 元动作 `get_latest_events`
+- `send_message`（仅 `call_api` 直调；发送请走 Send DSL）
+- `upload_file_fragmented` / `get_file_fragmented`（含 prepare/transfer/finish 阶段方法；云湖无分片传输接口）
 
 ### 平台扩展动作
 
@@ -428,10 +466,14 @@ result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="gr
 1. 特有事件类型：
     - 表单（如表单指令）：yunhu_form
     - 表情包/贴纸消息段：yunhu_expression
+    - 文章消息段：yunhu_post（post_id/post_title/post_content/post_content_type）
+    - 音视频通话消息段：yunhu_live（live_video/live_audio）
     - 按钮点击：yunhu_button_click
     - A2UI按钮点击：yunhu_a2ui_button
     - 机器人设置：yunhu_bot_setting
     - 快捷菜单：yunhu_shortcut_menu
+    - 未识别事件：notice + `detail_type="yunhu.unrecognized_event"`（原始类型在 yunhu_raw_type）
+    - 未识别消息类型：yunhu_content 消息段（原始 content 保留）
 2. 标准字段扩展（4.3.0+）：
     - 消息事件新增标准 `role` 字段（由云湖 `senderUserLevel` 映射为 `owner`/`admin`/`member`）
     - 新增 `user_avatar` 字段（发送者头像 URL）
@@ -469,8 +511,11 @@ result = await yunhu.Api.call("yunhu.get_messages", chat_id="123", chat_type="gr
   "user_nickname": "用户昵称",
   "message_id": "消息ID",
   "yunhu_button": {
-    "id": "按钮ID（可能为空）",
-    "value": "按钮值"
+    "id": "按钮ID（平台未提供时为空）",
+    "value": "按钮值",
+    "msg_id": "消息ID",
+    "recv_id": "接收者ID",
+    "recv_type": "接收者类型"
   }
 }
 
