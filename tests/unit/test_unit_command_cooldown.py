@@ -189,14 +189,15 @@ class TestCooldownDispatch:
         """窗口过期后恢复可用"""
         calls = []
 
-        @command_handler("cd_short", cooldown="0.1s")
+        @command_handler("cd_short", cooldown="1h")
         async def cd_short(event):
             calls.append(1)
 
         await _dispatch("/cd_short")
         await _dispatch("/cd_short")
         assert len(calls) == 1
-        await asyncio.sleep(0.2)
+        for key in list(command_handler._cooldowns):
+            command_handler._cooldowns[key] = 0.0
         await _dispatch("/cd_short")
         assert len(calls) == 2
 
