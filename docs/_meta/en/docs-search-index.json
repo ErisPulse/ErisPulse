@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2156,
+  "total_keywords": 2160,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -56,12 +56,12 @@
         "title": "1. Categorized Exception Handling"
       }
     ],
-    "1. Configuration Hierarchy and Overwrite": [
+    "1. Configuration Hierarchy and Overriding": [
       {
         "document": "advanced/scope.md",
-        "line": 322,
+        "line": 357,
         "level": 3,
-        "title": "1. Configuration Hierarchy and Overwrite"
+        "title": "1. Configuration Hierarchy and Overriding"
       }
     ],
     "1. Configure pyproject.toml": [
@@ -139,7 +139,7 @@
     "1. Exception Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1118,
+        "line": 1119,
         "level": 3,
         "title": "1. Exception Handling"
       }
@@ -605,7 +605,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1136,
+        "line": 1137,
         "level": 3,
         "title": "2. Logging"
       }
@@ -621,7 +621,7 @@
     "2. Module/Command Not Responding": [
       {
         "document": "advanced/scope.md",
-        "line": 328,
+        "line": 364,
         "level": 3,
         "title": "2. Module/Command Not Responding"
       }
@@ -1061,7 +1061,7 @@
     "3. Conditional Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1152,
+        "line": 1153,
         "level": 3,
         "title": "3. Conditional Handling"
       }
@@ -1149,7 +1149,7 @@
     "3. Outbound Action Rejected When Troubleshooting": [
       {
         "document": "advanced/scope.md",
-        "line": 342,
+        "line": 379,
         "level": 3,
         "title": "3. Outbound Action Rejected When Troubleshooting"
       }
@@ -1557,7 +1557,7 @@
     "4. Session Identifier Isolation Across Platforms": [
       {
         "document": "advanced/scope.md",
-        "line": 353,
+        "line": 390,
         "level": 3,
         "title": "4. Session Identifier Isolation Across Platforms"
       }
@@ -1634,12 +1634,12 @@
         "title": "4.1 Standard Message Segments"
       }
     ],
-    "4.1.1 Keyboard / Inline Keyboard Segment (Cross-platform Universal)": [
+    "4.1.1 Keyboard/Inline Keyboard Segment (Cross-platform Universal)": [
       {
         "document": "standards/event-conversion.md",
         "line": 201,
         "level": 3,
-        "title": "4.1.1 Keyboard / Inline Keyboard Segment (Cross-platform Universal)"
+        "title": "4.1.1 Keyboard/Inline Keyboard Segment (Cross-platform Universal)"
       }
     ],
     "4.2 Platform Extension Message Segments": [
@@ -2418,12 +2418,12 @@
         "title": "8.3 Best Practices"
       }
     ],
-    "8.4 Request Event Handling": [
+    "8.4 Handling Request Events": [
       {
         "document": "standards/event-conversion.md",
         "line": 483,
         "level": 3,
-        "title": "8.4 Request Event Handling"
+        "title": "8.4 Handling Request Events"
       }
     ],
     "9. Adapter Development Notes": [
@@ -2496,6 +2496,14 @@
         "line": 582,
         "level": 3,
         "title": "9.4 Adapter Development Recommendations"
+      }
+    ],
+    "@Message Related": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 203,
+        "level": 4,
+        "title": "@Message Related"
       }
     ],
     "@conv.branch(name) Decorator": [
@@ -3046,6 +3054,14 @@
         "title": "AdapterManager Adapter Manager"
       }
     ],
+    "Adapters: Registering Platform Extension Methods": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 390,
+        "level": 4,
+        "title": "Adapters: Registering Platform Extension Methods"
+      }
+    ],
     "Add Middleware": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -3118,12 +3134,12 @@
         "title": "Advanced Topics"
       }
     ],
-    "Advanced: Dictionary-style dot-separated path fallback": [
+    "Advanced: Dictionary-style Dot-Path Fallback": [
       {
         "document": "advanced/scope.md",
-        "line": 273,
+        "line": 303,
         "level": 3,
-        "title": "Advanced: Dictionary-style dot-separated path fallback"
+        "title": "Advanced: Dictionary-style Dot-Path Fallback"
       }
     ],
     "After Completing the Adapter": [
@@ -3574,20 +3590,20 @@
         "title": "BaseModule Base Class"
       }
     ],
-    "Basic Checks": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 208,
-        "level": 4,
-        "title": "Basic Checks"
-      }
-    ],
     "Basic Command": [
       {
         "document": "getting-started/event-handling.md",
         "line": 98,
         "level": 3,
         "title": "Basic Command"
+      }
+    ],
+    "Basic Detection": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 209,
+        "level": 4,
+        "title": "Basic Detection"
       }
     ],
     "Basic Information": [
@@ -3769,7 +3785,7 @@
     "Basic Reply": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 275,
+        "line": 276,
         "level": 4,
         "title": "Basic Reply"
       }
@@ -3945,8 +3961,8 @@
     "Batch Registration (Mixin Class)": [
       {
         "document": "api-reference/event-system.md",
-        "line": 412,
-        "level": 4,
+        "line": 410,
+        "level": 5,
         "title": "Batch Registration (Mixin Class)"
       }
     ],
@@ -4063,7 +4079,7 @@
     "Binding Inheritance (merge)": [
       {
         "document": "advanced/scope.md",
-        "line": 112,
+        "line": 137,
         "level": 3,
         "title": "Binding Inheritance (merge)"
       }
@@ -4149,7 +4165,7 @@
     "Bot Status Query": [
       {
         "document": "api-reference/event-system.md",
-        "line": 284,
+        "line": 283,
         "level": 3,
         "title": "Bot Status Query"
       },
@@ -4161,7 +4177,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 730,
+        "line": 731,
         "level": 3,
         "title": "Bot Status Query"
       }
@@ -4238,14 +4254,6 @@
         "title": "Bug Tracker"
       }
     ],
-    "Built-in Confirmation Words": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 971,
-        "level": 3,
-        "title": "Built-in Confirmation Words"
-      }
-    ],
     "Built-in Default Values": [
       {
         "document": "platform-guide/onebot11.md",
@@ -4260,6 +4268,14 @@
         "line": 243,
         "level": 3,
         "title": "Built-in Fonts"
+      }
+    ],
+    "Built-in confirmation words": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 972,
+        "level": 3,
+        "title": "Built-in confirmation words"
       }
     ],
     "Button Message Segment (yunhu_user_button)": [
@@ -4335,7 +4351,7 @@
     "Cache and Hot Reload": [
       {
         "document": "advanced/scope.md",
-        "line": 310,
+        "line": 343,
         "level": 2,
         "title": "Cache and Hot Reload"
       }
@@ -4396,14 +4412,6 @@
         "title": "Capability Declaration"
       }
     ],
-    "Capability Overview": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 292,
-        "level": 3,
-        "title": "Capability Overview"
-      }
-    ],
     "Capability Quick Reference": [
       {
         "document": "advanced/runtime.md",
@@ -4444,18 +4452,10 @@
         "title": "Caveats"
       }
     ],
-    "Chain Control": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 307,
-        "level": 3,
-        "title": "Chain Control"
-      }
-    ],
     "Chain Control (done / is_processed / is_stopped)": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 264,
+        "line": 265,
         "level": 4,
         "title": "Chain Control (done / is_processed / is_stopped)"
       }
@@ -4678,14 +4678,6 @@
         "title": "Child Loggers"
       }
     ],
-    "Choice Menu (choose)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 867,
-        "level": 3,
-        "title": "Choice Menu (choose)"
-      }
-    ],
     "Choose Your Path": [
       {
         "document": "README.md",
@@ -4798,10 +4790,18 @@
         "title": "Command Aliases"
       }
     ],
+    "Command Arguments": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 127,
+        "level": 3,
+        "title": "Command Arguments"
+      }
+    ],
     "Command Basics": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 481,
+        "line": 482,
         "level": 4,
         "title": "Command Basics"
       }
@@ -4833,7 +4833,7 @@
     "Command Dispatch Decision Chain: Why a Command Didn't Trigger": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 485,
+        "line": 487,
         "level": 2,
         "title": "Command Dispatch Decision Chain: Why a Command Didn't Trigger"
       }
@@ -4854,24 +4854,24 @@
         "title": "Command Governance (cooldown= / rate_limit= / usage_limit= / deprecated=)"
       }
     ],
-    "Command Group": [
+    "Command Groups": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 294,
+        "line": 292,
         "level": 3,
-        "title": "Command Group"
+        "title": "Command Groups"
       }
     ],
     "Command Information": [
       {
         "document": "api-reference/event-system.md",
-        "line": 67,
+        "line": 66,
         "level": 3,
         "title": "Command Information"
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 479,
+        "line": 480,
         "level": 3,
         "title": "Command Information"
       }
@@ -4900,18 +4900,10 @@
         "title": "Command Options"
       }
     ],
-    "Command Parameters": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 127,
-        "level": 3,
-        "title": "Command Parameters"
-      }
-    ],
     "Command Permissions and Access Control": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 354,
+        "line": 352,
         "level": 3,
         "title": "Command Permissions and Access Control"
       }
@@ -4919,7 +4911,7 @@
     "Command Priority": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 405,
+        "line": 407,
         "level": 3,
         "title": "Command Priority"
       }
@@ -4932,12 +4924,12 @@
         "title": "Command System"
       }
     ],
-    "Command and Reply's block Configuration": [
+    "Command and Reply Block Configuration": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 624,
+        "line": 625,
         "level": 3,
-        "title": "Command and Reply's block Configuration"
+        "title": "Command and Reply Block Configuration"
       }
     ],
     "Command dict Declaration Parameters": [
@@ -4983,7 +4975,7 @@
     "Common Event Object Methods": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 980,
+        "line": 981,
         "level": 3,
         "title": "Common Event Object Methods"
       }
@@ -4999,7 +4991,7 @@
     "Common Issues and Notes": [
       {
         "document": "advanced/scope.md",
-        "line": 320,
+        "line": 355,
         "level": 2,
         "title": "Common Issues and Notes"
       }
@@ -5199,7 +5191,7 @@
     "Conditional Listening": [
       {
         "document": "api-reference/event-system.md",
-        "line": 188,
+        "line": 187,
         "level": 3,
         "title": "Conditional Listening"
       }
@@ -5401,7 +5393,7 @@
     "Configuration File": [
       {
         "document": "advanced/scope.md",
-        "line": 54,
+        "line": 68,
         "level": 2,
         "title": "Configuration File"
       },
@@ -5431,7 +5423,7 @@
     "Configuration Format Validation": [
       {
         "document": "advanced/scope.md",
-        "line": 316,
+        "line": 351,
         "level": 2,
         "title": "Configuration Format Validation"
       }
@@ -5584,12 +5576,12 @@
         "title": "Configuring Lazy Loading"
       }
     ],
-    "Confirmation Dialogue (confirm)": [
+    "Confirmation dialog (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 850,
+        "line": 851,
         "level": 3,
-        "title": "Confirmation Dialogue (confirm)"
+        "title": "Confirmation dialog (confirm)"
       }
     ],
     "Connected Platform Capabilities": [
@@ -5603,7 +5595,7 @@
     "Connection Event": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 705,
+        "line": 706,
         "level": 3,
         "title": "Connection Event"
       }
@@ -5789,7 +5781,7 @@
     "Continue the Module Development Path": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 552,
+        "line": 553,
         "level": 3,
         "title": "Continue the Module Development Path"
       }
@@ -6132,14 +6124,6 @@
         "title": "Cross-Account Duplicate Handling (Framework Injected Fields)"
       }
     ],
-    "Cross-Account Duplicate Receipt": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 306,
-        "level": 4,
-        "title": "Cross-Account Duplicate Receipt"
-      }
-    ],
     "Cross-Module Calls (RPC)": [
       {
         "document": "api-reference/core-modules.md",
@@ -6156,20 +6140,12 @@
         "title": "Cross-Module Transfer / Reuse"
       }
     ],
-    "Cross-Platform Extensions (Wildcard)": [
+    "Cross-Platform Extension (Wildcard)": [
       {
         "document": "api-reference/event-system.md",
-        "line": 491,
+        "line": 489,
         "level": 2,
-        "title": "Cross-Platform Extensions (Wildcard)"
-      }
-    ],
-    "Cross-Platform Extensions (Wildcards)": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 531,
-        "level": 3,
-        "title": "Cross-Platform Extensions (Wildcards)"
+        "title": "Cross-Platform Extension (Wildcard)"
       }
     ],
     "Cross-Thread Delivery": [
@@ -6178,6 +6154,22 @@
         "line": 167,
         "level": 2,
         "title": "Cross-Thread Delivery"
+      }
+    ],
+    "Cross-account Duplicate Handling": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 307,
+        "level": 4,
+        "title": "Cross-account Duplicate Handling"
+      }
+    ],
+    "Cross-platform Extension (Wildcard)": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 532,
+        "level": 3,
+        "title": "Cross-platform Extension (Wildcard)"
       }
     ],
     "Custom Default Headers": [
@@ -6298,6 +6290,22 @@
         "title": "Debugging Tips"
       }
     ],
+    "Decision (Three Questions)": [
+      {
+        "document": "advanced/scope.md",
+        "line": 231,
+        "level": 3,
+        "title": "Decision (Three Questions)"
+      }
+    ],
+    "Decision Semantics": [
+      {
+        "document": "advanced/scope.md",
+        "line": 198,
+        "level": 3,
+        "title": "Decision Semantics"
+      }
+    ],
     "Declaration": [
       {
         "document": "advanced/lazy-loading.md",
@@ -6312,6 +6320,14 @@
         "line": 7,
         "level": 2,
         "title": "Declaration Structure"
+      }
+    ],
+    "Declarative Arguments and Options (args= / options=)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 143,
+        "level": 3,
+        "title": "Declarative Arguments and Options (args= / options=)"
       }
     ],
     "Declarative Configuration (Recommended)": [
@@ -6342,14 +6358,6 @@
         "line": 88,
         "level": 2,
         "title": "Declarative Multi-turn: `.got()` Chain (2.11+)"
-      }
-    ],
-    "Declarative Parameters and Options (args= / options=)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 143,
-        "level": 3,
-        "title": "Declarative Parameters and Options (args= / options=)"
       }
     ],
     "Declarative Translation Keys (v2.7.0+)": [
@@ -6485,7 +6493,7 @@
     "Dependency Injection (Depends)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 257,
+        "line": 255,
         "level": 3,
         "title": "Dependency Injection (Depends)"
       }
@@ -6546,28 +6554,12 @@
         "title": "Detailed Initialization Stages"
       }
     ],
-    "Determination (Three Questions)": [
-      {
-        "document": "advanced/scope.md",
-        "line": 202,
-        "level": 3,
-        "title": "Determination (Three Questions)"
-      }
-    ],
     "Determination Chain and Runtime Add/Delete": [
       {
         "document": "user-guide/configuration.md",
         "line": 333,
         "level": 3,
         "title": "Determination Chain and Runtime Add/Delete"
-      }
-    ],
-    "Determination Semantics": [
-      {
-        "document": "advanced/scope.md",
-        "line": 169,
-        "level": 3,
-        "title": "Determination Semantics"
       }
     ],
     "Developer Guide": [
@@ -6677,7 +6669,7 @@
     "Direct Access to Event Attachments": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1055,
+        "line": 1056,
         "level": 2,
         "title": "Direct Access to Event Attachments"
       }
@@ -6787,7 +6779,7 @@
     "Dive Deeper into Interaction Capabilities": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 557,
+        "line": 558,
         "level": 3,
         "title": "Dive Deeper into Interaction Capabilities"
       }
@@ -7641,7 +7633,7 @@
     "Event Data Access": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 978,
+        "line": 979,
         "level": 2,
         "title": "Event Data Access"
       }
@@ -7815,7 +7807,7 @@
     "Event Handling Best Practices": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1116,
+        "line": 1117,
         "level": 2,
         "title": "Event Handling Best Practices"
       }
@@ -7846,6 +7838,14 @@
         "line": 441,
         "level": 3,
         "title": "Event Handling Example"
+      }
+    ],
+    "Event Handling Introduction": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1,
+        "level": 1,
+        "title": "Event Handling Introduction"
       }
     ],
     "Event Handling Mechanism": [
@@ -7934,12 +7934,12 @@
         "title": "Event Mixin Methods"
       }
     ],
-    "Event Overwriting: Overwrite Any Event Type Behavior Without Modifying Module Code": [
+    "Event Override: Override Any Event Type Behavior Without Modifying Module Code": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 524,
+        "line": 525,
         "level": 2,
-        "title": "Event Overwriting: Overwrite Any Event Type Behavior Without Modifying Module Code"
+        "title": "Event Override: Override Any Event Type Behavior Without Modifying Module Code"
       }
     ],
     "Event Parameters": [
@@ -8097,7 +8097,7 @@
     "Event Wrapper Class": [
       {
         "document": "api-reference/event-system.md",
-        "line": 288,
+        "line": 287,
         "level": 2,
         "title": "Event Wrapper Class"
       }
@@ -8556,6 +8556,14 @@
         "title": "Flash Transfer / Favorite Emojis / Low-Level Channels"
       }
     ],
+    "Flow Control": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 305,
+        "level": 3,
+        "title": "Flow Control"
+      }
+    ],
     "Fluent Chaining Examples": [
       {
         "document": "platform-guide/ideaura.md",
@@ -8628,14 +8636,6 @@
         "title": "For Adapter Developers"
       }
     ],
-    "For Adapters: Registering Platform Extension Methods": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 392,
-        "level": 3,
-        "title": "For Adapters: Registering Platform Extension Methods"
-      }
-    ],
     "For End Users": [
       {
         "document": "standards/README.md",
@@ -8652,28 +8652,12 @@
         "title": "For Module Developers"
       }
     ],
-    "For Users: Using Platform Extension Methods": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 337,
-        "level": 4,
-        "title": "For Users: Using Platform Extension Methods"
-      }
-    ],
     "Foreign Keys (Foundation for Relationship Mapping)": [
       {
         "document": "developer-guide/orm.md",
         "line": 163,
         "level": 2,
         "title": "Foreign Keys (Foundation for Relationship Mapping)"
-      }
-    ],
-    "Form Collection (collect)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 903,
-        "level": 3,
-        "title": "Form Collection (collect)"
       }
     ],
     "Form Message Segment (yunhu_user_form)": [
@@ -8684,20 +8668,28 @@
         "title": "Form Message Segment (yunhu_user_form)"
       }
     ],
+    "Form collection (collect)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 904,
+        "level": 3,
+        "title": "Form collection (collect)"
+      }
+    ],
+    "Forward Functionality": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 294,
+        "level": 4,
+        "title": "Forward Functionality"
+      }
+    ],
     "Forward Message Segment (ideaura_forwarded)": [
       {
         "document": "platform-guide/ideaura.md",
         "line": 338,
         "level": 3,
         "title": "Forward Message Segment (ideaura_forwarded)"
-      }
-    ],
-    "Forwarding": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 293,
-        "level": 4,
-        "title": "Forwarding"
       }
     ],
     "Four Ways to Connect": [
@@ -8771,7 +8763,7 @@
     "Friend Addition": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 642,
+        "line": 643,
         "level": 3,
         "title": "Friend Addition"
       }
@@ -8819,7 +8811,7 @@
     "Friend Request": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 676,
+        "line": 677,
         "level": 3,
         "title": "Friend Request"
       }
@@ -8883,7 +8875,7 @@
     "General": [
       {
         "document": "advanced/scope.md",
-        "line": 261,
+        "line": 291,
         "level": 3,
         "title": "General"
       }
@@ -9024,14 +9016,6 @@
         "title": "Getting Started with CLI Extension Development"
       }
     ],
-    "Getting Started with Event Handling": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1,
-        "level": 1,
-        "title": "Getting Started with Event Handling"
-      }
-    ],
     "Getting Started with Module Development": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -9099,7 +9083,7 @@
     "Global Fallback: `default_allow`": [
       {
         "document": "advanced/scope.md",
-        "line": 43,
+        "line": 52,
         "level": 2,
         "title": "Global Fallback: `default_allow`"
       }
@@ -9131,7 +9115,7 @@
     "Group Invitation Request": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 692,
+        "line": 693,
         "level": 3,
         "title": "Group Invitation Request"
       }
@@ -9171,7 +9155,7 @@
     "Group Member Decrease": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 664,
+        "line": 665,
         "level": 3,
         "title": "Group Member Decrease"
       }
@@ -9179,7 +9163,7 @@
     "Group Member Increase": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 654,
+        "line": 655,
         "level": 3,
         "title": "Group Member Increase"
       }
@@ -9217,7 +9201,7 @@
     "Group/Channel Information": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 196,
+        "line": 197,
         "level": 4,
         "title": "Group/Channel Information"
       }
@@ -9372,12 +9356,12 @@
         "title": "Handle shortcut menu events"
       }
     ],
-    "Handler Throttling (throttle=) and Debounce (debounce=)": [
+    "Handler Throttling (throttle=) and Debouncing (debounce=)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 232,
+        "line": 230,
         "level": 3,
-        "title": "Handler Throttling (throttle=) and Debounce (debounce=)"
+        "title": "Handler Throttling (throttle=) and Debouncing (debounce=)"
       }
     ],
     "Handling Button Interactions": [
@@ -9497,7 +9481,7 @@
     "Heartbeat Event": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 721,
+        "line": 722,
         "level": 3,
         "title": "Heartbeat Event"
       }
@@ -10068,6 +10052,22 @@
         "title": "Inter-Module Communication"
       }
     ],
+    "Interaction Method Examples": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 369,
+        "level": 4,
+        "title": "Interaction Method Examples"
+      }
+    ],
+    "Interaction Methods": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 330,
+        "level": 4,
+        "title": "Interaction Methods"
+      }
+    ],
     "Interaction Session Configuration": [
       {
         "document": "user-guide/configuration.md",
@@ -10103,7 +10103,7 @@
     "Interactive Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 752,
+        "line": 753,
         "level": 2,
         "title": "Interactive Handling"
       }
@@ -10128,30 +10128,6 @@
         "line": 657,
         "level": 2,
         "title": "Interactive Installation"
-      }
-    ],
-    "Interactive Method Examples": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 368,
-        "level": 4,
-        "title": "Interactive Method Examples"
-      }
-    ],
-    "Interactive Methods": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 329,
-        "level": 4,
-        "title": "Interactive Methods"
-      }
-    ],
-    "Interception Observability: `scope.blocked` Event": [
-      {
-        "document": "advanced/scope.md",
-        "line": 288,
-        "level": 2,
-        "title": "Interception Observability: `scope.blocked` Event"
       }
     ],
     "Interface": [
@@ -10471,7 +10447,7 @@
     "Link Control: Claiming and Blocking": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 589,
+        "line": 590,
         "level": 2,
         "title": "Link Control: Claiming and Blocking"
       }
@@ -10912,12 +10888,12 @@
         "title": "Master System Configuration"
       }
     ],
-    "Matching Entry Syntax (Unified Across the System)": [
+    "Matching Entry Syntax (Unified across the system)": [
       {
         "document": "advanced/scope.md",
-        "line": 30,
+        "line": 37,
         "level": 2,
-        "title": "Matching Entry Syntax (Unified Across the System)"
+        "title": "Matching Entry Syntax (Unified across the system)"
       }
     ],
     "Material Documentation": [
@@ -11022,14 +10998,6 @@
         "title": "Mention Message Segment"
       }
     ],
-    "Mentions": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 202,
-        "level": 4,
-        "title": "Mentions"
-      }
-    ],
     "Menu Click Event": [
       {
         "document": "platform-guide/wecom.md",
@@ -11073,7 +11041,7 @@
     "Message Content": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 185,
+        "line": 186,
         "level": 4,
         "title": "Message Content"
       }
@@ -11159,7 +11127,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 183,
+        "line": 184,
         "level": 3,
         "title": "Message Event Methods"
       }
@@ -11189,7 +11157,7 @@
     "Message Events": [
       {
         "document": "api-reference/event-system.md",
-        "line": 159,
+        "line": 158,
         "level": 3,
         "title": "Message Events"
       },
@@ -11249,7 +11217,7 @@
     "Message Module": [
       {
         "document": "api-reference/event-system.md",
-        "line": 157,
+        "line": 156,
         "level": 2,
         "title": "Message Module"
       }
@@ -11440,12 +11408,14 @@
         "line": 58,
         "level": 2,
         "title": "Message Type Checks"
-      },
+      }
+    ],
+    "Message Type Detection": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 206,
+        "line": 207,
         "level": 3,
-        "title": "Message Type Checks"
+        "title": "Message Type Detection"
       }
     ],
     "Message with Inline Keyboard": [
@@ -11499,7 +11469,7 @@
     "Meta Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 703,
+        "line": 704,
         "level": 2,
         "title": "Meta Event Handling"
       }
@@ -11523,7 +11493,7 @@
     "Meta Events": [
       {
         "document": "api-reference/event-system.md",
-        "line": 261,
+        "line": 260,
         "level": 3,
         "title": "Meta Events"
       },
@@ -11537,7 +11507,7 @@
     "Meta Module": [
       {
         "document": "api-reference/event-system.md",
-        "line": 259,
+        "line": 258,
         "level": 2,
         "title": "Meta Module"
       }
@@ -11655,7 +11625,7 @@
     "Method Resolution Priority": [
       {
         "document": "api-reference/event-system.md",
-        "line": 516,
+        "line": 514,
         "level": 3,
         "title": "Method Resolution Priority"
       }
@@ -11709,7 +11679,7 @@
     "Middleware: Rewrite or Reject Before Distribution": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 461,
+        "line": 463,
         "level": 2,
         "title": "Middleware: Rewrite or Reject Before Distribution"
       }
@@ -12142,12 +12112,12 @@
         "title": "Multi-language Coverage"
       }
     ],
-    "Multi-turn Dialogue (conversation)": [
+    "Multi-turn conversation (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 944,
+        "line": 945,
         "level": 3,
-        "title": "Multi-turn Dialogue (conversation)"
+        "title": "Multi-turn conversation (conversation)"
       }
     ],
     "Multiple Account Startup": [
@@ -12379,7 +12349,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1169,
+        "line": 1170,
         "level": 2,
         "title": "Next Steps"
       },
@@ -12558,14 +12528,6 @@
         "title": "Notice Event Additional Fields"
       }
     ],
-    "Notice Event Handling": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 640,
-        "level": 2,
-        "title": "Notice Event Handling"
-      }
-    ],
     "Notice Event Methods": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
@@ -12575,7 +12537,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 214,
+        "line": 215,
         "level": 3,
         "title": "Notice Event Methods"
       }
@@ -12583,7 +12545,7 @@
     "Notice Events": [
       {
         "document": "api-reference/event-system.md",
-        "line": 207,
+        "line": 206,
         "level": 3,
         "title": "Notice Events"
       },
@@ -12597,7 +12559,7 @@
     "Notice Module": [
       {
         "document": "api-reference/event-system.md",
-        "line": 205,
+        "line": 204,
         "level": 2,
         "title": "Notice Module"
       }
@@ -12605,17 +12567,25 @@
     "Notice Operator": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 216,
+        "line": 217,
         "level": 4,
         "title": "Notice Operator"
       }
     ],
-    "Notice Type Checks": [
+    "Notice Type Detection": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 220,
+        "line": 221,
         "level": 4,
-        "title": "Notice Type Checks"
+        "title": "Notice Type Detection"
+      }
+    ],
+    "Notification Event Handling": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 641,
+        "level": 2,
+        "title": "Notification Event Handling"
       }
     ],
     "Notification Event Naming (5.3.x)": [
@@ -12680,6 +12650,14 @@
         "line": 155,
         "level": 3,
         "title": "OB12 Message Segment Reverse Conversion (Raw_ob12)"
+      }
+    ],
+    "Observable Blocking: `scope.blocked` Event": [
+      {
+        "document": "advanced/scope.md",
+        "line": 318,
+        "level": 2,
+        "title": "Observable Blocking: `scope.blocked` Event"
       }
     ],
     "Official Clients (Standalone Applications)": [
@@ -13009,8 +12987,8 @@
     "Overriding Built-in Methods": [
       {
         "document": "api-reference/event-system.md",
-        "line": 470,
-        "level": 4,
+        "line": 468,
+        "level": 5,
         "title": "Overriding Built-in Methods"
       }
     ],
@@ -13113,7 +13091,7 @@
     "Parallel Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 418,
+        "line": 420,
         "level": 3,
         "title": "Parallel Event Handling"
       }
@@ -13234,12 +13212,12 @@
         "title": "Platform Capabilities Already Integrated"
       }
     ],
-    "Platform Capability Queries": [
+    "Platform Capability Query": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 289,
+        "line": 290,
         "level": 4,
-        "title": "Platform Capability Queries"
+        "title": "Platform Capability Query"
       }
     ],
     "Platform Event Method Extension": [
@@ -13320,20 +13298,8 @@
     ],
     "Platform Extension Methods": [
       {
-        "document": "api-reference/event-system.md",
-        "line": 333,
-        "level": 3,
-        "title": "Platform Extension Methods"
-      },
-      {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 493,
-        "level": 3,
-        "title": "Platform Extension Methods"
-      },
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1026,
+        "line": 494,
         "level": 3,
         "title": "Platform Extension Methods"
       }
@@ -13373,7 +13339,7 @@
     "Platform Method Isolation": [
       {
         "document": "api-reference/event-system.md",
-        "line": 369,
+        "line": 367,
         "level": 4,
         "title": "Platform Method Isolation"
       }
@@ -13476,6 +13442,14 @@
         "title": "Platform-Specific Events and Extended Segments"
       }
     ],
+    "Platform-Specific Extension Methods": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 331,
+        "level": 3,
+        "title": "Platform-Specific Extension Methods"
+      }
+    ],
     "Platform-Specific Features": [
       {
         "document": "platform-guide/README.md",
@@ -13502,6 +13476,12 @@
       {
         "document": "developer-guide/adapters/send-dsl.md",
         "line": 563,
+        "level": 3,
+        "title": "Platform-Specific Methods"
+      },
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1027,
         "level": 3,
         "title": "Platform-Specific Methods"
       }
@@ -13597,7 +13577,7 @@
     "Priority System": [
       {
         "document": "api-reference/event-system.md",
-        "line": 527,
+        "line": 525,
         "level": 2,
         "title": "Priority System"
       }
@@ -13856,6 +13836,14 @@
         "title": "Query Methods"
       }
     ],
+    "Query Registered Methods": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 516,
+        "level": 3,
+        "title": "Query Registered Methods"
+      }
+    ],
     "Querying Bot Status": [
       {
         "document": "api-reference/adapter-system.md",
@@ -13872,20 +13860,12 @@
         "title": "Querying Data"
       }
     ],
-    "Querying Methods Registered for a Platform": [
+    "Querying Registered Platform Methods": [
       {
         "document": "api-reference/event-system.md",
-        "line": 354,
+        "line": 352,
         "level": 4,
-        "title": "Querying Methods Registered for a Platform"
-      }
-    ],
-    "Querying Registered Methods": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 515,
-        "level": 3,
-        "title": "Querying Registered Methods"
+        "title": "Querying Registered Platform Methods"
       }
     ],
     "Querying Supported Send Methods": [
@@ -13918,6 +13898,14 @@
         "line": 128,
         "level": 3,
         "title": "Quick Initialization"
+      }
+    ],
+    "Quick Overview": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 291,
+        "level": 3,
+        "title": "Quick Overview"
       }
     ],
     "Quick Publishing": [
@@ -14017,7 +14005,7 @@
     "Raw Data": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 488,
+        "line": 489,
         "level": 3,
         "title": "Raw Data"
       }
@@ -14149,7 +14137,7 @@
     "Registering Cross-Platform Methods": [
       {
         "document": "api-reference/event-system.md",
-        "line": 495,
+        "line": 493,
         "level": 3,
         "title": "Registering Cross-Platform Methods"
       }
@@ -14168,14 +14156,6 @@
         "line": 78,
         "level": 3,
         "title": "Registering Middleware"
-      }
-    ],
-    "Registering a Single Method": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 396,
-        "level": 4,
-        "title": "Registering a Single Method"
       }
     ],
     "Registration API": [
@@ -14347,7 +14327,7 @@
       },
       {
         "document": "api-reference/event-system.md",
-        "line": 543,
+        "line": 541,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -14409,7 +14389,7 @@
       },
       {
         "document": "advanced/scope.md",
-        "line": 394,
+        "line": 433,
         "level": 2,
         "title": "Related Documents"
       },
@@ -14421,7 +14401,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 550,
+        "line": 551,
         "level": 2,
         "title": "Related Documents"
       },
@@ -14590,12 +14570,14 @@
         "line": 71,
         "level": 2,
         "title": "Reply Features"
-      },
+      }
+    ],
+    "Reply Functionality": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 273,
+        "line": 274,
         "level": 3,
-        "title": "Reply Features"
+        "title": "Reply Functionality"
       }
     ],
     "Reply Method": [
@@ -14639,7 +14621,7 @@
     "Request Approval (approve / reject)": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 237,
+        "line": 238,
         "level": 4,
         "title": "Request Approval (approve / reject)"
       }
@@ -14685,7 +14667,7 @@
     "Request Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 674,
+        "line": 675,
         "level": 2,
         "title": "Request Event Handling"
       }
@@ -14717,7 +14699,7 @@
     "Request Event Methods": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 227,
+        "line": 228,
         "level": 3,
         "title": "Request Event Methods"
       }
@@ -14725,7 +14707,7 @@
     "Request Events": [
       {
         "document": "api-reference/event-system.md",
-        "line": 239,
+        "line": 238,
         "level": 3,
         "title": "Request Events"
       },
@@ -14747,7 +14729,7 @@
     "Request Information": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 229,
+        "line": 230,
         "level": 4,
         "title": "Request Information"
       }
@@ -14763,7 +14745,7 @@
     "Request Module": [
       {
         "document": "api-reference/event-system.md",
-        "line": 237,
+        "line": 236,
         "level": 2,
         "title": "Request Module"
       }
@@ -14818,20 +14800,20 @@
         "title": "Request Statistics"
       }
     ],
-    "Request Type Checks": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 232,
-        "level": 4,
-        "title": "Request Type Checks"
-      }
-    ],
     "Request Type Context Retention (Heterogeneous Endpoints, see §5.3)": [
       {
         "document": "standards/request-action-spec.md",
         "line": 529,
         "level": 3,
         "title": "Request Type Context Retention (Heterogeneous Endpoints, see §5.3)"
+      }
+    ],
+    "Request Type Detection": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 233,
+        "level": 4,
+        "title": "Request Type Detection"
       }
     ],
     "Required Field Mapping": [
@@ -14930,14 +14912,6 @@
         "title": "Retry on Failure + Timeout Cancellation"
       }
     ],
-    "Return Value Conventions": [
-      {
-        "document": "api-reference/event-system.md",
-        "line": 433,
-        "level": 4,
-        "title": "Return Value Conventions"
-      }
-    ],
     "Return Value Explanation": [
       {
         "document": "advanced/sql-builder.md",
@@ -14960,6 +14934,14 @@
         "line": 336,
         "level": 3,
         "title": "Return Value Handling Examples"
+      }
+    ],
+    "Return Value Specification": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 431,
+        "level": 5,
+        "title": "Return Value Specification"
       }
     ],
     "Return Value Structure": [
@@ -15146,12 +15128,12 @@
         "title": "Router Server"
       }
     ],
-    "Rule Form (Inline Table)": [
+    "Rule Forms (Inline Table)": [
       {
         "document": "advanced/scope.md",
-        "line": 152,
+        "line": 179,
         "level": 3,
-        "title": "Rule Form (Inline Table)"
+        "title": "Rule Forms (Inline Table)"
       }
     ],
     "Rule Methods at a Glance": [
@@ -15221,7 +15203,7 @@
     "Runtime API": [
       {
         "document": "advanced/scope.md",
-        "line": 192,
+        "line": 221,
         "level": 2,
         "title": "Runtime API"
       }
@@ -15395,7 +15377,7 @@
     "Scope Filtering: Why My Module Didn't Receive the Message": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 493,
+        "line": 495,
         "level": 2,
         "title": "Scope Filtering: Why My Module Didn't Receive the Message"
       }
@@ -15454,6 +15436,14 @@
         "line": 292,
         "level": 2,
         "title": "Security Recommendations"
+      }
+    ],
+    "Selection menu (choose)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 868,
+        "level": 3,
+        "title": "Selection menu (choose)"
       }
     ],
     "Self-Run Benchmarks and Regression Comparison": [
@@ -15717,7 +15707,7 @@
     "Sender Information": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 191,
+        "line": 192,
         "level": 4,
         "title": "Sender Information"
       }
@@ -15864,12 +15854,12 @@
         "title": "Service Directory: services()"
       }
     ],
-    "Session Identifier": [
+    "Session Identifiers": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 179,
+        "line": 180,
         "level": 4,
-        "title": "Session Identifier"
+        "title": "Session Identifiers"
       }
     ],
     "Session Inbox Configuration (transcript)": [
@@ -16014,6 +16004,14 @@
         "line": 332,
         "level": 4,
         "title": "Single Account Configuration"
+      }
+    ],
+    "Single Method Registration": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 394,
+        "level": 5,
+        "title": "Single Method Registration"
       }
     ],
     "SnowLuma Platform Features Documentation": [
@@ -16713,7 +16711,7 @@
     "Subcommands": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 308,
+        "line": 306,
         "level": 3,
         "title": "Subcommands"
       }
@@ -17385,7 +17383,7 @@
     "Topology Tree API": [
       {
         "document": "advanced/scope.md",
-        "line": 357,
+        "line": 395,
         "level": 2,
         "title": "Topology Tree API"
       }
@@ -17647,8 +17645,8 @@
     "Unregistering Methods": [
       {
         "document": "api-reference/event-system.md",
-        "line": 458,
-        "level": 4,
+        "line": 456,
+        "level": 5,
         "title": "Unregistering Methods"
       }
     ],
@@ -17874,6 +17872,14 @@
         "title": "User Status Change Event"
       }
     ],
+    "Users: Using Platform Extension Methods": [
+      {
+        "document": "api-reference/event-system.md",
+        "line": 335,
+        "level": 4,
+        "title": "Users: Using Platform Extension Methods"
+      }
+    ],
     "Using Adapter Event Listeners": [
       {
         "document": "api-reference/adapter-system.md",
@@ -18017,7 +18023,7 @@
     "Using reply method to send replies": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 754,
+        "line": 755,
         "level": 3,
         "title": "Using reply method to send replies"
       }
@@ -18140,44 +18146,20 @@
         "title": "WSMessage"
       }
     ],
-    "Wait-for-Reply Features": [
+    "Wait Reply Functionality": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 317,
+        "line": 318,
         "level": 3,
-        "title": "Wait-for-Reply Features"
+        "title": "Wait Reply Functionality"
       }
     ],
-    "Waiting Reply with Callback": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 829,
-        "level": 3,
-        "title": "Waiting Reply with Callback"
-      }
-    ],
-    "Waiting Reply with Validation": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 802,
-        "level": 3,
-        "title": "Waiting Reply with Validation"
-      }
-    ],
-    "Waiting for Any Event (wait_for)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 923,
-        "level": 3,
-        "title": "Waiting for Any Event (wait_for)"
-      }
-    ],
-    "Waiting for Replies": [
+    "Waiting for Reply": [
       {
         "document": "api-reference/event-system.md",
-        "line": 102,
+        "line": 101,
         "level": 3,
-        "title": "Waiting for Replies"
+        "title": "Waiting for Reply"
       }
     ],
     "Waiting for Reply: wait_reply": [
@@ -18188,12 +18170,12 @@
         "title": "Waiting for Reply: wait_reply"
       }
     ],
-    "Waiting for User Reply": [
+    "Waiting for any event (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 782,
+        "line": 924,
         "level": 3,
-        "title": "Waiting for User Reply"
+        "title": "Waiting for any event (wait_for)"
       }
     ],
     "Waiting for the Result": [
@@ -18202,6 +18184,30 @@
         "line": 278,
         "level": 3,
         "title": "Waiting for the Result"
+      }
+    ],
+    "Waiting for user reply": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 783,
+        "level": 3,
+        "title": "Waiting for user reply"
+      }
+    ],
+    "Waiting reply with callback": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 830,
+        "level": 3,
+        "title": "Waiting reply with callback"
+      }
+    ],
+    "Waiting reply with validation": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 803,
+        "level": 3,
+        "title": "Waiting reply with validation"
       }
     ],
     "Want to build a group bot (handle messages, group management, notifications)": [
@@ -19078,20 +19084,28 @@
         "title": "[BUG-061] User code errors are incorrectly diagnosed as internal framework errors"
       }
     ],
-    "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte": [
+    "[BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte": [
       {
         "document": "bug-tracker.md",
         "line": 1316,
         "level": 3,
-        "title": "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte"
+        "title": "[BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte"
       }
     ],
-    "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)": [
+    "[BUG-063] SendDSL Outbound Messages Not Recorded in Session Inbox (async def Method / Named Calls / Private Chat Session Key)": [
       {
         "document": "bug-tracker.md",
         "line": 1329,
         "level": 3,
-        "title": "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)"
+        "title": "[BUG-063] SendDSL Outbound Messages Not Recorded in Session Inbox (async def Method / Named Calls / Private Chat Session Key)"
+      }
+    ],
+    "[BUG-064] Bot-Level Scope and Identity Binding Determined by Account Name, Dashboard-Set deny by Bot User ID is Bypassed": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1342,
+        "level": 3,
+        "title": "[BUG-064] Bot-Level Scope and Identity Binding Determined by Account Name, Dashboard-Set deny by Bot User ID is Bypassed"
       }
     ],
     "__init__.py": [
@@ -19113,7 +19127,7 @@
     "`hasattr` / `dir` Support": [
       {
         "document": "api-reference/event-system.md",
-        "line": 385,
+        "line": 383,
         "level": 4,
         "title": "`hasattr` / `dir` Support"
       }
@@ -19121,7 +19135,7 @@
     "`hasattr` and `dir` Support": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 524,
+        "line": 525,
         "level": 3,
         "title": "`hasattr` and `dir` Support"
       }
@@ -19817,13 +19831,13 @@
     "① Module Dimension": [
       {
         "document": "advanced/scope.md",
-        "line": 92,
+        "line": 106,
         "level": 2,
         "title": "① Module Dimension"
       },
       {
         "document": "advanced/scope.md",
-        "line": 215,
+        "line": 244,
         "level": 3,
         "title": "① Module Dimension"
       }
@@ -19831,7 +19845,7 @@
     "② Identity Dimension": [
       {
         "document": "advanced/scope.md",
-        "line": 234,
+        "line": 264,
         "level": 3,
         "title": "② Identity Dimension"
       }
@@ -19839,7 +19853,7 @@
     "② Identity Dimension (Event Admission)": [
       {
         "document": "advanced/scope.md",
-        "line": 128,
+        "line": 153,
         "level": 2,
         "title": "② Identity Dimension (Event Admission)"
       }
@@ -19847,17 +19861,17 @@
     "③ Outbound Dimension": [
       {
         "document": "advanced/scope.md",
-        "line": 247,
+        "line": 277,
         "level": 3,
         "title": "③ Outbound Dimension"
       }
     ],
-    "③ Outbound Dimension (Limit Module Outbound Calls)": [
+    "③ Outbound Dimension (Restricting Module Outbound Calls)": [
       {
         "document": "advanced/scope.md",
-        "line": 146,
+        "line": 172,
         "level": 2,
-        "title": "③ Outbound Dimension (Limit Module Outbound Calls)"
+        "title": "③ Outbound Dimension (Restricting Module Outbound Calls)"
       }
     ]
   }

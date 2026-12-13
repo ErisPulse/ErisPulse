@@ -24,6 +24,8 @@ ErisPulse 作用域（scope）
 default_allow = true          # 全局兜底（未命中任何规则时放行/拒绝）
 
 # ① 模块维度：哪些模块可用（优先级 会话 > Bot > 平台）
+# Bot 级键取平台 Bot 用户 ID（事件 self.user_id，缺失时代位 self.account_id）；
+# 历史按账户名写的 Bot 级键在判定闸口传入别名时回退命中并告警一次
 [ErisPulse.scope.platforms.onebot11]
 modules = ["Chat", "Tool*"]   # 精确名 / glob / re:正则
 blocked = ["re:^Danger"]
@@ -34,6 +36,7 @@ merge = true                  # 在平台级绑定基础上追加（默认整体
 modules = ["Chat"]
 
 # ② 身份维度：谁的事件收不收（优先级 用户 > 会话 > Bot > 适配器）
+# Bot 级键与模块维度同口径（事件 self.user_id），别名回退规则相同
 [ErisPulse.scope.identity.adapters.onebot11]
 deny = true
 [ErisPulse.scope.identity.bots.onebot11."123456"]
@@ -139,6 +142,13 @@ request = { deny = true }                                # 禁止处理请求
 ##### `_warn_invalid(path: str, actual: str) -> None`
 
 **内部方法** 输出配置格式告警（同一路径去重）
+
+---
+
+
+##### `_warn_bot_alias_once(platform: str, alias: str, bot_id: str) -> None`
+
+**内部方法** 别名回退命中告警（同一 (platform, alias) 只输出一次）
 
 ---
 
@@ -296,7 +306,20 @@ request = { deny = true }                                # 禁止处理请求
 ---
 
 
-##### `_effective_module_cfg(platform: str, bot_id: str | None, session_id: str | None) -> dict | None`
+##### `_normalize_bot_alias(bot_id: str | None, bot_id_alias: str | None) -> str | None`（staticmethod）
+
+**内部方法**
+归一化 Bot 级别名：与主键相同或主键缺失时视为未提供（不回退、不告警）
+
+- **bot_id**: 入站 Bot 主键
+- **bot_id_alias**: 旧口径账户名别名
+
+**返回值**: 生效的别名键；无需回退时返回 None
+
+---
+
+
+##### `_effective_module_cfg(platform: str, bot_id: str | None, session_id: str | None, bot_id_alias: str | None = None) -> dict | None`
 
 **内部方法**
 沿"平台 → Bot → 会话"解析链计算生效的模块绑定
@@ -305,16 +328,20 @@ request = { deny = true }                                # 禁止处理请求
 子级绑定含 ``merge = true`` 时与低优先级**逐条目并集**
 （modules / blocked 各自取并集）。``merge`` 为控制键，不进入条目。
 
+Bot 级主键未命中时按 ``bot_id_alias``（旧口径账户名）再查一次，
+命中则该绑定生效并告警一次。
+
 - **platform**: 平台名称
 - **bot_id** (`Bot`): 用户 ID，None 表示不匹配 Bot 级
 - **session_id**: 会话 ID（群 / 频道 / 私聊），None 表示不匹配会话级
+- **bot_id_alias** (`Bot`): 级别名键（旧口径账户名），None 表示不回退
 
 **返回值**: 生效绑定 {"modules": [...], "blocked": [...]}，无绑定时返回 None
 
 ---
 
 
-##### `_get_binding(platform: str, bot_id: str | None, session_id: str | None) -> tuple[Callable[[str], bool] | None, Callable[[str], bool] | None] | None`
+##### `_get_binding(platform: str, bot_id: str | None, session_id: str | None, bot_id_alias: str | None = None) -> tuple[Callable[[str], bool] | None, Callable[[str], bool] | None] | None`
 
 **内部方法**
 获取平台 / Bot / 会话的生效模块绑定（含 merge 链式合并）
@@ -322,13 +349,14 @@ request = { deny = true }                                # 禁止处理请求
 - **platform**: 平台名称
 - **bot_id** (`Bot`): 用户 ID，None 表示不匹配 Bot 级
 - **session_id**: 会话 ID（群 / 频道 / 私聊），None 表示不匹配会话级
+- **bot_id_alias** (`Bot`): 级别名键（旧口径账户名），None 表示不回退
 
 **返回值**: (modules 匹配器, blocked 匹配器) 或 None
 
 ---
 
 
-##### `is_allowed(platform: str, bot_id: str | None, module_name: str | None, session_id: str | None = None) -> bool`
+##### `is_allowed(platform: str, bot_id: str | None, module_name: str | None, session_id: str | None = None, *, bot_id_alias: str | None = None) -> bool`
 
 判断模块是否允许在指定 Bot / 会话使用（① 模块维度）
 
@@ -336,10 +364,14 @@ request = { deny = true }                                # 禁止处理请求
 结果带 LRU 缓存，配置变更 / set / delete 时自动失效。
 无绑定（默认）时遵循 ``default_allow``；模块名为空（框架层资源）始终放行。
 
+Bot 级绑定主键未命中时，可按 ``bot_id_alias``（旧口径账户名键）回退
+再查一次，命中则生效并告警一次提示迁移；别名仅在传入且与主键不同时参与。
+
 - **platform**: 平台名称
 - **bot_id** (`Bot`): 用户 ID，None 表示不匹配 Bot 级绑定
 - **module_name**: 模块名称
 - **session_id**: 会话 ID（群 / 频道 / 私聊），None 表示不匹配会话级绑定
+- **bot_id_alias** (`Bot`): 级别名键（旧口径账户名），None 表示不回退
 
 **返回值**: 是否允许
 
@@ -356,27 +388,41 @@ True
 ---
 
 
-##### `_compute_allowed(platform: str, bot_id: str | None, session_id: str | None, module_key: str) -> bool`
+##### `_compute_allowed(platform: str, bot_id: str | None, session_id: str | None, module_key: str, bot_id_alias: str | None = None) -> bool`
 
 **内部方法** 计算模块是否允许（无缓存）
 
 ---
 
 
-##### `_resolve_identity_policy(platform: str, bot_id: str | None, session_id: str | None, user_id: str | None) -> str | None`
+##### `_bot_level_identity_policy(platform: str, bot_key: str) -> str | None`
+
+**内部方法**
+解析 Bot 级身份策略：精确键优先，未命中再按 glob / ``re:`` 正则匹配
+
+- **platform**: 平台名称
+- **bot_key**: 待匹配的 Bot 键（主键或别名）
+
+**返回值**: "allow" / "deny"；该 Bot 键无绑定时返回 None
+
+---
+
+
+##### `_resolve_identity_policy(platform: str, bot_id: str | None, session_id: str | None, user_id: str | None, bot_id_alias: str | None = None) -> str | None`
 
 **内部方法**
 按特异性解析生效的身份策略：用户级 > 会话级 > Bot 级 > 适配器级
 
 每个桶内：先精确命中，未命中再按 glob / ``re:`` 正则匹配该平台下全部条目。
-取第一个产生策略的桶。
+取第一个产生策略的桶。Bot 级主键未命中时按 ``bot_id_alias``
+（旧口径账户名）再查一次，命中则告警一次提示迁移。
 
 **返回值**: "allow" / "deny"；均未配置绑定时返回 None
 
 ---
 
 
-##### `is_identity_allowed(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None) -> bool`
+##### `is_identity_allowed(platform: str, bot_id: str | None = None, session_id: str | None = None, user_id: str | None = None, *, bot_id_alias: str | None = None) -> bool`
 
 判断事件是否放行（② 身份维度：谁的事件收不收）
 
@@ -384,10 +430,14 @@ True
 已配置绑定；均未配置时遵循 ``default_allow``。
 被拒绝的事件应在分发入口**完全丢弃**（不进入任何处理器）。
 
+Bot 级绑定主键未命中时，可按 ``bot_id_alias``（旧口径账户名键）回退
+再查一次，命中则生效并告警一次提示迁移；别名仅在传入且与主键不同时参与。
+
 - **platform**: 平台名称（适配器标识）
 - **bot_id** (`Bot`): 用户 ID，None 表示不匹配 Bot 级绑定
 - **session_id**: 会话 ID（群 / 频道 / 私聊），None 表示不匹配会话级
 - **user_id**: 用户 ID，None 表示不匹配用户级
+- **bot_id_alias** (`Bot`): 级别名键（旧口径账户名），None 表示不回退
 
 **返回值**: 是否放行该事件
 
@@ -438,11 +488,57 @@ False
 
 ##### `bot_id_from_event(event: dict) -> str`（staticmethod）
 
-从事件数据提取 Bot 标识
+从事件数据提取入站 Bot 标识
+
+入站口径：``self.user_id``（平台 Bot 用户 ID）优先，``self.account_id``
+仅在 ``user_id`` 缺失时回退（动态账户尚未取得平台 ID 前的账户名代位）。
+模块 / 身份绑定、命令治理键、会话检查点与记录归因等入站判定统一使用
+本口径，与管理面按 Bot 用户 ID 写入的绑定键一致。
+
+口径边界：入站判定用本方法；出站账户绑定（``Using`` / ``Api`` /
+``get_file`` / ``current_event_account``）用
+:meth:`account_id_from_event`（account_id 优先）。
 
 - **event**: 事件数据（dict 或 Event 包装对象）
 
-**返回值** (`Bot`): 标识（account_id 优先，回退 user_id），无法识别时返回空字符串
+**返回值**: 入站 Bot 标识（user_id 优先，回退 account_id），无法识别时返回空字符串
+
+---
+
+
+##### `account_id_from_event(event: dict) -> str`（staticmethod）
+
+从事件数据提取出站账户标识
+
+出站口径：``self.account_id``（ErisPulse 账户名，多 Bot 模式下
+``Using`` / ``Api`` 路由的账户键）优先，``self.user_id`` 兜底
+（OneBot12 基线，单账户适配器未填 account_id 时账户解析退化为平台 ID）。
+
+口径边界：出站路由用本方法；入站判定（作用域 / 身份 / 记录）用
+:meth:`bot_id_from_event`（user_id 优先）。
+
+- **event**: 事件数据（dict 或 Event 包装对象）
+
+**返回值**: 出站账户标识（account_id 优先，回退 user_id），无法识别时返回空字符串
+
+---
+
+
+##### `bot_id_alias_from_event(event: dict) -> str`（staticmethod）
+
+从事件数据提取 Bot 级别名键（旧口径账户名）
+
+``self.account_id`` 与 :meth:`bot_id_from_event` 提取结果不同时返回账户名，
+供判定闸口在 Bot 级主键未命中时回退按账户名再查一次（历史配置常以账户名
+写 Bot 级绑定）；两者相同（单账户适配器）或缺失时返回空字符串，
+判定闸口以空值表示不回退。
+
+出站账户路由（``Using`` / ``Api`` / ``get_file``）不使用本方法；
+账户标识经 :meth:`account_id_from_event` 提取。
+
+- **event**: 事件数据（dict 或 Event 包装对象）
+
+**返回值**: 别名键（账户名），无需回退时返回空字符串
 
 ---
 

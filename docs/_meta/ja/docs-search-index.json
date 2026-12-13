@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2228,
+  "total_keywords": 2231,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -130,14 +130,6 @@
         "title": "1. エラーの分類処理"
       }
     ],
-    "1. エラーハンドリング": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1122,
-        "level": 3,
-        "title": "1. エラーハンドリング"
-      }
-    ],
     "1. キャッシュの使用": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -216,6 +208,14 @@
         "line": 20,
         "level": 3,
         "title": "1. ロボットを使いたい"
+      }
+    ],
+    "1. 例外処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1122,
+        "level": 3,
+        "title": "1. 例外処理"
       }
     ],
     "1. 健康チェック (GET)": [
@@ -2174,12 +2174,12 @@
         "title": "6. 変換器の実装"
       }
     ],
-    "6. 拡張の命名規則": [
+    "6. 拡張名規則": [
       {
         "document": "standards/event-conversion.md",
         "line": 280,
         "level": 2,
-        "title": "6. 拡張の命名規則"
+        "title": "6. 拡張名規則"
       }
     ],
     "6. 未来の候補（ロードマップ）": [
@@ -2214,12 +2214,12 @@
         "title": "6. 逆変換規格（OneBot12 → プラットフォーム）"
       }
     ],
-    "6.1 フィールドの命名": [
+    "6.1 フィールド名": [
       {
         "document": "standards/event-conversion.md",
         "line": 286,
         "level": 3,
-        "title": "6.1 フィールドの命名"
+        "title": "6.1 フィールド名"
       }
     ],
     "6.1 メッセージ送信": [
@@ -2254,12 +2254,12 @@
         "title": "6.2 イベント返信"
       }
     ],
-    "6.2 メッセージセグメントの型の命名": [
+    "6.2 メッセージセグメントタイプ名": [
       {
         "document": "standards/event-conversion.md",
         "line": 305,
         "level": 3,
-        "title": "6.2 メッセージセグメントの型の命名"
+        "title": "6.2 メッセージセグメントタイプ名"
       }
     ],
     "6.3 コマンド処理": [
@@ -2278,12 +2278,12 @@
         "title": "6.3 メッセージセグメント変換ルール"
       }
     ],
-    "6.3 ローデータフィールドの命名": [
+    "6.3 ロウデータフィールド名": [
       {
         "document": "standards/event-conversion.md",
         "line": 311,
         "level": 3,
-        "title": "6.3 ローデータフィールドの命名"
+        "title": "6.3 ロウデータフィールド名"
       }
     ],
     "6.3.1 標準メッセージセグメント変換": [
@@ -2318,12 +2318,12 @@
         "title": "6.4 `Raw_ob12` と標準メソッドの関係"
       }
     ],
-    "6.4 プラットフォーム固有のフィールドの例": [
+    "6.4 プラットフォーム固有フィールドの例": [
       {
         "document": "standards/event-conversion.md",
         "line": 325,
         "level": 3,
-        "title": "6.4 プラットフォーム固有のフィールドの例"
+        "title": "6.4 プラットフォーム固有フィールドの例"
       }
     ],
     "6.5 実装例": [
@@ -2334,12 +2334,12 @@
         "title": "6.5 実装例"
       }
     ],
-    "6.5 嵌套された拡張フィールド": [
+    "6.5 嵌套拡張フィールド": [
       {
         "document": "standards/event-conversion.md",
         "line": 342,
         "level": 3,
-        "title": "6.5 嵌套された拡張フィールド"
+        "title": "6.5 嵌套拡張フィールド"
       }
     ],
     "6.6 `self` フィールドの拡張": [
@@ -2639,7 +2639,7 @@
     "@メッセージ関連": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 203,
+        "line": 204,
         "level": 4,
         "title": "@メッセージ関連"
       }
@@ -3558,6 +3558,14 @@
         "title": "Event の返信メソッド"
       }
     ],
+    "Event オブジェクトの一般的なメソッド": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 984,
+        "level": 3,
+        "title": "Event オブジェクトの一般的なメソッド"
+      }
+    ],
     "Event ラッパークラス": [
       {
         "document": "api-reference/event-system.md",
@@ -3596,14 +3604,6 @@
         "line": 261,
         "level": 3,
         "title": "Eventの高速メソッド"
-      }
-    ],
-    "Eventオブジェクトの一般的なメソッド": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 984,
-        "level": 3,
-        "title": "Eventオブジェクトの一般的なメソッド"
       }
     ],
     "File 系列 — `Core/file.py`（2.13+）": [
@@ -5420,12 +5420,12 @@
         "title": "[BUG-060] `await sdk.init()` で起動したプロジェクトはメインイベントループを登録しない：裸のタスクは所有者に属さず、バックグラウンドスレッドから起動されたタスクは実行されない"
       }
     ],
-    "[BUG-061] ユーザーのコードエラーがフレームワーク内部エラーと誤って診断される": [
+    "[BUG-061] ユーザーのコードエラーがフレームワークの内部エラーとして診断される": [
       {
         "document": "bug-tracker.md",
         "line": 1316,
         "level": 3,
-        "title": "[BUG-061] ユーザーのコードエラーがフレームワーク内部エラーと誤って診断される"
+        "title": "[BUG-061] ユーザーのコードエラーがフレームワークの内部エラーとして診断される"
       }
     ],
     "[BUG-061] 同期ライフサイクル分発上に `Depends.module` を持つハンドラは実行されない": [
@@ -5444,12 +5444,20 @@
         "title": "[BUG-062] PostgreSQL バックエンド：内容に NUL バイトが含まれる場合、メッセージ全体の書き込みに失敗する"
       }
     ],
-    "[BUG-063] SendDSL による出力メッセージが会話の受信箱に記録されない（async def メソッド / 名前付き引数 / プライベートチャットの会話キー）": [
+    "[BUG-063] SendDSL による出力メッセージが会話受信箱に入らない（async def メソッド / 名前付き引数 / プライベート会話キー）": [
       {
         "document": "bug-tracker.md",
         "line": 1345,
         "level": 3,
-        "title": "[BUG-063] SendDSL による出力メッセージが会話の受信箱に記録されない（async def メソッド / 名前付き引数 / プライベートチャットの会話キー）"
+        "title": "[BUG-063] SendDSL による出力メッセージが会話受信箱に入らない（async def メソッド / 名前付き引数 / プライベート会話キー）"
+      }
+    ],
+    "[BUG-064] Bot 級スコープとアイデンティティのバインドはアカウント名で判定されますが、パネルでは Bot ユーザー ID で deny が記録され、回避される": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1358,
+        "level": 3,
+        "title": "[BUG-064] Bot 級スコープとアイデンティティのバインドはアカウント名で判定されますが、パネルでは Bot ユーザー ID で deny が記録され、回避される"
       }
     ],
     "__init__.py": [
@@ -5495,7 +5503,7 @@
     "`hasattr` と `dir` のサポート": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 525,
+        "line": 526,
         "level": 3,
         "title": "`hasattr` と `dir` のサポート"
       }
@@ -6004,20 +6012,20 @@
         "title": "remind：返信がないとリマインド"
       }
     ],
+    "reply メソッドを使って返信を送信": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 758,
+        "level": 3,
+        "title": "reply メソッドを使って返信を送信"
+      }
+    ],
     "reply 以外：send_chain": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
         "line": 94,
         "level": 4,
         "title": "reply 以外：send_chain"
-      }
-    ],
-    "replyメソッドを使って返信を送信": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 758,
-        "level": 3,
-        "title": "replyメソッドを使って返信を送信"
       }
     ],
     "restart": [
@@ -6374,6 +6382,14 @@
         "line": 275,
         "level": 3,
         "title": "いつ手動起動が必要か？"
+      }
+    ],
+    "すべてのメッセージを監視": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 27,
+        "level": 3,
+        "title": "すべてのメッセージを監視"
       }
     ],
     "その他": [
@@ -7082,6 +7098,14 @@
         "title": "イベントの冪等性と重複除去"
       }
     ],
+    "イベントの基本情報": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 167,
+        "level": 4,
+        "title": "イベントの基本情報"
+      }
+    ],
     "イベントの変換": [
       {
         "document": "developer-guide/adapters/best-practices.md",
@@ -7160,6 +7184,14 @@
         "title": "イベントタイプのマッピング"
       }
     ],
+    "イベントタイプの概要": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 8,
+        "level": 2,
+        "title": "イベントタイプの概要"
+      }
+    ],
     "イベントタイプマッピング": [
       {
         "document": "platform-guide/discord.md",
@@ -7172,14 +7204,6 @@
         "line": 344,
         "level": 2,
         "title": "イベントタイプマッピング"
-      }
-    ],
-    "イベントタイプ概要": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 8,
-        "level": 2,
-        "title": "イベントタイプ概要"
       }
     ],
     "イベントタイプ（enable_log_tail = true）": [
@@ -7198,12 +7222,12 @@
         "title": "イベントディスパッチ（ops/s、値が高いほど良い）"
       }
     ],
-    "イベントデータアクセス": [
+    "イベントデータのアクセス": [
       {
         "document": "getting-started/event-handling.md",
         "line": 982,
         "level": 2,
-        "title": "イベントデータアクセス"
+        "title": "イベントデータのアクセス"
       }
     ],
     "イベントハンドラが大量にタイムアウト / ロボットが断続的に反応しない？": [
@@ -7338,12 +7362,12 @@
         "title": "イベントループの境界"
       }
     ],
-    "イベント上書き: モジュールコードを変更せずに、任意のイベントタイプの動作を上書き": [
+    "イベント上書き：モジュールのコードを変更せずに、任意のイベントタイプの動作を上書き": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 529,
+        "line": 528,
         "level": 2,
-        "title": "イベント上書き: モジュールコードを変更せずに、任意のイベントタイプの動作を上書き"
+        "title": "イベント上書き：モジュールのコードを変更せずに、任意のイベントタイプの動作を上書き"
       }
     ],
     "イベント例": [
@@ -7494,14 +7518,6 @@
         "line": 1,
         "level": 1,
         "title": "イベント台帳（records）"
-      }
-    ],
-    "イベント基本情報": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 167,
-        "level": 4,
-        "title": "イベント基本情報"
       }
     ],
     "イベント変換": [
@@ -7704,6 +7720,14 @@
         "title": "インタラクティブなインストール"
       }
     ],
+    "インタラクティブな処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 756,
+        "level": 2,
+        "title": "インタラクティブな処理"
+      }
+    ],
     "インタラクティブな初期化（推奨）": [
       {
         "document": "quick-start.md",
@@ -7712,12 +7736,20 @@
         "title": "インタラクティブな初期化（推奨）"
       }
     ],
-    "インタラクティブ処理": [
+    "インタラクティブメソッド": [
       {
-        "document": "getting-started/event-handling.md",
-        "line": 756,
-        "level": 2,
-        "title": "インタラクティブ処理"
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 331,
+        "level": 4,
+        "title": "インタラクティブメソッド"
+      }
+    ],
+    "インタラクティブメソッドの例": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 370,
+        "level": 4,
+        "title": "インタラクティブメソッドの例"
       }
     ],
     "インターフェース": [
@@ -8152,14 +8184,6 @@
         "title": "クエリ（モジュール API）"
       }
     ],
-    "クロスアカウント重複受信": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 307,
-        "level": 4,
-        "title": "クロスアカウント重複受信"
-      }
-    ],
     "クロスプラットフォームメソッドの登録": [
       {
         "document": "api-reference/event-system.md",
@@ -8174,12 +8198,6 @@
         "line": 489,
         "level": 2,
         "title": "クロスプラットフォーム拡張（ワイルドカード）"
-      },
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 532,
-        "level": 3,
-        "title": "クロスプラットフォーム拡張（ワイルドカード）"
       }
     ],
     "クールスタート時の再再生": [
@@ -8193,7 +8211,7 @@
     "グループ/チャンネル情報": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 197,
+        "line": 198,
         "level": 4,
         "title": "グループ/チャンネル情報"
       }
@@ -8500,20 +8518,20 @@
         "title": "コマンドと返信の block 設定"
       }
     ],
-    "コマンドのエイリアス": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 114,
-        "level": 3,
-        "title": "コマンドのエイリアス"
-      }
-    ],
     "コマンドのテスト": [
       {
         "document": "developer-guide/modules/getting-started.md",
         "line": 102,
         "level": 3,
         "title": "コマンドのテスト"
+      }
+    ],
+    "コマンドのパラメータ": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 127,
+        "level": 3,
+        "title": "コマンドのパラメータ"
       }
     ],
     "コマンドのプレフィックスを変更するには？": [
@@ -8527,9 +8545,25 @@
     "コマンドの優先度": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 410,
+        "line": 409,
         "level": 3,
         "title": "コマンドの優先度"
+      }
+    ],
+    "コマンドの別名": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 114,
+        "level": 3,
+        "title": "コマンドの別名"
+      }
+    ],
+    "コマンドの基礎": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 483,
+        "level": 4,
+        "title": "コマンドの基礎"
       }
     ],
     "コマンドの実装": [
@@ -8543,7 +8577,7 @@
     "コマンドの権限とアクセス制御": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 357,
+        "line": 356,
         "level": 3,
         "title": "コマンドの権限とアクセス制御"
       }
@@ -8559,17 +8593,25 @@
     "コマンドの管理（cooldown= / rate_limit= / usage_limit= / deprecated=）": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 181,
+        "line": 179,
         "level": 3,
         "title": "コマンドの管理（cooldown= / rate_limit= / usage_limit= / deprecated=）"
       }
     ],
-    "コマンドイベント処理": [
+    "コマンドの配分決定チェーン：なぜコマンドが実行されないのか": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 489,
+        "level": 2,
+        "title": "コマンドの配分決定チェーン：なぜコマンドが実行されないのか"
+      }
+    ],
+    "コマンドイベントの処理": [
       {
         "document": "getting-started/event-handling.md",
         "line": 96,
         "level": 2,
-        "title": "コマンドイベント処理"
+        "title": "コマンドイベントの処理"
       }
     ],
     "コマンドオプション": [
@@ -8583,7 +8625,7 @@
     "コマンドグループ": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 297,
+        "line": 296,
         "level": 3,
         "title": "コマンドグループ"
       }
@@ -8604,22 +8646,6 @@
         "title": "コマンドデコレータ"
       }
     ],
-    "コマンドパラメータ": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 127,
-        "level": 3,
-        "title": "コマンドパラメータ"
-      }
-    ],
-    "コマンド基本": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 482,
-        "level": 4,
-        "title": "コマンド基本"
-      }
-    ],
     "コマンド情報": [
       {
         "document": "api-reference/event-system.md",
@@ -8629,7 +8655,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 480,
+        "line": 481,
         "level": 3,
         "title": "コマンド情報"
       }
@@ -8648,14 +8674,6 @@
         "line": 626,
         "level": 3,
         "title": "コマンド設定"
-      }
-    ],
-    "コマンド配分決定チェーン: なぜコマンドがトリガーされないのか": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 490,
-        "level": 2,
-        "title": "コマンド配分決定チェーン: なぜコマンドがトリガーされないのか"
       }
     ],
     "コメントの保持と最小限の書き込み": [
@@ -8861,7 +8879,7 @@
     "サブコマンド": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 311,
+        "line": 310,
         "level": 3,
         "title": "サブコマンド"
       }
@@ -9094,6 +9112,14 @@
         "title": "スケジュール / スレッド / オーディオ"
       }
     ],
+    "スコープフィルタリング：なぜ私のモジュールがメッセージを受け取らないのか": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 497,
+        "level": 2,
+        "title": "スコープフィルタリング：なぜ私のモジュールがメッセージを受け取らないのか"
+      }
+    ],
     "スコープ設定（scope）": [
       {
         "document": "user-guide/configuration.md",
@@ -9318,14 +9344,6 @@
         "title": "セッション排他：acquire / hold / get_owner_of"
       }
     ],
-    "セッション識別子": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 180,
-        "level": 4,
-        "title": "セッション識別子"
-      }
-    ],
     "セマンティクスと境界": [
       {
         "document": "advanced/interaction.md",
@@ -9510,14 +9528,6 @@
         "line": 305,
         "level": 3,
         "title": "チェーン制御"
-      }
-    ],
-    "チェーン制御（done / is_processed / is_stopped）": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 265,
-        "level": 4,
-        "title": "チェーン制御（done / is_processed / is_stopped）"
       }
     ],
     "チェーン呼び出し": [
@@ -10220,20 +10230,20 @@
         "title": "ノードツリーの例"
       }
     ],
-    "ハンドラのリクエスト制限（throttle=）とデバウンス（debounce=）": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 233,
-        "level": 3,
-        "title": "ハンドラのリクエスト制限（throttle=）とデバウンス（debounce=）"
-      }
-    ],
     "ハンドラの登録": [
       {
         "document": "advanced/lifecycle.md",
         "line": 19,
         "level": 3,
         "title": "ハンドラの登録"
+      }
+    ],
+    "ハンドラーのリクエスト制限（throttle=）と防抖（debounce=）": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 232,
+        "level": 3,
+        "title": "ハンドラーのリクエスト制限（throttle=）と防抖（debounce=）"
       }
     ],
     "ハートビートイベント": [
@@ -10344,14 +10354,6 @@
         "line": 512,
         "level": 4,
         "title": "バッファー例外リスト"
-      }
-    ],
-    "バリデーション付きの待機返信": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 806,
-        "level": 3,
-        "title": "バリデーション付きの待機返信"
       }
     ],
     "バージョンとリリース": [
@@ -10873,7 +10875,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 494,
+        "line": 495,
         "level": 3,
         "title": "プラットフォーム拡張メソッド"
       },
@@ -10914,12 +10916,12 @@
         "title": "プラットフォーム拡張動作（oopz.*）"
       }
     ],
-    "プラットフォーム機能の照会": [
+    "プラットフォーム能力の確認": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 290,
+        "line": 291,
         "level": 4,
-        "title": "プラットフォーム機能の照会"
+        "title": "プラットフォーム能力の確認"
       }
     ],
     "プロキシ設定": [
@@ -11168,14 +11170,6 @@
         "title": "ボット / インタラクション"
       }
     ],
-    "ボット情報": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 174,
-        "level": 4,
-        "title": "ボット情報"
-      }
-    ],
     "ポケ / ソーシャル": [
       {
         "document": "platform-guide/snowluma.md",
@@ -11318,6 +11312,14 @@
         "title": "ミドルウェアの追加"
       }
     ],
+    "ミドルウェア：配信前の変更または拒否": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 465,
+        "level": 2,
+        "title": "ミドルウェア：配信前の変更または拒否"
+      }
+    ],
     "メソッドの登録解除": [
       {
         "document": "api-reference/event-system.md",
@@ -11350,14 +11352,6 @@
         "title": "メソッドリスト"
       }
     ],
-    "メソッド早見表": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 163,
-        "level": 2,
-        "title": "メソッド早見表"
-      }
-    ],
     "メソッド概要": [
       {
         "document": "ecosystem/takumi.md",
@@ -11380,6 +11374,14 @@
         "line": 514,
         "level": 3,
         "title": "メソッド解決の優先順位"
+      }
+    ],
+    "メソッド速查表": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 163,
+        "level": 2,
+        "title": "メソッド速查表"
       }
     ],
     "メタアクションの標準化": [
@@ -11422,20 +11424,20 @@
         "title": "メタイベント (Meta Events)"
       }
     ],
+    "メタイベントの処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 707,
+        "level": 2,
+        "title": "メタイベントの処理"
+      }
+    ],
     "メタイベントの送信": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 179,
         "level": 4,
         "title": "メタイベントの送信"
-      }
-    ],
-    "メタイベント処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 707,
-        "level": 2,
-        "title": "メタイベント処理"
       }
     ],
     "メッセージとイベント": [
@@ -11572,6 +11574,14 @@
         "title": "メッセージイベントの例"
       }
     ],
+    "メッセージイベントの処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 23,
+        "level": 2,
+        "title": "メッセージイベントの処理"
+      }
+    ],
     "メッセージイベントの補完 message_id": [
       {
         "document": "platform-guide/wechatmp.md",
@@ -11613,17 +11623,9 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 184,
+        "line": 185,
         "level": 3,
         "title": "メッセージイベントメソッド"
-      }
-    ],
-    "メッセージイベント処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 23,
-        "level": 2,
-        "title": "メッセージイベント処理"
       }
     ],
     "メッセージセグメントの変換": [
@@ -11686,17 +11688,19 @@
         "title": "メッセージセグメント構造（送信方向）"
       }
     ],
+    "メッセージタイプの判断": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 208,
+        "level": 3,
+        "title": "メッセージタイプの判断"
+      }
+    ],
     "メッセージタイプ判定": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
         "line": 59,
         "level": 2,
-        "title": "メッセージタイプ判定"
-      },
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 207,
-        "level": 3,
         "title": "メッセージタイプ判定"
       }
     ],
@@ -11711,7 +11715,7 @@
     "メッセージ内容": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 186,
+        "line": 187,
         "level": 4,
         "title": "メッセージ内容"
       }
@@ -12305,7 +12309,7 @@
     "モジュール開発パスの続き": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 553,
+        "line": 554,
         "level": 3,
         "title": "モジュール開発パスの続き"
       }
@@ -12580,14 +12584,6 @@
         "title": "リクエスト Body"
       }
     ],
-    "リクエストの承認・拒否（approve / reject）": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 238,
-        "level": 4,
-        "title": "リクエストの承認・拒否（approve / reject）"
-      }
-    ],
     "リクエストイベント": [
       {
         "document": "api-reference/event-system.md",
@@ -12612,28 +12608,20 @@
         "title": "リクエストイベントとRequest DSL"
       }
     ],
+    "リクエストイベントの処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 678,
+        "level": 2,
+        "title": "リクエストイベントの処理"
+      }
+    ],
     "リクエストイベントの処理（4.3.1から）": [
       {
         "document": "platform-guide/onebot11.md",
         "line": 107,
         "level": 3,
         "title": "リクエストイベントの処理（4.3.1から）"
-      }
-    ],
-    "リクエストイベントメソッド": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 228,
-        "level": 3,
-        "title": "リクエストイベントメソッド"
-      }
-    ],
-    "リクエストイベント処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 678,
-        "level": 2,
-        "title": "リクエストイベント処理"
       }
     ],
     "リクエストイベント処理（0.3.3 以降）": [
@@ -12684,14 +12672,6 @@
         "title": "リクエストタイプコンテキスト保持（異質なエンドポイントプラットフォーム、§5.3参照）"
       }
     ],
-    "リクエストタイプ判定": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 233,
-        "level": 4,
-        "title": "リクエストタイプ判定"
-      }
-    ],
     "リクエストパラメータの使用": [
       {
         "document": "developer-guide/adapters/getting-started.md",
@@ -12714,14 +12694,6 @@
         "line": 314,
         "level": 2,
         "title": "リクエスト制限"
-      }
-    ],
-    "リクエスト情報": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 230,
-        "level": 4,
-        "title": "リクエスト情報"
       }
     ],
     "リクエスト操作": [
@@ -12870,12 +12842,20 @@
         "title": "リンクトレース：trace-id"
       }
     ],
-    "リンク制御: 認知とブロッキング": [
+    "リンク制御（done / is_processed / is_stopped）": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 266,
+        "level": 4,
+        "title": "リンク制御（done / is_processed / is_stopped）"
+      }
+    ],
+    "リンク制御：認知とブロッキング": [
       {
         "document": "getting-started/event-handling.md",
         "line": 593,
         "level": 2,
-        "title": "リンク制御: 認知とブロッキング"
+        "title": "リンク制御：認知とブロッキング"
       }
     ],
     "ルーティンググループ": [
@@ -13114,6 +13094,14 @@
         "line": 415,
         "level": 3,
         "title": "ロボット公告ボードイベントの例"
+      }
+    ],
+    "ロボット情報": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 174,
+        "level": 4,
+        "title": "ロボット情報"
       }
     ],
     "ローカルテスト": [
@@ -13363,17 +13351,9 @@
     "並列イベント処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 423,
+        "line": 422,
         "level": 3,
         "title": "並列イベント処理"
-      }
-    ],
-    "中間件: 分配前に変更または拒否": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 466,
-        "level": 2,
-        "title": "中間件: 分配前に変更または拒否"
       }
     ],
     "主な相違点": [
@@ -13480,12 +13460,12 @@
         "title": "仮想環境の有効化"
       }
     ],
-    "任意イベントを待つ (wait_for)": [
+    "任意のイベントを待つ (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
         "line": 927,
         "level": 3,
-        "title": "任意イベントを待つ (wait_for)"
+        "title": "任意のイベントを待つ (wait_for)"
       }
     ],
     "任意フィールド": [
@@ -13552,6 +13532,14 @@
         "title": "会話受信箱設定（transcript）"
       }
     ],
+    "会話識別子": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 181,
+        "level": 4,
+        "title": "会話識別子"
+      }
+    ],
     "伝統的な登録方法": [
       {
         "document": "advanced/router.md",
@@ -13582,14 +13570,6 @@
         "line": 233,
         "level": 3,
         "title": "作成後は"
-      }
-    ],
-    "作用域フィルタ: なぜ私のモジュールがメッセージを受け取らないのか": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 498,
-        "level": 2,
-        "title": "作用域フィルタ: なぜ私のモジュールがメッセージを受け取らないのか"
       }
     ],
     "使用例": [
@@ -13719,7 +13699,7 @@
     "依存注入（Depends）": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 259,
+        "line": 258,
         "level": 3,
         "title": "依存注入（Depends）"
       }
@@ -13812,6 +13792,14 @@
         "title": "元アクションの標準化"
       }
     ],
+    "元データ": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 490,
+        "level": 3,
+        "title": "元データ"
+      }
+    ],
     "入れ子ライフサイクル（ownership.nest）": [
       {
         "document": "advanced/ownership.md",
@@ -13850,14 +13838,6 @@
         "line": 43,
         "level": 3,
         "title": "全パラメータ一覧"
-      }
-    ],
-    "全メッセージを監視": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 27,
-        "level": 3,
-        "title": "全メッセージを監視"
       }
     ],
     "公式オンラインサービス": [
@@ -14698,12 +14678,12 @@
         "title": "基本メッセージタイプ"
       }
     ],
-    "基本判定": [
+    "基本判断": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 209,
+        "line": 210,
         "level": 4,
-        "title": "基本判定"
+        "title": "基本判断"
       }
     ],
     "基本情報": [
@@ -14963,7 +14943,7 @@
     "基本返信": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 276,
+        "line": 277,
         "level": 4,
         "title": "基本返信"
       }
@@ -15380,20 +15360,20 @@
         "title": "宣言構造"
       }
     ],
-    "宣言的なパラメータとオプション（args= / options=）": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 143,
-        "level": 3,
-        "title": "宣言的なパラメータとオプション（args= / options=）"
-      }
-    ],
     "宣言的イベント拡張メソッド（v2.7.0+）": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 578,
         "level": 3,
         "title": "宣言的イベント拡張メソッド（v2.7.0+）"
+      }
+    ],
+    "宣言的パラメータとオプション（args= / options=）": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 143,
+        "level": 3,
+        "title": "宣言的パラメータとオプション（args= / options=）"
       }
     ],
     "宣言的マルチターン：`.got()` チェーン（2.11+）": [
@@ -15594,22 +15574,6 @@
         "title": "対話セッションの応用"
       }
     ],
-    "対話メソッド": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 330,
-        "level": 4,
-        "title": "対話メソッド"
-      }
-    ],
-    "対話メソッドの使用例": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 369,
-        "level": 4,
-        "title": "対話メソッドの使用例"
-      }
-    ],
     "対話式インストール": [
       {
         "document": "user-guide/cli-reference.md",
@@ -15621,7 +15585,7 @@
     "対話機能を深める": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 558,
+        "line": 559,
         "level": 3,
         "title": "対話機能を深める"
       }
@@ -16896,6 +16860,14 @@
         "title": "検索機能"
       }
     ],
+    "検証付きの待機返信": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 806,
+        "level": 3,
+        "title": "検証付きの待機返信"
+      }
+    ],
     "概要": [
       {
         "document": "advanced/client.md",
@@ -17898,14 +17870,6 @@
         "title": "環境診断"
       }
     ],
-    "生データ": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 489,
-        "level": 3,
-        "title": "生データ"
-      }
-    ],
     "生メッセージとメッセージ構築": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
@@ -17986,6 +17950,14 @@
         "title": "登録API"
       }
     ],
+    "登録されたメソッドの照会": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 517,
+        "level": 3,
+        "title": "登録されたメソッドの照会"
+      }
+    ],
     "登録と発見": [
       {
         "document": "developer-guide/drivers/core-concepts.md",
@@ -18024,14 +17996,6 @@
         "line": 42,
         "level": 3,
         "title": "登録形態：単引数（推奨）と二引数"
-      }
-    ],
-    "登録済みメソッドの照会": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 516,
-        "level": 3,
-        "title": "登録済みメソッドの照会"
       }
     ],
     "監督者ガイド": [
@@ -18476,6 +18440,14 @@
         "title": "複数のプラットフォームをサポートするには？"
       }
     ],
+    "複数アカウントでの重複受領": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 308,
+        "level": 4,
+        "title": "複数アカウントでの重複受領"
+      }
+    ],
     "複数アカウントのサポート": [
       {
         "document": "developer-guide/adapters/best-practices.md",
@@ -18530,12 +18502,12 @@
         "title": "複数サーバー送信"
       }
     ],
-    "複数段階対話 (conversation)": [
+    "複数回対話 (conversation)": [
       {
         "document": "getting-started/event-handling.md",
         "line": 948,
         "level": 3,
-        "title": "複数段階対話 (conversation)"
+        "title": "複数回対話 (conversation)"
       }
     ],
     "複数要素のメッセージ": [
@@ -18552,6 +18524,38 @@
         "line": 36,
         "level": 3,
         "title": "要望記述テンプレート"
+      }
+    ],
+    "要求イベントメソッド": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 229,
+        "level": 3,
+        "title": "要求イベントメソッド"
+      }
+    ],
+    "要求タイプの判断": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 234,
+        "level": 4,
+        "title": "要求タイプの判断"
+      }
+    ],
+    "要求情報": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 231,
+        "level": 4,
+        "title": "要求情報"
+      }
+    ],
+    "要求承認（approve / reject）": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 239,
+        "level": 4,
+        "title": "要求承認（approve / reject）"
       }
     ],
     "規則の形態（インライン表）": [
@@ -19032,6 +19036,14 @@
         "title": "起動時間"
       }
     ],
+    "跨プラットフォーム拡張（ワイルドカード）": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 533,
+        "level": 3,
+        "title": "跨プラットフォーム拡張（ワイルドカード）"
+      }
+    ],
     "転正とロールバック": [
       {
         "document": "advanced/shadow.md",
@@ -19051,7 +19063,7 @@
     "転送機能": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 294,
+        "line": 295,
         "level": 4,
         "title": "転送機能"
       }
@@ -19088,12 +19100,12 @@
         "title": "返信一致の完全な判定チェーン"
       }
     ],
-    "返信待機機能": [
+    "返信待ち機能": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 318,
+        "line": 319,
         "level": 3,
-        "title": "返信待機機能"
+        "title": "返信待ち機能"
       }
     ],
     "返信待機：wait_reply": [
@@ -19113,7 +19125,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 274,
+        "line": 275,
         "level": 3,
         "title": "返信機能"
       }
@@ -19301,7 +19313,7 @@
     "送信者情報": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 192,
+        "line": 193,
         "level": 4,
         "title": "送信者情報"
       }
@@ -19320,14 +19332,6 @@
         "line": 530,
         "level": 3,
         "title": "逆変換"
-      }
-    ],
-    "通知のオペレーター": [
-      {
-        "document": "developer-guide/modules/event-wrapper.md",
-        "line": 217,
-        "level": 4,
-        "title": "通知のオペレーター"
       }
     ],
     "通知イベント": [
@@ -19352,6 +19356,14 @@
         "line": 93,
         "level": 3,
         "title": "通知イベント (notice)"
+      }
+    ],
+    "通知イベントの処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 644,
+        "level": 2,
+        "title": "通知イベントの処理"
       }
     ],
     "通知イベントの処理（絵文字反応など）": [
@@ -19387,25 +19399,25 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 215,
+        "line": 216,
         "level": 3,
         "title": "通知イベントメソッド"
       }
     ],
-    "通知イベント処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 644,
-        "level": 2,
-        "title": "通知イベント処理"
-      }
-    ],
-    "通知タイプ判定": [
+    "通知タイプの判断": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 221,
+        "line": 222,
         "level": 4,
-        "title": "通知タイプ判定"
+        "title": "通知タイプの判断"
+      }
+    ],
+    "通知操作者": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 218,
+        "level": 4,
+        "title": "通知操作者"
       }
     ],
     "速攻リリース": [
@@ -19827,7 +19839,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 551,
+        "line": 552,
         "level": 2,
         "title": "関連ドキュメント"
       },

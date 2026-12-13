@@ -164,61 +164,62 @@ async def friend_add_handler(event: Event):
 ### Core Methods
 
 #### Event Basic Information
-- `get_id()` - Get the event ID
-- `get_time()` - Get the event timestamp (Unix, second-level)
-- `get_type()` - Get the event type (message/notice/request/meta)
-- `get_detail_type()` - Get the event detail type (private/group/friend, etc.)
-- `get_platform()` - Get the platform name
+- `get_id()` - Get event ID
+- `get_time()` - Get event timestamp (Unix seconds)
+- `get_type()` - Get event type (message/notice/request/meta)
+- `get_detail_type()` - Get event detail type (private/group/friend etc.)
+- `get_platform()` - Get platform name
 
 #### Bot Information
-- `get_self_platform()` - Get the bot's platform name
-- `get_self_user_id()` - Get the bot's user ID
-- `get_self_account_id()` - Get the bot's account ID (multi-bot mode)
-- `get_self_info()` - Get the bot's complete info dict
+- `get_self_platform()` - Get bot platform name
+- `get_self_user_id()` - Get bot user ID
+- `get_self_bot_id()` - Get inbound Bot identifier (scope / identity / record perspective: `self.user_id` preferred, fallback to `self.account_id` if missing)
+- `get_self_account_id()` - Get bot account ID (outbound routing perspective: `self.account_id` preferred, `get_file` / `Using` etc. outbound calls bind account based on this)
+- `get_self_info()` - Get complete bot information dictionary
 
-#### Session Identifier
-- `get_target_id()` - Get the unified target ID (group chat returns `group_id`, channel returns `channel_id`, private chat returns `user_id`; takes the first non-empty value in the order group → channel → guild → thread → user)
-- `get_session_id()` - Get the unique session identifier, in the format `{platform}:{detail_type}:{target_id}`
+#### Session Identifiers
+- `get_target_id()` - Get unified target ID (returns `group_id` for group chats, `channel_id` for channels, `user_id` for private chats, in order group → channel → guild → thread → user)
+- `get_session_id()` - Get unique session identifier, format: `{platform}:{detail_type}:{target_id}`
 
 ### Message Event Methods
 
 #### Message Content
-- `get_message()` - Get the message segment array (OneBot12 format)
-- `get_alt_message()` - Get the alternative text of the message
-- `get_text()` - Get the plain text content (alias of `get_alt_message()`)
-- `get_message_text()` - Get the plain text content (alias of `get_alt_message()`)
+- `get_message()` - Get message segment array (OneBot12 format)
+- `get_alt_message()` - Get alternative message text
+- `get_text()` - Get plain text content (`get_alt_message()` alias)
+- `get_message_text()` - Get plain text content (`get_alt_message()` alias)
 
 #### Sender Information
-- `get_user_id()` - Get the sender's user ID
-- `get_user_nickname()` - Get the sender's nickname
-- `get_sender()` - Get the sender's complete info dict
+- `get_user_id()` - Get sender user ID
+- `get_user_nickname()` - Get sender nickname
+- `get_sender()` - Get sender complete information dictionary
 
 #### Group/Channel Information
-- `get_group_id()` - Get the group ID (group chat messages)
-- `get_channel_id()` - Get the channel ID (channel messages)
-- `get_guild_id()` - Get the guild ID (guild messages)
-- `get_thread_id()` - Get the thread/sub-channel ID (topic messages)
+- `get_group_id()` - Get group ID (group chat messages)
+- `get_channel_id()` - Get channel ID (channel messages)
+- `get_guild_id()` - Get server ID (server messages)
+- `get_thread_id()` - Get topic/subchannel ID (topic messages)
 
-#### Mentions
-- `has_mention()` - Whether the message contains an @ of the bot
-- `get_mentions()` - Get the list of all @-mentioned user IDs
+#### @Message Related
+- `has_mention()` - Whether message contains @bot
+- `get_mentions()` - Get list of all mentioned user IDs
 
-### Message Type Checks
+### Message Type Detection
 
-#### Basic Checks
-- `is_message()` - Whether it is a message event
-- `is_private_message()` - Whether it is a private message
-- `is_group_message()` - Whether it is a group message
-- `is_at_message()` - Whether it is an @message (alias of `has_mention()`)
+#### Basic Detection
+- `is_message()` - Whether event is a message event
+- `is_private_message()` - Whether event is a private message
+- `is_group_message()` - Whether event is a group message
+- `is_at_message()` - Whether event is an @message (`has_mention()` alias)
 
 ### Notice Event Methods
 
 #### Notice Operator
-- `get_operator_id()` - Get the operator ID
-- `get_operator_nickname()` - Get the operator nickname
+- `get_operator_id()` - Get operator ID
+- `get_operator_nickname()` - Get operator nickname
 
-#### Notice Type Checks
-- `is_notice()` - Whether it is a notice event
+#### Notice Type Detection
+- `is_notice()` - Whether event is a notice event
 - `is_group_member_increase()` - Group member increase event
 - `is_group_member_decrease()` - Group member decrease event
 - `is_friend_add()` - Friend add event (matches `detail_type == "friend_increase"`)
@@ -227,145 +228,145 @@ async def friend_add_handler(event: Event):
 ### Request Event Methods
 
 #### Request Information
-- `get_comment()` - Get the request's accompanying comment
+- `get_comment()` - Get request comment
 
-#### Request Type Checks
-- `is_request()` - Whether it is a request event
-- `is_friend_request()` - Whether it is a friend request
-- `is_group_request()` - Whether it is a group request
+#### Request Type Detection
+- `is_request()` - Whether event is a request event
+- `is_friend_request()` - Whether event is a friend request
+- `is_group_request()` - Whether event is a group request
 
 #### Request Approval (approve / reject)
 
-Register a request handler and make decisions on requests:
+Register request handlers and make decisions on requests:
 
 ```python
 from ErisPulse.Core.Event import request
 
 @request.on_friend_request()
 async def handle_friend(event):
-    request_id = event.get_request_id()   # Request identifier (approve/reject raise ValueError when missing)
-    if event.get_comment() == "secret code":
-        result = await event.approve()    # Approve (can include a comment: approve(comment="Welcome"))
+    request_id = event.get_request_id()   # Request identifier (throws ValueError if missing in approve/reject)
+    if event.get_comment() == "secret":
+        result = await event.approve()    # Approve (can include comment: approve(comment="welcome"))
     else:
         result = await event.reject()     # Reject
     if result.get("status") != "ok":
-        # Standard response format; on failure, message explains the reason (e.g. 34001 request expired)
+        # Standard response format, failure message explains reason (e.g. 34001 request expired)
         pass
 
-@request.on_group_request()               # Group join application / group invitation
+@request.on_group_request()               # Group application / invitation
 async def handle_group(event):
     await event.approve()
 ```
 
-> Approval actions are executed via the adapter `Request` DSL; for return values, error codes and adapter implementation requirements, see
-> [Request Action Specification](../../standards/request-action-spec.md). The generic registrar
-> `request.on_request()` (type-agnostic) is also available.
+> Approval actions are executed via adapter `Request` DSL; return values, error codes and adapter implementation requirements are described in
+> [Request Operation Specification](../../standards/request-action-spec.md). The generic registerer
+> `request.on_request()` (not type-specific) is also available.
 
 #### Chain Control (done / is_processed / is_stopped)
 
-- `done(claim=True)` - Claim (default) or only block subsequent lower-priority handlers
-- `is_processed()` - Whether the current event has been claimed
-- `is_stopped()` - Whether the current event processing chain has been blocked
+- `done(claim=True)` - Claim (default) or just block subsequent lower-priority handlers
+- `is_processed()` - Whether current event has been claimed
+- `is_stopped()` - Whether current event processing chain has been blocked
 
-For the complete semantics of claim and block (priority interaction, command claiming), see
-[Event Handling Basics · Chain Control: Claim and Block](../../getting-started/event-handling.md#chain-control-claim-and-block).
+The full semantics of claiming and blocking (priority interaction, command claiming) are described in
+[Event Handling Introduction · Chain Control: Claiming and Blocking](../../getting-started/event-handling.md#链路控制认领与阻断).
 
-### Reply Features
+### Reply Functionality
 
 #### Basic Reply
-- `reply(content, method="Text", at_sender=False, quote=False, at_users=None, reply_to=None, at_all=False, via=None, **kwargs)` - General-purpose reply method
-  - `content`: content to send (text, URL, etc.)
-  - `method`: send method, default "Text", options include "Image"/"Voice"/"Video"/"File", etc.
-  - `at_sender`: whether to @ the sender (auto-extracts user_id)
-  - `quote`: whether to quote-reply the current message (auto-extracts message_id)
-  - `at_users`: list of users to @, e.g. `["user1", "user2"]`
-  - `reply_to`: manually specify the message ID to reply to
-  - `at_all`: whether to @ all members
-  - `**kwargs`: extra parameters (e.g. user_id for the Mention method)
+- `reply(content, method="Text", at_sender=False, quote=False, at_users=None, reply_to=None, at_all=False, via=None, **kwargs)` - General reply method
+  - `content`: Content to send (text, URL, etc.)
+  - `method`: Sending method, default "Text", can be "Image"/"Voice"/"Video"/"File", etc.
+  - `at_sender`: Whether to @ sender (automatically extract user_id)
+  - `quote`: Whether to quote reply to current message (automatically extract message_id)
+  - `at_users`: List of users to @, e.g. `["user1", "user2"]`
+  - `reply_to`: Manually specify the message ID to reply to
+  - `at_all`: Whether to @ all members
+  - `**kwargs`: Additional parameters (e.g. user_id for Mention method)
 
 - `reply_ob12(message)` - Reply using OneBot12 message segments
-  - `message`: OneBot12 message segment list or dict, can be built with MessageBuilder
+  - `message`: OneBot12 message segment list or dictionary, can be built with MessageBuilder
 
-#### Platform Capability Queries
-- `supports(method)` - Check whether the current platform supports a send method (e.g. `"Image"`, `"Voice"`), returns `bool`
-- `available_methods()` - List all send methods available on the current platform, returns a list of method names
+#### Platform Capability Query
+- `supports(method)` - Check if current platform supports a sending method (e.g. `"Image"`, `"Voice"`), returns `bool`
+- `available_methods()` - List all available sending methods on current platform, returns list of method names
 
-#### Forwarding
+#### Forward Functionality
 
-> **Note**: forwarding must be implemented via the adapter's Send DSL; the Event wrapper class itself does not provide a direct forward method.
+> **Note**: Forwarding functionality requires implementation through the adapter's Send DSL; the Event wrapper class itself does not provide direct forwarding methods.
 
 ```python
-# Forward the message to a group
+# Forward message to group
 adapter = sdk.adapter.get(event.get_platform())
-target_id = event.get_group_id()  # or specify another group ID
+target_id = event.get_group_id()  # Or specify other group ID
 await adapter.Send.To("group", target_id).Text(event.get_text())
 ```
 
-> **Multi-account deployment**: sending within the chain processing an event **does not require explicitly specifying an account** — the framework injects the triggering event's account identifier into the call context at the event dispatch entry; when the `Send` / `Api` / `Request` chains do not explicitly specify an account, the triggering account is bound automatically (an explicit `Using()` always takes precedence; scenarios without event context, such as timers, fall back to the default account). That is, the forwarding in the example above is sent from "the account that received this event", with no extra code needed.
+> **Multi-account deployment**: Event processing chains do **not** require explicit account specification for sending — the framework injects the account identifier that triggered the event into the call context at the event dispatch entry point. `Send` / `Api` / `Request` chains automatically bind to the account that triggered the event if no explicit `Using()` is specified (explicit `Using()` always takes precedence; default account is used in scenarios like timers without event context). Thus, the above forwarding will be sent from the account that received the event, without additional code.
 
-#### Cross-Account Duplicate Receipt
+#### Cross-account Duplicate Handling
 
-When multiple accounts are in the same group, the same physical message may be received once per account. The framework handles this according to `ErisPulse.framework.cross_account_policy` (default `off`, no correlation):
+When multiple accounts are in the same group, the same physical message may be received by each account. The framework handles this via `ErisPulse.framework.cross_account_policy` (default `off` no association):
 
-- `mark`: subsequent copies are dispatched as usual, but a `multi_receipt` field is injected at the top level of the event (`{"event_id": id of the first receiving event, "self_id": first receiving account}`) — modules read this field and decide on their own whether to skip the response
-- `drop`: copies are discarded directly at the dispatch entry, transparent to modules
-- **At-mention exemption**: copies whose mention target matches this account's identity (`self.user_id` / `self.account_id`) do not participate in correlation (no `multi_receipt` injected, not `drop`ped) — the module of the @-mentioned account (driven by `on_at_message`) always receives its own event
-- **Session account binding**: `ErisPulse.framework.session_accounts` can precisely bind a session to a single owning account (bound sessions are dispatched only by the owning account; copies on other accounts are discarded; this takes effect independently of the policy, and the at-mention exemption is preserved as well)
+- `mark`: Subsequent copies are distributed normally, but the event top level injects a `multi_receipt` field (`{"event_id": first claimed event id, "self_id": first claimed account}`) — modules read this field to decide whether to skip responses
+- `drop`: Copies are discarded directly at the distribution entry point, modules are unaware
+- **@mention privilege**: Copies where the mention target matches the account identity (`self.user_id` / `self.account_id`) are not subject to association (no `multi_receipt` injection, not `drop`) — modules of the account being mentioned (`on_at_message` driven) always receive their own event
+- **Session account binding**: `ErisPulse.framework.session_accounts` can precisely bind a session to a single owning account (bound sessions only distribute to the owning account, other account copies are discarded; independent of policy, @mention privilege is preserved)
 
-> For configuration formats, prefix key syntax and the division of labor among the three deduplication layers, see [Adapter Core Concepts](../adapters/core-concepts.md) and [Configuration File Reference](../../user-guide/configuration.md).
+> Configuration format, prefix key notation, and three-tier deduplication division are detailed in [Adapter Core Concepts](../adapters/core-concepts.md) and [Configuration File Guide](../../user-guide/configuration.md).
 
-### Wait-for-Reply Features
+### Wait Reply Functionality
 
-- `wait_reply(prompt=None, timeout=60.0, callback=None, validator=None, method="Text", pattern=None, regex=None)` - Wait for a user reply
-  - `prompt`: prompt message; if provided, it is sent to the user
-  - `timeout`: wait timeout (seconds), default 60 seconds
-  - `callback`: callback function executed when a reply is received
-  - `validator`: validation function used to check whether a reply is valid
-  - `method`: method used to send the prompt message, default "Text"
-  - `pattern`: glob wildcard (`*` / `?` / `[seq]`); the reply text must match, otherwise keep waiting
-  - `regex`: regular expression; the reply text must match (choose either `pattern` or `regex`), otherwise keep waiting
-  - Returns the Event object of the user's reply, or None on timeout
+- `wait_reply(prompt=None, timeout=60.0, callback=None, validator=None, method="Text", pattern=None, regex=None)` - Wait for user reply
+  - `prompt`: Prompt message, if provided will be sent to the user
+  - `timeout`: Timeout period (seconds), default 60 seconds
+  - `callback`: Callback function, executed when reply is received
+  - `validator`: Validation function, used to validate if reply is valid
+  - `method`: Sending method for prompt, default "Text"
+  - `pattern`: Glob wildcard (`*` / `?` / `[seq]`), reply text must match, otherwise continue waiting
+  - `regex`: Regular expression, reply text must match (choose one of `pattern` or `regex`), otherwise continue waiting
+  - Returns the Event object of the user reply, returns `None` if timeout
 
-#### Interactive Methods
+#### Interaction Methods
 
 - `confirm(prompt=None, timeout=60.0, yes_words=None, no_words=None, method="Text", hint=False)` - Confirmation dialog
-  - Returns `True` (confirmed) / `False` (denied) / `None` (timeout)
-  - Built-in Chinese and English confirmation words are auto-recognized; word sets are customizable
-  - `method`: send method, default "Text"; supports non-text methods like "Image"/"Markdown" for sending the prompt
-  - `hint`: whether to automatically append a confirmation-words hint at the end of the prompt (e.g. "(yes/no)"), default False
+  - Returns `True` (confirm) / `False` (deny) / `None` (timeout)
+  - Built-in Chinese and English confirmation words are automatically recognized, custom word sets can be provided
+  - `method`: Sending method, default "Text"; supports "Image"/"Markdown" and other non-text methods for sending prompts
+  - `hint`: Whether to automatically append confirmation word prompts at the end of the prompt (e.g. "（是/否）"), default False
 
-- `choose(prompt, options, timeout=60.0, method="Text", options_format="auto", merge_prompt=False, placeholder="{options}")` - Choice menu
-  - `options`: list of option texts
-  - Returns the option index (0-based), or `None` on timeout
-  - `method`: send method, default "Text"; text-type methods (Text/Markdown/md/Html/h5) merge the options at the end by default
-  - `options_format`: option format (default: "auto", picks a built-in style automatically according to method)
+- `choose(prompt, options, timeout=60.0, method="Text", options_format="auto", merge_prompt=False, placeholder="{options}")` - Selection menu
+  - `options`: List of option texts
+  - Returns option index (0-based), returns `None` if timeout
+  - `method`: Sending method, default "Text"; text-based methods (Text/Markdown/md/Html/h5) automatically merge options to the end
+  - `options_format`: Option format (default: "auto", automatically select built-in style based on method)
     - `"auto"`: Markdown→unordered list (`- 1.option`), Html→ordered list (`<ol>`), others→plain text list
-    - `"list"`: one per line, e.g. ``1. Option A\n2. Option B``
-    - `"inline"`: single-line display, e.g. ``1.A | 2.B``
+    - `"list"`: One per line, e.g. ``1. Option A\n2. Option B``
+    - `"inline"`: Display in a single line, e.g. ``1.A | 2.B``
     - `"md"`: Markdown unordered list
     - `"html"`: Html ordered list
-    - `callable`: custom function that receives ``list[str]`` and returns ``str``
-  - `merge_prompt`: whether to force sending merged into a single message, default False
-    - `False` (default): text-type methods merge automatically; non-text methods send the prompt first, then send the Text options
-    - `True`: merge into a single message regardless of method, sent with the user-specified method
-  - `placeholder`: placeholder for inserting the options, default `{options}`; positions in the prompt where this token appears are replaced with the option text; set to an empty string to always append to the end
+    - `callable`: Custom function, receives ``list[str]`` and returns ``str``
+  - `merge_prompt`: Whether to forcibly merge into a single message, default False
+    - `False` (default): Text-based methods automatically merge; non-text methods first send prompt then send Text options
+    - `True`: Regardless of method, always merge into a single message, sent using the specified method
+  - `placeholder`: Option insertion placeholder, default `{options}`; the position of this marker in the prompt is replaced with the option text, set to empty string to always append to the end
 
 - `collect(fields, timeout_per_field=60.0)` - Form collection
-  - `fields`: list of fields, each containing `key`, `prompt`, optional `validator`, optional `method`
-  - Returns a `{key: value}` dict, or `None` if any field times out
-  - Each field supports a `method` key to specify the send method, e.g. when collecting an image use `{"key": "avatar", "prompt": "Please send an avatar", "method": "Image"}`
-  - Each field can have an optional `options` key (a list); when provided, that field becomes a multiple-choice question (choose logic is invoked automatically)
-  - Each field can have optional `options_format`, `merge_prompt`, `placeholder` keys to control option format, message merging behavior and the placeholder
+  - `fields`: Field list, each item contains `key`, `prompt`, optional `validator`, optional `method`
+  - Returns `{key: value}` dictionary, returns `None` if any field times out
+  - Each field supports `method` key to specify sending method, e.g. collecting images with `{"key": "avatar", "prompt": "Please send avatar", "method": "Image"}`
+  - Each field can have an optional `options` key (list), when provided, this field becomes a multiple choice (automatically uses choose logic)
+  - Each field can have optional `options_format`, `merge_prompt`, `placeholder` keys to control option format, message merging behavior, and placeholder
 
 - `wait_for(event_type="message", condition=None, timeout=60.0)` - Wait for any event
-  - `condition`: filter function; matches when it returns `True`
-  - Returns the matched Event object, or `None` on timeout
+  - `condition`: Filtering function, returns `True` when matched
+  - Returns matching Event object, returns `None` if timeout
 
-- `conversation(timeout=60.0)` - Create a multi-turn conversation context
-  - Returns a `Conversation` object supporting `say()`/`wait()`/`confirm()`/`choose()`/`collect()`/`stop()`
-  - The `is_active` property indicates whether the conversation is active
+- `conversation(timeout=60.0)` - Create multi-turn conversation context
+  - Returns `Conversation` object, supports `say()`/`wait()`/`confirm()`/`choose()`/`collect()`/`stop()`
+  - `is_active` property indicates whether conversation is active
 
-#### Interactive Method Examples
+#### Interaction Method Examples
 
 **confirm() - Confirmation dialog:**
 
@@ -373,77 +374,77 @@ When multiple accounts are in the same group, the same physical message may be r
 from ErisPulse.Core.Event import Event
 @command("delete", help="Delete data")
 async def delete_handler(event: Event):
-    if await event.confirm("Are you sure you want to delete all data?"):
+    if await event.confirm("Are you sure to delete all data?"):
         sdk.storage.delete("all_data")
-        await event.reply("Data deleted")
+        await event.reply("Data has been deleted")
     else:
         await event.reply("Cancelled")
 ```
 
-**confirm() - With hint:**
+**confirm() - With prompt words:**
 
 ```python
-# hint=True appends "(yes/no)" to the end of the prompt
+# hint=True appends "（是/否）" at the end of the prompt
 if await event.confirm("Continue?", hint=True):
     await event.reply("Continued")
-# The user sees: Continue? (yes/no)
+# User sees: Continue?（是/否）
 ```
 
-**choose() - Choice menu:**
+**choose() - Selection menu:**
 
 ```python
 from ErisPulse.Core.Event import Event
-@command("color", help="Choose a color")
+@command("color", help="Choose color")
 async def color_handler(event: Event):
-    choice = await event.choose("Please choose a color:", ["red", "green", "blue"])
+    choice = await event.choose("Please choose color:", ["Red", "Green", "Blue"])
     if choice is not None:
-        colors = ["red", "green", "blue"]
+        colors = ["Red", "Green", "Blue"]
         await event.reply(f"You chose: {colors[choice]}")
 ```
 
 **choose() - Option formatting and message merging:**
 
 ```python
-# inline format: options are displayed on the same line
+# inline format: options displayed in a single line
 choice = await event.choose("Please choose:", ["A", "B", "C"], options_format="inline")
 # Output: 1.A | 2.B | 3.C
 
 # Custom format
-choice = await event.choose("Please choose:", ["cat", "dog"],
+choice = await event.choose("Please choose:", ["Cat", "Dog"],
     options_format=lambda opts: " / ".join(opts))
-# Output: cat / dog
+# Output: Cat / Dog
 
-# options_format="auto" (default): picks a built-in style automatically according to method
+# options_format="auto" (default): automatically select built-in style based on method
 # Markdown → unordered list
 choice = await event.choose(
-    "## Please choose", ["cat", "dog"],
-    method="Markdown",  # auto recognizes it as an md list
+    "## Please choose", ["Cat", "Dog"],
+    method="Markdown",  # auto recognizes as md list
 )
 # Output:
 # ## Please choose
-# - 1. cat
-# - 2. dog
+# - 1. Cat
+# - 2. Dog
 
 # Html → ordered list
 choice = await event.choose(
-    "<h2>Please choose</h2>", ["cat", "dog"],
-    method="Html", merge_prompt=True,  # auto recognizes it as an html list
+    "<h2>Please choose</h2>", ["Cat", "Dog"],
+    method="Html", merge_prompt=True,  # auto recognizes as html list
 )
 # Output:
 # <h2>Please choose</h2>
-# <ol><li>1. cat</li><li>2. dog</li></ol>
+# <ol><li>1. Cat</li><li>2. Dog</li></ol>
 
 # Merge mode + placeholder
 choice = await event.choose(
-    "## Please choose\n{options}\nReply with a number",
-    ["cat", "dog"],
+    "## Please choose\n{options}\nPlease reply with number",
+    ["Cat", "Dog"],
     method="Markdown", merge_prompt=True,
 )
 
 # Custom placeholder
 choice = await event.choose(
-    "Please choose: [choices]",
-    ["cat", "dog"],
+    "Choose: [choices]",
+    ["Cat", "Dog"],
     placeholder="[choices]",
 )
 ```
@@ -455,15 +456,15 @@ from ErisPulse.Core.Event import Event
 @command("register", help="Register")
 async def register_handler(event: Event):
     data = await event.collect([
-        {"key": "name", "prompt": "Please enter your name:"},
-        {"key": "age", "prompt": "Please enter your age:",
+        {"key": "name", "prompt": "Please enter name:"},
+        {"key": "age", "prompt": "Please enter age:",
          "validator": lambda e: e.get_text().isdigit()},
     ])
     if data:
         await event.reply(f"Registration successful! {data['name']}, {data['age']} years old")
 ```
 
-**reply with non-Text methods:**
+**Non-Text method reply:**
 
 ```python
 await event.reply("http://example.com/img.jpg", method="Image")
@@ -474,45 +475,45 @@ segments = MessageBuilder.text("Look at this image:").image("http://example.com/
 await event.reply_ob12(segments)
 ```
 
-> For the complete Conversation multi-turn usage, see [Conversation Multi-Turn Dialogs](../../advanced/conversation.md).
+> Full Conversation multi-turn dialog usage is detailed in [Conversation Multi-turn Dialog](../../advanced/conversation.md).
 
 ### Command Information
 
 #### Command Basics
-- `get_command_name()` - Get the command name
-- `get_command_args()` - Get the list of command arguments
-- `get_command_raw()` - Get the raw command text
-- `get_command_info()` - Get the complete command info dict
-- `is_command()` - Whether it is a command
+- `get_command_name()` - Get command name
+- `get_command_args()` - Get command argument list
+- `get_command_raw()` - Get raw command text
+- `get_command_info()` - Get complete command information dictionary
+- `is_command()` - Whether event is a command
 
 ### Raw Data
 
-- `get_raw()` - Get the platform's raw event data
-- `get_raw_type()` - Get the platform's raw event type
+- `get_raw()` - Get raw platform event data
+- `get_raw_type()` - Get raw platform event type
 
 ### Platform Extension Methods
 
-Adapters can register platform-specific methods on the Event wrapper class. Methods are only available on Event instances of the corresponding platform; accessing them from other platforms raises an `AttributeError`.
+Adapters can register platform-specific methods for Event wrapper classes. Methods are only available on Event instances of the corresponding platform, and raise `AttributeError` if accessed on other platforms.
 
-Platform methods take effect via `Event.__getattribute__` with higher priority than built-in methods, so they can override built-in interactive methods such as `confirm`, `choose`, `collect`, `wait_reply` to provide platform-specific implementations (buttons, cards, etc.). The built-in implementations are exported as `_builtin_*` functions for overriding parties to call.
+Platform methods take precedence over built-in methods via `Event.__getattribute__`, so they can override built-in interaction methods like `confirm`, `choose`, `collect`, `wait_reply`, providing platform-specific implementations (e.g., buttons, cards). Built-in implementations are exported as `_builtin_*` functions for overriding.
 
 ```python
 # Email event - only email methods
 event = Event({"platform": "email", "email_raw": {"subject": "Hello"}})
-event.get_subject()      # ✅ returns "Hello"
+event.get_subject()      # ✅ Returns "Hello"
 event.get_chat_type()    # ❌ AttributeError
 
 # Telegram event - only Telegram methods
 event = Event({"platform": "telegram", "telegram_raw": {"chat": {"type": "private"}}})
-event.get_chat_type()    # ✅ returns "private"
+event.get_chat_type()    # ✅ Returns "private"
 event.get_subject()      # ❌ AttributeError
 
-# Built-in methods are always available
-event.get_text()         # ✅ on any platform
-event.reply("hi")        # ✅ on any platform
+# Built-in methods always available
+event.get_text()         # ✅ Any platform
+event.reply("hi")        # ✅ Any platform
 ```
 
-### Querying Registered Methods
+### Query Registered Methods
 
 ```python
 from ErisPulse.Core.Event import get_platform_event_methods
@@ -524,28 +525,28 @@ methods = get_platform_event_methods("email")
 ### `hasattr` and `dir` Support
 
 ```python
-hasattr(event, "get_subject")   # returns True only when platform="email"
-"get_subject" in dir(event)     # same as above
+hasattr(event, "get_subject")   # Returns True only if platform="email"
+"get_subject" in dir(event)     # Same as above
 ```
 
-### Cross-Platform Extensions (Wildcards)
+### Cross-platform Extension (Wildcard)
 
-`register_event_method` and `register_event_mixin` accept `"*"` as the platform name; methods registered this way are available on Event instances of **all platforms**. Suitable for cross-platform reusable features such as AI conversation and context management.
+`register_event_method` and `register_event_mixin` support passing `"*"` as platform name, registering methods available on **all** platform Event instances. Suitable for cross-platform reusable features like AI chat, context management.
 
 ```python
 from ErisPulse.Core.Event.wrapper import register_event_method
 
 @register_event_method("*")
 async def ai_chat(self, prompt: str):
-    # self is the Event instance; event data and built-in methods are accessible
+    # self is Event instance, can access event data and built-in methods
     await self.reply(f"AI: {prompt}")
 ```
 
-After registration, event handlers on any platform can call `event.ai_chat(...)`.
+After registration, any platform event handler can call `event.ai_chat(...)`.
 
-Method resolution priority (high to low): platform-specific methods → wildcard methods → built-in methods → dict key access.
+Method resolution priority (from high to low): platform-specific methods → wildcard methods → built-in methods → dict key access.
 
-> For how adapter developers register extension methods, see [Event System API - Cross-Platform Extensions](../../api-reference/event-system.md#cross-platform-extensions-wildcards).
+> Adapter developers register extension methods as described in [Event System API - Cross-platform Extension (Wildcard)](../../api-reference/event-system.md#跨平台扩展通配符).
 
 ## Related Documents
 

@@ -157,18 +157,20 @@ notice 等事件从此永久失聪（此前只有整机重启才会自愈）。
 ---
 
 
-##### `_is_scope_allowed(handler_info: dict, platform: str, bot_id: str, session_id: str) -> bool`（staticmethod）
+##### `_is_scope_allowed(handler_info: dict, platform: str, bot_id: str, session_id: str, bot_id_alias: str = '') -> bool`（staticmethod）
 
 **内部方法**
 判断处理器是否通过模块作用域检查
 
 框架级处理器（``scope_exempt`` 或 owner 为空）始终放行；
 模块级处理器按 owner 与当前事件所属平台/Bot/会话判定。
+``bot_id_alias``（旧口径账户名）仅在 Bot 级主键未命中时回退生效。
 
 - **handler_info**: 处理器信息字典
 - **platform**: 事件平台名称
 - **bot_id**: 事件 Bot 标识（可能为空字符串）
 - **session_id**: 事件会话标识（群 / 频道 / 私聊，可能为空字符串）
+- **bot_id_alias** (`Bot`): 级别名键（可能为空字符串）
 
 **返回值**: 是否允许执行
 

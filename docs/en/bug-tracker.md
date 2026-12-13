@@ -1299,42 +1299,55 @@ When started with `sdk.run()`, both are normal; tasks created by `self.spawn()` 
 
 ### [BUG-061] User code errors are incorrectly diagnosed as internal framework errors
 
-**Issue**: The real cause of module loading failure is a user code issue (e.g., the module class does not implement the abstract method `on_unload`: `Can't instantiate abstract class Main ...`), but the framework's diagnostic message says "No user code frame found, possibly an internal framework error," which misleads the user into the wrong troubleshooting direction.  
-**Cause**: In `runtime/diagnostics.py`, the `log_diagnostic` function determines the error source based on whether a user code frame exists in the call stack; the `TypeError` thrown during instantiation (`__new__`) does not have a user module frame in its stack.  
-**Affected Versions**: Since the introduction of the diagnostic message  
-**Fixed in Version**: 2.13.0 (partial fix)  
-**Fix**: The statement "No user code frame" no longer infers an internal framework error, instead it states "The exception was thrown at the component's class definition or base class call" and prompts checking the class definition and abstract method implementation; the exception type and message are now output as before (previously missing).  
+**Issue**: The real cause of module loading failure is a user code issue (e.g., an abstract method `on_unload` is not implemented: `Can't instantiate abstract class Main ...`), but the framework's diagnostic message says "No user code frame found, possibly an internal framework error," misleading users about troubleshooting direction.  
+**Cause**: In `runtime/diagnostics.py`, the `log_diagnostic` function determines the origin based on whether there is a user code frame in the call stack. During instantiation (`__new__`), a `TypeError` is thrown, and there is no user module frame in the stack.  
+**Affected Version**: Since the introduction of diagnostic messages  
+**Fixed Version**: 2.13.0 (partial fix)  
+**Fix Content**: The statement "No user code frame" is no longer inferred as an internal framework error. Instead, it states "The exception was thrown during component class definition or base class call" and prompts checking class definition and abstract method implementation. The exception type and message are now output (previously missing).  
 **Fix Date**: 2026/12/06  
 **Regression Test**: tests/unit/test_unit_diagnostics.py::TestFormatDiagnosticBlock  
-**Remaining Issue**: When a lazy-loaded module fails to awaken via `module.call`, the diagnostic block outputs a wrapped exception `RuntimeError: Module X failed to load via manager.load()`, while the original exception (e.g., `TypeError` due to unimplemented abstract method) only appears in the previous log line and is not attached to the wrapped exception via `__cause__`.
+**Remaining Issue**: When a lazy-loaded module fails to awaken via `module.call`, the diagnostic block outputs a wrapped exception `RuntimeError: Module X failed to load via manager.load()`, while the original exception (e.g., unimplemented abstract method `TypeError`) only appears in the previous log line and is not attached to the wrapped exception's `__cause__`.
 
-**Severity**: 🟢 Minor (does not affect functionality, but misleads troubleshooting direction)  
+**Severity**: 🟢 Minor (functionality unaffected, but misleads troubleshooting direction)  
 **Type**: Loading System
 
 ---
 
-### [BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte
+### [BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte
 
-**Issue**: When using the postgres backend, every message in the session inbox fails to be written, with logs continuously outputting `[Transcript] Message recording failed: invalid byte sequence for encoding "UTF8": 0x00`. Message sending and receiving are unaffected, but all inbox data is lost. The same data works normally on sqlite / mysql.  
-**Cause**: PostgreSQL's `text` / `varchar` types do not accept NUL bytes (`0x00`), while the protocol side may pass through raw content containing NUL (e.g., binary fragments from certain platforms mixed into text fields). The pg backend passes the parameters directly to asyncpg, and the server rejects the entire statement; sqlite and MySQL text types tolerate NUL, so this issue was long hidden.  
-**Affected Versions**: From the introduction of the postgres backend up to 2.12.x  
-**Fixed in Version**: 2.13.0  
-**Fix**: The PostgreSQL execution funnel (`_exec_query_on`) strips NUL bytes from strings before parameter binding, cleaning ordinary parameters and `dml_multi` parameter rows individually; non-string values (bytes / int / None) are passed as-is, with no NUL present, the original object is returned to avoid unnecessary allocation. Behavior for sqlite / MySQL remains unchanged.  
+**Issue**: When using the postgres backend, every message in the session inbox (transcript) fails to write, and the log continuously outputs `[Transcript] Message record failed: invalid byte sequence for encoding "UTF8": 0x00`. Message sending and receiving are unaffected, but all inbox data is lost. The same data works normally on sqlite / mysql.  
+**Cause**: PostgreSQL's `text` / `varchar` types do not accept NUL bytes (`0x00`), while the protocol side may pass through raw content containing NUL (e.g., binary fragments from certain platforms mixed into text fields). The pg backend passes parameters directly to asyncpg, and the server rejects the entire statement; sqlite and MySQL text types tolerate NUL, so this issue was not exposed earlier.  
+**Affected Version**: From the introduction of the postgres backend until 2.12.x  
+**Fixed Version**: 2.13.0  
+**Fix Content**: The PostgreSQL execution funnel (`_exec_query_on`) strips NUL bytes from strings before parameter binding, cleaning each parameter and `dml_multi` parameter row; non-string values (bytes / int / None) are passed as-is, and non-NUL objects are returned without unnecessary allocation. Behavior for sqlite / MySQL remains unchanged.  
 **Fix Date**: 2026/12/08  
 **Regression Test**: tests/unit/test_unit_storage.py::TestStoragePluggable::test_pg_sanitize_params_strips_nul, test_pg_sanitize_params_list_of_lists
 
-**Severity**: 🟡 Moderate (silent data loss, message sending and receiving unaffected; only postgres backend)  
+**Severity**: 🟡 Moderate (silent data loss, message sending/receiving unaffected; only postgres backend)  
 **Type**: Storage
 
-### [BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)
+### [BUG-063] SendDSL Outbound Messages Not Recorded in Session Inbox (async def Method / Named Calls / Private Chat Session Key)
 
-**Issue**: Messages sent via `adapter.Send.To(...).Text(...)` do not appear in the session inbox; the dashboard shows only inbound but not outbound messages. Sending rules (retry / rate limiting) attached to `async def` sending methods also do not take effect. Inbound message records in the same session are normal.  
-**Cause**: Three factors overlap: ① The send wrapper only hooks methods returning `asyncio.Task`, but `async def` method calls return a coroutine, which is returned before the hook is attached; ② Message preview only takes the first positional argument, so named calls (`Text(text=...)`) result in an empty preview, and the inbox discards entries with empty previews; ③ Outbound session keys use the sender-side type (private chat as `user`) for concatenation, which is inconsistent with the inbound `private` key, so even if recorded, they land in a different session.  
-**Affected Versions**: Since 2.10.0  
-**Fixed in Version**: 2.13.0  
-**Fix**: The send wrapper wraps the coroutine into a Task within the delegation marker (method body execution maintains the marker, internal Text → Raw_ob12 delegation does not repeatedly trigger hooks, hook and sending rule paths are unified); preview falls back to the first string-type keyword argument; outbound session keys are normalized to the receiver-side type via `convert_to_receive_type`.  
+**Issue**: Messages sent via `adapter.Send.To(...).Text(...)` do not appear in the session inbox; the dashboard only shows inbound messages, not outbound. Sending rules (retry / rate limiting) attached to `async def` method forms do not take effect. Inbound messages in the same session are recorded normally.  
+**Cause**: Three factors overlap: ① The send wrapper only hooks methods returning `asyncio.Task`, and `async def` method calls return a coroutine, which returns before the hook is attached; ② Message preview only takes the first positional argument, so named calls (`Text(text=...)`) result in an empty preview, and the inbox discards entries with empty previews; ③ Outbound session keys use the sender-side type (private chat as `user`), which is inconsistent with the inbound `private` key, so even if recorded, they fall into a different session.  
+**Affected Version**: Since 2.10.0  
+**Fixed Version**: 2.13.0  
+**Fix Content**: The send wrapper wraps the coroutine into a Task within a delegate marker (keeping the marker active during method execution, internal Text → Raw_ob12 delegation does not trigger hooks repeatedly, unified hook and sending rule path); preview falls back to the first string-type keyword argument; outbound session keys are normalized to the receiver-side type via `convert_to_receive_type`.  
 **Fix Date**: 2026/12/09  
 **Regression Test**: tests/unit/test_unit_send_rules.py::TestRealAdapterPatternIntegration::test_async_def_send_method_fires_lifecycle_with_preview, tests/unit/test_unit_transcript.py::TestOutboundHook::test_ctx_key_normalizes_send_type
 
-**Severity**: 🟡 Moderate (all outbound records are missing, sending and receiving functions are unaffected; Dashboard's call-side fallback automatically degrades to deduplication guard after framework fix)  
+**Severity**: 🟡 Moderate (all outbound records are missing, sending/receiving functionality unaffected; Dashboard's fallback protection automatically degrades to deduplication guard after framework fix)  
 **Type**: Inbox
+
+### [BUG-064] Bot-Level Scope and Identity Binding Determined by Account Name, Dashboard-Set deny by Bot User ID is Bypassed
+
+**Issue**: After configuring bot-level module binding or identity deny for a bot in the dashboard (Dashboard), it does not take effect: the bot's messages are still distributed, and modules still respond. The same configuration works normally on single-account adapters (only `self.user_id` is filled), but is bypassed on multi-account adapters (where `self.user_id` and `self.account_id` coexist).  
+**Cause**: The writing and runtime identification paths are mismatched—dashboard writes `scope.bots` / `scope.identity.bots` bindings by Bot User ID (`self.user_id`), but inbound distribution extracts Bot identifiers by `account_id` priority (`self.account_id` as account name, e.g., `main`), so bot-level binding keys do not match, and the check degrades to "no binding" and allows passage; the same error path affects command governance keys, session checkpoints, and interaction wait keys. Related defect: `ignore_self` compares self-messages using account name vs. sender platform user ID, which are always unequal, so the bot's own messages are not ignored and are repeatedly distributed.  
+**Affected Version**: Since 2.8.0 until 2.13.0  
+**Fixed Version**: 2.13.0  
+**Fix Content**: Inbound Bot identity is unified to `self.user_id` priority, with `self.account_id` as a fallback only when `user_id` is missing (`scope.bot_id_from_event` / new `event.get_self_bot_id()`), scope determination, identity admission, command governance keys, session checkpoints, interaction wait keys, and self-message ignore are all switched to this path; outbound account routing (`Using` / `Api` / `get_file` / `current_event_account`) maintains `account_id` priority, and new `scope.account_id_from_event()` and `event.get_self_account_id()` align outbound paths. Historical bot-level bindings written by account name fall back to matching when the user ID primary key is not matched (one warning per platform per account name to prompt migration), and upgrades do not silently change existing blocking results.  
+**Fix Date**: 2026/12/13  
+**Regression Test**: tests/unit/test_unit_scope_bot_identity.py (three-state matrix of paths, bot-level deny / module binding, ignore_self, governance keys and checkpoints, outbound routing lock)
+
+**Severity**: 🔴 Critical (security: bot-level identity deny can be bypassed; related scope filtering fails)  
+**Type**: Event System / Adapter

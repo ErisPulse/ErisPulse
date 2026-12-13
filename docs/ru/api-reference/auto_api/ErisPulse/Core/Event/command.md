@@ -69,6 +69,20 @@ ErisPulse 命令处理模块
 ---
 
 
+##### `_warn_legacy_acl_keys(command_config: dict) -> None`
+
+**内部方法**
+对已迁移的 ACL 配置键告警（``event.command.acl`` / ``event.command.default_allow``）
+
+命令用户 ACL 由事件覆写系统持有（``event.overrides.acl`` /
+``event.overrides.acl_default_allow``），写在本节下不生效；
+同一键在进程内只告警一次。
+
+- **command_config**: ``event.command`` 配置节
+
+---
+
+
 ##### `_on_config_updated(_data: dict) -> None`
 
 配置变更回调：刷新命令解析参数、实现参数覆盖与用户 ACL
@@ -614,7 +628,7 @@ command.get_command("admin", event=event)   # 会话不可用时返回 None
 ##### `_context_from_event(event: Any) -> dict[str, str | None]`
 
 **内部方法**
-从事件提取作用域查询上下文（platform / bot / session）
+从事件提取作用域查询上下文（platform / bot / bot 别名 / session）
 
 ---
 
@@ -624,9 +638,10 @@ command.get_command("admin", event=event)   # 会话不可用时返回 None
 **内部方法**
 归一查询上下文：event 与显式关键字参数合并（显式参数优先）
 
-**返回值**: {"platform": str, "bot_id": str|None, "session_id": str|None}；
+**返回值**: {"platform": str, "bot_id": str|None, "bot_alias": str|None,
 
-         完全未提供任何上下文时返回 None（不做会话过滤）
+         "session_id": str|None}；完全未提供任何上下文时返回 None
+         （不做会话过滤）；显式给出 bot_id 时不携带事件侧别名
 
 ---
 
@@ -679,8 +694,9 @@ command.help(event=event)
 判断命令归属模块在给定作用域上下文下是否被模块维度禁用
 
 - **info**: 命令信息字典
-- **ctx**: {"platform": str, "bot_id": str|None, "session_id": str|None}
+- **ctx**: {"platform": str, "bot_id": str|None, "bot_alias": str|None,
 
+             "session_id": str|None}
 **返回值**: 是否被禁用（owner 为空视为框架层资源，恒不阻止）
 
 ---
