@@ -74,6 +74,25 @@
 
 ---
 
+## [2.13.0.dev1] - 2026/12/13
+> 开发版
+
+**版本摘要**
+本版本落地组件版本闸门：驱动 / CLI 扩展在加载期强制校验 `min_sdk_version` 声明，SDK 过低时明确报错并跳过；`epsdk create` 的 driver / CLI 脚手架地板对齐 `2.13.0.dev0`。
+
+**升级建议**
+- dev 版，建议开发环境先行验证
+- 自研驱动 / CLI 扩展需声明 `min_sdk_version`，低于当前 SDK 将在加载期被拒绝并提示升级
+
+**注意事项**
+- 驱动加载编排收归 `DriverRegistry`（扫描 + 闸门 + 注册快照回滚）；`ErisPulse.loaders.driver` / `CLI.cli` 旧导入路径兼容保留
+
+### 新增
+
+- @wsu2059q
+  - `加载器` 驱动 / CLI 扩展加载期校验 `min_sdk_version`：不满足时明确报错并跳过，与适配器 / 模块同口径；版本解析与闸门实现下沉独立模块（导入分层债清零）
+  - `脚手架` `epsdk create` 的 driver / CLI 骨架声明 `min_sdk_version` 地板 `2.13.0.dev0`（module / adapter 保持 `2.10.0`）
+
 ## [2.13.0.dev0] - 2026/11/26
 > 开发版
 
