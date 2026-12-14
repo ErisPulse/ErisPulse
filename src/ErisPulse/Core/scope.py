@@ -116,6 +116,12 @@ class ScopeManager:
     # 出站动作规则的合法键（其余键视为未知配置并告警）
     _ACTION_RULE_KEYS = ("allow", "deny")
 
+    # 模块维度绑定叶子的识别键：含任一键的 dict 视为绑定，否则视为路径层级
+    _MODULE_BINDING_KEYS = ("modules", "blocked", "merge")
+
+    # 身份维度绑定叶子的识别键：含任一键的 dict 视为绑定，否则视为路径层级
+    _IDENTITY_BINDING_KEYS = ("allow", "deny")
+
     # get(path) 的哨兵：区分"节点不存在"与"节点值为 None"
     _MISSING = object()
 
@@ -229,6 +235,9 @@ class ScopeManager:
         self._runtime_overrides: dict[str, Any] = {}
         # 运行时写入归属：路径 → 调用方（模块卸载时兜底清理）
         self._runtime_owners: dict[str, str] = {}
+        # 持久化提交窗口标记：persist=True 的写入正在同步配置期间为 True，
+        # 此窗口内配置热更新回读到的是中间态视图，不执行旧配置迁移
+        self._persisting: bool = False
         # 持久化基线：磁盘上 scope 节的镜像（不含任何运行时绑定）。
         # 持久化写入只在该基线上应用本次变更后提交，避免把 _data 中
         # persist=False 的运行时值顺带落盘（卸载注销后从磁盘"复活"）
@@ -380,12 +389,142 @@ class ScopeManager:
             },
             "actions": self._validated_actions(scope_config),
         }
+        # 旧版点分路径按 "." 建树产生的嵌套层级在此拍平为含点单键；
+        # 否则完整 ID 查不到绑定会回落 default_allow（fail-open）
+        migration = self._migrate_dotted_nesting(scope_config)
         # 持久化基线以磁盘加载的（校验后）树为准——不含任何运行时绑定
         self._persisted_tree = copy.deepcopy(self._data)
         # 重放运行时覆盖层：persist=False 的绑定在任意配置写入触发的
         # 树重建后保持有效（Issue #432）
         self._replay_runtime_overrides()
         self._invalidate_cache()
+        if migration is not None:
+            sections, write_back = migration
+            self._warn_once(
+                "scope:dotted_ids:migrated",
+                "core.scope.dotted_ids_migrated",
+                sections=", ".join(sections),
+            )
+            self._persisting = True
+            try:
+                set_erispulse_section("scope", write_back)
+            finally:
+                self._persisting = False
+
+    @classmethod
+    def _is_binding_leaf(cls, value, markers: "tuple[str, ...]") -> bool:
+        """{!--< internal-use >!--} dict 含任一识别键即视为绑定叶子"""
+        return isinstance(value, dict) and any(key in value for key in markers)
+
+    @classmethod
+    def _has_binding_child(cls, node: dict, markers: "tuple[str, ...]") -> bool:
+        """{!--< internal-use >!--} dict 的直接子值中是否存在绑定叶子"""
+        return any(cls._is_binding_leaf(value, markers) for value in node.values())
+
+    @classmethod
+    def _flatten_binding_map(cls, node: dict, markers: "tuple[str, ...]") -> "tuple[dict, bool]":
+        """
+        {!--< internal-use >!--}
+        把一层 ``{键: 绑定}`` 映射中的旧式嵌套层级拍平为含点单键
+
+        不含识别键的 dict 子值视为旧版点分路径按 "." 建树的中间层级：
+        其下存在绑定叶子时，叶子键名以 "." 拼接到当前层。已存在的显式
+        单键优先保留；不含任何绑定叶子的嵌套内容原样保留。
+
+        :param node: 单层键映射（平台节之下）
+        :param markers: 绑定叶子识别键
+        :return: (拍平后的新映射, 是否存在改动)
+        """
+        flat: dict = {}
+        changed = False
+        for key, value in node.items():
+            if isinstance(value, dict) and not cls._is_binding_leaf(value, markers):
+                sub, _ = cls._flatten_binding_map(value, markers)
+                if cls._has_binding_child(sub, markers):
+                    changed = True
+                    for sub_key, sub_value in sub.items():
+                        joined = f"{key}.{sub_key}"
+                        if joined not in node and joined not in flat:
+                            flat[joined] = sub_value
+                    continue
+            flat[key] = value
+        return flat, changed
+
+    @classmethod
+    def _flatten_platform_map(cls, bucket, markers: "tuple[str, ...]") -> "tuple[dict, bool]":
+        """
+        {!--< internal-use >!--}
+        逐平台拍平 ``{平台: {键: 绑定}}`` 桶
+
+        :param bucket: 维度桶（非 dict 时原样返回）
+        :param markers: 绑定叶子识别键
+        :return: (拍平后的新桶, 是否存在改动)
+        """
+        if not isinstance(bucket, dict):
+            return bucket, False
+        result: dict = {}
+        changed = False
+        for platform, node in bucket.items():
+            if isinstance(node, dict):
+                flat, hit = cls._flatten_binding_map(node, markers)
+                if hit:
+                    result[platform] = flat
+                    changed = True
+                    continue
+            result[platform] = node
+        return (result, True) if changed else (bucket, False)
+
+    def _migrate_dotted_nesting(self, scope_config: dict) -> "tuple[list[str], dict] | None":
+        """
+        {!--< internal-use >!--}
+        拍平旧版点分路径嵌套绑定，返回待回写的配置树
+
+        模块维度检测 platforms / bots / sessions 三个桶，身份维度检测
+        adapters / bots / sessions / users 四个桶；仅当存在嵌套中间层级
+        时迁移，已单键的配置不受影响（幂等）。持久化提交窗口内
+        （persist=True 写入引发的热更新回读）跳过迁移。
+
+        :param scope_config: 本次加载的原始 scope 配置树
+        :return: (发生迁移的配置节路径, 拍平后的完整 scope 树)；无迁移返回 None
+        """
+        if self._persisting:
+            return None
+        changed: list[tuple[str, dict]] = []
+        for bucket in (self._BUCKET_PLATFORMS, self._BUCKET_BOTS, self._BUCKET_SESSIONS):
+            flat, hit = self._flatten_platform_map(
+                self._data.get(bucket), self._MODULE_BINDING_KEYS
+            )
+            if hit:
+                self._data[bucket] = flat
+                changed.append((bucket, flat))
+        identity = self._data.get("identity", {})
+        for bucket in (
+            self._IDENTITY_ADAPTERS,
+            self._IDENTITY_BOTS,
+            self._IDENTITY_SESSIONS,
+            self._IDENTITY_USERS,
+        ):
+            flat, hit = self._flatten_platform_map(
+                identity.get(bucket), self._IDENTITY_BINDING_KEYS
+            )
+            if hit:
+                identity[bucket] = flat
+                changed.append((f"identity.{bucket}", flat))
+        if not changed:
+            return None
+        write_back = copy.deepcopy(scope_config)
+        for path, flat in changed:
+            # 桶路径固定为不含 ID 的段序列（bots / identity.users 等）
+            parts = path.split(".")
+            node = write_back
+            for part in parts[:-1]:
+                child = node.get(part)
+                if not isinstance(child, dict):
+                    child = {}
+                    node[part] = child
+                node = child
+            node[parts[-1]] = copy.deepcopy(flat)
+        return [path for path, _ in changed], write_back
 
     def _replay_runtime_overrides(self) -> None:
         """{!--< internal-use >!--} 按写入顺序把运行时覆盖层重放到重建后的配置树"""
@@ -394,7 +533,7 @@ class ScopeManager:
             if not parts:
                 continue
             if value is self._RUNTIME_DELETED:
-                parent = self._node_at(".".join(parts[:-1])) if len(parts) > 1 else self._data
+                parent = self._node_at_parts(parts[:-1]) if len(parts) > 1 else self._data
                 if isinstance(parent, dict):
                     parent.pop(parts[-1], None)
                 continue
@@ -471,7 +610,7 @@ class ScopeManager:
             if not parts:
                 continue
             if len(parts) > 1:
-                parent = self._node_at(".".join(parts[:-1]))
+                parent = self._node_at_parts(parts[:-1])
             else:
                 parent = self._data
             if isinstance(parent, dict) and parent.pop(parts[-1], None) is not None:
@@ -1197,25 +1336,48 @@ class ScopeManager:
 
     # ==================== 维度化便捷读写（参数签名，IDE 友好） ====================
 
+    @staticmethod
+    def _quote_segment(segment: str) -> str:
+        """
+        {!--< internal-use >!--}
+        按需把路径片段格式化为引号段
+
+        仅当片段含 ``.`` / ``"`` / ``\\`` 时加 ``"..."`` 引号，
+        引号内的 ``"`` 与 ``\\`` 以反斜杠转义；其余片段原样返回
+
+        :param segment: 路径片段原文（平台 / Bot / 会话 / 用户 ID 等）
+        :return: 可安全嵌入点分路径的片段
+        """
+        text = str(segment)
+        if not any(ch in text for ch in (".", '"', "\\")):
+            return text
+        escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+        return f'"{escaped}"'
+
+    @classmethod
+    def _join_path(cls, parts: "list[str]") -> str:
+        """{!--< internal-use >!--} 以 "." 连接路径片段（含特殊字符的片段按需加引号）"""
+        return ".".join(cls._quote_segment(part) for part in parts)
+
     @classmethod
     def _module_path(cls, platform: str, bot_id: str | None, session_id: str | None) -> str:
-        """{!--< internal-use >!--} 模块维度路径（会话 > Bot > 平台）"""
+        """{!--< internal-use >!--} 模块维度路径（会话 > Bot > 平台，含特殊字符的 ID 加引号）"""
         if session_id:
-            return f"{cls._BUCKET_SESSIONS}.{platform}.{session_id}"
+            return cls._join_path([cls._BUCKET_SESSIONS, str(platform), str(session_id)])
         if bot_id:
-            return f"{cls._BUCKET_BOTS}.{platform}.{bot_id}"
-        return f"{cls._BUCKET_PLATFORMS}.{platform}"
+            return cls._join_path([cls._BUCKET_BOTS, str(platform), str(bot_id)])
+        return cls._join_path([cls._BUCKET_PLATFORMS, str(platform)])
 
     @classmethod
     def _identity_path(cls, platform: str, bot_id: str | None, session_id: str | None, user_id: str | None) -> str:
-        """{!--< internal-use >!--} 身份维度路径（用户 > 会话 > Bot > 适配器）"""
+        """{!--< internal-use >!--} 身份维度路径（用户 > 会话 > Bot > 适配器，含特殊字符的 ID 加引号）"""
         if user_id:
-            return f"identity.{cls._IDENTITY_USERS}.{platform}.{user_id}"
+            return cls._join_path(["identity", cls._IDENTITY_USERS, str(platform), str(user_id)])
         if session_id:
-            return f"identity.{cls._IDENTITY_SESSIONS}.{platform}.{session_id}"
+            return cls._join_path(["identity", cls._IDENTITY_SESSIONS, str(platform), str(session_id)])
         if bot_id:
-            return f"identity.{cls._IDENTITY_BOTS}.{platform}.{bot_id}"
-        return f"identity.{cls._IDENTITY_ADAPTERS}.{platform}"
+            return cls._join_path(["identity", cls._IDENTITY_BOTS, str(platform), str(bot_id)])
+        return cls._join_path(["identity", cls._IDENTITY_ADAPTERS, str(platform)])
 
     # ---- ① 模块维度 ----
 
@@ -1460,17 +1622,64 @@ class ScopeManager:
 
     @staticmethod
     def _split_path(path: str) -> list[str]:
-        """{!--< internal-use >!--} 点分路径切分为段（过滤空段）"""
-        return [part for part in str(path).split(".") if part]
+        """
+        {!--< internal-use >!--}
+        点分路径切分为段（过滤空段）
 
-    def _node_at(self, path: str):
-        """{!--< internal-use >!--} 按点分路径取节点（不存在返回 None）"""
+        支持 ``"..."`` 引号段：引号内的 ``.`` 不作为分隔符，
+        段内 ``\\"`` 与 ``\\\\`` 为转义序列；引号未闭合时抛出 ValueError
+
+        :param path: 点分路径
+        :return: 路径段列表
+        """
+        text = str(path)
+        parts: list[str] = []
+        buf: list[str] = []
+        i, n = 0, len(text)
+        while i < n:
+            ch = text[i]
+            if ch == '"':
+                i += 1
+                closed = False
+                while i < n:
+                    c = text[i]
+                    if c == "\\" and i + 1 < n and text[i + 1] in ('"', "\\"):
+                        buf.append(text[i + 1])
+                        i += 2
+                        continue
+                    if c == '"':
+                        i += 1
+                        closed = True
+                        break
+                    buf.append(c)
+                    i += 1
+                if not closed:
+                    raise ValueError(i18n.t("core.scope.path_unterminated_quote", path=text))
+                continue
+            if ch == ".":
+                if buf:
+                    parts.append("".join(buf))
+                    buf = []
+                i += 1
+                continue
+            buf.append(ch)
+            i += 1
+        if buf:
+            parts.append("".join(buf))
+        return parts
+
+    def _node_at_parts(self, parts: list[str]):
+        """{!--< internal-use >!--} 按已切分的路径段取节点（不存在返回 None）"""
         node = self._data
-        for part in self._split_path(path):
+        for part in parts:
             if not isinstance(node, dict):
                 return None
             node = node.get(part)
         return node
+
+    def _node_at(self, path: str):
+        """{!--< internal-use >!--} 按点分路径取节点（不存在返回 None）"""
+        return self._node_at_parts(self._split_path(path))
 
     def get(self, path: str, default: Any = None) -> Any:
         """
@@ -1541,7 +1750,11 @@ class ScopeManager:
             # 先快照内存最终态：持久化内部同步触发的热更新会以（延迟刷盘期的）
             # 旧配置重建配置树，写后用快照恢复保证"写后立读"
             snapshot = copy.deepcopy(self._data)
-            update_erispulse_config({"scope": persisted})
+            self._persisting = True
+            try:
+                update_erispulse_config({"scope": persisted})
+            finally:
+                self._persisting = False
             # 基线以本次提交为准（update 内部热更新可能以旧盘内容重建过基线）
             self._persisted_tree = persisted
             self._restore_inmemory(snapshot)
@@ -1569,14 +1782,14 @@ class ScopeManager:
         parts = self._split_path(path)
         if not parts:
             raise ValueError(i18n.t("core.scope.path_required"))
-        parent = self._node_at(".".join(parts[:-1])) if len(parts) > 1 else self._data
+        parent = self._node_at_parts(parts[:-1]) if len(parts) > 1 else self._data
         if not isinstance(parent, dict) or parts[-1] not in parent:
             return False
         del parent[parts[-1]]
         self._invalidate_cache()
         if persist:
             self._clear_runtime_overrides(path)
-            parent_path = ".".join(parts[:-1])
+            parent_path = self._join_path(parts[:-1])
             # 在持久化基线（磁盘真相，不含运行时绑定）上应用删除，并把基线
             # 子树的深拷贝交给持久化层：传 _data 活引用会把延迟刷盘期间对
             # 兄弟键的运行时修改一并落盘
@@ -1585,7 +1798,11 @@ class ScopeManager:
             p_parent.pop(parts[-1], None)
             # 同 set：持久化内部热更新以旧盘配置重建 _data 后，用快照恢复内存最终态
             snapshot = copy.deepcopy(self._data)
-            set_erispulse_section(f"scope.{parent_path}" if parent_path else "scope", p_parent)
+            self._persisting = True
+            try:
+                set_erispulse_section(f"scope.{parent_path}" if parent_path else "scope", p_parent)
+            finally:
+                self._persisting = False
             self._persisted_tree = persisted
             self._restore_inmemory(snapshot)
         else:

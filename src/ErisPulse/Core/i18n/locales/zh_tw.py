@@ -1032,6 +1032,8 @@ TRANSLATIONS = {
     "core.interaction.timers_cleared": "[Interaction] 已清理 {count} 個定時器（{reason}）",
     "core.interaction.remind_requires_action": "[Interaction] remind() 需要提供 text 或 callback 之一",
     "core.scope.config_invalid": "作用域配置 {path} 格式非法（{actual}），已忽略該節",
+    "core.scope.dotted_ids_migrated": "作用域設定中的點分身份 ID 舊式巢狀層級已攤平為含點單鍵（{sections}），攤平結果已回寫設定",
+    "core.scope.path_unterminated_quote": "作用域路徑 {path} 的引號未閉合",
     "core.scope.identity_binding_misplaced": "作用域設定 {path} 之下直接出現了 {found}：該節之下須以身份 ID 為表名，身份 ID 之下再寫 allow / deny（範例：[ErisPulse.scope.{section}.<平台>.\"<身份ID>\"] deny = true），目前節的規則不生效",
     "core.scope.bot_alias_fallback": "作用域 Bot 層級繫結以帳號名 {alias} 命中（平台 {platform}，Bot 使用者 ID {bot_id}）：Bot 層級鍵已統一為平台 Bot 使用者 ID，請將該繫結遷移到 {bot_id}",
     "core.module.config_template_generated": "已生成 {key} 預設設定範本",

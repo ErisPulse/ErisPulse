@@ -407,7 +407,7 @@ class ConfigManager:
             value = self._dirty_keys[key]
             current = self._cache
             found = True
-            for k in key.split("."):
+            for k in self._split_key(key):
                 if isinstance(current, dict) and k in current:
                     current = current[k]
                 else:
@@ -745,7 +745,7 @@ class ConfigManager:
                     for key, value in pending:
                         try:
                             if value is _DELETED:
-                                self._delete_doc_path(doc, key.split("."))
+                                self._delete_doc_path(doc, self._split_key(key))
                                 continue
                             safe_value = self._toml_safe_value(value)
                             if safe_value is None:
@@ -1014,7 +1014,7 @@ class ConfigManager:
             if not self._dirty_keys:
                 return self._walk_cache(key, default)
 
-            keys = key.split(".")
+            keys = self._split_key(key)
 
             # ① 精确命中待写队列：仍叠加后代待写值（点分写更具体，
             #    优先于整节待写值可见），并返回隔离拷贝
@@ -1044,7 +1044,7 @@ class ConfigManager:
                     # 查询键位于待删除子树内 → 视图已不存在
                     return default
                 node = dirty_ancestor[1]
-                for rk in keys[len(dirty_ancestor[0].split(".")) :]:
+                for rk in keys[len(self._split_key(dirty_ancestor[0])) :]:
                     if not isinstance(node, dict) or rk not in node:
                         return default
                     node = node[rk]
@@ -1074,7 +1074,7 @@ class ConfigManager:
         :return: 缓存中的值或 default
         """
         value: Any = self._cache
-        for k in key.split("."):
+        for k in self._split_key(key):
             if not isinstance(value, dict) or k not in value:
                 return default
             value = value[k]
@@ -1088,19 +1088,68 @@ class ConfigManager:
         :param keys: 查询键的路径段列表
         :return: 叠加子树（无匹配时为空字典）
         """
-        prefix = ".".join(keys) + "."
         overlay: dict[str, Any] = {}
         for dirty_key, dirty_value in self._dirty_keys.items():
             if dirty_value is _DELETED:
                 # 待删除键不进入叠加视图（其缓存条目已在 delete 时移除）
                 continue
-            if not dirty_key.startswith(prefix):
+            dirty_parts = self._split_key(dirty_key)
+            if dirty_parts[: len(keys)] != keys or len(dirty_parts) <= len(keys):
                 continue
+            remainder = dirty_parts[len(keys):]
             node = overlay
-            for p in dirty_key[len(prefix) :].split(".")[:-1]:
+            for p in remainder[:-1]:
                 node = node.setdefault(p, {})
-            node[dirty_key.rsplit(".", 1)[-1]] = dirty_value
+            node[remainder[-1]] = dirty_value
         return overlay
+
+    @staticmethod
+    def _split_key(key: str) -> list[str]:
+        """
+        {!--< internal-use >!--}
+        点分配置键切分为段（过滤空段）
+
+        支持 ``"..."`` 引号段：引号内的 ``.`` 不作为分隔符，
+        段内 ``\\"`` 与 ``\\\\`` 为转义序列；引号未闭合时抛出 ValueError
+
+        :param key: 点分配置键
+        :return: 键段列表
+        """
+        text = str(key)
+        parts: list[str] = []
+        buf: list[str] = []
+        i, n = 0, len(text)
+        while i < n:
+            ch = text[i]
+            if ch == '"':
+                i += 1
+                closed = False
+                while i < n:
+                    c = text[i]
+                    if c == "\\" and i + 1 < n and text[i + 1] in ('"', "\\"):
+                        buf.append(text[i + 1])
+                        i += 2
+                        continue
+                    if c == '"':
+                        i += 1
+                        closed = True
+                        break
+                    buf.append(c)
+                    i += 1
+                if not closed:
+                    raise ValueError(f"unterminated quoted key in config path {text!r}")
+                continue
+            if ch == ".":
+                if buf:
+                    parts.append("".join(buf))
+                    buf = []
+                i += 1
+                continue
+            buf.append(ch)
+            i += 1
+        if buf:
+            parts.append("".join(buf))
+        return parts
 
     @staticmethod
     def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -1192,7 +1241,7 @@ class ConfigManager:
             # 快照与落盘结果保持同一口径
             pending = sorted(self._dirty_keys.items(), key=lambda kv: kv[0].count("."))
             for key, value in pending:
-                keys = key.split(".")
+                keys = self._split_key(key)
                 if value is _DELETED:
                     node = snapshot
                     for k in keys[:-1]:
@@ -1240,7 +1289,7 @@ class ConfigManager:
                 if old_value is missing:
                     return False
                 self._dirty_keys[key] = _DELETED
-                self._remove_cache_path(key.split("."))
+                self._remove_cache_path(self._split_key(key))
 
                 if immediate:
                     self._flush_config()
@@ -1392,7 +1441,7 @@ class ConfigManager:
 
                     # 定位目标节：已存在则不覆盖；路径上有非表值占位时先让位
                     # （以空表替换的旧语义，复刻自增量修改流程）
-                    keys = key.split(".")
+                    keys = self._split_key(key)
                     node = doc
                     for depth, k in enumerate(keys):
                         child = node.get(k)
