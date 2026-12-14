@@ -2615,3 +2615,38 @@ class TestCfgPersistTrace:
 
         assert getattr(stub, "_config_instance", None) is None
         assert warnings == []
+
+# ==================== 引号键路径（键名含 "."） ====================
+
+
+class TestQuotedConfigKeys:
+    """含 "." 的键按引号段书写：键路径解析与叶子差分写入保持同一口径"""
+
+    def test_split_key_quoted_segments(self):
+        """引号段内的 "." 不作为分隔符，引号与反斜杠可转义"""
+        assert ConfigManager._split_key('a.b."c.d"') == ["a", "b", "c.d"]
+        assert ConfigManager._split_key('"a\\"b".c') == ['a"b', "c"]
+        assert ConfigManager._split_key('"a\\\\b"') == ["a\\b"]
+
+    def test_split_key_unterminated_quote_raises(self):
+        with pytest.raises(ValueError):
+            ConfigManager._split_key('a."b')
+
+    def test_leaf_diff_quotes_dotted_keys(self):
+        """叶子差分对含 "." 的键生成引号段路径（落盘为单键而非嵌套子表）"""
+        from ErisPulse.runtime.frame_config import _iter_leaf_diff
+
+        diffs = _iter_leaf_diff(
+            {}, {"bots": {"matrix": {"@bot:server.tld": {"modules": ["Chat"]}}}}
+        )
+        assert diffs == [('bots.matrix."@bot:server.tld".modules', ["Chat"])]
+
+    @pytest.mark.parametrize(
+        "key", ["plain", "a.b", 'q"uote', "back\\slash.deep"], ids=lambda k: repr(k)
+    )
+    def test_split_key_roundtrip_leaf_diff(self, key):
+        """叶子差分路径可被同一解析器还原为原始键"""
+        from ErisPulse.runtime.frame_config import _iter_leaf_diff
+
+        diffs = _iter_leaf_diff({}, {key: 1})
+        assert ConfigManager._split_key(diffs[0][0]) == [key]

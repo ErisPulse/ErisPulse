@@ -984,6 +984,8 @@ TRANSLATIONS = {
     "core.interaction.timers_cleared": "[Interaction] cleared {count} timer(s) ({reason})",
     "core.interaction.remind_requires_action": "[Interaction] remind() requires either text or callback",
     "core.scope.config_invalid": "Scope config {path} has invalid format ({actual}), section ignored",
+    "core.scope.dotted_ids_migrated": "Legacy nested levels from dotted identity IDs in scope config are flattened into single dotted keys ({sections}); flattened result written back",
+    "core.scope.path_unterminated_quote": "Unterminated quote in scope path {path}",
     "core.scope.identity_binding_misplaced": "Scope config {path} contains {found} directly: this section maps identity IDs to bindings, so allow / deny must sit under the identity ID (example: [ErisPulse.scope.{section}.<platform>.\"<identity_id>\"] deny = true); rules in this section have no effect",
     "core.scope.bot_alias_fallback": "Scope bot-level binding matched legacy account name {alias} (platform {platform}, bot user ID {bot_id}): bot-level keys are platform bot user IDs now, migrate this binding to {bot_id}",
     "core.module.config_template_generated": "Generated default config template for {key}",

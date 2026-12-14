@@ -265,6 +265,19 @@ def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any
     return result
 
 
+def _quote_path_segment(segment: str) -> str:
+    """
+    {!--< internal-use >!--}
+    键名含 ``.`` / ``"`` / ``\\`` 时格式化为引号段（``"..."``，内部转义）
+
+    :param segment: 键名原文
+    :return: 可安全嵌入点分配置路径的片段
+    """
+    if not any(ch in segment for ch in (".", '"', "\\")):
+        return segment
+    return '"' + segment.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 def _iter_leaf_diff(
     old: dict[str, Any], new: dict[str, Any], prefix: str = ""
 ) -> list[tuple[str, Any]]:
@@ -273,6 +286,7 @@ def _iter_leaf_diff(
 
     仅收集 new 中相对 old 发生变化的叶子，用于把整棵配置的持久化
     拆分为细粒度叶子写入，避免整棵覆盖导致用户热更新丢失。
+    键名含 ``.`` 等特殊字符时按引号段写入，落盘为单键而非嵌套子表。
 
     {!--< internal-use >!--}
     语义：只增改、不处理删除（本模块的合并语义仅新增/覆盖叶子值）。
@@ -285,7 +299,8 @@ def _iter_leaf_diff(
     """
     diffs: list[tuple[str, Any]] = []
     for key, value in new.items():
-        path = f"{prefix}.{key}" if prefix else key
+        segment = _quote_path_segment(str(key))
+        path = f"{prefix}.{segment}" if prefix else segment
         old_value = old.get(key) if isinstance(old, dict) else None
         if isinstance(value, dict):
             if isinstance(old_value, dict):

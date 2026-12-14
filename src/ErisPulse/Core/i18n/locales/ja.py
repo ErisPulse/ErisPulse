@@ -984,6 +984,8 @@ TRANSLATIONS = {
     "core.interaction.timers_cleared": "[Interaction] {count} 件のタイマーをクリアしました（{reason}）",
     "core.interaction.remind_requires_action": "[Interaction] remind() には text または callback のいずれかが必要です",
     "core.scope.config_invalid": "スコープ設定 {path} の形式が不正です（{actual}）、該当セクションを無視しました",
+    "core.scope.dotted_ids_migrated": "スコープ設定内のドット付き識別子 ID の旧式ネスト階層をドット付き単一キーに平坦化しました（{sections}）、平坦化結果を設定へ書き戻しました",
+    "core.scope.path_unterminated_quote": "スコープパス {path} の引用符が閉じられていません",
     "core.scope.identity_binding_misplaced": "スコープ設定 {path} の直下に {found} があります：このセクションは ID をキーとするため、allow / deny は ID の下に書きます（例：[ErisPulse.scope.{section}.<プラットフォーム>.\"<ID>\"] deny = true）。このセクションのルールは適用されません",
     "core.scope.bot_alias_fallback": "スコープの Bot 階層バインディングが旧アカウント名 {alias} で一致しました（プラットフォーム {platform}、Bot ユーザー ID {bot_id}）：Bot 階層キーはプラットフォームの Bot ユーザー ID に統一されたため、このバインディングを {bot_id} へ移行してください",
     "core.module.config_template_generated": "{key} のデフォルト設定テンプレートを生成しました",
