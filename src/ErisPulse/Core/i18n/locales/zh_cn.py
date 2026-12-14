@@ -984,6 +984,8 @@ TRANSLATIONS = {
     "core.interaction.timers_cleared": "[Interaction] 已清理 {count} 个定时器（{reason}）",
     "core.interaction.remind_requires_action": "[Interaction] remind() 需要提供 text 或 callback 之一",
     "core.scope.config_invalid": "作用域配置 {path} 格式非法（{actual}），已忽略该节",
+    "core.scope.dotted_ids_migrated": "作用域配置中的点分身份 ID 旧式嵌套层级已拍平为含点单键（{sections}），拍平结果已回写配置",
+    "core.scope.path_unterminated_quote": "作用域路径 {path} 的引号未闭合",
     "core.scope.identity_binding_misplaced": "作用域配置 {path} 下直接出现了 {found}：该节之下须以身份 ID 为表名，身份 ID 之下再写 allow / deny（示例：[ErisPulse.scope.{section}.<平台>.\"<身份ID>\"] deny = true），当前节的规则不生效",
     "core.scope.bot_alias_fallback": "作用域 Bot 级绑定按账户名 {alias} 命中（平台 {platform}，Bot 用户 ID {bot_id}）：Bot 级键已统一为平台 Bot 用户 ID，请将该绑定迁移到 {bot_id}",
     "core.module.config_template_generated": "已生成 {key} 默认配置模板",

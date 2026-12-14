@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 
 from ...runtime.context import get_current_event_account
 from ..config import config as config_mgr
+from ..config import quote_config_path
 from ..constants import (
     DEFAULT_SEND_METHOD,
     DEFAULT_SEND_TARGET_TYPE,
@@ -1630,15 +1631,14 @@ class BaseAdapter(ABC):
 
         from .config_schema import dict_to_dataclass, validate_config
 
-        key = f"{self._get_config_key()}.accounts"
-        # 未创建任何账户时返回空字典：账户由用户在 Dashboard 向导中自行添加，
-        # 不再自动生成 "default" 账户模板（避免默认配置静默建立连接）
+        key = quote_config_path(self._get_config_key(), "accounts")
+        # 未创建任何账户时返回空字典（不自动生成 "default" 账户模板）
         data = config_mgr.getConfig(key) or {}
 
         # 旧版配置使用 .bots 键名：accounts 缺失而存量 .bots 非空时一次性迁移，
         # 避免旧格式用户升级后账户全部丢失（表现为「保存成功但 0 账户」）
         if not data:
-            legacy_key = f"{self._get_config_key()}.bots"
+            legacy_key = quote_config_path(self._get_config_key(), "bots")
             legacy = config_mgr.getConfig(legacy_key)
             if isinstance(legacy, dict) and legacy:
                 config_mgr.setConfig(key, legacy, immediate=True)
@@ -1657,7 +1657,10 @@ class BaseAdapter(ABC):
             if not isinstance(account_data, dict):
                 continue
             instance = dict_to_dataclass(self.AccountConfigClass, account_data)
-            errors = validate_config(instance, f"{self._get_config_key()}.accounts.{name}")
+            errors = validate_config(
+                instance,
+                quote_config_path(self._get_config_key(), "accounts", name),
+            )
             if errors:
                 self._get_logger().error(
                     i18n.t("core.adapter.account_config_invalid", name=name, error=", ".join(errors))
@@ -1674,7 +1677,7 @@ class BaseAdapter(ABC):
         if value is not None:
             from dataclasses import asdict
 
-            key = f"{self._get_config_key()}.accounts"
+            key = quote_config_path(self._get_config_key(), "accounts")
             try:
                 config_mgr.setConfig(key, {name: asdict(cfg) for name, cfg in value.items()})
             except Exception as e:
@@ -1840,10 +1843,10 @@ class BaseAdapter(ABC):
         if account is not None and getattr(account, "bot_id", None) != bot_id:
             account.bot_id = bot_id
         # 配置持久化（仅值变化时写一次；无损路径保留注释与顺序）
-        key = f"{self._get_config_key()}.accounts.{account_name}"
+        key = quote_config_path(self._get_config_key(), "accounts", account_name)
         current = config_mgr.getConfig(key)
         if isinstance(current, dict) and current.get("bot_id") != bot_id:
-            config_mgr.setConfig(f"{key}.bot_id", bot_id)
+            config_mgr.setConfig(quote_config_path(key, "bot_id"), bot_id)
 
     def _resolve_account(self, account_id: str | None = None) -> tuple:
         """

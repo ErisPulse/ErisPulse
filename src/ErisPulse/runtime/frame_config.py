@@ -9,6 +9,7 @@ import os
 import threading
 from typing import Any
 
+from ..Core.config import quote_config_path
 from ..Core.constants import (
     CONFIG_ROOT_KEY,
     DEFAULT_COMMAND_ALLOW_SPACE_PREFIX,
@@ -285,7 +286,7 @@ def _iter_leaf_diff(
     """
     diffs: list[tuple[str, Any]] = []
     for key, value in new.items():
-        path = f"{prefix}.{key}" if prefix else key
+        path = quote_config_path(prefix, key)
         old_value = old.get(key) if isinstance(old, dict) else None
         if isinstance(value, dict):
             if isinstance(old_value, dict):

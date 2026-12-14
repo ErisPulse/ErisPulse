@@ -69,7 +69,7 @@ from .storage import storage, StorageManager
 from .logger import logger, Logger, LoggerChild
 from .module import module, ModuleManager
 from .router import router, RouterManager, RouteGroup
-from .config import config, ConfigManager
+from .config import config, ConfigManager, quote_config_path
 from .i18n import i18n, I18nManager
 from .master import master, MasterManager, MasterProvider
 from .ownership import OwnershipManager, ownership
@@ -190,6 +190,7 @@ __all__ = [
     "adapter",  # 适配器模块单例
     "client",  # HTTP 客户端别名
     "config",  # 配置模块单例
+    "quote_config_path",  # 引号感知的点分配置路径构造
     "compile_entry_matcher",  # 统一匹配条目编译
     "compile_text_matcher",  # 统一文本匹配（pattern/regex）
     "env",  # 存储管理器别名（= storage，v1 遗留名）

@@ -407,7 +407,7 @@ class ConfigManager:
             value = self._dirty_keys[key]
             current = self._cache
             found = True
-            for k in key.split("."):
+            for k in self._split_key_path(key):
                 if isinstance(current, dict) and k in current:
                     current = current[k]
                 else:
@@ -740,12 +740,15 @@ class ConfigManager:
                     # 按键特异性排序：路径浅者（整节/祖先）先应用、深者（点分/后代）
                     # 后应用——同节点分写不被整节写吞掉（与 getConfig ①④的叠加
                     # 语义同口径）；sorted 稳定排序保持同深度内的写入时序
-                    pending = sorted(self._dirty_keys.items(), key=lambda kv: kv[0].count("."))
+                    pending = sorted(
+                        self._dirty_keys.items(),
+                        key=lambda kv: len(self._split_key_path(kv[0])),
+                    )
                     failed_keys: list[tuple[str, Exception]] = []
                     for key, value in pending:
                         try:
                             if value is _DELETED:
-                                self._delete_doc_path(doc, key.split("."))
+                                self._delete_doc_path(doc, self._split_key_path(key))
                                 continue
                             safe_value = self._toml_safe_value(value)
                             if safe_value is None:
@@ -1014,12 +1017,13 @@ class ConfigManager:
             if not self._dirty_keys:
                 return self._walk_cache(key, default)
 
-            keys = key.split(".")
+            keys = self._split_key_path(key)
+            canonical = self._normalize_key_path(key)
 
             # ① 精确命中待写队列：仍叠加后代待写值（点分写更具体，
             #    优先于整节待写值可见），并返回隔离拷贝
-            if key in self._dirty_keys:
-                value = self._dirty_keys[key]
+            if canonical in self._dirty_keys:
+                value = self._dirty_keys[canonical]
                 overlay = self._dirty_overlay(keys)
                 if value is _DELETED:
                     # 待删除键：视图为空，但后代待写值（删后重设）仍可见
@@ -1033,18 +1037,24 @@ class ConfigManager:
 
             # ② 待写键是查询键的祖先：取最长（最具体）的待写祖先，
             #    在其值子树内解析剩余路径
-            dirty_ancestor: tuple[str, Any] | None = None
+            dirty_ancestor: tuple[list[str], Any] | None = None
             for dirty_key, dirty_value in self._dirty_keys.items():
-                if key.startswith(dirty_key + ".") and (
-                    dirty_ancestor is None or len(dirty_key) > len(dirty_ancestor[0])
+                dirty_segments = self._split_key_path(dirty_key)
+                if (
+                    len(dirty_segments) < len(keys)
+                    and keys[: len(dirty_segments)] == dirty_segments
+                    and (
+                        dirty_ancestor is None
+                        or len(dirty_segments) > len(dirty_ancestor[0])
+                    )
                 ):
-                    dirty_ancestor = (dirty_key, dirty_value)
+                    dirty_ancestor = (dirty_segments, dirty_value)
             if dirty_ancestor is not None:
                 if dirty_ancestor[1] is _DELETED:
                     # 查询键位于待删除子树内 → 视图已不存在
                     return default
                 node = dirty_ancestor[1]
-                for rk in keys[len(dirty_ancestor[0].split(".")) :]:
+                for rk in keys[len(dirty_ancestor[0]) :]:
                     if not isinstance(node, dict) or rk not in node:
                         return default
                     node = node[rk]
@@ -1074,7 +1084,7 @@ class ConfigManager:
         :return: 缓存中的值或 default
         """
         value: Any = self._cache
-        for k in key.split("."):
+        for k in self._split_key_path(key):
             if not isinstance(value, dict) or k not in value:
                 return default
             value = value[k]
@@ -1088,18 +1098,21 @@ class ConfigManager:
         :param keys: 查询键的路径段列表
         :return: 叠加子树（无匹配时为空字典）
         """
-        prefix = ".".join(keys) + "."
         overlay: dict[str, Any] = {}
         for dirty_key, dirty_value in self._dirty_keys.items():
             if dirty_value is _DELETED:
                 # 待删除键不进入叠加视图（其缓存条目已在 delete 时移除）
                 continue
-            if not dirty_key.startswith(prefix):
+            dirty_segments = self._split_key_path(dirty_key)
+            if (
+                len(dirty_segments) <= len(keys)
+                or dirty_segments[: len(keys)] != keys
+            ):
                 continue
             node = overlay
-            for p in dirty_key[len(prefix) :].split(".")[:-1]:
+            for p in dirty_segments[len(keys) : -1]:
                 node = node.setdefault(p, {})
-            node[dirty_key.rsplit(".", 1)[-1]] = dirty_value
+            node[dirty_segments[-1]] = dirty_value
         return overlay
 
     @staticmethod
@@ -1137,7 +1150,7 @@ class ConfigManager:
 
         try:
             with self._lock:
-                self._dirty_keys[key] = value
+                self._dirty_keys[self._normalize_key_path(key)] = value
 
                 if immediate:
                     self._flush_config()
@@ -1190,9 +1203,12 @@ class ConfigManager:
             # 按 flush 的特异性排序重放待写队列：路径浅者（整节/祖先）先
             # 应用、深者（点分/后代）后应用，删除标记移除对应路径——
             # 快照与落盘结果保持同一口径
-            pending = sorted(self._dirty_keys.items(), key=lambda kv: kv[0].count("."))
+            pending = sorted(
+                self._dirty_keys.items(),
+                key=lambda kv: len(self._split_key_path(kv[0])),
+            )
             for key, value in pending:
-                keys = key.split(".")
+                keys = self._split_key_path(key)
                 if value is _DELETED:
                     node = snapshot
                     for k in keys[:-1]:
@@ -1239,8 +1255,8 @@ class ConfigManager:
                 old_value = self.getConfig(key, missing)
                 if old_value is missing:
                     return False
-                self._dirty_keys[key] = _DELETED
-                self._remove_cache_path(key.split("."))
+                self._dirty_keys[self._normalize_key_path(key)] = _DELETED
+                self._remove_cache_path(self._split_key_path(key))
 
                 if immediate:
                     self._flush_config()
@@ -1392,7 +1408,7 @@ class ConfigManager:
 
                     # 定位目标节：已存在则不覆盖；路径上有非表值占位时先让位
                     # （以空表替换的旧语义，复刻自增量修改流程）
-                    keys = key.split(".")
+                    keys = self._split_key_path(key)
                     node = doc
                     for depth, k in enumerate(keys):
                         child = node.get(k)
@@ -1490,7 +1506,12 @@ class ConfigManager:
             if not path.exists():
                 return None
             doc = tomlclass.load_path(path)
-            trailing = doc.comment(f"{section_key}.{field_path}")
+            lookup = quote_config_path(
+                "",
+                *ConfigManager._split_key_path(section_key),
+                *ConfigManager._split_key_path(field_path),
+            )
+            trailing = doc.comment(lookup)
             if trailing:
                 return trailing
             return self._standalone_comment_above(doc.dumps(), section_key, field_path)
@@ -1514,9 +1535,19 @@ class ConfigManager:
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
         """
-        parts = field_path.split(".")
-        leaf = parts[-1]
-        target_header = "[" + ".".join([section_key, *parts[:-1]]) + "]"
+        parts = ConfigManager._split_key_path(field_path)
+        leaf = ConfigManager._quote_table_key_segment(parts[-1])
+        target_header = (
+            "["
+            + ".".join(
+                ConfigManager._quote_table_key_segment(seg)
+                for seg in [
+                    *ConfigManager._split_key_path(section_key),
+                    *parts[:-1],
+                ]
+            )
+            + "]"
+        )
         field_re = re.compile(rf"^#?\s*{re.escape(leaf)}\s*=")
         any_field_re = re.compile(r"^#?\s*[A-Za-z0-9_-]+\s*=")
         in_section = False
@@ -1560,7 +1591,10 @@ class ConfigManager:
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
         """
-        header = ".".join(ConfigManager._quote_key_segment(seg) for seg in key.split("."))
+        header = ".".join(
+            ConfigManager._quote_table_key_segment(seg)
+            for seg in ConfigManager._split_key_path(key)
+        )
         body = ConfigManager._anchor_template_headers(key, template, parsed_template)
         section_text = f"[{header}]\n" + body
         if not text.strip():
@@ -1588,6 +1622,10 @@ class ConfigManager:
         sub_tables = ConfigManager._collect_table_paths(parsed_template.root)
         if not sub_tables:
             return template
+        key_prefix = ".".join(
+            ConfigManager._quote_table_key_segment(seg)
+            for seg in ConfigManager._split_key_path(key)
+        )
         lines = template.splitlines(keepends=True)
         for i, line in enumerate(lines):
             stripped = line.strip()
@@ -1600,7 +1638,7 @@ class ConfigManager:
                 continue
             eol = "\r\n" if line.endswith("\r\n") else ("\n" if line.endswith("\n") else "")
             opener, closer = ("[[", "]]") if is_aot else ("[", "]")
-            lines[i] = f"{opener}{key}.{name}{closer}{eol}"
+            lines[i] = f"{opener}{key_prefix}.{name}{closer}{eol}"
         return "".join(lines)
 
     @staticmethod
@@ -1619,13 +1657,127 @@ class ConfigManager:
         for k in node:
             child = node[k]
             if isinstance(child, Table) and not isinstance(child, InlineTable):
-                path = f"{prefix}{k}"
+                path = f"{prefix}{ConfigManager._quote_table_key_segment(k)}"
                 paths.add(path)
                 paths |= ConfigManager._collect_table_paths(child, path + ".")
         return paths
 
     @staticmethod
+    def _split_key_path(key: str) -> list[str]:
+        """
+        拆分点分配置路径（引号感知）
+
+        双引号包裹的键段视为单段（段内 ``.`` 不分割），``\\"`` 与 ``\\\\``
+        转义还原；引号不配对或引号段后紧跟非分隔符属非法形态，抛出
+        ``ValueError``（fail-closed，避免歧义键被静默误解析）。
+
+        :param key: str 配置键路径
+        :return: list[str] 键段列表（引号已去除、转义已还原）
+        :raises ValueError: 引号不配对或引号段后紧跟非分隔符
+
+        {!--< internal-use >!--}
+        {!--< /internal-use >!--}
+        """
+        segments: list[str] = []
+        buf: list[str] = []
+        i = 0
+        n = len(key)
+        quoted = False
+        while i < n:
+            ch = key[i]
+            if quoted:
+                if ch == "\\" and i + 1 < n and key[i + 1] in ('"', "\\"):
+                    buf.append(key[i + 1])
+                    i += 2
+                    continue
+                if ch == '"':
+                    quoted = False
+                    i += 1
+                    if i < n and key[i] != ".":
+                        raise ValueError(f"引号段后缺少分隔符: {key!r}")
+                    continue
+                buf.append(ch)
+                i += 1
+                continue
+            if ch == ".":
+                segments.append("".join(buf))
+                buf = []
+                i += 1
+                continue
+            if ch == '"' and not buf:
+                quoted = True
+                i += 1
+                continue
+            buf.append(ch)
+            i += 1
+        if quoted:
+            raise ValueError(f"未闭合的引号段: {key!r}")
+        segments.append("".join(buf))
+        return segments
+
+    @staticmethod
+    def _split_key(key: str) -> list[str]:
+        """兼容别名：同 :meth:`_split_key_path`"""
+        return ConfigManager._split_key_path(key)
+
+    @staticmethod
+    def _escape_key_segment(segment: str) -> str:
+        """
+        以双引号包裹键段并转义 ``\\`` 与 ``"``
+
+        :param segment: str 键段原文
+        :return: str 双引号键段
+
+        {!--< internal-use >!--}
+        {!--< /internal-use >!--}
+        """
+        return '"' + segment.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+    @staticmethod
     def _quote_key_segment(segment: str) -> str:
+        """
+        将单个键段格式化为路径键形式
+
+        仅含 ``.`` / ``"`` / ``\\`` 的键段加双引号转义；其余键段原样输出。
+
+        :param segment: str 键段原文
+        :return: str 点分路径中的键段形式
+
+        {!--< internal-use >!--}
+        {!--< /internal-use >!--}
+        """
+        if any(ch in segment for ch in (".", '"', "\\")):
+            return ConfigManager._escape_key_segment(segment)
+        return segment
+
+    @staticmethod
+    def _join_key_path(segments: list[str]) -> str:
+        """
+        将键段列表拼为引号感知的点分路径
+
+        :param segments: list[str] 键段列表（原文，不含引号）
+        :return: str 点分配置路径
+
+        {!--< internal-use >!--}
+        {!--< /internal-use >!--}
+        """
+        return ".".join(ConfigManager._quote_key_segment(seg) for seg in segments)
+
+    @staticmethod
+    def _normalize_key_path(key: str) -> str:
+        """
+        将任意形态的点分路径规范化为引号感知路径
+
+        :param key: str 配置键路径
+        :return: str 规范化路径（作为脏队列键的唯一口径）
+
+        {!--< internal-use >!--}
+        {!--< /internal-use >!--}
+        """
+        return ConfigManager._join_key_path(ConfigManager._split_key_path(key))
+
+    @staticmethod
+    def _quote_table_key_segment(segment: str) -> str:
         """
         将单个键段格式化为 TOML 表头键（非法裸键字符加引号转义）
 
@@ -1637,7 +1789,7 @@ class ConfigManager:
         """
         if re.fullmatch(r"[A-Za-z0-9_-]+", segment):
             return segment
-        return '"' + segment.replace("\\", "\\\\").replace('"', '\\"') + '"'
+        return ConfigManager._escape_key_segment(segment)
 
     async def aforce_save(self) -> None:
         """
@@ -1659,6 +1811,29 @@ class ConfigManager:
 
 
 config: ConfigManager = ConfigManager()
+
+
+def quote_config_path(base: str, *segments: str) -> str:
+    """
+    构造引号感知的点分配置路径
+
+    ``base`` 按点分路径解析（已含引号段时原样保留），``segments`` 各视为
+    单个键段追加；含 ``.`` / ``"`` / ``\\`` 的键段加双引号并转义。返回值
+    与 :meth:`ConfigManager.getConfig` / ``setConfig`` / ``delConfig`` 的
+    路径解析互逆——账户名 / 平台名 / 模块名等含点的键整体作为单段。
+
+    :param base: str 基础路径（可为空串，如 ``"ErisPulse.modules.status"``）
+    :param segments: str 追加的键段（如账户名 / 平台名 / 模块名）
+    :return: str 点分配置路径
+
+    :example:
+    >>> quote_config_path("MyAdapter.accounts", "a.b")
+    'MyAdapter.accounts."a.b"'
+    """
+    parts = ConfigManager._split_key_path(base) if base else []
+    parts.extend(segments)
+    return ConfigManager._join_key_path(parts)
+
 
 
 def parse_bool_config(value: Any) -> bool:
@@ -1712,4 +1887,4 @@ def json_safe(value: Any, _depth: int = 0) -> Any:
     return str(value)
 
 
-__all__ = ["ConfigManager", "config", "parse_bool_config", "json_safe"]
+__all__ = ["ConfigManager", "config", "parse_bool_config", "json_safe", "quote_config_path"]

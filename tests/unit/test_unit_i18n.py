@@ -534,6 +534,9 @@ class TestEffectiveLanguageCache:
         """ErisPulse.i18n.* 配置写入事件清除缓存；无关 key 不清除"""
         from ErisPulse.Core.lifecycle import lifecycle
 
+        # 其他用例的全局隔离夹具可能清空生命周期钩子：补挂装配点转发回调
+        lifecycle.on("config.set")(manager.on_language_config_changed)
+
         state = manager._global_state_path()
         self._write_state(state, "en")
         assert manager._get_effective_language() == "en"

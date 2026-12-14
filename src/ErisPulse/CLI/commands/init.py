@@ -13,6 +13,9 @@ from pathlib import Path
 
 from rich.text import Text
 
+from ErisPulse.Core.config import quote_config_path
+from ErisPulse.Core.constants import CONFIG_KEY_ADAPTER_STATUS
+
 from ..base import Command
 from ..console import console
 from ..constants import CLI_FETCH_METADATA_TIMEOUT_SECS, INIT_ERISPULSE_DEPENDENCY
@@ -466,7 +469,7 @@ class InitCommand(Command):
         config.reload()
 
         for name in adapter_names:
-            config.setConfig(f"ErisPulse.adapters.status.{name}", True)
+            config.setConfig(quote_config_path(CONFIG_KEY_ADAPTER_STATUS, name), True)
         config.force_save()
         console.print(
             f"[dim]  {i18n.t('cli.init.adapters_enabled', count=len(adapter_names))}[/]"
@@ -659,7 +662,7 @@ class InitCommand(Command):
             if 1 <= idx <= len(adapter_list):
                 name = adapter_list[idx - 1][0]
                 enabled.append(name)
-                config.setConfig(f"ErisPulse.adapters.status.{name}", True)
+                config.setConfig(quote_config_path(CONFIG_KEY_ADAPTER_STATUS, name), True)
             else:
                 console.print(f"[warning]  {i18n.t('cli.init.invalid_index', idx=idx)}[/]")
 

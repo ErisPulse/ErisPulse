@@ -765,9 +765,9 @@ master = true               # 覆写为仅框架主人（false 则放开开发�
 hidden = true               # 帮助列表中隐藏
 aliases = ["rs"]            # 生效别名
 
-# acl（command 专属）：命令用户黑白名单（命令名支持 glob / re: 正则，精确键优先）
+# acl（command 专属）：命令用户黑白名单（命令名与用户标识条目均支持精确 / glob / re: 正则）
 [ErisPulse.event.overrides.acl."roll*"]
-allow = ["onebot11:u_vip"]  # 用户标识 "platform:user_id"
+allow = ["onebot11:u_vip*"]  # 用户标识 "platform:user_id"，glob 如 onebot11:u_vip*
 deny = ["onebot11:u_bad"]
 
 # ACL 兜底：未配置 ACL 的命令放行（true）/ 严格拒绝（false）
@@ -781,7 +781,7 @@ acl_default_allow = true
 | `event.overrides.meta.<module>` | table | `{detail_types=[...]}` |
 | `event.overrides.command.<module>` | table | 模块级参数覆写（`hidden = true` 等标量） |
 | `event.overrides.command.<module>.<command>` | table | 命令级覆写（命令级优先） |
-| `event.overrides.acl.<命令名>` | table | 用户黑白名单：`{allow=[...], deny=[...]}` |
+| `event.overrides.acl.<命令名>` | table | 用户黑白名单：`{allow=[...], deny=[...]}`（用户标识条目支持精确 / glob / `re:` 正则） |
 | `event.overrides.acl_default_allow` | boolean | ACL 兜底：未配置 ACL 的命令放行（`true`）/ 严格拒绝（`false`） |
 
 > 运行时 API（`from ErisPulse.Core.Event import overrides` 后按类型子命名空间调用
