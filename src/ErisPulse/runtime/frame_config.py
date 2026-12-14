@@ -284,8 +284,6 @@ def _iter_leaf_diff(
     :param prefix: 递归时的路径前缀
     :return: [(点分路径, 叶子值), ...]
     """
-    # 惰性导入：本模块在 Core 装配窗口内被导入，顶层引用 Core.config 会闭环
-
     diffs: list[tuple[str, Any]] = []
     for key, value in new.items():
         path = quote_config_path(prefix, key)
