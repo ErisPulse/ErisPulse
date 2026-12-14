@@ -22,6 +22,9 @@ from typing import Literal
 
 from rich.prompt import Prompt
 
+from ErisPulse.Core.config import parse_bool_config, quote_config_path
+from ErisPulse.Core.constants import CONFIG_KEY_ADAPTER_STATUS
+
 # Core i18n 单例：用于将字段 description/placeholder 解析为 CLI 同语言
 from ErisPulse.Core.i18n import i18n as _core_i18n
 
@@ -813,9 +816,8 @@ def run_wizard(target: ConfigTarget, config=None) -> bool:
 
         # 3) 适配器启用开关
         if target.kind == "adapter":
-            from ErisPulse.Core.config import parse_bool_config
 
-            status_key = f"ErisPulse.adapters.status.{target.name}"
+            status_key = quote_config_path(CONFIG_KEY_ADAPTER_STATUS, target.name)
             current_status = config.getConfig(status_key)
             enabled = confirm(
                 f"  [cyan]{i18n.t('cli.config.adapter_enable_prompt', name=target.name)}[/]",

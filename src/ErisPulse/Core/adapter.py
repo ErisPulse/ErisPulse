@@ -19,7 +19,7 @@ from ..runtime.context import current_event_account, current_owner, current_trac
 from ..runtime.metrics import metrics
 from .Bases.adapter import BaseAdapter
 from .Bases.manager import ManagerBase
-from .config import config
+from .config import config, quote_config_path
 from .constants import (
     ADAPTER_RETRY_BACKOFF_INTERVALS,
     ADAPTER_RETRY_FIXED_DELAY_SECS,
@@ -35,7 +35,6 @@ from .constants import (
     BOT_STATUS_OFFLINE,
     BOT_STATUS_ONLINE,
     CONFIG_KEY_ADAPTER_STATUS,
-    CONFIG_KEY_ADAPTER_STATUS_OF,
     DEFAULT_ADAPTER_ENABLED,
     DEFAULT_CROSS_RECEIPT_CAPACITY,
     DEFAULT_CROSS_RECEIPT_POLICY,
@@ -1429,11 +1428,11 @@ class AdapterManager(ManagerBase):
         :param enabled: [bool] 是否启用适配器 (默认: DEFAULT_ADAPTER_ENABLED)
         :return: [bool] 操作是否成功
         """
-        existing = config.getConfig(CONFIG_KEY_ADAPTER_STATUS_OF.format(platform))
+        existing = config.getConfig(quote_config_path(CONFIG_KEY_ADAPTER_STATUS, platform))
         if existing is not None:
             return True
 
-        config.setConfig(CONFIG_KEY_ADAPTER_STATUS_OF.format(platform), enabled)
+        config.setConfig(quote_config_path(CONFIG_KEY_ADAPTER_STATUS, platform), enabled)
         status = (
             i18n.t("core.adapter.status_enabled")
             if enabled
@@ -1486,11 +1485,11 @@ class AdapterManager(ManagerBase):
         platform = name
         from .config import parse_bool_config
 
-        status = config.getConfig(CONFIG_KEY_ADAPTER_STATUS_OF.format(platform))
+        status = config.getConfig(quote_config_path(CONFIG_KEY_ADAPTER_STATUS, platform))
 
         # 适配器未在配置中，默认启用并写入配置
         if status is None:
-            config.setConfig(CONFIG_KEY_ADAPTER_STATUS_OF.format(platform), True)
+            config.setConfig(quote_config_path(CONFIG_KEY_ADAPTER_STATUS, platform), True)
             return True
 
         return parse_bool_config(status)
@@ -1515,7 +1514,7 @@ class AdapterManager(ManagerBase):
             return False
 
         config.setConfig(
-            CONFIG_KEY_ADAPTER_STATUS_OF.format(platform), True, immediate=True
+            quote_config_path(CONFIG_KEY_ADAPTER_STATUS, platform), True, immediate=True
         )
         logger.info(i18n.t("core.adapter.platform_enabled", platform=platform))
         return True
@@ -1540,7 +1539,7 @@ class AdapterManager(ManagerBase):
             return False
 
         config.setConfig(
-            CONFIG_KEY_ADAPTER_STATUS_OF.format(platform), False, immediate=True
+            quote_config_path(CONFIG_KEY_ADAPTER_STATUS, platform), False, immediate=True
         )
         logger.info(i18n.t("core.adapter.platform_disabled", platform=platform))
         return True

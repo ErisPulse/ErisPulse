@@ -21,9 +21,8 @@ from .Bases.errors import (
     ServiceNotProvidedError,
 )
 from .Bases.manager import ManagerBase
-from .config import config
+from .config import config, quote_config_path
 from .constants import (
-    CONFIG_KEY_MODULE_STATUS_OF,
     CONFIG_KEY_MODULES_STATUS,
     DEFAULT_MODULE_ENABLED,
     EVENT_MODULE_RELOAD,
@@ -1701,12 +1700,12 @@ class ModuleManager(ManagerBase):
         :param enabled: 是否启用模块 (默认: DEFAULT_MODULE_ENABLED)
         :return: 是否操作成功
         """
-        existing = config.getConfig(CONFIG_KEY_MODULE_STATUS_OF.format(module_name))
+        existing = config.getConfig(quote_config_path(CONFIG_KEY_MODULES_STATUS, module_name))
         if existing is not None:
             return True
 
         # 模块不存在，进行注册
-        config.setConfig(CONFIG_KEY_MODULE_STATUS_OF.format(module_name), enabled)
+        config.setConfig(quote_config_path(CONFIG_KEY_MODULES_STATUS, module_name), enabled)
         status = i18n.t("core.adapter.status_enabled") if enabled else i18n.t("core.adapter.status_disabled")
         logger.info(i18n.t("core.module.registered_status", name=module_name, status=status))
         return True
@@ -1735,11 +1734,11 @@ class ModuleManager(ManagerBase):
         module_name = name
         from .config import parse_bool_config
 
-        status = config.getConfig(CONFIG_KEY_MODULE_STATUS_OF.format(module_name))
+        status = config.getConfig(quote_config_path(CONFIG_KEY_MODULES_STATUS, module_name))
 
         # 模块未在配置中，默认启用并写入配置
         if status is None:
-            config.setConfig(CONFIG_KEY_MODULE_STATUS_OF.format(module_name), True)
+            config.setConfig(quote_config_path(CONFIG_KEY_MODULES_STATUS, module_name), True)
             return True
 
         # 解析配置值
@@ -1763,7 +1762,7 @@ class ModuleManager(ManagerBase):
             logger.error(i18n.t("core.module.module_not_exist", name=module_name))
             return False
 
-        config.setConfig(CONFIG_KEY_MODULE_STATUS_OF.format(module_name), True, immediate=True)
+        config.setConfig(quote_config_path(CONFIG_KEY_MODULES_STATUS, module_name), True, immediate=True)
         logger.info(i18n.t("core.module.module_enabled", name=module_name))
         return True
 
@@ -1781,7 +1780,7 @@ class ModuleManager(ManagerBase):
         if name is None:
             return False
         module_name = name
-        config.setConfig(CONFIG_KEY_MODULE_STATUS_OF.format(module_name), False, immediate=True)
+        config.setConfig(quote_config_path(CONFIG_KEY_MODULES_STATUS, module_name), False, immediate=True)
         logger.info(i18n.t("core.module.module_disabled", name=module_name))
 
         # 级联禁用依赖者（最深层依赖者先处理），与 unload 的级联语义一致
@@ -2398,7 +2397,7 @@ class ModuleManager(ManagerBase):
                 info_entry = _json_safe(info_entry.get("meta") or {})
             modules_summary[name] = {
                 "loaded": name in self._loaded_modules,
-                "enabled": parse_bool_config(config.getConfig(CONFIG_KEY_MODULE_STATUS_OF.format(name), True)),
+                "enabled": parse_bool_config(config.getConfig(quote_config_path(CONFIG_KEY_MODULES_STATUS, name), True)),
                 "load_strategy": strategy,
                 "shadow": self.is_shadow_module(name),
                 "info": info_entry,
