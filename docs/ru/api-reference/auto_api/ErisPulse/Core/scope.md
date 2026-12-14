@@ -185,6 +185,67 @@ request = { deny = true }                                # 禁止处理请求
 ---
 
 
+##### `_is_binding_leaf(value, markers: 'tuple[str, ...]') -> bool`（classmethod）
+
+**内部方法** dict 含任一识别键即视为绑定叶子
+
+---
+
+
+##### `_has_binding_child(node: dict, markers: 'tuple[str, ...]') -> bool`（classmethod）
+
+**内部方法** dict 的直接子值中是否存在绑定叶子
+
+---
+
+
+##### `_flatten_binding_map(node: dict, markers: 'tuple[str, ...]') -> 'tuple[dict, bool]'`（classmethod）
+
+**内部方法**
+把一层 ``{键: 绑定}`` 映射中的旧式嵌套层级拍平为含点单键
+
+不含识别键的 dict 子值视为旧版点分路径按 "." 建树的中间层级：
+其下存在绑定叶子时，叶子键名以 "." 拼接到当前层。已存在的显式
+单键优先保留；不含任何绑定叶子的嵌套内容原样保留。
+
+- **node**: 单层键映射（平台节之下）
+- **markers**: 绑定叶子识别键
+
+**返回值**: (拍平后的新映射, 是否存在改动)
+
+---
+
+
+##### `_flatten_platform_map(bucket, markers: 'tuple[str, ...]') -> 'tuple[dict, bool]'`（classmethod）
+
+**内部方法**
+逐平台拍平 ``{平台: {键: 绑定}}`` 桶
+
+- **bucket**: 维度桶（非 dict 时原样返回）
+- **markers**: 绑定叶子识别键
+
+**返回值**: (拍平后的新桶, 是否存在改动)
+
+---
+
+
+##### `_migrate_dotted_nesting(scope_config: dict) -> 'tuple[list[str], dict] | None'`
+
+**内部方法**
+拍平旧版点分路径嵌套绑定，返回待回写的配置树
+
+模块维度检测 platforms / bots / sessions 三个桶，身份维度检测
+adapters / bots / sessions / users 四个桶；仅当存在嵌套中间层级
+时迁移，已单键的配置不受影响（幂等）。持久化提交窗口内
+（persist=True 写入引发的热更新回读）跳过迁移。
+
+- **scope_config**: 本次加载的原始 scope 配置树
+
+**返回值**: (发生迁移的配置节路径, 拍平后的完整 scope 树)；无迁移返回 None
+
+---
+
+
 ##### `_replay_runtime_overrides() -> None`
 
 **内部方法** 按写入顺序把运行时覆盖层重放到重建后的配置树
@@ -599,16 +660,38 @@ False
 ---
 
 
+##### `_quote_segment(segment: str) -> str`（staticmethod）
+
+**内部方法**
+按需把路径片段格式化为引号段
+
+仅当片段含 ``.`` / ``"`` / ``\`` 时加 ``"..."`` 引号，
+引号内的 ``"`` 与 ``\`` 以反斜杠转义；其余片段原样返回
+
+- **segment**: 路径片段原文（平台 / Bot / 会话 / 用户 ID 等）
+
+**返回值**: 可安全嵌入点分路径的片段
+
+---
+
+
+##### `_join_path(parts: 'list[str]') -> str`（classmethod）
+
+**内部方法** 以 "." 连接路径片段（含特殊字符的片段按需加引号）
+
+---
+
+
 ##### `_module_path(platform: str, bot_id: str | None, session_id: str | None) -> str`（classmethod）
 
-**内部方法** 模块维度路径（会话 > Bot > 平台）
+**内部方法** 模块维度路径（会话 > Bot > 平台，含特殊字符的 ID 加引号）
 
 ---
 
 
 ##### `_identity_path(platform: str, bot_id: str | None, session_id: str | None, user_id: str | None) -> str`（classmethod）
 
-**内部方法** 身份维度路径（用户 > 会话 > Bot > 适配器）
+**内部方法** 身份维度路径（用户 > 会话 > Bot > 适配器，含特殊字符的 ID 加引号）
 
 ---
 
@@ -776,7 +859,22 @@ scope.set_action("MyModule", "api", deny=["set_*", "leave_*"]) # 禁管理类 AP
 
 ##### `_split_path(path: str) -> list[str]`（staticmethod）
 
-**内部方法** 点分路径切分为段（过滤空段）
+**内部方法**
+点分路径切分为段（过滤空段）
+
+支持 ``"..."`` 引号段：引号内的 ``.`` 不作为分隔符，
+段内 ``\"`` 与 ``\\`` 为转义序列；引号未闭合时抛出 ValueError
+
+- **path**: 点分路径
+
+**返回值**: 路径段列表
+
+---
+
+
+##### `_node_at_parts(parts: list[str])`
+
+**内部方法** 按已切分的路径段取节点（不存在返回 None）
 
 ---
 

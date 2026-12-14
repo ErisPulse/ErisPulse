@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2164,
+  "total_keywords": 2165,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -19092,36 +19092,44 @@
         "title": "[BUG-060] Synchronous lifecycle dispatch with `Depends.module` hooks does not execute"
       }
     ],
-    "[BUG-061] User code errors are incorrectly diagnosed as internal framework errors": [
+    "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors": [
       {
         "document": "bug-tracker.md",
         "line": 1300,
         "level": 3,
-        "title": "[BUG-061] User code errors are incorrectly diagnosed as internal framework errors"
+        "title": "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors"
       }
     ],
-    "[BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte": [
+    "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte": [
       {
         "document": "bug-tracker.md",
         "line": 1316,
         "level": 3,
-        "title": "[BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte"
+        "title": "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte"
       }
     ],
-    "[BUG-063] SendDSL Outbound Messages Not Recorded in Session Inbox (async def Method / Named Calls / Private Chat Session Key)": [
+    "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)": [
       {
         "document": "bug-tracker.md",
         "line": 1329,
         "level": 3,
-        "title": "[BUG-063] SendDSL Outbound Messages Not Recorded in Session Inbox (async def Method / Named Calls / Private Chat Session Key)"
+        "title": "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)"
       }
     ],
-    "[BUG-064] Bot-Level Scope and Identity Binding Determined by Account Name, Dashboard-Set deny by Bot User ID is Bypassed": [
+    "[BUG-064] Bot-Level Scope and Identity Binding Determined by Account Name, Panel Writes deny by Bot User ID Are Bypassed": [
       {
         "document": "bug-tracker.md",
         "line": 1342,
         "level": 3,
-        "title": "[BUG-064] Bot-Level Scope and Identity Binding Determined by Account Name, Dashboard-Set deny by Bot User ID is Bypassed"
+        "title": "[BUG-064] Bot-Level Scope and Identity Binding Determined by Account Name, Panel Writes deny by Bot User ID Are Bypassed"
+      }
+    ],
+    "[BUG-065] Scope Rules for Bot / Session / User IDs Containing \".\" Fail to Take Effect (fail-open)": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1357,
+        "level": 3,
+        "title": "[BUG-065] Scope Rules for Bot / Session / User IDs Containing \".\" Fail to Take Effect (fail-open)"
       }
     ],
     "__init__.py": [

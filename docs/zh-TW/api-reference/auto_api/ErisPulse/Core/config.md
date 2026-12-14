@@ -479,6 +479,21 @@ value = sdk.config.getConfig("ErisPulse.server.port", 8000)
 ---
 
 
+##### `_split_key(key: str) -> list[str]`（staticmethod）
+
+**内部方法**
+点分配置键切分为段（过滤空段）
+
+支持 ``"..."`` 引号段：引号内的 ``.`` 不作为分隔符，
+段内 ``\"`` 与 ``\\`` 为转义序列；引号未闭合时抛出 ValueError
+
+- **key**: 点分配置键
+
+**返回值**: 键段列表
+
+---
+
+
 ##### `_deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]`（staticmethod）
 
 **内部方法**

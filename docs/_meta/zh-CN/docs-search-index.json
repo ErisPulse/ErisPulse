@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2100,
+  "total_keywords": 2101,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -5098,6 +5098,14 @@
         "line": 1349,
         "level": 3,
         "title": "[BUG-064] Bot 级作用域与身份绑定按账户名判定，面板按 Bot 用户 ID 写入的 deny 被绕过"
+      }
+    ],
+    "[BUG-065] 含 \".\" 的 Bot / 会话 / 用户 ID 作用域规则拆层失效（fail-open）": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1364,
+        "level": 3,
+        "title": "[BUG-065] 含 \".\" 的 Bot / 会话 / 用户 ID 作用域规则拆层失效（fail-open）"
       }
     ],
     "__init__.py": [
