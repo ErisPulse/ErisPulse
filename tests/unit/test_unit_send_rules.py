@@ -6,9 +6,9 @@ SendDSL 发送规则系统单元测试
 """
 
 import asyncio
+from unittest.mock import patch
 
 import pytest
-from unittest.mock import patch
 
 from ErisPulse.Core.Bases import BaseAdapter, SendContext, SendDSL
 from ErisPulse.Core.Bases.send_rules import (
