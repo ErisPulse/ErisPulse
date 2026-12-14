@@ -16,7 +16,7 @@ notice detail_types      + pattern / regex
 request detail_types     + pattern / regex
 message pattern / regex  文本触发条件
 command master 等参数    实现参数覆写 + acl 用户准入
-acl    allow / deny      命令用户黑白名单（command 专属，按命令名 glob）
+acl    allow / deny      命令用户黑白名单（命令名与用户标识支持统一匹配语法）
 ===== ================ ==================================
 
 配置树（``ErisPulse.event.overrides``）：
@@ -41,10 +41,10 @@ acl    allow / deny      命令用户黑白名单（command 专属，按命令�
     master = true
     aliases = ["rs"]
 
-    # acl（command 专属）：用户黑白名单（用户标识 "platform:uid"）
+    # acl（command 专属）：用户黑白名单（用户标识 "platform:uid"，条目支持精确 / glob / re: 正则）
     [ErisPulse.event.overrides.acl."roll*"]
     allow = ["onebot11:u_vip"]
-    deny = ["onebot11:u_bad"]
+    deny = ["onebot11:u_bad*"]
 
     # ACL 兜底（false = 严格模式：无 ACL 即拒）
     acl_default_allow = true
@@ -55,6 +55,7 @@ acl    allow / deny      命令用户黑白名单（command 专属，按命令�
 - **detail_types**：detail_type 白名单，未命中即不触发；事件缺 detail_type 时放行
 - **command 参数**：与开发者声明深合并，本次覆写优先；覆写键 ``master`` 映射存储键 ``must_master``
 - **acl**：``deny`` 命中 → 拒绝；``allow`` 非空且未命中 → 拒绝；未配置遵循 ``acl_default_allow``
+  （用户标识条目按下方统一匹配语法判定）
 
 匹配条目统一语法（见 :mod:`ErisPulse.Core.text_match`）：
 **精确名** / **glob**（``*`` / ``?`` / ``[seq]``）/ **``re:`` 正则**，默认大小写不敏感。
@@ -652,7 +653,8 @@ class _AclNamespace:
     """
     acl 命名空间（command 扩展类型专属：命令用户黑白名单）
 
-    按命令名组织（支持 glob / ``re:`` 正则，精确键优先），用户标识 ``platform:uid``。
+    按命令名组织（支持 glob / ``re:`` 正则，精确键优先）；用户标识
+    ``platform:uid`` 条目支持精确 / glob / ``re:`` 正则（统一匹配语法）。
     """
 
     def set(
@@ -667,8 +669,8 @@ class _AclNamespace:
         设置命令的用户黑白名单
 
         :param command_name: 命令名（支持 glob / ``re:`` 正则）
-        :param allow: 白名单（非空时仅名单内用户可执行）
-        :param deny: 黑名单（deny 优先于 allow）
+        :param allow: 白名单（条目支持精确 / glob / ``re:`` 正则；非空时仅命中用户可执行）
+        :param deny: 黑名单（条目语法同 ``allow``，deny 优先于 allow）
         :param persist: 是否持久化到配置文件 (默认: True)
 
         :example:
@@ -758,6 +760,8 @@ class _AclNamespace:
 
         ``deny`` 命中 → 拒绝；``allow`` 非空且未命中 → 拒绝；
         未配置 ACL 遵循 ``acl_default_allow``（false = 严格模式：无 ACL 即拒）。
+        用户标识 ``platform:uid`` 按 :mod:`ErisPulse.Core.text_match` 统一语法
+        与各条目匹配（纯字面精确 / glob / ``re:`` 正则，大小写不敏感）。
 
         :param command_name: 命令主名
         :param platform: 用户所属平台
@@ -768,10 +772,11 @@ class _AclNamespace:
         if cfg is None:
             return _acl_default_allow
         user_tag = f"{platform}:{user_id}"
-        if user_tag in (cfg.get("deny") or []):
+        deny_matches = compile_entry_list(cfg.get("deny") or [])
+        if deny_matches is not None and deny_matches(user_tag):
             return False
-        allow_list = cfg.get("allow") or []
-        return not (allow_list and user_tag not in allow_list)
+        allow_matches = compile_entry_list(cfg.get("allow") or [])
+        return allow_matches is None or allow_matches(user_tag)
 
     @property
     def default_allow(self) -> bool:
