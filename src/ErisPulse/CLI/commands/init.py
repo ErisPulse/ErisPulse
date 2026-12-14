@@ -13,6 +13,9 @@ from pathlib import Path
 
 from rich.text import Text
 
+from ErisPulse.Core.config import quote_config_path
+from ErisPulse.Core.constants import CONFIG_KEY_ADAPTER_STATUS
+
 from ..base import Command
 from ..console import console
 from ..constants import CLI_FETCH_METADATA_TIMEOUT_SECS, INIT_ERISPULSE_DEPENDENCY
@@ -460,8 +463,6 @@ class InitCommand(Command):
         :param adapter_names: [list] 适配器名称列表（去重、非空）
         """
         from ErisPulse import config
-        from ErisPulse.Core.config import quote_config_path
-        from ErisPulse.Core.constants import CONFIG_KEY_ADAPTER_STATUS
 
         config_file = Path(project_path) / "config" / "config.toml"
         config.CONFIG_FILE = str(config_file)
@@ -624,8 +625,6 @@ class InitCommand(Command):
         :param project_path: [Path] 项目路径
         """
         from ErisPulse import config
-        from ErisPulse.Core.config import quote_config_path
-        from ErisPulse.Core.constants import CONFIG_KEY_ADAPTER_STATUS
 
         with console.status(f"[bold green]{i18n.t('cli.init.fetching_adapters')}...", spinner="dots"):
             try:

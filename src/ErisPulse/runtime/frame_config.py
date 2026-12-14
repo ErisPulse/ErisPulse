@@ -11,6 +11,7 @@ import threading
 from types import ModuleType
 from typing import Any
 
+from ..Core.config import quote_config_path
 from ..Core.constants import (
     CONFIG_ROOT_KEY,
     DEFAULT_COMMAND_ALLOW_SPACE_PREFIX,
@@ -293,7 +294,6 @@ def _iter_leaf_diff(
     :return: [(点分路径, 叶子值), ...]
     """
     # 惰性导入：本模块在 Core 装配窗口内被导入，顶层引用 Core.config 会闭环
-    from ..Core.config import quote_config_path
 
     diffs: list[tuple[str, Any]] = []
     for key, value in new.items():

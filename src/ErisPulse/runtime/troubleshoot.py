@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..Core.config import quote_config_path
+from ..Core.constants import CONFIG_KEY_MODULES_STATUS
 from ..Core.i18n import i18n
 from .version import check_min_sdk_version
 
@@ -76,8 +78,6 @@ def explain_module(name: str) -> dict[str, Any]:
     enabled_raw = None
     try:
         from ..Core import config as config_instance
-        from ..Core.config import quote_config_path
-        from ..Core.constants import CONFIG_KEY_MODULES_STATUS
 
         enabled_raw = config_instance.getConfig(
             quote_config_path(CONFIG_KEY_MODULES_STATUS, name)
