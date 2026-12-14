@@ -6,6 +6,7 @@ SendDSL 发送规则系统单元测试
 """
 
 import asyncio
+from unittest.mock import patch
 
 import pytest
 
@@ -512,23 +513,33 @@ class TestDefer:
 
     @pytest.mark.asyncio
     async def test_defer_delays_send(self):
-        import time
+        """Defer 发送前请求指定延迟（契约：sleep 时长，不依赖墙上时钟）"""
+        adapter, state = make_adapter()
+        delays: list[float] = []
 
-        adapter, _ = make_adapter()
-        start = time.monotonic()
-        await adapter.Send.To("user", "123").Defer(0.15).Text("hi")
-        elapsed = time.monotonic() - start
-        assert elapsed >= 0.14
+        async def _fake_sleep(seconds):
+            delays.append(float(seconds))
+
+        with patch("ErisPulse.Core.Bases.send_builder.asyncio.sleep", new=_fake_sleep):
+            await adapter.Send.To("user", "123").Defer(0.15).Text("hi")
+
+        assert delays == [pytest.approx(0.15)]
+        assert state["calls"] == 1
 
     @pytest.mark.asyncio
     async def test_defer_zero_no_delay(self):
-        import time
+        """Defer(0) 不产生延迟调用"""
+        adapter, state = make_adapter()
+        delays: list[float] = []
 
-        adapter, _ = make_adapter()
-        start = time.monotonic()
-        await adapter.Send.To("user", "123").Defer(0).Text("hi")
-        elapsed = time.monotonic() - start
-        assert elapsed < 0.1
+        async def _fake_sleep(seconds):
+            delays.append(float(seconds))
+
+        with patch("ErisPulse.Core.Bases.send_builder.asyncio.sleep", new=_fake_sleep):
+            await adapter.Send.To("user", "123").Defer(0).Text("hi")
+
+        assert delays == []
+        assert state["calls"] == 1
 
 
 # ==================== Priority 优先级丢弃测试 ====================

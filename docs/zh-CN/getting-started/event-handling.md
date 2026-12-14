@@ -397,7 +397,8 @@ async def panel_handler(event):
 ```
 
 **命令用户 ACL**（`ErisPulse.event.overrides.acl`）：用户可为任意命令配置用户黑白名单，
-命令名支持精确与 glob 模式（如 `"roll*"`），拒绝时回复"权限不足"：
+命令名与用户标识条目均支持精确 / glob / `re:` 正则（如命令名 `"roll*"`、用户标识
+`"onebot11:u_vip*"`），拒绝时回复"权限不足"：
 
 ```toml
 # config.toml —— 仅允许 123456 执行 restart；666 一律拒绝
@@ -572,7 +573,7 @@ blocked = ["MyModule"]
 | `request` | `detail_types` / `pattern` / `regex` | 请求子类型白名单 + 文本条件 |
 | `meta` | `detail_types` | 元事件子类型白名单（connect / heartbeat 等） |
 | `command` | `master` / `hidden` / `aliases` / `prefix` / `help` / `usage` | 命令实现参数（用户优先） |
-| `acl`（command 专属） | `allow` / `deny` | 命令用户黑白名单（按命令名 glob） |
+| `acl`（command 专属） | `allow` / `deny` | 命令用户黑白名单（命令名与用户标识支持统一匹配语法） |
 
 ```toml
 # message：覆写文本触发条件（与代码内条件 AND）
@@ -588,9 +589,9 @@ detail_types = ["group_increase"]
 master = true
 hidden = true
 
-# acl：命令用户黑白名单（跨命令 glob）
+# acl：命令用户黑白名单（命令名与用户标识条目支持精确 / glob / re: 正则）
 [ErisPulse.event.overrides.acl."roll*"]
-allow = ["onebot11:u_vip"]
+allow = ["onebot11:u_vip*"]
 
 # ACL 兜底（false = 严格模式：无 ACL 即拒）
 acl_default_allow = true
