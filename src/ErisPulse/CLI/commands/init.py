@@ -460,13 +460,15 @@ class InitCommand(Command):
         :param adapter_names: [list] 适配器名称列表（去重、非空）
         """
         from ErisPulse import config
+        from ErisPulse.Core.config import quote_config_path
+        from ErisPulse.Core.constants import CONFIG_KEY_ADAPTER_STATUS
 
         config_file = Path(project_path) / "config" / "config.toml"
         config.CONFIG_FILE = str(config_file)
         config.reload()
 
         for name in adapter_names:
-            config.setConfig(f"ErisPulse.adapters.status.{name}", True)
+            config.setConfig(quote_config_path(CONFIG_KEY_ADAPTER_STATUS, name), True)
         config.force_save()
         console.print(
             f"[dim]  {i18n.t('cli.init.adapters_enabled', count=len(adapter_names))}[/]"
@@ -622,6 +624,8 @@ class InitCommand(Command):
         :param project_path: [Path] 项目路径
         """
         from ErisPulse import config
+        from ErisPulse.Core.config import quote_config_path
+        from ErisPulse.Core.constants import CONFIG_KEY_ADAPTER_STATUS
 
         with console.status(f"[bold green]{i18n.t('cli.init.fetching_adapters')}...", spinner="dots"):
             try:
@@ -659,7 +663,7 @@ class InitCommand(Command):
             if 1 <= idx <= len(adapter_list):
                 name = adapter_list[idx - 1][0]
                 enabled.append(name)
-                config.setConfig(f"ErisPulse.adapters.status.{name}", True)
+                config.setConfig(quote_config_path(CONFIG_KEY_ADAPTER_STATUS, name), True)
             else:
                 console.print(f"[warning]  {i18n.t('cli.init.invalid_index', idx=idx)}[/]")
 

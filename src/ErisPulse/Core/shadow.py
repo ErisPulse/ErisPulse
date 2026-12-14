@@ -593,9 +593,12 @@ class ShadowManager:
         if _source_in_plugin_dirs(plugin_loader, src):
             try:
                 from .config import config as config_service
-                from .constants import CONFIG_KEY_MODULE_STATUS_OF
+                from .config import quote_config_path
+                from .constants import CONFIG_KEY_MODULES_STATUS
 
-                config_service.setConfig(CONFIG_KEY_MODULE_STATUS_OF.format(owner), False)
+                config_service.setConfig(
+                    quote_config_path(CONFIG_KEY_MODULES_STATUS, owner), False
+                )
             except Exception as e:
                 logger.warning(i18n.t("core.shadow.status_disable_failed", owner=owner, error=e))
 
