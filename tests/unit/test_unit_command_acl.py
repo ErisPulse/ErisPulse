@@ -204,6 +204,60 @@ class TestCommandACL:
         finally:
             overrides_mod._reload({})
 
+    def test_glob_allow_pattern_matches_user(self):
+        """allow 条目的 glob 模式按用户标识全值匹配（白名单不静默失效）"""
+        overrides_mod.acl.set("alpha", allow=["p:u_*"])
+        assert overrides_mod.acl.is_allowed("alpha", "p", "u_vip7") is True
+        assert overrides_mod.acl.is_allowed("alpha", "p", "x_other") is False
+
+    def test_regex_allow_rule_matches_user(self):
+        """allow 条目的 re: 前缀按正则 search 匹配用户标识"""
+        overrides_mod.acl.set("alpha", allow=[r"re:^p:u_vip\d+$"])
+        assert overrides_mod.acl.is_allowed("alpha", "p", "u_vip7") is True
+        assert overrides_mod.acl.is_allowed("alpha", "p", "u_vip") is False
+        assert overrides_mod.acl.is_allowed("alpha", "p", "x_u_vip7") is False
+
+    def test_literal_entries_with_special_chars_stay_exact(self):
+        """含 @ / . / : 的纯字面条目保持整串精确匹配，不被模式化"""
+        overrides_mod.acl.set("alpha", allow=["p:u@a.b", "p:u:1"])
+        assert overrides_mod.acl.is_allowed("alpha", "p", "u@a.b") is True
+        assert overrides_mod.acl.is_allowed("alpha", "p", "u@aXb") is False
+        assert overrides_mod.acl.is_allowed("alpha", "p", "u:1") is True
+        assert overrides_mod.acl.is_allowed("alpha", "p", "u1") is False
+
+    def test_deny_pattern_wins_over_allow(self):
+        """deny 模式命中优先于 allow（包括 allow 模式同时命中）"""
+        overrides_mod.acl.set("alpha", allow=["p:u_*"], deny=["p:u_bad*"])
+        assert overrides_mod.acl.is_allowed("alpha", "p", "u_bad7") is False
+        assert overrides_mod.acl.is_allowed("alpha", "p", "u_good7") is True
+
+    @pytest.mark.asyncio
+    async def test_glob_allow_pattern_dispatch(self):
+        """acl allow 使用 glob 模式时命令分发按模式放行/拒绝"""
+        from ErisPulse.Core.adapter import adapter
+        from ErisPulse.Core.Event import command
+
+        received = []
+        token = current_owner.set("ModuleA")
+        try:
+
+            @command("epsilon")
+            async def epsilon(event):
+                received.append(event.get("user_id"))
+
+        finally:
+            current_owner.reset(token)
+
+        with patch("ErisPulse.Core.Event.overrides.set_erispulse_section"):
+            overrides_mod.acl.set("epsilon", allow=["onebot11:u_vip*"])
+        with patch.object(config_module.config, "getConfig", return_value="/"):
+            await adapter.emit(_msg("/epsilon", user_id="u_vip7"))
+            await asyncio.sleep(0.05)
+            await adapter.emit(_msg("/epsilon", user_id="u_normal"))
+            await asyncio.sleep(0.05)
+
+        assert received == ["u_vip7"]
+
 
 class TestMessagePattern:
     """message 装饰器 pattern / regex 过滤"""

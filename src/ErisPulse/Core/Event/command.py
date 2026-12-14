@@ -1314,7 +1314,8 @@ class CommandHandler:
                     )
                     return self._STATE_REJECTED
 
-            # 命令用户 ACL（event.overrides.acl）：命令名支持 glob
+            # 命令用户 ACL（event.overrides.acl）：命令名与用户标识条目
+            # 均支持统一匹配语法（精确 / glob / re: 正则）
             # deny 命中 / allow 白名单未命中 / 严格模式无 ACL → 拒绝；
             # 否则（无 ACL 且默认放行）继续走开发者默认权限链
             _allowed = overrides.acl.is_allowed(
