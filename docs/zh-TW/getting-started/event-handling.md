@@ -105,8 +105,8 @@ from ErisPulse.Core.Event import command
 async def help_handler(event):
     help_text = """
 可用命令：
-/help - 顯示幫助
-/ping - 測試連線
+/help - 显示帮助
+/ping - 測試連接
 /info - 查看資訊
     """
     await event.reply(help_text)
@@ -143,7 +143,9 @@ async def echo_handler(event):
 
 ### 聲明式參數與選項（args= / options=）
 
-手動解析參數需要自己處理類型轉換與錯誤提示。聲明 `args=` / `options=` 後，框架在權限檢查通過後自動解析命令參數並**按名注入處理器**；使用者輸入錯誤時自動回覆本地化提示與用法（不會拋異常崩潰），`/help <命令>` 也會自動展示用法：
+手動解析參數需要自己處理類型轉換與錯誤提示。聲明 `args=` / `options=` 後，
+框架在權限檢查通過後自動解析命令參數並**按名注入處理器**；使用者輸入錯誤時
+自動回覆本地化提示與用法（不會拋異常崩潰），`/help <命令>` 也會自動展示用法：
 
 ```python
 @command(
@@ -168,7 +170,10 @@ async def roll_handler(event, count: int, sides: int = 6, verbose: bool = False,
 | `duration` | `90s`、`1h30m`、`1d` | 時長，按秒折算為 float |
 | `rest` | `<text:rest>` | 剩餘全部文本（必須位於最後） |
 
-`options=` 選項為字典式聲明：鍵為處理器參數名，值為旗標形式（多個別名以 `/` 分隔）。註解為 `bool` 的參數是布林旗標（出現即 `True`）；其餘（缺省按 `str`）是帶值選項，支援 `--label hello` 與 `--label=hello` 兩種取值，類型跟隨處理器註解。選項先被識別剔除，剩餘 token 再按 `args=` 解析（`rest` 覆蓋剔除選項後的剩餘文本）。
+`options=` 選項為字典式聲明：鍵為處理器參數名，值為旗標形式（多個別名以 `/` 分隔）。
+註解為 `bool` 的參數是布林旗標（出現即 `True`）；其餘（缺省按 `str`）是帶值選項，
+支援 `--label hello` 與 `--label=hello` 兩種取值，類型跟隨處理器註解。
+選項先被識別剔除，剩餘 token 再按 `args=` 解析（`rest` 覆蓋剔除選項後的剩餘文本）。
 
 **行為要點**：
 
@@ -179,7 +184,7 @@ async def roll_handler(event, count: int, sides: int = 6, verbose: bool = False,
 
 ### 命令治理（cooldown= / rate_limit= / usage_limit= / deprecated=）
 
-手寫冷卻計時、限流視窗、使用配額、廢棄提示可用聲明替代，四者可任意組合。
+手寫冷卻計時、限流窗口、使用配額、廢棄提示可用聲明替代，四者可任意組合。
 
 **冷卻**——時長語法與 `args=` 的 `duration` 類型一致（如 `"30s"`、`"1h30m"`、`"1d"`）：
 
@@ -189,12 +194,12 @@ async def daily_handler(event):
     await event.reply("簽到成功！")
 ```
 
-**限流**——滑動視窗聲明 `"次數/視窗"`（如 `"5/minute"`、`"10/s"`、`"3/2m"`）：
+**限流**——滑動窗口聲明 `"次數/窗口"`（如 `"5/minute"`、`"10/s"`、`"3/2m"`）：
 
 ```python
 @command("search", rate_limit="5/minute", rate_limit_key="user")
 async def search_handler(event):
-    await event.reply("搜索結果")
+    await event.reply("搜尋結果")
 ```
 
 **配額**——周期內總次數上限（如 `"100/day"`、`"10/hour"`、`"500/30d"`），超限拒絕執行：
@@ -225,7 +230,7 @@ async def old_handler(event): ...
 - 冷卻 / 限流 / 配額命中預設**靜默丟棄**（對稱於作用域靜默）；聲明 `cooldown_reply=` / `rate_limit_reply=` / `usage_limit_reply=` 後命中即回覆該文案
 - 命令命中即認領——治理命中的命令不會漏給低優先級訊息處理器
 - 治理判定位於全部權限檢查與參數解析通過、實際執行前：無權限使用者不觸發，參數錯誤不消耗
-- 同時聲明冷卻與限流時冷卻先判（冷卻命中不佔限流視窗）；配額在冷卻/限流判定之後
+- 同時聲明冷卻與限流時冷卻先判（冷卻命中不佔限流窗口）；配額在冷卻/限流判定之後
 - `deprecated=` 預設回覆文案後**繼續執行**；`deprecated_reject=True` 拒絕執行（`command.executed` 鉤子記 `success=False, error="deprecated"`）
 - `/help` 列表與單命令幫助自動顯示廢棄標記與文案
 - 冷卻與限流狀態為進程內記憶體，模組卸載時自動清理；跨進程共享 / 重啟持久化不在範圍內（**usage 配額計數除外**——經儲存持久化，見上節）
@@ -242,8 +247,8 @@ from ErisPulse import sdk
 async def handler(event): ...
 ```
 
-防抖與節流互補：**視窗內只執行最後一條**，前序待執行任務自動取消（適合
-"停止輸入後再處理"的搜索聯想類場景）：
+防抖與節流互補：**窗口內只執行最後一條**，前序待執行任務自動取消（適合
+"停止輸入後再處理"的搜尋聯想類場景）：
 
 ```python
 @sdk.message.on_message(debounce="2s", debounce_key="user")
@@ -256,13 +261,13 @@ async def search(event): ...
 `regex=` 等既有條件疊加生效（全部滿足才觸發）；間隔內丟棄僅記 TRACE 日誌；
 聲明在註冊期校驗；`throttle=` 與 `debounce=` 語義互斥（同時聲明拋 `ValueError`）。
 
-> **防抖不半途掐斷業務**：只有尚未越過等待視窗的待執行任務會被取消；已經
+> **防抖不半途掐斷業務**：只有尚未越過等待窗口的待執行任務會被取消；已經
 > 越窗、正在執行中的處理器不會被新事件取消（避免停在任意 await 點產生
 > 部分副作用）。
 
 ### 依賴注入（Depends）
 
-公共依賴（資料庫會話、設定讀取等）可抽為依賴函數，處理器以
+公共依賴（資料庫會話、配置讀取等）可抽為依賴函數，處理器以
 `Depends(依賴函數)` 作為參數預設值聲明，框架在呼叫前自動以上下文物件
 呼叫依賴函數並按名注入：
 
@@ -370,18 +375,18 @@ async def admin_add_handler(event):
 `/help` 的命令總覽中，子命令會自動掛到可見的父命令下縮進展示
 （`admin` → `admin add` 縮進一級，`admin user` → `admin user ban` 縮進兩級）。
 
-### 命令權限與訪問控制
+### 命令權限與存取控制
 
 命令權限分三層，從上到下逐層判定（**上層拒絕則不再看下層**）：
 
 ```python
-# ① 命令權限 ACL（使用者側設定）：按命令的使用者黑白名單，拒絕時回覆"權限不足"
+# ① 命令權限 ACL（使用者側配置）：按命令的使用者黑白名單，拒絕時回覆"權限不足"
 # ② master=True —— 僅框架主人可執行（框架自動檢查，拒絕時回覆"權限不足"）
 @command("restart", master=True, help="重啟模組")
 async def restart_handler(event):
     await event.reply("模組已重啟")
 
-# ③ permission=呼叫函數 —— 命令自身的控制邏輯（回傳 True 才執行）
+# ③ permission=呼叫函數 —— 命令自身的控制邏輯（返回 True 才執行）
 def is_admin(event):
     return event.get_user_id() in {"user123", "user456"}
 
@@ -390,8 +395,9 @@ async def panel_handler(event):
     await event.reply("歡迎來到管理面板")
 ```
 
-**命令使用者 ACL**（`ErisPulse.event.overrides.acl`）：使用者可為任意命令設定使用者黑白名單，
-命令名支援精確與 glob 模式（如 `"roll*"`），拒絕時回覆"權限不足"：
+**命令使用者 ACL**（`ErisPulse.event.overrides.acl`）：使用者可為任意命令配置使用者黑白名單，
+命令名與使用者標識條目均支援精確 / glob / `re:` 正則（如命令名 `"roll*"`、使用者標識
+`"onebot11:u_vip*"`），拒絕時回覆"權限不足"：
 
 ```toml
 # config.toml —— 僅允許 123456 執行 restart；666 一律拒絕
@@ -402,9 +408,9 @@ deny = ["onebot11:666"]
 
 寫在 `event.command.acl` / `event.command.default_allow` 下不生效：命令載入時檢測到這兩個鍵會告警提示遷移到 `event.overrides.*`。
 
-判定順序：`deny` 命中 → 拒絕；`allow` 非空且未命中 → 拒絕；未設定 ACL 時遵循
+判定順序：`deny` 命中 → 拒絕；`allow` 非空且未命中 → 拒絕；未配置 ACL 時遵循
 `event.overrides.acl_default_allow`（`false` = 嚴格模式，無 ACL 即拒；`true` 時交給開發者預設
-`master=True` / `permission`）。執行時 API（命令名支援 glob）：
+`master=True` / `permission`）。運行時 API（命令名支援 glob）：
 
 ```python
 from ErisPulse.Core.Event import command
@@ -412,20 +418,20 @@ from ErisPulse.Core.Event import command
 command.allow_user("restart", "onebot11", "123456")   # 允許名單
 command.deny_user("restart", "onebot11", "666")       # 拒絕名單
 command.remove_acl("restart")                          # 清除黑白名單
-command.get_acl("restart")                             # 查詢當前名單
+command.get_acl("restart")                             # 查詢目前名單
 ```
 
 > 命令處理器從事件包導入：`from ErisPulse.Core.Event import command`；
-> 也可經 SDK 事件包存取：`sdk.Event.command`（兩者為同一單例）。
+> 也可經 SDK 事件包訪問：`sdk.Event.command`（兩者為同一單例）。
 > 在模組內通常已隨命令裝飾器導入（`from ErisPulse.Core.Event import command`）。
 
-跨命令 / 跨使用者的**事件級**訪問控制（某人 / 某群 / 某 Bot 的訊息收不收）
+跨命令 / 跨使用者的**事件級**存取控制（某人 / 某群 / 某 Bot 的訊息收不收）
 走作用域**身份維度**（`scope.identity`）；**模組級**可用性（哪些模組能用）
 走作用域**模組維度**（`scope.platforms / bots / sessions`）。
 詳見[作用域（scope）](../advanced/scope.md)。
 
 > 建議：命令內部需要聯動業務邏輯的用 `master=True` / `permission`；純按使用者 / 群做
-> 訪問控制的用作用域身份維度；控制模組可用性的用作用域模組維度。
+> 存取控制的用作用域身份維度；控制模組可用性的用作用域模組維度。
 
 ### 命令優先級
 
@@ -550,26 +556,26 @@ blocked = ["MyModule"]
 
 > 作用域配置、匹配語法、運行時 API 見 [作用域（scope）](../advanced/scope.md)。
 
-## 事件覆寫：不改模組程式碼，覆寫任意事件類型的行為
+## 事件覆寫：不改模組代碼，覆寫任意事件類型的行為
 
-> [!NOTE]
+> [!NOTE]  
 > 本特性需要 ErisPulse **2.8.0+**。
 
-事件處理器在註冊時聲明的參數（`pattern` / `regex` / `master` / `hidden` 等）只是**開發者預設**。
-統一覆寫系統讓使用者按**事件類型**覆寫任意模組的行為——OneBot12 標準類型
+事件處理器在註冊時聲明的參數（`pattern` / `regex` / `master` / `hidden` 等）只是**開發者預設**。  
+統一覆寫系統讓使用者按**事件類型**覆寫任意模組的行為——OneBot12 標準類型  
 （meta / message / notice / request）與 ErisPulse 擴展類型（command）各自擁有專屬的可覆寫參數：
 
 | 事件類型 | 可覆寫參數 | 作用 |
 |---------|-----------|------|
-| `message` | `pattern` / `regex` / `detail_types` | 文本觸發條件 + 訊息子類型白名單 |
+| `message` | `pattern` / `regex` / `detail_types` | 文本觸發條件 + 消息子類型白名單 |
 | `notice` | `detail_types` / `pattern` / `regex` | 通知子類型白名單 + 文本條件 |
 | `request` | `detail_types` / `pattern` / `regex` | 請求子類型白名單 + 文本條件 |
 | `meta` | `detail_types` | 元事件子類型白名單（connect / heartbeat 等） |
 | `command` | `master` / `hidden` / `aliases` / `prefix` / `help` / `usage` | 命令實現參數（使用者優先） |
-| `acl`（command 專屬） | `allow` / `deny` | 命令使用者黑白名單（按命令名 glob） |
+| `acl`（command 專屬） | `allow` / `deny` | 命令使用者黑白名單（命令名與使用者標識支援統一匹配語法） |
 
 ```toml
-# message：覆寫文本觸發條件（與程式內條件 AND）
+# message：覆寫文本觸發條件（與代碼內條件 AND）
 [ErisPulse.event.overrides.message.ChatModule]
 pattern = "閒聊*"
 
@@ -582,15 +588,15 @@ detail_types = ["group_increase"]
 master = true
 hidden = true
 
-# acl：命令使用者黑白名單（跨命令 glob）
+# acl：命令使用者黑白名單（命令名與使用者標識條目支援精確 / glob / re: 正則）
 [ErisPulse.event.overrides.acl."roll*"]
-allow = ["onebot11:u_vip"]
+allow = ["onebot11:u_vip*"]
 
 # ACL 兜底（false = 嚴格模式：無 ACL 即拒）
 acl_default_allow = true
 ```
 
-運行時 API（`from ErisPulse.Core.Event import overrides` 或 `sdk.Event.overrides`，
+執行時 API（`from ErisPulse.Core.Event import overrides` 或 `sdk.Event.overrides`，  
 **類型子命名空間**——每類型對稱的 `set` / `get` / `delete` 三件套）：
 
 ```python
@@ -605,14 +611,14 @@ overrides.message.get("ChatModule")     # {"pattern": "閒聊*"}
 overrides.message.delete("ChatModule")  # 恢復開發者預設
 ```
 
-- 覆寫條件與處理器程式內條件**同時生效**（AND 語義）；`command` 參數與開發者聲明**深合併**（覆寫優先）
-- `detail_types`：事件缺 `detail_type` 時放行（不誤殺未知事件）
-- `pattern` / `regex`：無文字的事件（connect / heartbeat 等）不受約束，直接放行
-- `command` 覆寫鍵 `master` 同步映射儲存鍵 `must_master`；禁用命令統一走 `acl` deny
-- **鍵名映射說明**：`overrides.command.set("My", "restart", master=True)` 的參數名
-  `master` 僅為配置別名，實際儲存鍵與 `get()` 返回值中的鍵名統一為 **`must_master`**
-  （`get()` 返回 `{"must_master": true}`）——運行時判斷讀取的是儲存鍵，請勿按
-  `master` 鍵名讀取
+- 覆寫條件與處理器代碼內條件**同時生效**（AND 語義）；`command` 參數與開發者聲明**深合併**（覆寫優先）  
+- `detail_types`：事件缺 `detail_type` 時放行（不誤殺未知事件）  
+- `pattern` / `regex`：無文本的事件（connect / heartbeat 等）不受約束，直接放行  
+- `command` 覆寫鍵 `master` 同步映射儲存鍵 `must_master`；禁用命令統一走 `acl` deny  
+- **鍵名映射說明**：`overrides.command.set("My", "restart", master=True)` 的參數名  
+  `master` 僅為配置別名，實際儲存鍵與 `get()` 返回值中的鍵名統一為 **`must_master`**  
+  （`get()` 返回 `{"must_master": true}`）——執行時判斷讀取的是儲存鍵，請勿按  
+  `master` 鍵名讀取  
 - 配置改了立即生效（熱更新），格式校驗告警（未知參數 / 壞條目忽略）
 
 ## 鏈路控制：認領與阻斷

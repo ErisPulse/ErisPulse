@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2236,
+  "total_keywords": 2239,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -213,7 +213,7 @@
     "1. 例外処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1122,
+        "line": 1108,
         "level": 3,
         "title": "1. 例外処理"
       }
@@ -721,7 +721,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1140,
+        "line": 1126,
         "level": 3,
         "title": "2. ログ記録"
       }
@@ -1281,7 +1281,7 @@
     "3. 条件処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1156,
+        "line": 1142,
         "level": 3,
         "title": "3. 条件処理"
       }
@@ -2631,7 +2631,7 @@
     "@メッセージを監視": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 60,
+        "line": 59,
         "level": 3,
         "title": "@メッセージを監視"
       }
@@ -3020,12 +3020,6 @@
         "line": 1297,
         "level": 3,
         "title": "Bot 状態の照会"
-      },
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 734,
-        "level": 3,
-        "title": "Bot 状態の照会"
       }
     ],
     "Bot 状態管理": [
@@ -3044,20 +3038,20 @@
         "title": "Botの状態管理とMetaイベント"
       }
     ],
+    "Botステータス照会": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 720,
+        "level": 3,
+        "title": "Botステータス照会"
+      }
+    ],
     "CLI i18n との関係": [
       {
         "document": "advanced/i18n.md",
         "line": 582,
         "level": 2,
         "title": "CLI i18n との関係"
-      }
-    ],
-    "CLI との連携": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 524,
-        "level": 4,
-        "title": "CLI との連携"
       }
     ],
     "CLI によるインストール": [
@@ -3106,6 +3100,14 @@
         "line": 32,
         "level": 3,
         "title": "CLI 拡張開発"
+      }
+    ],
+    "CLIとの連携": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 522,
+        "level": 4,
+        "title": "CLIとの連携"
       }
     ],
     "CORS 設定": [
@@ -3558,14 +3560,6 @@
         "title": "Event の返信メソッド"
       }
     ],
-    "Event オブジェクトの一般的なメソッド": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 984,
-        "level": 3,
-        "title": "Event オブジェクトの一般的なメソッド"
-      }
-    ],
     "Event ラッパークラス": [
       {
         "document": "api-reference/event-system.md",
@@ -3604,6 +3598,14 @@
         "line": 261,
         "level": 3,
         "title": "Eventの高速メソッド"
+      }
+    ],
+    "Eventオブジェクトの一般的なメソッド": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 970,
+        "level": 3,
+        "title": "Eventオブジェクトの一般的なメソッド"
       }
     ],
     "File 系列 — `Core/file.py`（2.13+）": [
@@ -4800,14 +4802,6 @@
         "title": "WeCom（企业微信）"
       }
     ],
-    "Web サービスとルーティング設定": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 616,
-        "level": 2,
-        "title": "Web サービスとルーティング設定"
-      }
-    ],
     "WebHook 接続": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -4930,6 +4924,14 @@
         "line": 944,
         "level": 4,
         "title": "WebhookAdapter（HTTPコールバック型）"
+      }
+    ],
+    "Webサービスとルーティング設定": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 613,
+        "level": 2,
+        "title": "Webサービスとルーティング設定"
       }
     ],
     "Whereのパラメータ渡しルール": [
@@ -5420,12 +5422,12 @@
         "title": "[BUG-060] `await sdk.init()` で起動したプロジェクトはメインイベントループを登録しない：裸のタスクは所有者に属さず、バックグラウンドスレッドから起動されたタスクは実行されない"
       }
     ],
-    "[BUG-061] ユーザーのコードエラーがフレームワーク内部エラーとして診断される": [
+    "[BUG-061] ユーザーのコードエラーがフレームワークの内部エラーと誤って診断される": [
       {
         "document": "bug-tracker.md",
         "line": 1316,
         "level": 3,
-        "title": "[BUG-061] ユーザーのコードエラーがフレームワーク内部エラーとして診断される"
+        "title": "[BUG-061] ユーザーのコードエラーがフレームワークの内部エラーと誤って診断される"
       }
     ],
     "[BUG-061] 同期ライフサイクル分発上に `Depends.module` を持つハンドラは実行されない": [
@@ -5436,36 +5438,44 @@
         "title": "[BUG-061] 同期ライフサイクル分発上に `Depends.module` を持つハンドラは実行されない"
       }
     ],
-    "[BUG-062] PostgreSQL バックエンド：内容に NUL バイトが含まれる場合、メッセージ全体が書き込みに失敗する": [
+    "[BUG-062] PostgreSQL バックエンド：内容に NUL バイトが含まれると、メッセージの書き込みが全体的に失敗する": [
       {
         "document": "bug-tracker.md",
         "line": 1332,
         "level": 3,
-        "title": "[BUG-062] PostgreSQL バックエンド：内容に NUL バイトが含まれる場合、メッセージ全体が書き込みに失敗する"
+        "title": "[BUG-062] PostgreSQL バックエンド：内容に NUL バイトが含まれると、メッセージの書き込みが全体的に失敗する"
       }
     ],
-    "[BUG-063] SendDSL 出力メッセージがセッション受信箱に入らない（async def メソッド / 位置引数以外の呼び出し / プライベートチャットのセッションキー）": [
+    "[BUG-063] SendDSL による送信メッセージがセッション受信箱に記録されない（async def メソッド / 名前付き呼び出し / プライベート会話キー）": [
       {
         "document": "bug-tracker.md",
         "line": 1345,
         "level": 3,
-        "title": "[BUG-063] SendDSL 出力メッセージがセッション受信箱に入らない（async def メソッド / 位置引数以外の呼び出し / プライベートチャットのセッションキー）"
+        "title": "[BUG-063] SendDSL による送信メッセージがセッション受信箱に記録されない（async def メソッド / 名前付き呼び出し / プライベート会話キー）"
       }
     ],
-    "[BUG-064] Bot 級スコープとアイデンティティのバインドがアカウント名で判定され、ダッシュボードで Bot ユーザー ID で書き込まれた deny が回避される": [
+    "[BUG-064] Bot 級スコープとアイデンティティのバインドはアカウント名で判定されるが、ダッシュボードでは Bot ユーザー ID で deny が書き込まれ、バインドが無視される": [
       {
         "document": "bug-tracker.md",
-        "line": 1358,
+        "line": 1359,
         "level": 3,
-        "title": "[BUG-064] Bot 級スコープとアイデンティティのバインドがアカウント名で判定され、ダッシュボードで Bot ユーザー ID で書き込まれた deny が回避される"
+        "title": "[BUG-064] Bot 級スコープとアイデンティティのバインドはアカウント名で判定されるが、ダッシュボードでは Bot ユーザー ID で deny が書き込まれ、バインドが無視される"
       }
     ],
-    "[BUG-065] \".\" を含む Bot / セッション / ユーザー ID の作用域ルールが階層分割で失効する（fail-open）": [
+    "[BUG-065] 「.」を含む Bot / セッション / ユーザー ID の作用域ルールが失敗し、ルールが無視される（fail-open）": [
       {
         "document": "bug-tracker.md",
-        "line": 1373,
+        "line": 1375,
         "level": 3,
-        "title": "[BUG-065] \".\" を含む Bot / セッション / ユーザー ID の作用域ルールが階層分割で失効する（fail-open）"
+        "title": "[BUG-065] 「.」を含む Bot / セッション / ユーザー ID の作用域ルールが失敗し、ルールが無視される（fail-open）"
+      }
+    ],
+    "[BUG-066] コマンド ACL のユーザー識別子項目は完全な文字列比較で、glob / `re:` 項目は静かに無効になる": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1390,
+        "level": 3,
+        "title": "[BUG-066] コマンド ACL のユーザー識別子項目は完全な文字列比較で、glob / `re:` 項目は静かに無効になる"
       }
     ],
     "__init__.py": [
@@ -5719,7 +5729,7 @@
     "delConfig：設定キーの削除": [
       {
         "document": "user-guide/configuration.md",
-        "line": 205,
+        "line": 204,
         "level": 3,
         "title": "delConfig：設定キーの削除"
       }
@@ -5831,7 +5841,7 @@
     "getAllConfig：全量設定スナップショット": [
       {
         "document": "user-guide/configuration.md",
-        "line": 194,
+        "line": 193,
         "level": 3,
         "title": "getAllConfig：全量設定スナップショット"
       }
@@ -6020,20 +6030,20 @@
         "title": "remind：返信がないとリマインド"
       }
     ],
-    "reply メソッドを使って返信を送信": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 758,
-        "level": 3,
-        "title": "reply メソッドを使って返信を送信"
-      }
-    ],
     "reply 以外：send_chain": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
         "line": 94,
         "level": 4,
         "title": "reply 以外：send_chain"
+      }
+    ],
+    "replyメソッドを使って返信を送信": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 744,
+        "level": 3,
+        "title": "replyメソッドを使って返信を送信"
       }
     ],
     "restart": [
@@ -6411,7 +6421,7 @@
     "すべてのメッセージを監視": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 27,
+        "line": 26,
         "level": 3,
         "title": "すべてのメッセージを監視"
       }
@@ -6710,14 +6720,6 @@
         "line": 128,
         "level": 3,
         "title": "アクセストークン"
-      }
-    ],
-    "アクティブ GC 設定": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 480,
-        "level": 3,
-        "title": "アクティブ GC 設定"
       }
     ],
     "アクティブ状態の管理": [
@@ -7216,14 +7218,6 @@
         "title": "イベントタイプのマッピング"
       }
     ],
-    "イベントタイプの概要": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 8,
-        "level": 2,
-        "title": "イベントタイプの概要"
-      }
-    ],
     "イベントタイプマッピング": [
       {
         "document": "platform-guide/discord.md",
@@ -7236,6 +7230,14 @@
         "line": 344,
         "level": 2,
         "title": "イベントタイプマッピング"
+      }
+    ],
+    "イベントタイプ概要": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 8,
+        "level": 2,
+        "title": "イベントタイプ概要"
       }
     ],
     "イベントタイプ（enable_log_tail = true）": [
@@ -7257,9 +7259,17 @@
     "イベントデータのアクセス": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 982,
+        "line": 968,
         "level": 2,
         "title": "イベントデータのアクセス"
+      }
+    ],
+    "イベントデータの添付ファイル直接取得": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1045,
+        "level": 2,
+        "title": "イベントデータの添付ファイル直接取得"
       }
     ],
     "イベントハンドラが大量にタイムアウト / ロボットが断続的に反応しない？": [
@@ -7394,12 +7404,20 @@
         "title": "イベントループの境界"
       }
     ],
-    "イベント上書き：モジュールのコードを変更せずに、任意のイベントタイプの動作を上書き": [
+    "イベントレコード設定（records）": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 674,
+        "level": 2,
+        "title": "イベントレコード設定（records）"
+      }
+    ],
+    "イベント上書き: モジュールのコードを変更せず、任意のイベントタイプの動作を上書き": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 528,
+        "line": 516,
         "level": 2,
-        "title": "イベント上書き：モジュールのコードを変更せずに、任意のイベントタイプの動作を上書き"
+        "title": "イベント上書き: モジュールのコードを変更せず、任意のイベントタイプの動作を上書き"
       }
     ],
     "イベント例": [
@@ -7457,7 +7475,7 @@
     "イベント処理のベストプラクティス": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1120,
+        "line": 1106,
         "level": 2,
         "title": "イベント処理のベストプラクティス"
       }
@@ -7536,14 +7554,6 @@
         "title": "イベント受信（WebSocket、protobuf 編碼）"
       }
     ],
-    "イベント台帳設定（records）": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 677,
-        "level": 2,
-        "title": "イベント台帳設定（records）"
-      }
-    ],
     "イベント台帳（records）": [
       {
         "document": "advanced/records.md",
@@ -7604,18 +7614,10 @@
         "title": "イベント拡張メソッド (WebhookEventMixin)"
       }
     ],
-    "イベント添付ファイルの直接取得": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1059,
-        "level": 2,
-        "title": "イベント添付ファイルの直接取得"
-      }
-    ],
     "イベント設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 624,
+        "line": 621,
         "level": 2,
         "title": "イベント設定"
       }
@@ -7752,14 +7754,6 @@
         "title": "インタラクティブなインストール"
       }
     ],
-    "インタラクティブな処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 756,
-        "level": 2,
-        "title": "インタラクティブな処理"
-      }
-    ],
     "インタラクティブな初期化（推奨）": [
       {
         "document": "quick-start.md",
@@ -7782,6 +7776,14 @@
         "line": 370,
         "level": 4,
         "title": "インタラクティブメソッドの例"
+      }
+    ],
+    "インタラクティブ処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 742,
+        "level": 2,
+        "title": "インタラクティブ処理"
       }
     ],
     "インターフェース": [
@@ -8066,14 +8068,6 @@
         "title": "エンドツーエンド暗号化（E2EE）"
       }
     ],
-    "エンフォースモード": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 495,
-        "level": 3,
-        "title": "エンフォースモード"
-      }
-    ],
     "オフラインでのテスト": [
       {
         "document": "developer-guide/drivers/best-practices.md",
@@ -8291,7 +8285,7 @@
     "グループメッセージを監視": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 49,
+        "line": 48,
         "level": 3,
         "title": "グループメッセージを監視"
       }
@@ -8299,7 +8293,7 @@
     "グループメンバー増加": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 658,
+        "line": 644,
         "level": 3,
         "title": "グループメンバー増加"
       }
@@ -8307,7 +8301,7 @@
     "グループメンバー減少": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 668,
+        "line": 654,
         "level": 3,
         "title": "グループメンバー減少"
       }
@@ -8323,7 +8317,7 @@
     "グループ招待リクエスト": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 696,
+        "line": 682,
         "level": 3,
         "title": "グループ招待リクエスト"
       }
@@ -8529,9 +8523,17 @@
     "コマンドと返信の block 設定": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 628,
+        "line": 614,
         "level": 3,
         "title": "コマンドと返信の block 設定"
+      }
+    ],
+    "コマンドのエイリアス": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 112,
+        "level": 3,
+        "title": "コマンドのエイリアス"
       }
     ],
     "コマンドのテスト": [
@@ -8545,7 +8547,7 @@
     "コマンドのパラメータ": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 127,
+        "line": 125,
         "level": 3,
         "title": "コマンドのパラメータ"
       }
@@ -8561,17 +8563,9 @@
     "コマンドの優先度": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 409,
+        "line": 398,
         "level": 3,
         "title": "コマンドの優先度"
-      }
-    ],
-    "コマンドの別名": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 114,
-        "level": 3,
-        "title": "コマンドの別名"
       }
     ],
     "コマンドの基礎": [
@@ -8593,7 +8587,7 @@
     "コマンドの権限とアクセス制御": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 356,
+        "line": 347,
         "level": 3,
         "title": "コマンドの権限とアクセス制御"
       }
@@ -8609,25 +8603,25 @@
     "コマンドの管理（cooldown= / rate_limit= / usage_limit= / deprecated=）": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 179,
+        "line": 177,
         "level": 3,
         "title": "コマンドの管理（cooldown= / rate_limit= / usage_limit= / deprecated=）"
       }
     ],
-    "コマンドの配分決定チェーン：なぜコマンドが実行されないのか": [
+    "コマンドの配分決定チェーン: なぜコマンドが実行されないのか": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 489,
+        "line": 478,
         "level": 2,
-        "title": "コマンドの配分決定チェーン：なぜコマンドが実行されないのか"
+        "title": "コマンドの配分決定チェーン: なぜコマンドが実行されないのか"
       }
     ],
-    "コマンドイベントの処理": [
+    "コマンドイベント処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 96,
+        "line": 94,
         "level": 2,
-        "title": "コマンドイベントの処理"
+        "title": "コマンドイベント処理"
       }
     ],
     "コマンドオプション": [
@@ -8641,7 +8635,7 @@
     "コマンドグループ": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 296,
+        "line": 287,
         "level": 3,
         "title": "コマンドグループ"
       }
@@ -8687,17 +8681,17 @@
     "コマンド設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 626,
+        "line": 623,
         "level": 3,
         "title": "コマンド設定"
       }
     ],
-    "コメントの保持と最小限の書き込み": [
+    "コメントの保持と最小限のファイル書き込み": [
       {
         "document": "user-guide/configuration.md",
         "line": 52,
         "level": 2,
-        "title": "コメントの保持と最小限の書き込み"
+        "title": "コメントの保持と最小限のファイル書き込み"
       }
     ],
     "コンテキストと永続化": [
@@ -8879,7 +8873,7 @@
     "コールバック付きの待機返信": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 833,
+        "line": 819,
         "level": 3,
         "title": "コールバック付きの待機返信"
       }
@@ -8895,7 +8889,7 @@
     "サブコマンド": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 310,
+        "line": 301,
         "level": 3,
         "title": "サブコマンド"
       }
@@ -8983,7 +8977,7 @@
     "サーバー設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 274,
+        "line": 272,
         "level": 2,
         "title": "サーバー設定"
       }
@@ -9116,18 +9110,18 @@
         "title": "スケジュール / スレッド / オーディオ"
       }
     ],
-    "スコープフィルタリング：なぜ私のモジュールがメッセージを受け取らないのか": [
+    "スコープフィルタリング: なぜ私のモジュールはメッセージを受け取らないのか": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 497,
+        "line": 486,
         "level": 2,
-        "title": "スコープフィルタリング：なぜ私のモジュールがメッセージを受け取らないのか"
+        "title": "スコープフィルタリング: なぜ私のモジュールはメッセージを受け取らないのか"
       }
     ],
     "スコープ設定（scope）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 742,
+        "line": 739,
         "level": 2,
         "title": "スコープ設定（scope）"
       }
@@ -9263,7 +9257,7 @@
     "ストレージ設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 528,
+        "line": 526,
         "level": 2,
         "title": "ストレージ設定"
       }
@@ -10240,6 +10234,14 @@
         "title": "ノードツリーの例"
       }
     ],
+    "ハンドラのリクエスト制限（throttle=）と防じゅう（debounce=）": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 228,
+        "level": 3,
+        "title": "ハンドラのリクエスト制限（throttle=）と防じゅう（debounce=）"
+      }
+    ],
     "ハンドラの登録": [
       {
         "document": "advanced/lifecycle.md",
@@ -10248,18 +10250,10 @@
         "title": "ハンドラの登録"
       }
     ],
-    "ハンドラーのリクエスト制限（throttle=）と防抖（debounce=）": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 232,
-        "level": 3,
-        "title": "ハンドラーのリクエスト制限（throttle=）と防抖（debounce=）"
-      }
-    ],
     "ハートビートイベント": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 725,
+        "line": 711,
         "level": 3,
         "title": "ハートビートイベント"
       }
@@ -10356,14 +10350,6 @@
         "line": 23,
         "level": 3,
         "title": "バッチ操作"
-      }
-    ],
-    "バッファー例外リスト": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 512,
-        "level": 4,
-        "title": "バッファー例外リスト"
       }
     ],
     "バージョンとリリース": [
@@ -10517,7 +10503,7 @@
     "ファイルリソース設定（file）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 588,
+        "line": 586,
         "level": 2,
         "title": "ファイルリソース設定（file）"
       }
@@ -10565,7 +10551,7 @@
     "フォーム収集 (collect)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 907,
+        "line": 893,
         "level": 3,
         "title": "フォーム収集 (collect)"
       }
@@ -10621,7 +10607,7 @@
     "フレームワーク設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 444,
+        "line": 442,
         "level": 2,
         "title": "フレームワーク設定"
       }
@@ -10691,7 +10677,7 @@
     "プライベートメッセージを監視": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 39,
+        "line": 38,
         "level": 3,
         "title": "プライベートメッセージを監視"
       }
@@ -10885,7 +10871,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1030,
+        "line": 1016,
         "level": 3,
         "title": "プラットフォーム拡張メソッド"
       }
@@ -10942,6 +10928,14 @@
         "line": 291,
         "level": 4,
         "title": "プラットフォーム能力の確認"
+      }
+    ],
+    "プロアクティブGC設定": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 478,
+        "level": 3,
+        "title": "プロアクティブGC設定"
       }
     ],
     "プロキシ設定": [
@@ -11080,12 +11074,12 @@
         "title": "ベンチマークの実行とリグレッション比較"
       }
     ],
-    "ホットリロードの内部構造": [
+    "ホットリロードの内部構造分解": [
       {
         "document": "user-guide/configuration.md",
-        "line": 144,
+        "line": 143,
         "level": 3,
-        "title": "ホットリロードの内部構造"
+        "title": "ホットリロードの内部構造分解"
       }
     ],
     "ホットリロードの境界": [
@@ -11201,7 +11195,7 @@
     "マスターシステム設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 304,
+        "line": 302,
         "level": 2,
         "title": "マスターシステム設定"
       }
@@ -11292,6 +11286,14 @@
         "title": "ミドルウェア"
       }
     ],
+    "ミドルウェア: 分配前に変更または拒否": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 454,
+        "level": 2,
+        "title": "ミドルウェア: 分配前に変更または拒否"
+      }
+    ],
     "ミドルウェアの実行モデル": [
       {
         "document": "api-reference/adapter-system.md",
@@ -11330,14 +11332,6 @@
         "line": 209,
         "level": 4,
         "title": "ミドルウェアの追加"
-      }
-    ],
-    "ミドルウェア：配信前の変更または拒否": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 465,
-        "level": 2,
-        "title": "ミドルウェア：配信前の変更または拒否"
       }
     ],
     "メソッドの優先順位": [
@@ -11444,20 +11438,20 @@
         "title": "メタイベント (Meta Events)"
       }
     ],
-    "メタイベントの処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 707,
-        "level": 2,
-        "title": "メタイベントの処理"
-      }
-    ],
     "メタイベントの送信": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 179,
         "level": 4,
         "title": "メタイベントの送信"
+      }
+    ],
+    "メタイベント処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 693,
+        "level": 2,
+        "title": "メタイベント処理"
       }
     ],
     "メッセージとイベント": [
@@ -11594,14 +11588,6 @@
         "title": "メッセージイベントの例"
       }
     ],
-    "メッセージイベントの処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 23,
-        "level": 2,
-        "title": "メッセージイベントの処理"
-      }
-    ],
     "メッセージイベントの補完 message_id": [
       {
         "document": "platform-guide/wechatmp.md",
@@ -11646,6 +11632,14 @@
         "line": 185,
         "level": 3,
         "title": "メッセージイベントメソッド"
+      }
+    ],
+    "メッセージイベント処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 22,
+        "level": 2,
+        "title": "メッセージイベント処理"
       }
     ],
     "メッセージセグメントの変換": [
@@ -11823,7 +11817,7 @@
     "メッセージ設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 645,
+        "line": 642,
         "level": 3,
         "title": "メッセージ設定"
       }
@@ -12289,7 +12283,7 @@
     "モジュール設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 713,
+        "line": 710,
         "level": 2,
         "title": "モジュール設定"
       }
@@ -12431,7 +12425,7 @@
     "ユーザーの返信を待つ": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 786,
+        "line": 772,
         "level": 3,
         "title": "ユーザーの返信を待つ"
       }
@@ -12447,7 +12441,7 @@
     "ユーザー優先：マスターの有効範囲はユーザーが最終決定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 377,
+        "line": 375,
         "level": 3,
         "title": "ユーザー優先：マスターの有効範囲はユーザーが最終決定"
       }
@@ -12628,20 +12622,20 @@
         "title": "リクエストイベントとRequest DSL"
       }
     ],
-    "リクエストイベントの処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 678,
-        "level": 2,
-        "title": "リクエストイベントの処理"
-      }
-    ],
     "リクエストイベントの処理（4.3.1から）": [
       {
         "document": "platform-guide/onebot11.md",
         "line": 107,
         "level": 3,
         "title": "リクエストイベントの処理（4.3.1から）"
+      }
+    ],
+    "リクエストイベント処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 664,
+        "level": 2,
+        "title": "リクエストイベント処理"
       }
     ],
     "リクエストイベント処理（0.3.3 以降）": [
@@ -12870,12 +12864,12 @@
         "title": "リンク制御（done / is_processed / is_stopped）"
       }
     ],
-    "リンク制御：認知とブロッキング": [
+    "リンク制御：認領とブロック": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 593,
+        "line": 579,
         "level": 2,
-        "title": "リンク制御：認知とブロッキング"
+        "title": "リンク制御：認領とブロック"
       }
     ],
     "ルーティンググループ": [
@@ -13087,7 +13081,7 @@
     "ログ設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 383,
+        "line": 381,
         "level": 2,
         "title": "ログ設定"
       }
@@ -13205,7 +13199,7 @@
     "ワイルドカードと正規表現による監視": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 71,
+        "line": 70,
         "level": 3,
         "title": "ワイルドカードと正規表現による監視"
       }
@@ -13368,12 +13362,12 @@
         "title": "並列と逐次"
       }
     ],
-    "並列イベント処理": [
+    "並行イベント処理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 422,
+        "line": 411,
         "level": 3,
-        "title": "並列イベント処理"
+        "title": "並行イベント処理"
       }
     ],
     "主な相違点": [
@@ -13414,14 +13408,6 @@
         "line": 49,
         "level": 2,
         "title": "五つの隔離ゲート"
-      }
-    ],
-    "交互会話設定": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 620,
-        "level": 2,
-        "title": "交互会話設定"
       }
     ],
     "仓库のアクセス制限": [
@@ -13483,7 +13469,7 @@
     "任意のイベントを待つ (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 927,
+        "line": 913,
         "level": 3,
         "title": "任意のイベントを待つ (wait_for)"
       }
@@ -13528,6 +13514,14 @@
         "title": "会話アカウントのバインディング（正確な所有権の宣言）"
       }
     ],
+    "会話セッション設定": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 617,
+        "level": 2,
+        "title": "会話セッション設定"
+      }
+    ],
     "会話トランスク립ト（Transcript）": [
       {
         "document": "advanced/transcript.md",
@@ -13536,20 +13530,20 @@
         "title": "会話トランスク립ト（Transcript）"
       }
     ],
+    "会話メールボックス設定（transcript）": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 655,
+        "level": 2,
+        "title": "会話メールボックス設定（transcript）"
+      }
+    ],
     "会話モデル": [
       {
         "document": "platform-guide/oopz.md",
         "line": 23,
         "level": 2,
         "title": "会話モデル"
-      }
-    ],
-    "会話受信箱設定（transcript）": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 658,
-        "level": 2,
-        "title": "会話受信箱設定（transcript）"
       }
     ],
     "会話識別子": [
@@ -13719,7 +13713,7 @@
     "依存注入（Depends）": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 258,
+        "line": 250,
         "level": 3,
         "title": "依存注入（Depends）"
       }
@@ -13986,14 +13980,6 @@
         "title": "内置メソッドの上書き"
       }
     ],
-    "内置確認語": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 975,
-        "level": 3,
-        "title": "内置確認語"
-      }
-    ],
     "内蔵フォント": [
       {
         "document": "ecosystem/takumi.md",
@@ -14171,7 +14157,7 @@
     "判定チェーンと実行時追加": [
       {
         "document": "user-guide/configuration.md",
-        "line": 335,
+        "line": 333,
         "level": 3,
         "title": "判定チェーンと実行時追加"
       }
@@ -14374,6 +14360,14 @@
         "title": "原生メッセージセグメント（meta.message）"
       }
     ],
+    "厳密モード": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 493,
+        "level": 3,
+        "title": "厳密モード"
+      }
+    ],
     "参考リンク": [
       {
         "document": "platform-guide/README.md",
@@ -14417,7 +14411,7 @@
     "友達リクエスト": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 680,
+        "line": 666,
         "level": 3,
         "title": "友達リクエスト"
       }
@@ -14457,7 +14451,7 @@
     "友達追加": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 646,
+        "line": 632,
         "level": 3,
         "title": "友達追加"
       }
@@ -14645,7 +14639,7 @@
     "国際化設定": [
       {
         "document": "user-guide/configuration.md",
-        "line": 702,
+        "line": 699,
         "level": 2,
         "title": "国際化設定"
       }
@@ -14677,7 +14671,7 @@
     "基本コマンド": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 98,
+        "line": 96,
         "level": 3,
         "title": "基本コマンド"
       }
@@ -15104,6 +15098,14 @@
         "title": "多インスタンスデプロイ"
       }
     ],
+    "多段対話 (conversation)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 934,
+        "level": 3,
+        "title": "多段対話 (conversation)"
+      }
+    ],
     "多言語のカバー": [
       {
         "document": "advanced/i18n.md",
@@ -15263,7 +15265,7 @@
     "完全な設定例": [
       {
         "document": "user-guide/configuration.md",
-        "line": 219,
+        "line": 217,
         "level": 2,
         "title": "完全な設定例"
       }
@@ -15396,20 +15398,20 @@
         "title": "宣言構造"
       }
     ],
+    "宣言的なパラメータとオプション（args= / options=）": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 141,
+        "level": 3,
+        "title": "宣言的なパラメータとオプション（args= / options=）"
+      }
+    ],
     "宣言的イベント拡張メソッド（v2.7.0+）": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
         "line": 578,
         "level": 3,
         "title": "宣言的イベント拡張メソッド（v2.7.0+）"
-      }
-    ],
-    "宣言的パラメータとオプション（args= / options=）": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 143,
-        "level": 3,
-        "title": "宣言的パラメータとオプション（args= / options=）"
       }
     ],
     "宣言的マルチターン：`.got()` チェーン（2.11+）": [
@@ -16227,7 +16229,7 @@
     "接続イベント": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 709,
+        "line": 695,
         "level": 3,
         "title": "接続イベント"
       }
@@ -16894,14 +16896,6 @@
         "title": "検索機能"
       }
     ],
-    "検証付きの待機返信": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 806,
-        "level": 3,
-        "title": "検証付きの待機返信"
-      }
-    ],
     "概要": [
       {
         "document": "advanced/client.md",
@@ -17497,13 +17491,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1173,
-        "level": 2,
-        "title": "次に進む"
-      },
-      {
-        "document": "user-guide/configuration.md",
-        "line": 830,
+        "line": 1159,
         "level": 2,
         "title": "次に進む"
       }
@@ -17666,6 +17654,14 @@
         "line": 93,
         "level": 2,
         "title": "次のステップ"
+      }
+    ],
+    "次へ": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 827,
+        "level": 2,
+        "title": "次へ"
       }
     ],
     "正式な仕様への準拠": [
@@ -18081,7 +18077,7 @@
     "確認対話 (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 854,
+        "line": 840,
         "level": 3,
         "title": "確認対話 (confirm)"
       }
@@ -18192,6 +18188,14 @@
         "title": "終了コード 42 の契約"
       }
     ],
+    "組み込みの確認語": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 961,
+        "level": 3,
+        "title": "組み込みの確認語"
+      }
+    ],
     "結合転送": [
       {
         "document": "platform-guide/snowluma.md",
@@ -18219,7 +18223,7 @@
     "統一イベントオーバーライド設定（event.overrides）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 788,
+        "line": 785,
         "level": 2,
         "title": "統一イベントオーバーライド設定（event.overrides）"
       }
@@ -18336,14 +18340,6 @@
         "title": "自作のバックエンド"
       }
     ],
-    "自作アイデンティティソース（provider）": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 349,
-        "level": 3,
-        "title": "自作アイデンティティソース（provider）"
-      }
-    ],
     "自分のモジュール / アダプターを書きたい": [
       {
         "document": "quick-start.md",
@@ -18408,6 +18404,14 @@
         "title": "自動移行（段階2）"
       }
     ],
+    "自定义アイデンティティソース（provider）": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 347,
+        "level": 3,
+        "title": "自定义アイデンティティソース（provider）"
+      }
+    ],
     "自定义メッセージセグメント": [
       {
         "document": "advanced/message-builder.md",
@@ -18446,6 +18450,14 @@
         "line": 700,
         "level": 3,
         "title": "表情/ステッカー形式のメッセージセグメント (yunhu_expression)"
+      }
+    ],
+    "補償リスト": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 510,
+        "level": 4,
+        "title": "補償リスト"
       }
     ],
     "複合主キーと複合一意": [
@@ -18532,14 +18544,6 @@
         "line": 410,
         "level": 4,
         "title": "複数メソッドの登録（Mixin クラス）"
-      }
-    ],
-    "複数回対話 (conversation)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 948,
-        "level": 3,
-        "title": "複数回対話 (conversation)"
       }
     ],
     "複数要素のメッセージ": [
@@ -18685,9 +18689,17 @@
     "設定のホットリロード": [
       {
         "document": "user-guide/configuration.md",
-        "line": 118,
+        "line": 117,
         "level": 2,
         "title": "設定のホットリロード"
+      }
+    ],
+    "設定のロードエラー処理": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 29,
+        "level": 2,
+        "title": "設定のロードエラー処理"
       }
     ],
     "設定の上書き": [
@@ -18735,7 +18747,7 @@
     "設定の読み取りと削除 API": [
       {
         "document": "user-guide/configuration.md",
-        "line": 192,
+        "line": 191,
         "level": 2,
         "title": "設定の読み取りと削除 API"
       }
@@ -18964,14 +18976,6 @@
         "title": "設定説明"
       }
     ],
-    "設定読み込みエラー処理": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 29,
-        "level": 2,
-        "title": "設定読み込みエラー処理"
-      }
-    ],
     "設定項目の説明": [
       {
         "document": "advanced/i18n.md",
@@ -19018,6 +19022,14 @@
         "line": 350,
         "level": 2,
         "title": "認証と暗号化"
+      }
+    ],
+    "認証付きの待機返信": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 792,
+        "level": 3,
+        "title": "認証付きの待機返信"
       }
     ],
     "認証済みサービスアカウントと受動応答（verified）": [
@@ -19396,14 +19408,6 @@
         "title": "通知イベント (notice)"
       }
     ],
-    "通知イベントの処理": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 644,
-        "level": 2,
-        "title": "通知イベントの処理"
-      }
-    ],
     "通知イベントの処理（絵文字反応など）": [
       {
         "document": "platform-guide/kook.md",
@@ -19440,6 +19444,14 @@
         "line": 216,
         "level": 3,
         "title": "通知イベントメソッド"
+      }
+    ],
+    "通知イベント処理": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 630,
+        "level": 2,
+        "title": "通知イベント処理"
       }
     ],
     "通知タイプの判断": [
@@ -19549,7 +19561,7 @@
     "選択メニュー (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 871,
+        "line": 857,
         "level": 3,
         "title": "選択メニュー (choose)"
       }

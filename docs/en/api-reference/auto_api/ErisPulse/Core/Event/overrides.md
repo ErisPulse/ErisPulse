@@ -22,7 +22,7 @@ notice detail_types      + pattern / regex
 request detail_types     + pattern / regex
 message pattern / regex  文本触发条件
 command master 等参数    实现参数覆写 + acl 用户准入
-acl    allow / deny      命令用户黑白名单（command 专属，按命令名 glob）
+acl    allow / deny      命令用户黑白名单（命令名与用户标识支持统一匹配语法）
 ===== ================ ==================================
 
 配置树（``ErisPulse.event.overrides``）：
@@ -46,10 +46,10 @@ hidden = true
 master = true
 aliases = ["rs"]
 
-# acl（command 专属）：用户黑白名单（用户标识 "platform:uid"）
+# acl（command 专属）：用户黑白名单（用户标识 "platform:uid"，条目支持精确 / glob / re: 正则）
 [ErisPulse.event.overrides.acl."roll*"]
 allow = ["onebot11:u_vip"]
-deny = ["onebot11:u_bad"]
+deny = ["onebot11:u_bad*"]
 
 # ACL 兜底（false = 严格模式：无 ACL 即拒）
 acl_default_allow = true
@@ -61,6 +61,8 @@ acl_default_allow = true
 - **detail_types**：detail_type 白名单，未命中即不触发；事件缺 detail_type 时放行
 - **command 参数**：与开发者声明深合并，本次覆写优先；覆写键 ``master`` 映射存储键 ``must_master``
 - **acl**：``deny`` 命中 → 拒绝；``allow`` 非空且未命中 → 拒绝；未配置遵循 ``acl_default_allow``
+
+  （用户标识条目按下方统一匹配语法判定）
 
 匹配条目统一语法（见 :mod:`ErisPulse.Core.text_match`）：
 **精确名** / **glob**（``*`` / ``?`` / ``[seq]``）/ **``re:`` 正则**，默认大小写不敏感。
@@ -339,7 +341,8 @@ overrides.command.set("MyModule", hidden=True)   # 模块级
 
 acl 命名空间（command 扩展类型专属：命令用户黑白名单）
 
-按命令名组织（支持 glob / ``re:`` 正则，精确键优先），用户标识 ``platform:uid``。
+按命令名组织（支持 glob / ``re:`` 正则，精确键优先）；用户标识
+``platform:uid`` 条目支持精确 / glob / ``re:`` 正则（统一匹配语法）。
 
 
 #### 方法列表
@@ -350,8 +353,8 @@ acl 命名空间（command 扩展类型专属：命令用户黑白名单）
 设置命令的用户黑白名单
 
 - **command_name**: 命令名（支持 glob / ``re:`` 正则）
-- **allow**: 白名单（非空时仅名单内用户可执行）
-- **deny**: 黑名单（deny 优先于 allow）
+- **allow**: 白名单（条目支持精确 / glob / ``re:`` 正则；非空时仅命中用户可执行）
+- **deny**: 黑名单（条目语法同 ``allow``，deny 优先于 allow）
 - **persist**: 是否持久化到配置文件 (默认: True)
 
 **示例**:
@@ -405,6 +408,8 @@ overrides.acl.set("restart", deny="onebot11:u_bad")
 
 ``deny`` 命中 → 拒绝；``allow`` 非空且未命中 → 拒绝；
 未配置 ACL 遵循 ``acl_default_allow``（false = 严格模式：无 ACL 即拒）。
+用户标识 ``platform:uid`` 按 :mod:`ErisPulse.Core.text_match` 统一语法
+与各条目匹配（纯字面精确 / glob / ``re:`` 正则，大小写不敏感）。
 
 - **command_name**: 命令主名
 - **platform**: 用户所属平台

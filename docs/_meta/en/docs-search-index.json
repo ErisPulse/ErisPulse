@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2165,
+  "total_keywords": 2166,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -139,7 +139,7 @@
     "1. Exception Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1119,
+        "line": 1116,
         "level": 3,
         "title": "1. Exception Handling"
       }
@@ -605,7 +605,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1137,
+        "line": 1134,
         "level": 3,
         "title": "2. Logging"
       }
@@ -1061,7 +1061,7 @@
     "3. Conditional Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1153,
+        "line": 1150,
         "level": 3,
         "title": "3. Conditional Handling"
       }
@@ -4185,7 +4185,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 731,
+        "line": 728,
         "level": 3,
         "title": "Bot Status Query"
       }
@@ -4262,6 +4262,14 @@
         "title": "Bug Tracker"
       }
     ],
+    "Built-in Confirmation Words": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 969,
+        "level": 3,
+        "title": "Built-in Confirmation Words"
+      }
+    ],
     "Built-in Default Values": [
       {
         "document": "platform-guide/onebot11.md",
@@ -4276,14 +4284,6 @@
         "line": 243,
         "level": 3,
         "title": "Built-in Fonts"
-      }
-    ],
-    "Built-in confirmation words": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 972,
-        "level": 3,
-        "title": "Built-in confirmation words"
       }
     ],
     "Button Message Segment (yunhu_user_button)": [
@@ -4836,12 +4836,12 @@
         "title": "Command Decorator"
       }
     ],
-    "Command Dispatch Decision Chain: Why a Command Didn't Trigger": [
+    "Command Dispatch Decision Chain: Why Commands Didn't Trigger": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 487,
+        "line": 485,
         "level": 2,
-        "title": "Command Dispatch Decision Chain: Why a Command Didn't Trigger"
+        "title": "Command Dispatch Decision Chain: Why Commands Didn't Trigger"
       }
     ],
     "Command Event Handling": [
@@ -4852,12 +4852,12 @@
         "title": "Command Event Handling"
       }
     ],
-    "Command Governance (cooldown= / rate_limit= / usage_limit= / deprecated=)": [
+    "Command Governance (`cooldown=` / `rate_limit=` / `usage_limit=` / `deprecated=`)": [
       {
         "document": "getting-started/event-handling.md",
         "line": 179,
         "level": 3,
-        "title": "Command Governance (cooldown= / rate_limit= / usage_limit= / deprecated=)"
+        "title": "Command Governance (`cooldown=` / `rate_limit=` / `usage_limit=` / `deprecated=`)"
       }
     ],
     "Command Groups": [
@@ -4917,7 +4917,7 @@
     "Command Priority": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 407,
+        "line": 405,
         "level": 3,
         "title": "Command Priority"
       }
@@ -4930,12 +4930,12 @@
         "title": "Command System"
       }
     ],
-    "Command and Reply Block Configuration": [
+    "Command and Reply's block Configuration": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 625,
+        "line": 622,
         "level": 3,
-        "title": "Command and Reply Block Configuration"
+        "title": "Command and Reply's block Configuration"
       }
     ],
     "Command dict Declaration Parameters": [
@@ -4946,12 +4946,12 @@
         "title": "Command dict Declaration Parameters"
       }
     ],
-    "Comment Preservation and Minimal Disk Writing": [
+    "Comment Retention and Minimal Disk Write": [
       {
         "document": "user-guide/configuration.md",
         "line": 52,
         "level": 2,
-        "title": "Comment Preservation and Minimal Disk Writing"
+        "title": "Comment Retention and Minimal Disk Write"
       }
     ],
     "Common CSS Class Names": [
@@ -4981,7 +4981,7 @@
     "Common Event Object Methods": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 981,
+        "line": 978,
         "level": 3,
         "title": "Common Event Object Methods"
       }
@@ -5447,7 +5447,7 @@
     "Configuration Hot Reload": [
       {
         "document": "user-guide/configuration.md",
-        "line": 117,
+        "line": 116,
         "level": 2,
         "title": "Configuration Hot Reload"
       }
@@ -5539,7 +5539,7 @@
     "Configuration Reading and Deletion API": [
       {
         "document": "user-guide/configuration.md",
-        "line": 191,
+        "line": 190,
         "level": 2,
         "title": "Configuration Reading and Deletion API"
       }
@@ -5584,12 +5584,12 @@
         "title": "Configuring Lazy Loading"
       }
     ],
-    "Confirmation dialog (confirm)": [
+    "Confirmation Dialogue (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 851,
+        "line": 848,
         "level": 3,
-        "title": "Confirmation dialog (confirm)"
+        "title": "Confirmation Dialogue (confirm)"
       }
     ],
     "Connected Platform Capabilities": [
@@ -5600,12 +5600,12 @@
         "title": "Connected Platform Capabilities"
       }
     ],
-    "Connection Event": [
+    "Connection Events": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 706,
+        "line": 703,
         "level": 3,
-        "title": "Connection Event"
+        "title": "Connection Events"
       }
     ],
     "Connection Failure Behavior": [
@@ -6330,12 +6330,12 @@
         "title": "Declaration Structure"
       }
     ],
-    "Declarative Arguments and Options (args= / options=)": [
+    "Declarative Arguments and Options (`args=` / `options=`)": [
       {
         "document": "getting-started/event-handling.md",
         "line": 143,
         "level": 3,
-        "title": "Declarative Arguments and Options (args= / options=)"
+        "title": "Declarative Arguments and Options (`args=` / `options=`)"
       }
     ],
     "Declarative Configuration (Recommended)": [
@@ -6498,12 +6498,12 @@
         "title": "Dependency Declaration (Optional, 2.8.0+)"
       }
     ],
-    "Dependency Injection (Depends)": [
+    "Dependency Injection (`Depends`)": [
       {
         "document": "getting-started/event-handling.md",
         "line": 255,
         "level": 3,
-        "title": "Dependency Injection (Depends)"
+        "title": "Dependency Injection (`Depends`)"
       }
     ],
     "Dependency Replacement (requires EP>=2.9.0-dev)": [
@@ -6677,7 +6677,7 @@
     "Direct Access to Event Attachments": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1056,
+        "line": 1053,
         "level": 2,
         "title": "Direct Access to Event Attachments"
       }
@@ -7641,7 +7641,7 @@
     "Event Data Access": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 979,
+        "line": 976,
         "level": 2,
         "title": "Event Data Access"
       }
@@ -7815,7 +7815,7 @@
     "Event Handling Best Practices": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1117,
+        "line": 1114,
         "level": 2,
         "title": "Event Handling Best Practices"
       }
@@ -7846,14 +7846,6 @@
         "line": 484,
         "level": 3,
         "title": "Event Handling Example"
-      }
-    ],
-    "Event Handling Introduction": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1,
-        "level": 1,
-        "title": "Event Handling Introduction"
       }
     ],
     "Event Handling Mechanism": [
@@ -7945,7 +7937,7 @@
     "Event Override: Override Any Event Type Behavior Without Modifying Module Code": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 525,
+        "line": 523,
         "level": 2,
         "title": "Event Override: Override Any Event Type Behavior Without Modifying Module Code"
       }
@@ -8660,20 +8652,20 @@
         "title": "Foreign Keys (Foundation for Relationship Mapping)"
       }
     ],
+    "Form Collection (collect)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 901,
+        "level": 3,
+        "title": "Form Collection (collect)"
+      }
+    ],
     "Form Message Segment (yunhu_user_form)": [
       {
         "document": "platform-guide/yunhu_user.md",
         "line": 563,
         "level": 4,
         "title": "Form Message Segment (yunhu_user_form)"
-      }
-    ],
-    "Form collection (collect)": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 904,
-        "level": 3,
-        "title": "Form collection (collect)"
       }
     ],
     "Forward Functionality": [
@@ -8763,7 +8755,7 @@
     "Friend Addition": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 643,
+        "line": 640,
         "level": 3,
         "title": "Friend Addition"
       }
@@ -8803,7 +8795,7 @@
     "Friend Request": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 677,
+        "line": 674,
         "level": 3,
         "title": "Friend Request"
       }
@@ -9008,6 +9000,14 @@
         "title": "Getting Started with CLI Extension Development"
       }
     ],
+    "Getting Started with Event Handling": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1,
+        "level": 1,
+        "title": "Getting Started with Event Handling"
+      }
+    ],
     "Getting Started with Module Development": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -9107,7 +9107,7 @@
     "Group Invitation Request": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 693,
+        "line": 690,
         "level": 3,
         "title": "Group Invitation Request"
       }
@@ -9147,7 +9147,7 @@
     "Group Member Decrease": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 665,
+        "line": 662,
         "level": 3,
         "title": "Group Member Decrease"
       }
@@ -9155,7 +9155,7 @@
     "Group Member Increase": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 655,
+        "line": 652,
         "level": 3,
         "title": "Group Member Increase"
       }
@@ -9348,12 +9348,12 @@
         "title": "Handle robot setting change"
       }
     ],
-    "Handler Throttling (throttle=) and Debouncing (debounce=)": [
+    "Handler Throttling (`throttle=`) and Debouncing (`debounce=`)": [
       {
         "document": "getting-started/event-handling.md",
         "line": 230,
         "level": 3,
-        "title": "Handler Throttling (throttle=) and Debouncing (debounce=)"
+        "title": "Handler Throttling (`throttle=`) and Debouncing (`debounce=`)"
       }
     ],
     "Handling Button Interactions": [
@@ -9478,12 +9478,12 @@
         "title": "Health Check"
       }
     ],
-    "Heartbeat Event": [
+    "Heartbeat Events": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 722,
+        "line": 719,
         "level": 3,
-        "title": "Heartbeat Event"
+        "title": "Heartbeat Events"
       }
     ],
     "Heartbeat Mechanism": [
@@ -10103,7 +10103,7 @@
     "Interactive Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 753,
+        "line": 750,
         "level": 2,
         "title": "Interactive Handling"
       }
@@ -10138,20 +10138,20 @@
         "title": "Interface"
       }
     ],
-    "Internal Breakdown of Hot Reload Chain": [
-      {
-        "document": "user-guide/configuration.md",
-        "line": 143,
-        "level": 3,
-        "title": "Internal Breakdown of Hot Reload Chain"
-      }
-    ],
     "Internal Breakdown of the Send Chain": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
         "line": 588,
         "level": 2,
         "title": "Internal Breakdown of the Send Chain"
+      }
+    ],
+    "Internal Hot Reload Chain Breakdown": [
+      {
+        "document": "user-guide/configuration.md",
+        "line": 142,
+        "level": 3,
+        "title": "Internal Hot Reload Chain Breakdown"
       }
     ],
     "Internal Implementation: How Ownership Works": [
@@ -10436,12 +10436,12 @@
         "title": "Lifecycle Overview"
       }
     ],
-    "Link Control: Claiming and Blocking": [
+    "Link Control: Claim and Block": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 590,
+        "line": 587,
         "level": 2,
-        "title": "Link Control: Claiming and Blocking"
+        "title": "Link Control: Claim and Block"
       }
     ],
     "List Components": [
@@ -10460,6 +10460,38 @@
         "title": "List Platforms"
       }
     ],
+    "Listen to @ Messages": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 60,
+        "level": 3,
+        "title": "Listen to @ Messages"
+      }
+    ],
+    "Listen to All Messages": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 27,
+        "level": 3,
+        "title": "Listen to All Messages"
+      }
+    ],
+    "Listen to Group Messages": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 49,
+        "level": 3,
+        "title": "Listen to Group Messages"
+      }
+    ],
+    "Listen to Private Messages": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 39,
+        "level": 3,
+        "title": "Listen to Private Messages"
+      }
+    ],
     "Listener Query (has_handlers)": [
       {
         "document": "advanced/lifecycle.md",
@@ -10476,22 +10508,6 @@
         "title": "Listening for Member Changes"
       }
     ],
-    "Listening to @ Messages": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 60,
-        "level": 3,
-        "title": "Listening to @ Messages"
-      }
-    ],
-    "Listening to All Messages": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 27,
-        "level": 3,
-        "title": "Listening to All Messages"
-      }
-    ],
     "Listening to Bot Lifecycle": [
       {
         "document": "developer-guide/adapters/core-concepts.md",
@@ -10500,28 +10516,12 @@
         "title": "Listening to Bot Lifecycle"
       }
     ],
-    "Listening to Group Messages": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 49,
-        "level": 3,
-        "title": "Listening to Group Messages"
-      }
-    ],
     "Listening to Lifecycle Events": [
       {
         "document": "architecture.md",
         "line": 192,
         "level": 3,
         "title": "Listening to Lifecycle Events"
-      }
-    ],
-    "Listening to Private Messages": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 39,
-        "level": 3,
-        "title": "Listening to Private Messages"
       }
     ],
     "Listing Supported Send Methods": [
@@ -11461,7 +11461,7 @@
     "Meta Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 704,
+        "line": 701,
         "level": 2,
         "title": "Meta Event Handling"
       }
@@ -11668,12 +11668,12 @@
         "title": "Middleware Return Contract"
       }
     ],
-    "Middleware: Rewrite or Reject Before Distribution": [
+    "Middleware: Rewrite or Reject Before Dispatch": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 463,
+        "line": 461,
         "level": 2,
-        "title": "Middleware: Rewrite or Reject Before Distribution"
+        "title": "Middleware: Rewrite or Reject Before Dispatch"
       }
     ],
     "Minecraft Platform Features Documentation": [
@@ -12104,12 +12104,12 @@
         "title": "Multi-language Coverage"
       }
     ],
-    "Multi-turn conversation (conversation)": [
+    "Multi-turn Dialogue (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 945,
+        "line": 942,
         "level": 3,
-        "title": "Multi-turn conversation (conversation)"
+        "title": "Multi-turn Dialogue (conversation)"
       }
     ],
     "Multiple Account Startup": [
@@ -12341,7 +12341,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1170,
+        "line": 1167,
         "level": 2,
         "title": "Next Steps"
       },
@@ -12575,7 +12575,7 @@
     "Notification Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 641,
+        "line": 638,
         "level": 2,
         "title": "Notification Event Handling"
       }
@@ -13091,7 +13091,7 @@
     "Parallel Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 420,
+        "line": 418,
         "level": 3,
         "title": "Parallel Event Handling"
       }
@@ -13302,6 +13302,12 @@
         "line": 494,
         "level": 3,
         "title": "Platform Extension Methods"
+      },
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 1024,
+        "level": 3,
+        "title": "Platform Extension Methods"
       }
     ],
     "Platform Feature Detection": [
@@ -13478,12 +13484,6 @@
       {
         "document": "developer-guide/adapters/send-dsl.md",
         "line": 563,
-        "level": 3,
-        "title": "Platform-Specific Methods"
-      },
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 1027,
         "level": 3,
         "title": "Platform-Specific Methods"
       }
@@ -14669,7 +14669,7 @@
     "Request Event Handling": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 675,
+        "line": 672,
         "level": 2,
         "title": "Request Event Handling"
       }
@@ -15376,12 +15376,12 @@
         "title": "Scope Configuration (scope)"
       }
     ],
-    "Scope Filtering: Why My Module Didn't Receive the Message": [
+    "Scope Filtering: Why My Module Didn't Receive Messages": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 495,
+        "line": 493,
         "level": 2,
-        "title": "Scope Filtering: Why My Module Didn't Receive the Message"
+        "title": "Scope Filtering: Why My Module Didn't Receive Messages"
       }
     ],
     "Seamless Syntactic Sugar": [
@@ -15440,12 +15440,12 @@
         "title": "Security Recommendations"
       }
     ],
-    "Selection menu (choose)": [
+    "Selection Menu (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 868,
+        "line": 865,
         "level": 3,
-        "title": "Selection menu (choose)"
+        "title": "Selection Menu (choose)"
       }
     ],
     "Self-Run Benchmarks and Regression Comparison": [
@@ -17864,12 +17864,12 @@
         "title": "User Guide"
       }
     ],
-    "User Priority: Master Scope Decided by User": [
+    "User Priority: Master's Effective Scope Decided by the User": [
       {
         "document": "user-guide/configuration.md",
         "line": 371,
         "level": 3,
-        "title": "User Priority: Master Scope Decided by User"
+        "title": "User Priority: Master's Effective Scope Decided by the User"
       }
     ],
     "User Status Change Event": [
@@ -18039,7 +18039,7 @@
     "Using reply method to send replies": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 755,
+        "line": 752,
         "level": 3,
         "title": "Using reply method to send replies"
       }
@@ -18170,6 +18170,30 @@
         "title": "Wait Reply Functionality"
       }
     ],
+    "Wait for Any Event (wait_for)": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 921,
+        "level": 3,
+        "title": "Wait for Any Event (wait_for)"
+      }
+    ],
+    "Waiting Reply with Callback": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 827,
+        "level": 3,
+        "title": "Waiting Reply with Callback"
+      }
+    ],
+    "Waiting Reply with Validation": [
+      {
+        "document": "getting-started/event-handling.md",
+        "line": 800,
+        "level": 3,
+        "title": "Waiting Reply with Validation"
+      }
+    ],
     "Waiting for Reply": [
       {
         "document": "api-reference/event-system.md",
@@ -18186,12 +18210,12 @@
         "title": "Waiting for Reply: wait_reply"
       }
     ],
-    "Waiting for any event (wait_for)": [
+    "Waiting for User Reply": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 924,
+        "line": 780,
         "level": 3,
-        "title": "Waiting for any event (wait_for)"
+        "title": "Waiting for User Reply"
       }
     ],
     "Waiting for the Result": [
@@ -18200,30 +18224,6 @@
         "line": 278,
         "level": 3,
         "title": "Waiting for the Result"
-      }
-    ],
-    "Waiting for user reply": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 783,
-        "level": 3,
-        "title": "Waiting for user reply"
-      }
-    ],
-    "Waiting reply with callback": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 830,
-        "level": 3,
-        "title": "Waiting reply with callback"
-      }
-    ],
-    "Waiting reply with validation": [
-      {
-        "document": "getting-started/event-handling.md",
-        "line": 803,
-        "level": 3,
-        "title": "Waiting reply with validation"
       }
     ],
     "Want to build a group bot (handle messages, group management, notifications)": [
@@ -18564,12 +18564,12 @@
         "title": "Widget Catalog"
       }
     ],
-    "Wildcard and Regular Expression Listening": [
+    "Wildcard and Regex Listening": [
       {
         "document": "getting-started/event-handling.md",
         "line": 71,
         "level": 3,
-        "title": "Wildcard and Regular Expression Listening"
+        "title": "Wildcard and Regex Listening"
       }
     ],
     "Wildcards": [
@@ -19092,44 +19092,52 @@
         "title": "[BUG-060] Synchronous lifecycle dispatch with `Depends.module` hooks does not execute"
       }
     ],
-    "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors": [
+    "[BUG-061] User code errors are incorrectly diagnosed as internal framework errors": [
       {
         "document": "bug-tracker.md",
         "line": 1300,
         "level": 3,
-        "title": "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors"
+        "title": "[BUG-061] User code errors are incorrectly diagnosed as internal framework errors"
       }
     ],
-    "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte": [
+    "[BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte": [
       {
         "document": "bug-tracker.md",
         "line": 1316,
         "level": 3,
-        "title": "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte"
+        "title": "[BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte"
       }
     ],
     "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)": [
       {
         "document": "bug-tracker.md",
-        "line": 1329,
+        "line": 1331,
         "level": 3,
         "title": "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)"
       }
     ],
-    "[BUG-064] Bot-Level Scope and Identity Binding Determined by Account Name, Panel Writes deny by Bot User ID Are Bypassed": [
+    "[BUG-064] Bot-Level Scope and Identity Binding Checked by Account Name, Dashboard-Set deny Bypassed by Bot User ID": [
       {
         "document": "bug-tracker.md",
-        "line": 1342,
+        "line": 1347,
         "level": 3,
-        "title": "[BUG-064] Bot-Level Scope and Identity Binding Determined by Account Name, Panel Writes deny by Bot User ID Are Bypassed"
+        "title": "[BUG-064] Bot-Level Scope and Identity Binding Checked by Account Name, Dashboard-Set deny Bypassed by Bot User ID"
       }
     ],
-    "[BUG-065] Scope Rules for Bot / Session / User IDs Containing \".\" Fail to Take Effect (fail-open)": [
+    "[BUG-065] Scope Rules for Bot / Session / User ID with \".\" Fail to Apply (fail-open)": [
       {
         "document": "bug-tracker.md",
-        "line": 1357,
+        "line": 1364,
         "level": 3,
-        "title": "[BUG-065] Scope Rules for Bot / Session / User IDs Containing \".\" Fail to Take Effect (fail-open)"
+        "title": "[BUG-065] Scope Rules for Bot / Session / User ID with \".\" Fail to Apply (fail-open)"
+      }
+    ],
+    "[BUG-066] Command ACL User Identifier Entries Compared as Literal Strings, Glob / `re:` Entries Silently Fail to Take Effect": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1381,
+        "level": 3,
+        "title": "[BUG-066] Command ACL User Identifier Entries Compared as Literal Strings, Glob / `re:` Entries Silently Fail to Take Effect"
       }
     ],
     "__init__.py": [
@@ -19349,7 +19357,7 @@
     "delConfig: Delete Configuration Key": [
       {
         "document": "user-guide/configuration.md",
-        "line": 204,
+        "line": 203,
         "level": 3,
         "title": "delConfig: Delete Configuration Key"
       }
@@ -19437,7 +19445,7 @@
     "getAllConfig: Full Configuration Snapshot": [
       {
         "document": "user-guide/configuration.md",
-        "line": 193,
+        "line": 192,
         "level": 3,
         "title": "getAllConfig: Full Configuration Snapshot"
       }

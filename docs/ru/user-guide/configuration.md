@@ -780,47 +780,52 @@ request = { deny = true }                 # Запретить обработк�
 
 > Подробное объяснение и API во время выполнения (`sdk.scope.set_module()` / `set_identity()` / `set_action()`, проверка `is_allowed()` / `is_identity_allowed()` / `is_action_allowed()`, а также словарный доступ `get()` / `set()` / `delete()`) см. в [Область действия (scope)](../advanced/scope.md).
 
-## Единая конфигурация перезаписи событий (event.overrides)
+## Unified Event Override Configuration (event.overrides)
 
-Система перезаписи: перезапись поведения любого модуля по **типу события** без изменения кода модуля. Стандартные типы OneBot12 (meta / message / notice / request) и расширенные типы (command) имеют свои собственные настраиваемые параметры:
+Unified Override System: Override the behavior of any module handler by **event type** without modifying module code.  
+OneBot12 standard types (meta / message / notice / request) and extended types (command) each have their own configurable override parameters:
 
 ```toml
 [ErisPulse.event.overrides]
 
-# message: текстовые условия триггера (AND с условиями в коде)
+# message: Text trigger conditions (AND with code-side conditions)
 [ErisPulse.event.overrides.message.ChatModule]
 pattern = "闲聊*"
 
-# notice / request / meta: detail_type белый список (элементы поддерживают точное / glob / re: регулярные выражения)
+# notice / request / meta: detail_type whitelist (entries support exact / glob / re: regex)
 [ErisPulse.event.overrides.notice.MyModule]
 detail_types = ["group_increase"]
 
-# command (расширенный тип): реализация параметров перезаписи (приоритет пользователя; отключение через acl deny)
+# command (extended type): Parameter override implementation (user priority; disable via acl deny)
 [ErisPulse.event.overrides.command.MyModule.restart]
-master = true               # Перезапись как только владелец фреймворка (false — разрешить ограничение владельца разработчиком)
-hidden = true               # Скрыть в списке помощи
-aliases = ["rs"]            # Активные псевдонимы
+master = true               # Override to allow only framework owner (false opens owner restriction for developers)
+hidden = true               # Hide from help list
+aliases = ["rs"]            #生效别名
 
-# acl (только для command): белый и черный список пользователей команды (название команды поддерживает glob / re: регулярные выражения, точные ключи имеют приоритет)
+# acl (command exclusive): Command user allow/deny lists (both command name and user identifier entries support exact / glob / re: regex)
 [ErisPulse.event.overrides.acl."roll*"]
-allow = ["onebot11:u_vip"]  # Идентификатор пользователя "platform:user_id"
+allow = ["onebot11:u_vip*"]  # User identifier "platform:user_id", glob like onebot11:u_vip*
 deny = ["onebot11:u_bad"]
 
-# ACL по умолчанию: команды, не имеющие ACL, разрешаются (true) / строго отклоняются (false)
+# ACL fallback: Allow (true) / Strictly deny (false) commands without configured ACL
 acl_default_allow = true
 ```
 
-| Параметр | Тип | Описание |
+| Configuration Item | Type | Description |
 |---------|------|------|
-| `event.overrides.message.<module>` | table | Условия текста: `{pattern="...", regex="..."}` |
+| `event.overrides.message.<module>` | table | Text condition: `{pattern="...", regex="..."}` |
 | `event.overrides.notice / request.<module>` | table | `{detail_types=[...], pattern, regex}` |
 | `event.overrides.meta.<module>` | table | `{detail_types=[...]}` |
-| `event.overrides.command.<module>` | table | Переопределение параметров модуля (например, `hidden = true`) |
-| `event.overrides.command.<module>.<command>` | table | Переопределение параметров команды (приоритет команды) |
-| `event.overrides.acl.<command>` | table | Белый и черный список пользователей: `{allow=[...], deny=[...]}` |
-| `event.overrides.acl_default_allow` | boolean | ACL по умолчанию: команды без ACL разрешаются (true) / строго отклоняются (false) |
+| `event.overrides.command.<module>` | table | Module-level parameter override (scalar values like `hidden = true`) |
+| `event.overrides.command.<module>.<command>` | table | Command-level override (higher priority than module-level) |
+| `event.overrides.acl.<command name>` | table | User allow/deny list: `{allow=[...], deny=[...]}` (user identifier entries support exact / glob / `re:` regex) |
+| `event.overrides.acl_default_allow` | boolean | ACL fallback: Allow (true) / Strictly deny (false) commands without configured ACL |
 
-> API во время выполнения (после `from ErisPulse.Core.Event import overrides` вызовите по типу подпространства `overrides.message.set()` / `overrides.command.set()` / `overrides.acl.set()` и т.д., или через `sdk.Event.overrides` доступ) см. в [Введение в обработку событий · Перезапись событий](../getting-started/event-handling.md#перезапись-событий-без-изменения-кода-модуля-перезапись-любого-типа-события-поведения).
+> Runtime API (after `from ErisPulse.Core.Event import overrides`, call by type sub-namespace:
+> `overrides.message.set()` / `overrides.command.set()` / `overrides.acl.set()` etc.,
+> or access via `sdk.Event.overrides`)
+> See [Event Handling Introduction · Event Override](../getting-started/event-handling.md#event-override-override-the-behavior-of-any-event-type-without-modifying-module-code).
+>
 
 ## Далее
 

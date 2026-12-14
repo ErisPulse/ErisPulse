@@ -3871,7 +3871,7 @@
     "`_apply(tree: dict) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 128,
+        "line": 130,
         "level": 3,
         "title": "`_apply(tree: dict) -> None`"
       }
@@ -4539,7 +4539,7 @@
     "`_clear_runtime_override(prefix: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 100,
+        "line": 102,
         "level": 3,
         "title": "`_clear_runtime_override(prefix: str) -> None`"
       }
@@ -6637,7 +6637,7 @@
     "`_invalidate_cond_cache() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 79,
+        "line": 81,
         "level": 3,
         "title": "`_invalidate_cond_cache() -> None`"
       }
@@ -7927,7 +7927,7 @@
     "`_persist_all() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 182,
+        "line": 184,
         "level": 3,
         "title": "`_persist_all() -> None`"
       }
@@ -7951,7 +7951,7 @@
     "`_persist_section(section_key: str, value) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 142,
+        "line": 144,
         "level": 3,
         "title": "`_persist_section(section_key: str, value) -> None`"
       }
@@ -8401,7 +8401,7 @@
     "`_record_runtime_owner(path: str, persist: bool) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 86,
+        "line": 88,
         "level": 3,
         "title": "`_record_runtime_owner(path: str, persist: bool) -> None`"
       }
@@ -8583,7 +8583,7 @@
     "`_reload(_data: dict | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 135,
+        "line": 137,
         "level": 3,
         "title": "`_reload(_data: dict | None = None) -> None`"
       }
@@ -8639,7 +8639,7 @@
     "`_replay_runtime() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 107,
+        "line": 109,
         "level": 3,
         "title": "`_replay_runtime() -> None`"
       }
@@ -9437,7 +9437,7 @@
     "`_set_runtime_override(path: str, value) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 93,
+        "line": 95,
         "level": 3,
         "title": "`_set_runtime_override(path: str, value) -> None`"
       }
@@ -9561,7 +9561,7 @@
     "`_snapshot() -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 121,
+        "line": 123,
         "level": 3,
         "title": "`_snapshot() -> dict`"
       }
@@ -10357,7 +10357,7 @@
     "`_warn_invalid(path: str, actual: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 114,
+        "line": 116,
         "level": 3,
         "title": "`_warn_invalid(path: str, actual: str) -> None`"
       },
@@ -10669,7 +10669,7 @@
     "`apply(owner: str, command_name: str, defaults: dict) -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 309,
+        "line": 311,
         "level": 5,
         "title": "`apply(owner: str, command_name: str, defaults: dict) -> dict`"
       }
@@ -16111,7 +16111,7 @@
     "`class _AclNamespace`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 338,
+        "line": 340,
         "level": 3,
         "title": "`class _AclNamespace`"
       }
@@ -16135,7 +16135,7 @@
     "`class _CommandNamespace`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 263,
+        "line": 265,
         "level": 3,
         "title": "`class _CommandNamespace`"
       }
@@ -16359,7 +16359,7 @@
     "`class _TypeNamespace`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 207,
+        "line": 209,
         "level": 3,
         "title": "`class _TypeNamespace`"
       }
@@ -16397,7 +16397,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 175,
+        "line": 177,
         "level": 3,
         "title": "`clear() -> None`"
       },
@@ -16663,7 +16663,7 @@
     "`condition_for(event_type: str, owner: str) -> 'Callable[[Any], bool] | None'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 149,
+        "line": 151,
         "level": 3,
         "title": "`condition_for(event_type: str, owner: str) -> 'Callable[[Any], bool] | None'`"
       }
@@ -16927,7 +16927,7 @@
     "`default_allow -> bool`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 418,
+        "line": 423,
         "level": 5,
         "title": "`default_allow -> bool`（property）"
       }
@@ -16943,7 +16943,7 @@
     "`delete(command_name: str, persist: bool = True) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 390,
+        "line": 393,
         "level": 5,
         "title": "`delete(command_name: str, persist: bool = True) -> bool`"
       }
@@ -16967,7 +16967,7 @@
     "`delete(module: str, persist: bool = True) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 251,
+        "line": 253,
         "level": 5,
         "title": "`delete(module: str, persist: bool = True) -> bool`"
       }
@@ -16983,7 +16983,7 @@
     "`delete(owner: str, command_name: str | None = None, persist: bool = True) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 325,
+        "line": 327,
         "level": 5,
         "title": "`delete(owner: str, command_name: str | None = None, persist: bool = True) -> bool`"
       }
@@ -17687,7 +17687,7 @@
     "`get(command_name: str) -> dict[str, list[str]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 379,
+        "line": 382,
         "level": 5,
         "title": "`get(command_name: str) -> dict[str, list[str]]`"
       }
@@ -17711,7 +17711,7 @@
     "`get(module: str, default = None)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 239,
+        "line": 241,
         "level": 5,
         "title": "`get(module: str, default = None)`"
       }
@@ -17759,7 +17759,7 @@
     "`get(owner: str, command_name: str | None = None, default = None) -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 296,
+        "line": 298,
         "level": 5,
         "title": "`get(owner: str, command_name: str | None = None, default = None) -> dict`"
       }
@@ -19281,7 +19281,7 @@
     "`is_allowed(command_name: str, platform: str, user_id: str) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 402,
+        "line": 405,
         "level": 5,
         "title": "`is_allowed(command_name: str, platform: str, user_id: str) -> bool`"
       }
@@ -19837,7 +19837,7 @@
     "`list_commands() -> list[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 425,
+        "line": 430,
         "level": 5,
         "title": "`list_commands() -> list[str]`"
       }
@@ -20089,7 +20089,7 @@
     "`match(command_name: str) -> dict | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 367,
+        "line": 370,
         "level": 5,
         "title": "`match(command_name: str) -> dict | None`"
       }
@@ -21819,7 +21819,7 @@
     "`set(command_name: str, *, allow: str | list[str] | None = None, deny: str | list[str] | None = None, persist: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 348,
+        "line": 351,
         "level": 5,
         "title": "`set(command_name: str, *, allow: str | list[str] | None = None, deny: str | list[str] | None = None, persist: bool = True) -> None`"
       }
@@ -21835,7 +21835,7 @@
     "`set(module: str, *, persist: bool = True, **params) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 219,
+        "line": 221,
         "level": 5,
         "title": "`set(module: str, *, persist: bool = True, **params) -> None`"
       }
@@ -21843,7 +21843,7 @@
     "`set(owner: str, command_name: str | None = None, *, persist: bool = True, **params) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 274,
+        "line": 276,
         "level": 5,
         "title": "`set(owner: str, command_name: str | None = None, *, persist: bool = True, **params) -> None`"
       }
@@ -22777,7 +22777,7 @@
     "`topology() -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 166,
+        "line": 168,
         "level": 3,
         "title": "`topology() -> dict`"
       },
@@ -22979,7 +22979,7 @@
     "`unregister_by_owner(caller: str) -> int`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 189,
+        "line": 191,
         "level": 3,
         "title": "`unregister_by_owner(caller: str) -> int`"
       },
@@ -23583,7 +23583,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 76,
+        "line": 78,
         "level": 2,
         "title": "函数列表"
       },
@@ -24385,19 +24385,19 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 216,
+        "line": 218,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 271,
+        "line": 273,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 345,
+        "line": 348,
         "level": 4,
         "title": "方法列表"
       },
@@ -26073,7 +26073,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/overrides.md",
-        "line": 204,
+        "line": 206,
         "level": 2,
         "title": "类列表"
       },

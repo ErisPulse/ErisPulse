@@ -1287,32 +1287,32 @@ _apply_rate_limit 解析 window=3600（100/hour）
 
 ### [BUG-061] 用戶代碼錯誤被診斷提示歸因為框架內部錯誤
 
-**問題**: 模塊加載失敗的真實原因是用戶代碼問題（如模塊類未實現抽象方法 `on_unload`：`Can't instantiate abstract class Main ...`），框架的診斷提示卻是「未找到用戶代碼幀，可能是框架內部錯誤」，將用戶引向錯誤的排障方向。  
-**原因**: `runtime/diagnostics.py` 的 `log_diagnostic` 以「呼叫堆疊中是否存在用戶代碼幀」判定歸屬；實例化階段（`__new__`）拋出的 `TypeError` 堆疊裡沒有用戶模塊的幀。  
+**問題**: 模組載入失敗的真實原因是用戶代碼問題（如模組類未實現抽象方法 `on_unload`：`Can't instantiate abstract class Main ...`），框架的診斷提示卻是「未找到用戶代碼幀，可能是框架內部錯誤」，將用戶引向錯誤的排障方向。  
+**原因**: `runtime/diagnostics.py` 的 `log_diagnostic` 以「呼叫堆疊中是否存在用戶代碼幀」判定歸屬；實例化階段（`__new__`）拋出的 `TypeError` 堆疊裡沒有用戶模組的幀。  
 **影響版本**: 診斷提示引入起  
 **修復版本**: 2.13.0（部分）  
 **修復內容**: 「無用戶代碼幀」的說明行不再推斷為框架內部錯誤，改為陳述「異常在組件的類定義或基類呼叫處拋出」並提示檢查類定義與抽象方法實現；該情況下異常類型與訊息照常輸出（此前缺失）。  
 **修復日期**: 2026/12/06  
 **回歸測試**: tests/unit/test_unit_diagnostics.py::TestFormatDiagnosticBlock  
-**遺留**: 慣性加載模塊經 `module.call` 喚醒失敗時，診斷塊輸出的是包裝異常 `RuntimeError: 模塊 X 通過 manager.load() 加載失敗`，原始異常（如抽象方法未實現的 `TypeError`）只出現在上一行日誌中，未掛到包裝異常的 `__cause__`。
+**遺留**: 慣性載入模組經 `module.call` 喚醒失敗時，診斷塊輸出的是包裝異常 `RuntimeError: 模組 X 通過 manager.load() 加載失敗`，原始異常（如抽象方法未實現的 `TypeError`）只出現在上一行日誌中，未掛到包裝異常的 `__cause__`。  
 
 **嚴重性**: 🟢 輕微（不影響功能，誤導排障方向）  
-**類型**: 加載系統
+**類型**: 載入系統  
 
 ---
 
 ### [BUG-062] PostgreSQL 後端：內容含 NUL 字節時整條寫入失敗
 
-**問題**: 使用 postgres 後端時，會話收件箱（transcript）每條訊息都寫入失敗，日誌持續輸出 `[Transcript] 消息記錄失敗: invalid byte sequence for encoding "UTF8": 0x00`。訊息收發不受影響，但收件箱數據全部丟失。同一份數據在 sqlite / mysql 上正常。  
-**原因**: PostgreSQL 的 `text` / `varchar` 不接受 NUL 字節（`0x00`），而協議側透傳的原始內容可能帶 NUL（如個別平台的二進制殘片混入文本欄位）。pg 後端把參數原樣交給 asyncpg，服務端直接拒絕整條語句；sqlite 與 MySQL 的文本類型可容忍 NUL，因此長期未暴露。  
+**問題**: 使用 postgres 後端時，會話收件箱（transcript）每條訊息都寫入失敗，日誌持續輸出 `[Transcript] 消息記錄失敗: invalid byte sequence for encoding "UTF8": 0x00`。訊息收發不受影響，但收件箱資料全部丟失。同一份資料在 sqlite / mysql 上正常。  
+**原因**: PostgreSQL 的 `text` / `varchar` 不接受 NUL 字節（`0x00`），而協定側透傳的原始內容可能帶 NUL（如個別平台的二進位殘片混入文字欄位）。pg 後端把參數原樣交給 asyncpg，服務端直接拒絕整條語句；sqlite 與 MySQL 的文字類型可容忍 NUL，因此長期未暴露。  
 **影響版本**: postgres 後端引入起至 2.12.x  
 **修復版本**: 2.13.0  
 **修復內容**: PostgreSQL 執行漏斗（`_exec_query_on`）在參數綁定前統一剝除字串中的 NUL 字節，逐格清理普通參數與 `dml_multi` 參數行；非字串值（bytes / int / None）原樣傳遞，無 NUL 時原物件返回避免多餘分配。sqlite / MySQL 行為不變。  
 **修復日期**: 2026/12/08  
-**回歸測試**: tests/unit/test_unit_storage.py::TestStoragePluggable::test_pg_sanitize_params_strips_nul、test_pg_sanitize_params_list_of_lists
+**回歸測試**: tests/unit/test_unit_storage.py::TestStoragePluggable::test_pg_sanitize_params_strips_nul、test_pg_sanitize_params_list_of_lists  
 
-**嚴重性**: 🟡 中等（數據靜默丟失，訊息收發不受影響；僅 postgres 後端）  
-**類型**: 存儲
+**嚴重性**: 🟡 中等（資料靜默丟失，訊息收發不受影響；僅 postgres 後端）  
+**類型**: 存儲  
 
 ### [BUG-063] SendDSL 出站訊息不進會話收件箱（async def 方法 / 具名呼叫 / 私聊會話鍵）
 
@@ -1322,35 +1322,50 @@ _apply_rate_limit 解析 window=3600（100/hour）
 **修復版本**: 2.13.0  
 **修復內容**: 發送包裝器把 coroutine 包裝為委託標記內的 Task（方法體執行期間保持標記，內部 Text → Raw_ob12 委託不重複觸發鉤子，鉤子與發送規則路徑統一）；預覽回退首個字串型關鍵字參數；出站會話鍵經 `convert_to_receive_type` 歸一為接收側類型。  
 **修復日期**: 2026/12/09  
-**回歸測試**: tests/unit/test_unit_send_rules.py::TestRealAdapterPatternIntegration::test_async_def_send_method_fires_lifecycle_with_preview、tests/unit/test_unit_transcript.py::TestOutboundHook::test_ctx_key_normalizes_send_type
+**回歸測試**: tests/unit/test_unit_send_rules.py::TestRealAdapterPatternIntegration::test_async_def_send_method_fires_lifecycle_with_preview、tests/unit/test_unit_transcript.py::TestOutboundHook::test_ctx_key_normalizes_send_type  
 
 **嚴重性**: 🟡 中等（出站記錄全部缺失，收發功能不受影響；Dashboard 的呼叫側兜底在框架修復後自動退化為去重守護）  
-**類型**: 收件箱
+**類型**: 收件箱  
 
 ### [BUG-064] Bot 級作用域與身份綁定按帳戶名判定，面板按 Bot 用戶 ID 寫入的 deny 被繞過
 
-**問題**: 在面板（Dashboard）對某個 Bot 配置 Bot 級模塊綁定或身份 deny 後不生效：該 Bot 的訊息照常分發、模塊照常響應。同一配置在單帳戶適配器（僅填 `self.user_id`）上正常，多帳戶適配器（`self.user_id` 與 `self.account_id` 並存）上被繞過。  
-**原因**: 寫入口徑與運行時判定口徑錯位——面板按 Bot 用戶 ID（`self.user_id`）寫入 `scope.bots` / `scope.identity.bots` 綁定鍵，而入站分發從事件提取 Bot 標識時按 `account_id` 优先（`self.account_id` 為帳戶名，如 `main`），Bot 級綁定鍵不命中，檢查退化為"無綁定"放行；同一錯誤口徑還波及命令治理鍵、會話檢查點與互動等待鍵。關聯缺陷：`ignore_self` 自訊息比較用帳戶名比發送者平台用戶 ID，兩側恆不相等，機器人自身訊息不被忽略而重複分發。  
+**問題**: 在面板（Dashboard）對某個 Bot 配置 Bot 級模組綁定或身份 deny 後不生效：該 Bot 的訊息照常分發、模組照常響應。同一配置在單帳戶適配器（僅填 `self.user_id`）上正常，多帳戶適配器（`self.user_id` 與 `self.account_id` 並存）上被繞過。  
+**原因**: 寫入口徑與執行時判定口徑錯位——面板按 Bot 用戶 ID（`self.user_id`）寫入 `scope.bots` / `scope.identity.bots` 綁定鍵，而入站分發從事件提取 Bot 標識時按 `account_id` 优先（`self.account_id` 為帳戶名，如 `main`），Bot 級綁定鍵不命中，檢查退化為"無綁定"放行；同一錯誤口徑還波及命令治理鍵、會話檢查點與互動等待鍵。關聯缺陷：`ignore_self` 自訊息比較用帳戶名比發送者平台用戶 ID，兩側恆不相等，機器人自身訊息不被忽略而重複分發。  
 **影響版本**: 2.8.0 起至 2.13.0  
 **修復版本**: 2.13.0  
-**修復內容**: 入站 Bot 身份統一為 `self.user_id` 优先、`self.account_id` 僅在 `user_id` 缺失時代位（`scope.bot_id_from_event` / 新增 `event.get_self_bot_id()`），作用域判定、身份准入、命令治理鍵、會話檢查點、互動等待鍵與自訊息忽略全部切換該口徑；出站帳戶路由（`Using` / `Api` / `get_file` / `current_event_account`）保持 `account_id` 优先，新增 `scope.account_id_from_event()` 与 `event.get_self_account_id()` 對齊出站口徑。歷史按帳戶名寫的 Bot 級綁定在用戶 ID 主鍵未命中時回退命中（每平台每帳戶名告警一次提示遷移），升級不靜默改變既有攔截結果。  
+**修復內容**: 入站 Bot 身份統一為 `self.user_id` 优先、`self.account_id` 僅在 `user_id` 缺失時代位（`scope.bot_id_from_event` / 新增 `event.get_self_bot_id()`），作用域判定、身份准入、命令治理鍵、會話檢查點、互動等待鍵與自訊息忽略全部切換該口徑；出站帳戶路由（`Using` / `Api` / `get_file` / `current_event_account`）保持 `account_id` 优先，新增 `scope.account_id_from_event()` 与 `event.get_self_account_id()` 對齊出站口徑。歷史按帳戶名寫的 Bot 級綁定在用戶 ID 主鍵未命中時回退命中（每平台每帳戶名告警一次提示遷移），升級不靜默改變既有擋截結果。  
 **修復日期**: 2026/12/13  
-**回歸測試**: tests/unit/test_unit_scope_bot_identity.py（口徑三態矩陣、Bot 級 deny / 模塊綁定、ignore_self、治理鍵與檢查點、出站路由鎖定）
+**回歸測試**: tests/unit/test_unit_scope_bot_identity.py（口徑三態矩陣、Bot 級 deny / 模組綁定、ignore_self、治理鍵與檢查點、出站路由鎖定）  
 
 **嚴重性**: 🔴 严重（安全：Bot 級身份拒絕可被繞過；相關作用域過濾失效）  
-**類型**: 事件系統 / 適配器
+**類型**: 事件系統 / 適配器  
 
 ---
 
 ### [BUG-065] 含 "." 的 Bot / 會話 / 用戶 ID 作用域規則拆層失效（fail-open）
 
-**問題**: 對含 "." 的 Bot / 會話 / 用戶 ID（Matrix `@united_bot:millions.bridge18.qzz.io`、郵箱式 ID 等）設置作用域後規則不生效：`set_module` / `set_identity` 寫入的綁定在配置樹中被按 "." 拆成多層嵌套節點，判定按完整 ID 直查取不到綁定，回落 `default_allow` 放行——Bot 級模塊隔離與身份 deny 均可被繞過；持久化寫入同樣落為嵌套子表。  
+**問題**: 對含 "." 的 Bot / 會話 / 用戶 ID（Matrix `@united_bot:millions.bridge18.qzz.io`、郵箱式 ID 等）設置作用域後規則不生效：`set_module` / `set_identity` 寫入的綁定在配置樹中被按 "." 拆成多層嵌套節點，判定按完整 ID 直查取不到綁定，回落 `default_allow` 放行——Bot 級模組隔離與身份 deny 均可被繞過；持久化寫入同樣落為嵌套子表。  
 **原因**: `ScopeManager._module_path` / `_identity_path` 直接以 "." 拼接原始 ID，`_split_path` 無條件按 "." 切分，`set` / `delete` 與持久化建樹均使用切分結果；完整 ID 與拆層後的鍵永不相等，`is_allowed` / `is_identity_allowed` 退化為無綁定放行。  
 **影響版本**: 2.8.0 - 2.13.0.dev2  
 **修復版本**: 2.13.0  
-**修復內容**: 點分路徑引入引號分段（`"..."` 段內 "." 不作為分隔符，段內 `\"` / `\\` 轉義）：路徑構造對含特殊字符的平台 / Bot / 會話 / 用戶 ID 自動加引號，配置樹與持久化均以完整 ID 单鍵存取；`ConfigManager` 鍵路徑解析與葉子差分寫入同步支持引號段（磁盤落為引號鍵單表）。加載時檢測並拍平歷史嵌套綁定（模塊維度葉子含 `modules` / `blocked` / `merge`，身份維度葉子含 `allow` / `deny`），一次性回寫配置並輸出 WARN；運行時覆蓋層（`persist=False`）在遷移後照常重放。`scope.actions` 的模塊名含 "." 場景未納入本次修復。  
+**修復內容**: 點分路徑引入引號分段（`"..."` 段內 "." 不作為分隔符，段內 `\"` / `\\` 轉義）：路徑建構對含特殊字元的平台 / Bot / 會話 / 用戶 ID 自動加引號，配置樹與持久化均以完整 ID 單鍵存取；`ConfigManager` 鍵路徑解析與葉子差分寫入同步支持引號段（磁碟落為引號鍵單表）。載入時檢測並拍平歷史嵌套綁定（模組維度葉子含 `modules` / `blocked` / `merge`，身份維度葉子含 `allow` / `deny`），一次性回寫配置並輸出 WARN；執行時覆蓋層（`persist=False`）在遷移後照常重放。`scope.actions` 的模組名含 "." 場景未納入本次修復。  
 **修復日期**: 2026/12/14  
-**回歸測試**: tests/unit/test_unit_scope_dotted_ids.py（單鍵存取 / 判定 / 刪除 / 持久化重載 / 舊配置遷移 / 引號轉義）
+**回歸測試**: tests/unit/test_unit_scope_dotted_ids.py（單鍵存取 / 判定 / 刪除 / 持久化重載 / 舊配置遷移 / 引號轉義）  
 
 **嚴重性**: 🔴 严重（安全：含點 ID 的作用域與身份拒絕規則完全失效）  
-**類型**: 配置系統 / 事件系統
+**類型**: 配置系統 / 事件系統  
+
+---
+
+### [BUG-066] 命令 ACL 用戶標識條目按整串字面比較，glob / `re:` 條目靜默不生效
+
+**問題**: 按文件在 `event.overrides.acl.<命令>` 寫 glob 或 `re:` 形式的用戶條目（如 `deny = ["onebot11:u_bad*"]`、`allow = ["re:^onebot11:u_vip\\d+$"]`）不生效：deny 模式條目不攔截本應拒絕的用戶（安全繞過），allow 模式條目不命中導致白名單用戶被拒。  
+**原因**: `_AclNamespace.is_allowed` 把 `f"{platform}:{user_id}"` 與 allow/deny 列表做整串 `in` 比較，未接入統一匹配器；模組文件宣稱的統一精確 / glob / `re:` 語法僅在命令名側經 `Core/text_match.py` 實現，用戶標識側一直是字面比較。  
+**影響版本**: 2.8.0 起至 2.13.0  
+**修復版本**: 2.13.0  
+**修復內容**: `is_allowed` 改為經 `Core/text_match.compile_entry_list` 編譯 allow / deny 條目：含 `*` / `?` / `[` 或 `re:` 前綴的條目按 glob / 正則匹配（與命令名 ACL 同口徑，大小寫不敏感），純字條目保持整串精確；deny 优先與 `acl_default_allow` 判定順序不變。  
+**修復日期**: 2026/12/14  
+**回歸測試**: tests/unit/test_unit_command_acl.py::TestCommandACL（glob / re: 用戶條目、字面特殊字元不模式化、deny 模式优先、分發鏈路）  
+
+**嚴重性**: 🔴 严重（安全：deny 模式條目失效可放行本應攔截的用戶；allow 白名單失效）  
+**類型**: 事件系統

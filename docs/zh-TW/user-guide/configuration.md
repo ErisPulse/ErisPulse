@@ -807,18 +807,18 @@ request = { deny = true }                 # 禁止處理請求
 
 ## 統一事件覆寫配置（event.overrides）
 
-統一覆寫系統：按**事件類型**覆寫任意模組處理器的行為，不改模組代碼。
-OneBot12 標準類型（meta / message / notice / request）與擴展類型（command）
+統一覆寫系統：按**事件類型**覆寫任意模組處理器的行為，無需修改模組程式碼。  
+OneBot12 標準類型（meta / message / notice / request）與擴展類型（command）  
 各自擁有專屬的可覆寫參數：
 
 ```toml
 [ErisPulse.event.overrides]
 
-# message：文字觸發條件（與程式碼內條件 AND）
+# message：文本觸發條件（與程式碼內條件 AND）
 [ErisPulse.event.overrides.message.ChatModule]
 pattern = "閒聊*"
 
-# notice / request / meta：detail_type 白名單（條目支援精確 / glob / re: 正則）
+# notice / request / meta：detail_type 白名單（項目支援精確 / glob / re: 正則）
 [ErisPulse.event.overrides.notice.MyModule]
 detail_types = ["group_increase"]
 
@@ -828,9 +828,9 @@ master = true               # 覆寫為僅框架主人（false 則放開開發�
 hidden = true               # 幫助列表中隱藏
 aliases = ["rs"]            # 生效別名
 
-# acl（command 專屬）：命令使用者黑白名單（命令名支援 glob / re: 正則，精確鍵优先）
+# acl（command 專屬）：命令使用者黑白名單（命令名與使用者標識項目均支援精確 / glob / re: 正則）
 [ErisPulse.event.overrides.acl."roll*"]
-allow = ["onebot11:u_vip"]  # 用戶標識 "platform:user_id"
+allow = ["onebot11:u_vip*"]  # 使用者標識 "platform:user_id"，glob 如 onebot11:u_vip*
 deny = ["onebot11:u_bad"]
 
 # ACL 兜底：未配置 ACL 的命令放行（true）/ 嚴格拒絕（false）
@@ -844,13 +844,13 @@ acl_default_allow = true
 | `event.overrides.meta.<module>` | table | `{detail_types=[...]}` |
 | `event.overrides.command.<module>` | table | 模組級參數覆寫（`hidden = true` 等標量） |
 | `event.overrides.command.<module>.<command>` | table | 命令級覆寫（命令級優先） |
-| `event.overrides.acl.<命令名>` | table | 用戶黑白名單：`{allow=[...], deny=[...]}` |
+| `event.overrides.acl.<命令名>` | table | 使用者黑白名單：`{allow=[...], deny=[...]}`（使用者標識項目支援精確 / glob / `re:` 正則） |
 | `event.overrides.acl_default_allow` | boolean | ACL 兜底：未配置 ACL 的命令放行（`true`）/ 嚴格拒絕（`false`） |
 
-> 運行時 API（`from ErisPulse.Core.Event import overrides` 後按類型子命名空間調用
-> `overrides.message.set()` / `overrides.command.set()` / `overrides.acl.set()` 等，
-> 或經 `sdk.Event.overrides` 訪問）
-> 見 [事件處理入門 · 事件覆寫](../getting-started/event-handling.md#事件覆寫不改模組代碼覆寫任意事件類型的行为)。
+> 運行時 API（`from ErisPulse.Core.Event import overrides` 後按類型子命名空間呼叫  
+> `overrides.message.set()` / `overrides.command.set()` / `overrides.acl.set()` 等，  
+> 或經 `sdk.Event.overrides` 訪問）  
+> 請參閱 [事件處理入門 · 事件覆寫](../getting-started/event-handling.md#事件覆寫不改模組代碼覆寫任意事件類型的行為)。
 
 ## 下一步
 

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2101,
+  "total_keywords": 2102,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -209,7 +209,7 @@
     "1. 异常处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1157,
+        "line": 1158,
         "level": 3,
         "title": "1. 异常处理"
       }
@@ -639,7 +639,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1175,
+        "line": 1176,
         "level": 3,
         "title": "2. 日志记录"
       }
@@ -1189,7 +1189,7 @@
     "3. 条件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1191,
+        "line": 1192,
         "level": 3,
         "title": "3. 条件处理"
       }
@@ -2859,7 +2859,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 765,
+        "line": 766,
         "level": 3,
         "title": "Bot 状态查询"
       }
@@ -3347,7 +3347,7 @@
     "Event 对象常用方法": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1019,
+        "line": 1020,
         "level": 3,
         "title": "Event 对象常用方法"
       }
@@ -5108,6 +5108,14 @@
         "title": "[BUG-065] 含 \".\" 的 Bot / 会话 / 用户 ID 作用域规则拆层失效（fail-open）"
       }
     ],
+    "[BUG-066] 命令 ACL 用户标识条目按整串字面比较，glob / `re:` 条目静默不生效": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1379,
+        "level": 3,
+        "title": "[BUG-066] 命令 ACL 用户标识条目按整串字面比较，glob / `re:` 条目静默不生效"
+      }
+    ],
     "__init__.py": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -6173,7 +6181,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1208,
+        "line": 1209,
         "level": 2,
         "title": "下一步"
       },
@@ -6457,7 +6465,7 @@
     "中间件：分发前改写与否决": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 492,
+        "line": 493,
         "level": 2,
         "title": "中间件：分发前改写与否决"
       }
@@ -6687,7 +6695,7 @@
     "事件处理最佳实践": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1155,
+        "line": 1156,
         "level": 2,
         "title": "事件处理最佳实践"
       }
@@ -6861,7 +6869,7 @@
     "事件数据访问": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1017,
+        "line": 1018,
         "level": 2,
         "title": "事件数据访问"
       }
@@ -7005,7 +7013,7 @@
     "事件覆写：不改模块代码，覆写任意事件类型的行为": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 559,
+        "line": 560,
         "level": 2,
         "title": "事件覆写：不改模块代码，覆写任意事件类型的行为"
       }
@@ -7067,7 +7075,7 @@
     "事件附件直取": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1094,
+        "line": 1095,
         "level": 2,
         "title": "事件附件直取"
       }
@@ -7203,7 +7211,7 @@
     "交互式处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 787,
+        "line": 788,
         "level": 2,
         "title": "交互式处理"
       }
@@ -7477,7 +7485,7 @@
     "作用域过滤：为什么我的模块没收到消息": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 524,
+        "line": 525,
         "level": 2,
         "title": "作用域过滤：为什么我的模块没收到消息"
       }
@@ -7533,7 +7541,7 @@
     "使用 reply 方法发送回复": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 789,
+        "line": 790,
         "level": 3,
         "title": "使用 reply 方法发送回复"
       }
@@ -7795,7 +7803,7 @@
     "元事件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 738,
+        "line": 739,
         "level": 2,
         "title": "元事件处理"
       }
@@ -8089,7 +8097,7 @@
     "内置确认词": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 1010,
+        "line": 1011,
         "level": 3,
         "title": "内置确认词"
       }
@@ -9295,7 +9303,7 @@
     "命令与回复的 block 配置": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 659,
+        "line": 660,
         "level": 3,
         "title": "命令与回复的 block 配置"
       }
@@ -9311,7 +9319,7 @@
     "命令优先级": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 436,
+        "line": 437,
         "level": 3,
         "title": "命令优先级"
       }
@@ -9341,7 +9349,7 @@
     "命令分发决策链：为什么命令没触发": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 516,
+        "line": 517,
         "level": 2,
         "title": "命令分发决策链：为什么命令没触发"
       }
@@ -10499,7 +10507,7 @@
     "多轮对话 (conversation)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 983,
+        "line": 984,
         "level": 3,
         "title": "多轮对话 (conversation)"
       }
@@ -10579,7 +10587,7 @@
     "好友添加": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 677,
+        "line": 678,
         "level": 3,
         "title": "好友添加"
       }
@@ -10611,7 +10619,7 @@
     "好友请求": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 711,
+        "line": 712,
         "level": 3,
         "title": "好友请求"
       }
@@ -11421,7 +11429,7 @@
     "带回调的等待回复": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 868,
+        "line": 869,
         "level": 3,
         "title": "带回调的等待回复"
       }
@@ -11437,7 +11445,7 @@
     "带验证的等待回复": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 841,
+        "line": 842,
         "level": 3,
         "title": "带验证的等待回复"
       }
@@ -11651,7 +11659,7 @@
       },
       {
         "document": "getting-started/event-handling.md",
-        "line": 1065,
+        "line": 1066,
         "level": 3,
         "title": "平台扩展方法"
       }
@@ -11767,7 +11775,7 @@
     "并行事件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 449,
+        "line": 450,
         "level": 3,
         "title": "并行事件处理"
       }
@@ -12079,7 +12087,7 @@
     "心跳事件": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 756,
+        "line": 757,
         "level": 3,
         "title": "心跳事件"
       }
@@ -13047,7 +13055,7 @@
     "收集表单 (collect)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 942,
+        "line": 943,
         "level": 3,
         "title": "收集表单 (collect)"
       }
@@ -16373,7 +16381,7 @@
     "确认对话 (confirm)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 889,
+        "line": 890,
         "level": 3,
         "title": "确认对话 (confirm)"
       }
@@ -16459,7 +16467,7 @@
     "等待任意事件 (wait_for)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 962,
+        "line": 963,
         "level": 3,
         "title": "等待任意事件 (wait_for)"
       }
@@ -16499,7 +16507,7 @@
     "等待用户回复": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 817,
+        "line": 818,
         "level": 3,
         "title": "等待用户回复"
       }
@@ -16801,7 +16809,7 @@
     "群成员减少": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 699,
+        "line": 700,
         "level": 3,
         "title": "群成员减少"
       }
@@ -16809,7 +16817,7 @@
     "群成员增加": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 689,
+        "line": 690,
         "level": 3,
         "title": "群成员增加"
       }
@@ -16895,7 +16903,7 @@
     "群邀请请求": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 727,
+        "line": 728,
         "level": 3,
         "title": "群邀请请求"
       }
@@ -17395,7 +17403,7 @@
     "请求事件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 709,
+        "line": 710,
         "level": 2,
         "title": "请求事件处理"
       }
@@ -18113,7 +18121,7 @@
     "连接事件": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 740,
+        "line": 741,
         "level": 3,
         "title": "连接事件"
       }
@@ -18433,7 +18441,7 @@
     "选择菜单 (choose)": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 906,
+        "line": 907,
         "level": 3,
         "title": "选择菜单 (choose)"
       }
@@ -18559,7 +18567,7 @@
     "通知事件处理": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 675,
+        "line": 676,
         "level": 2,
         "title": "通知事件处理"
       }
@@ -19355,7 +19363,7 @@
     "链路控制：认领与阻断": [
       {
         "document": "getting-started/event-handling.md",
-        "line": 624,
+        "line": 625,
         "level": 2,
         "title": "链路控制：认领与阻断"
       }
