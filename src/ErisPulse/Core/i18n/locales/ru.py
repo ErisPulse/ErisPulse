@@ -1032,6 +1032,8 @@ TRANSLATIONS = {
     "core.interaction.timers_cleared": "[Interaction] очищено таймеров: {count} ({reason})",
     "core.interaction.remind_requires_action": "[Interaction] remind() требует text или callback",
     "core.scope.config_invalid": "Недопустимый формат конфигурации области {path} ({actual}), секция проигнорирована",
+    "core.scope.dotted_ids_migrated": "Устаревшие вложенные уровни из точечных идентификаторов в конфигурации области сведены в единые ключи с точками ({sections}); результат записан обратно",
+    "core.scope.path_unterminated_quote": "Незакрытая кавычка в пути области {path}",
     "core.scope.identity_binding_misplaced": "В конфигурации области {path} напрямую указано {found}: этот раздел сопоставляет идентификаторам привязки, поэтому allow / deny должны находиться под идентификатором (пример: [ErisPulse.scope.{section}.<платформа>.\"<идентификатор>\"] deny = true); правила в этом разделе не действуют",
     "core.scope.bot_alias_fallback": "Привязка уровня бота в области совпала по старому имени аккаунта {alias} (платформа {platform}, ID пользователя бота {bot_id}): ключи уровня бота теперь используют ID пользователя бота, перенесите привязку на {bot_id}",
     "core.module.config_template_generated": "Сгенерирован шаблон конфигурации по умолчанию для {key}",
