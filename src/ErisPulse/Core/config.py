@@ -1668,11 +1668,12 @@ class ConfigManager:
         拆分点分配置路径（引号感知）
 
         双引号包裹的键段视为单段（段内 ``.`` 不分割），``\\"`` 与 ``\\\\``
-        转义还原；引号不配对、引号段后紧跟非分隔符等非法形态回退为传统
-        点分拆分，保证既有裸键路径的解析结果不变。
+        转义还原；引号不配对或引号段后紧跟非分隔符属非法形态，抛出
+        ``ValueError``（fail-closed，避免歧义键被静默误解析）。
 
         :param key: str 配置键路径
         :return: list[str] 键段列表（引号已去除、转义已还原）
+        :raises ValueError: 引号不配对或引号段后紧跟非分隔符
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -1693,7 +1694,7 @@ class ConfigManager:
                     quoted = False
                     i += 1
                     if i < n and key[i] != ".":
-                        return key.split(".")
+                        raise ValueError(f"引号段后缺少分隔符: {key!r}")
                     continue
                 buf.append(ch)
                 i += 1
@@ -1710,9 +1711,14 @@ class ConfigManager:
             buf.append(ch)
             i += 1
         if quoted:
-            return key.split(".")
+            raise ValueError(f"未闭合的引号段: {key!r}")
         segments.append("".join(buf))
         return segments
+
+    @staticmethod
+    def _split_key(key: str) -> list[str]:
+        """兼容别名：同 :meth:`_split_key_path`"""
+        return ConfigManager._split_key_path(key)
 
     @staticmethod
     def _escape_key_segment(segment: str) -> str:
