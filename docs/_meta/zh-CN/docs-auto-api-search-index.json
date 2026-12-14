@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2752,
+  "total_keywords": 2757,
   "keywords": {
     "ErisPulse API 文档": [
       {
@@ -3397,7 +3397,7 @@
     "`__init__(config_file: str = DEFAULT_CONFIG_FILE_PATH)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 91,
+        "line": 115,
         "level": 5,
         "title": "`__init__(config_file: str = DEFAULT_CONFIG_FILE_PATH)`"
       }
@@ -3799,7 +3799,7 @@
     "`_acquire_instance_lock() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 212,
+        "line": 236,
         "level": 5,
         "title": "`_acquire_instance_lock() -> None`"
       }
@@ -3831,7 +3831,7 @@
     "`_anchor_template_headers(key: str, template: str, parsed_template: Any) -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 734,
+        "line": 743,
         "level": 5,
         "title": "`_anchor_template_headers(key: str, template: str, parsed_template: Any) -> str`（staticmethod）"
       }
@@ -3903,7 +3903,7 @@
     "`_apply_env_overrides(config: dict[str, Any], root: str = CONFIG_ROOT_KEY) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 196,
+        "line": 183,
         "level": 3,
         "title": "`_apply_env_overrides(config: dict[str, Any], root: str = CONFIG_ROOT_KEY) -> None`"
       }
@@ -3967,7 +3967,7 @@
     "`_atomic_write_text(text: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 254,
+        "line": 278,
         "level": 5,
         "title": "`_atomic_write_text(text: str) -> None`"
       }
@@ -4015,7 +4015,7 @@
     "`_backend_registry_revision() -> int`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 124,
+        "line": 111,
         "level": 3,
         "title": "`_backend_registry_revision() -> int`"
       }
@@ -4147,7 +4147,7 @@
     "`_build_merged_snapshot() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 110,
+        "line": 97,
         "level": 3,
         "title": "`_build_merged_snapshot() -> dict[str, Any]`"
       }
@@ -4307,7 +4307,7 @@
     "`_check_cache_validity() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 385,
+        "line": 409,
         "level": 5,
         "title": "`_check_cache_validity() -> None`"
       }
@@ -4331,7 +4331,7 @@
     "`_check_file_change() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 398,
+        "line": 422,
         "level": 5,
         "title": "`_check_file_change() -> bool`"
       }
@@ -4587,7 +4587,7 @@
     "`_coerce_env_value(original: Any, env_str: str) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 207,
+        "line": 194,
         "level": 3,
         "title": "`_coerce_env_value(original: Any, env_str: str) -> Any`"
       }
@@ -4683,7 +4683,7 @@
     "`_collect_table_paths(node: Any, prefix: str = '') -> set[str]`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 753,
+        "line": 762,
         "level": 5,
         "title": "`_collect_table_paths(node: Any, prefix: str = '') -> set[str]`（staticmethod）"
       }
@@ -4793,7 +4793,7 @@
     "`_config_fingerprint(current: Any) -> tuple`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 96,
+        "line": 83,
         "level": 3,
         "title": "`_config_fingerprint(current: Any) -> tuple`"
       }
@@ -5049,7 +5049,7 @@
     "`_deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 497,
+        "line": 506,
         "level": 5,
         "title": "`_deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]`（staticmethod）"
       }
@@ -5073,7 +5073,7 @@
     "`_delete_doc_path(doc: Any, keys: list[str]) -> None`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 274,
+        "line": 298,
         "level": 5,
         "title": "`_delete_doc_path(doc: Any, keys: list[str]) -> None`（staticmethod）"
       }
@@ -5175,7 +5175,7 @@
     "`_dirty_overlay(keys: list[str]) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 470,
+        "line": 494,
         "level": 5,
         "title": "`_dirty_overlay(keys: list[str]) -> dict[str, Any]`"
       }
@@ -5221,7 +5221,7 @@
     "`_doc_to_plain_dict(doc: Any) -> dict[str, Any]`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 325,
+        "line": 349,
         "level": 5,
         "title": "`_doc_to_plain_dict(doc: Any) -> dict[str, Any]`（staticmethod）"
       }
@@ -5261,7 +5261,7 @@
     "`_drop_redundant_dirty_keys() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 173,
+        "line": 197,
         "level": 5,
         "title": "`_drop_redundant_dirty_keys() -> None`"
       }
@@ -5323,7 +5323,7 @@
     "`_emit_config_updated(old_config: dict[str, Any]) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 413,
+        "line": 437,
         "level": 5,
         "title": "`_emit_config_updated(old_config: dict[str, Any]) -> None`"
       }
@@ -5385,7 +5385,7 @@
     "`_ensure_config_gitignore() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 229,
+        "line": 253,
         "level": 5,
         "title": "`_ensure_config_gitignore() -> None`"
       }
@@ -5417,7 +5417,7 @@
     "`_ensure_erispulse_config_structure(config_dict: dict[str, Any]) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 71,
+        "line": 58,
         "level": 3,
         "title": "`_ensure_erispulse_config_structure(config_dict: dict[str, Any]) -> dict[str, Any]`"
       }
@@ -5515,7 +5515,7 @@
     "`_ensure_runtime_state_gitignore() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 241,
+        "line": 265,
         "level": 5,
         "title": "`_ensure_runtime_state_gitignore() -> None`"
       }
@@ -5580,6 +5580,14 @@
         "line": 275,
         "level": 5,
         "title": "`_erispulse_version() -> str`（staticmethod）"
+      }
+    ],
+    "`_escape_key_segment(segment: str) -> str`（staticmethod）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/config.md",
+        "line": 802,
+        "level": 5,
+        "title": "`_escape_key_segment(segment: str) -> str`（staticmethod）"
       }
     ],
     "`_eval_clause(row: dict, clause: str) -> bool`": [
@@ -5849,7 +5857,7 @@
     "`_flush_config() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 338,
+        "line": 362,
         "level": 5,
         "title": "`_flush_config() -> None`"
       }
@@ -5857,7 +5865,7 @@
     "`_flush_on_exit() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 360,
+        "line": 384,
         "level": 5,
         "title": "`_flush_on_exit() -> None`"
       },
@@ -5907,7 +5915,7 @@
     "`_fold_backend_defaults(storage_section: dict[str, Any]) -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 131,
+        "line": 118,
         "level": 3,
         "title": "`_fold_backend_defaults(storage_section: dict[str, Any]) -> dict[str, Any]`"
       }
@@ -6229,7 +6237,7 @@
     "`_get_merged_snapshot() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 103,
+        "line": 90,
         "level": 3,
         "title": "`_get_merged_snapshot() -> dict[str, Any]`"
       }
@@ -6667,7 +6675,7 @@
     "`_invalidate_merged_snapshot() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 147,
+        "line": 134,
         "level": 3,
         "title": "`_invalidate_merged_snapshot() -> None`"
       }
@@ -6969,9 +6977,17 @@
     "`_iter_leaf_diff(old: dict[str, Any], new: dict[str, Any], prefix: str = '') -> list[tuple[str, Any]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 51,
+        "line": 39,
         "level": 3,
         "title": "`_iter_leaf_diff(old: dict[str, Any], new: dict[str, Any], prefix: str = '') -> list[tuple[str, Any]]`"
+      }
+    ],
+    "`_join_key_path(segments: list[str]) -> str`（staticmethod）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/config.md",
+        "line": 830,
+        "level": 5,
+        "title": "`_join_key_path(segments: list[str]) -> str`（staticmethod）"
       }
     ],
     "`_join_path(parts: 'list[str]') -> str`（classmethod）": [
@@ -7065,7 +7081,7 @@
     "`_load_config() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 156,
+        "line": 180,
         "level": 5,
         "title": "`_load_config() -> bool`"
       }
@@ -7153,7 +7169,7 @@
     "`_loaded_storage_package() -> ModuleType | None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 117,
+        "line": 104,
         "level": 3,
         "title": "`_loaded_storage_package() -> ModuleType | None`"
       }
@@ -7199,7 +7215,7 @@
     "`_log_config_error(message: str, level: str = 'error') -> None`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 186,
+        "line": 210,
         "level": 5,
         "title": "`_log_config_error(message: str, level: str = 'error') -> None`（staticmethod）"
       }
@@ -7311,7 +7327,7 @@
     "`_malformed_sentinel_path -> Path`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 199,
+        "line": 223,
         "level": 5,
         "title": "`_malformed_sentinel_path -> Path`（property）"
       }
@@ -7453,7 +7469,7 @@
     "`_migrate_config() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 145,
+        "line": 169,
         "level": 5,
         "title": "`_migrate_config() -> None`"
       }
@@ -7576,6 +7592,14 @@
         "line": 28,
         "level": 3,
         "title": "`_normalize_dist_name(name: str) -> str`"
+      }
+    ],
+    "`_normalize_key_path(key: str) -> str`（staticmethod）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/config.md",
+        "line": 843,
+        "level": 5,
+        "title": "`_normalize_key_path(key: str) -> str`（staticmethod）"
       }
     ],
     "`_normalize_lang(lang: str) -> str | None`（staticmethod）": [
@@ -8265,17 +8289,9 @@
     "`_quote_key_segment(segment: str) -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 767,
+        "line": 815,
         "level": 5,
         "title": "`_quote_key_segment(segment: str) -> str`（staticmethod）"
-      }
-    ],
-    "`_quote_path_segment(segment: str) -> str`": [
-      {
-        "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 39,
-        "level": 3,
-        "title": "`_quote_path_segment(segment: str) -> str`"
       }
     ],
     "`_quote_segment(segment: str) -> str`（staticmethod）": [
@@ -8284,6 +8300,14 @@
         "line": 663,
         "level": 5,
         "title": "`_quote_segment(segment: str) -> str`（staticmethod）"
+      }
+    ],
+    "`_quote_table_key_segment(segment: str) -> str`（staticmethod）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/config.md",
+        "line": 856,
+        "level": 5,
+        "title": "`_quote_table_key_segment(segment: str) -> str`（staticmethod）"
       }
     ],
     "`_rate_limit_client_ip(request: Request) -> str`": [
@@ -8449,7 +8473,7 @@
     "`_register_atexit() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 351,
+        "line": 375,
         "level": 5,
         "title": "`_register_atexit() -> None`"
       }
@@ -8551,7 +8575,7 @@
     "`_register_watcher_shutdown(manager: 'ConfigManager') -> None`（classmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 129,
+        "line": 153,
         "level": 5,
         "title": "`_register_watcher_shutdown(manager: 'ConfigManager') -> None`（classmethod）"
       }
@@ -8599,7 +8623,7 @@
     "`_remove_cache_path(keys: list[str]) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 311,
+        "line": 335,
         "level": 5,
         "title": "`_remove_cache_path(keys: list[str]) -> None`"
       }
@@ -9293,7 +9317,7 @@
     "`_schedule_write() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 370,
+        "line": 394,
         "level": 5,
         "title": "`_schedule_write() -> None`"
       }
@@ -9609,7 +9633,7 @@
     "`_splice_config_section(text: str, key: str, template: str, parsed_template: Any) -> str`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 714,
+        "line": 723,
         "level": 5,
         "title": "`_splice_config_section(text: str, key: str, template: str, parsed_template: Any) -> str`（staticmethod）"
       }
@@ -9617,9 +9641,17 @@
     "`_split_key(key: str) -> list[str]`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 482,
+        "line": 795,
         "level": 5,
         "title": "`_split_key(key: str) -> list[str]`（staticmethod）"
+      }
+    ],
+    "`_split_key_path(key: str) -> list[str]`（staticmethod）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/config.md",
+        "line": 776,
+        "level": 5,
+        "title": "`_split_key_path(key: str) -> list[str]`（staticmethod）"
       }
     ],
     "`_split_path(path: str) -> list[str]`（staticmethod）": [
@@ -9649,7 +9681,7 @@
     "`_standalone_comment_above(text: str, section_key: str, field_path: str) -> 'str | None'`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 695,
+        "line": 704,
         "level": 5,
         "title": "`_standalone_comment_above(text: str, section_key: str, field_path: str) -> 'str | None'`（staticmethod）"
       }
@@ -9665,7 +9697,7 @@
     "`_start_config_watcher() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 100,
+        "line": 124,
         "level": 5,
         "title": "`_start_config_watcher() -> None`"
       }
@@ -9847,7 +9879,7 @@
     "`_subscribe_merged_snapshot_invalidation() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 154,
+        "line": 141,
         "level": 3,
         "title": "`_subscribe_merged_snapshot_invalidation() -> None`"
       }
@@ -10021,7 +10053,7 @@
     "`_toml_safe_value(value: Any) -> Any`（staticmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 290,
+        "line": 314,
         "level": 5,
         "title": "`_toml_safe_value(value: Any) -> Any`（staticmethod）"
       }
@@ -10293,7 +10325,7 @@
     "`_walk_cache(key: str, default: Any) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 457,
+        "line": 481,
         "level": 5,
         "title": "`_walk_cache(key: str, default: Any) -> Any`"
       }
@@ -10411,7 +10443,7 @@
     "`_watch_config_file() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 136,
+        "line": 160,
         "level": 5,
         "title": "`_watch_config_file() -> None`"
       }
@@ -12183,7 +12215,7 @@
     "`async adelConfig(key: str, *, immediate: bool = False) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 631,
+        "line": 640,
         "level": 5,
         "title": "`async adelConfig(key: str, *, immediate: bool = False) -> bool`"
       }
@@ -12233,7 +12265,7 @@
     "`async aforce_save() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 780,
+        "line": 869,
         "level": 5,
         "title": "`async aforce_save() -> None`"
       }
@@ -12255,7 +12287,7 @@
     "`async agetAllConfig() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 622,
+        "line": 631,
         "level": 5,
         "title": "`async agetAllConfig() -> dict[str, Any]`"
       }
@@ -12263,7 +12295,7 @@
     "`async agetConfig(key: str, default: Any = None) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 597,
+        "line": 606,
         "level": 5,
         "title": "`async agetConfig(key: str, default: Any = None) -> Any`"
       }
@@ -12315,7 +12347,7 @@
     "`async areload() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 787,
+        "line": 876,
         "level": 5,
         "title": "`async areload() -> None`"
       }
@@ -12337,7 +12369,7 @@
     "`async asetConfig(key: str, value: Any, immediate: bool = False) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 609,
+        "line": 618,
         "level": 5,
         "title": "`async asetConfig(key: str, value: Any, immediate: bool = False) -> bool`"
       }
@@ -14927,7 +14959,7 @@
     "`class ConfigManager`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 83,
+        "line": 107,
         "level": 3,
         "title": "`class ConfigManager`"
       }
@@ -16151,7 +16183,7 @@
     "`class _DeletedValue`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 62,
+        "line": 86,
         "level": 3,
         "title": "`class _DeletedValue`"
       }
@@ -16199,7 +16231,7 @@
     "`class _FlushHandle`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 73,
+        "line": 97,
         "level": 3,
         "title": "`class _FlushHandle`"
       }
@@ -16935,7 +16967,7 @@
     "`delConfig(key: str, *, immediate: bool = False) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 551,
+        "line": 560,
         "level": 5,
         "title": "`delConfig(key: str, *, immediate: bool = False) -> bool`"
       }
@@ -17567,7 +17599,7 @@
     "`force_save() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 577,
+        "line": 586,
         "level": 5,
         "title": "`force_save() -> None`"
       }
@@ -17791,7 +17823,7 @@
     "`getAllConfig() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 530,
+        "line": 539,
         "level": 5,
         "title": "`getAllConfig() -> dict[str, Any]`"
       }
@@ -17805,7 +17837,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 427,
+        "line": 451,
         "level": 5,
         "title": "`getConfig(key: str, default: Any = None) -> Any`"
       }
@@ -18023,7 +18055,7 @@
     "`get_config(section: str | None = None) -> dict[str, Any] | Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 214,
+        "line": 201,
         "level": 3,
         "title": "`get_config(section: str | None = None) -> dict[str, Any] | Any`"
       }
@@ -18119,7 +18151,7 @@
     "`get_erispulse_config() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 82,
+        "line": 69,
         "level": 3,
         "title": "`get_erispulse_config() -> dict[str, Any]`"
       }
@@ -18127,7 +18159,7 @@
     "`get_event_config() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 294,
+        "line": 281,
         "level": 3,
         "title": "`get_event_config() -> dict[str, Any]`"
       }
@@ -18135,7 +18167,7 @@
     "`get_event_config_value(section: str, key: str, default: Any) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 163,
+        "line": 150,
         "level": 3,
         "title": "`get_event_config_value(section: str, key: str, default: Any) -> Any`"
       }
@@ -18143,7 +18175,7 @@
     "`get_field_comment(section_key: str, field_path: str) -> 'str | None'`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 668,
+        "line": 677,
         "level": 5,
         "title": "`get_field_comment(section_key: str, field_path: str) -> 'str | None'`"
       }
@@ -18159,7 +18191,7 @@
     "`get_file_config() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 285,
+        "line": 272,
         "level": 3,
         "title": "`get_file_config() -> dict[str, Any]`"
       }
@@ -18167,7 +18199,7 @@
     "`get_framework_config() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 303,
+        "line": 290,
         "level": 3,
         "title": "`get_framework_config() -> dict[str, Any]`"
       }
@@ -18175,7 +18207,7 @@
     "`get_framework_value(key: str, default: Any) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 180,
+        "line": 167,
         "level": 3,
         "title": "`get_framework_value(key: str, default: Any) -> Any`"
       }
@@ -18223,7 +18255,7 @@
     "`get_i18n_config() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 312,
+        "line": 299,
         "level": 3,
         "title": "`get_i18n_config() -> dict[str, Any]`"
       }
@@ -18349,7 +18381,7 @@
     "`get_logger_config() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 267,
+        "line": 254,
         "level": 3,
         "title": "`get_logger_config() -> dict[str, Any]`"
       }
@@ -18365,7 +18397,7 @@
     "`get_master_config() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 321,
+        "line": 308,
         "level": 3,
         "title": "`get_master_config() -> dict[str, Any]`"
       }
@@ -18731,7 +18763,7 @@
     "`get_server_config() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 258,
+        "line": 245,
         "level": 3,
         "title": "`get_server_config() -> dict[str, Any]`"
       }
@@ -18769,7 +18801,7 @@
     "`get_storage_config() -> dict[str, Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 276,
+        "line": 263,
         "level": 3,
         "title": "`get_storage_config() -> dict[str, Any]`"
       }
@@ -19669,7 +19701,7 @@
     "`json_safe(value: Any, _depth: int = 0) -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 43,
+        "line": 67,
         "level": 3,
         "title": "`json_safe(value: Any, _depth: int = 0) -> Any`"
       }
@@ -20589,7 +20621,7 @@
     "`parse_bool_config(value: Any) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 27,
+        "line": 51,
         "level": 3,
         "title": "`parse_bool_config(value: Any) -> bool`"
       }
@@ -20866,6 +20898,14 @@
         "line": 99,
         "level": 5,
         "title": "`quote(name: str) -> str`"
+      }
+    ],
+    "`quote_config_path(base: str, *segments: str) -> str`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/config.md",
+        "line": 27,
+        "level": 3,
+        "title": "`quote_config_path(base: str, *segments: str) -> str`"
       }
     ],
     "`raise_if_fatal() -> None`": [
@@ -21265,7 +21305,7 @@
     "`reload() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 587,
+        "line": 596,
         "level": 5,
         "title": "`reload() -> None`"
       },
@@ -21867,7 +21907,7 @@
     "`setConfig(key: str, value: Any, immediate: bool = False) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 510,
+        "line": 519,
         "level": 5,
         "title": "`setConfig(key: str, value: Any, immediate: bool = False) -> bool`"
       }
@@ -21875,7 +21915,7 @@
     "`setConfigTemplate(key: str, toml_text: str, immediate: bool = True) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 643,
+        "line": 652,
         "level": 5,
         "title": "`setConfigTemplate(key: str, toml_text: str, immediate: bool = True) -> bool`"
       }
@@ -21923,7 +21963,7 @@
     "`set_erispulse_section(path: str, value: Any) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 236,
+        "line": 223,
         "level": 3,
         "title": "`set_erispulse_section(path: str, value: Any) -> bool`"
       }
@@ -22467,7 +22507,7 @@
     "`stop_all_watchers() -> int`（classmethod）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 112,
+        "line": 136,
         "level": 5,
         "title": "`stop_all_watchers() -> int`（classmethod）"
       }
@@ -23161,7 +23201,7 @@
     "`update_erispulse_config(new_config: dict[str, Any]) -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
-        "line": 225,
+        "line": 212,
         "level": 3,
         "title": "`update_erispulse_config(new_config: dict[str, Any]) -> bool`"
       }
@@ -24439,7 +24479,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 88,
+        "line": 112,
         "level": 4,
         "title": "方法列表"
       },
@@ -26115,7 +26155,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/config.md",
-        "line": 59,
+        "line": 83,
         "level": 2,
         "title": "类列表"
       },

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2166,
+  "total_keywords": 2167,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -19092,52 +19092,60 @@
         "title": "[BUG-060] Synchronous lifecycle dispatch with `Depends.module` hooks does not execute"
       }
     ],
-    "[BUG-061] User code errors are incorrectly diagnosed as internal framework errors": [
+    "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors": [
       {
         "document": "bug-tracker.md",
         "line": 1300,
         "level": 3,
-        "title": "[BUG-061] User code errors are incorrectly diagnosed as internal framework errors"
+        "title": "[BUG-061] User code errors are incorrectly diagnosed as framework internal errors"
       }
     ],
-    "[BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte": [
+    "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte": [
       {
         "document": "bug-tracker.md",
         "line": 1316,
         "level": 3,
-        "title": "[BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte"
+        "title": "[BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte"
       }
     ],
     "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)": [
       {
         "document": "bug-tracker.md",
-        "line": 1331,
+        "line": 1329,
         "level": 3,
         "title": "[BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)"
       }
     ],
-    "[BUG-064] Bot-Level Scope and Identity Binding Checked by Account Name, Dashboard-Set deny Bypassed by Bot User ID": [
+    "[BUG-064] Bot-Level Scope and Identity Binding Based on Account Name, Dashboard Writes Deny by Bot User ID Are Bypassed": [
       {
         "document": "bug-tracker.md",
-        "line": 1347,
+        "line": 1342,
         "level": 3,
-        "title": "[BUG-064] Bot-Level Scope and Identity Binding Checked by Account Name, Dashboard-Set deny Bypassed by Bot User ID"
+        "title": "[BUG-064] Bot-Level Scope and Identity Binding Based on Account Name, Dashboard Writes Deny by Bot User ID Are Bypassed"
       }
     ],
-    "[BUG-065] Scope Rules for Bot / Session / User ID with \".\" Fail to Apply (fail-open)": [
+    "[BUG-065] Scope Rules for Bot / Session / User ID Containing \".\" Fail to Take Effect (fail-open)": [
       {
         "document": "bug-tracker.md",
-        "line": 1364,
+        "line": 1357,
         "level": 3,
-        "title": "[BUG-065] Scope Rules for Bot / Session / User ID with \".\" Fail to Apply (fail-open)"
+        "title": "[BUG-065] Scope Rules for Bot / Session / User ID Containing \".\" Fail to Take Effect (fail-open)"
       }
     ],
-    "[BUG-066] Command ACL User Identifier Entries Compared as Literal Strings, Glob / `re:` Entries Silently Fail to Take Effect": [
+    "[BUG-066] Command ACL User Identifier Entries Are Compared as Literal Strings, Glob / `re:` Entries Quietly Do Not Take Effect": [
       {
         "document": "bug-tracker.md",
-        "line": 1381,
+        "line": 1372,
         "level": 3,
-        "title": "[BUG-066] Command ACL User Identifier Entries Compared as Literal Strings, Glob / `re:` Entries Silently Fail to Take Effect"
+        "title": "[BUG-066] Command ACL User Identifier Entries Are Compared as Literal Strings, Glob / `re:` Entries Quietly Do Not Take Effect"
+      }
+    ],
+    "[BUG-068] Configuration Dot-Separated Paths Are Unconditionally Split by \".\", Configurations with Dot Account Names / Platform Names / Module Names Are Split into Nested Tables": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1387,
+        "level": 3,
+        "title": "[BUG-068] Configuration Dot-Separated Paths Are Unconditionally Split by \".\", Configurations with Dot Account Names / Platform Names / Module Names Are Split into Nested Tables"
       }
     ],
     "__init__.py": [

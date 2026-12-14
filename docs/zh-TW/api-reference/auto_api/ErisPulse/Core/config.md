@@ -24,6 +24,30 @@ ErisPulse 配置中心
 ## 函数列表
 
 
+### `quote_config_path(base: str, *segments: str) -> str`
+
+构造引号感知的点分配置路径
+
+``base`` 按点分路径解析（已含引号段时原样保留），``segments`` 各视为
+单个键段追加；含 ``.`` / ``"`` / ``\`` 的键段加双引号并转义。返回值
+与 :meth:`ConfigManager.getConfig` / ``setConfig`` / ``delConfig`` 的
+路径解析互逆——账户名 / 平台名 / 模块名等含点的键整体作为单段。
+
+- **base** (`str`): 基础路径（可为空串，如 ``"ErisPulse.modules.status"``）
+- **segments** (`str`): 追加的键段（如账户名 / 平台名 / 模块名）
+
+**返回值** (`str`): 点分配置路径
+
+**示例**:
+
+```python
+quote_config_path("MyAdapter.accounts", "a.b")
+'MyAdapter.accounts."a.b"'
+```
+
+---
+
+
 ### `parse_bool_config(value: Any) -> bool`
 
 解析配置中的布尔值
@@ -479,21 +503,6 @@ value = sdk.config.getConfig("ErisPulse.server.port", 8000)
 ---
 
 
-##### `_split_key(key: str) -> list[str]`（staticmethod）
-
-**内部方法**
-点分配置键切分为段（过滤空段）
-
-支持 ``"..."`` 引号段：引号内的 ``.`` 不作为分隔符，
-段内 ``\"`` 与 ``\\`` 为转义序列；引号未闭合时抛出 ValueError
-
-- **key**: 点分配置键
-
-**返回值**: 键段列表
-
----
-
-
 ##### `_deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]`（staticmethod）
 
 **内部方法**
@@ -764,7 +773,87 @@ sdk.config.get_field_comment("MyAdapter", "token")
 ---
 
 
+##### `_split_key_path(key: str) -> list[str]`（staticmethod）
+
+拆分点分配置路径（引号感知）
+
+双引号包裹的键段视为单段（段内 ``.`` 不分割），``\"`` 与 ``\\``
+转义还原；引号不配对或引号段后紧跟非分隔符属非法形态，抛出
+``ValueError``（fail-closed，避免歧义键被静默误解析）。
+
+- **key** (`str`): 配置键路径
+
+**返回值** (`list[str]`): 键段列表（引号已去除、转义已还原）
+
+**异常**: `ValueError` - 引号不配对或引号段后紧跟非分隔符
+
+**内部方法**
+
+---
+
+
+##### `_split_key(key: str) -> list[str]`（staticmethod）
+
+兼容别名：同 :meth:`_split_key_path`
+
+---
+
+
+##### `_escape_key_segment(segment: str) -> str`（staticmethod）
+
+以双引号包裹键段并转义 ``\`` 与 ``"``
+
+- **segment** (`str`): 键段原文
+
+**返回值** (`str`): 双引号键段
+
+**内部方法**
+
+---
+
+
 ##### `_quote_key_segment(segment: str) -> str`（staticmethod）
+
+将单个键段格式化为路径键形式
+
+仅含 ``.`` / ``"`` / ``\`` 的键段加双引号转义；其余键段原样输出。
+
+- **segment** (`str`): 键段原文
+
+**返回值** (`str`): 点分路径中的键段形式
+
+**内部方法**
+
+---
+
+
+##### `_join_key_path(segments: list[str]) -> str`（staticmethod）
+
+将键段列表拼为引号感知的点分路径
+
+- **segments** (`list[str]`): 键段列表（原文，不含引号）
+
+**返回值** (`str`): 点分配置路径
+
+**内部方法**
+
+---
+
+
+##### `_normalize_key_path(key: str) -> str`（staticmethod）
+
+将任意形态的点分路径规范化为引号感知路径
+
+- **key** (`str`): 配置键路径
+
+**返回值** (`str`): 规范化路径（作为脏队列键的唯一口径）
+
+**内部方法**
+
+---
+
+
+##### `_quote_table_key_segment(segment: str) -> str`（staticmethod）
 
 将单个键段格式化为 TOML 表头键（非法裸键字符加引号转义）
 

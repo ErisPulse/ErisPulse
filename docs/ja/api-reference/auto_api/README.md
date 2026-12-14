@@ -22,7 +22,7 @@
 - **模块总数**: 155
 - **类总数**: 218（包括 6 个嵌套类）
 - **函数总数**: 459
-- **方法总数**: 2002
+- **方法总数**: 2007
 
 ---
 
@@ -436,7 +436,7 @@
 
 ### [ErisPulse.Core.config](ErisPulse/Core/config.md)
 
-3 个类 | 48 个方法 | 2 个函数
+3 个类 | 53 个方法 | 3 个函数
 
 
 ### [ErisPulse.Core.connections](ErisPulse/Core/connections.md)
@@ -706,7 +706,7 @@
 
 ### [ErisPulse.runtime.frame_config](ErisPulse/runtime/frame_config.md)
 
-29 个函数
+28 个函数
 
 
 ### [ErisPulse.runtime.frame_config_schema](ErisPulse/runtime/frame_config_schema.md)

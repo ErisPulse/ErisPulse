@@ -91,15 +91,15 @@ When adding a new bug item, follow the following format:
 
 | Severity | Count |
 |----------|-------|
-| 🔴 Critical | 19 |
+| 🔴 Critical | 20 |
 | 🟡 Medium | 33 |
-| 🟢 Low | 8 |
-| **Total** | **60** |
+| 🟢 Minor | 8 |
+| **Total** | **61** |
 
 | Type | Count |
 |------|-------|
 | Event System | 13 |
-| Configuration System | 13 |
+| Configuration System | 14 |
 | Adapters | 9 |
 | Loading System | 7 |
 | Storage | 6 |
@@ -108,8 +108,8 @@ When adding a new bug item, follow the following format:
 | Routing | 2 |
 | Client | 1 |
 
-> Note: A single bug may belong to multiple types; the table above counts each bug by its first assigned type. The statistics cover all entries (including legacy entries).  
-> Note: Bug IDs BUG-028 / BUG-031 are missing (废弃 - abandoned during registration, not recycled or renumbered to maintain existing ID stability).
+> Note: A single bug can belong to multiple types; the table above counts each bug under its first assigned type. Statistics cover all entries, including legacy ones.
+> Note: Bug numbers BUG-028 / BUG-031 are missing (abandoned during registration; to maintain existing numbering stability, they are not recycled or renumbered).
 
 ## Fixed Bugs
 
@@ -1297,98 +1297,102 @@ When started with `sdk.run()`, both are normal; tasks created by `self.spawn()` 
 
 ---
 
-### [BUG-061] User code errors are incorrectly diagnosed as internal framework errors
+### [BUG-061] User code errors are incorrectly diagnosed as framework internal errors
 
-**Issue**: The real cause of module loading failure is a user code issue (e.g., an abstract class `on_unload` method is not implemented: `Can't instantiate abstract class Main ...`), but the framework's diagnostic message claims "no user code frame found, possibly an internal framework error," misleading users into troubleshooting the wrong direction.  
-**Cause**: In `runtime/diagnostics.py`, `log_diagnostic` determines the source based on whether there is a user code frame in the call stack; during instantiation (`__new__`), the `TypeError` stack does not include any user module frames.  
-**Affected Versions**: Since the introduction of the diagnostic message  
-**Fixed in Version**: 2.13.0 (partial)  
-**Fix**: The explanation line for "no user code frame" no longer infers an internal framework error; instead, it states "the exception was thrown at the component's class definition or base class call" and prompts checking the class definition and abstract method implementation; the exception type and message are now output as before (previously missing).  
+**Issue**: The real cause of module loading failure is a user code issue (such as an abstract method `on_unload` not being implemented: `Can't instantiate abstract class Main ...`), but the framework's diagnostic message says "No user code frame found, possibly a framework internal error", leading users to the wrong troubleshooting direction.  
+**Cause**: In `runtime/diagnostics.py`, `log_diagnostic` determines the error source based on whether there is a user code frame in the call stack; the `TypeError` thrown during instantiation (`__new__`) does not have a user module frame in the stack.  
+**Affected Version**: Since the introduction of the diagnostic message  
+**Fixed Version**: 2.13.0 (partial)  
+**Fix**: The statement "No user code frame" no longer infers a framework internal error, instead it states that the exception was thrown at the component's class definition or base class call, and prompts checking the class definition and abstract method implementation; the exception type and message are still output as before (previously missing).  
 **Fix Date**: 2026/12/06  
 **Regression Test**: tests/unit/test_unit_diagnostics.py::TestFormatDiagnosticBlock  
-**Open Issue**: When a lazy-loaded module fails to awaken via `module.call`, the diagnostic block outputs a wrapped exception `RuntimeError: Module X failed to load via manager.load()`, while the original exception (e.g., an unimplemented abstract method `TypeError`) only appears in the previous log line, not attached to the wrapped exception's `__cause__`.
+**Open Issues**: When a lazy-loaded module fails to awaken via `module.call`, the diagnostic block outputs a wrapped exception `RuntimeError: Module X failed to load via manager.load()`, while the original exception (such as `TypeError` for unimplemented abstract method) appears only in the previous log line, not attached to the wrapped exception's `__cause__`.
 
-**Severity**: 🟢 Minor (functionality is not affected, but troubleshooting direction is misled)  
-**Type**: Loading System  
+**Severity**: 🟢 Minor (does not affect functionality, but misleads troubleshooting direction)  
+**Type**: Loading System
 
 ---
 
-### [BUG-062] PostgreSQL Backend: Entire Message Write Fails When Content Contains NUL Byte
+### [BUG-062] PostgreSQL Backend: Entire Write Fails When Content Contains NUL Byte
 
-**Issue**: When using the postgres backend, every message in the session inbox fails to be written, with the log continuously outputting `[Transcript] Message record failed: invalid byte sequence for encoding "UTF8": 0x00`. Message sending and receiving are unaffected, but inbox data is entirely lost. The same data works normally on sqlite / mysql.  
-**Cause**: PostgreSQL's `text` / `varchar` types do not accept NUL bytes (`0x00`), while the protocol side may pass through raw content containing NUL (e.g., binary fragments from certain platforms mixed into text fields). The pg backend passes parameters directly to asyncpg, and the server directly rejects the entire statement; sqlite and MySQL text types tolerate NUL, so this issue remained undetected for a long time.  
-**Affected Versions**: From the introduction of the postgres backend until 2.12.x  
-**Fixed in Version**: 2.13.0  
-**Fix**: The PostgreSQL execution funnel (`_exec_query_on`) uniformly strips NUL bytes from strings before parameter binding, cleaning both regular parameters and `dml_multi` parameter rows; non-string values (bytes / int / None) are passed as-is, and strings without NUL are returned without unnecessary allocation. Behavior for sqlite / MySQL remains unchanged.  
+**Issue**: When using the postgres backend, every message in the session inbox fails to be written, with logs continuously outputting `[Transcript] Message record failure: invalid byte sequence for encoding "UTF8": 0x00`. Message sending and receiving are unaffected, but all inbox data is lost. The same data works normally on sqlite / mysql.  
+**Cause**: PostgreSQL's `text` / `varchar` does not accept NUL bytes (`0x00`), while the protocol side may pass through raw content containing NUL (e.g., binary fragments from certain platforms mixed into text fields). The pg backend passes parameters directly to asyncpg, and the server directly rejects the entire statement; sqlite and MySQL text types tolerate NUL, so this issue was not exposed for a long time.  
+**Affected Version**: From the introduction of the postgres backend until 2.12.x  
+**Fixed Version**: 2.13.0  
+**Fix**: PostgreSQL's execution funnel (`_exec_query_on`) strips NUL bytes from strings before parameter binding, cleaning each parameter and `dml_multi` parameter row; non-string values (bytes / int / None) are passed as-is, and non-NUL strings are returned as the original object to avoid unnecessary allocation. Behavior for sqlite / MySQL remains unchanged.  
 **Fix Date**: 2026/12/08  
-**Regression Test**: tests/unit/test_unit_storage.py::TestStoragePluggable::test_pg_sanitize_params_strips_nul, test_pg_sanitize_params_list_of_lists
+**Regression Test**: tests/unit/test_unit_storage.py::TestStoragePluggable::test_pg_sanitize_params_strips_nul、test_pg_sanitize_params_list_of_lists
 
-**Severity**: 🟡 Moderate (silent data loss, message sending and receiving unaffected; only affects postgres backend)  
-**Type**: Storage  
-
----
+**Severity**: 🟡 Moderate (silent data loss, message sending and receiving unaffected; only postgres backend)  
+**Type**: Storage
 
 ### [BUG-063] SendDSL Outbound Messages Do Not Enter Session Inbox (async def Method / Named Call / Private Chat Session Key)
 
-**Issue**: Messages sent via `adapter.Send.To(...).Text(...)` do not appear in the session inbox, with the dashboard showing only inbound messages and no outbound; sending rules (retry / rate limit) attached to `async def`-style sending methods also do not take effect. Inbound messages in the same session are recorded normally.  
-**Cause**: Three overlapping issues: ① The sending wrapper only hooks methods returning `asyncio.Task`, but `async def` method calls return a coroutine, which is returned before the hook is attached; ② Message preview only takes the first positional argument, and named calls (`Text(text=...)`) result in an empty preview, causing the inbox to discard records with empty previews; ③ Outbound session keys are constructed using the sender's type (private chat as `user`), which differs from the inbound `private` key, so even if recorded, they fall into a different session.
-
-**Affected Versions**: Since 2.10.0  
-**Fixed in Version**: 2.13.0  
-**Fix**: The sending wrapper wraps the coroutine into a Task within a delegate marker (keeping the marker active during method execution; internal Text → Raw_ob12 delegation does not trigger hooks repeatedly, and hook and sending rule paths are unified); preview falls back to the first string-type keyword argument; outbound session keys are normalized to the receiver's type via `convert_to_receive_type`.  
+**Issue**: Messages sent via `adapter.Send.To(...).Text(...)` do not appear in the session inbox, with the dashboard only showing inbound messages and no outbound; sending rules (retry / rate limit) mounted on `async def` form sending methods also do not take effect. Inbound messages in the same session are recorded normally.  
+**Cause**: Three overlapping issues — ① The send wrapper only hooks methods returning `asyncio.Task`, `async def` methods return coroutines and return early before the hook is attached; ② Message preview only takes the first positional argument, named calls (`Text(text=...)`) result in an empty preview string, causing the inbox to discard entries with empty previews; ③ Outbound session keys are constructed using the sender's type (private chat as `user`), which differs from the inbound `private` key, so even if recorded, they land in another session.
+**Affected Version**: Since 2.10.0  
+**Fixed Version**: 2.13.0  
+**Fix**: The send wrapper wraps coroutines into a Task within a delegation marker (method body execution maintains the marker, internal Text → Raw_ob12 delegation does not trigger hooks repeatedly, hooks and sending rule paths are unified); preview falls back to the first string-type keyword argument; outbound session keys are normalized to the receiver's type via `convert_to_receive_type`.  
 **Fix Date**: 2026/12/09  
-**Regression Test**: tests/unit/test_unit_send_rules.py::TestRealAdapterPatternIntegration::test_async_def_send_method_fires_lifecycle_with_preview, tests/unit/test_unit_transcript.py::TestOutboundHook::test_ctx_key_normalizes_send_type
+**Regression Test**: tests/unit/test_unit_send_rules.py::TestRealAdapterPatternIntegration::test_async_def_send_method_fires_lifecycle_with_preview、tests/unit/test_unit_transcript.py::TestOutboundHook::test_ctx_key_normalizes_send_type
 
-**Severity**: 🟡 Moderate (all outbound records are missing, but sending and receiving functionality is unaffected; the dashboard's fallback mechanism automatically degrades to deduplication after the framework fix)  
-**Type**: Inbox  
+**Severity**: 🟡 Moderate (all outbound records are missing, sending and receiving functions are unaffected; Dashboard's call-side fallback automatically degrades to deduplication guard after framework fix)  
+**Type**: Inbox
 
----
+### [BUG-064] Bot-Level Scope and Identity Binding Based on Account Name, Dashboard Writes Deny by Bot User ID Are Bypassed
 
-### [BUG-064] Bot-Level Scope and Identity Binding Checked by Account Name, Dashboard-Set deny Bypassed by Bot User ID
-
-**Issue**: After configuring Bot-level module binding or identity deny for a Bot in the dashboard, it does not take effect: the Bot's messages are still distributed, and modules still respond. The same configuration works normally on single-account adapters (with only `self.user_id` filled), but is bypassed on multi-account adapters (where `self.user_id` and `self.account_id` coexist).  
-**Cause**: The writing path and runtime check path are mismatched—the dashboard writes `scope.bots` / `scope.identity.bots` binding keys by Bot user ID (`self.user_id`), but the inbound distribution extracts the Bot identifier from the event by `account_id` priority (`self.account_id` as the account name, e.g., `main`), causing the Bot-level binding key to miss, and the check degrades to "no binding" and allows passage; the same mismatch affects command governance keys, session checkpoints, and interaction wait keys. Related defect: `ignore_self` uses account name to compare messages with the sender's platform user ID, which are always unequal, so the robot's own messages are not ignored and are repeatedly distributed.
-
-**Affected Versions**: From 2.8.0 to 2.13.0  
-**Fixed in Version**: 2.13.0  
-**Fix**: The inbound Bot identity is unified to `self.user_id` priority, with `self.account_id` only as a fallback when `user_id` is missing (`scope.bot_id_from_event` / new `event.get_self_bot_id()`), and all scope checks, identity access, command governance keys, session checkpoints, interaction wait keys, and self-message ignore switch to this check; outbound account routing (`Using` / `Api` / `get_file` / `current_event_account`) maintains `account_id` priority, with new `scope.account_id_from_event()` and `event.get_self_account_id()` aligning the outbound check. Historical Bot-level bindings written by account name will fall back to matching when the user ID primary key is not found (one warning per platform per account name prompts migration), and upgrades do not silently change existing blocking results.
-
+**Issue**: After configuring bot-level module binding or identity deny in the dashboard for a specific bot, the configuration does not take effect: the bot's messages are still distributed, and modules still respond. The same configuration works normally on single-account adapters (only `self.user_id` is filled), but is bypassed on multi-account adapters (`self.user_id` and `self.account_id` coexist).  
+**Cause**: There is a mismatch between the write path and runtime decision criteria — the dashboard writes `scope.bots` / `scope.identity.bots` binding keys based on the bot's user ID (`self.user_id`), but inbound distribution extracts the bot identifier from the event using `account_id` priority (`self.account_id` as the account name, e.g., `main`), so the bot-level binding key does not match, and the check degrades to "no binding" and allows; the same mismatch also affects command governance keys, session checkpoints, and interaction wait keys. Related defect: `ignore_self` compares messages using account names against the sender's platform user ID, which are always unequal, so the robot's own messages are not ignored and are repeatedly distributed.
+**Affected Version**: Since 2.8.0 until 2.13.0  
+**Fixed Version**: 2.13.0  
+**Fix**: Inbound bot identity is unified to `self.user_id` priority, with `self.account_id` only used as a fallback when `user_id` is missing (`scope.bot_id_from_event` / new `event.get_self_bot_id()`), scope determination, identity admission, command governance keys, session checkpoints, interaction wait keys, and self-message ignore are all switched to this criterion; outbound account routing (`Using` / `Api` / `get_file` / `current_event_account`) maintains `account_id` priority, new `scope.account_id_from_event()` and `event.get_self_account_id()` align outbound criteria. Historical bot-level bindings written by account name are matched by user ID primary key, with warnings once per platform per account name to prompt migration if primary key is not matched, upgrades do not silently change existing blocking results.
 **Fix Date**: 2026/12/13  
-**Regression Test**: tests/unit/test_unit_scope_bot_identity.py (three-state matrix of check, Bot-level deny / module binding, ignore_self, governance keys and checkpoints, outbound routing lock)
+**Regression Test**: tests/unit/test_unit_scope_bot_identity.py (criterion three-state matrix, bot-level deny / module binding, ignore_self, governance keys and checkpoints, outbound routing lock)
 
-**Severity**: 🔴 Critical (security: Bot-level identity deny can be bypassed; related scope filtering fails)  
-**Type**: Event System / Adapter  
+**Severity**: 🔴 Critical (security: bot-level identity deny can be bypassed; related scope filtering fails)  
+**Type**: Event System / Adapter
 
 ---
 
-### [BUG-065] Scope Rules for Bot / Session / User ID with "." Fail to Apply (fail-open)
+### [BUG-065] Scope Rules for Bot / Session / User ID Containing "." Fail to Take Effect (fail-open)
 
-**Issue**: Scope rules for Bot / Session / User ID containing "." (e.g., Matrix `@united_bot:millions.bridge18.qzz.io`, email-style IDs, etc.) do not take effect after being set: `set_module` / `set_identity` bindings are split into multiple nested nodes in the configuration tree by ".", and the check looks up the complete ID directly, failing to find the binding and falling back to `default_allow` to allow passage—Bot-level module isolation and identity deny can both be bypassed; persistent writes also fall into nested sub-tables.  
-**Cause**: `ScopeManager._module_path` / `_identity_path` directly concatenate the raw ID with ".", `_split_path` unconditionally splits by ".", and `set` / `delete` and persistent tree building use the split results; the complete ID and the split keys never match, causing `is_allowed` / `is_identity_allowed` to degrade to "no binding" and allow passage.
-
-**Affected Versions**: 2.8.0 - 2.13.0.dev2  
-**Fixed in Version**: 2.13.0  
-**Fix**: Dot-separated paths introduce quoted segments (`"..."` segments treat "." inside as non-separator, with `\"` / `\\` escaping inside segments): path construction automatically adds quotes for IDs with special characters, and the configuration tree and persistence store and retrieve by complete ID as a single key; `ConfigManager` key path parsing and leaf differential writes also support quoted segments (disk writes as quoted key single tables). During loading, historical nested bindings are detected and flattened (module dimension leaves contain `modules` / `blocked` / `merge`, identity dimension leaves contain `allow` / `deny`), with a one-time rewrite of the configuration and a WARN output; runtime overlay (`persist=False`) replays normally after migration. The scenario where module names in `scope.actions` contain "." is not included in this fix.
-
+**Issue**: Scope rules for bot / session / user IDs containing "." (e.g., Matrix `@united_bot:millions.bridge18.qzz.io`, email-style IDs, etc.) do not take effect after being set: `set_module` / `set_identity` bindings are split into nested nodes in the configuration tree by ".", and the check directly looks up the full ID and cannot find the binding, falling back to `default_allow` and allowing — bot-level module isolation and identity deny can both be bypassed; persistent writes also fall into nested subtables.  
+**Cause**: `ScopeManager._module_path` / `_identity_path` directly concatenate raw IDs with ".", `_split_path` unconditionally splits by ".", `set` / `delete` and persistent tree building all use the split results; full IDs and split keys are never equal, `is_allowed` / `is_identity_allowed` degrades to no binding and allows.  
+**Affected Version**: 2.8.0 - 2.13.0.dev2  
+**Fixed Version**: 2.13.0  
+**Fix**: Dot-separated paths introduce quoted segments (`"..."` segments treat "." inside as non-separator, `\"` / `\\` inside segments are escaped); path construction automatically adds quotes for IDs with special characters, configuration tree and persistence store full IDs as single keys; `ConfigManager` key path parsing and leaf differential writes synchronize support for quoted segments (disk writes as quoted key single table). During loading, detect and flatten historical nested bindings (module dimension leaves contain `modules` / `blocked` / `merge`, identity dimension leaves contain `allow` / `deny`), write configuration back once and output WARN; runtime overlay (`persist=False`) replays normally after migration. The module name scenario with "." in `scope.actions` is not included in this fix.  
 **Fix Date**: 2026/12/14  
-**Regression Test**: tests/unit/test_unit_scope_dotted_ids.py (single-key storage / check / delete / persistent reload / old configuration migration / quote escaping)
+**Regression Test**: tests/unit/test_unit_scope_dotted_ids.py (single key storage / checking / deletion / persistent reload / old configuration migration / quote escaping)
 
-**Severity**: 🔴 Critical (security: scope and identity deny rules for IDs with dots are completely ineffective)  
-**Type**: Configuration System / Event System  
+**Severity**: 🔴 Critical (security: scope and identity deny rules for IDs containing dots are completely ineffective)  
+**Type**: Configuration System / Event System
 
 ---
 
-### [BUG-066] Command ACL User Identifier Entries Compared as Literal Strings, Glob / `re:` Entries Silently Fail to Take Effect
+### [BUG-066] Command ACL User Identifier Entries Are Compared as Literal Strings, Glob / `re:` Entries Quietly Do Not Take Effect
 
-**Issue**: According to the documentation, writing glob or `re:`-formatted user entries in `event.overrides.acl.<command>` (e.g., `deny = ["onebot11:u_bad*"]`, `allow = ["re:^onebot11:u_vip\\d+$"]`) does not take effect: deny entries do not block users that should be denied (security bypass), and allow entries do not match, causing whitelisted users to be denied.  
-**Cause**: `_AclNamespace.is_allowed` compares `f"{platform}:{user_id}"` with the allow/deny list using a full-string `in` comparison, without integrating the unified matcher; the unified exact / glob / `re:` syntax documented for command names is implemented via `Core/text_match.py`, but the user identifier side has always used literal comparison.
-
-**Affected Versions**: From 2.8.0 to 2.13.0  
-**Fixed in Version**: 2.13.0  
-**Fix**: `is_allowed` is changed to compile allow / deny entries via `Core/text_match.compile_entry_list`: entries containing `*` / `?` / `[` or `re:` prefix are matched by glob / regular expression (same as command name ACL, case-insensitive), pure literal entries maintain exact string matching; deny priority and `acl_default_allow` check order remain unchanged.
-
+**Issue**: Following the documentation, writing glob or `re:`-formatted user entries in `event.overrides.acl.<command>` (e.g., `deny = ["onebot11:u_bad*"]`, `allow = ["re:^onebot11:u_vip\\d+$"]`) does not take effect: deny mode entries do not block users that should be denied (security bypass), and allow mode entries do not match, causing whitelisted users to be rejected.  
+**Cause**: `_AclNamespace.is_allowed` compares `f"{platform}:{user_id}"` with the allow/deny list using a literal `in` comparison, without integrating the unified matcher; the unified exact / glob / `re:` syntax documented for module names is implemented via `Core/text_match.py`, but the user identifier side has always been literal comparison.  
+**Affected Version**: Since 2.8.0 until 2.13.0  
+**Fixed Version**: 2.13.0  
+**Fix**: `is_allowed` is changed to be compiled via `Core/text_match.compile_entry_list`: entries with `*` / `?` / `[` or `re:` prefix are matched using glob / regular expression (same as command name ACL, case-insensitive), pure literal entries remain exact string comparison; deny priority and `acl_default_allow` judgment order remain unchanged.  
 **Fix Date**: 2026/12/14  
 **Regression Test**: tests/unit/test_unit_command_acl.py::TestCommandACL (glob / re: user entries, literal special characters not patternized, deny mode priority, distribution chain)
 
-**Severity**: 🔴 Critical (security: deny mode entries failing to block users that should be denied; allow whitelist failing)  
+**Severity**: 🔴 Critical (security: deny mode entries failing to block should-be-rejected users; allow whitelist failing)  
 **Type**: Event System
+
+---
+
+### [BUG-068] Configuration Dot-Separated Paths Are Unconditionally Split by ".", Configurations with Dot Account Names / Platform Names / Module Names Are Split into Nested Tables
+
+**Issue**: When account names, platform names, or module names contain `.` (e.g., `a.b`), configuration reading and writing are mismatched: accounts written by the adapter cannot be found under `accounts` (account silently disappears, account list missing items); `ErisPulse.modules.status.<name>` / `ErisPulse.adapters.status.<name>` and registered names are mismatched, causing enable status determination to fail; `ErisPulse.master.users.<platform>` platform owner keys are written as nested tables instead of single keys.  
+**Cause**: `ConfigManager`'s path parsing (get / set / delete / traversal / disk delete) unconditionally splits keys by `.` without considering the semantics of quoted keys in the lossless TOML engine — the read side consumes `"a.b"` as a single key, while the write side expands `accounts.a.b` into a sub-table `accounts > a > b`.  
+**Affected Version**: 2.0.0 - 2.13.0  
+**Fixed Version**: 2.13.0  
+**Fix**: Path parsing is unified to quote-aware splitting (double-quoted segments are treated as single segments, `\"` / `\` are unescaped, invalid quote forms fall back to traditional dot-separated), dirty queue keys are uniformly standardized, set / get / delete / full snapshot / template section headers and field comment positioning use the same semantics; a new public path construction `quote_config_path` is added, adapter account read/write, platform / module enable status keys, `update_erispulse_config` leaf differential paths, and CLI status writing switch to this construction. TOML disk writing maintains quoted keys (`[X.accounts."a.b"]`), existing bare key paths are not migrated.  
+**Fix Date**: 2026/12/14  
+**Regression Test**: tests/unit/test_unit_config_quoted_paths.py (single key round-trip / enumeration / deletion / escaping / delayed queue / status keys / master platform keys / adapter account CRUD, regular bare key paths do not regress)
+
+**Severity**: 🔴 Critical (configuration written to wrong location, accounts silently disappear)  
+**Type**: Configuration System / Adapter

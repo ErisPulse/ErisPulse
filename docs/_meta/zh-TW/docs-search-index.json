@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2186,
+  "total_keywords": 2187,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -5070,44 +5070,44 @@
         "title": "[BUG-060] 同步生命週期分發上帶 `Depends.module` 的鉤子不執行"
       }
     ],
-    "[BUG-061] 用戶代碼錯誤被診斷提示歸因為框架內部錯誤": [
+    "[BUG-061] 程式碼錯誤被診斷提示誤歸為框架內部錯誤": [
       {
         "document": "bug-tracker.md",
         "line": 1288,
         "level": 3,
-        "title": "[BUG-061] 用戶代碼錯誤被診斷提示歸因為框架內部錯誤"
+        "title": "[BUG-061] 程式碼錯誤被診斷提示誤歸為框架內部錯誤"
       }
     ],
-    "[BUG-062] PostgreSQL 後端：內容含 NUL 字節時整條寫入失敗": [
+    "[BUG-062] PostgreSQL 後端：內容含 NUL 字元時整條寫入失敗": [
       {
         "document": "bug-tracker.md",
         "line": 1304,
         "level": 3,
-        "title": "[BUG-062] PostgreSQL 後端：內容含 NUL 字節時整條寫入失敗"
+        "title": "[BUG-062] PostgreSQL 後端：內容含 NUL 字元時整條寫入失敗"
       }
     ],
-    "[BUG-063] SendDSL 出站訊息不進會話收件箱（async def 方法 / 具名呼叫 / 私聊會話鍵）": [
+    "[BUG-063] SendDSL 出站訊息不進對話收件箱（async def 方法 / 具名呼叫 / 私聊對話鍵）": [
       {
         "document": "bug-tracker.md",
         "line": 1317,
         "level": 3,
-        "title": "[BUG-063] SendDSL 出站訊息不進會話收件箱（async def 方法 / 具名呼叫 / 私聊會話鍵）"
+        "title": "[BUG-063] SendDSL 出站訊息不進對話收件箱（async def 方法 / 具名呼叫 / 私聊對話鍵）"
       }
     ],
-    "[BUG-064] Bot 級作用域與身份綁定按帳戶名判定，面板按 Bot 用戶 ID 寫入的 deny 被繞過": [
+    "[BUG-064] Bot 級作用域與身分綁定按帳戶名判定，介面板按 Bot 用戶 ID 寫入的 deny 被繞過": [
       {
         "document": "bug-tracker.md",
         "line": 1330,
         "level": 3,
-        "title": "[BUG-064] Bot 級作用域與身份綁定按帳戶名判定，面板按 Bot 用戶 ID 寫入的 deny 被繞過"
+        "title": "[BUG-064] Bot 級作用域與身分綁定按帳戶名判定，介面板按 Bot 用戶 ID 寫入的 deny 被繞過"
       }
     ],
-    "[BUG-065] 含 \".\" 的 Bot / 會話 / 用戶 ID 作用域規則拆層失效（fail-open）": [
+    "[BUG-065] 含 \".\" 的 Bot / 對話 / 用戶 ID 作用域規則拆層失效（fail-open）": [
       {
         "document": "bug-tracker.md",
         "line": 1345,
         "level": 3,
-        "title": "[BUG-065] 含 \".\" 的 Bot / 會話 / 用戶 ID 作用域規則拆層失效（fail-open）"
+        "title": "[BUG-065] 含 \".\" 的 Bot / 對話 / 用戶 ID 作用域規則拆層失效（fail-open）"
       }
     ],
     "[BUG-066] 命令 ACL 用戶標識條目按整串字面比較，glob / `re:` 條目靜默不生效": [
@@ -5116,6 +5116,14 @@
         "line": 1360,
         "level": 3,
         "title": "[BUG-066] 命令 ACL 用戶標識條目按整串字面比較，glob / `re:` 條目靜默不生效"
+      }
+    ],
+    "[BUG-068] 配置點分路徑無條件按 \".\" 拆分，含點帳戶名 / 平台名 / 模組名配置被拆成嵌套表": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1375,
+        "level": 3,
+        "title": "[BUG-068] 配置點分路徑無條件按 \".\" 拆分，含點帳戶名 / 平台名 / 模組名配置被拆成嵌套表"
       }
     ],
     "__init__.py": [
