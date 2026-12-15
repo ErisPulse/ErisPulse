@@ -135,13 +135,15 @@ graph LR
 
 Windows (PowerShell):
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
 macOS / Linux:
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
+
+> macOS 自带的 bash 为 3.2，需先执行 `brew install bash`。
 
 <table>
 <tr>
@@ -149,14 +151,14 @@ curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.
 
 **Docker 安装演示**
 
-<video src="https://github.com/user-attachments/assets/a367a466-4678-46a9-b101-073a86388ede" controls width="100%"></video>
+<a href="https://asciinema.org/a/wer52CAbD3IAnpR5"><img src=".github/assets/install/install_docker.svg" alt="ErisPulse Docker 安装演示" width="100%"></a>
 
 </td>
 <td align="center" width="50%">
 
-**pip 安装演示**
+**uv tool 安装演示**
 
-<video src="https://github.com/user-attachments/assets/a2df4009-dba6-411e-b79d-4454a168d063" controls width="100%"></video>
+<a href="https://asciinema.org/a/baydIQctPL4p7TX1"><img src=".github/assets/install/install_uv_tool.svg" alt="ErisPulse uv tool 安装演示" width="100%"></a>
 
 </td>
 </tr>
