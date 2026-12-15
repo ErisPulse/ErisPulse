@@ -87,11 +87,16 @@
 **注意事项**
 - 条目匹配大小写不敏感（与命令名 ACL 一致）；deny 优先与 `acl_default_allow` 语义不变
 
+### 新增
+
+- @wsu2059q
+  - `安装` 一键安装脚本合并为单文件并统一地址 `https://get.erisdev.com/install`：同一份文件可被 bash 与 PowerShell 解析（Windows 执行 `irm https://get.erisdev.com/install | iex`，macOS / Linux 执行 `curl -fsSL https://get.erisdev.com/install | bash`），原 `install.sh` / `install.ps1` 地址保留；bash 脚本在 Git Bash / MSYS2 / Cygwin 下自动转交 PowerShell 安装流程
+
 ### 修复
 
 - @wsu2059q
   - `命令` ACL 用户标识条目改经统一匹配器判定：含 `*` / `?` / `[` 或 `re:` 前缀时按模式匹配（此前按 `platform:uid` 整串字面比较，glob 白名单 / 黑名单静默不生效）；纯字面条目保持精确，deny 优先与严格模式语义不变
-
+  - `安装` 一键安装脚本经管道执行（`curl … | bash`）时无输出退出：此前把 stdin 切回终端后，bash 改从终端读取脚本余下内容；现在先将余下内容转存为临时文件再以文件方式运行，退出时清理
 ## [2.13.0.dev2] - 2026/12/13
 > 开发版
 

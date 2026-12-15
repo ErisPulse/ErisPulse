@@ -1,6 +1,8 @@
 # 换行策略：跨平台脚本与源码强制 LF（Windows 检出 CRLF 会使 bash 脚本报  错误）
 * text=auto
 *.sh text eol=lf
+# 无扩展名的多语法安装脚本：bash 段要求 LF
+scripts/install/install text eol=lf
 *.py text eol=lf
 *.toml text eol=lf
 *.yml text eol=lf

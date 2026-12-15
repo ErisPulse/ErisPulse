@@ -1,6 +1,8 @@
 interface Env {
   GITHUB_REPO: string;
   GITHUB_BRANCH: string;
+  // /install 的来源分支；未设置时同 GITHUB_BRANCH
+  INSTALL_BRANCH?: string;
   CACHE_TTL: number | string;
 }
 
@@ -8,7 +10,12 @@ interface Ctx {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-const SCRIPT_MAP: Record<string, { path: string; contentType: string }> = {
+const SCRIPT_MAP: Record<string, { path: string; contentType: string; branchVar?: "INSTALL_BRANCH" }> = {
+  "/install": {
+    path: "scripts/install/install",
+    contentType: "text/plain; charset=utf-8",
+    branchVar: "INSTALL_BRANCH",
+  },
   "/install.ps1": {
     path: "scripts/install/install.ps1",
     contentType: "text/plain; charset=utf-8",
@@ -43,7 +50,8 @@ export default {
 
     const ttl = Number(env.CACHE_TTL ?? 300) || 300;
     const repo = env.GITHUB_REPO || "ErisPulse/ErisPulse";
-    const branch = env.GITHUB_BRANCH || "Develop/v2";
+    const branch =
+      (script.branchVar && env[script.branchVar]) || env.GITHUB_BRANCH || "Develop/v2";
     const rawUrl = `${GITHUB_RAW_BASE}/${repo}/${branch}/${script.path}`;
 
     const cache = caches.default;

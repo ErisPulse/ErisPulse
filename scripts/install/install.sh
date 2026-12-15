@@ -8,15 +8,48 @@ if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then
     exit 1
 fi
 
-# curl | bash 场景下 stdin 是管道：有终端时把 stdin 切回终端保证交互可用；完全没有终端（CI 无人值守）则明确报错
+# Git Bash / MSYS2 / Cygwin 下转交 PowerShell 安装流程；WSL 的 uname -s 为 Linux，走下方 bash 流程
+INSTALL_PS_URL="https://get.erisdev.com/install"
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        echo "[INFO] Git Bash / MSYS / Cygwin detected, handing over to the PowerShell installer."
+        echo "[信息] 检测到 Windows Git Bash 环境，转交 PowerShell 安装流程。"
+        # 脚本经管道读入时读尽余下内容，避免上游 curl 因管道提前关闭而报错
+        if [ ! -t 0 ] && [ ! -f "$0" ]; then
+            cat >/dev/null
+        fi
+        if [ -f "$0" ] && command -v cygpath >/dev/null 2>&1; then
+            exec powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \
+                "iex (Get-Content -Raw -Encoding UTF8 '$(cygpath -w "$0" | sed "s/'/''/g")')"
+        fi
+        exec powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm ${INSTALL_PS_URL} | iex"
+        ;;
+esac
+
+# 交互需要终端。stdin 不是终端时分两种情况：
+# - 脚本经管道读入（curl … | bash，$0 不是文件）：stdin 即脚本本体，先把余下内容转存为临时文件再以文件方式重启
+# - 脚本以文件运行但 stdin 被重定向：直接把 stdin 切回终端
+# 完全没有终端（CI 无人值守）则明确报错
 if [ ! -t 0 ]; then
-    if [ -r /dev/tty ] && exec 0</dev/tty; then
-        :
-    else
+    # 以实际打开 /dev/tty 判定是否有可用终端（设备节点存在不等于能打开）
+    if ! ( : </dev/tty ) 2>/dev/null; then
         echo "[ERROR] Interactive terminal required (no TTY available)." >&2
         echo "[错误] 本安装脚本需要交互式终端运行（未检测到 TTY）。" >&2
         exit 1
     fi
+    if [ ! -f "$0" ]; then
+        INSTALL_SELF=$(mktemp) || exit 1
+        cat > "$INSTALL_SELF" || exit 1
+        ERISPULSE_INSTALL_SELF="$INSTALL_SELF" exec bash "$INSTALL_SELF" "$@" </dev/tty
+    fi
+    exec 0</dev/tty
+fi
+
+# 经管道读入并重启的实例：退出时删除转存的临时文件；交接标记不再向下传递
+if [ -n "${ERISPULSE_INSTALL_SELF:-}" ]; then
+    INSTALL_SELF="$ERISPULSE_INSTALL_SELF"
+    unset ERISPULSE_INSTALL_SELF
+    trap 'rm -f "$INSTALL_SELF"' EXIT
 fi
 
 RED='\033[0;31m'

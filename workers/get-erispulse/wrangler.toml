@@ -3,6 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2025-04-01"
 
 routes = [
+  { pattern = "get.erisdev.com/install", zone_name = "erisdev.com" },
   { pattern = "get.erisdev.com/install.ps1", zone_name = "erisdev.com" },
   { pattern = "get.erisdev.com/install.sh", zone_name = "erisdev.com" },
 ]
