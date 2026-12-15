@@ -129,47 +129,49 @@ graph LR
 
 ## Быстрый старт
 
-### Скрипт установки в один клик (рекомендуется)
+### Сценарий установки одним нажатием (рекомендуется)
 
-Скрипт установки автоматически определит ваше окружение (Docker, Python, uv), поможет выбрать наиболее подходящий способ установки и поддерживает несколько языков (китайский / English / 日本語 / Русский / традиционный китайский).
+Сценарий установки автоматически определит вашу среду (Docker, Python, uv), предложит наиболее подходящий способ установки и поддерживает несколько языков (китайский/English/日本語/Русский/繁體中文).
 
 Windows (PowerShell):
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
 macOS / Linux:
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
+
+> Bash, поставляемый с macOS, имеет версию 3.2, поэтому сначала выполните `brew install bash`.
 
 <table>
 <tr>
 <td align="center" width="50%">
 
-**Демонстрация установки через Docker**
+**Демонстрация установки с помощью Docker**
 
-<video src="https://github.com/user-attachments/assets/a367a466-4678-46a9-b101-073a86388ede" controls width="100%"></video>
+<a href="https://asciinema.org/a/wer52CAbD3IAnpR5"><img src=".github/assets/install/install_docker.svg" alt="Демонстрация установки ErisPulse с помощью Docker" width="100%"></a>
 
 </td>
 <td align="center" width="50%">
 
-**Демонстрация установки через pip**
+**Демонстрация установки с помощью uv tool**
 
-<video src="https://github.com/user-attachments/assets/a2df4009-dba6-411e-b79d-4454a168d063" controls width="100%"></video>
+<a href="https://asciinema.org/a/baydIQctPL4p7TX1"><img src=".github/assets/install/install_uv_tool.svg" alt="Демонстрация установки ErisPulse с помощью uv tool" width="100%"></a>
 
 </td>
 </tr>
 </table>
 
-### Установка через Docker (рекомендуется)
+### Использование Docker (рекомендуется)
 
 ```bash
 docker pull erispulse/erispulse:latest
 ```
 
 <details>
-<summary>Docker Hub недоступен?</summary>
+<summary>Не работает Docker Hub?</summary>
 
 Если Docker Hub недоступен, можно использовать GitHub Container Registry:
 
@@ -177,7 +179,7 @@ docker pull erispulse/erispulse:latest
 docker pull ghcr.io/erispulse/erispulse:latest
 ```
 
-При использовании образа из ghcr.io нужно изменить image в `docker-compose.yml`:
+При использовании образа ghcr.io необходимо изменить `docker-compose.yml` в параметре image:
 ```yaml
 image: ghcr.io/erispulse/erispulse:latest
 ```
@@ -191,56 +193,56 @@ image: ghcr.io/erispulse/erispulse:latest
 # Скачать docker-compose.yml
 curl -O https://raw.githubusercontent.com/ErisPulse/ErisPulse/main/docker-compose.yml
 
-# Задать токен входа в Dashboard и запустить
+# Установить токен для входа в Dashboard и запустить
 ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 ```
 
-После запуска откройте `http://<host>:8000/Dashboard` и войдите в панель управления Dashboard с помощью заданного токена.
+После запуска перейдите по адресу `http://<host>:8000/Dashboard` и войдите в панель управления Dashboard с помощью установленного токена.
 
-> Образ включает фреймворк ErisPulse и панель управления Dashboard, поддерживает архитектуры `linux/amd64` и `linux/arm64`.
+> Образ содержит в себе фреймворк ErisPulse и панель управления Dashboard, поддерживает архитектуры `linux/amd64` и `linux/arm64`.
 >
-> **Персистентность**: файлы конфигурации и установленные модули/адаптеры сохраняются на хост-машину через монтирование томов и не теряются при перезапуске контейнера. Обновление самого фреймворка выполняется через горячее обновление в Dashboard.
+> **Длительное хранение данных**: конфигурационные файлы и установленные модули/адаптеры сохраняются на хост-машине через тома, поэтому при перезапуске контейнера данные не будут потеряны. Обновление самого фреймворка выполняется через горячее обновление в Dashboard.
 
 </details>
 
 <details>
-<summary>Переменные окружения Docker</summary>
+<summary>Переменные среды Docker</summary>
 
-| Переменная | По умолчанию | Описание |
+| Переменная | Значение по умолчанию | Описание |
 |------|--------|------|
-| `ERISPULSE_DASHBOARD_TOKEN` | пусто | Токен входа в Dashboard (после задания автоматически записывается в конфигурацию) |
-| `ERISPULSE_PORT` | `8000` | Проброс порта Dashboard |
-| `ERISPULSE_TAG` | `latest` | Тег образа; установите `dev`, чтобы использовать pre-release образ |
+| `ERISPULSE_DASHBOARD_TOKEN` | пусто | Токен для входа в Dashboard (автоматически записывается в конфигурацию при установке) |
+| `ERISPULSE_PORT` | `8000` | Порт для отображения Dashboard |
+| `ERISPULSE_TAG` | `latest` | Тег образа, можно установить `dev` для использования предварительного образа |
 | `CONTAINER_NAME` | `erispulse` | Имя контейнера |
 | `TZ` | `Asia/Shanghai` | Часовой пояс контейнера |
-| `LANG` | `en_US.UTF-8` | Язык системы; автоматически определяет язык стартового интерфейса |
-| `ERISPULSE_LANG` | пусто | Принудительный язык стартового интерфейса: `zh` / `zh_TW` / `en` / `ja` / `ru` (переопределяет `LANG`) |
+| `LANG` | `en_US.UTF-8` | Язык системы, автоматически определяет язык интерфейса запуска |
+| `ERISPULSE_LANG` | пусто | Принудительный язык интерфейса запуска: `zh` / `zh_TW` / `en` / `ja` / `ru` (переопределяет `LANG`) |
 
 </details>
 
 ### Магазин приложений 1Panel
 
-Установите ErisPulse в один клик через магазин приложений [1Panel](https://1panel.cn), подробнее см. [ErisPulse-1Panel](https://github.com/ErisPulse/ErisPulse-1Panel).
+Установите ErisPulse одним нажатием кнопки через [1Panel](https://1panel.cn), подробнее см. [ErisPulse-1Panel](https://github.com/ErisPulse/ErisPulse-1Panel).
 
 ```bash
 bash <(curl -sL https://get-1panel.erisdev.com/install.sh)
 ```
 
-ErisPulse также доступен в стороннем магазине приложений 1Panel — установка через сторонний репозиторий [okxlin/appstore](https://github.com/okxlin/appstore).
+ErisPulse уже доступен в магазине сторонних приложений 1Panel, можно установить с помощью стороннего репозитория [okxlin/appstore](https://github.com/okxlin/appstore).
 
-### Установка через pip
+### Установка с помощью pip
 
 ```bash
 pip install ErisPulse
 ```
 
-Если хотите использовать `epsdk` как глобальный CLI-инструмент без виртуального окружения, рекомендуется `uv tool install`:
+Если вы хотите использовать `epsdk` как глобальный командный интерфейс, не запуская в виртуальной среде, рекомендуется `uv tool install`:
 
 ```bash
 uv tool install ErisPulse
 ```
 
-> Также можно воспользоваться скриптом установки в один клик выше: он сам определит окружение и проведёт настройку (в меню скрипта есть и вариант «глобальная установка CLI (uv tool)»).
+> Также можно использовать сценарий установки одним нажатием, который автоматически определит вашу среду и предложит настройку (в меню сценария также есть опция «Глобальная установка CLI (uv tool)»).
 
 ### Инициализация проекта
 
@@ -248,7 +250,7 @@ uv tool install ErisPulse
 # Интерактивная инициализация
 epsdk init
 
-# Быстрая инициализация (с указанием имени проекта)
+# Быстрая инициализация (указать имя проекта)
 epsdk init -q -n my_bot
 ```
 
@@ -271,9 +273,9 @@ async def hello_handler(event):
     user_name = event.get_user_nickname() or "друг"
     await event.reply(f"Привет, {user_name}!")
 
-@command("ping", help="Проверить, на связи ли бот")
+@command("ping", help="Проверить, работает ли бот")
 async def ping_handler(event):
-    await event.reply("Pong! Бот работает штатно.")
+    await event.reply("Pong! Бот работает нормально.")
 
 if __name__ == "__main__":
     import asyncio
@@ -283,25 +285,25 @@ if __name__ == "__main__":
 </td>
 <td width="50%" valign="top">
 
-**Описание результата**
+**Описание результатов**
 
-Отправьте `/hello`
+Отправка `/hello`
 
 Бот отвечает: `Привет, {имя пользователя}!`
 
 ---
 
-Отправьте `/ping`
+Отправка `/ping`
 
-Бот отвечает: `Pong! Бот работает штатно.`
+Бот отвечает: `Pong! Бот работает нормально.`
 
 ---
 
-**Как запустить**
+**Способы запуска**
 
 ```bash
 epsdk run main.py
-# или режим разработки
+# или в режиме разработки
 epsdk run main.py --reload
 ```
 
@@ -309,9 +311,9 @@ epsdk run main.py --reload
 </tr>
 </table>
 
-Подробные инструкции смотрите в:
-- [Руководстве по быстрому старту](docs/ru/quick-start.md)
-- [Руководстве для начинающих](docs/ru/getting-started/)
+Более подробную информацию см. в:
+- [Руководство по быстрому старту](docs/ru/quick-start.md)
+- [Введение](docs/ru/getting-started/)
 
 ---
 
@@ -430,28 +432,30 @@ async def register_handler(event):
 
 ## Основные модули
 
-Один вход `sdk`, объединяющий все ключевые возможности:
+Единый входной SDK, объединяющий все основные возможности:
 
 ```mermaid
 graph LR
-    SDK["sdk — единая точка входа"] --> Event & Adapter & Module & Router & Storage
-    SDK --> Config & Lifecycle & Logger & HttpClient
+    SDK["Единый входной SDK"]
+    SDK --> Ext["События и расширения<br/>Event · Adapter · Module · SendDSL"]
+    SDK --> Infra["Инфраструктура<br/>Router · Storage · Config"]
+    SDK --> Runtime["Рантайм<br/>Lifecycle · Logger · HttpClient"]
 ```
 
 | Модуль | Описание |
-|------|------|
-| **Event** | Система событий: пять типов событий command / message / notice / request / meta + многошаговые диалоги Conversation |
-| **Adapter** | Управление адаптерами: базовый класс BaseAdapter унифицирует преобразование событий и отправку через SendDSL, поддержка 15+ платформ: QQ / Telegram / Kook / Yunhu / WeChat Official Account и др. |
-| **Module** | Управление модулями: базовый класс BaseModule + декларация зависимостей и загрузка в топологическом порядке |
-| **SendDSL** | Цепочечная отправка: сложная логика — @, ответ, повтор, таймаут, массовая отправка — в одну строку |
+|--------|----------|
+| **Event** | Система событий, предоставляющая пять типов событий: command / message / notice / request / meta + многоконтекстный диалог Conversation |
+| **Adapter** | Управление адаптерами, базовый класс BaseAdapter унифицирует преобразование событий и SendDSL-отправку, поддерживает более 15 платформ, включая QQ / Telegram / Kook / Yunhu / WeChat Public Account |
+| **Module** | Управление модулями, базовый класс BaseModule + декларация зависимостей и топологическая сортировка при загрузке |
+| **SendDSL** | Потоковая отправка, сложные логики, такие как @/ответ/повтор/таймаут/массовая отправка, реализуются одной строкой |
 | **Router** | Система маршрутизации HTTP/WebSocket (FastAPI + Uvicorn) |
-| **Storage** | Хранилище «ключ-значение» на базе SQLite + универсальные цепочечные SQL-запросы |
-| **Config** | Управление конфигурацией TOML |
-| **Lifecycle** | Хуки событий жизненного цикла (core.init / adapter.* / module.*) |
-| **Logger** | Модульная система логирования с поддержкой дочерних логгеров |
-| **HttpClient** | Единый HTTP/WS клиент (на базе aiohttp) со встроенными повторами и системой исключений ErisPulse |
+| **Storage** | Хранилище на основе SQLite + общие SQL-цепочки запросов |
+| **Config** | Управление конфигурацией в формате TOML |
+| **Lifecycle** | Точки вставки событий жизненного цикла (core.init / adapter.* / module.*) |
+| **Logger** | Модульная система логирования, поддерживающая под-логгеры |
+| **HttpClient** | Единый HTTP/WS-клиент (на основе aiohttp), встроенные повторы и исключительная система ErisPulse |
 
-Подробнее о дизайне (процесс инициализации, события жизненного цикла, стратегия загрузки модулей) см. в [обзоре архитектуры](docs/ru/architecture.md).
+Дополнительные сведения о дизайне (процесс инициализации, события жизненного цикла, стратегии загрузки модулей) см. в [Обзор архитектуры](docs/ru/architecture.md).
 
 ---
 

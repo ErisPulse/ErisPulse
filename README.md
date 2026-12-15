@@ -132,17 +132,19 @@ For detailed information about the complete module composition, initialization p
 
 ### One-Click Installation Script (Recommended)
 
-The installation script automatically detects your environment (Docker, Python, uv), guides you to choose the most suitable installation method, and supports multiple languages (Chinese/English/Japanese/Russian/Traditional Chinese).
+The installation script automatically detects your environment (Docker, Python, uv), guides you to choose the most suitable installation method, and supports multiple languages (Chinese/English/日本語/Русский/繁體中文).
 
 Windows (PowerShell):
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
 macOS / Linux:
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
+
+> The bash version included with macOS is 3.2; you need to execute `brew install bash` first.
 
 <table>
 <tr>
@@ -150,14 +152,14 @@ curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.
 
 **Docker Installation Demo**
 
-<video src="https://github.com/user-attachments/assets/a367a466-4678-46a9-b101-073a86388ede" controls width="100%"></video>
+<a href="https://asciinema.org/a/wer52CAbD3IAnpR5"><img src=".github/assets/install/install_docker.svg" alt="ErisPulse Docker Installation Demo" width="100%"></a>
 
 </td>
 <td align="center" width="50%">
 
-**pip Installation Demo**
+**uv tool Installation Demo**
 
-<video src="https://github.com/user-attachments/assets/a2df4009-dba6-411e-b79d-4454a168d063" controls width="100%"></video>
+<a href="https://asciinema.org/a/baydIQctPL4p7TX1"><img src=".github/assets/install/install_uv_tool.svg" alt="ErisPulse uv tool Installation Demo" width="100%"></a>
 
 </td>
 </tr>
@@ -170,7 +172,7 @@ docker pull erispulse/erispulse:latest
 ```
 
 <details>
-<summary>Unable to access Docker Hub?</summary>
+<summary>Can't access Docker Hub?</summary>
 
 If Docker Hub is inaccessible, you can use GitHub Container Registry:
 
@@ -178,7 +180,7 @@ If Docker Hub is inaccessible, you can use GitHub Container Registry:
 docker pull ghcr.io/erispulse/erispulse:latest
 ```
 
-When using the ghcr.io image, modify the `docker-compose.yml` file to change the image:
+When using the ghcr.io image, modify the `docker-compose.yml` file's image:
 ```yaml
 image: ghcr.io/erispulse/erispulse:latest
 ```
@@ -200,7 +202,7 @@ After starting, access `http://<host>:8000/Dashboard` and log in to the Dashboar
 
 > The image includes the ErisPulse framework and Dashboard management panel, supporting `linux/amd64` and `linux/arm64` architectures.
 >
-> **Persistence**: Configuration files and installed modules/adapters are persisted to the host machine via volume mounts, so they won't be lost after container restarts. Framework updates are completed through hot updates in the Dashboard.
+> **Persistence**: Configuration files and installed modules/adapters are persisted to the host via volume mounting, so they won't be lost after container restarts. Framework updates are completed through hot updates in the Dashboard.
 
 </details>
 
@@ -209,25 +211,25 @@ After starting, access `http://<host>:8000/Dashboard` and log in to the Dashboar
 
 | Variable | Default Value | Description |
 |----------|---------------|-------------|
-| `ERISPULSE_DASHBOARD_TOKEN` | Empty | Dashboard login token (automatically written to configuration when set) |
+| `ERISPULSE_DASHBOARD_TOKEN` | Empty | Dashboard login token (automatically written to configuration after setting) |
 | `ERISPULSE_PORT` | `8000` | Dashboard port mapping |
 | `ERISPULSE_TAG` | `latest` | Image tag; can be set to `dev` to use pre-release images |
 | `CONTAINER_NAME` | `erispulse` | Container name |
 | `TZ` | `Asia/Shanghai` | Container timezone |
-| `LANG` | `en_US.UTF-8` | System language, automatically detects startup interface language |
+| `LANG` | `en_US.UTF-8` | System language; automatically detects startup interface language |
 | `ERISPULSE_LANG` | Empty | Force startup interface language: `zh` / `zh_TW` / `en` / `ja` / `ru` (overrides `LANG`) |
 
 </details>
 
 ### 1Panel App Store
 
-Install ErisPulse one-click via the [1Panel](https://1panel.cn) app store. See [ErisPulse-1Panel](https://github.com/ErisPulse/ErisPulse-1Panel) for details.
+Install ErisPulse with one click through the [1Panel](https://1panel.cn) app store. See [ErisPulse-1Panel](https://github.com/ErisPulse/ErisPulse-1Panel).
 
 ```bash
 bash <(curl -sL https://get-1panel.erisdev.com/install.sh)
 ```
 
-ErisPulse is available in the 1Panel third-party app store and can be installed using the [okxlin/appstore](https://github.com/okxlin/appstore) third-party repository.
+ErisPulse has been listed in the 1Panel third-party app store and can be installed using the [okxlin/appstore](https://github.com/okxlin/appstore) third-party repository.
 
 ### Using pip to Install
 
@@ -241,7 +243,7 @@ If you want to use `epsdk` as a global command-line tool without entering a virt
 uv tool install ErisPulse
 ```
 
-> You can also use the one-click installation script above, which automatically detects the environment and guides configuration (the script menu also provides the "Global CLI Installation (uv tool)" option).
+> You can also use the one-click installation script above, which automatically detects the environment and guides configuration (the script menu also provides a "Global CLI Installation (uv tool)" option).
 
 ### Initialize Project
 
@@ -284,7 +286,7 @@ if __name__ == "__main__":
 </td>
 <td width="50%" valign="top">
 
-**Effect Explanation**
+**Effect Description**
 
 Send `/hello`
 
@@ -298,11 +300,11 @@ Bot replies: `Pong! The bot is running normally.`
 
 ---
 
-**Run Method**
+**Running Method**
 
 ```bash
 epsdk run main.py
-# Or run in development mode
+# Or in development mode
 epsdk run main.py --reload
 ```
 
@@ -310,7 +312,7 @@ epsdk run main.py --reload
 </tr>
 </table>
 
-For more detailed instructions, see:
+For more detailed instructions, please refer to:
 - [Quick Start Guide](docs/en/quick-start.md)
 - [Getting Started Guide](docs/en/getting-started/)
 
@@ -433,21 +435,23 @@ A unified `sdk` entry point that connects all core capabilities:
 
 ```mermaid
 graph LR
-    SDK["sdk unified entry"] --> Event & Adapter & Module & Router & Storage
-    SDK --> Config & Lifecycle & Logger & HttpClient
+    SDK["sdk Unified Entry"]
+    SDK --> Ext["Events & Extensions<br/>Event · Adapter · Module · SendDSL"]
+    SDK --> Infra["Infrastructure<br/>Router · Storage · Config"]
+    SDK --> Runtime["Runtime<br/>Lifecycle · Logger · HttpClient"]
 ```
 
 | Module | Description |
 |--------|-------------|
-| **Event** | Event system, providing five types of events: command / message / notice / request / meta + Conversation for multi-turn dialogues |
-| **Adapter** | Adapter management, BaseAdapter base class for unified event transformation and SendDSL sending, supports over 15 platforms such as QQ / Telegram / Kook / Yunhu / WeChat Official Account |
-| **Module** | Module management, BaseModule base class + dependency declaration and topological sorting for loading |
-| **SendDSL** | Chain-based sending, complex logic such as @/reply/retry/timeout/batch can be completed in one line |
+| **Event** | Event system providing five types of events: command / message / notice / request / meta, plus Conversation for multi-turn dialogue |
+| **Adapter** | Adapter management; BaseAdapter base class for unified event conversion and SendDSL sending, supporting over 15 platforms including QQ / Telegram / Kook / Yunhu / WeChat Official Account |
+| **Module** | Module management; BaseModule base class with dependency declaration and topological sorting for loading |
+| **SendDSL** | Chainable sending; complex logic such as @/reply/retry/timeout/batch can be completed in one line |
 | **Router** | HTTP/WebSocket routing system (FastAPI + Uvicorn) |
 | **Storage** | Key-value storage based on SQLite + generic SQL chain query |
 | **Config** | TOML configuration management |
 | **Lifecycle** | Lifecycle event hooks (core.init / adapter.* / module.*) |
-| **Logger** | Modular logging system, supports sub-loggers |
+| **Logger** | Modular logging system supporting sub-loggers |
 | **HttpClient** | Unified HTTP/WS client (based on aiohttp), built-in retry and ErisPulse exception system |
 
 For more design details (initialization flow, lifecycle events, module loading strategy), see [Architecture Overview](docs/en/architecture.md).

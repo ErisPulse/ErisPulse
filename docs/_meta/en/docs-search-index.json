@@ -5407,7 +5407,7 @@
       },
       {
         "document": "quick-start.md",
-        "line": 210,
+        "line": 213,
         "level": 2,
         "title": "Configuration File"
       }
@@ -7119,7 +7119,7 @@
     "Enable IDE Completion (Optional)": [
       {
         "document": "quick-start.md",
-        "line": 179,
+        "line": 182,
         "level": 2,
         "title": "Enable IDE Completion (Optional)"
       }
@@ -7127,7 +7127,7 @@
     "Encountered problems": [
       {
         "document": "quick-start.md",
-        "line": 247,
+        "line": 250,
         "level": 3,
         "title": "Encountered problems"
       }
@@ -9845,7 +9845,7 @@
     "Initialize Project": [
       {
         "document": "quick-start.md",
-        "line": 113,
+        "line": 116,
         "level": 2,
         "title": "Initialize Project"
       },
@@ -9888,20 +9888,20 @@
         "title": "Install ErisPulse"
       }
     ],
-    "Install ErisPulse: Three Ways": [
-      {
-        "document": "quick-start.md",
-        "line": 46,
-        "level": 2,
-        "title": "Install ErisPulse: Three Ways"
-      }
-    ],
     "Install Modules": [
       {
         "document": "user-guide/cli-reference.md",
         "line": 672,
         "level": 3,
         "title": "Install Modules"
+      }
+    ],
+    "Install Using pip": [
+      {
+        "document": "quick-start.md",
+        "line": 50,
+        "level": 3,
+        "title": "Install Using pip"
       }
     ],
     "Install and Enable": [
@@ -9918,14 +9918,6 @@
         "line": 28,
         "level": 4,
         "title": "Install uv"
-      }
-    ],
-    "Install with pip": [
-      {
-        "document": "quick-start.md",
-        "line": 50,
-        "level": 3,
-        "title": "Install with pip"
       }
     ],
     "Installation Failure": [
@@ -9976,10 +9968,18 @@
         "title": "Installation and Activation"
       }
     ],
+    "Installing ErisPulse: Three Ways": [
+      {
+        "document": "quick-start.md",
+        "line": 46,
+        "level": 2,
+        "title": "Installing ErisPulse: Three Ways"
+      }
+    ],
     "Installing Modules": [
       {
         "document": "quick-start.md",
-        "line": 147,
+        "line": 150,
         "level": 2,
         "title": "Installing Modules"
       }
@@ -10003,7 +10003,7 @@
     "Installing via CLI": [
       {
         "document": "quick-start.md",
-        "line": 149,
+        "line": 152,
         "level": 3,
         "title": "Installing via CLI"
       }
@@ -10111,7 +10111,7 @@
     "Interactive Initialization (Recommended)": [
       {
         "document": "quick-start.md",
-        "line": 115,
+        "line": 118,
         "level": 3,
         "title": "Interactive Initialization (Recommended)"
       }
@@ -10119,7 +10119,7 @@
     "Interactive Installation": [
       {
         "document": "quick-start.md",
-        "line": 161,
+        "line": 164,
         "level": 3,
         "title": "Interactive Installation"
       },
@@ -10819,7 +10819,7 @@
     "Manual Project Creation": [
       {
         "document": "quick-start.md",
-        "line": 138,
+        "line": 141,
         "level": 3,
         "title": "Manual Project Creation"
       }
@@ -12353,7 +12353,7 @@
       },
       {
         "document": "quick-start.md",
-        "line": 226,
+        "line": 229,
         "level": 2,
         "title": "Next Steps"
       },
@@ -13665,7 +13665,7 @@
       },
       {
         "document": "quick-start.md",
-        "line": 198,
+        "line": 201,
         "level": 2,
         "title": "Project Structure"
       }
@@ -13897,7 +13897,7 @@
     "Quick Initialization": [
       {
         "document": "quick-start.md",
-        "line": 128,
+        "line": 131,
         "level": 3,
         "title": "Quick Initialization"
       }
@@ -15189,7 +15189,7 @@
     "Running the Project": [
       {
         "document": "quick-start.md",
-        "line": 169,
+        "line": 172,
         "level": 2,
         "title": "Running the Project"
       }
@@ -17907,7 +17907,7 @@
     "Using Docker": [
       {
         "document": "quick-start.md",
-        "line": 88,
+        "line": 91,
         "level": 3,
         "title": "Using Docker"
       }
@@ -18141,7 +18141,7 @@
     "Viewing Available Modules": [
       {
         "document": "quick-start.md",
-        "line": 155,
+        "line": 158,
         "level": 3,
         "title": "Viewing Available Modules"
       }
@@ -18229,7 +18229,7 @@
     "Want to build a group bot (handle messages, group management, notifications)": [
       {
         "document": "quick-start.md",
-        "line": 230,
+        "line": 233,
         "level": 3,
         "title": "Want to build a group bot (handle messages, group management, notifications)"
       }
@@ -18237,7 +18237,7 @@
     "Want to keep the bot running long-term": [
       {
         "document": "quick-start.md",
-        "line": 242,
+        "line": 245,
         "level": 3,
         "title": "Want to keep the bot running long-term"
       }
@@ -18253,7 +18253,7 @@
     "Want to write your own module / adapter": [
       {
         "document": "quick-start.md",
-        "line": 235,
+        "line": 238,
         "level": 3,
         "title": "Want to write your own module / adapter"
       }

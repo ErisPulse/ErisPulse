@@ -45,7 +45,7 @@ epsdk run main.py
 
 ## ErisPulse のインストール：3 つの方法
 
-上記では最も直接的な pip を使用しています。環境に応じて選択してください。
+上記では最も直接的な pip を使用しました。環境に応じて選択してください。
 
 ### pip を使用したインストール
 
@@ -63,31 +63,34 @@ pip install ErisPulse
 uv tool install ErisPulse
 ```
 
-インストール後、`epsdk` はグローバルに利用可能になります。プロジェクトディレクトリ内で実行すると、プロジェクトの `.venv` を自動的に感知し、`epsdk install` でプロジェクト環境にインストールし、`epsdk run` でプロジェクト環境で実行されます。フレームワーク本体はツール環境から提供されます。詳しくは[インストールの参考](user-guide/installation.md)を参照してください。
+インストール後、`epsdk` はグローバルに使用可能になります。プロジェクトディレクトリ内で実行すると、プロジェクトの `.venv` を自動的に認識します（`epsdk install` でプロジェクト環境にインストールし、`epsdk run` でプロジェクト環境で実行）。フレームワーク本体はツール環境によって提供されます。詳しくは[インストールの参考](user-guide/installation.md)をご覧ください。
 
-### 1 つでインストールするスクリプト（新規環境に推奨）
+### 1 クリックインストールスクリプト（新規環境推奨）
 
-インストールスクリプトは、環境（Docker、Python、uv）を自動検出し、最適なインストール方法を選択するよう誘導します。多言語（中国語/English/日本語/Русский/繁体中国語）に対応しています。
+インストールスクリプトは、環境（Docker、Python、uv）を自動的に検出し、最も適したインストール方法を選択できるようにガイドします。多言語（中国語/English/日本語/Русский/繁體中文）に対応しています。
 
 Windows (PowerShell):
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
 macOS / Linux:
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
 
-スクリプトは以下を完了するよう誘導します：
+> [!NOTE]
+> macOS に付属の bash は 3.2 です。`brew install bash` を実行する必要があります。
 
-- **Docker インストール**（Docker が検出された場合に推奨）：イメージソース（Docker Hub / GHCR）、バージョンチャネル（安定版 / プレビュー版）、Dashboard 管理パネルの設定、ポートの設定を選択
-- **グローバル CLI インストール（uv tool、推奨）**：`epsdk` をグローバルコマンドとしてインストールし、仮想環境を必要とせず、uv が Python を自動管理します（システムのバージョンが低くても可能です）；プロジェクトディレクトリ内で実行すると、プロジェクトの `.venv` を自動的に感知します
+スクリプトは、次の手順をガイドします：
+
+- **Docker インストール**（Docker が検出された場合推奨）：Docker Hub / GHCR のイメージソース、バージョンチャネル（安定版 / プリリリース版）、Dashboard 管理パネルの設定、ポート設定を選択
+- **グローバル CLI インストール（uv tool、推奨）**：`epsdk` をグローバルコマンドとしてインストールし、仮想環境を必要とせず、uv が Python を自動管理します（システムのバージョンが低くても可能です）。プロジェクトディレクトリ内で実行すると、プロジェクトの `.venv` を自動的に認識します
 - **従来のインストール**：自動的に仮想環境を作成し、ErisPulse のバージョンを選択し、オプションで Dashboard 管理パネルモジュールをインストールできます
 
 ### Docker を使用する
 
-Docker イメージには、ErisPulse フレームワークと Dashboard 管理パネルが事前インストールされており、`linux/amd64` および `linux/arm64` アーキテクチャをサポートしています。
+Docker イメージには、ErisPulse フレームワークと Dashboard 管理パネルが事前にインストールされており、`linux/amd64` および `linux/arm64` アーキテクチャをサポートしています。
 
 ```bash
 # docker-compose.yml をダウンロード

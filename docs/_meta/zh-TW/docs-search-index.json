@@ -6213,7 +6213,7 @@
       },
       {
         "document": "quick-start.md",
-        "line": 226,
+        "line": 229,
         "level": 2,
         "title": "下一步"
       },
@@ -7129,7 +7129,7 @@
     "交互式初始化（推薦）": [
       {
         "document": "quick-start.md",
-        "line": 115,
+        "line": 118,
         "level": 3,
         "title": "交互式初始化（推薦）"
       }
@@ -7137,7 +7137,7 @@
     "交互式安裝": [
       {
         "document": "quick-start.md",
-        "line": 161,
+        "line": 164,
         "level": 3,
         "title": "交互式安裝"
       }
@@ -7289,7 +7289,7 @@
     "使用 Docker": [
       {
         "document": "quick-start.md",
-        "line": 88,
+        "line": 91,
         "level": 3,
         "title": "使用 Docker"
       }
@@ -8193,7 +8193,7 @@
     "初始化項目": [
       {
         "document": "quick-start.md",
-        "line": 113,
+        "line": 116,
         "level": 2,
         "title": "初始化項目"
       }
@@ -8943,7 +8943,7 @@
     "啟用 IDE 補全（可選）": [
       {
         "document": "quick-start.md",
-        "line": 179,
+        "line": 182,
         "level": 2,
         "title": "啟用 IDE 補全（可選）"
       }
@@ -10309,7 +10309,7 @@
     "安裝模塊": [
       {
         "document": "quick-start.md",
-        "line": 147,
+        "line": 150,
         "level": 2,
         "title": "安裝模塊"
       }
@@ -11559,7 +11559,7 @@
     "快速初始化": [
       {
         "document": "quick-start.md",
-        "line": 128,
+        "line": 131,
         "level": 3,
         "title": "快速初始化"
       }
@@ -11647,7 +11647,7 @@
     "想做群組機器人（處理訊息、群組管理、通知）": [
       {
         "document": "quick-start.md",
-        "line": 230,
+        "line": 233,
         "level": 3,
         "title": "想做群組機器人（處理訊息、群組管理、通知）"
       }
@@ -11655,7 +11655,7 @@
     "想寫自己的模組 / 適配器": [
       {
         "document": "quick-start.md",
-        "line": 235,
+        "line": 238,
         "level": 3,
         "title": "想寫自己的模組 / 適配器"
       }
@@ -11663,7 +11663,7 @@
     "想讓機器人長期運行": [
       {
         "document": "quick-start.md",
-        "line": 242,
+        "line": 245,
         "level": 3,
         "title": "想讓機器人長期運行"
       }
@@ -11751,7 +11751,7 @@
     "手動創建項目": [
       {
         "document": "quick-start.md",
-        "line": 138,
+        "line": 141,
         "level": 3,
         "title": "手動創建項目"
       }
@@ -13229,7 +13229,7 @@
     "查看可用模塊": [
       {
         "document": "quick-start.md",
-        "line": 155,
+        "line": 158,
         "level": 3,
         "title": "查看可用模塊"
       }
@@ -18255,7 +18255,7 @@
     "通過 CLI 安裝": [
       {
         "document": "quick-start.md",
-        "line": 149,
+        "line": 152,
         "level": 3,
         "title": "通過 CLI 安裝"
       }
@@ -18421,7 +18421,7 @@
     "遇到問題": [
       {
         "document": "quick-start.md",
-        "line": 247,
+        "line": 250,
         "level": 3,
         "title": "遇到問題"
       }
@@ -18485,7 +18485,7 @@
     "運行項目": [
       {
         "document": "quick-start.md",
-        "line": 169,
+        "line": 172,
         "level": 2,
         "title": "運行項目"
       }
@@ -18831,7 +18831,7 @@
       },
       {
         "document": "quick-start.md",
-        "line": 210,
+        "line": 213,
         "level": 2,
         "title": "配置文件"
       }
@@ -19815,7 +19815,7 @@
       },
       {
         "document": "quick-start.md",
-        "line": 198,
+        "line": 201,
         "level": 2,
         "title": "項目結構"
       }

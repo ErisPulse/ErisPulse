@@ -18,12 +18,12 @@
         "title": "0. キーワードの約束"
       }
     ],
-    "1 つでインストールするスクリプト（新規環境に推奨）": [
+    "1 クリックインストールスクリプト（新規環境推奨）": [
       {
         "document": "quick-start.md",
         "line": 68,
         "level": 3,
-        "title": "1 つでインストールするスクリプト（新規環境に推奨）"
+        "title": "1 クリックインストールスクリプト（新規環境推奨）"
       }
     ],
     "1. BaseAdapter 層（多くの場合 `__init__` をオーバーライドする必要はない）": [
@@ -3057,7 +3057,7 @@
     "CLI によるインストール": [
       {
         "document": "quick-start.md",
-        "line": 149,
+        "line": 152,
         "level": 3,
         "title": "CLI によるインストール"
       }
@@ -3273,7 +3273,7 @@
     "Docker を使用する": [
       {
         "document": "quick-start.md",
-        "line": 88,
+        "line": 91,
         "level": 3,
         "title": "Docker を使用する"
       }
@@ -3340,14 +3340,6 @@
         "line": 1,
         "level": 1,
         "title": "ErisPulse PlatformFeatures ドキュメント"
-      }
-    ],
-    "ErisPulse のインストール": [
-      {
-        "document": "user-guide/installation.md",
-        "line": 61,
-        "level": 4,
-        "title": "ErisPulse のインストール"
       }
     ],
     "ErisPulse のインストール：3 つの方法": [
@@ -3508,6 +3500,14 @@
         "line": 62,
         "level": 3,
         "title": "ErisPulse-Takumi：画像レンダリング"
+      }
+    ],
+    "ErisPulseのインストール": [
+      {
+        "document": "user-guide/installation.md",
+        "line": 61,
+        "level": 4,
+        "title": "ErisPulseのインストール"
       }
     ],
     "Event Mixin メソッド": [
@@ -3761,7 +3761,7 @@
     "IDE補完の有効化（オプション）": [
       {
         "document": "quick-start.md",
-        "line": 179,
+        "line": 182,
         "level": 2,
         "title": "IDE補完の有効化（オプション）"
       }
@@ -6214,12 +6214,12 @@
         "title": "uv tool 方式"
       }
     ],
-    "uv のインストール": [
+    "uvのインストール": [
       {
         "document": "user-guide/installation.md",
         "line": 28,
         "level": 4,
-        "title": "uv のインストール"
+        "title": "uvのインストール"
       }
     ],
     "v4.7.0 プロトコルと契約のアップグレード": [
@@ -7757,7 +7757,7 @@
     "インタラクティブなインストール": [
       {
         "document": "quick-start.md",
-        "line": 161,
+        "line": 164,
         "level": 3,
         "title": "インタラクティブなインストール"
       }
@@ -7765,7 +7765,7 @@
     "インタラクティブな初期化（推奨）": [
       {
         "document": "quick-start.md",
-        "line": 115,
+        "line": 118,
         "level": 3,
         "title": "インタラクティブな初期化（推奨）"
       }
@@ -8347,7 +8347,7 @@
     "グループ用ロボットを作りたい（メッセージ処理、グループ管理、通知）": [
       {
         "document": "quick-start.md",
-        "line": 230,
+        "line": 233,
         "level": 3,
         "title": "グループ用ロボットを作りたい（メッセージ処理、グループ管理、通知）"
       }
@@ -10527,7 +10527,7 @@
     "ファスト初期化": [
       {
         "document": "quick-start.md",
-        "line": 128,
+        "line": 131,
         "level": 3,
         "title": "ファスト初期化"
       }
@@ -10957,7 +10957,7 @@
     "プロジェクトの初期化": [
       {
         "document": "quick-start.md",
-        "line": 113,
+        "line": 116,
         "level": 2,
         "title": "プロジェクトの初期化"
       },
@@ -10979,7 +10979,7 @@
     "プロジェクトの実行": [
       {
         "document": "quick-start.md",
-        "line": 169,
+        "line": 172,
         "level": 2,
         "title": "プロジェクトの実行"
       },
@@ -11007,7 +11007,7 @@
       },
       {
         "document": "quick-start.md",
-        "line": 198,
+        "line": 201,
         "level": 2,
         "title": "プロジェクト構造"
       }
@@ -12063,7 +12063,7 @@
     "モジュールのインストール": [
       {
         "document": "quick-start.md",
-        "line": 147,
+        "line": 150,
         "level": 2,
         "title": "モジュールのインストール"
       },
@@ -13113,7 +13113,7 @@
     "ロボットを長期的に動かしたい": [
       {
         "document": "quick-start.md",
-        "line": 242,
+        "line": 245,
         "level": 3,
         "title": "ロボットを長期的に動かしたい"
       }
@@ -14189,7 +14189,7 @@
     "利用可能なモジュールの確認": [
       {
         "document": "quick-start.md",
-        "line": 155,
+        "line": 158,
         "level": 3,
         "title": "利用可能なモジュールの確認"
       }
@@ -14571,7 +14571,7 @@
     "問題に遭遇した場合": [
       {
         "document": "quick-start.md",
-        "line": 247,
+        "line": 250,
         "level": 3,
         "title": "問題に遭遇した場合"
       }
@@ -15985,7 +15985,7 @@
     "手動でのプロジェクト作成": [
       {
         "document": "quick-start.md",
-        "line": 138,
+        "line": 141,
         "level": 3,
         "title": "手動でのプロジェクト作成"
       }
@@ -16492,28 +16492,12 @@
         "title": "新着メールイベント（email_new）"
       }
     ],
-    "方法 1: pip を使用したインストール": [
-      {
-        "document": "user-guide/installation.md",
-        "line": 14,
-        "level": 3,
-        "title": "方法 1: pip を使用したインストール"
-      }
-    ],
     "方法 1：reply() の via パラメータ": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
         "line": 181,
         "level": 3,
         "title": "方法 1：reply() の via パラメータ"
-      }
-    ],
-    "方法 2: uv を使用したインストール（推奨）": [
-      {
-        "document": "user-guide/installation.md",
-        "line": 24,
-        "level": 3,
-        "title": "方法 2: uv を使用したインストール（推奨）"
       }
     ],
     "方法 2：event.send_chain()": [
@@ -16524,12 +16508,12 @@
         "title": "方法 2：event.send_chain()"
       }
     ],
-    "方法 3: uv tool を使用したインストール（グローバル CLI、推奨）": [
+    "方法1：pipを使用したインストール": [
       {
         "document": "user-guide/installation.md",
-        "line": 68,
+        "line": 14,
         "level": 3,
-        "title": "方法 3: uv tool を使用したインストール（グローバル CLI、推奨）"
+        "title": "方法1：pipを使用したインストール"
       }
     ],
     "方法1：ウェブから登録（初回推奨）": [
@@ -16556,12 +16540,28 @@
         "title": "方法2：API による自主登録（CLI / CI 環境）"
       }
     ],
+    "方法2：uvを使用したインストール（推奨）": [
+      {
+        "document": "user-guide/installation.md",
+        "line": 24,
+        "level": 3,
+        "title": "方法2：uvを使用したインストール（推奨）"
+      }
+    ],
     "方法2：公式オンラインエンドポイント": [
       {
         "document": "ai-support/README.md",
         "line": 132,
         "level": 3,
         "title": "方法2：公式オンラインエンドポイント"
+      }
+    ],
+    "方法3：uv toolを使用したインストール（グローバルCLI、推奨）": [
+      {
+        "document": "user-guide/installation.md",
+        "line": 68,
+        "level": 3,
+        "title": "方法3：uv toolを使用したインストール（グローバルCLI、推奨）"
       }
     ],
     "方法4：ErisPulse-Appクライアントを使用する（ターミナル不要）": [
@@ -17617,7 +17617,7 @@
       },
       {
         "document": "quick-start.md",
-        "line": 226,
+        "line": 229,
         "level": 2,
         "title": "次のステップ"
       },
@@ -18351,7 +18351,7 @@
     "自分のモジュール / アダプターを書きたい": [
       {
         "document": "quick-start.md",
-        "line": 235,
+        "line": 238,
         "level": 3,
         "title": "自分のモジュール / アダプターを書きたい"
       }
@@ -18819,7 +18819,7 @@
       },
       {
         "document": "quick-start.md",
-        "line": 210,
+        "line": 213,
         "level": 2,
         "title": "設定ファイル"
       }

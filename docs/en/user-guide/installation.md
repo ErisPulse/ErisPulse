@@ -38,13 +38,13 @@ uv --version
 #### Create a Virtual Environment
 
 ```bash
-# Create a project directory
+# Create project directory
 mkdir my_bot && cd my_bot
 
 # Install Python 3.12
 uv python install 3.12
 
-# Create a virtual environment
+# Create virtual environment
 uv venv
 ```
 
@@ -67,22 +67,22 @@ uv pip install ErisPulse --upgrade
 
 ### Method 3: Install with uv tool (Global CLI, Recommended)
 
-If you only want to use `epsdk` as a global command-line tool, `uv tool install` is the cleanest approach—epsdk runs in an isolated tool environment, without polluting any project environment:
+If you want to use `epsdk` as a global command-line tool, `uv tool install` is the cleanest approach—`epsdk` runs in an isolated tool environment, without polluting any project environments:
 
 ```bash
-# Install (epsdk is immediately available, no need to activate any virtual environment)
+# Install (epsdk becomes immediately available, no need to activate any virtual environment)
 uv tool install ErisPulse
 
-# Upgrade (or use `epsdk self-update`, which automatically uses this channel)
+# Upgrade (or directly use `epsdk self-update`, which automatically uses this channel)
 uv tool upgrade ErisPulse
 ```
 
 > [!NOTE]
-> The epsdk in the tool environment will automatically detect the project’s `.venv` when running within the project directory:
-> `epsdk install` will install components into the project environment, and `epsdk run` will use the project environment to run the bot.
-> The framework itself remains provided by the tool environment, with no interference between the two.
+> The `epsdk` in the tool environment will automatically detect the project’s `.venv` when running within the project directory:
+> `epsdk install` will install components into the project environment, and `epsdk run` will use the project environment to run the bot,
+> while the framework itself remains provided by the tool environment, keeping both environments separate and undisturbed.
 >
-> The one-click installation script (`get.erisdev.com/install.sh` / `install.ps1`) also provides a "Global CLI Installation (uv tool)" option in its menu, which automatically installs uv and guides you through the setup.
+> The one-click installation script (`get.erisdev.com/install`, shared between bash and PowerShell) also provides a "Global CLI Installation (uv tool)" option in its menu, which automatically installs uv and guides you through the setup.
 
 ## Project Initialization and Module Installation
 

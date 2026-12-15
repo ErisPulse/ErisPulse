@@ -11,24 +11,24 @@
 
 ## インストール方法
 
-### 方法 1: pip を使用したインストール
+### 方法1：pipを使用したインストール
 
 ```bash
-# ErisPulse のインストール
+# ErisPulse をインストール
 pip install ErisPulse
 
-# 最新バージョンへのアップグレード
+# 最新バージョンにアップグレード
 pip install ErisPulse --upgrade
 ```
 
-### 方法 2: uv を使用したインストール（推奨）
+### 方法2：uvを使用したインストール（推奨）
 
-uv はより高速な Python ツールチェーンであり、開発環境での使用が推奨されています。
+uvはより高速なPythonツールチェーンであり、開発環境での使用が推奨されます。
 
-#### uv のインストール
+#### uvのインストール
 
 ```bash
-# pip を使用して uv をインストール
+# pipを使用してuvをインストール
 pip install uv
 
 # インストールの確認
@@ -38,13 +38,13 @@ uv --version
 #### 仮想環境の作成
 
 ```bash
-# プロジェクトディレクトリの作成
+# プロジェクトディレクトリを作成
 mkdir my_bot && cd my_bot
 
-# Python 3.12 のインストール
+# Python 3.12 をインストール
 uv python install 3.12
 
-# 仮想環境の作成
+# 仮想環境を作成
 uv venv
 ```
 
@@ -58,30 +58,30 @@ uv venv
 source .venv/bin/activate
 ```
 
-#### ErisPulse のインストール
+#### ErisPulseのインストール
 
 ```bash
-# ErisPulse のインストール
+# ErisPulse をインストール
 uv pip install ErisPulse --upgrade
 ```
 
-### 方法 3: uv tool を使用したインストール（グローバル CLI、推奨）
+### 方法3：uv toolを使用したインストール（グローバルCLI、推奨）
 
-`epsdk` をグローバルなコマンドラインツールとして使用したい場合、`uv tool install` が最もクリーンな方法です。epsdk は独立したツール環境で動作し、プロジェクト環境を汚染しません。
+`epsdk`をグローバルなコマンドラインツールとして使用したい場合、`uv tool install`が最もクリーンな方法です。epsdkは独立したツール環境で動作し、プロジェクト環境を汚染しません。
 
 ```bash
-# インストール（.venv をアクティブ化する必要なく、epsdk をすぐに使用可能）
+# インストール（.venvをアクティブ化する必要なく、epsdkがすぐに使用可能）
 uv tool install ErisPulse
 
-# アップグレード（または `epsdk self-update` を直接実行すると、このプロセスが自動的に実行されます）
+# アップグレード（または直接epsdk self-updateを使用、このプロセスを自動的に実行）
 uv tool upgrade ErisPulse
 ```
 
 > [!NOTE]
-> ツール環境内の `epsdk` は、プロジェクトディレクトリ内で実行された際に、自動的にプロジェクトの `.venv` を認識します。  
-> `epsdk install` はコンポーネントをプロジェクト環境にインストールし、`epsdk run` はプロジェクト環境を使用してロボットを実行します。  
+> ツール環境内のepsdkは、プロジェクトディレクトリ内で実行された際に、プロジェクトの`.venv`を自動的に認識します。  
+> `epsdk install`はコンポーネントをプロジェクト環境にインストールし、`epsdk run`はプロジェクト環境でロボットを実行します。  
 > フレームワーク本体はツール環境から提供され、両者は互いに干渉しません。  
-> 一括インストールスクリプト（`get.erisdev.com/install.sh` / `install.ps1`）のメニューには、「グローバル CLI インストール（uv tool）」のオプションも用意されており、uv の自動インストールと手順のガイドが提供されます。
+> 一括インストールスクリプト（`get.erisdev.com/install`、bashとPowerShellで共通のアドレス）のメニューにも「グローバルCLIインストール（uv tool）」オプションが提供されており、uvの自動インストールと手順の誘導を行います。
 
 ## プロジェクトの初期化とモジュールのインストール
 

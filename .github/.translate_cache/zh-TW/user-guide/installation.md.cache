@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "5143caf8fc20c04105e8c58ea14360a8",
-  "file_hash": "5143caf8fc20c04105e8c58ea14360a8",
-  "translated_at": "2026-10-22T14:42:05.071552",
+  "hash": "de29ac90b78f58d4dc554861af9b6da0",
+  "file_hash": "de29ac90b78f58d4dc554861af9b6da0",
+  "translated_at": "2026-12-15T01:23:15.722256",
   "target_lang": "zh-TW",
   "chunks": [
     {
@@ -14,8 +14,8 @@
       "translation": "## 系統要求\n\n- Python 3.10 – 3.14（3.14t 自由線程 / 無 GIL 構建為實驗性支持，框架以實驗性 CI 冒煙持續監測，不作正式承諾）\n- pip 或 uv（推薦）\n- 足夠的磁盤空間（至少 100MB）"
     },
     {
-      "hash": "d3978c861bb20b22c15d0f0cf940e47f",
-      "translation": "## 安裝方式\n\n### 方式一：使用 pip 安裝\n\n```bash\n# 安裝 ErisPulse\npip install ErisPulse\n\n# 升級到最新版本\npip install ErisPulse --upgrade\n```\n\n### 方式二：使用 uv 安裝（推薦）\n\nuv 是一個更快的 Python 工具鏈，推薦用於開發環境。\n\n#### 安裝 uv\n\n```bash\n# 使用 pip 安裝 uv\npip install uv\n\n# 驗證安裝\nuv --version\n```\n\n#### 建立虛擬環境\n\n```bash\n# 建立項目目錄\nmkdir my_bot && cd my_bot\n\n# 安裝 Python 3.12\nuv python install 3.12\n\n# 建立虛擬環境\nuv venv\n```\n\n#### 激活虛擬環境\n\n```bash\n# Windows\n.venv\\Scripts\\activate\n\n# Linux/Mac\nsource .venv/bin/activate\n```\n\n#### 安裝 ErisPulse\n\n```bash\n# 安裝 ErisPulse\nuv pip install ErisPulse --upgrade\n```\n\n### 方式三：使用 uv tool 安裝（全域 CLI，推薦）\n\n只想把 `epsdk` 當全域命令列工具使用時，`uv tool install` 是最乾淨的方式——\nepsdk 運行在獨立的工具環境中，不污染任何專案環境：\n\n```bash\n# 安裝（epsdk 立即可用，無需激活任何虛擬環境）\nuv tool install ErisPulse\n\n# 升級（或直接使用 epsdk self-update，會自動走此通道）\nuv tool upgrade ErisPulse\n```\n\n> [!NOTE]\n> 工具環境裡的 epsdk 在專案目錄內運行時會自動感知專案 `.venv`：\n> `epsdk install` 將組件安裝進專案環境、`epsdk run` 使用專案環境運行機器人，\n> 框架本體仍由工具環境提供，兩邊互不干擾。\n>\n> 一鍵安裝腳本（`get.erisdev.com/install.sh` / `install.ps1`）的選單中\n> 同樣提供「全域 CLI 安裝（uv tool）」方式，會自動安裝 uv 並引導完成。"
+      "hash": "8aeb84487b159de594d7c038beecc89a",
+      "translation": "## 安裝方式\n\n### 方式一：使用 pip 安裝\n\n```bash\n# 安裝 ErisPulse\npip install ErisPulse\n\n# 升級到最新版本\npip install ErisPulse --upgrade\n```\n\n### 方式二：使用 uv 安裝（推薦）\n\nuv 是一個更快的 Python 工具鏈，推薦用於開發環境。\n\n#### 安裝 uv\n\n```bash\n# 使用 pip 安裝 uv\npip install uv\n\n# 驗證安裝\nuv --version\n```\n\n#### 建立虛擬環境\n\n```bash\n# 建立專案資料夾\nmkdir my_bot && cd my_bot\n\n# 安裝 Python 3.12\nuv python install 3.12\n\n# 建立虛擬環境\nuv venv\n```\n\n#### 激活虛擬環境\n\n```bash\n# Windows\n.venv\\Scripts\\activate\n\n# Linux/Mac\nsource .venv/bin/activate\n```\n\n#### 安裝 ErisPulse\n\n```bash\n# 安裝 ErisPulse\nuv pip install ErisPulse --upgrade\n```\n\n### 方式三：使用 uv tool 安裝（全域 CLI，推薦）\n\n如果只想把 `epsdk` 當全域命令列工具使用，`uv tool install` 是最乾淨的方式——\nepsdk 運行在獨立的工具環境中，不會污染任何專案環境：\n\n```bash\n# 安裝（epsdk 立即可用，無需激活任何虛擬環境）\nuv tool install ErisPulse\n\n# 升級（或直接使用 epsdk self-update，會自動走此通道）\nuv tool upgrade ErisPulse\n```\n\n> [!NOTE]\n> 工具環境中的 epsdk 在專案目錄內運行時會自動感知專案 `.venv`：\n> `epsdk install` 將組件安裝進專案環境、`epsdk run` 使用專案環境運行機器人，\n> 框架本體仍由工具環境提供，兩邊互不干擾。\n>\n> 一鍵安裝腳本（`get.erisdev.com/install`，bash 與 PowerShell 共用同一地址）的選單中\n> 同樣提供「全域 CLI 安裝（uv tool）」方式，會自動安裝 uv 並引導完成。"
     },
     {
       "hash": "ecbe440ceb6ced627662296077022155",

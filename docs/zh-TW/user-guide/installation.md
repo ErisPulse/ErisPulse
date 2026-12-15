@@ -38,7 +38,7 @@ uv --version
 #### 建立虛擬環境
 
 ```bash
-# 建立項目目錄
+# 建立專案資料夾
 mkdir my_bot && cd my_bot
 
 # 安裝 Python 3.12
@@ -67,8 +67,8 @@ uv pip install ErisPulse --upgrade
 
 ### 方式三：使用 uv tool 安裝（全域 CLI，推薦）
 
-只想把 `epsdk` 當全域命令列工具使用時，`uv tool install` 是最乾淨的方式——
-epsdk 運行在獨立的工具環境中，不污染任何專案環境：
+如果只想把 `epsdk` 當全域命令列工具使用，`uv tool install` 是最乾淨的方式——
+epsdk 運行在獨立的工具環境中，不會污染任何專案環境：
 
 ```bash
 # 安裝（epsdk 立即可用，無需激活任何虛擬環境）
@@ -79,11 +79,11 @@ uv tool upgrade ErisPulse
 ```
 
 > [!NOTE]
-> 工具環境裡的 epsdk 在專案目錄內運行時會自動感知專案 `.venv`：
+> 工具環境中的 epsdk 在專案目錄內運行時會自動感知專案 `.venv`：
 > `epsdk install` 將組件安裝進專案環境、`epsdk run` 使用專案環境運行機器人，
 > 框架本體仍由工具環境提供，兩邊互不干擾。
 >
-> 一鍵安裝腳本（`get.erisdev.com/install.sh` / `install.ps1`）的選單中
+> 一鍵安裝腳本（`get.erisdev.com/install`，bash 與 PowerShell 共用同一地址）的選單中
 > 同樣提供「全域 CLI 安裝（uv tool）」方式，會自動安裝 uv 並引導完成。
 
 ## 專案初始化與模組安裝

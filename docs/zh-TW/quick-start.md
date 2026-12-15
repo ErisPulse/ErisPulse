@@ -57,13 +57,13 @@ pip install ErisPulse
 
 如果您已安裝 [uv](https://github.com/astral-sh/uv)，也可以使用 `uv pip install ErisPulse`，安裝速度更快。
 
-如果您只想將 `epsdk` 命令行工具安裝到全域、不污染項目環境，推薦使用 `uv tool install`：
+如果您只想將 `epsdk` 命令行工具裝到全域、不污染專案環境，推薦使用 `uv tool install`：
 
 ```bash
 uv tool install ErisPulse
 ```
 
-安裝後 `epsdk` 全域可用：在項目目錄內運行時會自動感知項目 `.venv`（`epsdk install` 裝進項目環境、`epsdk run` 用項目環境運行），框架本體由工具環境提供。詳見[安裝參考](user-guide/installation.md)。
+安裝後 `epsdk` 全域可用：在專案目錄內運行時會自動感知專案的 `.venv`（`epsdk install` 安裝到專案環境、`epsdk run` 使用專案環境運行），框架本體由工具環境提供。詳見[安裝參考](user-guide/installation.md)。
 
 ### 一鍵安裝腳本（新環境推薦）
 
@@ -71,18 +71,21 @@ uv tool install ErisPulse
 
 Windows (PowerShell):
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
 macOS / Linux:
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
+
+> [!NOTE]
+> macOS 自帶的 bash 為 3.2，需先執行 `brew install bash`。
 
 腳本會引導您完成：
 
-- **Docker 安裝**（檢測到 Docker 時推薦）：選擇鏡像源（Docker Hub / GHCR）、版本通道（穩定版 / 預發布版）、Dashboard 管理面板配置、端口設定
-- **全域 CLI 安裝（uv tool，推薦）**：將 `epsdk` 安裝為全域命令，無需虛擬環境，uv 自動管理 Python（系統版本過低亦可）；項目目錄內運行時自動感知項目 `.venv`
+- **Docker 安裝**（檢測到 Docker 時推薦）：選擇鏡像來源（Docker Hub / GHCR）、版本通道（穩定版 / 預發布版）、Dashboard 管理面板配置、端口設定
+- **全域 CLI 安裝（uv tool，推薦）**：將 `epsdk` 安裝為全域命令，無需虛擬環境，uv 自動管理 Python（系統版本過低亦可）；專案目錄內運行時自動感知專案的 `.venv`
 - **傳統安裝**：自動建立虛擬環境、選擇 ErisPulse 版本、可選安裝 Dashboard 管理面板模組
 
 ### 使用 Docker

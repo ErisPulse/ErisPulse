@@ -43,11 +43,11 @@ The terminal will output framework startup logs and adapter connection informati
 
 Seeing this reply confirms that the framework, adapter, and event handling chain are all working. If it doesn't work, go directly to the [Troubleshooting section](#troubleshooting) at the end of the document; if it works, continue reading to see what other options are available at each step.
 
-## Install ErisPulse: Three Ways
+## Installing ErisPulse: Three Ways
 
 The above uses the most direct pip method. Choose according to your environment:
 
-### Install with pip
+### Install Using pip
 
 Ensure your Python version is >= 3.10, then install using pip:
 
@@ -55,39 +55,42 @@ Ensure your Python version is >= 3.10, then install using pip:
 pip install ErisPulse
 ```
 
-If you have already installed [uv](https://github.com/astral-sh/uv), you can also use `uv pip install ErisPulse` for faster installation.
+If you have [uv](https://github.com/astral-sh/uv) installed, you can also use `uv pip install ErisPulse` for faster installation.
 
-When you only want to install the `epsdk` command-line tool globally without polluting the project environment, it is recommended to use `uv tool install`:
+To install the `epsdk` command-line tool globally without polluting the project environment, use `uv tool install`:
 
 ```bash
 uv tool install ErisPulse
 ```
 
-After installation, `epsdk` will be globally available: when running within a project directory, it will automatically detect the project's `.venv` (installing `epsdk install` into the project environment, and running `epsdk run` using the project environment), while the framework itself is provided by the tool environment. See [Installation Reference](user-guide/installation.md) for details.
+After installation, `epsdk` will be globally available: when run inside a project directory, it will automatically detect the project's `.venv` (with `epsdk install` installing into the project environment and `epsdk run` using the project environment), while the framework core is provided by the tool environment. See [Installation Reference](user-guide/installation.md) for more details.
 
 ### One-Click Installation Script (Recommended for New Environments)
 
-The installation script will automatically detect your environment (Docker, Python, uv), and guide you to select the most suitable installation method, supporting multiple languages (Chinese/English/Japanese/Russian/Traditional Chinese).
+The installation script will automatically detect your environment (Docker, Python, uv) and guide you through the most suitable installation method. It supports multiple languages (Chinese/English/Japanese/Русский/Traditional Chinese).
 
 Windows (PowerShell):
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
 macOS / Linux:
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
+
+> [!NOTE]
+> The default bash on macOS is version 3.2, so you need to run `brew install bash` first.
 
 The script will guide you through:
 
-- **Docker Installation** (recommended if Docker is detected): Choose image source (Docker Hub / GHCR), version channel (stable / pre-release), Dashboard management panel configuration, and port settings
-- **Global CLI Installation (uv tool, recommended)**: Install `epsdk` as a global command, without virtual environments; uv automatically manages Python (even if the system version is too low); when running within a project directory, it automatically detects the project's `.venv`
-- **Traditional Installation**: Automatically create a virtual environment, select the ErisPulse version, and optionally install the Dashboard management panel module
+- **Docker Installation** (recommended if Docker is detected): Choose image source (Docker Hub / GHCR), version channel (Stable / Pre-release), Dashboard management panel configuration, and port settings.
+- **Global CLI Installation (uv tool, recommended)**: Install `epsdk` as a global command without a virtual environment; uv automatically manages Python (even if the system version is too low). When run inside a project directory, it will automatically detect the project's `.venv`.
+- **Traditional Installation**: Automatically create a virtual environment, select the ErisPulse version, and optionally install the Dashboard management panel module.
 
 ### Using Docker
 
-The Docker image comes with the ErisPulse framework and the Dashboard management panel, supporting `linux/amd64` and `linux/arm64` architectures.
+The Docker image comes with the ErisPulse framework and the Dashboard management panel pre-installed, supporting both `linux/amd64` and `linux/arm64` architectures.
 
 ```bash
 # Download docker-compose.yml
@@ -98,9 +101,9 @@ ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 ```
 
 <details>
-<summary>Is Docker Hub unavailable?</summary>
+<summary>Docker Hub Unavailable?</summary>
 
-Use the GitHub Container Registry image, and modify the `image` in `docker-compose.yml`:
+Use the GitHub Container Registry image by modifying the `image` in `docker-compose.yml`:
 
 ```yaml
 image: ghcr.io/erispulse/erispulse:latest

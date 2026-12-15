@@ -128,17 +128,19 @@ graph LR
 
 ### 一鍵インストールスクリプト（推奨）
 
-インストールスクリプトは、環境（Docker、Python、uv）を自動的に検出し、最適なインストール方法を選択し、多言語（中国語/English/日本語/Русский/繁體中文）に対応しています。
+インストールスクリプトは、環境（Docker、Python、uv）を自動的に検出し、最も適切なインストール方法を選択して導きます。多言語（中国語/English/日本語/Русский/繁體中文）をサポートしています。
 
 Windows (PowerShell):
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
 macOS / Linux:
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
+
+> macOS に付属の bash は 3.2 であるため、`brew install bash` を先に実行する必要があります。
 
 <table>
 <tr>
@@ -146,14 +148,14 @@ curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.
 
 **Docker インストールデモ**
 
-<video src="https://github.com/user-attachments/assets/a367a466-4678-46a9-b101-073a86388ede" controls width="100%"></video>
+<a href="https://asciinema.org/a/wer52CAbD3IAnpR5"><img src=".github/assets/install/install_docker.svg" alt="ErisPulse Docker インストールデモ" width="100%"></a>
 
 </td>
 <td align="center" width="50%">
 
-**pip インストールデモ**
+**uv tool インストールデモ**
 
-<video src="https://github.com/user-attachments/assets/a2df4009-dba6-411e-b79d-4454a168d063" controls width="100%"></video>
+<a href="https://asciinema.org/a/baydIQctPL4p7TX1"><img src=".github/assets/install/install_uv_tool.svg" alt="ErisPulse uv tool インストールデモ" width="100%"></a>
 
 </td>
 </tr>
@@ -166,15 +168,15 @@ docker pull erispulse/erispulse:latest
 ```
 
 <details>
-<summary>Docker Hub が利用できない場合</summary>
+<summary>Docker Hub が利用できない場合？</summary>
 
-Docker Hub にアクセスできない場合は、GitHub Container Registry を使用してください。
+Docker Hub にアクセスできない場合は、GitHub Container Registry を使用できます：
 
 ```bash
 docker pull ghcr.io/erispulse/erispulse:latest
 ```
 
-ghcr.io のイメージを使用する場合は、`docker-compose.yml` の image を変更する必要があります：
+ghcr.io のイメージを使用する場合、`docker-compose.yml` の image を変更する必要があります：
 ```yaml
 image: ghcr.io/erispulse/erispulse:latest
 ```
@@ -192,11 +194,11 @@ curl -O https://raw.githubusercontent.com/ErisPulse/ErisPulse/main/docker-compos
 ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 ```
 
-起動後、`http://<host>:8000/Dashboard` にアクセスし、設定したトークンでログインして Dashboard 管理パネルにアクセスしてください。
+起動後、`http://<host>:8000/Dashboard` にアクセスし、設定したトークンで Dashboard 管理パネルにログインします。
 
 > イメージには ErisPulse フレームワークと Dashboard 管理パネルが内蔵されており、`linux/amd64` および `linux/arm64` アーキテクチャをサポートしています。
 >
-> **永続化**：設定ファイルとインストールされたモジュール/アダプターはホストにマウントされたボリュームを通じて永続化され、コンテナの再起動後も失われません。フレームワーク自体の更新は Dashboard でホットアップデートが可能です。
+> **永続化**：設定ファイルとインストール済みのモジュール/アダプターは、ホストマシンにボリュームマウントされて永続化され、コンテナの再起動後も失われません。フレームワーク自体の更新は Dashboard でホットアップデートされます。
 
 </details>
 
@@ -205,13 +207,13 @@ ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 
 | 変数 | デフォルト値 | 説明 |
 |------|--------|------|
-| `ERISPULSE_DASHBOARD_TOKEN` | 空 | Dashboard のログイントークン（設定すると自動的に設定ファイルに書き込まれます） |
+| `ERISPULSE_DASHBOARD_TOKEN` | 空 | Dashboard のログイントークン（設定すると自動的に設定ファイルに書き込まれます）|
 | `ERISPULSE_PORT` | `8000` | Dashboard のポートマッピング |
 | `ERISPULSE_TAG` | `latest` | イメージタグ、`dev` に設定するとプレリリースイメージを使用します |
 | `CONTAINER_NAME` | `erispulse` | コンテナ名 |
 | `TZ` | `Asia/Shanghai` | コンテナのタイムゾーン |
 | `LANG` | `en_US.UTF-8` | システム言語、起動時のインターフェース言語を自動検出します |
-| `ERISPULSE_LANG` | 空 | 起動時のインターフェース言語を強制設定：`zh` / `zh_TW` / `en` / `ja` / `ru`（`LANG` を上書きします） |
+| `ERISPULSE_LANG` | 空 | 起動時のインターフェース言語を強制設定：`zh` / `zh_TW` / `en` / `ja` / `ru`（`LANG` を上書きします）|
 
 </details>
 
@@ -225,19 +227,19 @@ bash <(curl -sL https://get-1panel.erisdev.com/install.sh)
 
 ErisPulse は 1Panel のサードパーティアプリストアに登録されており、[okxlin/appstore](https://github.com/okxlin/appstore) サードパーティリポジトリを使用してインストールできます。
 
-### pip を使用したインストール
+### pip を使用してインストール
 
 ```bash
 pip install ErisPulse
 ```
 
-`epsdk` をグローバルなコマンドラインツールとして使用したい場合、仮想環境外で使用するには `uv tool install` を推奨します：
+`epsdk` をグローバルなコマンドラインツールとして使用したい場合、仮想環境にインストールせずに `uv tool install` を推奨します：
 
 ```bash
 uv tool install ErisPulse
 ```
 
-> 上記の一鍵インストールスクリプトを使用することもできます。環境を自動的に検出し、設定を誘導します（スクリプトメニューには「グローバル CLI インストール（uv tool）」も提供されています）。
+> 上記の一鍵インストールスクリプトを使用することもでき、環境を自動的に検出して設定を導きます（スクリプトメニューには「グローバル CLI インストール（uv tool）」の方法も提供されています）。
 
 ### プロジェクトの初期化
 
@@ -245,7 +247,7 @@ uv tool install ErisPulse
 # インタラクティブな初期化
 epsdk init
 
-# プロジェクト名を指定したクイック初期化
+# 快速初期化（プロジェクト名を指定）
 epsdk init -q -n my_bot
 ```
 
@@ -257,18 +259,18 @@ epsdk init -q -n my_bot
 <tr>
 <td width="50%" valign="top">
 
-**コマンドハンドラ**
+**コマンドハンドラー**
 
 ```python
 from ErisPulse import sdk
 from ErisPulse.Core.Event import command
 
-@command("hello", help="挨拶メッセージを送信します")
+@command("hello", help="挨拶メッセージを送信")
 async def hello_handler(event):
     user_name = event.get_user_nickname() or "友達"
     await event.reply(f"こんにちは、{user_name}！")
 
-@command("ping", help="ロボットがオンラインかどうかをテストします")
+@command("ping", help="ロボットがオンラインかどうかをテスト")
 async def ping_handler(event):
     await event.reply("Pong！ロボットは正常に動作しています。")
 
@@ -280,7 +282,7 @@ if __name__ == "__main__":
 </td>
 <td width="50%" valign="top">
 
-**動作の説明**
+**効果の説明**
 
 `/hello` を送信
 
@@ -294,7 +296,7 @@ if __name__ == "__main__":
 
 ---
 
-**起動方法**
+**実行方法**
 
 ```bash
 epsdk run main.py
@@ -306,7 +308,7 @@ epsdk run main.py --reload
 </tr>
 </table>
 
-詳細な説明については、以下を参照してください：
+詳細な説明は以下のドキュメントを参照してください：
 - [クイックスタートガイド](docs/ja/quick-start.md)
 - [入門ガイド](docs/ja/getting-started/)
 
@@ -424,30 +426,30 @@ async def register_handler(event):
 
 ## コアモジュール
 
-`sdk` のエントリーポイントで、すべてのコア機能を統合します：
+`sdk` のエントリーポイントで、すべてのコア機能をつなぎます。
 
 ```mermaid
 graph LR
-    SDK["sdk 統一エントリーポイント"] --> Event & Adapter & Module & Router & Storage
-    SDK --> Config & Lifecycle & Logger & HttpClient
+    SDK["sdk 統一エントリーポイント"]
+    SDK --> Ext["イベントと拡張機能<br/>Event · Adapter · Module · SendDSL"]
+    SDK --> Infra["インフラストラクチャ<br/>Router · Storage · Config"]
+    SDK --> Runtime["実行時<br/>Lifecycle · Logger · HttpClient"]
 ```
 
 | モジュール | 説明 |
 |------|------|
-| **Event** | イベントシステムで、command / message / notice / request / meta の 5 種類のイベントと Conversation 多段対話機能を提供します |
-| **Adapter** | アダプタ管理、BaseAdapter 基底クラスでイベントの変換と SendDSL 送信を統一し、QQ / Telegram / Kook / 雲湖 / 微信公式アカウントなど 15+ のプラットフォームをサポートします |
-| **Module** | モジュール管理、BaseModule 基底クラスと依存関係の宣言、トポロジカルソートによるロード |
-| **SendDSL** | 鏈式送信、@/返信/再試行/タイムアウト/一括送信などの複雑なロジックを 1 行で完了します |
+| **Event** | イベントシステム。command / message / notice / request / meta の 5 種類のイベントと、Conversation 多段対話機能を提供します。|
+| **Adapter** | アダプタ管理。BaseAdapter 基底クラスでイベントの変換と SendDSL 送信を統一。QQ / Telegram / Kook / 云湖 / 微信公众号 等 15 以上のプラットフォームに対応します。|
+| **Module** | モジュール管理。BaseModule 基底クラス + 依存関係の宣言とトポロジカルソートによるロード。|
+| **SendDSL** | 鏈式送信。@/返信/再試行/タイムアウト/一括送信などの複雑なロジックを 1 行で実行できます。|
 | **Router** | HTTP/WebSocket ルーティングシステム（FastAPI + Uvicorn）|
-| **Storage** | SQLite をベースとしたキー値ストアと一般的な SQL 鏈式クエリ |
-| **Config** | TOML による設定管理 |
+| **Storage** | SQLite を基盤としたキーバリューストレージ + 一般的な SQL 鏈式クエリ |
+| **Config** | TOML 形式の設定管理 |
 | **Lifecycle** | ライフサイクルイベントフック（core.init / adapter.* / module.*）|
-| **Logger** | モジュール化されたロギングシステムで、サブロガーをサポートします |
-| **HttpClient** | 統一された HTTP/WS クライアント（aiohttp をベース）、内部的にリトライと ErisPulse 異常体系を備えています |
+| **Logger** | モジュール化されたログシステム。サブロガーもサポートします。|
+| **HttpClient** | 統一された HTTP/WS クライアント（aiohttp を基盤）。再試行機能と ErisPulse 例外体系を内蔵しています。|
 
-詳細な設計内容（初期化プロセス、ライフサイクルイベント、モジュールのロード戦略）は、[アーキテクチャ概要](docs/ja/architecture.md)をご覧ください。
-
----
+初期化プロセス、ライフサイクルイベント、モジュールロード戦略などの詳細な設計については、[アーキテクチャ概要](docs/ja/architecture.md)をご覧ください。
 
 ## スコープ（Scope）—— 3次元の権限制御面
 
