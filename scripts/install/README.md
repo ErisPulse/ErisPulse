@@ -27,21 +27,46 @@
 
 ## 快速开始
 
-### Windows
-
-打开 PowerShell，执行以下命令：
+Windows (PowerShell):
 
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
-### macOS / Linux
-
-打开终端，执行以下命令：
+macOS / Linux:
 
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
+
+两个平台使用同一个脚本地址。在 Windows 的 Git Bash / MSYS2 / Cygwin 中执行 bash 命令时，脚本会自动转交 PowerShell 安装流程；WSL 按 Linux 流程安装到发行版内。
+
+## 脚本文件与分发
+
+| 文件 | 说明 |
+|------|------|
+| `install.sh` | bash 实现（macOS / Linux / WSL） |
+| `install.ps1` | PowerShell 实现（Windows） |
+| `install` | 由上面两个文件拼装生成，可被 bash 与 PowerShell 同时解析 |
+
+`install` 不手工编辑：修改任一源脚本后重新生成。
+
+```bash
+python -m scripts.tools gen install-polyglot       # 重新生成 scripts/install/install
+python -m scripts.tools check install-polyglot     # 校验产物与源脚本一致（CI 执行）
+```
+
+拼装后的前两行是 shebang 与 `set "EP\"<#"`：bash 把后者解析为 `set 'EP"<#'`，PowerShell 把它解析为 `set "EP\"` 之后的块注释起点，bash 段以 `exit $?` 收尾、单独成行的 `#>` 结束块注释。因此 `install.sh` 中不得出现 `<#` 或 `#>`，生成器检出即报错。
+
+分发地址由 Cloudflare Worker `workers/get-erispulse` 提供，默认从 `Develop/v2` 分支读取文件。Worker 的 `INSTALL_BRANCH` 变量可单独指定 `install` 的来源分支（未设置时同 `GITHUB_BRANCH`），用于新脚本合入开发分支前先行发布验证。
+
+| 地址 | 内容 |
+|------|------|
+| `https://get.erisdev.com/install` | 单文件脚本 |
+| `https://get.erisdev.com/install.sh` | bash 实现 |
+| `https://get.erisdev.com/install.ps1` | PowerShell 实现 |
+
+新增分发地址需同步 `workers/get-erispulse/wrangler.toml` 的 `routes` 与 `src/index.ts` 的 `SCRIPT_MAP`，并重新部署 Worker。
 
 ## 使用说明
 

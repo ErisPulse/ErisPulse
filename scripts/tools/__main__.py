@@ -20,9 +20,10 @@ USAGE = """\
 
 组:
   check         工程棘轮检查（import-layers / import-cycles / bare-params /
-                silent-except / i18n-locales / docs-links / translation /
-                release-check）
-  gen           文档生成器（api-docs / ai-prompts / docs-index / skills / type-stubs）
+                silent-except / i18n-locales / docs-links / install-polyglot /
+                translation / release-check）
+  gen           生成器（api-docs / ai-prompts / docs-index / install-polyglot /
+                skills / type-stubs）
   translate     文档翻译器（透传 translate.py 全部参数，--help 查看详情）
   auto-translate 自动循环翻译（检测→翻译→验证→循环直到完成）
 

@@ -420,6 +420,33 @@ jobs:
       - name: Check docs internal links
         run: python -m scripts.tools check docs-links
 
+  install-polyglot:
+    # 一键安装单文件（bash + PowerShell 同一文件）：产物与源脚本逐字节一致、
+    # bash 段语法合法、PowerShell 能解析全文
+    name: Installer Polyglot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check generated file matches sources
+        run: python -m scripts.tools check install-polyglot
+
+      - name: Bash syntax
+        run: bash -n scripts/install/install.sh
+
+      - name: PowerShell parse
+        shell: pwsh
+        run: |
+          $tokens = $null; $errors = $null
+          $source = Get-Content -Raw -Encoding UTF8 scripts/install/install
+          [void][System.Management.Automation.Language.Parser]::ParseInput($source, [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+
   benchmark-report:
     # 性能基准报告（warning-only）：8 套件快速档跑通并落 artifact，
     # 供人工对比历史基线；数字随 runner 浮动，不做门禁判定

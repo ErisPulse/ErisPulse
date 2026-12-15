@@ -83,7 +83,7 @@ uv tool upgrade ErisPulse
 > `epsdk install` 将组件安装进项目环境、`epsdk run` 使用项目环境运行机器人，
 > 框架本体仍由工具环境提供，两边互不干扰。
 >
-> 一键安装脚本（`get.erisdev.com/install.sh` / `install.ps1`）的菜单中
+> 一键安装脚本（`get.erisdev.com/install`，bash 与 PowerShell 共用同一地址）的菜单中
 > 同样提供「全局 CLI 安装（uv tool）」方式，会自动安装 uv 并引导完成。
 
 ## 项目初始化与模块安装

@@ -71,13 +71,16 @@ uv tool install ErisPulse
 
 Windows (PowerShell):
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
 macOS / Linux:
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
+
+> [!NOTE]
+> macOS 自带的 bash 为 3.2，需先执行 `brew install bash`。
 
 脚本会引导您完成：
 
