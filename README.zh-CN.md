@@ -436,8 +436,10 @@ async def register_handler(event):
 
 ```mermaid
 graph LR
-    SDK["sdk 统一入口"] --> Event & Adapter & Module & Router & Storage
-    SDK --> Config & Lifecycle & Logger & HttpClient
+    SDK["sdk 统一入口"]
+    SDK --> Ext["事件与扩展<br/>Event · Adapter · Module · SendDSL"]
+    SDK --> Infra["基础设施<br/>Router · Storage · Config"]
+    SDK --> Runtime["运行时<br/>Lifecycle · Logger · HttpClient"]
 ```
 
 | 模块 | 说明 |
