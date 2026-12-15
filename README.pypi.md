@@ -94,14 +94,16 @@ The installer detects Docker / Python / uv and guides you through the most suita
 Windows (PowerShell):
 
 ```powershell
-irm https://get.erisdev.com/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File install.ps1
+irm https://get.erisdev.com/install | iex
 ```
 
 macOS / Linux:
 
 ```bash
-curl -fsSL https://get.erisdev.com/install.sh -o install.sh && chmod +x install.sh && ./install.sh
+curl -fsSL https://get.erisdev.com/install | bash
 ```
+
+> macOS ships with bash 3.2; run `brew install bash` first.
 
 ## Quick Start
 
