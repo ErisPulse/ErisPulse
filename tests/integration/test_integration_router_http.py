@@ -246,3 +246,101 @@ class TestTupleResponseConvention:
         resp = client.get("/tuple_mod/f")
         assert resp.status_code == 418
         assert resp.json() == {"msg": "teapot"}
+
+    def test_tuple_str_body_plain_text_with_status_headers(self, router_mgr):
+        """str body → PlainTextResponse，保留状态码与响应头"""
+        async def handler():
+            return "纯文本", 201, {"X-Custom": "yes"}
+
+        router_mgr.register_http_route("tuple_mod", "/str", handler, methods=["GET"])
+        client = TestClient(router_mgr.app)
+        resp = client.get("/tuple_mod/str")
+        assert resp.status_code == 201
+        assert resp.headers["x-custom"] == "yes"
+        assert resp.headers["content-type"].startswith("text/plain")
+        assert resp.text == "纯文本"
+
+    def test_tuple_str_body_sync(self, router_mgr):
+        """同步 handler 的 str body 同样走 PlainTextResponse"""
+        def handler():
+            return "sync text", 202
+
+        router_mgr.register_http_route("tuple_mod", "/str-sync", handler, methods=["GET"])
+        client = TestClient(router_mgr.app)
+        resp = client.get("/tuple_mod/str-sync")
+        assert resp.status_code == 202
+        assert resp.headers["content-type"].startswith("text/plain")
+        assert resp.text == "sync text"
+
+    def test_tuple_bytes_body_with_status_headers(self, router_mgr):
+        """bytes / bytearray body → Response 原始字节，保留状态码与响应头"""
+        async def handler():
+            return b"\x00\x01raw", 206, {"X-Custom": "bytes"}
+
+        async def bytearray_handler():
+            return bytearray(b"ba"), 207, {"X-Custom": "bytearray"}
+
+        router_mgr.register_http_route("tuple_mod", "/bytes", handler, methods=["GET"])
+        router_mgr.register_http_route(
+            "tuple_mod", "/bytearray", bytearray_handler, methods=["GET"]
+        )
+        client = TestClient(router_mgr.app)
+
+        resp = client.get("/tuple_mod/bytes")
+        assert resp.status_code == 206
+        assert resp.headers["x-custom"] == "bytes"
+        assert resp.headers["content-type"] == "application/octet-stream"
+        assert resp.content == b"\x00\x01raw"
+
+        resp_ba = client.get("/tuple_mod/bytearray")
+        assert resp_ba.status_code == 207
+        assert resp_ba.headers["x-custom"] == "bytearray"
+        assert resp_ba.content == b"ba"
+
+    def test_tuple_dict_body_keeps_status_headers_json(self, router_mgr):
+        """dict body 保持 JSONResponse，保留状态码与响应头"""
+        async def handler():
+            return {"ok": True}, 203, {"X-Custom": "json"}
+
+        router_mgr.register_http_route("tuple_mod", "/dict", handler, methods=["GET"])
+        client = TestClient(router_mgr.app)
+        resp = client.get("/tuple_mod/dict")
+        assert resp.status_code == 203
+        assert resp.headers["x-custom"] == "json"
+        assert resp.headers["content-type"].startswith("application/json")
+        assert resp.json() == {"ok": True}
+
+    def test_respond_always_json(self, router_mgr):
+        """respond() 保持 JSON 语义；非 dict body 不被改为文本响应"""
+        from ErisPulse import respond
+
+        async def list_handler():
+            return respond([1, 2])
+
+        async def str_handler():
+            return respond("ok")
+
+        router_mgr.register_http_route("tuple_mod", "/resp-list", list_handler, methods=["GET"])
+        router_mgr.register_http_route("tuple_mod", "/resp-str", str_handler, methods=["GET"])
+        client = TestClient(router_mgr.app)
+
+        resp_list = client.get("/tuple_mod/resp-list")
+        assert resp_list.headers["content-type"].startswith("application/json")
+        assert resp_list.json() == [1, 2]
+
+        resp_str = client.get("/tuple_mod/resp-str")
+        assert resp_str.headers["content-type"].startswith("application/json")
+        assert resp_str.json() == "ok"
+
+    def test_respond_message_merges_only_into_dict_body(self, router_mgr):
+        """respond() 的 message 仅合并进 dict body，非 dict 构造 {"message": ...}"""
+        from ErisPulse import respond
+
+        async def handler():
+            return respond(["a"], status_code=202, message="accepted")
+
+        router_mgr.register_http_route("tuple_mod", "/resp-msg", handler, methods=["GET"])
+        client = TestClient(router_mgr.app)
+        resp = client.get("/tuple_mod/resp-msg")
+        assert resp.status_code == 202
+        assert resp.json() == {"message": "accepted"}

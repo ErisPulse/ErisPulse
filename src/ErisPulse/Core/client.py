@@ -63,7 +63,8 @@ class HttpResponse(BaseHttpResponse):
     自动读取并缓存响应体，避免重复读取。
 
     {!--< tips >!--}
-    通过 .raw 属性可访问底层原生响应对象
+    标准面为 ``content`` / ``read()`` / ``text()`` / ``json()`` 与状态头属性；
+    通过 .raw 属性可访问底层原生响应对象（逃生舱，非稳定契约）
     {!--< /tips >!--}
 
     :example:
@@ -129,6 +130,17 @@ class HttpResponse(BaseHttpResponse):
         return self._response.charset
 
     @property
+    def content(self) -> bytes:
+        """
+        响应体原始字节
+
+        响应经 ``client.request`` 返回时已预读并缓存；尚未读取时为空字节串。
+
+        :return: bytes 响应体原始字节
+        """
+        return self._body if self._body is not None else b""
+
+    @property
     def url(self) -> URL:
         """
         响应 URL (可能因重定向而与请求 URL 不同)
@@ -140,7 +152,7 @@ class HttpResponse(BaseHttpResponse):
     @property
     def raw(self) -> Any:
         """
-        底层框架原生 Response 对象
+        底层框架原生 Response 对象（逃生舱，非稳定契约）
 
         :return: object 原生响应实例 (当前为 aiohttp.ClientResponse)
         """

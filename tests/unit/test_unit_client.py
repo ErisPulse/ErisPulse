@@ -145,6 +145,20 @@ class TestHttpResponse:
         await resp.json(object_hook=lambda d: {k.upper(): v for k, v in d.items()})
         assert raw.read.call_count == 1
 
+    def test_content_empty_before_read(self):
+        raw = self._make_raw_response()
+        resp = HttpResponse(raw)
+        assert resp.content == b""
+
+    @pytest.mark.asyncio
+    async def test_content_returns_cached_bytes(self):
+        raw = self._make_raw_response()
+        raw.read = AsyncMock(return_value=b"\x00\x01raw")
+        resp = HttpResponse(raw)
+        assert await resp.read() == b"\x00\x01raw"
+        assert resp.content == b"\x00\x01raw"
+        assert raw.read.call_count == 1
+
     @pytest.mark.asyncio
     async def test_async_context_manager(self):
         raw = self._make_raw_response()

@@ -78,7 +78,7 @@
 > 开发版
 
 **版本摘要**
-命令 ACL 的用户标识条目接入统一匹配语法：`allow` / `deny` 可用 glob 或 `re:` 正则，与命令名同口径；纯字面条目保持整串精确匹配。
+命令 ACL 的用户标识条目接入统一匹配语法：`allow` / `deny` 可用 glob 或 `re:` 正则，与命令名同口径；纯字面条目保持整串精确匹配。HTTP 响应层收口：`ErisPulse` 重导出常用 HTTP 响应类并支持元组返回文本/字节，`HttpResponse` 新增 `content` 字节属性。
 
 **升级建议**
 - dev 版，建议开发环境先行验证
@@ -86,6 +86,13 @@
 
 **注意事项**
 - 条目匹配大小写不敏感（与命令名 ACL 一致）；deny 优先与 `acl_default_allow` 语义不变
+- 路由元组返回的 `str` body 由 JSON 改为 `text/plain`，`bytes` / `bytearray` 返回原始字节；`respond()` 仍始终返回 JSON
+
+### 新增
+
+- @wsu2059q
+  - `路由` 响应层收口：`ErisPulse` 根命名空间（及 `ErisPulse.Core`）重导出 `JSONResponse` / `HTMLResponse` / `PlainTextResponse` / `RedirectResponse` / `FileResponse` / `StreamingResponse`，元组返回约定按响应体类型落型（`str` 文本、`bytes` / `bytearray` 原始字节、`dict` / `list` JSON，状态码与响应头保留）
+  - `客户端` `HttpResponse` 新增 `content` 字节属性；路由与客户端文档响应示例改走 ErisPulse 导出与标准面，`raw` 标注为逃生舱
 
 ### 修复
 

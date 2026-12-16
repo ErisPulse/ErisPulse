@@ -90,7 +90,15 @@ async def delete_data(request):
 
 #### 响应返回约定（2.10+）
 
-处理器返回值支持**元组约定**（推荐写法，明确控制状态码），dict/str/Response 照旧：
+处理器返回值支持**元组约定**（推荐写法，明确控制状态码），按响应体类型落响应类：
+
+| 元组 body 类型 | 响应类 | Content-Type |
+|----------------|--------|--------------|
+| `str` | `PlainTextResponse` | `text/plain` |
+| `bytes` / `bytearray` | `Response` | `application/octet-stream`（可在 headers 覆盖） |
+| `dict` / `list` 等 | `JSONResponse` | `application/json` |
+
+元组形式为 `(body, status_code)` / `(body, status_code, headers)`，状态码与响应头均保留；裸返回 dict/str/Response 的行为不变。
 
 ```python
 @router.post("/login")
@@ -101,13 +109,53 @@ async def login(request):
     # (body, status_code, headers) 还可带响应头
     return {"user_id": 1}, 200, {"X-Request-Cost": "12ms"}
 
-# 或使用 respond() 帮助函数（message 自动合并进响应体）
+@router.get("/plain")
+async def plain():
+    # str body → PlainTextResponse (text/plain)
+    return "纯文本", 200
+
+# 或使用 respond() 帮助函数（始终返回 JSON；message 仅合并进 dict body）
 from ErisPulse import respond
 
 @router.get("/me")
 async def me():
     return respond({"user_id": 1}, status_code=200, message="ok")
 ```
+
+需要显式控制响应类型时，使用 ErisPulse 重导出的响应类（惰性加载，模块勿直接导入 fastapi）：
+
+```python
+from ErisPulse import (
+    HTMLResponse,
+    JSONResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    FileResponse,
+    StreamingResponse,
+)
+
+@router.get("/page")
+async def page():
+    return HTMLResponse("<h1>Hello</h1>")
+
+@router.get("/text")
+async def text():
+    return PlainTextResponse("直接文本", status_code=200)
+
+@router.get("/old")
+async def old():
+    return RedirectResponse("/new", status_code=302)
+
+@router.get("/stream")
+async def stream():
+    async def gen():
+        yield "chunk1"
+        yield "chunk2"
+    return StreamingResponse(gen(), media_type="text/plain")
+```
+
+> [!NOTE]
+> 原生 `fastapi.*`（如 `fastapi.responses.HTMLResponse`、`fastapi.Request`、`fastapi.WebSocket`）仍可直接返回 / 标注并透传兼容；模块代码推荐使用 ErisPulse 导出的抽象类型与响应类。
 
 路径 / 查询参数直接用 FastAPI 原生注解即可（`item_id: int`、`page: int = 1`），
 中间件见[路由中间件](#路由中间件)一节。
@@ -152,7 +200,7 @@ async def secure_ws_handler(ws):
         await ws.send_text(f"Echo: {data}")
 ```
 
-> **注意**：WebSocket 处理器和认证处理器也支持自动注入。无需参数注解即可获得 `WebSocketConnection`。标注 `fastapi.WebSocket` 也可传入原生对象，但推荐使用抽象类型。
+> **注意**：WebSocket 处理器和认证处理器也支持自动注入。无需参数注解即可获得 `WebSocketConnection`。标注 `fastapi.WebSocket` 也可传入原生对象（透传兼容），但推荐使用抽象类型。
 
 ### 连接自动登记（连接池，2.10+）
 

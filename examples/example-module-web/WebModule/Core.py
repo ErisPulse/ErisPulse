@@ -8,6 +8,7 @@ from ErisPulse import (
     BaseModule,
     Event,
     ModuleMeta,
+    PlainTextResponse,
     WebSocketConnection,
     command,
     router,
@@ -78,6 +79,11 @@ class Main(BaseModule):
                 "method": request.method,
             }
 
+        @router.http("/text", methods=["GET"])
+        async def plain_text():
+            # 响应类从 ErisPulse 根导入，无需直接依赖 fastapi
+            return PlainTextResponse("plain text from WebModule")
+
         # 中间件：glob 路径匹配；令牌走环境变量，勿在代码中硬编码
         @router.middleware("/webmodule/*")
         async def token_middleware(request, call_next):
@@ -116,7 +122,7 @@ class Main(BaseModule):
         async def webhelp_command(event: Event):
             base = "/webmodule"
             await event.reply(
-                f"HTTP: GET {base}/hello?name=xx | POST {base}/echo\n"
+                f"HTTP: GET {base}/hello?name=xx | POST {base}/echo | GET {base}/text\n"
                 f"WS: {base}/ws/echo\n"
                 f"直连（逃生舱）: GET {base}/direct"
             )

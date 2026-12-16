@@ -84,11 +84,13 @@ def _to_http_response(result: Any) -> Any:
     HTTP handler 返回值的元组约定后处理
 
     ``(body, status_code)`` / ``(body, status_code, headers)`` 形式的元组
-    转为对应状态码的 JSONResponse；其余返回值原样透传（dict/str/Response
+    按 body 类型落响应类：``str`` → ``PlainTextResponse``，
+    ``bytes`` / ``bytearray`` → ``Response``，其余（dict / list 等）→
+    ``JSONResponse``，状态码与响应头保留；其余返回值原样透传（dict/str/Response
     由 FastAPI 原生机制处理）。
 
     :param result: Any handler 原始返回值
-    :return: Any JSONResponse（元组约定命中时）或原样透传的返回值
+    :return: Any 响应实例（元组约定命中时）或原样透传的返回值
     """
     if (
         isinstance(result, tuple)
@@ -96,12 +98,32 @@ def _to_http_response(result: Any) -> Any:
         and isinstance(result[1], int)
         and not isinstance(result[1], bool)
     ):
+        body = result[0]
+        status_code = result[1]
+        headers = result[2] if len(result) == 3 else None
+        if isinstance(body, (bytes, bytearray)):
+            from fastapi import Response
+
+            return Response(
+                content=bytes(body),
+                status_code=status_code,
+                headers=headers,
+                media_type="application/octet-stream",
+            )
+        if isinstance(body, str):
+            from fastapi.responses import PlainTextResponse
+
+            return PlainTextResponse(
+                content=body,
+                status_code=status_code,
+                headers=headers,
+            )
         from fastapi.responses import JSONResponse
 
         return JSONResponse(
-            content=result[0],
-            status_code=result[1],
-            headers=result[2] if len(result) == 3 else None,
+            content=body,
+            status_code=status_code,
+            headers=headers,
         )
     return result
 
@@ -554,8 +576,9 @@ class RouterManager:
         - 其他类型 / 非请求参数名 → 不注入
 
         返回值支持元组约定：``(body, status_code)`` / ``(body, status_code,
-        headers)`` 自动转为对应状态码的 JSONResponse（详见 ``respond``）；
-        dict/str/Response 照旧由 FastAPI 原生机制处理。
+        headers)`` 按 body 类型落响应类（str → PlainTextResponse、bytes → Response、
+        其余 → JSONResponse，详见 ``respond``）；dict/str/Response
+        照旧由 FastAPI 原生机制处理。
 
         :param handler: Callable 用户 HTTP 处理函数
         :return: Callable FastAPI 兼容的端点函数

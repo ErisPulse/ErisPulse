@@ -70,7 +70,7 @@ ws2 = await client.ws_connect("wss://example.com/ws2", owner="MyAdapter")
 
 ## HttpResponse
 
-所有请求方法返回 `HttpResponse` 对象：
+所有请求方法返回 `HttpResponse` 对象。标准面为状态/头属性与 `content` / `read()` / `text()` / `json()`：
 
 ```python
 from ErisPulse.Core import client
@@ -81,15 +81,19 @@ resp.status       # int - HTTP 状态码 (如 200, 404)
 resp.reason       # str | None - 状态描述 (如 "OK")
 resp.headers      # 响应头 (大小写不敏感)
 resp.content_type # str | None - Content-Type
+resp.charset      # str | None - 字符编码
 resp.url          # 最终 URL (可能因重定向变化)
-resp.raw          # 底层原生响应对象 (当前为 aiohttp.ClientResponse)
+resp.content      # bytes - 响应体原始字节（请求返回时已预读缓存）
 
-# 读取响应体
+# 读取响应体（标准面）
 body = await resp.read()       # bytes
 text = await resp.text()       # str
 data = await resp.json()       # 解析 JSON
 text = await resp.text("gbk")  # 指定编码
 ```
+
+> [!WARNING]
+> **逃生舱：`resp.raw`**：返回当前底层实现（`aiohttp.ClientResponse`）的原生对象，不属于稳定契约——框架日后更换底层 HTTP 库时依赖它的代码会遇到破坏性变更。业务代码以 `content` / `read()` / `text()` / `json()` 与状态头属性为标准面，仅在抽象层表达不了时使用 `raw`，并把依赖收敛到单点。
 
 ## 请求方法
 
@@ -362,7 +366,7 @@ async for msg in ws.iter_messages():
 | `url` | `URL` | 连接 URL |
 | `headers` | `Headers` | 响应头 |
 | `closed` | `bool` | 连接是否已关闭 |
-| `raw` | `object` | 底层原生对象 (aiohttp.ClientWebSocketResponse) |
+| `raw` | `object` | 底层原生对象 (aiohttp.ClientWebSocketResponse)，逃生舱，非稳定契约 |
 
 ### 生命周期钩子
 

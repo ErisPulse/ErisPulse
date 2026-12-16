@@ -26,6 +26,38 @@ def test_root_import_new_api():
     )
 
 
+def test_root_import_http_response_classes():
+    """HTTP 响应类根可达，且与 fastapi.responses / Core 为同一对象"""
+    from fastapi import responses as fastapi_responses
+
+    from ErisPulse import (
+        FileResponse,
+        HTMLResponse,
+        JSONResponse,
+        PlainTextResponse,
+        RedirectResponse,
+        StreamingResponse,
+    )
+    from ErisPulse.Core import FileResponse as CoreFileResponse
+    from ErisPulse.Core import HTMLResponse as CoreHTMLResponse
+    from ErisPulse.Core import JSONResponse as CoreJSONResponse
+    from ErisPulse.Core import PlainTextResponse as CorePlainTextResponse
+    from ErisPulse.Core import RedirectResponse as CoreRedirectResponse
+    from ErisPulse.Core import StreamingResponse as CoreStreamingResponse
+
+    pairs = [
+        (JSONResponse, CoreJSONResponse, fastapi_responses.JSONResponse),
+        (HTMLResponse, CoreHTMLResponse, fastapi_responses.HTMLResponse),
+        (PlainTextResponse, CorePlainTextResponse, fastapi_responses.PlainTextResponse),
+        (RedirectResponse, CoreRedirectResponse, fastapi_responses.RedirectResponse),
+        (FileResponse, CoreFileResponse, fastapi_responses.FileResponse),
+        (StreamingResponse, CoreStreamingResponse, fastapi_responses.StreamingResponse),
+    ]
+    for root_cls, core_cls, fastapi_cls in pairs:
+        assert root_cls is core_cls is fastapi_cls
+        assert root_cls.__name__ in ErisPulse.__all__
+
+
 def test_root_and_deep_path_same_object():
     """根导入与深路径是同一对象（深路径永久兼容）"""
     assert ErisPulse.connections is ErisPulse.Core.connections

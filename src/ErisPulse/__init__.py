@@ -105,6 +105,7 @@ from .Core.Bases import (
     BaseHttpClient,
     BaseHttpResponse,
 )
+from .Core.Bases import responses as _http_responses
 
 # ==================== 错误族 ====================
 from .Core import (
@@ -225,7 +226,7 @@ __author__ = "ErisPulse"
 
 def __getattr__(name: str):
     """
-    惰性解析 ``__version__``（首次访问时经包元数据读取）
+    惰性解析 ``__version__`` 与 HTTP 响应类（首次访问时加载）
 
     :param name: 属性名
     :return: 属性值
@@ -233,7 +234,8 @@ def __getattr__(name: str):
 
     {!--< internal-use >!--}
     避免在 ``import ErisPulse`` 时为读取版本号而加载 importlib.metadata
-    及其依赖链（email/zipfile/asyncio 等，冷启动约数十毫秒）
+    及其依赖链（email/zipfile/asyncio 等，冷启动约数十毫秒）；HTTP 响应类
+    同理推迟到首次访问时再导入 fastapi.responses。
     {!--< /internal-use >!--}
     """
     if name == "__version__":
@@ -245,6 +247,10 @@ def __getattr__(name: str):
         except importlib.metadata.PackageNotFoundError:
             __version__ = "UnknownVersion"
         return __version__
+    if name in _http_responses._HTTP_RESPONSE_NAMES:
+        value = getattr(_http_responses, name)
+        globals()[name] = value
+        return value
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -326,6 +332,13 @@ __all__ = [
     "WebSocketConnectionBase",
     "WebSocketDisconnect",
     "respond",
+    # HTTP 响应类（惰性解析）
+    "FileResponse",
+    "HTMLResponse",
+    "JSONResponse",
+    "PlainTextResponse",
+    "RedirectResponse",
+    "StreamingResponse",
     # 基类与 DSL
     "ApiDSL",
     "BaseAdapter",

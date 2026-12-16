@@ -29,7 +29,9 @@ class BaseHttpResponse:
     定义统一的响应访问接口，具体实现由 Core.client.HttpResponse 提供。
 
     {!--< tips >!--}
-    通过 .raw 属性可访问底层原生响应对象
+    1. 标准面：``status`` / ``headers`` / ``content_type`` / ``charset`` / ``url`` /
+       ``content``（bytes）与 ``read()`` / ``text()`` / ``json()``
+    2. 通过 .raw 属性可访问底层原生响应对象（逃生舱，非稳定契约）
     {!--< /tips >!--}
 
     :example:
@@ -75,6 +77,15 @@ class BaseHttpResponse:
         raise NotImplementedError
 
     @property
+    def content(self) -> bytes:
+        """
+        响应体原始字节
+
+        :return: bytes 响应体内容
+        """
+        raise NotImplementedError
+
+    @property
     def url(self) -> Any:
         """
         响应 URL (可能因重定向而与请求 URL 不同)
@@ -86,7 +97,7 @@ class BaseHttpResponse:
     @property
     def raw(self) -> Any:
         """
-        底层框架原生 Response 对象
+        底层框架原生 Response 对象（逃生舱，非稳定契约）
 
         :return: object 原生响应实例
         """

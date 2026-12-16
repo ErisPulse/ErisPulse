@@ -69,6 +69,7 @@ from .Bases import (
     WebSocketError,
 )
 from .Bases import BaseClient, BaseHttpResponse, BaseClientWebSocket
+from .Bases import responses as _http_responses
 from .Bases.client import BaseHttpClient  # 向后兼容别名
 from .Bases.router import SseEmitter, respond
 from .client import Client, HttpResponse, ClientWebSocket
@@ -243,4 +244,24 @@ __all__ = [
   # 按账户组织的连接型适配器半成品基类
     "AccountHandle",  # AccountAdapter 钩子收到的账户句柄
     "WebhookAdapter",  # 回调型适配器半成品基类
+    # HTTP 响应类（惰性解析）
+    "FileResponse",
+    "HTMLResponse",
+    "JSONResponse",
+    "PlainTextResponse",
+    "RedirectResponse",
+    "StreamingResponse",
 ]
+
+
+def __getattr__(name: str):
+    """
+    惰性解析 HTTP 响应类
+
+    :param name: str 属性名
+    :return: Any fastapi.responses 中对应响应类
+    :raises AttributeError: 未知属性时抛出
+    """
+    if name in _http_responses._HTTP_RESPONSE_NAMES:
+        return getattr(_http_responses, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -696,8 +696,9 @@ def respond(
 
     与"元组返回约定"配套的帮助函数：handler 直接返回 ``respond(...)``
     或返回 ``(body, status_code)`` 元组均可在 FastAPI 层得到正确响应。
-    ``message`` 会合并进响应体：data 为 dict 时浅拷贝后写入 ``message`` 键，
-    其余情况构造 ``{"message": ...}``。
+    ``respond`` 始终返回 JSON 响应；``message`` 仅合并进 dict body：data 为
+    dict 时浅拷贝后写入 ``message`` 键，其余情况构造 ``{"message": ...}``。
+    需要文本 / 字节响应时使用 ``PlainTextResponse`` 或元组约定。
 
     :param data: Any 响应体数据（dict 原样作为响应体；None 且无 message 时为空对象）
     :param status_code: int HTTP 状态码 (默认: 200)
