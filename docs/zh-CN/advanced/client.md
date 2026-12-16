@@ -4,7 +4,7 @@
 > **什么时候需要读这篇**：需要出站 HTTP / WebSocket 请求时。不需要则跳过，不影响其它功能的使用。
 
 
-ErisPulse 提供了统一的网络客户端，聚合了 HTTP 请求、WebSocket 连接和连接池管理。模块和适配器**必须优先使用**此客户端，而非自行导入 `aiohttp` / `httpx` / `requests` 等第三方库。
+ErisPulse 提供了统一的网络客户端，聚合了 HTTP 请求、WebSocket 连接和连接池管理。客户端公共访问面为 ErisPulse 自有抽象类型（后端无关），模块和适配器**必须优先使用**此客户端，而非自行导入第三方 HTTP 库；当前内部实现基于 aiohttp，底层对象仅通过 `raw` 逃生舱暴露。
 
 ## 概述
 
@@ -16,8 +16,8 @@ ErisPulse 提供了统一的网络客户端，聚合了 HTTP 请求、WebSocket 
 - **生命周期集成**：每次请求触发 `client.request` 生命周期事件，WS 连接触发 `client.ws.connect` 事件
 - **重试支持**：可配置自动重试次数和间隔
 - **超时控制**：独立的连接超时和请求超时
-- **连接池复用**：基于 aiohttp.ClientSession 的连接池管理
-- **异常体系**：aiohttp 异常自动转换为 ErisPulse 异常 (ClientError 体系)
+- **连接池复用**：内置 HTTP 会话连接池管理（当前实现基于 aiohttp）
+- **异常体系**：底层请求库异常自动转换为 ErisPulse 异常 (`ClientError` 体系)
 
 ## 快速开始
 
@@ -70,7 +70,7 @@ ws2 = await client.ws_connect("wss://example.com/ws2", owner="MyAdapter")
 
 ## HttpResponse
 
-所有请求方法返回 `HttpResponse` 对象：
+所有请求方法返回 `HttpResponse` 对象，公共访问面均为 ErisPulse 自有类型：
 
 ```python
 from ErisPulse.Core import client
@@ -79,17 +79,24 @@ resp = await client.get("https://httpbin.org/get")
 
 resp.status       # int - HTTP 状态码 (如 200, 404)
 resp.reason       # str | None - 状态描述 (如 "OK")
-resp.headers      # 响应头 (大小写不敏感)
+resp.headers      # HttpHeaders - 只读、大小写不敏感的响应头映射
+resp.content      # bytes - 响应体原始字节（已预读缓存）
 resp.content_type # str | None - Content-Type
-resp.url          # 最终 URL (可能因重定向变化)
-resp.raw          # 底层原生响应对象 (当前为 aiohttp.ClientResponse)
+resp.charset      # str | None - 字符编码
+resp.url          # str - 最终 URL (可能因重定向变化)
+resp.raw          # 底层原生响应对象（逃生舱，非稳定契约）
 
-# 读取响应体
+# 标准读取面
 body = await resp.read()       # bytes
 text = await resp.text()       # str
 data = await resp.json()       # 解析 JSON
 text = await resp.text("gbk")  # 指定编码
 ```
+
+**标准面与逃生舱**：
+
+- **标准面**：`status` / `reason` / `headers` / `content` / `content_type` / `charset` / `url` 与 `read()` / `text()` / `json()`。其中 `headers` 为 ErisPulse 自有只读大小写不敏感映射（支持 `headers["Content-Type"]`、`in`、`.get()`），`url` 为字符串，`content` 为 `bytes`；业务代码不接触底层库类型。
+- **逃生舱**：`raw` 保留底层原生响应对象（当前为 aiohttp.ClientResponse），仅在抽象面表达不了时使用；框架更换后端实现时 `raw` 的结构可能破坏性变更。`read()` / `text()` / `json()` 与 `content` 始终是推荐访问面。
 
 ## 请求方法
 
@@ -129,7 +136,7 @@ resp = await client.post(
     headers={"Content-Type": "application/octet-stream"},
 )
 
-# 文件上传 (使用 files 参数, 无需导入 aiohttp)
+# 文件上传 (使用 files 参数，无需导入底层请求库)
 # 格式: {字段名: 文件对象/bytes/(filename, file)/(filename, file, content_type)}
 resp = await client.post(
     "https://api.example.com/upload",
@@ -359,10 +366,10 @@ async for msg in ws.iter_messages():
 
 | 属性 | 类型 | 说明 |
 |------|------|------|
-| `url` | `URL` | 连接 URL |
-| `headers` | `Headers` | 响应头 |
+| `url` | 当前底层对象表示 | 连接 URL |
+| `headers` | 当前底层对象表示 | 请求头 |
 | `closed` | `bool` | 连接是否已关闭 |
-| `raw` | `object` | 底层原生对象 (aiohttp.ClientWebSocketResponse) |
+| `raw` | `object` | 底层原生对象（逃生舱，非稳定契约） |
 
 ### 生命周期钩子
 
@@ -390,9 +397,11 @@ await ws.close(code=1000, reason="Normal closure")
 
 ## 异常体系
 
-ErisPulse 定义了统一的异常层级，通过 `sdk.client` 发起的请求会自动将底层 aiohttp 异常转换为 ErisPulse 异常。
+ErisPulse 定义了统一的异常层级，通过 `sdk.client` 发起的请求会自动将底层请求库异常转换为 ErisPulse 异常。
 
-> **向后兼容**：直接使用 `aiohttp.ClientSession` 的旧模块/适配器完全不受影响。异常转换仅在通过 `sdk.client` 发起请求时生效，直接使用 aiohttp 的代码仍然捕获 `aiohttp.ClientError` 等原生异常。两种方式可以共存。
+> **向后兼容**：直接使用底层库（当前为 aiohttp）的旧模块/适配器完全不受影响。异常转换仅在通过 `sdk.client` 发起请求时生效，直接使用 aiohttp 的代码仍然捕获 `aiohttp.ClientError` 等原生异常。两种方式可以共存。
+>
+> **后端无关**：客户端公共响应面（`headers` / `url` / `content` / 标准读取方法）与异常体系不暴露底层库类型；`resp.raw` 为原生对象逃生舱。当前实现基于 aiohttp，后续可替换底层请求实现而保持公共契约不变。
 
 ### 异常层级
 
@@ -494,8 +503,8 @@ class MyAdapter(BaseAdapter):
 ## 最佳实践
 
 1. **优先使用全局客户端**：使用 `from ErisPulse.Core import client` 获取全局单例，便于框架统一管理和监控
-2. **避免直接导入 aiohttp**：使用 `client` 替代 `aiohttp.ClientSession`，未来更换底层实现无需修改代码。旧代码直接使用 aiohttp 仍可正常工作，两种方式可以共存
-3. **使用 ErisPulse 异常体系**：通过 `sdk.client` 请求时捕获 `ClientError` 而非 `aiohttp.ClientError`，确保代码不依赖特定 HTTP 库。直接使用 aiohttp 的旧代码不受影响
+2. **使用客户端标准面**：用 `text()` / `json()` / `content` 与 `headers` / `url` 等自有类型访问响应，未来更换底层实现无需修改代码；仅在抽象面表达不了时使用 `raw` 逃生舱
+3. **使用 ErisPulse 异常体系**：通过 `sdk.client` 请求时捕获 `ClientError` 而非底层库异常，确保代码不依赖特定 HTTP 库。直接使用底层库的旧代码不受影响
 4. **合理设置超时**：根据 API 响应速度设置合理的超时时间，避免长时间阻塞
 5. **使用重试机制**：对不稳定的 API 启用重试，提高可靠性
 6. **监控请求统计**：通过 `sdk.client.stats` 或 `client.request` 生命周期事件监控请求情况

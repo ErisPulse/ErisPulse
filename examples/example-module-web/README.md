@@ -1,10 +1,11 @@
 # ErisPulse Web 能力示例模块
 
-演示框架 Web 层能力：路由装饰器、中间件、WebSocket 生命周期钩子与 `router.app` 逃生舱。
+演示框架 Web 层能力：路由装饰器、自有响应类、中间件、WebSocket 生命周期钩子与 `router.app` 逃生舱。
 
 ## 功能特性
 
 - HTTP 路由：`@router.http`（GET / POST，`HttpRequest` 自动注入）
+- 响应抽象：返回 ErisPulse 自有 `JsonResponse` / `TextResponse` / `StreamResponse`（后端无关）
 - 中间件：`@router.middleware` glob 路径匹配（鉴权示例，令牌走环境变量）
 - WebSocket：`@router.ws` 回显服务 + `on_disconnect` / `on_error` 生命周期钩子
 - 逃生舱：`router.app` 直接挂载底层 FastAPI 路由（含兼容性边界说明）
@@ -19,8 +20,10 @@ pip install -e .
 
 安装模块并启用后（Web 服务由 `ErisPulse.server` 配置控制），可用端点：
 
-- `GET /webmodule/hello?name=xxx` - 问候接口（query 参数）
-- `POST /webmodule/echo` - 回显请求 JSON（演示 `await request.json()`）
+- `GET /webmodule/hello?name=xxx` - JSON 问候接口（`JsonResponse`，query 参数）
+- `POST /webmodule/echo` - 回显请求 JSON（`JsonResponse` + `await request.json()`）
+- `GET /webmodule/text?name=xxx` - 纯文本响应（`TextResponse` + 自定义响应头）
+- `GET /webmodule/stream` - 流式响应（`StreamResponse` 同步字节迭代器）
 - `WS /webmodule/ws/echo` - WebSocket 回显（断开 / 错误钩子打日志）
 - `GET /webmodule/direct` - 经 `router.app` 逃生舱注册的直连路由
 

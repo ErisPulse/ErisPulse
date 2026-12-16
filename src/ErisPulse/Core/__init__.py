@@ -70,6 +70,15 @@ from .Bases import (
 )
 from .Bases import BaseClient, BaseHttpResponse, BaseClientWebSocket
 from .Bases.client import BaseHttpClient  # 向后兼容别名
+from .Bases import (
+    FileResponse,
+    HtmlResponse,
+    HttpHeaders,
+    JsonResponse,
+    RedirectResponse,
+    StreamResponse,
+    TextResponse,
+)
 from .Bases.router import SseEmitter, respond
 from .client import Client, HttpResponse, ClientWebSocket
 from .client import HttpClient  # 向后兼容别名
@@ -151,7 +160,14 @@ __all__ = [
     "ConnectionNotFoundError",  # 连接不存在异常
     "ConnectionPermissionError",  # 连接关闭权限异常
     "SseEmitter",  # SSE 事件发送器类
-    "respond",  # HTTP JSON 响应构造帮助函数
+    "respond",  # HTTP JSON 响应构造帮助函数（返回自有 JsonResponse）
+    "JsonResponse",  # JSON 响应语义模型
+    "TextResponse",  # 纯文本响应语义模型
+    "HtmlResponse",  # HTML 响应语义模型
+    "RedirectResponse",  # 重定向响应语义模型
+    "FileResponse",  # 文件响应语义模型
+    "StreamResponse",  # 流式响应语义模型
+    "HttpHeaders",  # 只读大小写不敏感头映射
     "Depends",  # 依赖注入声明标记
     "ErisPulseError",  # ErisPulse 错误基类
     "Event",  # 事件模块包

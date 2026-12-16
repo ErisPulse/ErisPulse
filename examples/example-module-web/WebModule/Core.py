@@ -7,7 +7,10 @@ from ErisPulse import (
     BaseConfig,
     BaseModule,
     Event,
+    JsonResponse,
     ModuleMeta,
+    StreamResponse,
+    TextResponse,
     WebSocketConnection,
     command,
     router,
@@ -18,7 +21,7 @@ class Main(BaseModule):
     """
     Web 能力示例模块
 
-    演示 @router.http / @router.ws / @router.middleware 装饰器与
+    演示 @router.http / @router.ws / @router.middleware 装饰器、自有响应类与
     router.app 逃生舱；路由与命令在模块加载上下文内注册（单参形态，
     自动归属本模块命名空间，卸载时随归属自动清理）
     """
@@ -67,16 +70,32 @@ class Main(BaseModule):
         async def hello(request):
             # HttpRequest 自动注入（参数名 request 即命中）
             name = request.query.get("name", "world")
-            return {"message": f"{self.cfg.greeting}, {name}!"}
+            return JsonResponse({"message": f"{self.cfg.greeting}, {name}!"})
 
         @router.http("/echo", methods=["POST"])
         async def echo(request):
             data = await request.json()
-            return {
+            return JsonResponse({
                 "echo": data,
                 "request_id": request.headers.get("x-request-id"),
                 "method": request.method,
-            }
+            })
+
+        @router.http("/text", methods=["GET"])
+        async def text(request):
+            name = request.query.get("name", "world")
+            return TextResponse(
+                f"{self.cfg.greeting}, {name}!",
+                headers={"X-Module": "WebModule"},
+            )
+
+        @router.http("/stream", methods=["GET"])
+        async def stream():
+            def gen():
+                yield b"chunk-1\n"
+                yield b"chunk-2\n"
+
+            return StreamResponse(gen(), media_type="text/plain")
 
         # 中间件：glob 路径匹配；令牌走环境变量，勿在代码中硬编码
         @router.middleware("/webmodule/*")
@@ -117,6 +136,7 @@ class Main(BaseModule):
             base = "/webmodule"
             await event.reply(
                 f"HTTP: GET {base}/hello?name=xx | POST {base}/echo\n"
+                f"HTTP: GET {base}/text?name=xx | GET {base}/stream\n"
                 f"WS: {base}/ws/echo\n"
                 f"直连（逃生舱）: GET {base}/direct"
             )

@@ -33,12 +33,20 @@ if TYPE_CHECKING:
 
     import uvicorn
     from fastapi import FastAPI, Request, Response, WebSocket, WebSocketDisconnect
-    from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+    from fastapi.responses import (
+        FileResponse,
+        HTMLResponse,
+        JSONResponse,
+        PlainTextResponse,
+        RedirectResponse,
+        StreamingResponse,
+    )
     from fastapi.routing import APIRoute, APIWebSocketRoute
     from starlette.routing import WebSocketRoute
 
 from ..runtime.context import current_owner
 from ..runtime.metrics import metrics as runtime_metrics
+from .Bases import http as _http
 from .Bases.errors import WebSocketDisconnect as _EPWebSocketDisconnect
 from .Bases.router import HttpRequest, SseEmitter, WebSocketConnection
 from .connections import connections
@@ -81,14 +89,16 @@ _WEB_STACK_LOADED: bool = False
 def _to_http_response(result: Any) -> Any:
     """
     {!--< internal-use >!--}
-    HTTP handler 返回值的元组约定后处理
+    HTTP handler 返回值统一后处理
 
-    ``(body, status_code)`` / ``(body, status_code, headers)`` 形式的元组
-    转为对应状态码的 JSONResponse；其余返回值原样透传（dict/str/Response
-    由 FastAPI 原生机制处理）。
+    元组约定 ``(body, status_code[, headers])`` 先按 body 类型塌缩为自有响应
+    （str→TextResponse、bytes/bytearray→HttpResponse、dict/list→JsonResponse，
+    其余按 JsonResponse 处理），再与处理器直接返回的自有响应一样由
+    :meth:`RouterManager._to_fastapi_response` 转换为当前 web 栈响应。
+    原生框架 Response 与其余返回值原样透传。
 
     :param result: Any handler 原始返回值
-    :return: Any JSONResponse（元组约定命中时）或原样透传的返回值
+    :return: Any 转换后的后端响应对象或原样透传的返回值
     """
     if (
         isinstance(result, tuple)
@@ -96,13 +106,32 @@ def _to_http_response(result: Any) -> Any:
         and isinstance(result[1], int)
         and not isinstance(result[1], bool)
     ):
-        from fastapi.responses import JSONResponse
-
-        return JSONResponse(
-            content=result[0],
-            status_code=result[1],
-            headers=result[2] if len(result) == 3 else None,
-        )
+        body = result[0]
+        status_code = result[1]
+        headers = result[2] if len(result) == 3 else None
+        if isinstance(body, _http.HttpResponse):
+            body.status_code = status_code
+            if headers:
+                body.headers.update(headers)
+            result = body
+        elif isinstance(body, str):
+            result = _http.TextResponse(
+                body, status_code=status_code, headers=headers
+            )
+        elif isinstance(body, (bytes, bytearray)):
+            result = _http.HttpResponse(
+                bytes(body), status_code=status_code, headers=headers
+            )
+        elif isinstance(body, (dict, list)):
+            result = _http.JsonResponse(
+                body, status_code=status_code, headers=headers
+            )
+        else:
+            result = _http.JsonResponse(
+                body, status_code=status_code, headers=headers
+            )
+    if isinstance(result, _http.HttpResponse):
+        return RouterManager._to_fastapi_response(result)
     return result
 
 
@@ -136,10 +165,19 @@ def _load_web_stack() -> None:
         WebSocketDisconnect as _WebSocketDisconnect,
     )
     from fastapi.responses import (
+        FileResponse as _FileResponse,
+    )
+    from fastapi.responses import (
         HTMLResponse as _HTMLResponse,
     )
     from fastapi.responses import (
         JSONResponse as _JSONResponse,
+    )
+    from fastapi.responses import (
+        PlainTextResponse as _PlainTextResponse,
+    )
+    from fastapi.responses import (
+        RedirectResponse as _RedirectResponse,
     )
     from fastapi.responses import (
         StreamingResponse as _StreamingResponse,
@@ -155,8 +193,11 @@ def _load_web_stack() -> None:
     _g["Response"] = _Response
     _g["WebSocket"] = _WebSocket
     _g["WebSocketDisconnect"] = _WebSocketDisconnect
+    _g["FileResponse"] = _FileResponse
     _g["HTMLResponse"] = _HTMLResponse
     _g["JSONResponse"] = _JSONResponse
+    _g["PlainTextResponse"] = _PlainTextResponse
+    _g["RedirectResponse"] = _RedirectResponse
     _g["StreamingResponse"] = _StreamingResponse
     _g["APIRoute"] = _APIRoute
     _g["APIWebSocketRoute"] = _APIWebSocketRoute
@@ -541,6 +582,70 @@ class RouterManager:
         if owner is not None:
             self._owner_namespaces[owner].add(namespace)
 
+    @staticmethod
+    def _to_fastapi_response(response: _http.HttpResponse) -> Any:
+        """
+        将 ErisPulse 自有响应对象转换为当前 web 栈（FastAPI）响应
+
+        保留状态码、响应头与媒体类型；文件/流式响应透传对应载荷。
+
+        :param response: _http.HttpResponse 自有响应对象
+        :return: Any FastAPI 响应实例
+
+        {!--< internal-use >!--}
+        {!--< /internal-use >!--}
+        """
+        _load_web_stack()
+        headers = response.headers or None
+        if isinstance(response, _http.JsonResponse):
+            return JSONResponse(
+                content=response.content,
+                status_code=response.status_code,
+                headers=headers,
+                media_type=response.media_type,
+            )
+        if isinstance(response, _http.TextResponse):
+            return PlainTextResponse(
+                content=response.text,
+                status_code=response.status_code,
+                headers=headers,
+                media_type=response.media_type,
+            )
+        if isinstance(response, _http.HtmlResponse):
+            return HTMLResponse(
+                content=response.html,
+                status_code=response.status_code,
+                headers=headers,
+                media_type=response.media_type,
+            )
+        if isinstance(response, _http.RedirectResponse):
+            return RedirectResponse(
+                url=response.url,
+                status_code=response.status_code,
+                headers=headers,
+            )
+        if isinstance(response, _http.FileResponse):
+            return FileResponse(
+                path=response.path,
+                status_code=response.status_code,
+                headers=headers,
+                media_type=response.media_type,
+                filename=response.filename,
+            )
+        if isinstance(response, _http.StreamResponse):
+            return StreamingResponse(
+                content=response.stream,
+                status_code=response.status_code,
+                headers=headers,
+                media_type=response.media_type,
+            )
+        return Response(
+            content=response.content,
+            status_code=response.status_code,
+            headers=headers,
+            media_type=response.media_type,
+        )
+
     # 自动注入
 
     @_web_stack_required
@@ -553,9 +658,12 @@ class RouterManager:
         - HttpRequest / 无注解且名称类似 request → 注入 HttpRequest 包装
         - 其他类型 / 非请求参数名 → 不注入
 
-        返回值支持元组约定：``(body, status_code)`` / ``(body, status_code,
-        headers)`` 自动转为对应状态码的 JSONResponse（详见 ``respond``）；
-        dict/str/Response 照旧由 FastAPI 原生机制处理。
+        返回值支持 ErisPulse 自有响应对象（JsonResponse / TextResponse /
+        HtmlResponse / RedirectResponse / FileResponse / StreamResponse /
+        HttpResponse），由路由边界统一翻译为当前 web 栈响应。元组约定
+        ``(body, status_code)`` / ``(body, status_code, headers)`` 按 body
+        类型智能落型（str→文本、bytes/bytearray→原始字节、dict/list→JSON）。
+        dict/str 裸返回与原生框架 Response 原样透传（原生透传为逃生舱）。
 
         :param handler: Callable 用户 HTTP 处理函数
         :return: Callable FastAPI 兼容的端点函数

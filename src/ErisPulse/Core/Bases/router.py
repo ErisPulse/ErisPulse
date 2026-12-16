@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from starlette.datastructures import URL, Address, FormData, Headers, QueryParams, State
     from starlette.requests import Request
 
+from .http import JsonResponse
 from .websocket import WebSocketConnectionBase, _ConnectionIdentity
 
 
@@ -690,20 +691,20 @@ def respond(
     status_code: int = 200,
     message: str | None = None,
     headers: dict[str, str] | None = None,
-):
+) -> JsonResponse:
     """
     构造 JSON 响应（HTTP 路由推荐返回方式）
 
-    与"元组返回约定"配套的帮助函数：handler 直接返回 ``respond(...)``
-    或返回 ``(body, status_code)`` 元组均可在 FastAPI 层得到正确响应。
-    ``message`` 会合并进响应体：data 为 dict 时浅拷贝后写入 ``message`` 键，
-    其余情况构造 ``{"message": ...}``。
+    返回 ErisPulse 自有 :class:`JsonResponse`，由路由边界层翻译为当前
+    web 栈响应，与后端无关。``message`` 仅合并进 dict 响应体：data 为
+    dict 时浅拷贝后写入 ``message`` 键，其余情况构造 ``{"message": ...}``；
+    未传 message 且 data 非 None 时响应体即为 data。
 
     :param data: Any 响应体数据（dict 原样作为响应体；None 且无 message 时为空对象）
     :param status_code: int HTTP 状态码 (默认: 200)
     :param message: str | None 附加的业务消息，写入响应体 ``message`` 键
     :param headers: dict[str, str] | None 额外响应头
-    :return: JSONResponse 可直接作为 handler 返回值
+    :return: JsonResponse 可直接作为 handler 返回值
 
     :example:
     >>> @router.post("MyModule", "/login")
@@ -712,8 +713,6 @@ def respond(
     ...         return respond(message="unauthorized", status_code=401)
     ...     return respond({"user_id": 1}, message="ok")
     """
-    from fastapi.responses import JSONResponse
-
     if message is not None:
         body = dict(data) if isinstance(data, dict) else {}
         body["message"] = message
@@ -721,11 +720,12 @@ def respond(
         body = {}
     else:
         body = data
-    return JSONResponse(content=body, status_code=status_code, headers=headers)
+    return JsonResponse(content=body, status_code=status_code, headers=headers)
 
 
 __all__ = [
     "HttpRequest",
+    "JsonResponse",
     "SseEmitter",
     "WebSocketConnection",
     "respond",
