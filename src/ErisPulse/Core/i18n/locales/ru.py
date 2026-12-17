@@ -381,6 +381,8 @@ TRANSLATIONS = {
     "core.router.stop_timeout": "Превышено время ожидания остановки сервера маршрутизации, принудительное завершение",
     "core.router.stop_error": "Ошибка при остановке сервера маршрутизации: {error}",
     "core.router.sse_closed": "SSE-соединение закрыто",
+    "core.router.ws_closed": "WebSocket-соединение закрыто",
+    "core.router.ws_not_connected": "WebSocket-соединение не установлено",
     "core.router.stop_ws_close_race": "WebSocket-соединение уже закрывается при остановке сервера (безвредная гонка): {error}",
     "core.router.clearing_routes": "Очистка всех зарегистрированных маршрутов...",
     "core.router.server_stopped": "Сервер остановлен",

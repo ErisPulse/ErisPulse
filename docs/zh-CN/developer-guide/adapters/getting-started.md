@@ -623,7 +623,7 @@ async def event_stream(request, sse):
 | `sse.send(data, event=None, id=None, retry=None)` | 发送 SSE 事件。非 str 的 data 自动 JSON 序列化 |
 | `sse.close()` | 优雅关闭 SSE 连接（安全调用，可多次） |
 | `sse.closed` | 连接是否已关闭 |
-| `sse.request` | 底层请求对象（可用于读取 query params、headers） |
+| `sse.request` | 客户端请求抽象 `HttpRequest`（可用于读取 query params、headers；未提供时为 `None`） |
 
 #### 在 RouteGroup 中使用
 

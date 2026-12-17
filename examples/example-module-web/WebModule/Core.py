@@ -9,6 +9,7 @@ from ErisPulse import (
     Event,
     JsonResponse,
     ModuleMeta,
+    SseEmitter,
     StreamResponse,
     TextResponse,
     WebSocketConnection,
@@ -21,9 +22,9 @@ class Main(BaseModule):
     """
     Web 能力示例模块
 
-    演示 @router.http / @router.ws / @router.middleware 装饰器、自有响应类与
-    router.app 逃生舱；路由与命令在模块加载上下文内注册（单参形态，
-    自动归属本模块命名空间，卸载时随归属自动清理）
+    演示 @router.http / @router.ws / @router.sse / @router.middleware 装饰器、
+    自有响应类与 router.app 逃生舱；路由与命令在模块加载上下文内注册
+    （单参形态，自动归属本模块命名空间，卸载时随归属自动清理）
     """
 
     @dataclass
@@ -119,6 +120,12 @@ class Main(BaseModule):
             async for msg in ws.iter_text():
                 await ws.send_text(f"Echo: {msg}")
 
+        # SSE：SseEmitter 发送事件（request 属性为 HttpRequest 抽象）
+        @router.sse("/sse/events")
+        async def sse_events(sse: SseEmitter):
+            await sse.send({"message": self.cfg.greeting}, event="greeting")
+            await sse.close()
+
         # 逃生舱：直接在底层 FastAPI 实例上注册路由。
         # router.app 是当前 web 栈（FastAPI/Starlette）的实例——框架日后迁移
         # 底层 web 实现时，依赖其内部结构的代码会遇到破坏性变更；抽象层
@@ -138,5 +145,6 @@ class Main(BaseModule):
                 f"HTTP: GET {base}/hello?name=xx | POST {base}/echo\n"
                 f"HTTP: GET {base}/text?name=xx | GET {base}/stream\n"
                 f"WS: {base}/ws/echo\n"
+                f"SSE: {base}/sse/events\n"
                 f"直连（逃生舱）: GET {base}/direct"
             )

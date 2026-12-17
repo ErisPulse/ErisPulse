@@ -32,7 +32,9 @@ if TYPE_CHECKING:
     import ssl
 
     import uvicorn
-    from fastapi import FastAPI, Request, Response, WebSocket, WebSocketDisconnect
+    from fastapi import FastAPI, Request, Response
+    from fastapi import WebSocket as _NativeWebSocket
+    from fastapi import WebSocketDisconnect as _NativeWebSocketDisconnect
     from fastapi.responses import (
         FileResponse,
         HTMLResponse,
@@ -47,7 +49,7 @@ if TYPE_CHECKING:
 from ..runtime.context import current_owner
 from ..runtime.metrics import metrics as runtime_metrics
 from .Bases import http as _http
-from .Bases.errors import WebSocketDisconnect as _EPWebSocketDisconnect
+from .Bases.errors import WebSocketDisconnect
 from .Bases.router import HttpRequest, SseEmitter, WebSocketConnection
 from .connections import connections
 from .constants import (
@@ -159,10 +161,10 @@ def _load_web_stack() -> None:
         Response as _Response,
     )
     from fastapi import (
-        WebSocket as _WebSocket,
+        WebSocket as _NativeWebSocket,
     )
     from fastapi import (
-        WebSocketDisconnect as _WebSocketDisconnect,
+        WebSocketDisconnect as _NativeWebSocketDisconnect,
     )
     from fastapi.responses import (
         FileResponse as _FileResponse,
@@ -191,8 +193,8 @@ def _load_web_stack() -> None:
     _g["FastAPI"] = _FastAPI
     _g["Request"] = _Request
     _g["Response"] = _Response
-    _g["WebSocket"] = _WebSocket
-    _g["WebSocketDisconnect"] = _WebSocketDisconnect
+    _g["_NativeWebSocket"] = _NativeWebSocket
+    _g["_NativeWebSocketDisconnect"] = _NativeWebSocketDisconnect
     _g["FileResponse"] = _FileResponse
     _g["HTMLResponse"] = _HTMLResponse
     _g["JSONResponse"] = _JSONResponse
@@ -238,8 +240,7 @@ _REQUEST_LIKE_NAMES = frozenset({"request", "req"})
 
 
 HTTPHandler: TypeAlias = Callable
-# WebSocket 懒加载，加载前以字符串前向引用声明。
-WebSocketHandler: TypeAlias = "Callable[[WebSocket], Awaitable[Any]]"
+WebSocketHandler: TypeAlias = Callable[[WebSocketConnection], Awaitable[Any]]
 RoutePath: TypeAlias = str
 
 class FuncMiddleware:
@@ -773,7 +774,7 @@ class RouterManager:
         """
         根据处理器签名创建 WebSocket 处理器包装
 
-        - fastapi.WebSocket 注解 → 提取 .raw 透传
+        - 原生 WebSocket 注解（逃生舱）→ 提取 .raw 透传
         - WebSocketConnection / 无注解 → 直接传递 WebSocketConnection
 
         :param handler: Callable 用户 WebSocket 处理函数
@@ -793,7 +794,7 @@ class RouterManager:
         ):
             has_first = True
             first_ann = params[0].annotation
-            if first_ann is not inspect.Parameter.empty and first_ann is WebSocket:
+            if first_ann is not inspect.Parameter.empty and first_ann is _NativeWebSocket:
                 extract_raw = True
 
         if not has_first:
@@ -843,7 +844,7 @@ class RouterManager:
         ):
             has_first = True
             first_ann = params[0].annotation
-            if first_ann is not inspect.Parameter.empty and first_ann is WebSocket:
+            if first_ann is not inspect.Parameter.empty and first_ann is _NativeWebSocket:
                 extract_raw = True
 
         if not has_first:
@@ -885,13 +886,13 @@ class RouterManager:
         根据处理器签名创建 SSE 端点包装器
 
         自动检测处理器是否需要 HttpRequest 参数。
-        为处理器创建 SseEmitter 实例，通过回调桥接 SSE 协议到底层 StreamingResponse。
+        为处理器创建 SseEmitter 实例，通过回调桥接 SSE 协议到当前 web 栈流式响应。
         track=True 时连接自动登记进连接池（kind="sse"），断开时自动注销。
 
         :param handler: Callable 用户 SSE 处理函数
         :param module_name: str 注册路由的命名空间（连接归属，默认: ""）
         :param track: bool 是否将连接登记进连接池（默认: True）
-        :return: Callable FastAPI 兼容的 SSE 端点协程函数
+        :return: Callable 当前 web 栈兼容的 SSE 端点协程函数
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
@@ -926,13 +927,17 @@ class RouterManager:
                     is_closed = True
                     await queue.put(None)
 
+            http_request = HttpRequest(request)
             if wants_request:
-                sse = SseEmitter(on_send=on_send, on_close=on_close, request=request)
-                http_request = HttpRequest(request)
+                sse = SseEmitter(
+                    on_send=on_send, on_close=on_close, request=http_request
+                )
                 dep_kwargs = await resolve_depends(_depends, http_request)
                 handler_task = asyncio.create_task(handler(http_request, sse, **dep_kwargs))
             else:
-                sse = SseEmitter(on_send=on_send, on_close=on_close, request=request)
+                sse = SseEmitter(
+                    on_send=on_send, on_close=on_close, request=http_request
+                )
                 dep_kwargs = await resolve_depends(_depends, sse)
                 handler_task = asyncio.create_task(handler(sse, **dep_kwargs))
 
@@ -2142,7 +2147,7 @@ class RouterManager:
         wrapped_auth: Callable | None,
         auto_accept: bool,
         track: bool = True,
-    ) -> Callable[[WebSocket], Awaitable[None]]:
+    ) -> Callable[[_NativeWebSocket], Awaitable[None]]:
         """
         {!--< internal-use >!--}
         构建 WebSocket 端点处理函数（注册与恢复路由共用同一实现）
@@ -2153,11 +2158,11 @@ class RouterManager:
         :param wrapped_auth: Callable | None 已包装的鉴权处理器（可为 None）
         :param auto_accept: bool 是否自动 accept 连接
         :param track: bool 是否将连接自动登记进连接池（ErisPulse.connections）
-        :return: Callable[[WebSocket], Awaitable[None]] WebSocket 端点协程函数
+        :return: Callable[[_NativeWebSocket], Awaitable[None]] WebSocket 端点协程函数
         {!--< /internal-use >!--}
         """
 
-        async def _endpoint(websocket: WebSocket) -> None:
+        async def _endpoint(websocket: _NativeWebSocket) -> None:
             if auto_accept:
                 await websocket.accept()
 
@@ -2189,7 +2194,7 @@ class RouterManager:
 
                 await wrapped_handler(ws_conn)
 
-            except (WebSocketDisconnect, _EPWebSocketDisconnect):
+            except (WebSocketDisconnect, _NativeWebSocketDisconnect):
                 await self._run_ws_hooks(
                     ws_conn, "disconnect", reason="client_disconnect"
                 )
@@ -2244,8 +2249,8 @@ class RouterManager:
         self,
         full_path: str,
         module_name: str,
-        handler: Callable[[WebSocket], Awaitable[Any]],
-        auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None,
+        handler: Callable[[WebSocketConnection], Awaitable[Any]],
+        auth_handler: Callable[[WebSocketConnection], Awaitable[bool]] | None = None,
         auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT,
         track: bool = True,
     ) -> None:
@@ -2306,8 +2311,8 @@ class RouterManager:
         self,
         module_name: str,
         path: str,
-        handler: Callable[[WebSocket], Awaitable[Any]],
-        auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None,
+        handler: Callable[[WebSocketConnection], Awaitable[Any]],
+        auth_handler: Callable[[WebSocketConnection], Awaitable[bool]] | None = None,
         auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT,
         track: bool = True,
     ) -> None:
@@ -2316,8 +2321,8 @@ class RouterManager:
 
         :param module_name: str 模块名称
         :param path: str WebSocket路径
-        :param handler: Callable[[WebSocket], Awaitable[Any]] 主处理函数
-        :param auth_handler: Callable[[WebSocket], Awaitable[bool]] | None 认证函数
+        :param handler: Callable[[WebSocketConnection], Awaitable[Any]] 主处理函数
+        :param auth_handler: Callable[[WebSocketConnection], Awaitable[bool]] | None 认证函数
         :param auto_accept: bool 是否自动调用 websocket.accept()，默认 True
         :param track: bool 是否将连接自动登记进连接池（默认 True；
                       登记后可经 ``connections`` 广播 / 分组 / 跨模块查看）

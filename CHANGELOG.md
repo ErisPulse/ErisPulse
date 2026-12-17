@@ -78,7 +78,7 @@
 > 开发版
 
 **版本摘要**
-命令 ACL 的用户标识条目接入统一匹配语法：`allow` / `deny` 可用 glob 或 `re:` 正则，与命令名同口径；纯字面条目保持整串精确匹配。HTTP 层新增 ErisPulse 自有响应抽象模型（后端无关，路由/客户端边界翻译），元组返回按 body 类型智能落型，客户端响应去除底层类型暴露并补齐 `content`。
+命令 ACL 的用户标识条目接入统一匹配语法：`allow` / `deny` 可用 glob 或 `re:` 正则，与命令名同口径；纯字面条目保持整串精确匹配。HTTP 层与路由服务端（WebSocket / SSE）接入 ErisPulse 自有抽象：响应模型后端无关、元组返回按 body 类型智能落型，服务端 WS 收发走自有类型，`SseEmitter.request` 返回 `HttpRequest`，客户端响应去除底层类型暴露并补齐 `content`。
 
 **升级建议**
 - dev 版，建议开发环境先行验证
@@ -95,7 +95,7 @@
 ### 变更
 
 - @wsu2059q
-  - `HTTP` 引入 ErisPulse 自有响应抽象层（后端无关，路由/客户端边界翻译）：路由可返回 `JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`，元组返回按 body 类型智能落型为文本/字节/JSON，`respond()` 返回自有 `JsonResponse`；客户端响应 `headers` 改为自有只读大小写不敏感映射、`url` 返回 `str` 并新增 `content` 字节属性，`raw` 保留为逃生舱
+  - `HTTP` / `路由` 引入 ErisPulse 自有抽象层（后端无关，边界翻译）：路由可返回 `JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`，元组返回按 body 类型智能落型为文本/字节/JSON，`respond()` 返回自有 `JsonResponse`；服务端 WebSocket 收发以自有 `WSMessage` 载荷、`WebSocketDisconnect` 断开异常与 `WebSocketCloseCode` 关闭码表达，`SseEmitter.request` 返回 `HttpRequest`，原生类型仅保留 `.raw` 与标注逃生舱；客户端响应 `headers` 改为自有只读大小写不敏感映射、`url` 返回 `str` 并新增 `content` 字节属性，`raw` 保留为逃生舱
 
 ### 修复
 

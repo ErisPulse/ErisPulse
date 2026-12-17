@@ -21,7 +21,7 @@ ErisPulseError                      # 所有框架异常的基类
 │   ├── ClientConnectionError       # 连接层错误：DNS 解析失败、连接被拒、网络不可达
 │   ├── ClientTimeoutError          # 请求超时
 │   └── HTTPStatusError             # HTTP 状态码错误（如 4xx/5xx 且 raise_for_status）
-├── WebSocketError                  # WebSocket 异常基类（Core/client 的 WS 连接）
+├── WebSocketError                  # WebSocket 异常基类（服务端/客户端 WS 连接）
 │   └── WebSocketDisconnect         # WebSocket 断开连接（服务端/客户端通用）
 ├── ConnectionRegistryError         # 连接注册表异常基类（Core/connections，2.10+）
 │   ├── ConnectionNotFoundError     # 连接不存在/已断开注销（connections.get/close）
@@ -97,12 +97,12 @@ except ClientTimeoutError:
     ...
 ```
 
-### WebSocket 系列 — `Core/client.py`（`send` / `receive`）
+### WebSocket 系列 — `Core/Bases/router.py` 服务端与 `Core/client.py` 客户端（`send` / `receive`）
 
 | 异常 | 发生位置 | 典型场景 |
 |------|----------|----------|
 | `WebSocketError` | WS 收发方法 | 连接已关闭、收到意外消息类型、底层 WS 异常 |
-| `WebSocketDisconnect` | WS 收发方法 | 对端正常断开连接（框架会自动重连） |
+| `WebSocketDisconnect` | WS 收发方法（`receive_*` / `iter_*`） | 对端断开连接（服务端与客户端通用，含关闭码与原因） |
 
 ### 连接注册表系列 — `Core/connections.py`（2.10+）
 

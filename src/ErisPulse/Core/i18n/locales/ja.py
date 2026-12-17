@@ -381,6 +381,8 @@ TRANSLATIONS = {
     "core.router.stop_timeout": "ルーターサーバーの停止がタイムアウトしました、強制終了します",
     "core.router.stop_error": "ルーターサーバーの停止中にエラーが発生しました: {error}",
     "core.router.sse_closed": "SSE 接続は閉じられています",
+    "core.router.ws_closed": "WebSocket 接続は閉じられています",
+    "core.router.ws_not_connected": "WebSocket 接続はまだ確立されていません",
     "core.router.stop_ws_close_race": "サーバー停止中にWebSocket接続は既に閉じられています (無害な競合): {error}",
     "core.router.clearing_routes": "登録されているすべてのルートをクリアしています...",
     "core.router.server_stopped": "サーバーが停止しました",

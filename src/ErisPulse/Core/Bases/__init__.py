@@ -53,7 +53,13 @@ from .errors import (
     WebSocketError,
     WebSocketDisconnect,
 )
-from .websocket import WebSocketConnectionBase, WSMessage
+from .websocket import (
+    ClientAddress,
+    ConnectionState,
+    WebSocketCloseCode,
+    WebSocketConnectionBase,
+    WSMessage,
+)
 from .http import (
     FileResponse,
     HtmlResponse,
@@ -104,9 +110,11 @@ __all__ = [
     "ClientConnectionError",
     "ClientError",
     "ClientTimeoutError",
+    "ClientAddress",
     "ConnectionNotFoundError",
     "ConnectionPermissionError",
     "ConnectionRegistryError",
+    "ConnectionState",
     "Condition",
     "ColumnExpr",
     "ErisPulseError",
@@ -164,6 +172,7 @@ __all__ = [
     "StorageUnreachableError",
     "StrictModeError",
     "WSMessage",
+    "WebSocketCloseCode",
     "WebSocketConnection",
     "WebSocketConnectionBase",
     "WebSocketDisconnect",

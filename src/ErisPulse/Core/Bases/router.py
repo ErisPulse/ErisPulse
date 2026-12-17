@@ -1,23 +1,21 @@
 """
 ErisPulse 路由抽象基类
 
-提供 HTTP 请求和 WebSocket 连接的服务端抽象接口，
-使模块和适配器无需直接依赖 FastAPI/Starlette 即可处理网络请求。
-
-当前实现基于 FastAPI/Starlette 封装，接口风格保持 FastAPI 一致，
-未来可替换底层后端（如 aiohttp.web）而无需修改业务代码。
+提供 HTTP 请求、WebSocket 连接与 SSE 事件发送的服务端抽象接口，
+使模块和适配器无需直接依赖底层 web 框架即可处理网络请求。
 
 {!--< tips >!--}
-1. 使用 HttpRequest 替代 fastapi.Request，接口完全兼容
-2. 使用 WebSocketConnection 替代 fastapi.WebSocket，额外提供生命周期钩子
-3. 通过 .raw 属性可访问底层原生对象（如需使用框架特有功能）
-4. 路由注册 API (sdk.router.get/post/ws 等) 无需任何类型注解即可自动注入抽象类型
+1. HttpRequest / WebSocketConnection / SseEmitter 为 ErisPulse 自有抽象类型，后端无关
+2. 路由边界层负责把自有抽象翻译到当前 web 栈；底层原生对象仅通过 .raw 访问（逃生舱，非稳定契约）
+3. 服务端 WebSocket 收发使用 str/bytes/dict 语义方法与 WSMessage 载荷模型，断开抛出 ErisPulse.WebSocketDisconnect
+4. SSE 事件经 SseEmitter 发送，request 属性为 HttpRequest
+5. 路由注册 API (sdk.router.get/post/ws/sse 等) 无需任何类型注解即可自动注入抽象类型
 {!--< /tips >!--}
 """
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Iterable, Iterator
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Iterator
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -25,19 +23,28 @@ if TYPE_CHECKING:
     from starlette.datastructures import URL, Address, FormData, Headers, QueryParams, State
     from starlette.requests import Request
 
-from .http import JsonResponse
-from .websocket import WebSocketConnectionBase, _ConnectionIdentity
+from ..constants import WS_CLOSE_NORMAL
+from ..i18n import i18n
+from .errors import WebSocketDisconnect, WebSocketError
+from .http import HttpHeaders, JsonResponse
+from .websocket import (
+    ClientAddress,
+    ConnectionState,
+    WebSocketCloseCode,
+    WebSocketConnectionBase,
+    WSMessage,
+    _ConnectionIdentity,
+)
 
 
 class HttpRequest:
     """
     HTTP 请求抽象封装
 
-    完全兼容 starlette.requests.Request 的接口风格。
-    模块可使用此类替代 fastapi.Request，无需直接依赖 FastAPI。
+    模块可使用此类处理 HTTP 请求，无需直接依赖 FastAPI。
 
     {!--< tips >!--}
-    通过 .raw 属性可访问底层框架原生 Request 对象
+    通过 .raw 属性可访问底层框架原生 Request 对象（逃生舱，非稳定契约）
     {!--< /tips >!--}
 
     :example:
@@ -186,9 +193,9 @@ class HttpRequest:
     @property
     def raw(self) -> Request:
         """
-        底层框架原生 Request 对象
+        底层框架原生 Request 对象（逃生舱，非稳定契约）
 
-        :return: object 原生请求实例 (当前为 fastapi.Request)
+        :return: object 原生请求实例
         """
         return self._request
 
@@ -266,18 +273,19 @@ class HttpRequest:
 
 class WebSocketConnection(WebSocketConnectionBase):
     """
-    服务端 WebSocket 连接抽象封装
+    服务端 WebSocket 连接抽象
 
-    完全兼容 starlette.websockets.WebSocket 的接口风格。
-    模块可使用此类替代 fastapi.WebSocket，无需直接依赖 FastAPI。
-
-    额外提供 on_disconnect / on_error 生命周期钩子，
-    抽象化断开连接和异常处理，便于未来切换后端。
+    ErisPulse 自有连接类型：内部持有当前 web 栈连接并做边界翻译，
+    公共方法、属性与异常均为自有类型。断开连接统一抛出
+    :class:`~ErisPulse.Core.Bases.errors.WebSocketDisconnect`。
 
     {!--< tips >!--}
-    1. 通过 .raw 属性可访问底层框架原生 WebSocket 对象
-    2. 使用 @ws.on_disconnect 和 @ws.on_error 注册生命周期回调
-    3. 所有 send/receive 方法与 fastapi.WebSocket 完全一致
+    1. 通过 .raw 属性可访问底层框架原生 WebSocket 对象（逃生舱，非稳定契约）
+    2. 处理器标注原生 WebSocket 类型时由边界层透传原生对象（逃生舱）
+    3. 使用 @ws.on_disconnect 和 @ws.on_error 注册生命周期回调
+    4. 语义收发：send_text/bytes/json、receive_text/bytes/json、iter_*；
+       载荷模型 WSMessage 与 receive_message/iter_messages
+    5. close 默认校验归属权限，框架内部路径用 close(force=True) 绕过
     {!--< /tips >!--}
 
     :example:
@@ -290,7 +298,7 @@ class WebSocketConnection(WebSocketConnectionBase):
     ...         await ws.send_text(f"Echo: {msg}")
     """
 
-    __slots__ = ()
+    __slots__ = ("_close_code", "_close_reason", "_closed", "_fallback_state")
 
     def __init__(
         self,
@@ -302,7 +310,7 @@ class WebSocketConnection(WebSocketConnectionBase):
         kind: str = "server",
     ):
         """
-        :param websocket: object 底层框架 WebSocket 对象 (fastapi.WebSocket)
+        :param websocket: object 底层框架 WebSocket 对象（边界翻译源）
         :param connection_id: str 连接池分配的连接 id（未登记时为空串）
         :param namespace: str 服务端路由命名空间
         :param owner: str 归属 owner（模块名 / 平台名）
@@ -315,26 +323,48 @@ class WebSocketConnection(WebSocketConnectionBase):
             owner=owner,
             kind=kind,
         )
+        self._closed = False
+        self._close_code: int | None = None
+        self._close_reason: str | None = None
+        self._fallback_state: dict[str, Any] = {}
 
     # ---- Server-specific properties ----
 
     @property
-    def base_url(self) -> URL:
+    def url(self) -> str:
         """
-        基础 URL
+        连接 URL 字符串
 
-        :return: object URL 对象
+        :return: str 完整连接 URL
         """
-        return self._ws.base_url
+        return str(self._ws.url)
 
     @property
-    def query_params(self) -> QueryParams:
+    def base_url(self) -> str:
+        """
+        基础 URL 字符串
+
+        :return: str 基础 URL
+        """
+        return str(self._ws.base_url)
+
+    @property
+    def headers(self) -> HttpHeaders:
+        """
+        请求头（只读、大小写不敏感）
+
+        :return: HttpHeaders 请求头映射
+        """
+        return HttpHeaders(self._ws.headers)
+
+    @property
+    def query_params(self) -> dict[str, str]:
         """
         查询参数
 
-        :return: object QueryParams 对象
+        :return: dict[str, str] 查询参数键值对
         """
-        return self._ws.query_params
+        return dict(self._ws.query_params)
 
     @property
     def path_params(self) -> dict[str, Any]:
@@ -343,7 +373,7 @@ class WebSocketConnection(WebSocketConnectionBase):
 
         :return: dict[str, Any] 路径参数字典
         """
-        return self._ws.path_params
+        return dict(self._ws.path_params)
 
     @property
     def cookies(self) -> dict[str, str]:
@@ -352,39 +382,56 @@ class WebSocketConnection(WebSocketConnectionBase):
 
         :return: dict[str, str] Cookie 键值对
         """
-        return self._ws.cookies
+        return dict(self._ws.cookies)
 
     @property
-    def client(self) -> Address:
+    def client(self) -> ClientAddress | None:
         """
         客户端地址
 
-        :return: object | None 包含 .host 和 .port 属性的地址对象
+        :return: ClientAddress | None 客户端主机与端口
         """
-        return self._ws.client
+        raw_client = getattr(self._ws, "client", None)
+        if raw_client is None:
+            return None
+        return ClientAddress(
+            host=str(getattr(raw_client, "host", "")),
+            port=getattr(raw_client, "port", None),
+        )
 
     @property
-    def state(self) -> State:
+    def state(self) -> ConnectionState:
         """
-        连接级状态存储
+        连接级状态存储（属性与字典访问透传到底层状态字典）
 
-        :return: object 状态对象
+        :return: ConnectionState 状态对象
         """
-        return self._ws.state
+        raw_state = getattr(self._ws, "state", None)
+        if isinstance(raw_state, dict):
+            return ConnectionState(raw_state)
+        backing = getattr(raw_state, "_state", None)
+        if isinstance(backing, dict):
+            return ConnectionState(backing)
+        scope = getattr(self._ws, "scope", None)
+        if isinstance(scope, dict):
+            state_dict = scope.setdefault("state", {})
+            if isinstance(state_dict, dict):
+                return ConnectionState(state_dict)
+        return ConnectionState(self._fallback_state)
 
     @property
-    def app(self) -> Starlette:
+    def app(self) -> Any:
         """
-        ASGI 应用实例
+        底层 ASGI 应用实例（逃生舱，非稳定契约）
 
-        :return: object 应用实例
+        :return: Any 应用实例
         """
         return self._ws.app
 
     @property
     def session(self) -> dict[str, Any]:
         """
-        会话数据
+        会话数据（需会话中间件支持）
 
         :return: dict[str, Any] 会话数据
         """
@@ -393,7 +440,7 @@ class WebSocketConnection(WebSocketConnectionBase):
     @property
     def auth(self) -> Any:
         """
-        认证信息
+        认证信息（需认证中间件支持）
 
         :return: Any 认证数据
         """
@@ -402,11 +449,152 @@ class WebSocketConnection(WebSocketConnectionBase):
     @property
     def user(self) -> Any:
         """
-        用户信息
+        用户信息（需认证中间件支持）
 
         :return: Any 用户数据
         """
         return self._ws.user
+
+    # ---- Connection state ----
+
+    @property
+    def closed(self) -> bool:
+        """
+        连接是否已关闭
+
+        :return: bool 是否已关闭（本地关闭、收到断开事件或后端状态为断开）
+        """
+        if self._closed:
+            return True
+        return self._backend_disconnected()
+
+    @property
+    def close_code(self) -> int | None:
+        """
+        最近一次关闭码
+
+        :return: int | None 关闭码；尚未关闭时为 None
+        """
+        return self._close_code
+
+    @property
+    def close_reason(self) -> str | None:
+        """
+        最近一次关闭原因
+
+        :return: str | None 关闭原因；尚未关闭或未提供时为 None/空串
+        """
+        return self._close_reason
+
+    def _backend_disconnected(self) -> bool:
+        """
+        后端连接状态是否处于断开
+
+        {!--< internal-use >!--}
+        :return: bool 是否断开
+        """
+        for attr in ("client_state", "application_state"):
+            state = getattr(self._ws, attr, None)
+            if state is not None and getattr(state, "name", "") == "DISCONNECTED":
+                return True
+        return False
+
+    def _mark_closed(self, code: int, reason: str | None) -> None:
+        """
+        记录关闭状态
+
+        {!--< internal-use >!--}
+        :param code: int 关闭码
+        :param reason: str | None 关闭原因
+        :return: None 无返回值
+        """
+        self._closed = True
+        self._close_code = int(code)
+        self._close_reason = reason or ""
+
+    def _translate_backend_exception(
+        self, exc: BaseException, *, receiving: bool
+    ) -> BaseException | None:
+        """
+        将底层 web 栈异常翻译为 ErisPulse 自有异常
+
+        {!--< internal-use >!--}
+        无法识别的异常返回 None，由调用方原样抛出。
+
+        :param exc: BaseException 底层异常
+        :param receiving: bool 是否为接收路径
+        :return: BaseException | None 翻译后的自有异常或 None
+        """
+        if isinstance(exc, (WebSocketDisconnect, WebSocketError)):
+            return exc
+        try:
+            from starlette.websockets import WebSocketDisconnect as NativeDisconnect
+            from starlette.websockets import WebSocketDisconnected as NativeDisconnected
+        except Exception:
+            return None
+        if isinstance(exc, NativeDisconnect):
+            code = int(
+                getattr(exc, "code", int(WebSocketCloseCode.NORMAL))
+                or int(WebSocketCloseCode.NORMAL)
+            )
+            reason = str(getattr(exc, "reason", "") or "")
+            self._mark_closed(code, reason)
+            return WebSocketDisconnect(code, reason)
+        if isinstance(exc, NativeDisconnected):
+            if self._closed or self._backend_disconnected():
+                code = (
+                    self._close_code
+                    if self._close_code is not None
+                    else int(WebSocketCloseCode.NORMAL)
+                )
+                if receiving:
+                    return WebSocketDisconnect(code, self._close_reason or "")
+                return WebSocketError(i18n.t("core.router.ws_closed"))
+            return WebSocketError(i18n.t("core.router.ws_not_connected"))
+        return None
+
+    async def _receive_operation(self, operation: Callable[[], Awaitable[Any]]) -> Any:
+        """
+        执行后端接收操作并翻译异常
+
+        {!--< internal-use >!--}
+        :param operation: Callable[[], Awaitable[Any]] 后端接收操作
+        :return: Any 后端接收结果
+        :raises WebSocketDisconnect: 连接断开时
+        """
+        if self._closed:
+            code = (
+                self._close_code
+                if self._close_code is not None
+                else int(WebSocketCloseCode.NORMAL)
+            )
+            raise WebSocketDisconnect(code, self._close_reason or "")
+        try:
+            return await operation()
+        except Exception as exc:
+            translated = self._translate_backend_exception(exc, receiving=True)
+            if translated is None:
+                raise
+            raise translated from exc
+
+    async def _send_operation(self, operation: Callable[[], Awaitable[Any]]) -> None:
+        """
+        执行后端发送操作并翻译异常
+
+        {!--< internal-use >!--}
+        :param operation: Callable[[], Awaitable[Any]] 后端发送操作
+        :return: None 无返回值
+        :raises WebSocketError: 连接已关闭或后端状态异常时
+        """
+        if self._closed:
+            raise WebSocketError(i18n.t("core.router.ws_closed"))
+        try:
+            await operation()
+        except Exception as exc:
+            translated = self._translate_backend_exception(exc, receiving=False)
+            if translated is None:
+                raise
+            raise translated from exc
 
     # ---- Connection lifecycle ----
 
@@ -420,17 +608,38 @@ class WebSocketConnection(WebSocketConnectionBase):
 
         :param subprotocol: str | None 子协议 (可选)
         :param headers: Iterable[tuple[bytes, bytes]] | None 额外响应头 (可选)
+        :raises WebSocketDisconnect: 连接断开时
+        :raises WebSocketError: 连接已关闭时
         """
-        await self._ws.accept(subprotocol=subprotocol, headers=headers)
+        if self._closed:
+            raise WebSocketError(i18n.t("core.router.ws_closed"))
+        try:
+            await self._ws.accept(subprotocol=subprotocol, headers=headers)
+        except Exception as exc:
+            translated = self._translate_backend_exception(exc, receiving=False)
+            if translated is None:
+                raise
+            raise translated from exc
 
-    async def _close(self, code: int = 1000, reason: str | None = None) -> None:
+    async def _close(self, code: int = WS_CLOSE_NORMAL, reason: str | None = None) -> None:
         """
         实际关闭动作（权限校验见基类 close）
 
         :param code: int 关闭码 (默认: 1000)
         :param reason: str | None 关闭原因 (可选)
         """
-        await self._ws.close(code=code, reason=reason)
+        if self._closed:
+            return
+        self._mark_closed(code, reason)
+        try:
+            await self._ws.close(code=code, reason=reason)
+        except Exception as exc:
+            translated = self._translate_backend_exception(exc, receiving=False)
+            if translated is None:
+                raise
+            if self._closed:
+                return
+            raise translated from exc
 
     # ---- Receive ----
 
@@ -439,16 +648,18 @@ class WebSocketConnection(WebSocketConnectionBase):
         接收文本消息
 
         :return: str 文本内容
+        :raises WebSocketDisconnect: 连接断开时（含关闭码与原因）
         """
-        return await self._ws.receive_text()
+        return await self._receive_operation(self._ws.receive_text)
 
     async def receive_bytes(self) -> bytes:
         """
         接收二进制消息
 
         :return: bytes 二进制内容
+        :raises WebSocketDisconnect: 连接断开时（含关闭码与原因）
         """
-        return await self._ws.receive_bytes()
+        return await self._receive_operation(self._ws.receive_bytes)
 
     async def receive_json(self, mode: str = "text") -> Any:
         """
@@ -456,8 +667,63 @@ class WebSocketConnection(WebSocketConnectionBase):
 
         :param mode: str 接收模式 ("text" 或 "binary") (默认: "text")
         :return: Any 解析后的 JSON 数据
+        :raises WebSocketDisconnect: 连接断开时（含关闭码与原因）
         """
-        return await self._ws.receive_json(mode=mode)
+        return await self._receive_operation(lambda: self._ws.receive_json(mode=mode))
+
+    async def receive_message(self) -> WSMessage:
+        """
+        接收下一条消息载荷（自有 WSMessage 模型）
+
+        :return: WSMessage 消息对象（TEXT / BINARY / CLOSE / ERROR）
+        :raises WebSocketDisconnect: 连接已断开时
+        """
+        if self._closed:
+            code = (
+                self._close_code
+                if self._close_code is not None
+                else int(WebSocketCloseCode.NORMAL)
+            )
+            raise WebSocketDisconnect(code, self._close_reason or "")
+        while True:
+            try:
+                message = await self._ws.receive()
+            except Exception as exc:
+                translated = self._translate_backend_exception(exc, receiving=True)
+                if translated is None:
+                    raise
+                raise translated from exc
+            message_type = message.get("type")
+            if message_type == "websocket.receive":
+                text = message.get("text")
+                if text is not None:
+                    return WSMessage(WSMessage.TEXT, text)
+                data = message.get("bytes")
+                if data is not None:
+                    return WSMessage(WSMessage.BINARY, data)
+                continue
+            if message_type == "websocket.disconnect":
+                code = int(
+                    message.get("code", int(WebSocketCloseCode.NO_STATUS_RECEIVED))
+                )
+                reason = str(message.get("reason") or "")
+                self._mark_closed(code, reason)
+                return WSMessage(WSMessage.CLOSE, code, reason=reason)
+            if message_type == "websocket.connect":
+                continue
+            return WSMessage(WSMessage.ERROR, message)
+
+    async def iter_messages(self) -> AsyncIterator[WSMessage]:
+        """
+        迭代消息载荷直到收到 CLOSE 或 ERROR
+
+        :return: AsyncIterator[WSMessage] 逐条返回消息对象
+        """
+        while True:
+            msg = await self.receive_message()
+            if msg.type in (WSMessage.CLOSE, WSMessage.ERROR):
+                break
+            yield msg
 
     # ---- Send ----
 
@@ -466,16 +732,18 @@ class WebSocketConnection(WebSocketConnectionBase):
         发送文本消息
 
         :param data: str 文本内容
+        :raises WebSocketError: 连接已关闭时
         """
-        await self._ws.send_text(data)
+        await self._send_operation(lambda: self._ws.send_text(data))
 
     async def send_bytes(self, data: bytes) -> None:
         """
         发送二进制消息
 
         :param data: bytes 二进制内容
+        :raises WebSocketError: 连接已关闭时
         """
-        await self._ws.send_bytes(data)
+        await self._send_operation(lambda: self._ws.send_bytes(data))
 
     async def send_json(self, data: Any, mode: str = "text") -> None:
         """
@@ -483,32 +751,33 @@ class WebSocketConnection(WebSocketConnectionBase):
 
         :param data: Any 要序列化的数据
         :param mode: str 发送模式 ("text" 或 "binary") (默认: "text")
+        :raises WebSocketError: 连接已关闭时
         """
-        await self._ws.send_json(data, mode=mode)
+        await self._send_operation(lambda: self._ws.send_json(data, mode=mode))
 
-    # ---- Low-level ----
+    # ---- Low-level (escape hatch) ----
 
     async def receive(self) -> dict:
         """
-        低级 ASGI receive
+        低级 ASGI receive（逃生舱，非稳定契约）
 
-        :return: dict ASGI 消息
+        :return: dict 后端 ASGI 消息
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
         """
-        return await self._ws.receive()
+        return await self._receive_operation(self._ws.receive)
 
     async def send(self, message: dict) -> None:
         """
-        低级 ASGI send
+        低级 ASGI send（逃生舱，非稳定契约）
 
-        :param message: dict ASGI 消息
+        :param message: dict 后端 ASGI 消息
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
         """
-        await self._ws.send(message)
+        await self._send_operation(lambda: self._ws.send(message))
 
     # ---- Mapping protocol ----
 
@@ -526,9 +795,8 @@ class SseEmitter(_ConnectionIdentity):
     """
     SSE (Server-Sent Events) 事件发送器 — 服务器无关的 SSE 协议实现
 
-    封装 SSE 协议的格式化细节，通过回调函数与服务器层解耦。
-    无论底层是 FastAPI、aiohttp 还是其他 HTTP 框架，只需提供
-    ``on_send`` 和 ``on_close`` 回调即可使用。
+    封装 SSE 协议的格式化细节，通过回调函数与服务器层解耦，
+    公共面不依赖具体 web 框架类型。
 
     自动生成事件 ID，支持自定义事件类型和重试间隔。
     连接经连接池登记后可被广播 / 分组 / 跨模块查看
@@ -537,7 +805,7 @@ class SseEmitter(_ConnectionIdentity):
     {!--< tips >!--}
     1. 由框架自动创建，模块开发者只需在 handler 中接收 sse 参数
     2. ``send()`` 方法自动处理 JSON 序列化（非 str 数据转为 JSON）
-    3. 通过 ``request`` 属性可访问客户端请求（query params、headers 等）
+    3. 通过 ``request`` 属性可访问客户端请求（HttpRequest：query params、headers 等）
     4. 调用 ``close()`` 优雅关闭连接（默认校验归属权限）
     {!--< /tips >!--}
 
@@ -554,18 +822,18 @@ class SseEmitter(_ConnectionIdentity):
 
     def __init__(
         self,
-        on_send,
-        on_close=None,
-        request=None,
+        on_send: Callable[[str], Awaitable[None]],
+        on_close: Callable[[], Awaitable[None]] | None = None,
+        request: HttpRequest | None = None,
         *,
         connection_id: str = "",
         namespace: str = "",
         owner: str = "",
     ):
         """
-        :param on_send: 回调函数，接收格式化后的 SSE 文本并发送到底层传输层
-        :param on_close: 可选回调函数，连接关闭时调用
-        :param request: 可选，底层 HTTP 请求对象
+        :param on_send: Callable[[str], Awaitable[None]] 回调函数，接收格式化后的 SSE 文本并发送到底层传输层
+        :param on_close: Callable[[], Awaitable[None]] | None 可选回调函数，连接关闭时调用
+        :param request: HttpRequest | None 可选，客户端请求抽象
         :param connection_id: str 连接池分配的连接 id（未登记时为空串）
         :param namespace: str 服务端路由命名空间
         :param owner: str 归属 owner（模块名 / 平台名）
@@ -576,21 +844,22 @@ class SseEmitter(_ConnectionIdentity):
             owner=owner,
             kind="sse",
         )
+        if request is not None and not isinstance(request, HttpRequest):
+            request = HttpRequest(request)
         self._on_send = on_send
         self._on_close = on_close
-        self._request = request
+        self._request: HttpRequest | None = request
         self._closed = False
         self._id_counter = 1
 
     @property
-    def request(self) -> Any:
+    def request(self) -> HttpRequest | None:
         """
-        底层 HTTP 请求对象
+        客户端请求抽象（HttpRequest）
 
         可用于读取查询参数、请求头等客户端信息。
-        在 FastAPI 环境下为 ``fastapi.Request`` 实例。
 
-        :return: object 底层 Request 对象或 None
+        :return: HttpRequest | None 请求抽象实例或 None
         """
         return self._request
 
@@ -635,8 +904,6 @@ class SseEmitter(_ConnectionIdentity):
         import json as _json
 
         if self._closed:
-            from ..i18n import i18n
-
             raise RuntimeError(i18n.t("core.router.sse_closed"))
 
         payload_parts = []

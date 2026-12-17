@@ -360,7 +360,8 @@ async for msg in ws.iter_messages():
 | 属性 | 类型 | 说明 |
 |------|------|------|
 | `type` | `str` | 消息类型: `WSMessage.TEXT` / `WSMessage.BINARY` / `WSMessage.CLOSE` / `WSMessage.ERROR` |
-| `data` | `Any` | 消息数据 |
+| `data` | `Any` | 消息数据（`TEXT` 为 str、`BINARY` 为 bytes、`CLOSE` 为关闭码） |
+| `reason` | `str` | 关闭原因（仅 `CLOSE` 消息使用，默认空串） |
 
 ### ClientWebSocket 属性
 

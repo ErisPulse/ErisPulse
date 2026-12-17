@@ -381,6 +381,8 @@ TRANSLATIONS = {
     "core.router.stop_timeout": "Router server stop timed out, forcefully terminating",
     "core.router.stop_error": "Error occurred while stopping router server: {error}",
     "core.router.sse_closed": "SSE connection is closed",
+    "core.router.ws_closed": "WebSocket connection is closed",
+    "core.router.ws_not_connected": "WebSocket connection is not established",
     "core.router.stop_ws_close_race": "WebSocket connection already closing during server stop (harmless): {error}",
     "core.router.clearing_routes": "Clearing all registered routes...",
     "core.router.server_stopped": "Server stopped",
