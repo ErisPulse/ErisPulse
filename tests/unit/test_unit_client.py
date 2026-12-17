@@ -67,6 +67,42 @@ class TestHttpResponse:
         resp = HttpResponse(raw)
         assert resp.headers == hdrs
 
+    def test_headers_is_owned_readonly_case_insensitive_mapping(self):
+        from multidict import CIMultiDict, CIMultiDictProxy
+
+        from ErisPulse.Core.Bases.http import HttpHeaders
+
+        raw = self._make_raw_response()
+        raw.headers = CIMultiDictProxy(
+            CIMultiDict([("Content-Type", "text/html"), ("X-Custom", "yes")])
+        )
+        resp = HttpResponse(raw)
+        assert isinstance(resp.headers, HttpHeaders)
+        assert resp.headers["content-type"] == "text/html"
+        assert resp.headers["CONTENT-TYPE"] == "text/html"
+        assert resp.headers.get("x-custom") == "yes"
+        assert "X-CUSTOM" in resp.headers
+        with pytest.raises(TypeError):
+            resp.headers["X-New"] = "1"  # type: ignore[index]
+
+    def test_url_returns_str(self):
+        from yarl import URL
+
+        raw = self._make_raw_response()
+        raw.url = URL("http://example.com/final?q=1")
+        resp = HttpResponse(raw)
+        assert isinstance(resp.url, str)
+        assert resp.url == "http://example.com/final?q=1"
+
+    @pytest.mark.asyncio
+    async def test_content_property_returns_cached_bytes(self):
+        raw = self._make_raw_response()
+        raw.read = AsyncMock(return_value=b"payload")
+        resp = HttpResponse(raw)
+        assert resp.content == b""
+        await resp.read()
+        assert resp.content == b"payload"
+
     def test_content_type_property(self):
         raw = self._make_raw_response(content_type="text/plain")
         resp = HttpResponse(raw)

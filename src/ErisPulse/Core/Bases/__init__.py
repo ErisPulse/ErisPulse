@@ -54,6 +54,16 @@ from .errors import (
     WebSocketDisconnect,
 )
 from .websocket import WebSocketConnectionBase, WSMessage
+from .http import (
+    FileResponse,
+    HtmlResponse,
+    HttpHeaders,
+    HttpResponse,
+    JsonResponse,
+    RedirectResponse,
+    StreamResponse,
+    TextResponse,
+)
 from .router import HttpRequest, WebSocketConnection, SseEmitter, respond
 from .client import BaseClient, BaseHttpResponse, BaseClientWebSocket
 from .client import BaseHttpClient  # 向后兼容别名（2.8.0 前类名）
@@ -102,9 +112,14 @@ __all__ = [
     "ErisPulseError",
     "Field",
     "FileError",
+    "FileResponse",
     "FileNotFoundError",
     "HTTPStatusError",
+    "HtmlResponse",
+    "HttpHeaders",
     "HttpRequest",
+    "HttpResponse",
+    "JsonResponse",
     # i18n 配置 Schema（控制显示语言）
     "I18nConfig",
     # i18n 单键声明
@@ -128,8 +143,11 @@ __all__ = [
     "AccountHandle",
     "PollingAdapter",
     "QuerySet",
+    "RedirectResponse",
+    "StreamResponse",
     "relationship",
     "respond",
+    "TextResponse",
     "RequestDSL",
     "SendBuilder",
     "SendContext",

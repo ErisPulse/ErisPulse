@@ -21,13 +21,9 @@ import asyncio
 import json
 import time
 from collections import deque
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from .Bases.client import BaseClient, BaseClientWebSocket, BaseHttpResponse
-
-if TYPE_CHECKING:
-    from multidict import CIMultiDictProxy
-    from yarl import URL
 from .Bases.errors import (
     ClientConnectionError,
     ClientError,
@@ -35,6 +31,7 @@ from .Bases.errors import (
     WebSocketDisconnect,
     WebSocketError,
 )
+from .Bases.http import HttpHeaders
 from .Bases.websocket import WSMessage
 from .constants import (
     CLIENT_LATENCY_SAMPLES_MAX,
@@ -59,11 +56,15 @@ class HttpResponse(BaseHttpResponse):
     """
     HTTP 响应封装
 
-    提供与 aiohttp.ClientResponse 一致的访问接口。
-    自动读取并缓存响应体，避免重复读取。
+    提供统一的响应访问接口，并自动读取与缓存响应体，避免重复读取。
+    公共访问面均为 ErisPulse 自有类型：``headers`` 为只读大小写不敏感
+    映射、``url`` 为字符串、``content`` 为原始字节。
 
     {!--< tips >!--}
-    通过 .raw 属性可访问底层原生响应对象
+    1. 标准面：``status`` / ``reason`` / ``headers`` / ``content_type`` /
+       ``charset`` / ``url`` / ``content`` 与 ``read()`` / ``text()`` /
+       ``json()``
+    2. 通过 .raw 属性可访问底层原生响应对象（逃生舱，非稳定契约）
     {!--< /tips >!--}
 
     :example:
@@ -72,7 +73,7 @@ class HttpResponse(BaseHttpResponse):
     >>> data = await resp.json()
     """
 
-    __slots__ = ("_body", "_body_read", "_released", "_response")
+    __slots__ = ("_body", "_body_read", "_headers", "_released", "_response")
 
     def __init__(self, response: Any) -> None:
         """
@@ -82,6 +83,7 @@ class HttpResponse(BaseHttpResponse):
         self._body: bytes | None = None
         self._body_read = False
         self._released = False
+        self._headers: HttpHeaders | None = None
 
     @property
     def status(self) -> int:
@@ -102,13 +104,26 @@ class HttpResponse(BaseHttpResponse):
         return self._response.reason
 
     @property
-    def headers(self) -> CIMultiDictProxy[str]:
+    def headers(self) -> HttpHeaders:
         """
-        响应头
+        响应头（ErisPulse 自有只读大小写不敏感映射）
 
-        :return: object 大小写不敏感的响应头映射
+        :return: HttpHeaders 响应头映射
         """
-        return self._response.headers
+        if self._headers is None:
+            self._headers = HttpHeaders(self._response.headers)
+        return self._headers
+
+    @property
+    def content(self) -> bytes:
+        """
+        响应体原始字节
+
+        经 ``client.request`` 返回时已预读并缓存；尚未读取时为空字节串。
+
+        :return: bytes 响应体原始字节
+        """
+        return self._body if self._body is not None else b""
 
     @property
     def content_type(self) -> str | None:
@@ -129,18 +144,18 @@ class HttpResponse(BaseHttpResponse):
         return self._response.charset
 
     @property
-    def url(self) -> URL:
+    def url(self) -> str:
         """
-        响应 URL (可能因重定向而与请求 URL 不同)
+        响应 URL 字符串 (可能因重定向而与请求 URL 不同)
 
-        :return: object URL 对象
+        :return: str 最终 URL
         """
-        return self._response.url
+        return str(self._response.url)
 
     @property
     def raw(self) -> Any:
         """
-        底层框架原生 Response 对象
+        底层框架原生 Response 对象（逃生舱，非稳定契约）
 
         :return: object 原生响应实例 (当前为 aiohttp.ClientResponse)
         """

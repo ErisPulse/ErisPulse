@@ -78,7 +78,7 @@
 > 开发版
 
 **版本摘要**
-命令 ACL 的用户标识条目接入统一匹配语法：`allow` / `deny` 可用 glob 或 `re:` 正则，与命令名同口径；纯字面条目保持整串精确匹配。
+命令 ACL 的用户标识条目接入统一匹配语法：`allow` / `deny` 可用 glob 或 `re:` 正则，与命令名同口径；纯字面条目保持整串精确匹配。HTTP 层新增 ErisPulse 自有响应抽象模型（后端无关，路由/客户端边界翻译），元组返回按 body 类型智能落型，客户端响应去除底层类型暴露并补齐 `content`。
 
 **升级建议**
 - dev 版，建议开发环境先行验证
@@ -91,6 +91,11 @@
 
 - @wsu2059q
   - `安装` 一键安装脚本合并为单文件并统一地址 `https://get.erisdev.com/install`：同一份文件可被 bash 与 PowerShell 解析（Windows 执行 `irm https://get.erisdev.com/install | iex`，macOS / Linux 执行 `curl -fsSL https://get.erisdev.com/install | bash`），原 `install.sh` / `install.ps1` 地址保留；bash 脚本在 Git Bash / MSYS2 / Cygwin 下自动转交 PowerShell 安装流程
+
+### 变更
+
+- @wsu2059q
+  - `HTTP` 引入 ErisPulse 自有响应抽象层（后端无关，路由/客户端边界翻译）：路由可返回 `JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`，元组返回按 body 类型智能落型为文本/字节/JSON，`respond()` 返回自有 `JsonResponse`；客户端响应 `headers` 改为自有只读大小写不敏感映射、`url` 返回 `str` 并新增 `content` 字节属性，`raw` 保留为逃生舱
 
 ### 修复
 
