@@ -18,12 +18,12 @@
         "title": "0. Keyword Conventions"
       }
     ],
-    "1. BaseAdapter Layer (Most Cases Do Not Need to Override)": [
+    "1. BaseAdapter Layer (Most Cases Do Not Need to Rewrite)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 458,
         "level": 3,
-        "title": "1. BaseAdapter Layer (Most Cases Do Not Need to Override)"
+        "title": "1. BaseAdapter Layer (Most Cases Do Not Need to Rewrite)"
       }
     ],
     "1. Basic Information Section": [
@@ -96,12 +96,12 @@
         "title": "1. Create Dockerfile"
       }
     ],
-    "1. Create Project": [
+    "1. Create a Project": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 50,
         "level": 3,
-        "title": "1. Create Project"
+        "title": "1. Create a Project"
       }
     ],
     "1. Declarative Configuration (Recommended)": [
@@ -682,12 +682,12 @@
         "title": "2. Response Standardization"
       }
     ],
-    "2. Send Inner Class (Most Cases Do Not Need to Override)": [
+    "2. Send Inner Class (Most Cases Do Not Need to Rewrite)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 489,
         "level": 3,
-        "title": "2. Send Inner Class (Most Cases Do Not Need to Override)"
+        "title": "2. Send Inner Class (Most Cases Do Not Need to Rewrite)"
       }
     ],
     "2. Sending Meta Events": [
@@ -1066,12 +1066,12 @@
         "title": "3. Conditional Handling"
       }
     ],
-    "3. Create Adapter Main Class": [
+    "3. Create the Adapter Main Class": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 101,
         "level": 3,
-        "title": "3. Create Adapter Main Class"
+        "title": "3. Create the Adapter Main Class"
       }
     ],
     "3. Docker / docker-compose": [
@@ -1194,12 +1194,12 @@
         "title": "3. Request DSL"
       }
     ],
-    "3. Request Inner Class (Most Cases Do Not Need to Override)": [
+    "3. Request Inner Class (Most Cases Do Not Need to Rewrite)": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 513,
         "level": 3,
-        "title": "3. Request Inner Class (Most Cases Do Not Need to Override)"
+        "title": "3. Request Inner Class (Most Cases Do Not Need to Rewrite)"
       }
     ],
     "3. Resource Management": [
@@ -2354,12 +2354,12 @@
         "title": "8. Adapter Implementation Checklist"
       }
     ],
-    "8. Create Package Entry": [
+    "8. Create Package Entry Point": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 378,
         "level": 3,
-        "title": "8. Create Package Entry"
+        "title": "8. Create Package Entry Point"
       }
     ],
     "8. Module Developer Guide": [
@@ -2904,14 +2904,6 @@
         "title": "Active State Management"
       }
     ],
-    "Actively Send Meta Events": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 179,
-        "level": 4,
-        "title": "Actively Send Meta Events"
-      }
-    ],
     "Adapter": [
       {
         "document": "developer-guide/publishing.md",
@@ -2980,14 +2972,6 @@
         "line": 299,
         "level": 3,
         "title": "Adapter Hot Start/Stop"
-      }
-    ],
-    "Adapter Introduction": [
-      {
-        "document": "developer-guide/adapters/getting-started.md",
-        "line": 8,
-        "level": 2,
-        "title": "Adapter Introduction"
       }
     ],
     "Adapter Lifecycle": [
@@ -3134,18 +3118,10 @@
         "title": "Advanced Message Sending (Retry/Timeout/Batch)"
       }
     ],
-    "Advanced Methods (Recommended)": [
-      {
-        "document": "advanced/client.md",
-        "line": 306,
-        "level": 4,
-        "title": "Advanced Methods (Recommended)"
-      }
-    ],
     "Advanced Request Object Properties": [
       {
         "document": "advanced/router.md",
-        "line": 532,
+        "line": 609,
         "level": 2,
         "title": "Advanced Request Object Properties"
       }
@@ -3449,7 +3425,7 @@
     "Automatic Connection Registration (Connection Pool, 2.10+)": [
       {
         "document": "advanced/router.md",
-        "line": 222,
+        "line": 299,
         "level": 3,
         "title": "Automatic Connection Registration (Connection Pool, 2.10+)"
       }
@@ -3465,7 +3441,7 @@
     "Automatic Documentation": [
       {
         "document": "advanced/router.md",
-        "line": 429,
+        "line": 506,
         "level": 2,
         "title": "Automatic Documentation"
       }
@@ -4017,7 +3993,7 @@
     "Best Practices": [
       {
         "document": "advanced/client.md",
-        "line": 502,
+        "line": 503,
         "level": 2,
         "title": "Best Practices"
       },
@@ -4035,7 +4011,7 @@
       },
       {
         "document": "advanced/router.md",
-        "line": 559,
+        "line": 636,
         "level": 2,
         "title": "Best Practices"
       },
@@ -4351,7 +4327,7 @@
     "CORS Configuration": [
       {
         "document": "advanced/router.md",
-        "line": 395,
+        "line": 472,
         "level": 2,
         "title": "CORS Configuration"
       }
@@ -4447,7 +4423,7 @@
     "Catching Recommendations": [
       {
         "document": "advanced/errors.md",
-        "line": 212,
+        "line": 209,
         "level": 2,
         "title": "Catching Recommendations"
       }
@@ -4727,7 +4703,7 @@
     "ClientWebSocket Properties": [
       {
         "document": "advanced/client.md",
-        "line": 364,
+        "line": 365,
         "level": 3,
         "title": "ClientWebSocket Properties"
       }
@@ -4735,7 +4711,7 @@
     "Closing the Connection": [
       {
         "document": "advanced/client.md",
-        "line": 391,
+        "line": 392,
         "level": 3,
         "title": "Closing the Connection"
       }
@@ -6239,7 +6215,7 @@
     "Dashboard Auto-Registration": [
       {
         "document": "advanced/router.md",
-        "line": 514,
+        "line": 591,
         "level": 3,
         "title": "Dashboard Auto-Registration"
       }
@@ -6423,7 +6399,7 @@
     "Decorator Routing (Recommended)": [
       {
         "document": "advanced/router.md",
-        "line": 96,
+        "line": 101,
         "level": 2,
         "title": "Decorator Routing (Recommended)"
       }
@@ -7560,12 +7536,12 @@
         "title": "Error Handling"
       }
     ],
-    "Escape Hatch: router.app and Native Responses": [
+    "Escape Hatch: router.app and Native Objects": [
       {
         "document": "advanced/router.md",
-        "line": 545,
+        "line": 622,
         "level": 2,
-        "title": "Escape Hatch: router.app and Native Responses"
+        "title": "Escape Hatch: router.app and Native Objects"
       }
     ],
     "Event Basic Information": [
@@ -8205,7 +8181,7 @@
     "Exception Handling": [
       {
         "document": "advanced/client.md",
-        "line": 417,
+        "line": 418,
         "level": 3,
         "title": "Exception Handling"
       }
@@ -8213,7 +8189,13 @@
     "Exception Hierarchy": [
       {
         "document": "advanced/client.md",
-        "line": 405,
+        "line": 398,
+        "level": 2,
+        "title": "Exception Hierarchy"
+      },
+      {
+        "document": "advanced/client.md",
+        "line": 406,
         "level": 3,
         "title": "Exception Hierarchy"
       },
@@ -8230,14 +8212,6 @@
         "line": 14,
         "level": 2,
         "title": "Exception Overview"
-      }
-    ],
-    "Exception System": [
-      {
-        "document": "advanced/client.md",
-        "line": 397,
-        "level": 2,
-        "title": "Exception System"
       }
     ],
     "Exception System and Handling Guide": [
@@ -8489,7 +8463,7 @@
     "File Series — `Core/file.py` (2.13+)": [
       {
         "document": "advanced/errors.md",
-        "line": 131,
+        "line": 132,
         "level": 3,
         "title": "File Series — `Core/file.py` (2.13+)"
       }
@@ -8713,7 +8687,7 @@
     "Framework Internal Parameter Validation (ValueError)": [
       {
         "document": "advanced/errors.md",
-        "line": 204,
+        "line": 203,
         "level": 3,
         "title": "Framework Internal Parameter Validation (ValueError)"
       }
@@ -9281,7 +9255,7 @@
     "HTTP Decorators": [
       {
         "document": "advanced/router.md",
-        "line": 125,
+        "line": 130,
         "level": 3,
         "title": "HTTP Decorators"
       }
@@ -9329,7 +9303,7 @@
     "HTTPStatusError": [
       {
         "document": "advanced/client.md",
-        "line": 465,
+        "line": 466,
         "level": 3,
         "title": "HTTPStatusError"
       }
@@ -9477,7 +9451,7 @@
     "Health Check": [
       {
         "document": "advanced/router.md",
-        "line": 462,
+        "line": 539,
         "level": 3,
         "title": "Health Check"
       },
@@ -9510,10 +9484,18 @@
         "title": "Heartbeat Mechanism"
       }
     ],
+    "High-Level Methods (Recommended)": [
+      {
+        "document": "advanced/client.md",
+        "line": 306,
+        "level": 4,
+        "title": "High-Level Methods (Recommended)"
+      }
+    ],
     "Home Page Entry": [
       {
         "document": "advanced/router.md",
-        "line": 479,
+        "line": 556,
         "level": 2,
         "title": "Home Page Entry"
       }
@@ -10188,6 +10170,14 @@
         "title": "Internationalization Configuration"
       }
     ],
+    "Introduction to Adapters": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 8,
+        "level": 2,
+        "title": "Introduction to Adapters"
+      }
+    ],
     "Invoked as a Service": [
       {
         "document": "ecosystem/qvqchat.md",
@@ -10401,7 +10391,7 @@
     "Lifecycle Hooks": [
       {
         "document": "advanced/client.md",
-        "line": 373,
+        "line": 374,
         "level": 3,
         "title": "Lifecycle Hooks"
       }
@@ -10409,7 +10399,7 @@
     "Lifecycle Integration": [
       {
         "document": "advanced/router.md",
-        "line": 518,
+        "line": 595,
         "level": 2,
         "title": "Lifecycle Integration"
       }
@@ -11893,7 +11883,7 @@
     "Module Series — `Core/module.py` (`sdk.module.call`)": [
       {
         "document": "advanced/errors.md",
-        "line": 166,
+        "line": 165,
         "level": 3,
         "title": "Module Series — `Core/module.py` (`sdk.module.call`)"
       }
@@ -12946,20 +12936,20 @@
         "title": "Outbound Connections (Client Side)"
       }
     ],
+    "Outbound Connections Automatically Pool (2.10+)": [
+      {
+        "document": "advanced/client.md",
+        "line": 52,
+        "level": 4,
+        "title": "Outbound Connections Automatically Pool (2.10+)"
+      }
+    ],
     "Outbound Protocols": [
       {
         "document": "platform-guide/webhook.md",
         "line": 198,
         "level": 2,
         "title": "Outbound Protocols"
-      }
-    ],
-    "Outbound connections automatically pool (2.10+)": [
-      {
-        "document": "advanced/client.md",
-        "line": 52,
-        "level": 4,
-        "title": "Outbound connections automatically pool (2.10+)"
       }
     ],
     "Output Control": [
@@ -13108,12 +13098,6 @@
     ],
     "Parameter Description": [
       {
-        "document": "advanced/client.md",
-        "line": 185,
-        "level": 2,
-        "title": "Parameter Description"
-      },
-      {
         "document": "advanced/interaction.md",
         "line": 106,
         "level": 3,
@@ -13121,6 +13105,12 @@
       }
     ],
     "Parameter Descriptions": [
+      {
+        "document": "advanced/client.md",
+        "line": 185,
+        "level": 2,
+        "title": "Parameter Descriptions"
+      },
       {
         "document": "ecosystem/dashboard.md",
         "line": 58,
@@ -13147,7 +13137,7 @@
     "Path Handling": [
       {
         "document": "advanced/router.md",
-        "line": 445,
+        "line": 522,
         "level": 2,
         "title": "Path Handling"
       }
@@ -14001,7 +13991,7 @@
     "Rate Limiting": [
       {
         "document": "advanced/router.md",
-        "line": 379,
+        "line": 456,
         "level": 2,
         "title": "Rate Limiting"
       }
@@ -14141,7 +14131,7 @@
     "Registering Entry": [
       {
         "document": "advanced/router.md",
-        "line": 483,
+        "line": 560,
         "level": 3,
         "title": "Registering Entry"
       }
@@ -14170,12 +14160,12 @@
         "title": "Registration API"
       }
     ],
-    "Registration Forms: Single-Arg (Recommended) vs. Double-Arg": [
+    "Registration Forms: Single-Parameter (Recommended) and Dual-Parameter": [
       {
         "document": "advanced/router.md",
-        "line": 98,
+        "line": 103,
         "level": 3,
-        "title": "Registration Forms: Single-Arg (Recommended) vs. Double-Arg"
+        "title": "Registration Forms: Single-Parameter (Recommended) and Dual-Parameter"
       }
     ],
     "Registration Timing → Ownership Outcome Table": [
@@ -14205,7 +14195,7 @@
     "Related Documentation": [
       {
         "document": "advanced/client.md",
-        "line": 512,
+        "line": 513,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -14223,7 +14213,7 @@
       },
       {
         "document": "advanced/errors.md",
-        "line": 231,
+        "line": 228,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -14277,7 +14267,7 @@
       },
       {
         "document": "advanced/router.md",
-        "line": 570,
+        "line": 647,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -14655,7 +14645,7 @@
     "Request Correlation ID (X-Request-ID)": [
       {
         "document": "advanced/router.md",
-        "line": 354,
+        "line": 431,
         "level": 2,
         "title": "Request Correlation ID (X-Request-ID)"
       }
@@ -14871,7 +14861,7 @@
     "Response Models (Backend-Agnostic)": [
       {
         "document": "advanced/router.md",
-        "line": 42,
+        "line": 47,
         "level": 3,
         "title": "Response Models (Backend-Agnostic)"
       }
@@ -14879,7 +14869,7 @@
     "Response Return Convention (2.10+)": [
       {
         "document": "advanced/router.md",
-        "line": 147,
+        "line": 152,
         "level": 4,
         "title": "Response Return Convention (2.10+)"
       }
@@ -15079,7 +15069,7 @@
     "Root Page": [
       {
         "document": "advanced/router.md",
-        "line": 470,
+        "line": 547,
         "level": 3,
         "title": "Root Page"
       }
@@ -15095,7 +15085,7 @@
     "Route Grouping": [
       {
         "document": "advanced/router.md",
-        "line": 320,
+        "line": 397,
         "level": 2,
         "title": "Route Grouping"
       }
@@ -15103,7 +15093,7 @@
     "Route Middleware": [
       {
         "document": "advanced/router.md",
-        "line": 337,
+        "line": 414,
         "level": 2,
         "title": "Route Middleware"
       }
@@ -15314,6 +15304,14 @@
         "title": "SQLite (`ErisPulse.storage.sqlite`)"
       }
     ],
+    "SSE (Server-Sent Events)": [
+      {
+        "document": "advanced/router.md",
+        "line": 271,
+        "level": 3,
+        "title": "SSE (Server-Sent Events)"
+      }
+    ],
     "SVG Output Example": [
       {
         "document": "ecosystem/takumi.md",
@@ -15437,7 +15435,7 @@
     "Security Headers": [
       {
         "document": "advanced/router.md",
-        "line": 414,
+        "line": 491,
         "level": 2,
         "title": "Security Headers"
       }
@@ -15770,6 +15768,14 @@
         "title": "Sending Messages with Send"
       }
     ],
+    "Sending Meta Events Proactively": [
+      {
+        "document": "developer-guide/adapters/getting-started.md",
+        "line": 179,
+        "level": 4,
+        "title": "Sending Meta Events Proactively"
+      }
+    ],
     "Sending Method Return Value": [
       {
         "document": "platform-guide/email.md",
@@ -15938,12 +15944,12 @@
         "title": "Shadow Modules and Gray Promotion"
       }
     ],
-    "Shadow Series — `Core/shadow.py` (Shadow Module)": [
+    "Shadow Series — `Core/shadow.py` (Shadow Modules)": [
       {
         "document": "advanced/errors.md",
-        "line": 195,
+        "line": 194,
         "level": 3,
-        "title": "Shadow Series — `Core/shadow.py` (Shadow Module)"
+        "title": "Shadow Series — `Core/shadow.py` (Shadow Modules)"
       }
     ],
     "Shutdown Adapter": [
@@ -15957,7 +15963,7 @@
     "Shutdown Noise Folding": [
       {
         "document": "advanced/errors.md",
-        "line": 227,
+        "line": 224,
         "level": 2,
         "title": "Shutdown Noise Folding"
       }
@@ -17073,7 +17079,7 @@
     "System Routes": [
       {
         "document": "advanced/router.md",
-        "line": 458,
+        "line": 535,
         "level": 2,
         "title": "System Routes"
       }
@@ -17411,7 +17417,7 @@
     "Traditional Registration Method": [
       {
         "document": "advanced/router.md",
-        "line": 229,
+        "line": 306,
         "level": 2,
         "title": "Traditional Registration Method"
       }
@@ -17571,7 +17577,7 @@
     "Unified Exception Handling": [
       {
         "document": "advanced/client.md",
-        "line": 452,
+        "line": 453,
         "level": 3,
         "title": "Unified Exception Handling"
       }
@@ -18003,7 +18009,7 @@
     "Using in Adapters": [
       {
         "document": "advanced/client.md",
-        "line": 477,
+        "line": 478,
         "level": 2,
         "title": "Using in Adapters"
       },
@@ -18361,7 +18367,7 @@
     "WebSocket Decorators": [
       {
         "document": "advanced/router.md",
-        "line": 180,
+        "line": 184,
         "level": 3,
         "title": "WebSocket Decorators"
       }
@@ -18369,7 +18375,7 @@
     "WebSocket Lifecycle Hooks": [
       {
         "document": "advanced/router.md",
-        "line": 296,
+        "line": 373,
         "level": 2,
         "title": "WebSocket Lifecycle Hooks"
       }
@@ -18377,17 +18383,17 @@
     "WebSocket Registration": [
       {
         "document": "advanced/router.md",
-        "line": 255,
+        "line": 332,
         "level": 3,
         "title": "WebSocket Registration"
       }
     ],
-    "WebSocket Series — `Core/client.py` (`send` / `receive`)": [
+    "WebSocket Series — `Core/Bases/router.py` (server) and `Core/client.py` (client) (`send` / `receive`)": [
       {
         "document": "advanced/errors.md",
         "line": 98,
         "level": 3,
-        "title": "WebSocket Series — `Core/client.py` (`send` / `receive`)"
+        "title": "WebSocket Series — `Core/Bases/router.py` (server) and `Core/client.py` (client) (`send` / `receive`)"
       }
     ],
     "Webhook Generic Bridge Adapter Platform Features Documentation": [
@@ -18438,12 +18444,12 @@
         "title": "What if memory usage keeps increasing?"
       }
     ],
-    "What is an Adapter": [
+    "What is an Adapter?": [
       {
         "document": "developer-guide/adapters/getting-started.md",
         "line": 10,
         "level": 3,
-        "title": "What is an Adapter"
+        "title": "What is an Adapter?"
       }
     ],
     "What's Next": [

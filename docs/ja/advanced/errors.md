@@ -11,37 +11,37 @@ ErisPulse のすべてのカスタムエラーは `ErisPulseError` を継承し�
 3. ストレージの書き込み操作が失敗した場合**デフォルトで** `StorageOperationError`（2.12 以降）をスローします。接続レベルで unreachable の冷却期間は即座に失敗し、`False / None / default` を返します。接続状態の変化は `storage.unreachable` / `storage.recovered` イベントをサブスクライブしてください。
 {!--< /tips >!--}
 
-## エラー概要
+## エラーの概要
 
 ```text
-ErisPulseError                      # すべてのフレームワークエラーの基底クラス
+ErisPulseError                      # フレームワークのすべてのエラーの基底クラス
 ├── ClientError                     # HTTP/WS クライアントリクエストエラーの基底クラス（Core/client）
-│   ├── ClientConnectionError       # 接続層エラー：DNS 解析失敗、接続拒否、ネットワーク不可達
+│   ├── ClientConnectionError       # 接続層エラー：DNS 解析失敗、接続拒否、ネットワーク unreachable
 │   ├── ClientTimeoutError          # リクエストタイムアウト
-│   └── HTTPStatusError             # HTTP ステータスコードエラー（例：4xx/5xx かつ raise_for_status）
-├── WebSocketError                  # WebSocket エラーの基底クラス（Core/client の WS 接続）
+│   └── HTTPStatusError             # HTTP ステータスコードエラー（4xx/5xx および raise_for_status）
+├── WebSocketError                  # WebSocket エラーの基底クラス（サーバー/クライアント WS 接続）
 │   └── WebSocketDisconnect         # WebSocket 接続切断（サーバー/クライアント共通）
 ├── ConnectionRegistryError         # 接続レジストリエラーの基底クラス（Core/connections、2.10+）
 │   ├── ConnectionNotFoundError     # 接続が存在しない/既に切断・登録解除（connections.get/close）
-│   └── ConnectionPermissionError   # owner 以外が他人の接続を閉じる（閉じる権限は作成者に帰属）
+│   └── ConnectionPermissionError   # 他者の接続をオーナー以外が閉じようとした（閉じる権限は作成者にのみ）
 ├── StorageError                    # ストレージエラーの基底クラス（Core/storage）
-│   ├── StorageOperationError       # ストレージ操作実行失敗（2.12 以降、書き込みパスはデフォルトでスロー）
-│   └── StorageUnreachableError     # ストレージバックエンドが不可達（プール作成のリトライが尽きた：データベース不可達/認証情報エラー）
+│   ├── StorageOperationError       # ストレージ操作の実行に失敗（2.12 以降、パスの書き込みでデフォルトで発生）
+│   └── StorageUnreachableError     # ストレージバックエンドにアクセスできない（プール作成のリトライ回数が尽きた：データベース unreachable/資格情報エラー）
 ├── FileError                       # ファイルリソースエラーの基底クラス（Core/file、2.13+）
-│   └── FileNotFoundError           # ファイルが存在しない（file_id が登録されていない/既にクリーンアップ済み、またはアップロード元のパスが存在しない）
-├── InteractionError                # 交互会話エラーの基底クラス（Core/Event/interaction）
-│   ├── InteractionCancelled        # 保留中の待機/リースがキャンセルされた（wait_reply 上層は None を返す）
-│   └── SessionOccupiedError        # 会話の排他リースが占有されている（hold() で取得に失敗）
+│   └── FileNotFoundError           # ファイルが存在しない（file_id が登録されていない/既に削除済み、またはアップロード元のパスが存在しない）
+├── InteractionError                # インタラクションセッションエラーの基底クラス（Core/Event/interaction）
+│   ├── InteractionCancelled        # 保留中の待機/リースがキャンセルされた（wait_reply で上層に None を返す）
+│   └── SessionOccupiedError        # セッションの排他リースが占有されている（hold() で取得失敗）
 ├── ModuleError                     # モジュールシステムエラーの基底クラス（Core/module）
 │   └── ModuleCallError             # モジュール間呼び出しエラーの基底クラス
-│       ├── ModuleNotAvailableError # 目標モジュールが登録されていない/有効化されていない/初期化に失敗した（遅延ロードアクセス含む）
-│       ├── ServiceNotProvidedError # 目標モジュールがそのサービスを宣言していない（meta.services ホワイトリスト外）
-│       └── ModuleCallTimeoutError  # 呼び出されたメソッドの実行がタイムアウトした（デフォルト 30s）
+│       ├── ModuleNotAvailableError # 目標モジュールが登録されていない/有効化されていない/初期化に失敗（遅延ロードアクセスも含む）
+│       ├── ServiceNotProvidedError # 目標モジュールがそのサービスを宣言していない（meta.services のホワイトリスト外）
+│       └── ModuleCallTimeoutError  # 呼び出されたメソッドの実行がタイムアウト（デフォルト 30s）
 ├── ShadowError                     # シャドウモジュールエラーの基底クラス（Core/shadow）
-│   ├── ShadowStateError            # 状態が満たされない：目標がロードされていない/既にアクティブなシャドウがある/シャドウがバインドされていない（start/dismiss）
-│   ├── ShadowSourceError           # シャドウソースが利用できない：パスが存在しない/ローダーが欠落/ロードに失敗（start）
+│   ├── ShadowStateError            # 状態が不適切：目標がロードされていない/既にアクティブなシャドウがある/シャドウがバインドされていない（start/dismiss）
+│   ├── ShadowSourceError           # シャドウソースが利用できない：パスが存在しない/ローダーが不足している/ロードに失敗（start）
 │   └── ShadowPromoteError          # 転正に失敗：シャドウが登録されていない/ロードされていない/ローダーにスナップショットがない/再ロードに失敗（promote）
-└── StrictModeError                 # ストリクトモードの致命的な違反（起動プロセスを中止、loaders/strict）
+└── StrictModeError                 # 厳格モードの致命的な違反（起動プロセスを中止、loaders/strict）
 ```
 
 ## 構造化属性
@@ -73,17 +73,17 @@ except ClientError as e:
     print(f"リクエスト失敗 {e.method} {e.url}、合計 {e.attempts} 回試行: {e}")
 ```
 
-## 各エラーの説明と発生場所
+## 各種例外の説明と発生場所
 
 ### Client 系列 — `Core/client.py` / `Core/Bases/client.py`
 
-`sdk.client` / HTTP クライアントと WebSocket クライアントがリクエストを発行する際にスローされます：
+`sdk.client` / HTTP クライアントおよび WebSocket クライアントがリクエストを発行する際に発生する例外：
 
-| エラー | 発生場所 | 代表的な場面 |
+| 例外 | 発生場所 | 代表的なシナリオ |
 |------|----------|----------|
-| `ClientError` | リクエストラッパー層 | 他のクライアントエラー（下位の aiohttp エラーは変換済み） |
-| `ClientConnectionError` | 接続確立段階 | 目標サービスが不可達、DNS 失敗、接続拒否 |
-| `ClientTimeoutError` | リクエスト実行段階 | リクエストタイムアウト時間を超過 |
+| `ClientError` | リクエストのラッパー層 | 他のクライアントエラー（aiohttp の低レベル例外は変換済み） |
+| `ClientConnectionError` | 接続確立段階 | 対象サービスに到達できない、DNS 失敗、接続が拒否された |
+| `ClientTimeoutError` | リクエスト実行段階 | リクエストのタイムアウト時間超過 |
 | `HTTPStatusError` | `raise_for_status()` | レスポンスステータスコードが 4xx/5xx |
 
 ```python
@@ -95,43 +95,43 @@ except ClientTimeoutError:
     ...
 ```
 
-### WebSocket 系列 — `Core/client.py`（`send` / `receive`）
+### WebSocket 系列 — `Core/Bases/router.py`（サーバ側）および `Core/client.py`（クライアント側）（`send` / `receive`）
 
-| エラー | 発生場所 | 代表的な場面 |
+| 例外 | 発生位置 | 代表的なシナリオ |
 |------|----------|----------|
-| `WebSocketError` | WS 受信/送信メソッド | 接続が閉じられている、想定外のメッセージタイプを受け取った、下位の WS エラー |
-| `WebSocketDisconnect` | WS 受信/送信メソッド | 対向が正常に接続を切断した（フレームワークは自動的に再接続します） |
+| `WebSocketError` | WS 送受信メソッド | 接続が閉じられている、予期しないメッセージタイプを受け取った、WS の低レベル例外 |
+| `WebSocketDisconnect` | WS 送受信メソッド（`receive_*` / `iter_*`） | 対向が接続を切断した（サーバ側とクライアント側共通、クローズコードと理由を含む） |
 
-### 接続レジストリ系列 — `Core/connections.py`（2.10+）
+### 接続レジストリ系 — `Core/connections.py`（2.10+）
 
-| エラー | 発生場所 | 代表的な場面 |
+| 例外 | 発生位置 | 代表的なシナリオ |
 |------|----------|----------|
-| `ConnectionNotFoundError` | `connections.get` / `assign` / `dismiss` / `close` | 接続 id が存在しない、または既に切断・登録解除済み |
-| `ConnectionPermissionError` | 非 owner が `conn.close()` を呼び出す | 跨モジュールで他人の接続を閉じる（送信とグループ分けは制限されない） |
+| `ConnectionNotFoundError` | `connections.get` / `assign` / `dismiss` / `close` | 接続 id が存在しない、または切断・登録解除済み |
+| `ConnectionPermissionError` | 他所有者から `conn.close()` を呼び出した場合 | 他モジュールが他人の接続を閉じようとした（送信とグループ化は制限されない） |
 
 ### Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`
 
-| エラー | 発生場所 | 代表的な場面 |
+| 例外 | 発生位置 | 代表的なシナリオ |
 |------|----------|----------|
-| `StorageError` | ストレージ層 | ストレージ関連のエラーの基底クラス |
-| `StorageOperationError` | KV 書き込みパス / トランザクション開始（2.12 以降） | 書き込みロック競合タイムアウト / SQL エラー / 制約違反 / トランザクション開始タイムアウト——**デフォルトでスロー** |
-| `StorageUnreachableError` | プール作成段階 | データベースが不可達 / 認証情報エラー / ネットワーク隔離、リトライが尽きた |
+| `StorageError` | ストレージ層 | ストレージ関連の例外の基底クラス |
+| `StorageOperationError` | KV 書き込み経路 / トランザクション開始（2.12 以降） | 書き込みロック競合のタイムアウト / SQL エラー / 制約違反 / トランザクション開始のタイムアウト——**デフォルトで発生** |
+| `StorageUnreachableError` | プールの確立段階 | データベースに到達できない / 認証情報が間違っている / ネットワークの隔離、再試行が失敗 |
 
-> **ストレージ操作の失敗の意味（2.12 以降、階層化）**：
-> - **書き込みパスの実行失敗はデフォルトで** `StorageOperationError`（`aset` / `adelete` / `aclear` / `set_multi` および同期ブリッジの同パス）をスローします——ストレージが可达でも書き込みに失敗した場合、データが書き込まれていないため、静かに返すと呼び出し元がデータの損失に気づかない可能性があります。重要な書き込み操作は try/except でラップし、補償処理を行う必要があります。
-> - **接続レベルでの不可達**（クールダウン期間は即座に失敗）は `False` / `None` / `default` を返します（フレームワークの耐性の意味）。通常、業務コードは `StorageUnreachableError` をキャッチすることはありません。実行時に接続状態を感知するには、ライフサイクルイベント `storage.unreachable` / `storage.recovered` をサブスクライブしてください（[ライフサイクルイベント](lifecycle.md#ストレージ接続状態)を参照）。
-> - **トランザクション開始が 30s を超える**場合、`StorageOperationError`（`STORAGE_TXN_BEGIN_TIMEOUT_SECS`）をスローします——並列で長時間のトランザクションが無限に待つのはフレームワークの欠陥であり、観測可能である必要があります。
+> **ストレージ操作の失敗の意味（2.12 以降で分層）**：
+> - **書き込み経路の実行が失敗した場合**は、デフォルトで `StorageOperationError` が発生します（`aset` / `adelete` / `aclear` / `set_multi` および同期ブリッジも同様）——ストレージに到達可能でも書き込みが失敗した場合、データが書き込まれていないことを意味し、静かに返却すると呼び出し元がデータの消失に気づかない可能性があります。重要な書き込み操作では try/except を使って補償処理を行う必要があります。
+> - **接続レベルでの不可到達**（クールダウン期間中の即時失敗）は、`False` / `None` / `default` を返します（フレームワークの耐性の意味）。通常、アプリケーションコードは `StorageUnreachableError` をキャッチすることはありません。実行時の接続状態の感知は、ストレージのライフサイクルイベント `storage.unreachable` / `storage.recovered` をサブスクライブすることで行います（[ライフサイクルイベント](lifecycle.md#ストレージ接続状態)を参照）。
+> - **トランザクションの開始が 30 秒を超えた場合**は、`StorageOperationError` が発生します（`STORAGE_TXN_BEGIN_TIMEOUT_SECS`）——並行的な長時間トランザクションが無限に待機するのはフレームワークの欠陥であり、必ず可視化する必要があります。
 
 接続失敗の動作は[ストレージバックエンド → 接続失敗の動作](storage-backends.md#接続失敗の動作)を参照してください。
 
 ### File 系列 — `Core/file.py`（2.13+）
 
-`sdk.file`（FileManager）と `adapter.Api.upload_file / get_file` のフレームワークデフォルト実装がスローします。Api DSL で呼び出す場合はエラーは標準の失敗応答（10001 / 10004 / 34600）に変換されます。業務コードは `sdk.file` を直接使用する場合にのみキャッチする必要があります：
+`sdk.file`（FileManager）および `adapter.Api.upload_file / get_file` のフレームワークのデフォルト実装が発生する例外。Api DSL を通じて呼び出した場合は、例外は標準の失敗応答（10001 / 10004 / 34600）に変換されます。業務コードで `sdk.file` を直接使用する場合のみキャッチする必要があります：
 
-| エラー | 発生場所 | 代表的な場面 |
+| 例外 | 発生位置 | 代表的なシナリオ |
 |------|----------|----------|
-| `FileError` | `sdk.file.store` / `resolve` / `cleanup` | バックエンドが無効 / URL ダウンロード失敗 / SHA256 チェックサム不一致 / 書き込み失敗 / 単ファイルの容量超過 / フレームワーク外の id |
-| `FileNotFoundError` | `sdk.file.resolve` / `store(type="path")` | file_id が登録されていない、または容量超過で淘汰された、TTL が期限切れでクリーンアップ済み。アップロード元のパスが存在しない |
+| `FileError` | `sdk.file.store` / `resolve` / `cleanup` | バックエンドが無効 / URL のダウンロードに失敗 / SHA256 のチェックサムが一致しない / 書き込みに失敗 / 単一ファイルの容量超過 / フレームワーク外の id |
+| `FileNotFoundError` | `sdk.file.resolve` / `store(type="path")` | file_id が登録されていない、または容量超過で淘汰された、TTL が期限切れで削除された、アップロード元のパスが存在しない |
 
 ```python
 from ErisPulse.Core import FileError, FileNotFoundError
@@ -141,38 +141,38 @@ try:
 except FileNotFoundError:
     ...  # リソースが期限切れまたは淘汰された
 except FileError as e:
-    ...  # ダウンロード / チェックサム / 書き込み失敗
+    ...  # ダウンロード / 検証 / 書き込みに失敗
 ```
 
 ### Interaction — `Core/Event/interaction.py`
 
-`wait_reply` / 会話リース / アラームタイマー関連：
+`wait_reply` / セッションのリース / アラームタイマー関連：
 
-| エラー | 発生場所 | 代表的な場面 |
+| 例外 | 発生位置 | 代表的なシナリオ |
 |------|----------|----------|
-| `InteractionError` | 交互会話層 | 交互会話エラーの基底クラス |
-| `InteractionCancelled` | 保留中の待機がキャンセルされた時 | ウェイト future に設定される（待機側がキャッチして `.reason` を取得可能） |
-| `SessionOccupiedError` | `hold()` リース取得に失敗した時 | 会話が他の所有者によって占有されている（`.owner` で占有者を確認可能） |
+| `InteractionError` | インタラクションセッション層 | インタラクションセッションの例外の基底クラス |
+| `InteractionCancelled` | 待機がキャンセルされたとき | キャンセルされた future に設定された（待機側がキャンセル理由を取得できる） |
+| `SessionOccupiedError` | `hold()` のリース取得に失敗したとき | セッションが他の所有者によって占有されている（`.owner` で占有者を確認可能） |
 
-キャンセルされた場合（モジュールのアンロード / プラットフォームの停止 / 同一会話の新しい待機が置き換えられる）には、`wait_reply` は**エラーをスローせず** `None` を返します（`InteractionCancelled` は内部で変換されます）。キャンセルの原因を区別したい場合は、直接キャッチしてください。
+キャンセルされたとき（モジュールのアンロード / プラットフォームの停止 / 同じセッションで新しい待機が上書きされた）は、`wait_reply` は例外を投げず `None` を返します（`InteractionCancelled` は内部で変換される）。キャンセルの原因を区別したい場合は、直接キャッチする必要があります。
 
 ### Module 系列 — `Core/module.py`（`sdk.module.call`）
 
-| エラー | 発生場所 | 代表的な場面 |
+| 例外 | 発生位置 | 代表的なシナリオ |
 |------|----------|----------|
-| `ModuleError` | モジュールシステム | モジュールシステムエラーの基底クラス |
-| `ModuleCallError` | `module.call()` | モジュール間呼び出しエラーの基底クラス |
-| `ModuleNotAvailableError` | `module.call()` / 遅延ロード属性アクセス | 目標が登録されていない / 有効化されていない / 初期化に失敗した |
-| `ServiceNotProvidedError` | `module.call()` | 目標の `meta.services` ホワイトリストにそのメソッドが宣言されていない |
+| `ModuleError` | モジュールシステム | モジュールシステムの例外の基底クラス |
+| `ModuleCallError` | `module.call()` | モジュール間呼び出しの例外の基底クラス |
+| `ModuleNotAvailableError` | `module.call()` / ラグジュアリー属性のアクセス | 目標が登録されていない / 有効化されていない / 初期化に失敗した |
+| `ServiceNotProvidedError` | `module.call()` | 目標の `meta.services` ホワイトリストに該当メソッドが宣言されていない |
 | `ModuleCallTimeoutError` | `module.call()` | 呼び出されたコルーチンがタイムアウト時間（デフォルト 30s）を超えた |
 
-「目標モジュールが利用できない」が、異なるアクセス経路でのエラーの種類：
+「目標モジュールが利用できない」状態は、異なるアクセス経路で異なる例外が発生します：
 
-| アクセス経路 | エラー |
+| アクセス経路 | 例外 |
 |----------|------|
 | `await sdk.module.call("X", "method")` | `ModuleNotAvailableError`（型付き） |
-| `sdk.module.X.attr`（初期化失敗後の遅延ロード属性アクセス） | `ModuleNotAvailableError` |
-| `sdk.module.X`（モジュールが有効化されていないときの属性アクセス） | `AttributeError`（Python の属性慣例、hasattr はこの意味に依存） |
+| `sdk.module.X.attr`（ラグジュアリー属性アクセス、初期化失敗後） | `ModuleNotAvailableError` |
+| `sdk.module.X`（モジュールが有効化されていないときの属性アクセス） | `AttributeError`（Python の属性の慣例、hasattr はこの意味に依存） |
 
 ```python
 from ErisPulse.Core.Bases.errors import ModuleNotAvailableError, ServiceNotProvidedError
@@ -185,20 +185,20 @@ except ServiceNotProvidedError:
     ...  # 目標モジュールがそのサービスを提供していない
 ```
 
-### Shadow 系列 — `Core/shadow.py`（シャドウモジュール）
+### Shadow 系列 — `Core/shadow.py`（影子モジュール）
 
-| エラー | 発生場所 | 代表的な場面 |
+| 例外 | 発生位置 | 代表的なシナリオ |
 |------|----------|----------|
-| `ShadowError` | シャドウモジュールメカニズム | シャドウエラーの基底クラス（すべてのシャドウエラーを統一的にキャッチ） |
-| `ShadowStateError` | `shadow_start()` / `dismiss_shadow()` | 目標がロードされていない / 既にアクティブなシャドウがある / シャドウがバインドされていない |
-| `ShadowSourceError` | `shadow_start()` | ソースパスが存在しない / プラグインローダーが欠落 / ソースからロード可能なクラスがない / 装載に失敗した |
-| `ShadowPromoteError` | `promote_shadow()` | シャドウが登録されていない / ロードされていない / ローダーがスナップショットをサポートしていない / 転正再ロードに失敗した |
+| `ShadowError` | 影子モジュールメカニズム | 影子の例外の基底クラス（すべての影子エラーを一括でキャッチ） |
+| `ShadowStateError` | `shadow_start()` / `dismiss_shadow()` | 目標がロードされていない / 既にアクティブな影子がある / 影子がバインドされていない |
+| `ShadowSourceError` | `shadow_start()` | ソースパスが存在しない / プラグインローダーが欠落している / ソースからロード可能なクラスがない / 装載に失敗した |
+| `ShadowPromoteError` | `promote_shadow()` | 影子が登録されていない / ロードされていない / ローダーがスナップショットをサポートしていない / 転正後の再ロードに失敗した |
 
-### フレームワーク内部パラメータ検証（ValueError）
+### フレームワーク内部のパラメータ検証（ValueError）
 
-ストレージクエリビルダーのパラメータ検証（空の列型、`Insert` が dict でない、不安全な列型など）は標準の `ValueError` をスローします——これは**開発時のコードエラー**です。通常の業務コードはキャッチするべきではなく、呼び出しを修正する必要があります。
+ストレージクエリビルダーのパラメータ検証（空の列タイプ、`Insert` が dict でない、セキュアでない列タイプなど）は標準の `ValueError` を投げます——これは**開発時のコードエラー**であり、通常の業務コードはキャッチせず、呼び出しを修正する必要があります。
 
-アダプターの標準アクションが失敗した場合**エラーはスローされません**：`retcode` を持つ応答辞書を返します（プロトコルの意味、例：`retcode=10002` はアクションが実装されていないことを示す）——これは client 層の「失敗は `ClientError` をスローする」並行のエラー経路であり、アダプター開発時には両方を処理する必要があります。
+アダプターの標準的なアクションが失敗した場合、**例外は投げません**：代わりに `retcode` を持つ応答辞書を返します（プロトコルの意味、例えば `retcode=10002` はアクションが実装されていないことを示す）——これはクライアント層の「失敗時に `ClientError` を投げる」のと並行するエラー経路です。アダプターの開発時には、両方を同時に処理する必要があります。
 
 ## キャッチの提案
 

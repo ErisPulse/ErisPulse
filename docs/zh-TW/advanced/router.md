@@ -1,56 +1,60 @@
 # 路由管理器
 
 > [!TIP]
-> **什麼時候需要閱讀這篇**：需要 HTTP / WebSocket / SSE 路由（含連接池廣播）時。不需要則跳過，不影響其他功能的使用。
+> **什麼時候需要閱讀這篇**：需要 HTTP / WebSocket / SSE 路由（含連接池廣播）時。不需要則跳過，不會影響其他功能的使用。
 
-
-ErisPulse 路由管理器提供統一的 HTTP 和 WebSocket 路由管理，支援多適配器路由註冊和生命週期管理。路由、請求與響應均通過 ErisPulse 自有抽象層表達（後端無關），邊界層負責翻譯到當前 web 栈（當前為 FastAPI + Uvicorn）。
+ErisPulse 路由管理器提供統一的 HTTP、WebSocket 和 SSE 路由管理，支援多適配器路由註冊和生命週期管理。路由、請求、WebSocket/SSE 與回應均透過 ErisPulse 自有抽象層表達（後端無關），邊界層負責翻譯到目前的 web 栈（目前為 FastAPI + Uvicorn）。
 
 ## 概述
 
 路由管理器的主要功能：
 
-- **裝飾器路由**：支援 `@http` / `@get` / `@post` / `@put` / `@delete` / `@ws` 裝飾器快速註冊
+- **裝飾器路由**：支援 `@http` / `@get` / `@post` / `@put` / `@delete` / `@ws` / `@sse` 裝飾器快速註冊
 - **自動注入**：路由處理器無需導入 FastAPI 類型，框架自動注入抽象物件
-- **響應抽象**：處理器返回 ErisPulse 自有響應類（JSON / 文本 / HTML / 重定向 / 檔案 / 流），後端無關、統一翻譯
+- **回應抽象**：處理器返回 ErisPulse 自有回應類別（JSON / 文字 / HTML / 重定向 / 檔案 / 流），後端無關、統一翻譯
 - **路由分組**：支援帶前綴和版本號的 `RouteGroup`
 - **路由中間件**：支援 glob 模式匹配的請求攔截
-- **速率限制**：內建滑動窗口限流
-- **CORS 支援**：一鍵開啟跨域資源共享
-- **安全頭**：自動添加安全響應頭
+- **速率限制**：內建滑動視窗限流
+- **CORS 支援**：一鍵開啟跨域資源共用
+- **安全頭**：自動添加安全回應頭
 - **自動文件**：基於 OpenAPI 的互動式文件
-- **WebSocket 支援**：完整的 WebSocket 連接管理、自訂認證和生命週期鉤子
-- **生命週期集成**：與 ErisPulse 生命週期系統深度集成
-- **SSL/TLS 支援**：支援 HTTPS 和 WSS 安全連接
-- **主頁入口**：支援模組在根路由 `/` 註冊快捷入口按鈕，支援國際化
+- **WebSocket 支援**：完整的 WebSocket 連線管理、自訂驗證和生命週期鉤子
+- **生命週期整合**：與 ErisPulse 生命週期系統深度整合
+- **SSL/TLS 支援**：支援 HTTPS 和 WSS 安全連線
+- **主頁入口**：支援模組在根路由 `/` 註冊快速入口按鈕，支援國際化
 
 ## 抽象類型
 
-ErisPulse 提供了服務端抽象類型，使模組無需直接依賴 FastAPI：
+ErisPulse 提供了服務端抽象類型，使模組無需直接依賴底層 web 框架：
 
 | 抽象類型 | 說明 |
 |---------|------|
-| `HttpRequest` | HTTP 請求封裝，介面風格與 `fastapi.Request` 一致 |
-| `WebSocketConnection` | WebSocket 連接封裝，額外提供生命週期鉤子 |
-| `WebSocketDisconnect` | WebSocket 斷開異常 |
-| `JsonResponse` / `TextResponse` / `HtmlResponse` | JSON / 純文本 / HTML 響應語義模型 |
-| `RedirectResponse` / `FileResponse` / `StreamResponse` | 重定向 / 檔案 / 流式響應語義模型 |
+| `HttpRequest` | HTTP 請求封裝（後端無關，`.raw` 為逃生艙） |
+| `WebSocketConnection` | 服務端 WebSocket 連接抽象（自有收發方法 / 載荷模型 / 生命週期鉤子） |
+| `WebSocketDisconnect` | WebSocket 斷開異常（自有異常體系，屬性 `code` / `reason`） |
+| `WSMessage` | WebSocket 消息載荷模型（`TEXT` / `BINARY` / `CLOSE` / `ERROR`） |
+| `WebSocketCloseCode` | WebSocket 關閉碼常量（`NORMAL` / `GOING_AWAY` / `POLICY_VIOLATION` / `INTERNAL_ERROR` 等） |
+| `ClientAddress` | 客戶端地址（`host` / `port`） |
+| `ConnectionState` | 連接級狀態儲存（屬性與字典訪問） |
+| `SseEmitter` | SSE 事件發送器（後端無關，`request` 為 `HttpRequest \| None`） |
+| `JsonResponse` / `TextResponse` / `HtmlResponse` | JSON / 純文本 / HTML 响應語義模型 |
+| `RedirectResponse` / `FileResponse` / `StreamResponse` | 重定向 / 文件 / 流式響應語義模型 |
 
-> `WebSocketConnection` 繼承自 `WebSocketConnectionBase`，與客戶端 WebSocket (`ClientWebSocket`) 共享相同的 send/receive/iter/close 接口。客戶端和服務端 WebSocket 可以使用相同的業務邏輯代碼。
->
-> 請求與 WebSocket 物件通過 `.raw` 屬性可存取底層原生物件；路由返回原生 `fastapi.Response` 也會原樣透傳。原生物件透傳為**逃生艙**（非穩定契約），業務代碼應優先使用自有抽象類型。
+> `WebSocketConnection` 繼承自 `WebSocketConnectionBase`，與客戶端 WebSocket (`ClientWebSocket`) 共享相同的 send/receive/iter/close 接口。客戶端和服務端 WebSocket 可以使用相同的業務邏輯代碼。  
+>  
+> 請求、WebSocket 與 SSE 的公共契約全部為 ErisPulse 自有類型；底層原生物件僅通過 `.raw` 訪問，或由處理器標註原生 `fastapi.WebSocket` / 返回原生 `fastapi.Response` 時透傳。這些原生透傳均為**逃生艙**（非穩定契約），業務代碼應優先使用自有抽象類型。
 
-### 響應模型（後端無關）
+### 响應模型（後端無關）
 
-路由處理器可直接返回 ErisPulse 自有響應類（從根包導入），由路由邊界統一翻譯為當前 web 栈響應；公共契約不依賴任何具體 web 框架的響應類型。所有響應類共用 `status_code`（預設 200）、`headers`（`dict[str, str]`）與 `media_type` 字段。
+路由處理器可直接返回 ErisPulse 自有響應類（從根包導入），由路由邊界統一翻譯為當前 web 栈響應；公共契約不依賴任何具體 web 框架的響應類型。所有響應類共用 `status_code`（默認 200）、`headers`（`dict[str, str]`）與 `media_type` 字段。
 
-| 響應類 | 建構參數 | 說明 |
+| 响應類 | 構造參數 | 說明 |
 |--------|---------|------|
-| `JsonResponse` | `content, status_code=200, headers=None` | JSON 數據，預設 `application/json` |
-| `TextResponse` | `text, status_code=200, headers=None` | 純文本，預設 `text/plain` |
-| `HtmlResponse` | `html, status_code=200, headers=None` | HTML 文本，預設 `text/html` |
-| `RedirectResponse` | `url, status_code=307, headers=None` | 重定向，預設 307 |
-| `FileResponse` | `path, media_type=None, filename=None, headers=None` | 檔案響應，可指定下載檔案名 |
+| `JsonResponse` | `content, status_code=200, headers=None` | JSON 數據，默認 `application/json` |
+| `TextResponse` | `text, status_code=200, headers=None` | 純文本，默認 `text/plain` |
+| `HtmlResponse` | `html, status_code=200, headers=None` | HTML 文本，默認 `text/html` |
+| `RedirectResponse` | `url, status_code=307, headers=None` | 重定向，默認 307 |
+| `FileResponse` | `path, media_type=None, filename=None, headers=None` | 文件響應，可指定下載文件名 |
 | `StreamResponse` | `stream, media_type=None, status_code=200, headers=None` | 流式響應，同步/異步字節迭代器均可 |
 | `HttpResponse` | `content, status_code=200, headers=None, media_type=None` | 原始字節響應基類（`ErisPulse.Core.Bases.HttpResponse`） |
 
@@ -96,7 +100,7 @@ async def stream():
 
 ## 裝飾器路由（推薦）
 
-### 注冊形態：單參（推薦）與雙參
+### 註冊形態：單參（推薦）與雙參
 
 裝飾器路由支援兩種形態，**推薦單參**——與命令 / 事件觸發器一致，命名空間自動歸屬當前模組：
 
@@ -113,14 +117,14 @@ async def hello():
 async def chat(ws):
     ...
 
-# 雙參：顯式指定模組名（規則不變，跨模組/工具代碼註冊時使用）
+# 雙參：顯式指定模組名（規則不變，跨模組/工具程式碼註冊時使用）
 @router.get("other_module", "/info")
 async def get_info(request):
     return {"method": request.method, "path": str(request.url)}
 ```
 
 > [!NOTE]
-> 單參形態要求在模組/適配器**加載上下文**中註冊（加載期框架已注入歸屬）；
+> 單參形態要求在模組/適配器**載入上下文**中註冊（載入期框架已注入歸屬）；
 > 在無歸屬上下文處呼叫會拋 `ValueError` 並提示顯式傳入模組名。
 
 ### HTTP 裝飾器
@@ -145,14 +149,14 @@ async def delete_data(request):
 
 > **自動注入規則**：當處理器第一個參數名為 `request` 或 `req` 且無 FastAPI 類型註解時，框架自動注入 `HttpRequest`。無參數或非請求參數名的處理器不受影響。
 
-#### 響應返回約定（2.10+）
+#### 回應返回約定（2.10+）
 
-處理器可返回自有響應物件、元組約定或 `respond()` 幫助函數，邊界層統一翻譯：
+處理器可返回自有回應物件、元組約定或 `respond()` 幫助函數，邊界層統一翻譯：
 
 ```python
 from ErisPulse import JsonResponse, TextResponse, respond
 
-# 直接返回自有響應物件（推薦）
+# 直接返回自有回應物件（推薦）
 @router.get("/hello")
 async def hello():
     return TextResponse("hello", status_code=200, headers={"X-Custom": "1"})
@@ -161,11 +165,11 @@ async def hello():
 @router.post("/login")
 async def login(request):
     if not check_token(request):
-        # str → 文本響應；bytes/bytearray → 原始字節響應；dict/list → JSON 響應
+        # str → 文本回應；bytes/bytearray → 原始字節回應；dict/list → JSON 回應
         return "unauthorized", 401
     return {"user_id": 1}, 200, {"X-Request-Cost": "12ms"}
 
-# respond() 返回自有 JsonResponse，message 僅合併進 dict 響應體
+# respond() 返回自有 JsonResponse，message 僅合併進 dict 回應體
 @router.get("/me")
 async def me():
     return respond({"user_id": 1}, status_code=200, message="ok")
@@ -173,7 +177,7 @@ async def me():
 
 - **元組約定**：`(body, status_code)` / `(body, status_code, headers)`；`str` → `TextResponse`、`bytes` / `bytearray` → 原始字節 `HttpResponse`、`dict` / `list` → `JsonResponse`，其餘類型按 JSON 處理
 - **裸返回**：dict / str 保持既有原生行為不變
-- **原生透傳**：返回當前 web 栈的原生 `Response` 對象時原樣透傳，作為**逃生艙**（非穩定契約，優先使用自有響應類）
+- **原生透傳**：返回當前 web 栈的原生 `Response` 對象時原樣透傳，作為**逃生艙**（非穩定契約，優先使用自有回應類）
 
 路徑 / 查詢參數直接用 FastAPI 原生註解即可（`item_id: int`、`page: int = 1`），
 中間件見[路由中間件](#路由中間件)一節。
@@ -181,15 +185,25 @@ async def me():
 ### WebSocket 裝飾器
 
 ```python
-from ErisPulse import WebSocketConnection, WebSocketDisconnect
+from ErisPulse import (
+    WebSocketConnection,
+    WebSocketDisconnect,
+    WebSocketCloseCode,
+    WSMessage,
+)
 
-# 基本 WebSocket（單參形態）
+# 基本 WebSocket（單參形態）：顯式捕獲自有斷開異常
 @router.ws("ws")
-async def websocket_handler(ws):
-    async for msg in ws.iter_text():
+async def websocket_handler(ws: WebSocketConnection):
+    while True:
+        try:
+            msg = await ws.receive_text()
+        except WebSocketDisconnect as e:
+            print(f"斷開: code={e.code}, reason={e.reason}")
+            break
         await ws.send_text(f"Echo: {msg}")
 
-# 帶生命週期鉤子的 WebSocket
+# 帶生命週期鈎子的 WebSocket
 @router.ws("/ws/chat")
 async def chat(ws: WebSocketConnection):
     @ws.on_disconnect
@@ -203,7 +217,25 @@ async def chat(ws: WebSocketConnection):
     async for msg in ws.iter_text():
         await ws.send_text(f"Echo: {msg}")
 
-# 帶認證的 WebSocket（令牌從環境變數讀取，勿在代碼中硬編碼）
+# 自有消息載荷模型：按類型分發文字 / 二進位 / 關閉事件
+@router.ws("/ws/room")
+async def room(ws: WebSocketConnection):
+    async for msg in ws.iter_messages():
+        if msg.type == WSMessage.TEXT:
+            await ws.send_text(msg.data)
+        elif msg.type == WSMessage.BINARY:
+            await ws.send_bytes(msg.data)
+    print(f"連接已關閉: code={ws.close_code}, reason={ws.close_reason}")
+
+# 主動關閉：關閉碼使用自有常量
+@router.ws("/ws/guarded", auto_accept=False)
+async def guarded(ws: WebSocketConnection):
+    if ws.query_params.get("token") != "secret":
+        await ws.close(code=WebSocketCloseCode.POLICY_VIOLATION, reason="denied")
+        return
+    await ws.accept()
+
+# 帶認證的 WebSocket（令牌從環境變數讀取，勿在程式碼中硬編碼）
 import os
 
 async def ws_auth(ws: WebSocketConnection) -> bool:
@@ -218,7 +250,52 @@ async def secure_ws_handler(ws):
         await ws.send_text(f"Echo: {data}")
 ```
 
-> **注意**：WebSocket 處理器和認證處理器也支援自動注入。無需參數註解即可獲得 `WebSocketConnection`；僅在逃生艙場景才標註原生 WebSocket 類型，推薦始終使用抽象類型。
+`WebSocketConnection` 的公共屬性與狀態：
+
+| 屬性 / 方法 | 類型 | 說明 |
+|-------------|------|------|
+| `ws.url` / `ws.base_url` | `str` | 連接 URL / 基礎 URL |
+| `ws.headers` | `HttpHeaders` | 請求頭（只讀、大小寫不敏感） |
+| `ws.query_params` / `ws.path_params` / `ws.cookies` | `dict` | 查詢參數 / 路徑參數 / Cookie |
+| `ws.client` | `ClientAddress \| None` | 客戶端位址（`host` / `port`） |
+| `ws.state` | `ConnectionState` | 連接級狀態（屬性與字典讀寫） |
+| `ws.closed` / `ws.close_code` / `ws.close_reason` | `bool` / `int \| None` / `str \| None` | 連接關閉狀態與關閉原因 |
+| `receive_text` / `receive_bytes` / `receive_json` | `str` / `bytes` / `dict` | 語義接收；斷開時拋出 `WebSocketDisconnect` |
+| `receive_message` / `iter_messages` | `WSMessage` | 自有載荷模型接收（`TEXT` / `BINARY` / `CLOSE` / `ERROR`） |
+| `send_text` / `send_bytes` / `send_json` | `None` | 語義發送 |
+| `close(code=1000, reason=None)` | `None` | 關閉連接，預設校驗歸屬權限 |
+| `accept(subprotocol=None, headers=None)` | `None` | 接受連接 |
+| `ws.raw` | `object` | 底層原生物件（逃生艙，非穩定契約） |
+
+> **注意**：WebSocket 處理器和認證處理器也支援自動注入。無需參數註解即可獲得 `WebSocketConnection`；僅在逃生艙場景才標註原生 WebSocket 類型（如 `fastapi.WebSocket`，非穩定契約），推薦始終使用抽象類型。
+
+### SSE（Server-Sent Events）
+
+```python
+from ErisPulse import HttpRequest, SseEmitter
+
+@router.sse("/events")
+async def event_stream(sse: SseEmitter):
+    await sse.send({"msg": "hello"}, event="update")
+    await sse.close()
+
+# 處理器第一參宣告 request / HttpRequest 時注入 HttpRequest
+@router.sse("/logs")
+async def log_stream(request: HttpRequest, sse: SseEmitter):
+    token = request.query_params.get("token")
+    # sse.request 與會話請求同為 HttpRequest 抽象
+    client_token = sse.request.query_params.get("token")
+    await sse.send(f"token={token == client_token}", event="log")
+```
+
+`SseEmitter` 公共面只使用自有類型（`request` 為 `HttpRequest | None`）：
+
+| 方法 / 屬性 | 說明 |
+|-------------|------|
+| `sse.send(data, event=None, id=None, retry=None)` | 發送 SSE 事件；非 `str` 的 `data` 自動 JSON 序列化 |
+| `sse.close(force=False)` | 關閉 SSE 連接（預設校驗歸屬權限，可多次呼叫） |
+| `sse.closed` | 連接是否已關閉 |
+| `sse.request` | 客戶端請求抽象（`HttpRequest \| None`，可讀取查詢參數、請求頭等） |
 
 ### 連接自動登記（連接池，2.10+）
 
@@ -544,36 +621,36 @@ async def on_server_stop(event):
 | `await request.is_disconnected()` | 客戶端是否已斷連（SSE / 長任務輪詢退出用） |
 | `request.raw` | 底層 Starlette 請求物件（逃生艙，見下節相容性說明） |
 
-## 逃生艙：router.app 與原生響應
+## 逃生艙：router.app 與原生物件
 
-`router.app` 直接暴露底層 FastAPI 應用實例（惰性建立，首次存取載入 web
-棧並註冊核心路由），覆蓋裝飾器表達不了的場景——掛載子應用、全域中間件、
-接駁當前 web 生態：
+`router.app` 直接暴露底層 FastAPI 應用實例（惰性建立，首次存取時載入 web 棧並註冊核心路由），覆蓋裝飾器無法表達的場景——掛載子應用、全域中間件、接入目前 web 生態：
 
 ```python
 from ErisPulse.Core import router
 
 app = router.app
-app.mount("/static", ...)  # 依賴當前 FastAPI/Starlette 原生能力
+app.mount("/static", ...)  # 依賴目前 FastAPI/Starlette 原生能力
 ```
 
 > [!WARNING]
-> **相容性邊界**：`router.app` 與處理器直接回傳原生 `fastapi.Response` 都是逃生艙而非穩定契約——拿到的是當前 web
-> 栈（FastAPI/Starlette）的實例/響應。框架日後若遷移底層 web 實現，依賴
-> `app` 內部結構（中間件順序、Starlette 特定 API）或原生響應構造的代碼會遇到**破壞性
-> 變更**。優先使用 `@router.http` / `HttpRequest` 與自有響應類（`JsonResponse` / `TextResponse` 等）抽象層，把
-> `.app` 與原生響應的使用收斂在模組的獨立適配層裡——遷移時只需改一處。
+> **相容性邊界**：`router.app`、`.raw` 屬性（`request.raw` / `ws.raw` / `sse.request.raw`）、
+> 處理器標註原生 WebSocket 類型（`fastapi.WebSocket`）以及直接回傳原生 `fastapi.Response`
+> 都是逃生艙而非穩定契約——拿到的是目前 web 棧（FastAPI/Starlette）的實例/回應。
+> 框架未來若遷移底層 web 實現，依賴 `app` 內部結構（中間件順序、Starlette 特定 API）
+> 或原生類型建構的程式碼會遇到**破壞性變更**。優先使用 `@router.http` / `HttpRequest` /
+> `WebSocketConnection` / `SseEmitter` 與自有回應類（`JsonResponse` / `TextResponse` 等）
+> 抽象層，把原生呼叫的使用收斂在模組的獨立適配層裡——遷移時只需改一處。
 
 ## 最佳實踐
 
-1. **優先使用抽象類型**：使用 `HttpRequest` / `WebSocketConnection` 與自有響應類（`JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`），避免硬依賴底層框架
+1. **優先使用抽象類型**：使用 `HttpRequest` / `WebSocketConnection` / `SseEmitter` / `WSMessage` / `WebSocketCloseCode` 與自有回應類別（`JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`），避免硬性依賴底層框架
 2. **利用自動注入**：處理器第一個參數命名為 `request` 或 `req`，無需任何類型註解即可獲得 `HttpRequest`
-3. **單參形態優先**：模組加載上下文中優先單參形態（自動歸屬命名空間）；跨模組/工具代碼註冊時顯式傳模組名
-4. **使用路由分組**：對同一模組的多個路由使用 `group()` 組織
-5. **安全性考量**：為敏感操作實現鑑權機制和安全頭
+3. **優先使用單參數形態**：模組載入上下文中優先使用單參數形態（自動歸屬命名空間）；跨模組/工具程式碼註冊時顯式傳遞模組名
+4. **使用路由分組**：對同一模組的多個路由使用 `group()` 進行組織
+5. **安全性考量**：為敏感操作實現認證機制和安全標頭
 6. **合理限流**：對高頻接口設定速率限制
-7. **使用生命週期鉤子**：透過 `@ws.on_disconnect` / `@ws.on_error` 處理 WebSocket 異常，避免手動 try/catch
-8. **逃生艙收斂使用**：`router.app` / `request.raw` / 原生響應透傳僅在抽象層表達不了時使用，並把依賴收斂到單點，降低框架底層遷移時的適配面
+7. **使用生命週期鉤子與自有異常**：透過 `@ws.on_disconnect` / `@ws.on_error` 處理 WebSocket 生命週期，收發斷開統一捕獲 `WebSocketDisconnect`
+8. **逃生艙收斂使用**：`router.app` / `.raw` / 原生類型註解 / 原生回應透傳僅在抽象層無法表達時使用，並將依賴收斂到單點，降低框架底層遷移時的適配面
 
 ## 相關文件
 

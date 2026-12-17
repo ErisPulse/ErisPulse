@@ -1,57 +1,62 @@
 # ルーティングマネージャー
 
-> [!TIP]  
-> **この記事を読むべきタイミング**：HTTP / WebSocket / SSEルーティング（接続プールによるブロードキャスト含む）が必要な場合。不要な場合はスキップしても、他の機能の使用に影響はありません。
+> [!TIP]
+> **読むタイミング**：HTTP / WebSocket / SSE ルーティング（含む接続プールによるブロードキャスト）が必要な場合。不要であればスキップしても、他の機能の使用に影響はありません。
 
-ErisPulseのルーティングマネージャーは、HTTPおよびWebSocketルーティングを一元的に管理し、複数のアダプタのルーティング登録とライフサイクル管理をサポートします。ルーティング、リクエスト、およびレスポンスはすべてErisPulse独自の抽象層を通じて表現され（バックエンドに依存しない）、境界層が現在のウェブスタック（現在はFastAPI + Uvicorn）に翻訳します。
+ErisPulse ルーティングマネージャーは、HTTP、WebSocket、SSE ルーティングを統一的に管理し、複数アダプターのルーティング登録とライフサイクル管理をサポートします。ルーティング、リクエスト、WebSocket/SSE、レスポンスはすべて ErisPulse の独自抽象層で表現され、エッジ層が現在の web スタック（現在は FastAPI + Uvicorn）に翻訳します。
 
 ## 概要
 
 ルーティングマネージャーの主な機能：
 
-- **デコレータによるルーティング**：`@http` / `@get` / `@post` / `@put` / `@delete` / `@ws`デコレータで簡単に登録可能
-- **自動注入**：ルーティングハンドラはFastAPIの型をインポートする必要がなく、フレームワークが抽象オブジェクトを自動的に注入
-- **レスポンス抽象**：ハンドラはErisPulse独自のレスポンスクラス（JSON / テキスト / HTML / リダイレクト / ファイル / ストリーム）を返すことができ、バックエンドに依存せず、一貫した翻訳が可能
-- **ルーティンググループ**：プレフィックスとバージョン番号付きの`RouteGroup`をサポート
-- **ルーティングミドルウェア**：golbパターンマッチングによるリクエストのインターセプト
+- **デコレータルーティング**：`@http` / `@get` / `@post` / `@put` / `@delete` / `@ws` / `@sse` デコレータによる高速登録
+- **自動注入**：ルーティングハンドラは FastAPI クラスをインポートする必要がなく、フレームワークが自動的に抽象オブジェクトを注入
+- **レスポンス抽象**：ハンドラは ErisPulse の独自レスポンスクラス（JSON / テキスト / HTML / リダイレクト / ファイル / ストリーム）を返し、バックエンドに依存せず統一的に翻訳
+- **ルーティンググループ**：プレフィックスとバージョン番号付きの `RouteGroup` をサポート
+- **ルーティングミドルウェア**：glob モードマッチングによるリクエストのインターセプト
 - **レート制限**：スライディングウィンドウによるリクエスト制限
-- **CORSサポート**：ワンクリックでクロスオリジンリソース共有を有効化
-- **セキュリティヘッダー**：自動的にセキュリティレスポンスヘッダーを追加
-- **自動ドキュメント**：OpenAPIに基づくインタラクティブなドキュメント
-- **WebSocketサポート**：WebSocket接続の完全な管理、カスタム認証、ライフサイクルフック
-- **ライフサイクル統合**：ErisPulseのライフサイクルシステムと深く統合
-- **SSL/TLSサポート**：HTTPSおよびWSSセキュア接続をサポート
-- **ホームエントリ**：モジュールがルートルート`/`に登録されたクイックエントリボタンをサポートし、国際化も可能
+- **CORSサポート**：ワンクリックで CORS（クロスオリジンリソース共有）を有効化
+- **セキュリティヘッダー**：自動的にセキュアなレスポンスヘッダーを追加
+- **自動ドキュメント**：OpenAPI に基づくインタラクティブなドキュメント
+- **WebSocketサポート**：WebSocket 接続の完全な管理、カスタム認証、ライフサイクルフック
+- **ライフサイクル統合**：ErisPulse のライフサイクルシステムと深く統合
+- **SSL/TLSサポート**：HTTPS と WSS セキュア接続をサポート
+- **ホームエントリ**：モジュールがルートルート `/` に登録可能なクイックエントリボタンをサポート、国際化に対応
 
 ## 抽象型
 
-ErisPulseはサーバーサイドの抽象型を提供し、モジュールがFastAPIに直接依存する必要がありません：
+ErisPulse はサーバーサイドの抽象型を提供し、モジュールが下位の web フレームワークに直接依存しないようにします：
 
 | 抽象型 | 説明 |
 |---------|------|
-| `HttpRequest` | HTTPリクエストのラッパー、`fastapi.Request`と同様のインターフェース |
-| `WebSocketConnection` | WebSocket接続のラッパー、ライフサイクルフックを追加 |
-| `WebSocketDisconnect` | WebSocket切断例外 |
-| `JsonResponse` / `TextResponse` / `HtmlResponse` | JSON / テキスト / HTMLレスポンスの意味モデル |
+| `HttpRequest` | HTTP リクエストのラッパー（バックエンドに依存せず、`.raw` はエスケープハッチ） |
+| `WebSocketConnection` | サーバーサイド WebSocket 接続の抽象（独自の送受信メソッド / ペイロードモデル / ライフサイクルフック） |
+| `WebSocketDisconnect` | WebSocket 断接の例外（独自の例外体系、属性 `code` / `reason`） |
+| `WSMessage` | WebSocket メッセージのペイロードモデル（`TEXT` / `BINARY` / `CLOSE` / `ERROR`） |
+| `WebSocketCloseCode` | WebSocket 閉じコード定数（`NORMAL` / `GOING_AWAY` / `POLICY_VIOLATION` / `INTERNAL_ERROR` など） |
+| `ClientAddress` | クライアントアドレス（`host` / `port`） |
+| `ConnectionState` | 接続レベルのステートストレージ（属性と辞書アクセス） |
+| `SseEmitter` | SSE イベント送信器（バックエンドに依存せず、`request` は `HttpRequest \| None`） |
+| `JsonResponse` / `TextResponse` / `HtmlResponse` | JSON / 純テキスト / HTML レスポンスの意味モデル |
 | `RedirectResponse` / `FileResponse` / `StreamResponse` | リダイレクト / ファイル / ストリームレスポンスの意味モデル |
 
-> `WebSocketConnection`は`WebSocketConnectionBase`を継承し、クライアントのWebSocket(`ClientWebSocket`)と`send/receive/iter/close`インターフェースを共有します。クライアントとサーバーサイドのWebSocketは同じビジネスロジックコードを使用できます。
+> `WebSocketConnection` は `WebSocketConnectionBase` を継承し、クライアント WebSocket (`ClientWebSocket`) と同じ send/receive/iter/close インターフェースを共有します。クライアントとサーバーサイドの WebSocket は同じビジネスロジックコードを使用できます。
 >
-> リクエストとWebSocketオブジェクトは`.raw`属性で下層の原生オブジェクトにアクセスできます。ルーティングが原生`fastapi.Response`を返す場合もそのまま透過されます。原生オブジェクトの透過は**エスケープハッチ**（安定した契約ではない）であり、業務コードは優先的に独自の抽象型を使用する必要があります。
+> リクエスト、WebSocket、SSE の共通契約はすべて ErisPulse の独自型です。下位の生オブジェクトは `.raw` でアクセスするか、ハンドラに `fastapi.WebSocket` / `fastapi.Response` を明示的に指定した場合に透過されます。これらの生オブジェクトの透過は**エスケープハッチ**（安定した契約ではない）であり、ビジネスコードでは優先的に独自抽象型を使用する必要があります。
 
 ### レスポンスモデル（バックエンドに依存しない）
 
-ルーティングハンドラはErisPulse独自のレスポンスクラス（ルートパッケージからインポート）を直接返すことができ、ルーティング境界が現在のウェブスタックのレスポンスに統一的に翻訳されます。共通契約は特定のウェブフレームワークのレスポンス型に依存しません。すべてのレスポンスクラスは`status_code`（デフォルト200）、`headers`（`dict[str, str]`）および`media_type`フィールドを共有します。
+ルーティングハンドラは ErisPulse の独自レスポンスクラスを直接返すことができ、ルーティング境界が現在の web スタックのレスポンスに統一的に翻訳します。共通契約は特定の web フレームワークのレスポンス型に依存しません。すべてのレスポンスクラスは `status_code`（デフォルト 200）、`headers`（`dict[str, str]`）および `media_type` フィールドを共用します。
 
-| レスポンスクラス | パラメータ | 説明 |
+| レスポンスクラス | 引数 | 説明 |
 |--------|---------|------|
-| `JsonResponse` | `content, status_code=200, headers=None` | JSONデータ、デフォルト`application/json` |
-| `TextResponse` | `text, status_code=200, headers=None` | 純粋なテキスト、デフォルト`text/plain` |
-| `HtmlResponse` | `html, status_code=200, headers=None` | HTMLテキスト、デフォルト`text/html` |
-| `RedirectResponse` | `url, status_code=307, headers=None` | リダイレクト、デフォルト307 |
+| `JsonResponse` | `content, status_code=200, headers=None` | JSON データ、デフォルト `application/json` |
+| `TextResponse` | `text, status_code=200, headers=None` | 純テキスト、デフォルト `text/plain` |
+| `HtmlResponse` | `html, status_code=200, headers=None` | HTML テキスト、デフォルト `text/html` |
+| `RedirectResponse` | `url, status_code=307, headers=None` | リダイレクト、デフォルト 307 |
 | `FileResponse` | `path, media_type=None, filename=None, headers=None` | ファイルレスポンス、ダウンロードファイル名を指定可能 |
-| `StreamResponse` | `stream, media_type=None, status_code=200, headers=None` | ストリームレスポンス、同期/非同期のバイトイテレータが可能 |
-| `HttpResponse` | `content, status_code=200, headers=None, media_type=None` | 原始バイトレスポンスの基底クラス（`ErisPulse.Core.Bases.HttpResponse`） |
+| `StreamResponse` | `stream, media_type=None, status_code=200, headers=None` | ストリームレスポンス、同期/非同期のバイトイテレータが使用可能 |
+| `HttpResponse` | `content, status_code=200, headers=None, media_type=None` | 原始バイトレスポンス基底クラス（`ErisPulse.Core.Bases.HttpResponse`） |
 
 ```python
 from ErisPulse import (
@@ -91,35 +96,36 @@ async def stream():
     return StreamResponse(gen(), media_type="application/octet-stream")
 ```
 
-> 状態コード、レスポンスヘッダー、メディアタイプは境界翻訳時にそのまま保持されます。`FileResponse` / `StreamResponse`は現在のウェブスタックの対応する転送実装によって提供されます。
+> 状態コード、レスポンスヘッダー、メディアタイプは境界翻訳時にそのまま保持されます。`FileResponse` / `StreamResponse` は現在の web スタックの対応する転送実装によって保持されます。
 
 ## デコレータルーティング（推奨）
 
-### 登録形態：単一パラメータ（推奨）と二重パラメータ
+### 登録形態：単引数（推奨）と二引数
 
-デコレータルーティングは二つの形態をサポートし、**単一パラメータ**を推奨します。これはコマンド/イベントトリガーと一致し、名前空間は自動的に現在のモジュールに帰属します：
+デコレータルーティングは二つの形態をサポートします。**単引数を推奨**します。これはコマンド/イベントトリガと一致し、名前空間はモジュールに自動的に割り当てられます：
 
 ```python
 from ErisPulse import router
 
-# 単一パラメータ（推奨）：自動的にモジュール名/hello → 実際のパス /my_module/hello
+# 単引数（推奨）：自動的にモジュール名/hello → 実際のパス /my_module/hello
 @router.get("/hello")
 async def hello():
     return {"ok": True}
 
-# 単一パラメータWebSocket：@ws("chat") → /my_module/chat
+# 単引数 WebSocket：@ws("chat") → /my_module/chat
 @router.ws("chat")
 async def chat(ws):
     ...
 
-# 二重パラメータ：明示的にモジュール名を指定（ルールは変わらない、モジュール間/ツールコードの登録時に使用）
+# 二引数：明示的にモジュール名を指定（ルールは変更なし、モジュール間/ツールコードの登録時に使用）
 @router.get("other_module", "/info")
 async def get_info(request):
     return {"method": request.method, "path": str(request.url)}
 ```
 
-> [!NOTE]  
-> 単一パラメータの形態はモジュール/アダプタの**ロードコンテキスト**内で登録する必要があります（ロード時にフレームワークが帰属を注入）；帰属コンテキストがない場所で呼び出すと`ValueError`が発生し、明示的にモジュール名を渡すように指示されます。
+> [!NOTE]
+> 単引数の形態はモジュール/アダプターの**ロードコンテキスト**で登録する必要があります（ロード時にフレームワークが割り当てを注入）；
+> 割り当てコンテキストがない場所で呼び出すと `ValueError` を投げ、明示的にモジュール名を渡すように指示されます。
 
 ### HTTPデコレータ
 
@@ -141,11 +147,11 @@ async def delete_data(request):
     return {"deleted": True}
 ```
 
-> **自動注入ルール**：ハンドラの最初の引数が`request`または`req`で、FastAPIの型注釈がない場合、フレームワークは`HttpRequest`を自動的に注入します。引数がないまたはリクエスト引数名ではないハンドラには影響しません。
+> **自動注入ルール**：ハンドラの最初の引数が `request` または `req` であり、FastAPIの型注釈がない場合、フレームワークは自動的に `HttpRequest` を注入します。引数がなく、またはリクエスト引数名でないハンドラは影響を受けません。
 
-#### レスポンス返却の約定（2.10+）
+#### レスポンス返却約定（2.10+）
 
-ハンドラは独自のレスポンスオブジェクト、タプルの約定、または`respond()`ヘルパー関数を返すことができ、境界層が統一的に翻訳します：
+ハンドラは独自のレスポンスオブジェクト、タプル約定、または `respond()` ヘルパー関数を返すことができ、境界層が統一的に翻訳します：
 
 ```python
 from ErisPulse import JsonResponse, TextResponse, respond
@@ -155,7 +161,7 @@ from ErisPulse import JsonResponse, TextResponse, respond
 async def hello():
     return TextResponse("hello", status_code=200, headers={"X-Custom": "1"})
 
-# タプルの約定：bodyの型に応じてスマートに型を割り当てる
+# タプル約定：bodyの型に応じてスマートに型を割り当てる
 @router.post("/login")
 async def login(request):
     if not check_token(request):
@@ -163,35 +169,46 @@ async def login(request):
         return "unauthorized", 401
     return {"user_id": 1}, 200, {"X-Request-Cost": "12ms"}
 
-# respond()は独自のJsonResponseを返す。messageはdictレスポンス体にマージされるだけ
+# respond() は独自の JsonResponse を返す。message は dictレスポンス体にのみマージされる
 @router.get("/me")
 async def me():
     return respond({"user_id": 1}, status_code=200, message="ok")
 ```
 
-- **タプルの約定**：`(body, status_code)` / `(body, status_code, headers)`；`str` → `TextResponse`、`bytes` / `bytearray` → 原始バイト`HttpResponse`、`dict` / `list` → `JsonResponse`、それ以外の型はJSONとして処理
-- **裸の返却**：dict / strは既存の原生動作を維持
-- **原生透過**：現在のウェブスタックの原生`Response`オブジェクトを返す場合はそのまま透過され、**エスケープハッチ**（安定した契約ではなく、優先的に独自のレスポンスクラスを使用）
+- **タプル約定**：`(body, status_code)` / `(body, status_code, headers)`；`str` → `TextResponse`、`bytes` / `bytearray` → 原始バイト `HttpResponse`、`dict` / `list` → `JsonResponse`、それ以外の型は JSON として扱う
+- **裸の返却**：dict / str は既存の生の振る舞いのまま
+- **生の透過**：現在の web スタックの生の `Response` オブジェクトを返す場合はそのまま透過し、**エスケープハッチ**（安定した契約ではなく、優先的に独自のレスポンスクラスを使用）
 
-パス/クエリーパラメータはFastAPIの原生注釈（`item_id: int`、`page: int = 1`）で直接使用可能。ミドルウェアは[ルーティングミドルウェア](#ルーティングミドルウェア)の節を参照。
+パス/クエリパラメータは FastAPI の生の注釈を使用できます（`item_id: int`、`page: int = 1`），
+ミドルウェアは[ルーティングミドルウェア](#ルーティングミドルウェア)節をご覧ください。
 
 ### WebSocketデコレータ
 
 ```python
-from ErisPulse import WebSocketConnection, WebSocketDisconnect
+from ErisPulse import (
+    WebSocketConnection,
+    WebSocketDisconnect,
+    WebSocketCloseCode,
+    WSMessage,
+)
 
-# 基本WebSocket（単一パラメータ形態）
+# 基本的な WebSocket（単引数形態）：独自の断開例外を明示的にキャッチ
 @router.ws("ws")
-async def websocket_handler(ws):
-    async for msg in ws.iter_text():
+async def websocket_handler(ws: WebSocketConnection):
+    while True:
+        try:
+            msg = await ws.receive_text()
+        except WebSocketDisconnect as e:
+            print(f"切断: code={e.code}, reason={e.reason}")
+            break
         await ws.send_text(f"Echo: {msg}")
 
-# ライフサイクルフック付きのWebSocket
+# ライフサイクルフック付きの WebSocket
 @router.ws("/ws/chat")
 async def chat(ws: WebSocketConnection):
     @ws.on_disconnect
     async def on_disconnect(ws, reason="unknown"):
-        print(f"ユーザーが切断: {reason}")
+        print(f"ユーザー切断: {reason}")
 
     @ws.on_error
     async def on_error(ws, error=""):
@@ -200,7 +217,25 @@ async def chat(ws: WebSocketConnection):
     async for msg in ws.iter_text():
         await ws.send_text(f"Echo: {msg}")
 
-# 認証付きのWebSocket（トークンは環境変数から読み込み、コード内にハードコードしないでください）
+# 独自のメッセージペイロードモデル：型に応じてテキスト / バイナリ / クローズイベントに分ける
+@router.ws("/ws/room")
+async def room(ws: WebSocketConnection):
+    async for msg in ws.iter_messages():
+        if msg.type == WSMessage.TEXT:
+            await ws.send_text(msg.data)
+        elif msg.type == WSMessage.BINARY:
+            await ws.send_bytes(msg.data)
+    print(f"接続が閉じられました: code={ws.close_code}, reason={ws.close_reason}")
+
+# 主動的な切断：切断コードには独自の定数を使用
+@router.ws("/ws/guarded", auto_accept=False)
+async def guarded(ws: WebSocketConnection):
+    if ws.query_params.get("token") != "secret":
+        await ws.close(code=WebSocketCloseCode.POLICY_VIOLATION, reason="denied")
+        return
+    await ws.accept()
+
+# 認証付きの WebSocket（トークンは環境変数から読み込み、コード内にハードコードしないでください）
 import os
 
 async def ws_auth(ws: WebSocketConnection) -> bool:
@@ -215,12 +250,58 @@ async def secure_ws_handler(ws):
         await ws.send_text(f"Echo: {data}")
 ```
 
-> **注意**：WebSocketハンドラと認証ハンドラも自動注入がサポートされています。`WebSocketConnection`を取得するためにパラメータの注釈は必要ありません。エスケープハッチの場面でのみ原生WebSocket型を注釈し、抽象型の使用を推奨します。
+`WebSocketConnection` の共通属性とステート：
 
-### 接続の自動登録（接続プール、2.10+）
+| 属性 / メソッド | 型 | 説明 |
+|-------------|------|------|
+| `ws.url` / `ws.base_url` | `str` | 接続 URL / 基本 URL |
+| `ws.headers` | `HttpHeaders` | リクエストヘッダー（読み取り専用、大文字小文字を区別しない） |
+| `ws.query_params` / `ws.path_params` / `ws.cookies` | `dict` | クエリパラメータ / パスパラメータ / Cookie |
+| `ws.client` | `ClientAddress \| None` | クライアントアドレス（`host` / `port`） |
+| `ws.state` | `ConnectionState` | 接続レベルのステート（属性と辞書の読み書き） |
+| `ws.closed` / `ws.close_code` / `ws.close_reason` | `bool` / `int \| None` / `str \| None` | 接続の閉鎖状態と理由 |
+| `receive_text` / `receive_bytes` / `receive_json` | `str` / `bytes` / `dict` | 言語的に受信；切断時は `WebSocketDisconnect` を投げる |
+| `receive_message` / `iter_messages` | `WSMessage` | 独自のペイロードモデルで受信（`TEXT` / `BINARY` / `CLOSE` / `ERROR`） |
+| `send_text` / `send_bytes` / `send_json` | `None` | 言語的に送信 |
+| `close(code=1000, reason=None)` | `None` | 接続を閉じる、デフォルトで権限を検証 |
+| `accept(subprotocol=None, headers=None)` | `None` | 接続を受諾する |
+| `ws.raw` | `object` | ローバックエンドオブジェクト（エスケープハッチ、安定した契約ではない） |
 
-`@ws` / `@sse`で確立された接続は**デフォルトでフレームワークの接続プールに自動登録**されます（`track=False`でオフにできます）：  
-ハンドラ内では`ws.id` / `ws.join_group(...)`が使用でき、任意のモジュールで`connections.list(namespace=...)`を呼び出すことで、本モジュールの接続を確認し、グループにブロードキャストできます。  
+> **注意**：WebSocketハンドラと認証ハンドラも自動的に注入されます。型注釈を指定しなくても `WebSocketConnection` を取得できます。エスケープハッチの場面でのみ、`fastapi.WebSocket`（安定した契約ではない）などの生のWebSocket型を指定し、抽象型の使用を推奨します。
+
+### SSE（Server-Sent Events）
+
+```python
+from ErisPulse import HttpRequest, SseEmitter
+
+@router.sse("/events")
+async def event_stream(sse: SseEmitter):
+    await sse.send({"msg": "hello"}, event="update")
+    await sse.close()
+
+# ハンドラの最初の引数に request / HttpRequest を宣言すると HttpRequest が注入される
+@router.sse("/logs")
+async def log_stream(request: HttpRequest, sse: SseEmitter):
+    token = request.query_params.get("token")
+    # sse.request とセッションリクエストは同じ HttpRequest 抽象
+    client_token = sse.request.query_params.get("token")
+    await sse.send(f"token={token == client_token}", event="log")
+```
+
+`SseEmitter` の共通面はすべて独自の型を使用します（`request` は `HttpRequest | None`）：
+
+| メソッド / 属性 | 説明 |
+|-------------|------|
+| `sse.send(data, event=None, id=None, retry=None)` | SSE イベントを送信；`str` 以外の `data` は自動的に JSON シリアライズされる |
+| `sse.close(force=False)` | SSE 接続を閉じる（デフォルトで権限を検証し、複数回呼び出し可能） |
+| `sse.closed` | 接続が閉じられているかどうか |
+| `sse.request` | クライアントリクエスト抽象（`HttpRequest \| None`、クエリパラメータ、リクエストヘッダーなどを読み取れる） |
+
+### 接続自動登録（接続プール、2.10+）
+
+`@ws` / `@sse` で確立された接続は**デフォルトでフレームワーク接続プールに自動的に登録される**（`track=False` で無効化可能）：
+ハンドラ内で `ws.id` / `ws.join_group(...)` が使用可能で、任意のモジュールが
+`connections.list(namespace=...)` で本モジュールの接続を確認し、グループにブロードキャストできる。
 [接続プールとブロードキャスト](connections.md)を参照してください。
 
 ## 伝統的な登録方法
@@ -244,7 +325,7 @@ router.register_http_route(
     handler=data_handler,
     methods=["POST"],
     rate_limit="10/minute",
-    summary="データインターフェース",
+    summary="データエンドポイント",
     tags=["API"],
 )
 ```
@@ -283,16 +364,16 @@ router.register_websocket(
 | パラメータ | 説明 | デフォルト値 |
 |------|------|--------|
 | `module_name` | モジュール名（必須） | - |
-| `path` | WebSocketのパス | - |
-| `handler` | 処理関数 | - |
-| `auth_handler` | 認証関数、`False`を返すと接続が自動的に閉じられる | `None` |
-| `auto_accept` | 自動的に`accept()`するかどうか | `True` |
+| `path` | WebSocket パス | - |
+| `handler` | ハンドラ関数 | - |
+| `auth_handler` | 認証関数、`False` を返すと自動的に接続を閉じる | `None` |
+| `auto_accept` | 自動的に `accept()` するかどうか | `True` |
 
-> **推奨**：`auth_handler`を使用して接続の確認を行うことを推奨します。`auto_accept`を`False`に設定するのは、接続のフローを完全に制御したい場合に限って使用してください。
+> **推奨**：`auth_handler` を使用して接続を確認する。`auto_accept=False` は接続フローを完全に制御したい場合にのみ設定する。`auth_handler` による接続確認を推奨する。
 
 ## WebSocketライフサイクルフック
 
-`WebSocketConnection`は切断とエラーのコールバックを登録する機能を提供し、手動のtry/catchが不要です：
+`WebSocketConnection` は切断とエラーのコールバックを登録できるようになっており、手動で try/catch する必要がない：
 
 ```python
 from ErisPulse.Core import WebSocketConnection
@@ -304,7 +385,7 @@ async def my_ws(ws: WebSocketConnection):
     async def on_close(ws, reason="unknown"):
         print(f"切断原因: {reason}")
 
-    # 直接呼び出すことも可能
+    # 直接呼び出しても可能
     async def on_err(ws, error=""):
         print(f"エラー: {error}")
     ws.on_error(on_err)
@@ -333,7 +414,7 @@ async def create_user(request):
 
 ## ルーティングミドルウェア
 
-ミドルウェアはgolbパターンマッチによるパスのマッチをサポートします：
+ミドルウェアは glob モードでパスをマッチングできます：
 
 ```python
 @router.middleware("/my_module/*")
@@ -348,16 +429,16 @@ async def admin_middleware(request, call_next):
     return await call_next(request)
 ```
 
-## 要求関連ID（X-Request-ID）
+## リクエスト関連ID（X-Request-ID）
 
-2.7.0以降、各HTTPリクエストには`X-Request-ID`関連IDが付与され、ログ/連絡追跡に使用されます：
+2.7.0から、各HTTPリクエストには`X-Request-ID`関連IDが含まれ、ログ/トレース連携に使用されます：
 
-- **生成ルール**：まず、クライアントから渡された`X-Request-ID`リクエストヘッダーを優先的に使用（分散追跡の場面）。なければ、UUIDを生成
-- **レスポンスヘッダー**：レスポンスに`X-Request-ID`を回写し、クライアントがリクエストとログを対応させる
-- **ライフサイクルイベント**：`server.request`および`server.response`イベントデータに`request_id`フィールドが追加
+- **生成ルール**：クライアントが送信した`X-Request-ID`リクエストヘッダーを優先的に使用（分散トレースの場面）。それ以外はUUIDを生成
+- **レスポンスヘッダー**：レスポンスに`X-Request-ID`を返し、クライアントがリクエストとログを対応させる
+- **ライフサイクルイベント**：`server.request`と`server.response`イベントのデータに`request_id`フィールドを追加
 
 ```python
-# モジュール内で要求イベントをリッスンし、request_idで要求-レスポンスを連鎖させる
+# モジュールでリクエストイベントをリッスンし、request_idでリクエスト-レスポンスを連携
 @sdk.lifecycle.on("server.request")
 async def on_request(data):
     print(f"[{data['request_id']}] {data['method']} {data['path']}")
@@ -367,7 +448,7 @@ async def on_response(data):
     print(f"[{data['request_id']}] -> {data['status_code']}")
 ```
 
-クライアントはIDをカスタマイズして、サービス間の追跡が可能です：
+クライアントはIDをカスタマイズして、サービス間のトレースも可能：
 
 ```bash
 curl -H "X-Request-ID: my-trace-id" http://localhost:8080/my_module/health
@@ -375,7 +456,7 @@ curl -H "X-Request-ID: my-trace-id" http://localhost:8080/my_module/health
 
 ## レート制限
 
-ルーティングにスライディングウィンドウアルゴリズムを使用してリクエスト制限を適用します：
+スライディングウィンドウアルゴリズムを使用してルーティングのリクエスト制限を実行します：
 
 ```python
 @router.get("my_module", "/limited", rate_limit="10/minute")
@@ -387,7 +468,7 @@ async def submit_data(request):
     return {"submitted": True}
 ```
 
-レート制限の形式：`{回数}/{時間ウィンドウ}`、例：`10/minute`、`100/hour`。
+レート制限の形式：`{回数}/{時間ウィンドウ}`、例えば `10/minute`、`100/hour`。
 
 ## CORS設定
 
@@ -399,7 +480,7 @@ router.setup_cors(
 )
 ```
 
-`config.toml`で設定することも可能です：
+`config.toml` でも設定可能：
 
 ```toml
 [router.cors]
@@ -414,9 +495,9 @@ allow_headers = ["*"]
 router.setup_security_headers()
 ```
 
-`X-Content-Type-Options`、`X-Frame-Options`、`X-XSS-Protection`などのセキュリティヘッダーを自動的に追加します。
+`X-Content-Type-Options`、`X-Frame-Options`、`X-XSS-Protection`などのセキュリティヘッダーを自動的に追加。
 
-`config.toml`で設定することも可能です：
+`config.toml` でも設定可能：
 
 ```toml
 [router.security]
@@ -425,7 +506,7 @@ enabled = true
 
 ## 自動ドキュメント
 
-ルーターはデフォルトでOpenAPIインタラクティブドキュメントを有効にします：
+RouterはデフォルトでOpenAPIのインタラクティブなドキュメントを有効にします：
 
 ```python
 # ドキュメントを無効化
@@ -441,16 +522,16 @@ router.set_docs_info(
 
 ## パス処理
 
-ルーティングパスにはモジュール名がプレフィックスとして自動的に追加され、衝突を回避します：
+ルーティングパスはモジュール名をプレフィックスとして自動的に追加され、重複を避ける：
 
 ```python
-# モジュール"my_module"にパス"/api"を登録
-# 実際のアクセスパスは"/my_module/api"
+# モジュール "my_module" にパス "/api" を登録
+# 実際のアクセスパスは "/my_module/api"
 router.register_http_route("my_module", "/api", handler)
 ```
 
-> [!WARNING]  
-> ルーティングパス（モジュール名のプレフィックスを含む）は**大文字小文字を区別**します。登録時のモジュール名の大小文字がそのまま実際のパスになります：モジュール名が`Test`の場合は`/api`を登録すると実際のパスは`/Test/api`となり、`/test/api`にアクセスすると404エラーになります。
+> [!WARNING]
+> ルーティングパス（モジュール名プレフィックス含む）は**大文字小文字を区別**します。登録時のモジュール名が大文字小文字で、実際のパスもその通りです：モジュール名が `Test` の場合、`/api` を登録した実際のパスは `/Test/api` であり、`/test/api` にアクセスすると 404 が返されます。
 
 ## システムルーティング
 
@@ -471,11 +552,11 @@ GET /
 # 返却: ErisPulseブランドページ
 ```
 
-ルートルート`/`はErisPulseブランドページを表示し、ダッシュボードの可用性を自動的に検出し、エントリーボタンを追加します。
+ルートルート `/` は ErisPulse ブランドページを表示し、ダッシュボードの可用性を自動検出し、エントリーボタンを追加します。
 
 ## ホームエントリ
 
-ルーティングマネージャーは外部モジュールがルートルート`/`にクイックエントリーボタンを登録できるようにし、ユーザーがモジュールの管理ページにすばやくアクセスできるようにします。
+ルーティングマネージャーは外部モジュールがルートルート `/` にクイックエントリーボタンを登録できるようにし、ユーザーが各モジュールの管理ページにすばやくアクセスできるようにします。
 
 ### エントリの登録
 
@@ -493,7 +574,7 @@ router.register_home_entry(
     icon_svg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>',
 )
 
-# 国際化対応の登録（プロジェクトのi18n辞書形式）
+# 国際化対応の登録（i18n辞書形式）
 router.register_home_entry(
     name={"i18n": "mymodule.home.entry", "default": "私のパネル"},
     url="/mymodule/admin",
@@ -504,13 +585,13 @@ router.register_home_entry(
 
 | パラメータ | 型 | 説明 | 必須 |
 |------|------|------|------|
-| `name` | `str` / `dict` | ボタンの表示テキスト；`{"i18n": "key", "default": "テキスト"}`の辞書を渡すと国際化を使用 | はい |
-| `url` | `str` | ボタンのリンク先 | はい |
+| `name` | `str` / `dict` | ボタン表示テキスト；`{"i18n": "key", "default": "テキスト"}`辞書を渡すと国際化を使用 | はい |
+| `url` | `str` | ボタンリンクアドレス | はい |
 | `icon_svg` | `str` | オプションのSVGアイコンマーク | いいえ |
 
 ### ダッシュボードの自動登録
 
-`sdk.Dashboard`が利用可能であることを検出すると、ルーティングマネージャーはダッシュボードボタンをエントリーリストの先頭に自動的に追加し、手動で登録する必要がありません。
+`sdk.Dashboard` が利用可能であることを検出した場合、ルーティングマネージャーはダッシュボードボタンを自動的にエントリーリストの先頭に追加し、手動で登録する必要はありません。
 
 ## ライフサイクル統合
 
@@ -523,50 +604,54 @@ async def on_server_start(event):
 
 @lifecycle.on("server.stop")
 async def on_server_stop(event):
-    print("サーバーが停止中です...")
+    print("サーバーが停止しています...")
 ```
 
-## 要求オブジェクトの高度な属性
+## リクエストオブジェクトの高度な属性
 
-`HttpRequest`は`method` / `query` / `headers` / `json` / `body`の基本面に加え、
-認証ミドルウェア、切断感知長時間タスクでよく使用される高度な機能を透出します：
+`HttpRequest` は `method` / `query` / `headers` / `json` / `body` の基本属性に加え、
+認証ミドルウェア、切断感知長時間タスクでよく使用される高階機能も透出します：
 
 | 属性 / メソッド | 説明 |
 |-------------|------|
-| `request.session` | セッションdict（セッションミドルウェアが必要）、リクエスト間で保持 |
+| `request.session` | セッション dict（セッションミドルウェアが必要）、リクエスト間で保持 |
 | `request.auth` | 認証情報（認証ミドルウェアが書き込む） |
 | `request.user` | 現在のユーザーオブジェクト（認証ミドルウェアが書き込む） |
-| `request.url_for(name, **params)` | リバースルーティング：ルート名からURLを生成 |
-| `await request.is_disconnected()` | クライアントが切断されているかどうか（SSE / 長時間タスクのループ終了用） |
-| `request.raw` | 下層のStarlette要求オブジェクト（エスケープハッチ、下節の互換性説明を参照） |
+| `request.url_for(name, **params)` | 逆ルーティング：ルート名からURLを生成 |
+| `await request.is_disconnected()` | クライアントが切断されているか（SSE / 長時間タスクのループ終了に使用） |
+| `request.raw` | ローバックエンドリクエストオブジェクト（エスケープハッチ、下節の互換性説明参照） |
 
-## エスケープハッチ：router.app と原生レスポンス
+## エスケープハッチ：router.app と生オブジェクト
 
-`router.app`は下層のFastAPIアプリケーションインスタンスを直接公開します（遅延作成、最初のアクセス時にウェブスタックをロードし、コアルーティングを登録）、デコレータ表現ではカバーできない状況をカバーするためのもの—サブアプリのマウント、グローバルミドルウェア、現在のウェブエコシステムへの接続：
+`router.app` は惰性で作成され、最初のアクセス時に web スタックをロードしてコアルーティングを登録し、デコレータ表現ではカバーできない場面をカバーします—サブアプリのマウント、グローバルミドルウェア、現在の web エコシステムへの接続：
 
 ```python
 from ErisPulse.Core import router
 
 app = router.app
-app.mount("/static", ...)  # FastAPI/Starletteの原生機能に依存
+app.mount("/static", ...)  # FastAPI/Starletteの生の機能に依存
 ```
 
-> [!WARNING]  
-> **互換性の境界**：`router.app`とハンドラが直接原生`fastapi.Response`を返すことはエスケープハッチであり、安定した契約ではない—得られるのは現在のウェブスタック（FastAPI/Starlette）のインスタンス/レスポンスである。フレームワークが後で下層のウェブ実装を移行した場合、`app`の内部構造（ミドルウェアの順序、Starlette特有のAPI）や原生レスポンス構造に依存するコードは**破壊的な変更**に遭遇する。優先的に`@router.http` / `HttpRequest`と独自のレスポンスクラス（`JsonResponse` / `TextResponse`など）の抽象層を使用し、`app`と原生レスポンスの使用は適切な場面に限定し、モジュールの独立したアダプタ層に依存を収束させる—移行時に変更箇所を最小限に抑える。
+> [!WARNING]
+> **互換性の境界**：`router.app`、`.raw` 属性（`request.raw` / `ws.raw` / `sse.request.raw`）、
+> ハンドラに生の WebSocket 型を明示的に指定（`fastapi.WebSocket`）し、生の `fastapi.Response`
+> を直接返すことはエスケープハッチであり、安定した契約ではありません—得られるのは現在の web スタック（FastAPI/Starlette）のインスタンス/レスポンスです。
+> フレームワークが将来下位の web 実装に移行した場合、`app` 内部構造（ミドルウェアの順序、Starlette 特定 API）や生の型構造に依存するコードは**破壊的な変更**に遭遇します。優先的に `@router.http` / `HttpRequest` /
+> `WebSocketConnection` / `SseEmitter` と独自のレスポンスクラス（`JsonResponse` / `TextResponse` 等）の抽象層を使用し、生の呼び出しを適切な場面に限定し、モジュールの独立したアダプタ層に依存を収束させます—移行時には変更箇所を最小限に抑えることができます。
 
 ## 最適実践
 
-1. **優先的に抽象型を使用する**：`HttpRequest` / `WebSocketConnection`と独自のレスポンスクラス（`JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`）を使用し、下層フレームワークへのハード依存を避ける
-2. **自動注入を使用する**：ハンドラの最初の引数を`request`または`req`とし、型注釈なしで`HttpRequest`を取得できる
-3. **単一パラメータ形態を優先する**：モジュールのロードコンテキストでは優先的に単一パラメータ形態（自動的に名前空間に帰属）を使用；モジュール間/ツールコードの登録時には明示的にモジュール名を渡す
-4. **ルーティンググループを使用する**：同一モジュールの複数のルーティングは`group()`で整理する
-5. **セキュリティを考慮する**：敏感な操作には認証メカニズムとセキュリティヘッダーを実装する
-6. **適切なレート制限を設定する**：高頻度のインターフェースにはレート制限を設定する
-7. **ライフサイクルフックを使用する**：`@ws.on_disconnect` / `@ws.on_error`でWebSocketの異常を処理し、手動のtry/catchを避ける
-8. **エスケープハッチの使用を限定する**：`router.app` / `request.raw` / 原生レスポンスの透過は抽象層で表現できない場合に使用し、依存を単一箇所に収束させ、フレームワークの下層移行時の適応範囲を最小限に抑える
+1. **抽象型の優先使用**：`HttpRequest` / `WebSocketConnection` / `SseEmitter` / `WSMessage` / `WebSocketCloseCode` と独自のレスポンスクラス（`JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`）を使用し、下位フレームワークへのハード依存を避ける
+2. **自動注入の活用**：ハンドラの最初の引数を `request` または `req` とし、型注釈を一切指定しなくても `HttpRequest` を取得できる
+3. **単引数形態の優先**：モジュールロードコンテキストでは単引数形態を優先し（自動的に名前空間に割り当てる）；モジュール間/ツールコードの登録時は明示的にモジュール名を渡す
+4. **ルーティンググループの使用**：同一モジュールの複数のルーティングを `group()` で整理する
+5. **セキュリティの考慮**：機密操作には認証メカニズムとセキュリティヘッダーを実装する
+6. **適切なレート制限**：高頻度のエンドポイントにレート制限を設定する
+7. **ライフサイクルフックと独自例外の使用**：`@ws.on_disconnect` / `@ws.on_error` で WebSocket のライフサイクルを処理し、切断やエラーを `WebSocketDisconnect` で一括してキャッチする
+8. **エスケープハッチの適切な使用**：`router.app` / `.raw` / 生の型の指定 / 生のレスポンスの透過は、抽象層で表現できない場合に使用し、依存を単一地点に収束させ、フレームワークの下位実装の移行時に適応範囲を最小限に抑える
 
 ## 関連ドキュメント
 
 - [ネットワーククライアント](client.md) - 内部リクエストクライアントを使用してリクエストを送信
 - [モジュール開発ガイド](../developer-guide/modules/getting-started.md) - モジュールルーティング登録の理解
-- [最適実践](../developer-guide/modules/best-practices.md) - ルーティングの使用に関する提案
+- [ベストプラクティス](../developer-guide/modules/best-practices.md) - ルーティング使用の推奨事項

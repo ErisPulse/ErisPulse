@@ -378,7 +378,7 @@ dict/str 裸返回与原生框架 Response 原样透传（原生透传为逃生�
 
 根据处理器签名创建 WebSocket 处理器包装
 
-- fastapi.WebSocket 注解 → 提取 .raw 透传
+- 原生 WebSocket 注解（逃生舱）→ 提取 .raw 透传
 - WebSocketConnection / 无注解 → 直接传递 WebSocketConnection
 
 - **handler** (`Callable`): 用户 WebSocket 处理函数
@@ -408,14 +408,14 @@ dict/str 裸返回与原生框架 Response 原样透传（原生透传为逃生�
 根据处理器签名创建 SSE 端点包装器
 
 自动检测处理器是否需要 HttpRequest 参数。
-为处理器创建 SseEmitter 实例，通过回调桥接 SSE 协议到底层 StreamingResponse。
+为处理器创建 SseEmitter 实例，通过回调桥接 SSE 协议到当前 web 栈流式响应。
 track=True 时连接自动登记进连接池（kind="sse"），断开时自动注销。
 
 - **handler** (`Callable`): 用户 SSE 处理函数
 - **module_name** (`str`): 注册路由的命名空间（连接归属，默认: ""）
 - **track** (`bool`): 是否将连接登记进连接池（默认: True）
 
-**返回值**: Callable FastAPI 兼容的 SSE 端点协程函数
+**返回值** (`Callable`): 当前 web 栈兼容的 SSE 端点协程函数
 
 **内部方法**
 
@@ -970,7 +970,7 @@ SSE 路由装饰器内部实现
 ---
 
 
-##### `_make_ws_endpoint_fn(full_path: str, module_name: str, wrapped_handler: Callable, wrapped_auth: Callable | None, auto_accept: bool, track: bool = True) -> Callable[[WebSocket], Awaitable[None]]`
+##### `_make_ws_endpoint_fn(full_path: str, module_name: str, wrapped_handler: Callable, wrapped_auth: Callable | None, auto_accept: bool, track: bool = True) -> Callable[[_NativeWebSocket], Awaitable[None]]`
 
 **内部方法**
 构建 WebSocket 端点处理函数（注册与恢复路由共用同一实现）
@@ -982,12 +982,12 @@ SSE 路由装饰器内部实现
 - **auto_accept** (`bool`): 是否自动 accept 连接
 - **track** (`bool`): 是否将连接自动登记进连接池（ErisPulse.connections）
 
-**返回值**: Callable[[WebSocket], Awaitable[None]] WebSocket 端点协程函数
+**返回值**: Callable[[_NativeWebSocket], Awaitable[None]] WebSocket 端点协程函数
 
 ---
 
 
-##### `_register_ws_endpoint(full_path: str, module_name: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`
+##### `_register_ws_endpoint(full_path: str, module_name: str, handler: Callable[[WebSocketConnection], Awaitable[Any]], auth_handler: Callable[[WebSocketConnection], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`
 
 WebSocket 路由注册内部实现
 
@@ -1007,14 +1007,14 @@ WebSocket 路由注册内部实现
 ---
 
 
-##### `register_websocket(module_name: str, path: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`
+##### `register_websocket(module_name: str, path: str, handler: Callable[[WebSocketConnection], Awaitable[Any]], auth_handler: Callable[[WebSocketConnection], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`
 
 注册WebSocket路由
 
 - **module_name** (`str`): 模块名称
 - **path**: str WebSocket路径
-- **handler**: Callable[[WebSocket], Awaitable[Any]] 主处理函数
-- **auth_handler**: Callable[[WebSocket], Awaitable[bool]] | None 认证函数
+- **handler**: Callable[[WebSocketConnection], Awaitable[Any]] 主处理函数
+- **auth_handler**: Callable[[WebSocketConnection], Awaitable[bool]] | None 认证函数
 - **auto_accept** (`bool`): 是否自动调用 websocket.accept()，默认 True
 - **track** (`bool`): 是否将连接自动登记进连接池（默认 True；
 

@@ -16,10 +16,10 @@ ErisPulse 所有自定義錯誤都繼承自 `ErisPulseError`，底層庫異常�
 ```text
 ErisPulseError                      # 所有框架異常的基類
 ├── ClientError                     # HTTP/WS 客戶端請求異常基類（Core/client）
-│   ├── ClientConnectionError       # 連接層錯誤：DNS 解析失敗、連接被拒絕、網路不可達
+│   ├── ClientConnectionError       # 連接層錯誤：DNS 解析失敗、連接被拒、網路不可達
 │   ├── ClientTimeoutError          # 請求超時
 │   └── HTTPStatusError             # HTTP 狀態碼錯誤（如 4xx/5xx 且 raise_for_status）
-├── WebSocketError                  # WebSocket 異常基類（Core/client 的 WS 連接）
+├── WebSocketError                  # WebSocket 異常基類（服務端/客戶端 WS 連接）
 │   └── WebSocketDisconnect         # WebSocket 斷開連接（服務端/客戶端通用）
 ├── ConnectionRegistryError         # 連接註冊表異常基類（Core/connections，2.10+）
 │   ├── ConnectionNotFoundError     # 連接不存在/已斷開註銷（connections.get/close）
@@ -38,9 +38,9 @@ ErisPulseError                      # 所有框架異常的基類
 │       ├── ServiceNotProvidedError # 目標模組未聲明該服務（meta.services 白名單外）
 │       └── ModuleCallTimeoutError  # 被調方法執行超時（預設 30s）
 ├── ShadowError                     # 影子模組異常基類（Core/shadow）
-│   ├── ShadowStateError            # 狀態不滿足：目標未載入/已有活躍影子/未綁定影子（start/dismiss）
-│   ├── ShadowSourceError           # 影子源不可用：路徑不存在/加載器缺失/載入失敗（start）
-│   └── ShadowPromoteError          # 轉正失敗：影子未註冊/未載入/加載器無快照/重載失敗（promote）
+│   ├── ShadowStateError            # 狀態不滿足：目標未加載/已有活躍影子/未綁定影子（start/dismiss）
+│   ├── ShadowSourceError           # 影子源不可用：路徑不存在/加載器缺失/裝載失敗（start）
+│   └── ShadowPromoteError          # 轉正失敗：影子未註冊/未加載/加載器無快照/重載失敗（promote）
 └── StrictModeError                 # 嚴格模式致命違規（中止啟動流程，loaders/strict）
 ```
 
@@ -84,7 +84,7 @@ except ClientError as e:
 | `ClientError` | 請求封裝層 | 其它客戶端錯誤（底層 aiohttp 異常已轉換） |
 | `ClientConnectionError` | 連接建立階段 | 目標服務不可達、DNS 失敗、連接被拒 |
 | `ClientTimeoutError` | 請求執行階段 | 超過請求超時時間 |
-| `HTTPStatusError` | `raise_for_status()` | 回應狀態碼為 4xx/5xx |
+| `HTTPStatusError` | `raise_for_status()` | 响應狀態碼為 4xx/5xx |
 
 ```python
 from ErisPulse.Core.Bases.errors import ClientTimeoutError
@@ -95,19 +95,19 @@ except ClientTimeoutError:
     ...
 ```
 
-### WebSocket 系列 — `Core/client.py`（`send` / `receive`）
+### WebSocket 系列 — `Core/Bases/router.py` 服務端與 `Core/client.py` 客戶端（`send` / `receive`）
 
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
-| `WebSocketError` | WS 收發方法 | 連接已關閉、收到意外訊息類型、底層 WS 異常 |
-| `WebSocketDisconnect` | WS 收發方法 | 對端正常斷開連接（框架會自動重連） |
+| `WebSocketError` | WS 收發方法 | 連接已關閉、收到意外消息類型、底層 WS 異常 |
+| `WebSocketDisconnect` | WS 收發方法（`receive_*` / `iter_*`） | 對端斷開連接（服務端與客戶端通用，含關閉碼與原因） |
 
 ### 連接註冊表系列 — `Core/connections.py`（2.10+）
 
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
 | `ConnectionNotFoundError` | `connections.get` / `assign` / `dismiss` / `close` | 連接 id 不存在或已斷開註銷 |
-| `ConnectionPermissionError` | 非 owner 調用 `conn.close()` | 跨模組關閉他人連接（發送與分組不受限） |
+| `ConnectionPermissionError` | 非 owner 調用 `conn.close()` | 跨模塊關閉他人連接（發送與分組不受限） |
 
 ### Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`
 
@@ -115,24 +115,24 @@ except ClientTimeoutError:
 |------|----------|----------|
 | `StorageError` | 存儲層 | 存儲相關異常基類 |
 | `StorageOperationError` | KV 寫路徑 / 事務開啟（2.12 起） | 寫鎖競爭超時 / SQL 錯誤 / 約束衝突 / 事務開啟超時——**預設拋出** |
-| `StorageUnreachableError` | 建池階段 | 資料庫不可達 / 憑證錯誤 / 網路隔離，重試耗盡 |
+| `StorageUnreachableError` | 建池階段 | 資料庫不可達 / 凭據錯誤 / 網路隔離，重試耗盡 |
 
 > **儲存操作的失敗語義（2.12 起分層）**：
 > - **寫路徑執行失敗預設拋出** `StorageOperationError`（`aset` / `adelete` / `aclear` / `set_multi`
->   及同步橋同路徑）——庫可達而寫失敗意味著資料未寫入，靜默返回會讓呼叫方無感知丟資料；
+>   及同步橋同路徑）——庫可達而寫失敗意味著資料未寫入，靜默返回會讓調用方無感知丟資料；
 >   重要寫入請 try/except 並做補償
 > - **連接級不可達**（冷卻期快速失敗）仍返回 `False` / `None` / `default`（框架韌性語義），
 >   業務程式碼通常不會捕獲到 `StorageUnreachableError`；執行時感知連接狀態請訂閱生命週期事件
->   `storage.unreachable` / `storage.recovered`（詳見[生命週期事件](lifecycle.md#儲存連接狀態)）
+>   `storage.unreachable` / `storage.recovered`（詳見[lifecycle.md#儲存連接狀態](lifecycle.md#儲存連接狀態)）
 > - **事務開啟超過 30s** 抛 `StorageOperationError`（`STORAGE_TXN_BEGIN_TIMEOUT_SECS`）——
->   並發長事務無限死等屬框架缺陷，必須可觀測
+>   併發長事務無限死等屬框架缺陷，必須可觀測
 
 連接失敗行為詳見[儲存後端 → 連接失敗行為](storage-backends.md#連接失敗行為)。
 
 ### File 系列 — `Core/file.py`（2.13+）
 
-`sdk.file`（FileManager）與 `adapter.Api.upload_file / get_file` 的框架預設實作拋出；
-經 Api DSL 調用時異常已轉換為標準失敗回應（10001 / 10004 / 34600），業務程式碼直接
+`sdk.file`（FileManager）與 `adapter.Api.upload_file / get_file` 的框架預設實現拋出；
+經 Api DSL 調用時異常已轉換為標準失敗響應（10001 / 10004 / 34600），業務程式碼直接
 使用 `sdk.file` 時才需要捕獲：
 
 | 異常 | 發生位置 | 典型場景 |
@@ -158,7 +158,7 @@ except FileError as e:
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
 | `InteractionError` | 交互會話層 | 交互會話異常基類 |
-| `InteractionCancelled` | 掛起等待被取消時 | 設定到等待 future 上（等待方可捕獲獲取 `.reason`） |
+| `InteractionCancelled` | 掛起等待被取消時 | 設置到等待 future 上（等待方可捕獲獲取 `.reason`） |
 | `SessionOccupiedError` | `hold()` 租約獲取失敗 | 會話已被其他 owner 占用（`.owner` 可查占用者） |
 
 等待被取消（模組卸載 / 平台關閉 / 同會話新等待取代）時，`wait_reply` **返回 `None`**
@@ -170,17 +170,17 @@ except FileError as e:
 |------|----------|----------|
 | `ModuleError` | 模組系統 | 模組系統異常基類 |
 | `ModuleCallError` | `module.call()` | 模組間調用異常基類 |
-| `ModuleNotAvailableError` | `module.call()` / 懶加載屬性存取 | 目標未註冊 / 未啟用 / 初始化失敗 |
+| `ModuleNotAvailableError` | `module.call()` / 慢加載屬性訪問 | 目標未註冊 / 未啟用 / 初始化失敗 |
 | `ServiceNotProvidedError` | `module.call()` | 目標 `meta.services` 白名單未聲明該方法 |
 | `ModuleCallTimeoutError` | `module.call()` | 被調協程超過超時時間（預設 30s） |
 
-"目標模組不可用"在不同存取路徑下的異常類型：
+"目標模組不可用"在不同訪問路徑下的異常類型：
 
-| 存取路徑 | 異常 |
+| 訪問路徑 | 異常 |
 |----------|------|
 | `await sdk.module.call("X", "method")` | `ModuleNotAvailableError`（類型化） |
-| `sdk.module.X.attr`（懶加載屬性存取，初始化失敗後） | `ModuleNotAvailableError` |
-| `sdk.module.X`（模組未啟用時的屬性存取） | `AttributeError`（Python 屬性慣例，`hasattr` 依賴此語義） |
+| `sdk.module.X.attr`（慢加載屬性訪問，初始化失敗後） | `ModuleNotAvailableError` |
+| `sdk.module.X`（模組未啟用時的屬性訪問） | `AttributeError`（Python 屬性慣例，`hasattr` 依賴此語義） |
 
 ```python
 from ErisPulse.Core.Bases.errors import ModuleNotAvailableError, ServiceNotProvidedError
@@ -205,10 +205,10 @@ except ServiceNotProvidedError:
 ### 框架內部參數校驗（ValueError）
 
 儲存查詢建構器的參數校驗（空欄位類型、`Insert` 非 dict、不安全欄位類型等）拋標準
-`ValueError`——這類屬於**開發期編碼錯誤**，正常業務程式碼不應捕獲，而應修正呼叫。
+`ValueError`——這類屬於**開發期編碼錯誤**，正常業務程式碼不應捕獲，而應修正調用。
 
-適配器標準動作失敗**不拋異常**：返回帶 `retcode` 的回應字典（協定語義，如
-`retcode=10002` 表示動作未實現）——與 client 層"失敗拋 `ClientError`"是兩條平行
+適配器標準動作失敗**不拋異常**：返回帶 `retcode` 的響應字典（協定語義，如
+`retcode=10002` 表示動作未實現）——與 client 層"失敗拋 `ClientError`"是兩條並行
 的錯誤通道，適配器開發時需同時處理。
 
 ## 捕獲建議

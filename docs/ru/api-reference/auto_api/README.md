@@ -20,9 +20,9 @@
 ## 统计信息
 
 - **模块总数**: 156
-- **类总数**: 226（包括 6 个嵌套类）
+- **类总数**: 229（包括 6 个嵌套类）
 - **函数总数**: 459
-- **方法总数**: 2033
+- **方法总数**: 2047
 
 ---
 
@@ -296,7 +296,7 @@
 
 ### [ErisPulse.Core.Bases.router](ErisPulse/Core/Bases/router.md)
 
-3 个类 | 48 个方法 | 1 个函数
+3 个类 | 60 个方法 | 1 个函数
 
 
 ### [ErisPulse.Core.Bases.send_builder](ErisPulse/Core/Bases/send_builder.md)
@@ -321,7 +321,7 @@
 
 ### [ErisPulse.Core.Bases.websocket](ErisPulse/Core/Bases/websocket.md)
 
-3 个类 | 29 个方法
+6 个类 | 31 个方法
 
 
 ### [ErisPulse.Core.Event.__init__](ErisPulse/Core/Event/__init__.md)

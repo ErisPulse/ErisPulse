@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2784,
+  "total_keywords": 2800,
   "keywords": {
     "ErisPulse API 文档": [
       {
@@ -3365,7 +3365,7 @@
     "`__init__(*, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = '')`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 69,
+        "line": 119,
         "level": 5,
         "title": "`__init__(*, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = '')`"
       }
@@ -3586,12 +3586,12 @@
         "title": "`__init__(module_name: str, prefix: str, version: str | None = None, tags: list[str] | None = None, middlewares: list | None = None, router: RouterManager | None = None) -> None`"
       }
     ],
-    "`__init__(on_send, on_close = None, request = None, *, connection_id: str = '', namespace: str = '', owner: str = '')`": [
+    "`__init__(on_send: Callable[[str], Awaitable[None]], on_close: Callable[[], Awaitable[None]] | None = None, request: HttpRequest | None = None, *, connection_id: str = '', namespace: str = '', owner: str = '')`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 552,
+        "line": 696,
         "level": 5,
-        "title": "`__init__(on_send, on_close = None, request = None, *, connection_id: str = '', namespace: str = '', owner: str = '')`"
+        "title": "`__init__(on_send: Callable[[str], Awaitable[None]], on_close: Callable[[], Awaitable[None]] | None = None, request: HttpRequest | None = None, *, connection_id: str = '', namespace: str = '', owner: str = '')`"
       }
     ],
     "`__init__(parent_logger: Logger, name: str) -> None`": [
@@ -3653,7 +3653,7 @@
     "`__init__(request)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 82,
+        "line": 79,
         "level": 5,
         "title": "`__init__(request)`"
       }
@@ -3720,6 +3720,14 @@
         "title": "`__init__(src_path: str, event_type: str = 'modified')`"
       }
     ],
+    "`__init__(state: dict[str, Any] | None = None)`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
+        "line": 63,
+        "level": 5,
+        "title": "`__init__(state: dict[str, Any] | None = None)`"
+      }
+    ],
     "`__init__(stream: Iterable[bytes] | AsyncIterable[bytes], media_type: str | None = None, status_code: int = 200, headers: Mapping[str, str] | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/http.md",
@@ -3744,12 +3752,12 @@
         "title": "`__init__(timestamp: str, level: str, level_num: int, module: str, message: str) -> None`"
       }
     ],
-    "`__init__(type: str, data: Any = None)`": [
+    "`__init__(type: str, data: Any = None, *, reason: str = '')`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 45,
+        "line": 94,
         "level": 5,
-        "title": "`__init__(type: str, data: Any = None)`"
+        "title": "`__init__(type: str, data: Any = None, *, reason: str = '')`"
       }
     ],
     "`__init__(url: str, status_code: int = 307, headers: Mapping[str, str] | None = None, media_type: str | None = None) -> None`": [
@@ -3763,7 +3771,7 @@
     "`__init__(websocket, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = 'server')`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 319,
+        "line": 317,
         "level": 5,
         "title": "`__init__(websocket, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = 'server')`"
       }
@@ -3771,7 +3779,7 @@
     "`__init__(ws, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = '')`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 214,
+        "line": 264,
         "level": 5,
         "title": "`__init__(ws, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = '')`"
       }
@@ -4142,6 +4150,14 @@
         "title": "`_backend() -> BaseFileBackend`"
       }
     ],
+    "`_backend_disconnected() -> bool`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 463,
+        "level": 5,
+        "title": "`_backend_disconnected() -> bool`"
+      }
+    ],
     "`_backend_registry_revision() -> int`": [
       {
         "document": "api-reference/auto_api/ErisPulse/runtime/frame_config.md",
@@ -4445,7 +4461,7 @@
     "`_check_close_permission() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 178,
+        "line": 228,
         "level": 5,
         "title": "`_check_close_permission() -> None`"
       }
@@ -7438,12 +7454,12 @@
         "title": "`_make_ws_auth_handler(auth_handler: Callable) -> Callable`"
       }
     ],
-    "`_make_ws_endpoint_fn(full_path: str, module_name: str, wrapped_handler: Callable, wrapped_auth: Callable | None, auto_accept: bool, track: bool = True) -> Callable[[WebSocket], Awaitable[None]]`": [
+    "`_make_ws_endpoint_fn(full_path: str, module_name: str, wrapped_handler: Callable, wrapped_auth: Callable | None, auto_accept: bool, track: bool = True) -> Callable[[_NativeWebSocket], Awaitable[None]]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
         "line": 973,
         "level": 5,
-        "title": "`_make_ws_endpoint_fn(full_path: str, module_name: str, wrapped_handler: Callable, wrapped_auth: Callable | None, auto_accept: bool, track: bool = True) -> Callable[[WebSocket], Awaitable[None]]`"
+        "title": "`_make_ws_endpoint_fn(full_path: str, module_name: str, wrapped_handler: Callable, wrapped_auth: Callable | None, auto_accept: bool, track: bool = True) -> Callable[[_NativeWebSocket], Awaitable[None]]`"
       }
     ],
     "`_make_ws_handler(handler: Callable) -> Callable`": [
@@ -7468,6 +7484,14 @@
         "line": 213,
         "level": 5,
         "title": "`_map_first_word(word: str) -> str`"
+      }
+    ],
+    "`_mark_closed(code: int, reason: str | None) -> None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 473,
+        "level": 5,
+        "title": "`_mark_closed(code: int, reason: str | None) -> None`"
       }
     ],
     "`_match_path(pattern: str, path: str) -> bool`（staticmethod）": [
@@ -8710,12 +8734,12 @@
         "title": "`_register_watcher_shutdown(manager: 'ConfigManager') -> None`（classmethod）"
       }
     ],
-    "`_register_ws_endpoint(full_path: str, module_name: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`": [
+    "`_register_ws_endpoint(full_path: str, module_name: str, handler: Callable[[WebSocketConnection], Awaitable[Any]], auth_handler: Callable[[WebSocketConnection], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
         "line": 990,
         "level": 5,
-        "title": "`_register_ws_endpoint(full_path: str, module_name: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`"
+        "title": "`_register_ws_endpoint(full_path: str, module_name: str, handler: Callable[[WebSocketConnection], Awaitable[Any]], auth_handler: Callable[[WebSocketConnection], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`"
       }
     ],
     "`_registered_names(kind: str) -> set[str]`": [
@@ -9575,7 +9599,7 @@
     "`_set_conn_groups(groups: frozenset[str]) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 141,
+        "line": 191,
         "level": 5,
         "title": "`_set_conn_groups(groups: frozenset[str]) -> None`"
       }
@@ -10260,6 +10284,14 @@
         "title": "`_track_owner_task(owner: str | None, task: Any) -> None`"
       }
     ],
+    "`_translate_backend_exception(exc: BaseException, *, receiving: bool) -> BaseException | None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 486,
+        "level": 5,
+        "title": "`_translate_backend_exception(exc: BaseException, *, receiving: bool) -> BaseException | None`"
+      }
+    ],
     "`_type_default(type_hint) -> object`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/config_schema.md",
@@ -10798,6 +10830,14 @@
         "title": "`api_context -> dict`（property）"
       }
     ],
+    "`app -> Any`（property）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 400,
+        "level": 5,
+        "title": "`app -> Any`（property）"
+      }
+    ],
     "`app -> FastAPI`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
@@ -10809,13 +10849,7 @@
     "`app -> Starlette`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 170,
-        "level": 5,
-        "title": "`app -> Starlette`（property）"
-      },
-      {
-        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 384,
+        "line": 167,
         "level": 5,
         "title": "`app -> Starlette`（property）"
       }
@@ -11188,21 +11222,19 @@
         "title": "`async _cleanup_adapter_resources(platform: str) -> None`"
       }
     ],
-    "`async _close(code: int = 1000, reason: str | None = None) -> None`": [
+    "`async _close(code: int = WS_CLOSE_NORMAL, reason: str | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 430,
+        "line": 543,
         "level": 5,
-        "title": "`async _close(code: int = 1000, reason: str | None = None) -> None`"
+        "title": "`async _close(code: int = WS_CLOSE_NORMAL, reason: str | None = None) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 359,
+        "line": 418,
         "level": 5,
-        "title": "`async _close(code: int = 1000, reason: str | None = None) -> None`"
-      }
-    ],
-    "`async _close(code: int = WS_CLOSE_NORMAL, reason: str | None = None) -> None`": [
+        "title": "`async _close(code: int = WS_CLOSE_NORMAL, reason: str | None = None) -> None`"
+      },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/client.md",
         "line": 340,
@@ -11796,6 +11828,14 @@
         "title": "`async _project_file_record(record: dict[str, Any], type: str) -> dict[str, Any]`"
       }
     ],
+    "`async _receive_operation(operation: Callable[[], Awaitable[Any]]) -> Any`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 501,
+        "level": 5,
+        "title": "`async _receive_operation(operation: Callable[[], Awaitable[Any]]) -> Any`"
+      }
+    ],
     "`async _recover_missing_table() -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/sql_base.md",
@@ -12094,6 +12134,14 @@
         "title": "`async _send_event_text(event: dict[str, Any], text: str, *, error_log_key: str) -> None`"
       }
     ],
+    "`async _send_operation(operation: Callable[[], Awaitable[Any]]) -> None`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 515,
+        "level": 5,
+        "title": "`async _send_operation(operation: Callable[[], Awaitable[Any]]) -> None`"
+      }
+    ],
     "`async _send_permission_denied(event: dict[str, Any])`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Event/command.md",
@@ -12317,7 +12365,7 @@
     "`async accept(subprotocol: str | None = None, headers: Iterable[tuple[bytes, bytes]] | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 420,
+        "line": 529,
         "level": 5,
         "title": "`async accept(subprotocol: str | None = None, headers: Iterable[tuple[bytes, bytes]] | None = None) -> None`"
       }
@@ -12529,7 +12577,7 @@
     "`async body() -> bytes`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 221,
+        "line": 218,
         "level": 5,
         "title": "`async body() -> bytes`"
       }
@@ -12675,7 +12723,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 260,
+        "line": 257,
         "level": 5,
         "title": "`async close() -> None`"
       },
@@ -12695,17 +12743,17 @@
     "`async close(*, force: bool = False) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 614,
+        "line": 757,
         "level": 5,
         "title": "`async close(*, force: bool = False) -> None`"
       }
     ],
-    "`async close(code: int = 1000, reason: str | None = None, *, force: bool = False) -> None`": [
+    "`async close(code: int = WS_CLOSE_NORMAL, reason: str | None = None, *, force: bool = False) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 342,
+        "line": 401,
         "level": 5,
-        "title": "`async close(code: int = 1000, reason: str | None = None, *, force: bool = False) -> None`"
+        "title": "`async close(code: int = WS_CLOSE_NORMAL, reason: str | None = None, *, force: bool = False) -> None`"
       }
     ],
     "`async close(connection_id: str, *, force: bool = False) -> bool`": [
@@ -12957,7 +13005,7 @@
     "`async form(**kwargs) -> FormData`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 239,
+        "line": 236,
         "level": 5,
         "title": "`async form(**kwargs) -> FormData`"
       }
@@ -13277,7 +13325,7 @@
     "`async is_disconnected() -> bool`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 267,
+        "line": 264,
         "level": 5,
         "title": "`async is_disconnected() -> bool`"
       }
@@ -13285,7 +13333,7 @@
     "`async iter_bytes() -> AsyncIterator[bytes]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 324,
+        "line": 383,
         "level": 5,
         "title": "`async iter_bytes() -> AsyncIterator[bytes]`"
       }
@@ -13293,7 +13341,7 @@
     "`async iter_json() -> AsyncIterator[Any]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 333,
+        "line": 392,
         "level": 5,
         "title": "`async iter_json() -> AsyncIterator[Any]`"
       }
@@ -13304,12 +13352,18 @@
         "line": 196,
         "level": 5,
         "title": "`async iter_messages() -> AsyncIterator[WSMessage]`"
+      },
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 599,
+        "level": 5,
+        "title": "`async iter_messages() -> AsyncIterator[WSMessage]`"
       }
     ],
     "`async iter_text() -> AsyncIterator[str]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 315,
+        "line": 374,
         "level": 5,
         "title": "`async iter_text() -> AsyncIterator[str]`"
       }
@@ -13317,7 +13371,7 @@
     "`async json() -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 230,
+        "line": 227,
         "level": 5,
         "title": "`async json() -> Any`"
       }
@@ -13543,7 +13597,7 @@
     "`async receive() -> dict`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 497,
+        "line": 642,
         "level": 5,
         "title": "`async receive() -> dict`"
       }
@@ -13551,13 +13605,13 @@
     "`async receive_bytes() -> bytes`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 449,
+        "line": 564,
         "level": 5,
         "title": "`async receive_bytes() -> bytes`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 291,
+        "line": 350,
         "level": 5,
         "title": "`async receive_bytes() -> bytes`"
       },
@@ -13571,13 +13625,13 @@
     "`async receive_json(mode: str = 'text') -> Any`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 458,
+        "line": 575,
         "level": 5,
         "title": "`async receive_json(mode: str = 'text') -> Any`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 302,
+        "line": 361,
         "level": 5,
         "title": "`async receive_json(mode: str = 'text') -> Any`"
       },
@@ -13588,16 +13642,24 @@
         "title": "`async receive_json(mode: str = 'text') -> Any`"
       }
     ],
+    "`async receive_message() -> WSMessage`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 588,
+        "level": 5,
+        "title": "`async receive_message() -> WSMessage`"
+      }
+    ],
     "`async receive_text() -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 440,
+        "line": 553,
         "level": 5,
         "title": "`async receive_text() -> str`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 280,
+        "line": 339,
         "level": 5,
         "title": "`async receive_text() -> str`"
       },
@@ -13919,7 +13981,7 @@
     "`async send(data: Any = None, event: str | None = None, id: str | None = None, retry: int | None = None) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 585,
+        "line": 728,
         "level": 5,
         "title": "`async send(data: Any = None, event: str | None = None, id: str | None = None, retry: int | None = None) -> None`"
       }
@@ -13927,7 +13989,7 @@
     "`async send(message: dict) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 508,
+        "line": 653,
         "level": 5,
         "title": "`async send(message: dict) -> None`"
       }
@@ -13935,13 +13997,13 @@
     "`async send_bytes(data: bytes) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 478,
+        "line": 619,
         "level": 5,
         "title": "`async send_bytes(data: bytes) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 261,
+        "line": 320,
         "level": 5,
         "title": "`async send_bytes(data: bytes) -> None`"
       },
@@ -13955,13 +14017,13 @@
     "`async send_json(data: Any, mode: str = 'text') -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 487,
+        "line": 630,
         "level": 5,
         "title": "`async send_json(data: Any, mode: str = 'text') -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 270,
+        "line": 329,
         "level": 5,
         "title": "`async send_json(data: Any, mode: str = 'text') -> None`"
       },
@@ -13975,13 +14037,13 @@
     "`async send_text(data: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 469,
+        "line": 608,
         "level": 5,
         "title": "`async send_text(data: str) -> None`"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 252,
+        "line": 311,
         "level": 5,
         "title": "`async send_text(data: str) -> None`"
       },
@@ -14163,7 +14225,7 @@
     "`async stream() -> AsyncIterator[bytes]`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 251,
+        "line": 248,
         "level": 5,
         "title": "`async stream() -> AsyncIterator[bytes]`"
       }
@@ -14391,13 +14453,13 @@
     "`auth -> Any`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 190,
+        "line": 187,
         "level": 5,
         "title": "`auth -> Any`（property）"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 402,
+        "line": 418,
         "level": 5,
         "title": "`auth -> Any`（property）"
       }
@@ -14435,15 +14497,17 @@
     "`base_url -> URL`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 107,
+        "line": 104,
         "level": 5,
         "title": "`base_url -> URL`（property）"
-      },
+      }
+    ],
+    "`base_url -> str`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 330,
+        "line": 337,
         "level": 5,
-        "title": "`base_url -> URL`（property）"
+        "title": "`base_url -> str`（property）"
       }
     ],
     "`begin_nested_reclaim(owner: str) -> bool`": [
@@ -14998,6 +15062,14 @@
         "title": "`class Client(BaseClient)`"
       }
     ],
+    "`class ClientAddress(NamedTuple)`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
+        "line": 37,
+        "level": 3,
+        "title": "`class ClientAddress(NamedTuple)`"
+      }
+    ],
     "`class ClientConnectionError(ClientError)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/errors.md",
@@ -15148,6 +15220,14 @@
         "line": 110,
         "level": 3,
         "title": "`class ConnectionRegistryError(ErisPulseError)`"
+      }
+    ],
+    "`class ConnectionState(MutableMapping[str, Any])`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
+        "line": 45,
+        "level": 3,
+        "title": "`class ConnectionState(MutableMapping[str, Any])`"
       }
     ],
     "`class Conversation`": [
@@ -15393,7 +15473,7 @@
     "`class HttpRequest`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 59,
+        "line": 57,
         "level": 3,
         "title": "`class HttpRequest`"
       }
@@ -16145,7 +16225,7 @@
     "`class SseEmitter(_ConnectionIdentity)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 519,
+        "line": 664,
         "level": 3,
         "title": "`class SseEmitter(_ConnectionIdentity)`"
       }
@@ -16305,15 +16385,23 @@
     "`class WSMessage`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 24,
+        "line": 70,
         "level": 3,
         "title": "`class WSMessage`"
+      }
+    ],
+    "`class WebSocketCloseCode(IntEnum)`": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
+        "line": 26,
+        "level": 3,
+        "title": "`class WebSocketCloseCode(IntEnum)`"
       }
     ],
     "`class WebSocketConnection(WebSocketConnectionBase)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 288,
+        "line": 285,
         "level": 3,
         "title": "`class WebSocketConnection(WebSocketConnectionBase)`"
       }
@@ -16321,7 +16409,7 @@
     "`class WebSocketConnectionBase(_ConnectionIdentity)`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 188,
+        "line": 238,
         "level": 3,
         "title": "`class WebSocketConnectionBase(_ConnectionIdentity)`"
       }
@@ -16385,7 +16473,7 @@
     "`class _ConnectionIdentity`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 53,
+        "line": 103,
         "level": 3,
         "title": "`class _ConnectionIdentity`"
       }
@@ -16789,15 +16877,17 @@
     "`client -> Address`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 152,
+        "line": 149,
         "level": 5,
         "title": "`client -> Address`（property）"
-      },
+      }
+    ],
+    "`client -> ClientAddress | None`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 366,
+        "line": 382,
         "level": 5,
-        "title": "`client -> Address`（property）"
+        "title": "`client -> ClientAddress | None`（property）"
       }
     ],
     "`close() -> None`": [
@@ -16826,6 +16916,22 @@
         "title": "`close() -> None`"
       }
     ],
+    "`close_code -> int | None`（property）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 445,
+        "level": 5,
+        "title": "`close_code -> int | None`（property）"
+      }
+    ],
+    "`close_reason -> str | None`（property）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 454,
+        "level": 5,
+        "title": "`close_reason -> str | None`（property）"
+      }
+    ],
     "`closed -> bool`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/client.md",
@@ -16835,7 +16941,19 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 576,
+        "line": 436,
+        "level": 5,
+        "title": "`closed -> bool`（property）"
+      },
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 719,
+        "level": 5,
+        "title": "`closed -> bool`（property）"
+      },
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
+        "line": 302,
         "level": 5,
         "title": "`closed -> bool`（property）"
       },
@@ -17029,13 +17147,13 @@
     "`cookies -> dict[str, str]`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 143,
+        "line": 140,
         "level": 5,
         "title": "`cookies -> dict[str, str]`（property）"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 357,
+        "line": 373,
         "level": 5,
         "title": "`cookies -> dict[str, str]`（property）"
       }
@@ -19221,7 +19339,7 @@
     "`groups -> frozenset[str]`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 132,
+        "line": 182,
         "level": 5,
         "title": "`groups -> frozenset[str]`（property）"
       }
@@ -19309,7 +19427,7 @@
     "`headers -> Any`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 234,
+        "line": 284,
         "level": 5,
         "title": "`headers -> Any`（property）"
       }
@@ -19317,7 +19435,7 @@
     "`headers -> Headers`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 116,
+        "line": 113,
         "level": 5,
         "title": "`headers -> Headers`（property）"
       }
@@ -19326,6 +19444,12 @@
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/client.md",
         "line": 67,
+        "level": 5,
+        "title": "`headers -> HttpHeaders`（property）"
+      },
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 346,
         "level": 5,
         "title": "`headers -> HttpHeaders`（property）"
       },
@@ -19379,7 +19503,7 @@
     "`id -> str`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 79,
+        "line": 129,
         "level": 5,
         "title": "`id -> str`（property）"
       }
@@ -19917,7 +20041,7 @@
     "`join_group(*groups: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 149,
+        "line": 199,
         "level": 5,
         "title": "`join_group(*groups: str) -> None`"
       }
@@ -19949,7 +20073,7 @@
     "`kind -> str`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 111,
+        "line": 161,
         "level": 5,
         "title": "`kind -> str`（property）"
       }
@@ -20013,7 +20137,7 @@
     "`leave_group(*groups: str) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 169,
+        "line": 219,
         "level": 5,
         "title": "`leave_group(*groups: str) -> None`"
       }
@@ -20369,7 +20493,7 @@
     "`meta -> dict[str, Any]`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 120,
+        "line": 170,
         "level": 5,
         "title": "`meta -> dict[str, Any]`（property）"
       }
@@ -20385,7 +20509,7 @@
     "`method -> str`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 89,
+        "line": 86,
         "level": 5,
         "title": "`method -> str`（property）"
       }
@@ -20425,7 +20549,7 @@
     "`namespace -> str`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 91,
+        "line": 141,
         "level": 5,
         "title": "`namespace -> str`（property）"
       }
@@ -20567,7 +20691,7 @@
     "`on_disconnect(handler: Callable | None = None) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 369,
+        "line": 428,
         "level": 5,
         "title": "`on_disconnect(handler: Callable | None = None) -> Callable`"
       }
@@ -20583,7 +20707,7 @@
     "`on_error(handler: Callable | None = None) -> Callable`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 388,
+        "line": 447,
         "level": 5,
         "title": "`on_error(handler: Callable | None = None) -> Callable`"
       }
@@ -20797,7 +20921,7 @@
     "`owner -> str`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 100,
+        "line": 150,
         "level": 5,
         "title": "`owner -> str`（property）"
       }
@@ -20909,13 +21033,13 @@
     "`path_params -> dict[str, Any]`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 134,
+        "line": 131,
         "level": 5,
         "title": "`path_params -> dict[str, Any]`（property）"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 348,
+        "line": 364,
         "level": 5,
         "title": "`path_params -> dict[str, Any]`（property）"
       }
@@ -21105,15 +21229,17 @@
     "`query_params -> QueryParams`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 125,
+        "line": 122,
         "level": 5,
         "title": "`query_params -> QueryParams`（property）"
-      },
+      }
+    ],
+    "`query_params -> dict[str, str]`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 339,
+        "line": 355,
         "level": 5,
-        "title": "`query_params -> QueryParams`（property）"
+        "title": "`query_params -> dict[str, str]`（property）"
       }
     ],
     "`quote(name: str) -> str`": [
@@ -21149,7 +21275,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 243,
+        "line": 293,
         "level": 5,
         "title": "`raw -> Any`（property）"
       },
@@ -21163,7 +21289,7 @@
     "`raw -> Request`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 212,
+        "line": 209,
         "level": 5,
         "title": "`raw -> Request`（property）"
       }
@@ -21478,12 +21604,12 @@
         "title": "`register_webhook(*args: Any, **kwargs: Any) -> None`"
       }
     ],
-    "`register_websocket(module_name: str, path: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`": [
+    "`register_websocket(module_name: str, path: str, handler: Callable[[WebSocketConnection], Awaitable[Any]], auth_handler: Callable[[WebSocketConnection], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/router.md",
         "line": 1010,
         "level": 5,
-        "title": "`register_websocket(module_name: str, path: str, handler: Callable[[WebSocket], Awaitable[Any]], auth_handler: Callable[[WebSocket], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`"
+        "title": "`register_websocket(module_name: str, path: str, handler: Callable[[WebSocketConnection], Awaitable[Any]], auth_handler: Callable[[WebSocketConnection], Awaitable[bool]] | None = None, auto_accept: bool = DEFAULT_WS_AUTO_ACCEPT, track: bool = True) -> None`"
       }
     ],
     "`reject(**kwargs: Any) -> Awaitable[Any]`": [
@@ -21738,12 +21864,12 @@
         "title": "`renew(ttl: float | None = None) -> bool`"
       }
     ],
-    "`request -> Any`（property）": [
+    "`request -> HttpRequest | None`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 564,
+        "line": 708,
         "level": 5,
-        "title": "`request -> Any`（property）"
+        "title": "`request -> HttpRequest | None`（property）"
       }
     ],
     "`request_context -> dict`（property）": [
@@ -21877,7 +22003,7 @@
     "`respond(data: Any = None, *, status_code: int = 200, message: str | None = None, headers: dict[str, str] | None = None) -> JsonResponse`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 27,
+        "line": 25,
         "level": 3,
         "title": "`respond(data: Any = None, *, status_code: int = 200, message: str | None = None, headers: dict[str, str] | None = None) -> JsonResponse`"
       }
@@ -22053,13 +22179,13 @@
     "`session -> dict[str, Any]`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 179,
+        "line": 176,
         "level": 5,
         "title": "`session -> dict[str, Any]`（property）"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 393,
+        "line": 409,
         "level": 5,
         "title": "`session -> dict[str, Any]`（property）"
       }
@@ -22630,16 +22756,18 @@
         "title": "`state -> BaseModule.ModuleState`（property）"
       }
     ],
+    "`state -> ConnectionState`（property）": [
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 391,
+        "level": 5,
+        "title": "`state -> ConnectionState`（property）"
+      }
+    ],
     "`state -> State`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 161,
-        "level": 5,
-        "title": "`state -> State`（property）"
-      },
-      {
-        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 375,
+        "line": 158,
         "level": 5,
         "title": "`state -> State`（property）"
       }
@@ -23517,7 +23645,7 @@
     "`url -> Any`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 225,
+        "line": 275,
         "level": 5,
         "title": "`url -> Any`（property）"
       }
@@ -23525,7 +23653,7 @@
     "`url -> URL`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 98,
+        "line": 95,
         "level": 5,
         "title": "`url -> URL`（property）"
       }
@@ -23534,6 +23662,12 @@
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/client.md",
         "line": 94,
+        "level": 5,
+        "title": "`url -> str`（property）"
+      },
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
+        "line": 328,
         "level": 5,
         "title": "`url -> str`（property）"
       },
@@ -23547,7 +23681,7 @@
     "`url_for(name: str, /, **path_params: Any) -> str`": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 276,
+        "line": 273,
         "level": 5,
         "title": "`url_for(name: str, /, **path_params: Any) -> str`"
       }
@@ -23571,13 +23705,13 @@
     "`user -> Any`（property）": [
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 201,
+        "line": 198,
         "level": 5,
         "title": "`user -> Any`（property）"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 411,
+        "line": 427,
         "level": 5,
         "title": "`user -> Any`（property）"
       }
@@ -23839,7 +23973,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 24,
+        "line": 22,
         "level": 2,
         "title": "函数列表"
       },
@@ -24557,19 +24691,19 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 79,
+        "line": 76,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 316,
+        "line": 314,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 549,
+        "line": 693,
         "level": 4,
         "title": "方法列表"
       },
@@ -24653,19 +24787,25 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 42,
+        "line": 60,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 66,
+        "line": 91,
         "level": 4,
         "title": "方法列表"
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 211,
+        "line": 116,
+        "level": 4,
+        "title": "方法列表"
+      },
+      {
+        "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
+        "line": 261,
         "level": 4,
         "title": "方法列表"
       },
@@ -26341,7 +26481,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/router.md",
-        "line": 56,
+        "line": 54,
         "level": 2,
         "title": "类列表"
       },
@@ -26371,7 +26511,7 @@
       },
       {
         "document": "api-reference/auto_api/ErisPulse/Core/Bases/websocket.md",
-        "line": 21,
+        "line": 23,
         "level": 2,
         "title": "类列表"
       },

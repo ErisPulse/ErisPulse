@@ -15,18 +15,66 @@ send/receive/iter 方法签名在两端保持一致，具体实现由子类提�
 > 2. iter_text/iter_bytes/iter_json 自动在断开时停止迭代
 > 3. 通过 on_disconnect/on_error 注册生命周期回调
 > 4. 连接池身份（id/namespace/owner/groups）由 _ConnectionIdentity 混入提供
+> 5. 消息载荷模型 WSMessage、关闭码 WebSocketCloseCode 与断开异常
+> WebSocketDisconnect 均为 ErisPulse 自有类型
 
 ---
 
 ## 类列表
 
 
+### `class WebSocketCloseCode(IntEnum)`
+
+WebSocket 关闭码常量（RFC 6455 及常用扩展码）
+
+**示例**:
+
+```python
+await ws.close(code=WebSocketCloseCode.POLICY_VIOLATION, reason="rejected")
+```
+
+
+### `class ClientAddress(NamedTuple)`
+
+客户端地址抽象
+
+:attribute host: str 客户端主机地址
+:attribute port: int | None 客户端端口（不可用时为 None）
+
+
+### `class ConnectionState(MutableMapping[str, Any])`
+
+连接级状态存储（读写均透传到后端状态字典）
+
+支持属性读写与字典读写两种访问方式。
+
+**示例**:
+
+```python
+ws.state.user_id = "u-1"
+ws.state["user_id"]
+'u-1'
+```
+
+
+#### 方法列表
+
+
+##### `__init__(state: dict[str, Any] | None = None)`
+
+- **state** (`dict[str, Any] | None`): 后端状态字典（缺省新建空字典）
+
+---
+
+
 ### `class WSMessage`
 
-WebSocket 消息抽象
+WebSocket 消息载荷模型
 
 统一的 WebSocket 消息类型，不依赖底层库的消息类型。
-用于客户端 WebSocket 的低级消息接收。
+``TEXT`` 载荷为 str，``BINARY`` 载荷为 bytes，``CLOSE`` 载荷为关闭码
+（``reason`` 携带关闭原因），``ERROR`` 载荷为错误描述；
+JSON 消息经 ``send_json`` / ``receive_json`` / ``iter_json`` 以 dict/list 语义收发。
 
 **示例**:
 
@@ -35,6 +83,7 @@ async for msg in ws.iter_messages():
     if msg.type == WSMessage.TEXT:
         print(msg.data)
     elif msg.type == WSMessage.CLOSE:
+        print(msg.data, msg.reason)
         break
 ```
 
@@ -42,10 +91,11 @@ async for msg in ws.iter_messages():
 #### 方法列表
 
 
-##### `__init__(type: str, data: Any = None)`
+##### `__init__(type: str, data: Any = None, *, reason: str = '')`
 
 - **type** (`str`): 消息类型 (WSMessage.TEXT / BINARY / CLOSE / ERROR)
 - **data** (`Any`): 消息数据
+- **reason** (`str`): 关闭原因（仅 CLOSE 消息使用）
 
 ---
 
@@ -242,9 +292,18 @@ async for msg in ws.iter_text():
 
 ##### `raw -> Any`（property）
 
-底层框架原生对象
+底层框架原生对象（逃生舱，非稳定契约）
 
 **返回值** (`object`): 原生 WebSocket 实例
+
+---
+
+
+##### `closed -> bool`（property）
+
+连接是否已关闭
+
+**返回值** (`bool`): 是否已关闭
 
 ---
 
@@ -339,7 +398,7 @@ async for msg in ws.iter_text():
 ---
 
 
-##### `async close(code: int = 1000, reason: str | None = None, *, force: bool = False) -> None`
+##### `async close(code: int = WS_CLOSE_NORMAL, reason: str | None = None, *, force: bool = False) -> None`
 
 关闭 WebSocket 连接（默认校验归属权限）
 
@@ -356,7 +415,7 @@ async for msg in ws.iter_text():
 ---
 
 
-##### `async _close(code: int = 1000, reason: str | None = None) -> None`
+##### `async _close(code: int = WS_CLOSE_NORMAL, reason: str | None = None) -> None`
 
 实际关闭动作（子类实现，绕过权限层）
 

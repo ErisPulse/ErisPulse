@@ -200,7 +200,7 @@
           "icon": "fa-network-wired",
           "documents": [
             {
-              "title": "適應器開發入門",
+              "title": "適配器開發入門",
               "path": "developer-guide/adapters/getting-started.md",
               "level": 1,
               "icon": "fa-network-wired"
@@ -501,7 +501,7 @@
           "icon": "fa-comments"
         },
         {
-          "title": "網路客戶端",
+          "title": "網絡客戶端",
           "path": "advanced/client.md",
           "level": 1,
           "icon": "fa-globe"

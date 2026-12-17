@@ -7,17 +7,15 @@
 
 ErisPulse 路由抽象基类
 
-提供 HTTP 请求和 WebSocket 连接的服务端抽象接口，
-使模块和适配器无需直接依赖 FastAPI/Starlette 即可处理网络请求。
-
-当前实现基于 FastAPI/Starlette 封装，接口风格保持 FastAPI 一致，
-未来可替换底层后端（如 aiohttp.web）而无需修改业务代码。
+提供 HTTP 请求、WebSocket 连接与 SSE 事件发送的服务端抽象接口，
+使模块和适配器无需直接依赖底层 web 框架即可处理网络请求。
 
 > **提示**
-> 1. 使用 HttpRequest 替代 fastapi.Request，接口完全兼容
-> 2. 使用 WebSocketConnection 替代 fastapi.WebSocket，额外提供生命周期钩子
-> 3. 通过 .raw 属性可访问底层原生对象（如需使用框架特有功能）
-> 4. 路由注册 API (sdk.router.get/post/ws 等) 无需任何类型注解即可自动注入抽象类型
+> 1. HttpRequest / WebSocketConnection / SseEmitter 为 ErisPulse 自有抽象类型，后端无关
+> 2. 路由边界层负责把自有抽象翻译到当前 web 栈；底层原生对象仅通过 .raw 访问（逃生舱，非稳定契约）
+> 3. 服务端 WebSocket 收发使用 str/bytes/dict 语义方法与 WSMessage 载荷模型，断开抛出 ErisPulse.WebSocketDisconnect
+> 4. SSE 事件经 SseEmitter 发送，request 属性为 HttpRequest
+> 5. 路由注册 API (sdk.router.get/post/ws/sse 等) 无需任何类型注解即可自动注入抽象类型
 
 ---
 
@@ -60,11 +58,10 @@ async def login(request: HttpRequest):
 
 HTTP 请求抽象封装
 
-完全兼容 starlette.requests.Request 的接口风格。
-模块可使用此类替代 fastapi.Request，无需直接依赖 FastAPI。
+模块可使用此类处理 HTTP 请求，无需直接依赖 FastAPI。
 
 > **提示**
-> 通过 .raw 属性可访问底层框架原生 Request 对象
+> 通过 .raw 属性可访问底层框架原生 Request 对象（逃生舱，非稳定契约）
 
 **示例**:
 
@@ -211,9 +208,9 @@ ASGI 应用实例
 
 ##### `raw -> Request`（property）
 
-底层框架原生 Request 对象
+底层框架原生 Request 对象（逃生舱，非稳定契约）
 
-**返回值** (`object`): 原生请求实例 (当前为 fastapi.Request)
+**返回值** (`object`): 原生请求实例
 
 ---
 
@@ -287,18 +284,19 @@ ASGI 应用实例
 
 ### `class WebSocketConnection(WebSocketConnectionBase)`
 
-服务端 WebSocket 连接抽象封装
+服务端 WebSocket 连接抽象
 
-完全兼容 starlette.websockets.WebSocket 的接口风格。
-模块可使用此类替代 fastapi.WebSocket，无需直接依赖 FastAPI。
-
-额外提供 on_disconnect / on_error 生命周期钩子，
-抽象化断开连接和异常处理，便于未来切换后端。
+ErisPulse 自有连接类型：内部持有当前 web 栈连接并做边界翻译，
+公共方法、属性与异常均为自有类型。断开连接统一抛出
+:class:`~ErisPulse.Core.Bases.errors.WebSocketDisconnect`。
 
 > **提示**
-> 1. 通过 .raw 属性可访问底层框架原生 WebSocket 对象
-> 2. 使用 @ws.on_disconnect 和 @ws.on_error 注册生命周期回调
-> 3. 所有 send/receive 方法与 fastapi.WebSocket 完全一致
+> 1. 通过 .raw 属性可访问底层框架原生 WebSocket 对象（逃生舱，非稳定契约）
+> 2. 处理器标注原生 WebSocket 类型时由边界层透传原生对象（逃生舱）
+> 3. 使用 @ws.on_disconnect 和 @ws.on_error 注册生命周期回调
+> 4. 语义收发：send_text/bytes/json、receive_text/bytes/json、iter_*；
+> 载荷模型 WSMessage 与 receive_message/iter_messages
+> 5. close 默认校验归属权限，框架内部路径用 close(force=True) 绕过
 
 **示例**:
 
@@ -318,7 +316,7 @@ async def chat(ws: WebSocketConnection):
 
 ##### `__init__(websocket, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = 'server')`
 
-- **websocket** (`object`): 底层框架 WebSocket 对象 (fastapi.WebSocket)
+- **websocket** (`object`): 底层框架 WebSocket 对象（边界翻译源）
 - **connection_id** (`str`): 连接池分配的连接 id（未登记时为空串）
 - **namespace** (`str`): 服务端路由命名空间
 - **owner** (`str`): 归属 owner（模块名 / 平台名）
@@ -327,20 +325,38 @@ async def chat(ws: WebSocketConnection):
 ---
 
 
-##### `base_url -> URL`（property）
+##### `url -> str`（property）
 
-基础 URL
+连接 URL 字符串
 
-**返回值**: object URL 对象
+**返回值** (`str`): 完整连接 URL
 
 ---
 
 
-##### `query_params -> QueryParams`（property）
+##### `base_url -> str`（property）
+
+基础 URL 字符串
+
+**返回值** (`str`): 基础 URL
+
+---
+
+
+##### `headers -> HttpHeaders`（property）
+
+请求头（只读、大小写不敏感）
+
+**返回值** (`HttpHeaders`): 请求头映射
+
+---
+
+
+##### `query_params -> dict[str, str]`（property）
 
 查询参数
 
-**返回值**: object QueryParams 对象
+**返回值** (`dict[str, str]`): 查询参数键值对
 
 ---
 
@@ -363,36 +379,36 @@ Cookie 字典
 ---
 
 
-##### `client -> Address`（property）
+##### `client -> ClientAddress | None`（property）
 
 客户端地址
 
-**返回值** (`object | None`): 包含 .host 和 .port 属性的地址对象
+**返回值** (`ClientAddress | None`): 客户端主机与端口
 
 ---
 
 
-##### `state -> State`（property）
+##### `state -> ConnectionState`（property）
 
-连接级状态存储
+连接级状态存储（属性与字典访问透传到底层状态字典）
 
-**返回值** (`object`): 状态对象
+**返回值** (`ConnectionState`): 状态对象
 
 ---
 
 
-##### `app -> Starlette`（property）
+##### `app -> Any`（property）
 
-ASGI 应用实例
+底层 ASGI 应用实例（逃生舱，非稳定契约）
 
-**返回值** (`object`): 应用实例
+**返回值** (`Any`): 应用实例
 
 ---
 
 
 ##### `session -> dict[str, Any]`（property）
 
-会话数据
+会话数据（需会话中间件支持）
 
 **返回值** (`dict[str, Any]`): 会话数据
 
@@ -401,7 +417,7 @@ ASGI 应用实例
 
 ##### `auth -> Any`（property）
 
-认证信息
+认证信息（需认证中间件支持）
 
 **返回值** (`Any`): 认证数据
 
@@ -410,9 +426,102 @@ ASGI 应用实例
 
 ##### `user -> Any`（property）
 
-用户信息
+用户信息（需认证中间件支持）
 
 **返回值** (`Any`): 用户数据
+
+---
+
+
+##### `closed -> bool`（property）
+
+连接是否已关闭
+
+**返回值** (`bool`): 是否已关闭（本地关闭、收到断开事件或后端状态为断开）
+
+---
+
+
+##### `close_code -> int | None`（property）
+
+最近一次关闭码
+
+**返回值** (`int | None`): 关闭码；尚未关闭时为 None
+
+---
+
+
+##### `close_reason -> str | None`（property）
+
+最近一次关闭原因
+
+**返回值** (`str | None`): 关闭原因；尚未关闭或未提供时为 None/空串
+
+---
+
+
+##### `_backend_disconnected() -> bool`
+
+后端连接状态是否处于断开
+
+**内部方法**
+**返回值** (`bool`): 是否断开
+
+---
+
+
+##### `_mark_closed(code: int, reason: str | None) -> None`
+
+记录关闭状态
+
+**内部方法**
+- **code** (`int`): 关闭码
+- **reason** (`str | None`): 关闭原因
+
+**返回值**: None 无返回值
+
+---
+
+
+##### `_translate_backend_exception(exc: BaseException, *, receiving: bool) -> BaseException | None`
+
+将底层 web 栈异常翻译为 ErisPulse 自有异常
+
+**内部方法**
+无法识别的异常返回 None，由调用方原样抛出。
+
+- **exc** (`BaseException`): 底层异常
+- **receiving** (`bool`): 是否为接收路径
+
+**返回值** (`BaseException | None`): 翻译后的自有异常或 None
+
+---
+
+
+##### `async _receive_operation(operation: Callable[[], Awaitable[Any]]) -> Any`
+
+执行后端接收操作并翻译异常
+
+**内部方法**
+- **operation**: Callable[[], Awaitable[Any]] 后端接收操作
+
+**返回值** (`Any`): 后端接收结果
+
+**异常**: `WebSocketDisconnect` - 连接断开时
+
+---
+
+
+##### `async _send_operation(operation: Callable[[], Awaitable[Any]]) -> None`
+
+执行后端发送操作并翻译异常
+
+**内部方法**
+- **operation**: Callable[[], Awaitable[Any]] 后端发送操作
+
+**返回值**: None 无返回值
+
+**异常**: `WebSocketError` - 连接已关闭或后端状态异常时
 
 ---
 
@@ -424,10 +533,14 @@ ASGI 应用实例
 - **subprotocol** (`str | None`): 子协议 (可选)
 - **headers**: Iterable[tuple[bytes, bytes]] | None 额外响应头 (可选)
 
+**异常**: `WebSocketDisconnect` - 连接断开时
+
+**异常**: `WebSocketError` - 连接已关闭时
+
 ---
 
 
-##### `async _close(code: int = 1000, reason: str | None = None) -> None`
+##### `async _close(code: int = WS_CLOSE_NORMAL, reason: str | None = None) -> None`
 
 实际关闭动作（权限校验见基类 close）
 
@@ -443,6 +556,8 @@ ASGI 应用实例
 
 **返回值** (`str`): 文本内容
 
+**异常**: `WebSocketDisconnect` - 连接断开时（含关闭码与原因）
+
 ---
 
 
@@ -451,6 +566,8 @@ ASGI 应用实例
 接收二进制消息
 
 **返回值** (`bytes`): 二进制内容
+
+**异常**: `WebSocketDisconnect` - 连接断开时（含关闭码与原因）
 
 ---
 
@@ -463,6 +580,28 @@ ASGI 应用实例
 
 **返回值** (`Any`): 解析后的 JSON 数据
 
+**异常**: `WebSocketDisconnect` - 连接断开时（含关闭码与原因）
+
+---
+
+
+##### `async receive_message() -> WSMessage`
+
+接收下一条消息载荷（自有 WSMessage 模型）
+
+**返回值** (`WSMessage`): 消息对象（TEXT / BINARY / CLOSE / ERROR）
+
+**异常**: `WebSocketDisconnect` - 连接已断开时
+
+---
+
+
+##### `async iter_messages() -> AsyncIterator[WSMessage]`
+
+迭代消息载荷直到收到 CLOSE 或 ERROR
+
+**返回值** (`AsyncIterator[WSMessage]`): 逐条返回消息对象
+
 ---
 
 
@@ -472,6 +611,8 @@ ASGI 应用实例
 
 - **data** (`str`): 文本内容
 
+**异常**: `WebSocketError` - 连接已关闭时
+
 ---
 
 
@@ -480,6 +621,8 @@ ASGI 应用实例
 发送二进制消息
 
 - **data** (`bytes`): 二进制内容
+
+**异常**: `WebSocketError` - 连接已关闭时
 
 ---
 
@@ -491,14 +634,16 @@ ASGI 应用实例
 - **data** (`Any`): 要序列化的数据
 - **mode** (`str`): 发送模式 ("text" 或 "binary") (默认: "text")
 
+**异常**: `WebSocketError` - 连接已关闭时
+
 ---
 
 
 ##### `async receive() -> dict`
 
-低级 ASGI receive
+低级 ASGI receive（逃生舱，非稳定契约）
 
-**返回值**: dict ASGI 消息
+**返回值** (`dict`): 后端 ASGI 消息
 
 **内部方法**
 
@@ -507,9 +652,9 @@ ASGI 应用实例
 
 ##### `async send(message: dict) -> None`
 
-低级 ASGI send
+低级 ASGI send（逃生舱，非稳定契约）
 
-- **message**: dict ASGI 消息
+- **message** (`dict`): 后端 ASGI 消息
 
 **内部方法**
 
@@ -520,9 +665,8 @@ ASGI 应用实例
 
 SSE (Server-Sent Events) 事件发送器 — 服务器无关的 SSE 协议实现
 
-封装 SSE 协议的格式化细节，通过回调函数与服务器层解耦。
-无论底层是 FastAPI、aiohttp 还是其他 HTTP 框架，只需提供
-``on_send`` 和 ``on_close`` 回调即可使用。
+封装 SSE 协议的格式化细节，通过回调函数与服务器层解耦，
+公共面不依赖具体 web 框架类型。
 
 自动生成事件 ID，支持自定义事件类型和重试间隔。
 连接经连接池登记后可被广播 / 分组 / 跨模块查看
@@ -531,7 +675,7 @@ SSE (Server-Sent Events) 事件发送器 — 服务器无关的 SSE 协议实现
 > **提示**
 > 1. 由框架自动创建，模块开发者只需在 handler 中接收 sse 参数
 > 2. ``send()`` 方法自动处理 JSON 序列化（非 str 数据转为 JSON）
-> 3. 通过 ``request`` 属性可访问客户端请求（query params、headers 等）
+> 3. 通过 ``request`` 属性可访问客户端请求（HttpRequest：query params、headers 等）
 > 4. 调用 ``close()`` 优雅关闭连接（默认校验归属权限）
 
 **示例**:
@@ -549,11 +693,11 @@ async def event_stream(sse: SseEmitter):
 #### 方法列表
 
 
-##### `__init__(on_send, on_close = None, request = None, *, connection_id: str = '', namespace: str = '', owner: str = '')`
+##### `__init__(on_send: Callable[[str], Awaitable[None]], on_close: Callable[[], Awaitable[None]] | None = None, request: HttpRequest | None = None, *, connection_id: str = '', namespace: str = '', owner: str = '')`
 
-- **on_send**: 回调函数，接收格式化后的 SSE 文本并发送到底层传输层
-- **on_close**: 可选回调函数，连接关闭时调用
-- **request**: 可选，底层 HTTP 请求对象
+- **on_send**: Callable[[str], Awaitable[None]] 回调函数，接收格式化后的 SSE 文本并发送到底层传输层
+- **on_close**: Callable[[], Awaitable[None]] | None 可选回调函数，连接关闭时调用
+- **request** (`HttpRequest | None`): 可选，客户端请求抽象
 - **connection_id** (`str`): 连接池分配的连接 id（未登记时为空串）
 - **namespace** (`str`): 服务端路由命名空间
 - **owner** (`str`): 归属 owner（模块名 / 平台名）
@@ -561,14 +705,13 @@ async def event_stream(sse: SseEmitter):
 ---
 
 
-##### `request -> Any`（property）
+##### `request -> HttpRequest | None`（property）
 
-底层 HTTP 请求对象
+客户端请求抽象（HttpRequest）
 
 可用于读取查询参数、请求头等客户端信息。
-在 FastAPI 环境下为 ``fastapi.Request`` 实例。
 
-**返回值** (`object`): 底层 Request 对象或 None
+**返回值** (`HttpRequest | None`): 请求抽象实例或 None
 
 ---
 
