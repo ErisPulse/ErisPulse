@@ -24,15 +24,17 @@ ErisPulse 路由系统
 ### `_to_http_response(result: Any) -> Any`
 
 **内部方法**
-HTTP handler 返回值的元组约定后处理
+HTTP handler 返回值统一后处理
 
-``(body, status_code)`` / ``(body, status_code, headers)`` 形式的元组
-转为对应状态码的 JSONResponse；其余返回值原样透传（dict/str/Response
-由 FastAPI 原生机制处理）。
+元组约定 ``(body, status_code[, headers])`` 先按 body 类型塌缩为自有响应
+（str→TextResponse、bytes/bytearray→HttpResponse、dict/list→JsonResponse，
+其余按 JsonResponse 处理），再与处理器直接返回的自有响应一样由
+:meth:`RouterManager._to_fastapi_response` 转换为当前 web 栈响应。
+原生框架 Response 与其余返回值原样透传。
 
 - **result**: Any handler 原始返回值
 
-**返回值**: Any JSONResponse（元组约定命中时）或原样透传的返回值
+**返回值** (`Any`): 转换后的后端响应对象或原样透传的返回值
 
 ---
 
@@ -332,6 +334,21 @@ FastAPI 应用实例（惰性创建，首次访问时加载 web 栈并注册核�
 ---
 
 
+##### `_to_fastapi_response(response: _http.HttpResponse) -> Any`（staticmethod）
+
+将 ErisPulse 自有响应对象转换为当前 web 栈（FastAPI）响应
+
+保留状态码、响应头与媒体类型；文件/流式响应透传对应载荷。
+
+- **response** (`_http.HttpResponse`): 自有响应对象
+
+**返回值**: Any FastAPI 响应实例
+
+**内部方法**
+
+---
+
+
 ##### `_make_http_endpoint(handler: Callable) -> Callable`
 
 根据处理器签名创建 FastAPI 兼容的 HTTP 端点
@@ -341,9 +358,12 @@ FastAPI 应用实例（惰性创建，首次访问时加载 web 栈并注册核�
 - HttpRequest / 无注解且名称类似 request → 注入 HttpRequest 包装
 - 其他类型 / 非请求参数名 → 不注入
 
-返回值支持元组约定：``(body, status_code)`` / ``(body, status_code,
-headers)`` 自动转为对应状态码的 JSONResponse（详见 ``respond``）；
-dict/str/Response 照旧由 FastAPI 原生机制处理。
+返回值支持 ErisPulse 自有响应对象（JsonResponse / TextResponse /
+HtmlResponse / RedirectResponse / FileResponse / StreamResponse /
+HttpResponse），由路由边界统一翻译为当前 web 栈响应。元组约定
+``(body, status_code)`` / ``(body, status_code, headers)`` 按 body
+类型智能落型（str→文本、bytes/bytearray→原始字节、dict/list→JSON）。
+dict/str 裸返回与原生框架 Response 原样透传（原生透传为逃生舱）。
 
 - **handler** (`Callable`): 用户 HTTP 处理函数
 

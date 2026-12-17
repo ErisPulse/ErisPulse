@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2103,
+  "total_keywords": 2104,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -2937,7 +2937,7 @@
     "CORS 配置": [
       {
         "document": "advanced/router.md",
-        "line": 330,
+        "line": 396,
         "level": 2,
         "title": "CORS 配置"
       }
@@ -2961,7 +2961,7 @@
     "ClientWebSocket 属性": [
       {
         "document": "advanced/client.md",
-        "line": 358,
+        "line": 365,
         "level": 3,
         "title": "ClientWebSocket 属性"
       }
@@ -3049,7 +3049,7 @@
     "Dashboard 自动注册": [
       {
         "document": "advanced/router.md",
-        "line": 449,
+        "line": 515,
         "level": 3,
         "title": "Dashboard 自动注册"
       }
@@ -3371,7 +3371,7 @@
     "GET": [
       {
         "document": "advanced/client.md",
-        "line": 96,
+        "line": 103,
         "level": 3,
         "title": "GET"
       }
@@ -3425,7 +3425,7 @@
     "HTTP 装饰器": [
       {
         "document": "advanced/router.md",
-        "line": 69,
+        "line": 126,
         "level": 3,
         "title": "HTTP 装饰器"
       }
@@ -3441,7 +3441,7 @@
     "HTTP 请求事件": [
       {
         "document": "advanced/client.md",
-        "line": 249,
+        "line": 256,
         "level": 3,
         "title": "HTTP 请求事件"
       }
@@ -3449,7 +3449,7 @@
     "HTTP 请求参数": [
       {
         "document": "advanced/client.md",
-        "line": 181,
+        "line": 188,
         "level": 3,
         "title": "HTTP 请求参数"
       }
@@ -3473,7 +3473,7 @@
     "HTTPStatusError": [
       {
         "document": "advanced/client.md",
-        "line": 457,
+        "line": 466,
         "level": 3,
         "title": "HTTPStatusError"
       }
@@ -3897,7 +3897,7 @@
     "POST": [
       {
         "document": "advanced/client.md",
-        "line": 108,
+        "line": 115,
         "level": 3,
         "title": "POST"
       }
@@ -3905,7 +3905,7 @@
     "PUT / DELETE / PATCH": [
       {
         "document": "advanced/client.md",
-        "line": 157,
+        "line": 164,
         "level": 3,
         "title": "PUT / DELETE / PATCH"
       }
@@ -4427,7 +4427,7 @@
     "WSMessage": [
       {
         "document": "advanced/client.md",
-        "line": 349,
+        "line": 356,
         "level": 3,
         "title": "WSMessage"
       }
@@ -4467,7 +4467,7 @@
     "WebSocket 客户端": [
       {
         "document": "advanced/client.md",
-        "line": 282,
+        "line": 289,
         "level": 2,
         "title": "WebSocket 客户端"
       }
@@ -4475,7 +4475,7 @@
     "WebSocket 注册": [
       {
         "document": "advanced/router.md",
-        "line": 190,
+        "line": 256,
         "level": 3,
         "title": "WebSocket 注册"
       }
@@ -4483,7 +4483,7 @@
     "WebSocket 生命周期钩子": [
       {
         "document": "advanced/router.md",
-        "line": 231,
+        "line": 297,
         "level": 2,
         "title": "WebSocket 生命周期钩子"
       }
@@ -4499,7 +4499,7 @@
     "WebSocket 装饰器": [
       {
         "document": "advanced/router.md",
-        "line": 115,
+        "line": 181,
         "level": 3,
         "title": "WebSocket 装饰器"
       }
@@ -4527,7 +4527,7 @@
     "WebSocket 连接事件": [
       {
         "document": "advanced/client.md",
-        "line": 261,
+        "line": 268,
         "level": 3,
         "title": "WebSocket 连接事件"
       }
@@ -5909,7 +5909,7 @@
     "ws_connect 参数": [
       {
         "document": "advanced/client.md",
-        "line": 194,
+        "line": 201,
         "level": 3,
         "title": "ws_connect 参数"
       }
@@ -6043,7 +6043,7 @@
     "上下文管理": [
       {
         "document": "advanced/client.md",
-        "line": 273,
+        "line": 280,
         "level": 2,
         "title": "上下文管理"
       }
@@ -6529,7 +6529,7 @@
     "主页入口": [
       {
         "document": "advanced/router.md",
-        "line": 414,
+        "line": 480,
         "level": 2,
         "title": "主页入口"
       }
@@ -7453,7 +7453,7 @@
     "传统注册方式": [
       {
         "document": "advanced/router.md",
-        "line": 164,
+        "line": 230,
         "level": 2,
         "title": "传统注册方式"
       }
@@ -7461,7 +7461,7 @@
     "低级方法": [
       {
         "document": "advanced/client.md",
-        "line": 326,
+        "line": 333,
         "level": 4,
         "title": "低级方法"
       }
@@ -7781,7 +7781,7 @@
     "健康检查": [
       {
         "document": "advanced/router.md",
-        "line": 397,
+        "line": 463,
         "level": 3,
         "title": "健康检查"
       },
@@ -7953,7 +7953,7 @@
     "关闭连接": [
       {
         "document": "advanced/client.md",
-        "line": 385,
+        "line": 392,
         "level": 3,
         "title": "关闭连接"
       }
@@ -8709,7 +8709,7 @@
     "参数说明": [
       {
         "document": "advanced/client.md",
-        "line": 179,
+        "line": 186,
         "level": 2,
         "title": "参数说明"
       },
@@ -9466,6 +9466,14 @@
         "title": "响应"
       }
     ],
+    "响应模型（后端无关）": [
+      {
+        "document": "advanced/router.md",
+        "line": 43,
+        "level": 3,
+        "title": "响应模型（后端无关）"
+      }
+    ],
     "响应结构": [
       {
         "document": "platform-guide/oopz.md",
@@ -9485,7 +9493,7 @@
     "响应返回约定（2.10+）": [
       {
         "document": "advanced/router.md",
-        "line": 91,
+        "line": 148,
         "level": 4,
         "title": "响应返回约定（2.10+）"
       }
@@ -9969,7 +9977,7 @@
     "基本用法": [
       {
         "document": "advanced/client.md",
-        "line": 286,
+        "line": 293,
         "level": 3,
         "title": "基本用法"
       },
@@ -10863,7 +10871,7 @@
     "安全头": [
       {
         "document": "advanced/router.md",
-        "line": 349,
+        "line": 415,
         "level": 2,
         "title": "安全头"
       }
@@ -11895,7 +11903,7 @@
     "异常体系": [
       {
         "document": "advanced/client.md",
-        "line": 391,
+        "line": 398,
         "level": 2,
         "title": "异常体系"
       },
@@ -11917,7 +11925,7 @@
     "异常层级": [
       {
         "document": "advanced/client.md",
-        "line": 397,
+        "line": 406,
         "level": 3,
         "title": "异常层级"
       }
@@ -11933,7 +11941,7 @@
     "异常捕获": [
       {
         "document": "advanced/client.md",
-        "line": 409,
+        "line": 418,
         "level": 3,
         "title": "异常捕获"
       },
@@ -12639,7 +12647,7 @@
     "抽象类型": [
       {
         "document": "advanced/router.md",
-        "line": 26,
+        "line": 27,
         "level": 2,
         "title": "抽象类型"
       }
@@ -12789,7 +12797,7 @@
     "接收消息": [
       {
         "document": "advanced/client.md",
-        "line": 298,
+        "line": 305,
         "level": 3,
         "title": "接收消息"
       }
@@ -13673,7 +13681,7 @@
     "最佳实践": [
       {
         "document": "advanced/client.md",
-        "line": 494,
+        "line": 503,
         "level": 2,
         "title": "最佳实践"
       },
@@ -13691,7 +13699,7 @@
       },
       {
         "document": "advanced/router.md",
-        "line": 502,
+        "line": 567,
         "level": 2,
         "title": "最佳实践"
       },
@@ -14523,7 +14531,7 @@
     "根页面": [
       {
         "document": "advanced/router.md",
-        "line": 405,
+        "line": 471,
         "level": 3,
         "title": "根页面"
       }
@@ -14927,7 +14935,7 @@
     "注册入口": [
       {
         "document": "advanced/router.md",
-        "line": 418,
+        "line": 484,
         "level": 3,
         "title": "注册入口"
       }
@@ -14951,7 +14959,7 @@
     "注册形态：单参（推荐）与双参": [
       {
         "document": "advanced/router.md",
-        "line": 42,
+        "line": 99,
         "level": 3,
         "title": "注册形态：单参（推荐）与双参"
       }
@@ -15887,7 +15895,7 @@
     "生命周期事件": [
       {
         "document": "advanced/client.md",
-        "line": 247,
+        "line": 254,
         "level": 2,
         "title": "生命周期事件"
       },
@@ -15929,7 +15937,7 @@
     "生命周期钩子": [
       {
         "document": "advanced/client.md",
-        "line": 367,
+        "line": 374,
         "level": 3,
         "title": "生命周期钩子"
       }
@@ -15937,7 +15945,7 @@
     "生命周期集成": [
       {
         "document": "advanced/router.md",
-        "line": 453,
+        "line": 519,
         "level": 2,
         "title": "生命周期集成"
       }
@@ -16143,7 +16151,7 @@
     "相关文档": [
       {
         "document": "advanced/client.md",
-        "line": 504,
+        "line": 513,
         "level": 2,
         "title": "相关文档"
       },
@@ -16221,7 +16229,7 @@
       },
       {
         "document": "advanced/router.md",
-        "line": 513,
+        "line": 578,
         "level": 2,
         "title": "相关文档"
       },
@@ -16661,7 +16669,7 @@
     "系统路由": [
       {
         "document": "advanced/router.md",
-        "line": 393,
+        "line": 459,
         "level": 2,
         "title": "系统路由"
       }
@@ -16717,7 +16725,7 @@
     "统一捕获": [
       {
         "document": "advanced/client.md",
-        "line": 444,
+        "line": 453,
         "level": 3,
         "title": "统一捕获"
       }
@@ -16991,7 +16999,7 @@
     "自动文档": [
       {
         "document": "advanced/router.md",
-        "line": 364,
+        "line": 430,
         "level": 2,
         "title": "自动文档"
       }
@@ -17063,7 +17071,7 @@
     "自定义默认头": [
       {
         "document": "advanced/client.md",
-        "line": 222,
+        "line": 229,
         "level": 2,
         "title": "自定义默认头"
       }
@@ -17183,7 +17191,7 @@
     "装饰器路由（推荐）": [
       {
         "document": "advanced/router.md",
-        "line": 40,
+        "line": 97,
         "level": 2,
         "title": "装饰器路由（推荐）"
       }
@@ -17467,7 +17475,7 @@
     "请求关联 ID（X-Request-ID）": [
       {
         "document": "advanced/router.md",
-        "line": 289,
+        "line": 355,
         "level": 2,
         "title": "请求关联 ID（X-Request-ID）"
       }
@@ -17483,7 +17491,7 @@
     "请求对象高阶属性": [
       {
         "document": "advanced/router.md",
-        "line": 467,
+        "line": 533,
         "level": 2,
         "title": "请求对象高阶属性"
       }
@@ -17541,7 +17549,7 @@
     "请求方法": [
       {
         "document": "advanced/client.md",
-        "line": 94,
+        "line": 101,
         "level": 2,
         "title": "请求方法"
       }
@@ -17565,7 +17573,7 @@
     "请求统计": [
       {
         "document": "advanced/client.md",
-        "line": 234,
+        "line": 241,
         "level": 2,
         "title": "请求统计"
       }
@@ -17765,7 +17773,7 @@
     "超时与重试": [
       {
         "document": "advanced/client.md",
-        "line": 202,
+        "line": 209,
         "level": 2,
         "title": "超时与重试"
       }
@@ -17835,7 +17843,7 @@
     "路径处理": [
       {
         "document": "advanced/router.md",
-        "line": 380,
+        "line": 446,
         "level": 2,
         "title": "路径处理"
       }
@@ -17843,7 +17851,7 @@
     "路由中间件": [
       {
         "document": "advanced/router.md",
-        "line": 272,
+        "line": 338,
         "level": 2,
         "title": "路由中间件"
       }
@@ -17851,7 +17859,7 @@
     "路由分组": [
       {
         "document": "advanced/router.md",
-        "line": 255,
+        "line": 321,
         "level": 2,
         "title": "路由分组"
       }
@@ -18211,7 +18219,7 @@
     "连接自动登记（连接池，2.10+）": [
       {
         "document": "advanced/router.md",
-        "line": 157,
+        "line": 223,
         "level": 3,
         "title": "连接自动登记（连接池，2.10+）"
       }
@@ -18259,7 +18267,7 @@
     "适配器中使用": [
       {
         "document": "advanced/client.md",
-        "line": 469,
+        "line": 478,
         "level": 2,
         "title": "适配器中使用"
       }
@@ -18430,12 +18438,12 @@
         "title": "适配器：注册平台扩展方法"
       }
     ],
-    "逃生舱：router.app": [
+    "逃生舱：router.app 与原生响应": [
       {
         "document": "advanced/router.md",
-        "line": 481,
+        "line": 547,
         "level": 2,
-        "title": "逃生舱：router.app"
+        "title": "逃生舱：router.app 与原生响应"
       }
     ],
     "选择你的路径": [
@@ -18465,7 +18473,7 @@
     "通用 request": [
       {
         "document": "advanced/client.md",
-        "line": 167,
+        "line": 174,
         "level": 3,
         "title": "通用 request"
       }
@@ -18685,7 +18693,7 @@
     "速率限制": [
       {
         "document": "advanced/router.md",
-        "line": 314,
+        "line": 380,
         "level": 2,
         "title": "速率限制"
       }
@@ -19729,7 +19737,7 @@
     "高级方法 (推荐)": [
       {
         "document": "advanced/client.md",
-        "line": 300,
+        "line": 307,
         "level": 4,
         "title": "高级方法 (推荐)"
       }

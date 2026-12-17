@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2240,
+  "total_keywords": 2243,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -3110,12 +3110,12 @@
         "title": "CLIとの連携"
       }
     ],
-    "CORS 設定": [
+    "CORS設定": [
       {
         "document": "advanced/router.md",
-        "line": 330,
+        "line": 392,
         "level": 2,
-        "title": "CORS 設定"
+        "title": "CORS設定"
       }
     ],
     "Claude Desktop 接続": [
@@ -3134,12 +3134,12 @@
         "title": "Client 系列 — `Core/client.py` / `Core/Bases/client.py`"
       }
     ],
-    "ClientWebSocket の属性": [
+    "ClientWebSocket 属性": [
       {
         "document": "advanced/client.md",
-        "line": 357,
+        "line": 364,
         "level": 3,
-        "title": "ClientWebSocket の属性"
+        "title": "ClientWebSocket 属性"
       }
     ],
     "Client（ネットワーククライアント）": [
@@ -3619,7 +3619,7 @@
     "GET": [
       {
         "document": "advanced/client.md",
-        "line": 95,
+        "line": 102,
         "level": 3,
         "title": "GET"
       }
@@ -3678,14 +3678,6 @@
         "title": "HTTP クライアント"
       }
     ],
-    "HTTP デコレータ": [
-      {
-        "document": "advanced/router.md",
-        "line": 69,
-        "level": 3,
-        "title": "HTTP デコレータ"
-      }
-    ],
     "HTTP リクエスト": [
       {
         "document": "advanced/client.md",
@@ -3697,7 +3689,7 @@
     "HTTP リクエストイベント": [
       {
         "document": "advanced/client.md",
-        "line": 248,
+        "line": 255,
         "level": 3,
         "title": "HTTP リクエストイベント"
       }
@@ -3705,7 +3697,7 @@
     "HTTP リクエストパラメータ": [
       {
         "document": "advanced/client.md",
-        "line": 180,
+        "line": 187,
         "level": 3,
         "title": "HTTP リクエストパラメータ"
       }
@@ -3729,9 +3721,17 @@
     "HTTPStatusError": [
       {
         "document": "advanced/client.md",
-        "line": 456,
+        "line": 465,
         "level": 3,
         "title": "HTTPStatusError"
+      }
+    ],
+    "HTTPデコレータ": [
+      {
+        "document": "advanced/router.md",
+        "line": 124,
+        "level": 3,
+        "title": "HTTPデコレータ"
       }
     ],
     "HttpResponse": [
@@ -3814,12 +3814,12 @@
         "title": "Kookプラットフォームの特徴ドキュメント"
       }
     ],
-    "L2 必読4篇": [
+    "L2 必読四編": [
       {
         "document": "advanced/README.md",
         "line": 11,
         "level": 2,
-        "title": "L2 必読4篇"
+        "title": "L2 必読四編"
       }
     ],
     "LazyModule クラス": [
@@ -4181,7 +4181,7 @@
     "POST": [
       {
         "document": "advanced/client.md",
-        "line": 107,
+        "line": 114,
         "level": 3,
         "title": "POST"
       }
@@ -4189,7 +4189,7 @@
     "PUT / DELETE / PATCH": [
       {
         "document": "advanced/client.md",
-        "line": 156,
+        "line": 163,
         "level": 3,
         "title": "PUT / DELETE / PATCH"
       }
@@ -4781,7 +4781,7 @@
     "WSMessage": [
       {
         "document": "advanced/client.md",
-        "line": 348,
+        "line": 355,
         "level": 3,
         "title": "WSMessage"
       }
@@ -4821,25 +4821,9 @@
     "WebSocket クライアント": [
       {
         "document": "advanced/client.md",
-        "line": 281,
+        "line": 288,
         "level": 2,
         "title": "WebSocket クライアント"
-      }
-    ],
-    "WebSocket デコレータ": [
-      {
-        "document": "advanced/router.md",
-        "line": 115,
-        "level": 3,
-        "title": "WebSocket デコレータ"
-      }
-    ],
-    "WebSocket ライフサイクルフック": [
-      {
-        "document": "advanced/router.md",
-        "line": 231,
-        "level": 2,
-        "title": "WebSocket ライフサイクルフック"
       }
     ],
     "WebSocket 接続": [
@@ -4865,17 +4849,9 @@
     "WebSocket 接続イベント": [
       {
         "document": "advanced/client.md",
-        "line": 260,
+        "line": 267,
         "level": 3,
         "title": "WebSocket 接続イベント"
-      }
-    ],
-    "WebSocket 登録": [
-      {
-        "document": "advanced/router.md",
-        "line": 190,
-        "level": 3,
-        "title": "WebSocket 登録"
       }
     ],
     "WebSocket 系列 — `Core/client.py`（`send` / `receive`）": [
@@ -4886,12 +4862,36 @@
         "title": "WebSocket 系列 — `Core/client.py`（`send` / `receive`）"
       }
     ],
+    "WebSocketデコレータ": [
+      {
+        "document": "advanced/router.md",
+        "line": 178,
+        "level": 3,
+        "title": "WebSocketデコレータ"
+      }
+    ],
+    "WebSocketライフサイクルフック": [
+      {
+        "document": "advanced/router.md",
+        "line": 293,
+        "level": 2,
+        "title": "WebSocketライフサイクルフック"
+      }
+    ],
     "WebSocket接続": [
       {
         "document": "platform-guide/kook.md",
         "line": 389,
         "level": 2,
         "title": "WebSocket接続"
+      }
+    ],
+    "WebSocket登録": [
+      {
+        "document": "advanced/router.md",
+        "line": 252,
+        "level": 3,
+        "title": "WebSocket登録"
       }
     ],
     "WebUI での消費方法": [
@@ -6359,7 +6359,7 @@
     "ws_connect パラメータ": [
       {
         "document": "advanced/client.md",
-        "line": 193,
+        "line": 200,
         "level": 3,
         "title": "ws_connect パラメータ"
       }
@@ -6754,6 +6754,14 @@
         "title": "アダプタが Meta イベントを送信"
       }
     ],
+    "アダプタでの使用": [
+      {
+        "document": "advanced/client.md",
+        "line": 477,
+        "level": 2,
+        "title": "アダプタでの使用"
+      }
+    ],
     "アダプタのアーキテクチャ": [
       {
         "document": "developer-guide/adapters/getting-started.md",
@@ -6851,12 +6859,6 @@
       }
     ],
     "アダプターでの使用": [
-      {
-        "document": "advanced/client.md",
-        "line": 468,
-        "level": 2,
-        "title": "アダプターでの使用"
-      },
       {
         "document": "advanced/i18n.md",
         "line": 153,
@@ -7826,6 +7828,14 @@
         "title": "エコシステムモジュール"
       }
     ],
+    "エスケープハッチ：router.app と原生レスポンス": [
+      {
+        "document": "advanced/router.md",
+        "line": 543,
+        "level": 2,
+        "title": "エスケープハッチ：router.app と原生レスポンス"
+      }
+    ],
     "エラーコードの標準化（0.3.1）": [
       {
         "document": "platform-guide/bilibili.md",
@@ -8036,12 +8046,12 @@
         "title": "エレガントな終了"
       }
     ],
-    "エントリーの登録": [
+    "エントリの登録": [
       {
         "document": "advanced/router.md",
-        "line": 418,
+        "line": 480,
         "level": 3,
-        "title": "エントリーの登録"
+        "title": "エントリの登録"
       }
     ],
     "エントリーポイントの宣言": [
@@ -8721,7 +8731,7 @@
     "コンテキストマネージャー": [
       {
         "document": "advanced/client.md",
-        "line": 272,
+        "line": 279,
         "level": 2,
         "title": "コンテキストマネージャー"
       }
@@ -9041,7 +9051,7 @@
     "システムルーティング": [
       {
         "document": "advanced/router.md",
-        "line": 393,
+        "line": 455,
         "level": 2,
         "title": "システムルーティング"
       }
@@ -9062,20 +9072,20 @@
         "title": "システム要件"
       }
     ],
-    "シナリオ別にグループ化": [
-      {
-        "document": "advanced/README.md",
-        "line": 20,
-        "level": 2,
-        "title": "シナリオ別にグループ化"
-      }
-    ],
     "シナリオ別に深く学ぶ": [
       {
         "document": "developer-guide/modules/best-practices.md",
         "line": 583,
         "level": 3,
         "title": "シナリオ別に深く学ぶ"
+      }
+    ],
+    "シナリオ別グループ分け": [
+      {
+        "document": "advanced/README.md",
+        "line": 20,
+        "level": 2,
+        "title": "シナリオ別グループ分け"
       }
     ],
     "シャドウモジュールとグレーディングからの本番移行": [
@@ -9305,7 +9315,7 @@
     "セキュリティヘッダー": [
       {
         "document": "advanced/router.md",
-        "line": 349,
+        "line": 411,
         "level": 2,
         "title": "セキュリティヘッダー"
       }
@@ -9385,7 +9395,7 @@
     "タイムアウトとリトライ": [
       {
         "document": "advanced/client.md",
-        "line": 201,
+        "line": 208,
         "level": 2,
         "title": "タイムアウトとリトライ"
       }
@@ -9425,7 +9435,7 @@
     "ダッシュボードの自動登録": [
       {
         "document": "advanced/router.md",
-        "line": 449,
+        "line": 511,
         "level": 3,
         "title": "ダッシュボードの自動登録"
       }
@@ -9834,12 +9844,12 @@
         "title": "ディスパッチの判定チェーン（「コマンドがなぜ実行されなかったか」を調査する場合；EP>=2.9.0-dev が必要）"
       }
     ],
-    "デコレータによるルーティング（推奨）": [
+    "デコレータルーティング（推奨）": [
       {
         "document": "advanced/router.md",
-        "line": 40,
+        "line": 96,
         "level": 2,
-        "title": "デコレータによるルーティング（推奨）"
+        "title": "デコレータルーティング（推奨）"
       }
     ],
     "デバッグのテクニック": [
@@ -9853,7 +9863,7 @@
     "デフォルトヘッダーのカスタマイズ": [
       {
         "document": "advanced/client.md",
-        "line": 221,
+        "line": 228,
         "level": 2,
         "title": "デフォルトヘッダーのカスタマイズ"
       }
@@ -10393,7 +10403,7 @@
     "パス処理": [
       {
         "document": "advanced/router.md",
-        "line": 380,
+        "line": 442,
         "level": 2,
         "title": "パス処理"
       }
@@ -10441,7 +10451,7 @@
     "パラメータの説明": [
       {
         "document": "advanced/client.md",
-        "line": 178,
+        "line": 185,
         "level": 2,
         "title": "パラメータの説明"
       }
@@ -11055,7 +11065,7 @@
     "ヘルスチェック": [
       {
         "document": "advanced/router.md",
-        "line": 397,
+        "line": 459,
         "level": 3,
         "title": "ヘルスチェック"
       },
@@ -11117,7 +11127,7 @@
     "ホームエントリ": [
       {
         "document": "advanced/router.md",
-        "line": 414,
+        "line": 476,
         "level": 2,
         "title": "ホームエントリ"
       }
@@ -11125,7 +11135,7 @@
     "ホームページ": [
       {
         "document": "advanced/router.md",
-        "line": 405,
+        "line": 467,
         "level": 3,
         "title": "ホームページ"
       }
@@ -11489,7 +11499,7 @@
     "メッセージの受信": [
       {
         "document": "advanced/client.md",
-        "line": 297,
+        "line": 304,
         "level": 3,
         "title": "メッセージの受信"
       }
@@ -12494,18 +12504,10 @@
         "title": "ライフサイクルの全体像"
       }
     ],
-    "ライフサイクルの統合": [
-      {
-        "document": "advanced/router.md",
-        "line": 453,
-        "level": 2,
-        "title": "ライフサイクルの統合"
-      }
-    ],
     "ライフサイクルイベント": [
       {
         "document": "advanced/client.md",
-        "line": 246,
+        "line": 253,
         "level": 2,
         "title": "ライフサイクルイベント"
       },
@@ -12547,7 +12549,7 @@
     "ライフサイクルフック": [
       {
         "document": "advanced/client.md",
-        "line": 366,
+        "line": 373,
         "level": 3,
         "title": "ライフサイクルフック"
       }
@@ -12558,6 +12560,14 @@
         "line": 1,
         "level": 1,
         "title": "ライフサイクル管理"
+      }
+    ],
+    "ライフサイクル統合": [
+      {
+        "document": "advanced/router.md",
+        "line": 515,
+        "level": 2,
+        "title": "ライフサイクル統合"
       }
     ],
     "ラグジュアリーなモジュールと呼び出し": [
@@ -12670,14 +12680,6 @@
         "title": "リクエストイベント変換"
       }
     ],
-    "リクエストオブジェクトの高度なプロパティ": [
-      {
-        "document": "advanced/router.md",
-        "line": 467,
-        "level": 2,
-        "title": "リクエストオブジェクトの高度なプロパティ"
-      }
-    ],
     "リクエストコンテキストの保持（5.3.2 以降）": [
       {
         "document": "platform-guide/qqbot.md",
@@ -12705,17 +12707,9 @@
     "リクエストメソッド": [
       {
         "document": "advanced/client.md",
-        "line": 93,
+        "line": 100,
         "level": 2,
         "title": "リクエストメソッド"
-      }
-    ],
-    "リクエスト制限": [
-      {
-        "document": "advanced/router.md",
-        "line": 314,
-        "level": 2,
-        "title": "リクエスト制限"
       }
     ],
     "リクエスト操作": [
@@ -12771,17 +12765,9 @@
     "リクエスト統計": [
       {
         "document": "advanced/client.md",
-        "line": 233,
+        "line": 240,
         "level": 2,
         "title": "リクエスト統計"
-      }
-    ],
-    "リクエスト関連 ID（X-Request-ID）": [
-      {
-        "document": "advanced/router.md",
-        "line": 289,
-        "level": 2,
-        "title": "リクエスト関連 ID（X-Request-ID）"
       }
     ],
     "リスクと監査：制限を解除する前に必ず読んでください": [
@@ -12883,7 +12869,7 @@
     "ルーティンググループ": [
       {
         "document": "advanced/router.md",
-        "line": 255,
+        "line": 317,
         "level": 2,
         "title": "ルーティンググループ"
       }
@@ -12907,7 +12893,7 @@
     "ルーティングミドルウェア": [
       {
         "document": "advanced/router.md",
-        "line": 272,
+        "line": 334,
         "level": 2,
         "title": "ルーティングミドルウェア"
       }
@@ -12984,12 +12970,20 @@
         "title": "レスポンスの送信"
       }
     ],
-    "レスポンス返却の約束（2.10+）": [
+    "レスポンスモデル（バックエンドに依存しない）": [
       {
         "document": "advanced/router.md",
-        "line": 91,
+        "line": 42,
+        "level": 3,
+        "title": "レスポンスモデル（バックエンドに依存しない）"
+      }
+    ],
+    "レスポンス返却の約定（2.10+）": [
+      {
+        "document": "advanced/router.md",
+        "line": 146,
         "level": 4,
-        "title": "レスポンス返却の約束（2.10+）"
+        "title": "レスポンス返却の約定（2.10+）"
       }
     ],
     "レプリを待つ": [
@@ -13022,6 +13016,14 @@
         "line": 335,
         "level": 2,
         "title": "レンダリング結果の送信"
+      }
+    ],
+    "レート制限": [
+      {
+        "document": "advanced/router.md",
+        "line": 376,
+        "level": 2,
+        "title": "レート制限"
       }
     ],
     "ログのノイズ折りたたみ": [
@@ -13261,7 +13263,7 @@
     "一般的な request": [
       {
         "document": "advanced/client.md",
-        "line": 166,
+        "line": 173,
         "level": 3,
         "title": "一般的な request"
       }
@@ -13565,7 +13567,7 @@
     "伝統的な登録方法": [
       {
         "document": "advanced/router.md",
-        "line": 164,
+        "line": 226,
         "level": 2,
         "title": "伝統的な登録方法"
       }
@@ -13573,7 +13575,7 @@
     "低レベルメソッド": [
       {
         "document": "advanced/client.md",
-        "line": 325,
+        "line": 332,
         "level": 4,
         "title": "低レベルメソッド"
       }
@@ -13683,7 +13685,7 @@
     "例外のキャッチ": [
       {
         "document": "advanced/client.md",
-        "line": 408,
+        "line": 417,
         "level": 3,
         "title": "例外のキャッチ"
       },
@@ -13697,7 +13699,7 @@
     "例外体系": [
       {
         "document": "advanced/client.md",
-        "line": 390,
+        "line": 397,
         "level": 2,
         "title": "例外体系"
       }
@@ -13705,7 +13707,7 @@
     "例外階層": [
       {
         "document": "advanced/client.md",
-        "line": 396,
+        "line": 405,
         "level": 3,
         "title": "例外階層"
       }
@@ -14871,7 +14873,7 @@
     "基本的な使い方": [
       {
         "document": "advanced/client.md",
-        "line": 285,
+        "line": 292,
         "level": 3,
         "title": "基本的な使い方"
       },
@@ -16221,17 +16223,17 @@
     "接続の自動登録（接続プール、2.10+）": [
       {
         "document": "advanced/router.md",
-        "line": 157,
+        "line": 220,
         "level": 3,
         "title": "接続の自動登録（接続プール、2.10+）"
       }
     ],
-    "接続の閉じ": [
+    "接続の閉じ方": [
       {
         "document": "advanced/client.md",
-        "line": 384,
+        "line": 391,
         "level": 3,
-        "title": "接続の閉じ"
+        "title": "接続の閉じ方"
       }
     ],
     "接続イベント": [
@@ -16690,6 +16692,14 @@
         "title": "最初のロボットを作成する"
       }
     ],
+    "最善の実践": [
+      {
+        "document": "advanced/client.md",
+        "line": 502,
+        "level": 2,
+        "title": "最善の実践"
+      }
+    ],
     "最小構成のモジュール": [
       {
         "document": "getting-started/basic-concepts.md",
@@ -16708,12 +16718,6 @@
     ],
     "最適な実践": [
       {
-        "document": "advanced/client.md",
-        "line": 493,
-        "level": 2,
-        "title": "最適な実践"
-      },
-      {
         "document": "platform-guide/onebot12.md",
         "line": 548,
         "level": 2,
@@ -16723,7 +16727,7 @@
     "最適実践": [
       {
         "document": "advanced/router.md",
-        "line": 496,
+        "line": 557,
         "level": 2,
         "title": "最適実践"
       },
@@ -16925,7 +16929,7 @@
       },
       {
         "document": "advanced/router.md",
-        "line": 9,
+        "line": 8,
         "level": 2,
         "title": "概要"
       },
@@ -18034,12 +18038,12 @@
         "title": "登録タイミング → 帰属結果の対応表"
       }
     ],
-    "登録形態：単引数（推奨）と二引数": [
+    "登録形態：単一パラメータ（推奨）と二重パラメータ": [
       {
         "document": "advanced/router.md",
-        "line": 42,
+        "line": 98,
         "level": 3,
-        "title": "登録形態：単引数（推奨）と二引数"
+        "title": "登録形態：単一パラメータ（推奨）と二重パラメータ"
       }
     ],
     "監督者ガイド": [
@@ -18228,20 +18232,20 @@
         "title": "結果を待機する"
       }
     ],
+    "統一されたキャッチ": [
+      {
+        "document": "advanced/client.md",
+        "line": 452,
+        "level": 3,
+        "title": "統一されたキャッチ"
+      }
+    ],
     "統一イベントオーバーライド設定（event.overrides）": [
       {
         "document": "user-guide/configuration.md",
         "line": 785,
         "level": 2,
         "title": "統一イベントオーバーライド設定（event.overrides）"
-      }
-    ],
-    "統一的なキャッチ": [
-      {
-        "document": "advanced/client.md",
-        "line": 443,
-        "level": 3,
-        "title": "統一的なキャッチ"
       }
     ],
     "統計概要": [
@@ -18266,14 +18270,6 @@
         "line": 675,
         "level": 3,
         "title": "継承関係"
-      }
-    ],
-    "緊急対応：router.app": [
-      {
-        "document": "advanced/router.md",
-        "line": 481,
-        "level": 2,
-        "title": "緊急対応：router.app"
       }
     ],
     "編集と一括操作": [
@@ -18383,7 +18379,7 @@
     "自動ドキュメント": [
       {
         "document": "advanced/router.md",
-        "line": 364,
+        "line": 426,
         "level": 2,
         "title": "自動ドキュメント"
       }
@@ -18578,6 +18574,14 @@
         "title": "要求イベントメソッド"
       }
     ],
+    "要求オブジェクトの高度な属性": [
+      {
+        "document": "advanced/router.md",
+        "line": 529,
+        "level": 2,
+        "title": "要求オブジェクトの高度な属性"
+      }
+    ],
     "要求タイプの判断": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
@@ -18600,6 +18604,14 @@
         "line": 239,
         "level": 4,
         "title": "要求承認（approve / reject）"
+      }
+    ],
+    "要求関連ID（X-Request-ID）": [
+      {
+        "document": "advanced/router.md",
+        "line": 351,
+        "level": 2,
+        "title": "要求関連ID（X-Request-ID）"
       }
     ],
     "規則形態（インライン表）": [
@@ -19705,7 +19717,7 @@
     "関連ドキュメント": [
       {
         "document": "advanced/client.md",
-        "line": 503,
+        "line": 512,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -19783,7 +19795,7 @@
       },
       {
         "document": "advanced/router.md",
-        "line": 507,
+        "line": 568,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -20047,7 +20059,7 @@
     "高レベルメソッド（推奨）": [
       {
         "document": "advanced/client.md",
-        "line": 299,
+        "line": 306,
         "level": 4,
         "title": "高レベルメソッド（推奨）"
       }

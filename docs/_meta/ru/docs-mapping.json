@@ -483,7 +483,7 @@
           "icon": "fa-hourglass-half"
         },
         {
-          "title": "Менеджер маршрутов",
+          "title": "Маршрутизатор",
           "path": "advanced/router.md",
           "level": 1,
           "icon": "fa-route"

@@ -28,11 +28,15 @@ ErisPulse HTTP/WS 客户端
 
 HTTP 响应封装
 
-提供与 aiohttp.ClientResponse 一致的访问接口。
-自动读取并缓存响应体，避免重复读取。
+提供统一的响应访问接口，并自动读取与缓存响应体，避免重复读取。
+公共访问面均为 ErisPulse 自有类型：``headers`` 为只读大小写不敏感
+映射、``url`` 为字符串、``content`` 为原始字节。
 
 > **提示**
-> 通过 .raw 属性可访问底层原生响应对象
+> 1. 标准面：``status`` / ``reason`` / ``headers`` / ``content_type`` /
+> ``charset`` / ``url`` / ``content`` 与 ``read()`` / ``text()`` /
+> ``json()``
+> 2. 通过 .raw 属性可访问底层原生响应对象（逃生舱，非稳定契约）
 
 **示例**:
 
@@ -71,11 +75,22 @@ HTTP 状态码
 ---
 
 
-##### `headers -> CIMultiDictProxy[str]`（property）
+##### `headers -> HttpHeaders`（property）
 
-响应头
+响应头（ErisPulse 自有只读大小写不敏感映射）
 
-**返回值** (`object`): 大小写不敏感的响应头映射
+**返回值** (`HttpHeaders`): 响应头映射
+
+---
+
+
+##### `content -> bytes`（property）
+
+响应体原始字节
+
+经 ``client.request`` 返回时已预读并缓存；尚未读取时为空字节串。
+
+**返回值** (`bytes`): 响应体原始字节
 
 ---
 
@@ -98,18 +113,18 @@ Content-Type 值
 ---
 
 
-##### `url -> URL`（property）
+##### `url -> str`（property）
 
-响应 URL (可能因重定向而与请求 URL 不同)
+响应 URL 字符串 (可能因重定向而与请求 URL 不同)
 
-**返回值**: object URL 对象
+**返回值** (`str`): 最终 URL
 
 ---
 
 
 ##### `raw -> Any`（property）
 
-底层框架原生 Response 对象
+底层框架原生 Response 对象（逃生舱，非稳定契约）
 
 **返回值** (`object`): 原生响应实例 (当前为 aiohttp.ClientResponse)
 

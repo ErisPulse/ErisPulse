@@ -1,74 +1,133 @@
 # Router Manager
 
-> [!TIP]  
-> **When to read this**: When you need HTTP/WebSocket/SSE routing (including connection pool broadcasting). Skip if not needed, as it does not affect other features.
+> [!TIP]
+> **When to read this**: When you need HTTP / WebSocket / SSE routing (including connection pool broadcasting). Skip if not needed, as it does not affect the use of other features.
 
-The ErisPulse Router Manager provides unified HTTP and WebSocket routing management, supporting multi-adapter route registration and lifecycle management. Under the hood, it uses an abstraction layer (currently FastAPI + Uvicorn).
+The ErisPulse Router Manager provides unified HTTP and WebSocket routing management, supporting multi-adapter route registration and lifecycle management. Routes, requests, and responses are expressed through ErisPulse's own abstraction layer (backend-agnostic), with the boundary layer responsible for translating to the current web stack (currently FastAPI + Uvicorn).
 
 ## Overview
 
-The main functions of the Router Manager:
+The main functions of the router manager:
 
 - **Decorator routing**: Supports `@http` / `@get` / `@post` / `@put` / `@delete` / `@ws` decorators for quick registration
-- **Automatic injection**: Route handlers do not need to import FastAPI types, the framework automatically injects abstract objects
-- **Route grouping**: Supports `RouteGroup` with prefix and version number
-- **Route middleware**: Supports glob pattern matching for request interception
+- **Automatic injection**: Route handlers do not need to import FastAPI types; the framework automatically injects abstract objects
+- **Response abstraction**: Handlers return ErisPulse's own response classes (JSON / text / HTML / redirect / file / stream), backend-agnostic, uniformly translated
+- **Route grouping**: Supports `RouteGroup` with prefixes and version numbers
+- **Route middleware**: Supports request interception with glob pattern matching
 - **Rate limiting**: Built-in sliding window rate limiting
-- **CORS support**: One-click enable Cross-Origin Resource Sharing
+- **CORS support**: One-click enable cross-origin resource sharing
 - **Security headers**: Automatically add security response headers
 - **Automatic documentation**: Interactive documentation based on OpenAPI
-- **WebSocket support**: Full WebSocket connection management, custom authentication, and lifecycle hooks
-- **Lifecycle integration**: Deep integration with ErisPulse lifecycle system
+- **WebSocket support**: Complete WebSocket connection management, custom authentication, and lifecycle hooks
+- **Lifecycle integration**: Deeply integrated with ErisPulse's lifecycle system
 - **SSL/TLS support**: Supports HTTPS and WSS secure connections
-- **Home page entry**: Supports modules registering quick entry buttons on the root route `/`, supports internationalization
+- **Home page entry**: Supports modules registering quick entry buttons at the root route `/`, with internationalization support
 
 ## Abstract Types
 
-ErisPulse provides server-side abstract types, so modules do not need to directly depend on FastAPI:
+ErisPulse provides server-side abstract types, allowing modules to avoid direct dependencies on FastAPI:
 
-| Abstract Type | FastAPI Correspondence | Description |
-|---------------|------------------------|-------------|
-| `HttpRequest` | `fastapi.Request` | HTTP request encapsulation, fully compatible interface |
-| `WebSocketConnection` | `fastapi.WebSocket` | WebSocket connection encapsulation, additional lifecycle hooks |
-| `WebSocketDisconnect` | `fastapi.WebSocketDisconnect` | WebSocket disconnect exception |
+| Abstract Type | Description |
+|---------------|-------------|
+| `HttpRequest` | HTTP request encapsulation, with an interface style consistent with `fastapi.Request` |
+| `WebSocketConnection` | WebSocket connection encapsulation, with additional lifecycle hooks |
+| `WebSocketDisconnect` | WebSocket disconnect exception |
+| `JsonResponse` / `TextResponse` / `HtmlResponse` | JSON / plain text / HTML response semantic models |
+| `RedirectResponse` / `FileResponse` / `StreamResponse` | Redirect / file / stream response semantic models |
 
-> `WebSocketConnection` inherits from `WebSocketConnectionBase`, sharing the same send/receive/iter/close interface with client-side WebSocket (`ClientWebSocket`). Client and server-side WebSocket can use the same business logic code.  
-> Through the `.raw` attribute, you can access the underlying FastAPI native object. Code directly using FastAPI types is also fully compatible.
+> `WebSocketConnection` inherits from `WebSocketConnectionBase`, sharing the same send/receive/iter/close interface with the client-side WebSocket (`ClientWebSocket`). Business logic code can be shared between client and server WebSockets.
+>
+> Request and WebSocket objects can access the underlying native objects via the `.raw` property; returning native `fastapi.Response` from routes will be passed through as-is. Passing through native objects is an **escape hatch** (not a stable contract); business code should prefer using native abstract types.
+
+### Response Models (Backend-Agnostic)
+
+Route handlers can directly return ErisPulse's own response classes (imported from the root package), which are translated uniformly by the route boundary into the current web stack response; the public contract does not depend on any specific web framework's response types. All response classes share `status_code` (default 200), `headers` (`dict[str, str]`), and `media_type` fields.
+
+| Response Class | Constructor Parameters | Description |
+|----------------|------------------------|-------------|
+| `JsonResponse` | `content, status_code=200, headers=None` | JSON data, default `application/json` |
+| `TextResponse` | `text, status_code=200, headers=None` | Plain text, default `text/plain` |
+| `HtmlResponse` | `html, status_code=200, headers=None` | HTML text, default `text/html` |
+| `RedirectResponse` | `url, status_code=307, headers=None` | Redirect, default 307 |
+| `FileResponse` | `path, media_type=None, filename=None, headers=None` | File response, with optional download filename |
+| `StreamResponse` | `stream, media_type=None, status_code=200, headers=None` | Stream response, supports synchronous/asynchronous byte iterators |
+| `HttpResponse` | `content, status_code=200, headers=None, media_type=None` | Raw byte response base class (`ErisPulse.Core.Bases.HttpResponse`) |
+
+```python
+from ErisPulse import (
+    JsonResponse,
+    TextResponse,
+    HtmlResponse,
+    RedirectResponse,
+    FileResponse,
+    StreamResponse,
+)
+
+@router.get("/json")
+async def get_json():
+    return JsonResponse({"ok": True}, status_code=200, headers={"X-Custom": "1"})
+
+@router.get("/text")
+async def get_text():
+    return TextResponse("plain text")
+
+@router.get("/page")
+async def get_page():
+    return HtmlResponse("<h1>Hello</h1>")
+
+@router.get("/old")
+async def old_path():
+    return RedirectResponse("/new", status_code=307)
+
+@router.get("/file")
+async def download():
+    return FileResponse("/srv/files/report.pdf", filename="report.pdf")
+
+@router.get("/stream")
+async def stream():
+    async def gen():
+        yield b"chunk1"
+        yield b"chunk2"
+    return StreamResponse(gen(), media_type="application/octet-stream")
+```
+
+> Status codes, response headers, and media types are preserved as-is during boundary translation; `FileResponse` and `StreamResponse` are carried by the corresponding transport implementation of the current web stack.
 
 ## Decorator Routing (Recommended)
 
-### Registration Forms: Single-Parameter (Recommended) and Dual-Parameter
+### Registration Forms: Single-Arg (Recommended) vs. Double-Arg
 
-Decorator routing supports two forms, **single-parameter is recommended**—consistent with command/event triggers, and the namespace is automatically assigned to the current module:
+Decorator routing supports two forms, with **single-arg recommended**—consistent with command/event triggers, with the namespace automatically assigned to the current module:
 
 ```python
 from ErisPulse import router
 
-# Single parameter (recommended): automatically assigned to module_name/hello → actual path /my_module/hello
+# Single-arg (recommended): automatically assigned module_name/hello → actual path /my_module/hello
 @router.get("/hello")
 async def hello():
     return {"ok": True}
 
-# Single parameter WebSocket: @ws("chat") → /my_module/chat
+# Single-arg WebSocket: @ws("chat") → /my_module/chat
 @router.ws("chat")
 async def chat(ws):
     ...
 
-# Dual parameter: explicitly specify module name (rules remain unchanged, used when registering across modules/tool code)
+# Double-arg: explicitly specify module name (rules remain unchanged, used for cross-module/tool code registration)
 @router.get("other_module", "/info")
 async def get_info(request):
     return {"method": request.method, "path": str(request.url)}
 ```
 
-> [!NOTE]  
-> Single-parameter form requires registration within the module/adapter **load context** (the framework has injected the assignment during loading); calling outside of a context without assignment will throw a `ValueError` and prompt to explicitly pass the module name.
+> [!NOTE]
+> The single-arg form requires registration within the module/adapter **loading context** (the framework has already injected the assignment during loading);
+> Calling outside of a context without assignment will raise a `ValueError` and prompt explicit module name input.
 
 ### HTTP Decorators
 
 ```python
 from ErisPulse import router, HttpRequest
 
-# You can also explicitly annotate with abstract types
+# Can also explicitly annotate with abstract types
 @router.post("/data")
 async def post_data(request: HttpRequest):
     data = await request.json()
@@ -83,37 +142,47 @@ async def delete_data(request):
     return {"deleted": True}
 ```
 
-> **Automatic injection rule**: When the handler's first parameter is named `request` or `req` and has no FastAPI type annotation, the framework automatically injects `HttpRequest`. Handlers without parameters or non-request parameter names are unaffected.
+> **Automatic Injection Rules**: When the first parameter of a handler is named `request` or `req` and has no FastAPI type annotation, the framework automatically injects `HttpRequest`. Handlers without parameters or with non-request parameter names are unaffected.
 
 #### Response Return Convention (2.10+)
 
-Handler return values support **tuple convention** (recommended style, clearly controlling status codes), dict/str/Response still work as before:
+Handlers can return native response objects, tuple conventions, or the `respond()` helper function, with the boundary layer uniformly translating:
 
 ```python
+from ErisPulse import JsonResponse, TextResponse, respond
+
+# Directly return native response objects (recommended)
+@router.get("/hello")
+async def hello():
+    return TextResponse("hello", status_code=200, headers={"X-Custom": "1"})
+
+# Tuple convention: intelligently type-dispatch body
 @router.post("/login")
 async def login(request):
     if not check_token(request):
-        # (body, status_code) → 401 JSON
-        return {"error": "unauthorized", "message": "token invalid"}, 401
-    # (body, status_code, headers) can also include response headers
+        # str → TextResponse; bytes/bytearray → raw byte HttpResponse; dict/list → JsonResponse; other types handled as JSON
+        return "unauthorized", 401
     return {"user_id": 1}, 200, {"X-Request-Cost": "12ms"}
 
-# Or use the respond() helper function (message is automatically merged into the response body)
-from ErisPulse import respond
-
+# respond() returns native JsonResponse, message only merges into dict response body
 @router.get("/me")
 async def me():
     return respond({"user_id": 1}, status_code=200, message="ok")
 ```
 
-Path/query parameters use FastAPI native annotations directly (`item_id: int`, `page: int = 1`). Middleware is covered in the [Route Middleware](#route-middleware) section.
+- **Tuple Convention**: `(body, status_code)` / `(body, status_code, headers)`; `str` → `TextResponse`, `bytes` / `bytearray` → raw byte `HttpResponse`, `dict` / `list` → `JsonResponse`, other types handled as JSON
+- **Raw Return**: `dict` / `str` maintain existing native behavior unchanged
+- **Native Pass-Through**: Returning the native `Response` object of the current web stack is passed through as-is, serving as an **escape hatch** (not a stable contract, prefer using native response classes)
+
+Path/query parameters can be directly annotated with FastAPI native annotations (`item_id: int`, `page: int = 1`),
+middleware is covered in the [Route Middleware](#route-middleware) section.
 
 ### WebSocket Decorators
 
 ```python
 from ErisPulse import WebSocketConnection, WebSocketDisconnect
 
-# Basic WebSocket (single parameter form)
+# Basic WebSocket (single-arg form)
 @router.ws("ws")
 async def websocket_handler(ws):
     async for msg in ws.iter_text():
@@ -148,13 +217,14 @@ async def secure_ws_handler(ws):
         await ws.send_text(f"Echo: {data}")
 ```
 
-> **Note**: WebSocket handlers and authentication handlers also support automatic injection. You can get `WebSocketConnection` without parameter annotations. Passing the native `fastapi.WebSocket` is also possible, but abstract types are recommended.
+> **Note**: WebSocket handlers and authentication handlers also support automatic injection. `WebSocketConnection` can be obtained without parameter annotations; only use native WebSocket types in escape hatch scenarios, it is recommended to always use abstract types.
 
 ### Automatic Connection Registration (Connection Pool, 2.10+)
 
-Connections established via `@ws` / `@sse` are **automatically registered** into the framework connection pool by default (`track=False` disables registration):  
-Within the handler, `ws.id` / `ws.join_group(...)` are available, and any module can use `connections.list(namespace=...)` to view connections in its module and broadcast to groups.  
-See [Connection Pool and Broadcasting](connections.md) for details.
+Connections established via `@ws` / `@sse` are **automatically registered** into the framework's connection pool by default (`track=False` can disable this):
+Inside the handler, `ws.id` / `ws.join_group(...)` are available, and any module can
+`connections.list(namespace=...)` to view connections belonging to the module and broadcast to groups.
+See [Connection Pool and Broadcasting](connections.md).
 
 ## Traditional Registration Method
 
@@ -177,7 +247,7 @@ router.register_http_route(
     handler=data_handler,
     methods=["POST"],
     rate_limit="10/minute",
-    summary="Data API",
+    summary="Data interface",
     tags=["API"],
 )
 ```
@@ -213,26 +283,26 @@ router.register_websocket(
 
 **Parameter Description:**
 
-| Parameter | Description | Default |
-|-----------|-------------|---------|
+| Parameter | Description | Default Value |
+|-----------|-------------|---------------|
 | `module_name` | Module name (required) | - |
 | `path` | WebSocket path | - |
 | `handler` | Handler function | - |
-| `auth_handler` | Authentication function, returns `False` will automatically close the connection | `None` |
+| `auth_handler` | Authentication function, returns `False` to automatically close connection | `None` |
 | `auto_accept` | Whether to automatically `accept()` | `True` |
 
-> **Recommendation**: Use `auth_handler` for connection confirmation, rather than setting `auto_accept=False`. Only set `auto_accept=False` when you need full control over the connection process.
+> **Recommended**: Use `auth_handler` for connection confirmation, rather than setting `auto_accept`. Only set `auto_accept=False` when you need complete control over the connection flow.
 
 ## WebSocket Lifecycle Hooks
 
-`WebSocketConnection` provides callback registration for disconnect and error, eliminating the need for manual try/catch:
+`WebSocketConnection` provides callbacks for disconnection and errors, eliminating the need for manual try/catch:
 
 ```python
 from ErisPulse.Core import WebSocketConnection
 
 @router.ws("my_module", "/ws")
 async def my_ws(ws: WebSocketConnection):
-    # Decorator way to register
+    # Decorator-style registration
     @ws.on_disconnect
     async def on_close(ws, reason="unknown"):
         print(f"Disconnect reason: {reason}")
@@ -283,14 +353,14 @@ async def admin_middleware(request, call_next):
 
 ## Request Correlation ID (X-Request-ID)
 
-Starting from 2.7.0, each HTTP request carries an `X-Request-ID` correlation ID for log/trace linkage:
+Starting from 2.7.0, each HTTP request carries an `X-Request-ID` correlation ID for log / trace linkage:
 
-- **Generation rule**: Prefers to reuse the `X-Request-ID` request header from the client (distributed tracing scenarios); otherwise, it generates a UUID automatically
-- **Response header**: The response writes back `X-Request-ID`, making it easy for the client to correlate requests with logs
-- **Lifecycle events**: The `server.request` and `server.response` event data add a `request_id` field
+- **Generation Rule**: Prefer to reuse the `X-Request-ID` request header from the client (distributed tracing scenario); otherwise, generate a UUID
+- **Response Header**: The response will write back the `X-Request-ID`, making it easy for the client to correlate requests with logs
+- **Lifecycle Events**: The `server.request` and `server.response` event data now include a `request_id` field
 
 ```python
-# In modules, listen for request events and trace request-response by request_id
+# In a module, listen for request events and trace requests/responses by request_id
 @sdk.lifecycle.on("server.request")
 async def on_request(data):
     print(f"[{data['request_id']}] {data['method']} {data['path']}")
@@ -300,7 +370,7 @@ async def on_response(data):
     print(f"[{data['request_id']}] -> {data['status_code']}")
 ```
 
-The client can customize the ID for cross-service tracing:
+Clients can customize the ID for cross-service tracing:
 
 ```bash
 curl -H "X-Request-ID: my-trace-id" http://localhost:8080/my_module/health
@@ -308,7 +378,7 @@ curl -H "X-Request-ID: my-trace-id" http://localhost:8080/my_module/health
 
 ## Rate Limiting
 
-Use the sliding window algorithm to rate limit routes:
+Rate-limit routes using a sliding window algorithm:
 
 ```python
 @router.get("my_module", "/limited", rate_limit="10/minute")
@@ -320,7 +390,7 @@ async def submit_data(request):
     return {"submitted": True}
 ```
 
-Rate limiting format: `{count}/{time window}`, e.g., `10/minute`, `100/hour`.
+Rate limiting format: `{count}/{time_window}`, e.g., `10/minute`, `100/hour`.
 
 ## CORS Configuration
 
@@ -332,7 +402,7 @@ router.setup_cors(
 )
 ```
 
-It can also be configured via `config.toml`:
+CORS can also be configured via `config.toml`:
 
 ```toml
 [router.cors]
@@ -349,7 +419,7 @@ router.setup_security_headers()
 
 Automatically adds security headers such as `X-Content-Type-Options`, `X-Frame-Options`, `X-XSS-Protection`, etc.
 
-It can also be configured via `config.toml`:
+CORS can also be configured via `config.toml`:
 
 ```toml
 [router.security]
@@ -358,7 +428,7 @@ enabled = true
 
 ## Automatic Documentation
 
-The router enables OpenAPI interactive documentation by default:
+The Router enables OpenAPI interactive documentation by default:
 
 ```python
 # Disable documentation
@@ -378,12 +448,12 @@ Route paths are automatically prefixed with the module name to avoid conflicts:
 
 ```python
 # Register path "/api" to module "my_module"
-# The actual access path is "/my_module/api"
+# Actual access path is "/my_module/api"
 router.register_http_route("my_module", "/api", handler)
 ```
 
-> [!WARNING]  
-> Route paths (including module name prefix) are **case-sensitive**. The registered module name's case determines the actual path: when the module name is `Test`, registering `/api` results in the actual path being `/Test/api`, and accessing `/test/api` will return 404.
+> [!WARNING]
+> Route paths (including module name prefix) are **case-sensitive**. The registered module name's case determines the actual path: if the module name is `Test` and `/api` is registered, the actual path is `/Test/api`, and accessing `/test/api` will return 404.
 
 ## System Routes
 
@@ -401,16 +471,16 @@ GET /health
 
 ```
 GET /
-# Returns ErisPulse brand page
+# Returns ErisPulse branded page
 ```
 
-The root route `/` displays the ErisPulse brand page and automatically detects the availability of Dashboard, adding an entry button.
+The root route `/` displays the ErisPulse branded page, automatically detecting Dashboard availability and adding an entry button.
 
 ## Home Page Entry
 
-The router manager allows external modules to register quick entry buttons on the root route `/`, making it convenient for users to access various modules' management pages quickly.
+The router manager allows external modules to register quick entry buttons on the root route `/`, making it convenient for users to quickly access each module's management page.
 
-### Register Entry
+### Registering Entry
 
 ```python
 # Simple registration
@@ -421,7 +491,7 @@ router.register_home_entry(
 
 # Registration with icon (SVG)
 router.register_home_entry(
-    name="Console",
+    name="Dashboard",
     url="/console",
     icon_svg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>',
 )
@@ -437,13 +507,13 @@ router.register_home_entry(
 
 | Parameter | Type | Description | Required |
 |-----------|------|-------------|----------|
-| `name` | `str` / `dict` | Button display text; when passing a dictionary `{"i18n": "key", "default": "text"}`, use internationalization | Yes |
+| `name` | `str` / `dict` | Button display text; if `{"i18n": "key", "default": "text"}` is passed, use internationalization | Yes |
 | `url` | `str` | Button link address | Yes |
 | `icon_svg` | `str` | Optional SVG icon markup | No |
 
 ### Dashboard Auto-Registration
 
-When `sdk.Dashboard` is detected as available, the router manager automatically adds a Dashboard button to the entry list at the first position, without manual registration.
+When `sdk.Dashboard` is detected as available, the router manager automatically adds a Dashboard button at the beginning of the entry list, without requiring manual registration.
 
 ## Lifecycle Integration
 
@@ -459,44 +529,43 @@ async def on_server_stop(event):
     print("Server is stopping...")
 ```
 
-## Advanced HttpRequest Properties
+## Advanced Request Object Properties
 
-Besides `method` / `query` / `headers` / `json` / `body`, `HttpRequest` also exposes advanced capabilities (useful for authentication middleware, disconnection-aware long tasks):
+Besides basic properties (`method` / `query` / `headers` / `json` / `body`), `HttpRequest` exposes advanced capabilities (useful for authentication middleware, disconnect-aware long-running tasks):
 
 | Property / Method | Description |
 |-------------------|-------------|
 | `request.session` | Session dict (requires session middleware support), persists across requests |
 | `request.auth` | Authentication information (written by authentication middleware) |
 | `request.user` | Current user object (written by authentication middleware) |
-| `request.url_for(name, **params)` | Reverse routing: generates URL by route name |
-| `await request.is_disconnected()` | Whether the client has disconnected (used for SSE/long task polling exit) |
+| `request.url_for(name, **params)` | Reverse routing: generate URL by route name |
+| `await request.is_disconnected()` | Whether the client has disconnected (used for SSE / long task polling exit) |
 | `request.raw` | Underlying Starlette request object (escape hatch, see compatibility note below) |
 
-## Escape Hatch: router.app
+## Escape Hatch: router.app and Native Responses
 
-`router.app` directly exposes the underlying FastAPI application instance (lazily created, loaded on first access to web stack and core route registration), covering scenarios where decorators cannot express—mounting sub-applications, global middleware, integrating with the FastAPI ecosystem (StaticFiles / background task templates, etc.):
+`router.app` directly exposes the underlying FastAPI application instance (lazily created, first access loads the web stack and registers core routes), covering scenarios not expressible by decorators—mounting sub-applications, global middleware, and integration with the current web ecosystem:
 
 ```python
 from ErisPulse.Core import router
-from starlette.staticfiles import StaticFiles
 
 app = router.app
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", ...)  # Depends on native FastAPI/Starlette capabilities
 ```
 
-> [!WARNING]  
-> **Compatibility boundary**: `router.app` is an escape hatch, not a stable contract—it exposes the current web stack (FastAPI/Starlette) instance. If the framework migrates the underlying web implementation in the future, code depending on the internal structure of `app` (middleware order, Starlette-specific APIs) will encounter **breaking changes**. Prioritize using `@router.http` / `HttpRequest` abstraction layer (same applies to `request.raw`), and limit the use of `.app` to a single adapter layer within the module—this reduces the adaptation surface when migrating.
+> [!WARNING]
+> **Compatibility Boundary**: Both `router.app` and returning native `fastapi.Response` directly from handlers are escape hatches, not stable contracts—they expose the current web stack (FastAPI/Starlette) instance/response. If the framework migrates to a different underlying web implementation in the future, code relying on the internal structure of `app` (middleware order, Starlette-specific APIs) or native response construction will encounter **breaking changes**. Prefer using `@router.http` / `HttpRequest` and native response classes (`JsonResponse` / `TextResponse` etc.) abstraction layer, and confine the use of `.app` and native responses to isolated adapter layers within the module—migration would only require changes in one place.
 
 ## Best Practices
 
-1. **Prefer abstract types**: Use `HttpRequest` / `WebSocketConnection` instead of `fastapi.Request` / `fastapi.WebSocket`, avoiding hard dependencies
-2. **Leverage automatic injection**: Name the first parameter of the handler `request` or `req`, and obtain `HttpRequest` without any type annotation
-3. **Prefer single-parameter form**: In the module load context, prefer single-parameter form (automatic namespace assignment); when registering across modules/tool code, explicitly pass the module name
-4. **Use route grouping**: Use `group()` to organize multiple routes of the same module
-5. **Security considerations**: Implement authentication mechanisms and security headers for sensitive operations
-6. **Reasonable rate limiting**: Set rate limits for high-frequency interfaces
-7. **Use lifecycle hooks**: Handle WebSocket exceptions through `@ws.on_disconnect` / `@ws.on_error`, avoiding manual try/catch
-8. **Constrained use of escape hatches**: Use `router.app` / `request.raw` only when the abstraction layer cannot express, and limit the dependency to a single point, reducing the adaptation surface when the framework's underlying implementation changes
+1. **Prefer abstract types**: Use `HttpRequest` / `WebSocketConnection` and native response classes (`JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`), avoid hard dependencies on the underlying framework
+2. **Use automatic injection**: Name the first parameter of a handler `request` or `req`, and it will automatically receive `HttpRequest` without any type annotation
+3. **Prefer single-arg form**: Use single-arg form in the module loading context (automatic namespace assignment); use explicit module name for cross-module/tool code registration
+4. **Use route grouping**: Organize multiple routes in the same module using `group()`
+5. **Consider security**: Implement authentication mechanisms and security headers for sensitive operations
+6. **Apply rate limiting reasonably**: Set rate limits for high-frequency interfaces
+7. **Use lifecycle hooks**: Handle WebSocket exceptions using `@ws.on_disconnect` / `@ws.on_error` to avoid manual try/catch
+8. **Constrain escape hatch usage**: Use `router.app` / `request.raw` / native response pass-through only when the abstraction layer cannot express, and confine dependencies to a single point to minimize adaptation surface when migrating the framework's underlying implementation
 
 ## Related Documentation
 

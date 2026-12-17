@@ -29,7 +29,10 @@ HTTP 响应抽象基类
 定义统一的响应访问接口，具体实现由 Core.client.HttpResponse 提供。
 
 > **提示**
-> 通过 .raw 属性可访问底层原生响应对象
+> 1. 标准面：``status`` / ``reason`` / ``headers`` / ``content_type`` /
+> ``charset`` / ``url`` / ``content``（bytes）与 ``read()`` / ``text()`` /
+> ``json()``，均为 ErisPulse 自有类型
+> 2. 通过 .raw 属性可访问底层原生响应对象（逃生舱，非稳定契约）
 
 **示例**:
 
@@ -61,11 +64,20 @@ HTTP 状态码
 ---
 
 
-##### `headers -> Any`（property）
+##### `headers -> HttpHeaders`（property）
 
 响应头
 
-**返回值** (`object`): 大小写不敏感的响应头映射
+**返回值** (`HttpHeaders`): 只读大小写不敏感的响应头映射
+
+---
+
+
+##### `content -> bytes`（property）
+
+响应体原始字节
+
+**返回值** (`bytes`): 响应体内容
 
 ---
 
@@ -79,18 +91,18 @@ Content-Type 值
 ---
 
 
-##### `url -> Any`（property）
+##### `url -> str`（property）
 
-响应 URL (可能因重定向而与请求 URL 不同)
+响应 URL 字符串 (可能因重定向而与请求 URL 不同)
 
-**返回值**: object URL 对象
+**返回值** (`str`): 最终 URL
 
 ---
 
 
 ##### `raw -> Any`（property）
 
-底层框架原生 Response 对象
+底层框架原生 Response 对象（逃生舱，非稳定契约）
 
 **返回值** (`object`): 原生响应实例
 

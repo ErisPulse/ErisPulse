@@ -1,24 +1,25 @@
-# 網路用戶端
+# 網路客戶端
 
 > [!TIP]
-> **何時需要閱讀這篇**：需要發出站 HTTP / WebSocket 請求時。不需要則跳過，不會影響其他功能的使用。
+> **何時需要閱讀這篇**：需要出站 HTTP / WebSocket 請求時。不需要則跳過，不會影響其他功能的使用。
 
-ErisPulse 提供了統一的網路用戶端，聚合了 HTTP 請求、WebSocket 連接和連接池管理。模組和適配器**必須優先使用**此用戶端，而非自行匯入 `aiohttp` / `httpx` / `requests` 等第三方庫。
+
+ErisPulse 提供了統一的網路客戶端，聚合了 HTTP 請求、WebSocket 連接和連接池管理。客戶端公共訪問面為 ErisPulse 自有抽象類型（後端無關），模組和適配器**必須優先使用**此客戶端，而非自行導入第三方 HTTP 庫；當前內部實現基於 aiohttp，底層物件僅透過 `raw` 逃生艙暴露。
 
 ## 概述
 
 網路客戶端的主要功能：
 
-- **統一介面**：提供 `get` / `post` / `put` / `delete` / `patch` / `request` 方法
+- **統一接口**：提供 `get` / `post` / `put` / `delete` / `patch` / `request` 方法
 - **WebSocket 客戶端**：透過 `ws_connect` 建立客戶端 WebSocket 連接
 - **自動日誌**：所有請求自動記錄日誌和統計資訊
-- **生命週期整合**：每次請求觸發 `client.request` 生命週期事件，WS 連接觸發 `client.ws.connect` 事件
+- **生命週期集成**：每次請求觸發 `client.request` 生命週期事件，WS 連接觸發 `client.ws.connect` 事件
 - **重試支援**：可配置自動重試次數和間隔
 - **超時控制**：獨立的連接超時和請求超時
-- **連接池複用**：基於 aiohttp.ClientSession 的連接池管理
-- **異常體系**：aiohttp 異常自動轉換為 ErisPulse 異常 (ClientError 體系)
+- **連接池複用**：內建 HTTP 會話連接池管理（當前實現基於 aiohttp）
+- **異常體系**：底層請求庫異常自動轉換為 ErisPulse 異常 (`ClientError` 體系)
 
-## 快速入門
+## 快速開始
 
 ### HTTP 請求
 
@@ -41,7 +42,7 @@ data = await resp.json()
 ### WebSocket 連接
 
 ```python
-from ErisPulse import client   # 2.10+ 根目錄導入（ErisPulse.Core.client 深層路徑仍相容）
+from ErisPulse import client   # 2.10+ 根導入（ErisPulse.Core.client 深路徑仍相容）
 
 ws = await client.ws_connect("wss://example.com/ws")
 
@@ -53,7 +54,7 @@ async for text in ws.iter_text():
 
 `ws_connect` 建立的連接**預設自動登記**進框架連接池（`track=False` 可關閉）：
 可被 `connections.list(owner=...)` 查看、向其廣播；連接關閉 / 遠端斷開自動註銷；
-**模組卸載 / 适配器停止時框架統一關閉**其名下全部出站連接，杜絕泄漏。
+**模組卸載 / 適配器停止時框架統一關閉**其名下全部出站連接，杜絕泄漏。
 
 ```python
 from ErisPulse import client, connections
@@ -69,7 +70,7 @@ ws2 = await client.ws_connect("wss://example.com/ws2", owner="MyAdapter")
 
 ## HttpResponse
 
-所有請求方法都會返回 `HttpResponse` 物件：
+所有請求方法返回 `HttpResponse` 對象，公共訪問面均為 ErisPulse 自有類型：
 
 ```python
 from ErisPulse.Core import client
@@ -78,17 +79,24 @@ resp = await client.get("https://httpbin.org/get")
 
 resp.status       # int - HTTP 狀態碼 (如 200, 404)
 resp.reason       # str | None - 狀態描述 (如 "OK")
-resp.headers      # 回應標頭 (大小寫不敏感)
+resp.headers      # HttpHeaders - 只讀、大小寫不敏感的回應頭映射
+resp.content      # bytes - 回應體原始字節（已預讀緩存）
 resp.content_type # str | None - Content-Type
-resp.url          # 最終 URL (可能因重定向而變動)
-resp.raw          # 底層原生回應物件 (目前為 aiohttp.ClientResponse)
+resp.charset      # str | None - 字元編碼
+resp.url          # str - 最終 URL (可能因重定向變化)
+resp.raw          # 底層原生回應物件（逃生艙，非穩定契約）
 
-# 讀取回應主體
+# 標準讀取面
 body = await resp.read()       # bytes
 text = await resp.text()       # str
 data = await resp.json()       # 解析 JSON
 text = await resp.text("gbk")  # 指定編碼
 ```
+
+**標準面與逃生艙**：
+
+- **標準面**：`status` / `reason` / `headers` / `content` / `content_type` / `charset` / `url` 與 `read()` / `text()` / `json()`。其中 `headers` 為 ErisPulse 自有只讀大小寫不敏感映射（支援 `headers["Content-Type"]`、`in`、`.get()`），`url` 為字串，`content` 為 `bytes`；業務程式碼不接觸底層庫類型。
+- **逃生艙**：`raw` 保留底層原生回應物件（當前為 aiohttp.ClientResponse），僅在抽象面表達不了時使用；框架更換後端實現時 `raw` 的結構可能破壞性變更。`read()` / `text()` / `json()` 與 `content` 始終是推薦訪問面。
 
 ## 請求方法
 
@@ -121,30 +129,30 @@ resp = await client.post(
     data={"username": "admin", "password": "123"},
 )
 
-# 原始數據
+# 原始資料
 resp = await client.post(
     "https://api.example.com/upload",
     data=b"raw bytes",
     headers={"Content-Type": "application/octet-stream"},
 )
 
-# 文件上傳 (使用 files 參數, 無需導入 aiohttp)
-# 格式: {字段名: 文件物件/bytes/(filename, file)/(filename, file, content_type)}
+# 檔案上傳 (使用 files 參數，無需導入底層請求庫)
+# 格式: {欄位名: 檔案物件/bytes/(filename, file)/(filename, file, content_type)}
 resp = await client.post(
     "https://api.example.com/upload",
-    data={"description": "頭像"},            # 可選: 同時攜帶普通表單字段
+    data={"description": "頭像"},            # 可選: 同時攜帶普通表單欄位
     files={
         "file": ("photo.png", open("photo.png", "rb"), "image/png"),
     },
 )
 
-# 簡化寫法: 直接傳文件物件
+# 簡化寫法: 直接傳檔案物件
 resp = await client.post(
     "https://api.example.com/upload",
     files={"file": open("photo.png", "rb")},
 )
 
-# 內存數據直接上傳 (無需落盤)
+# 內存資料直接上傳 (無需落盤)
 import io
 
 resp = await client.post(
@@ -183,10 +191,10 @@ resp = await client.request(
 |------|------|------|
 | `url` | `str` | 請求 URL |
 | `params` | `dict[str, str]` | 查詢參數 (可選) |
-| `headers` | `dict[str, str]` | 額外請求頭 (可選) |
+| `headers` | `dict[str, str]` | 預設請求頭 (可選) |
 | `data` | `Any` | 請求體 (表單或原始資料) (可選) |
 | `json` | `Any` | JSON 請求體 (可選) |
-| `files` | `dict[str, Any]` | 文件上傳欄位 (可選, 自動構建 multipart/form-data) |
+| `files` | `dict[str, Any]` | 檔案上傳欄位 (可選, 自動建構 multipart/form-data) |
 | `timeout` | `float` | 本次請求超時 (秒) (可選, 覆蓋預設值) |
 | `max_retries` | `int` | 本次最大重試次數 (可選, 覆蓋預設值) |
 
@@ -195,7 +203,7 @@ resp = await client.request(
 | 參數 | 類型 | 說明 |
 |------|------|------|
 | `url` | `str` | WebSocket 伺服器 URL |
-| `headers` | `dict[str, str]` | 額外請求頭 (可選) |
+| `headers` | `dict[str, str]` | 預設請求頭 (可選) |
 | `heartbeat` | `float` | 心跳間隔秒數 (可選) |
 
 ## 超時與重試
@@ -203,12 +211,12 @@ resp = await client.request(
 ```python
 from ErisPulse.Core import Client
 
-# 創建帶自定義超時的客戶端
+# 建立帶自訂超時的客戶端
 client = Client(
-    timeout=60,           # 請求總超時 60 秒
-    connect_timeout=5,    # 連接超時 5 秒
+    timeout=60,           # 請求總超時 60s
+    connect_timeout=5,    # 連接超時 5s
     max_retries=3,        # 失敗自動重試 3 次
-    retry_delay=2,        # 重試間隔 2 秒
+    retry_delay=2,        # 重試間隔 2s
 )
 
 # 單次請求覆蓋超時
@@ -216,9 +224,9 @@ resp = await client.get("https://slow-api.example.com/data", timeout=120)
 ```
 
 > [!NOTE]
-> 客戶端類從 2.8.0 起更名為 `Client`（`sdk.client` 屬性名不變）；舊名 `HttpClient` 保留為相容別名，舊代碼無需修改。
+> 客戶端類從 2.8.0 起更名為 `Client`（`sdk.client` 屬性名不變）；舊名 `HttpClient` 保留為相容別名，老程式碼無需修改。
 
-## 自訂預設標頭
+## 自訂預設頭
 
 ```python
 client = Client(
@@ -243,7 +251,7 @@ stats = client.stats
 client.reset_stats()
 ```
 
-## 生命周期事件
+## 生命週期事件
 
 ### HTTP 請求事件
 
@@ -280,7 +288,7 @@ async with Client(timeout=30) as client:
 
 ## WebSocket 客戶端
 
-透過 `client.ws_connect()` 建立 WebSocket 客戶端連接，回傳 `ClientWebSocket` 物件。客戶端與服務端 WebSocket 共享相同的 `WebSocketConnectionBase` 基類，send/receive/iter 接口完全一致。
+透過 `client.ws_connect()` 建立 WebSocket 客戶端連接，返回 `ClientWebSocket` 對象。客戶端和伺服器 WebSocket 共享相同的 `WebSocketConnectionBase` 基類，send/receive/iter 接口完全一致。
 
 ### 基本用法
 
@@ -358,14 +366,14 @@ async for msg in ws.iter_messages():
 
 | 屬性 | 類型 | 說明 |
 |------|------|------|
-| `url` | `URL` | 連接 URL |
-| `headers` | `Headers` | 回應頭 |
+| `url` | 當前底層物件表示 | 連接 URL |
+| `headers` | 當前底層物件表示 | 請求頭 |
 | `closed` | `bool` | 連接是否已關閉 |
-| `raw` | `object` | 底層原生物件 (aiohttp.ClientWebSocketResponse) |
+| `raw` | `object` | 底層原生物件（逃生艙，非穩定契約） |
 
-### 生命週期鉤子
+### 生命週期鈎子
 
-與 `服務端 WebSocketConnection` 一致，支援 `on_disconnect` 和 `on_error` 回呼：
+與 `服務端 WebSocketConnection` 一致，支援 `on_disconnect` 和 `on_error` 回調：
 
 ```python
 from ErisPulse.Core import client
@@ -389,20 +397,22 @@ await ws.close(code=1000, reason="Normal closure")
 
 ## 異常體系
 
-ErisPulse 定義了統一的異常層級，透過 `sdk.client` 發起的請求會自動將底層 aiohttp 異常轉換為 ErisPulse 異常。
+ErisPulse 定義了統一的異常層級，透過 `sdk.client` 發起的請求會自動將底層請求庫異常轉換為 ErisPulse 異常。
 
-> **向後相容**：直接使用 `aiohttp.ClientSession` 的舊模組/適配器完全不受影響。異常轉換僅在透過 `sdk.client` 發起請求時生效，直接使用 aiohttp 的程式碼仍然捕捉 `aiohttp.ClientError` 等原生異常。兩種方式可以共存。
+> **向後相容**：直接使用底層庫（當前為 aiohttp）的舊模組/適配器完全不受影響。異常轉換僅在透過 `sdk.client` 發起請求時生效，直接使用 aiohttp 的程式碼仍然捕獲 `aiohttp.ClientError` 等原生異常。兩種方式可以共存。
+>
+> **後端無關**：客戶端公共回應面（`headers` / `url` / `content` / 標準讀取方法）與異常體系不暴露底層庫類型；`resp.raw` 為原生物件逃生艙。當前實現基於 aiohttp，後續可替換底層請求實現而保持公共契約不變。
 
 ### 異常層級
 
 ```
 ErisPulseError
 ├── ClientError                  # 所有 HTTP/WS 客戶端請求異常的基類
-│   ├── ClientConnectionError    # 連線失敗 (DNS 解析失敗、連線被拒絕、網路不可達)
-│   ├── ClientTimeoutError       # 連線超時或請求超時
+│   ├── ClientConnectionError    # 連接失敗 (DNS 解析失敗、連接被拒絕、網路不可達)
+│   ├── ClientTimeoutError       # 連接超時或請求超時
 │   └── HTTPStatusError          # HTTP 4xx/5xx 狀態碼錯誤
 └── WebSocketError               # WebSocket 異常基類
-    └── WebSocketDisconnect      # WebSocket 連線斷開 (客戶端和服務端通用)
+    └── WebSocketDisconnect      # WebSocket 連接斷開 (客戶端和伺服器通用)
 ```
 
 ### 異常捕獲
@@ -435,7 +445,7 @@ try:
     async for text in ws.iter_text():
         await ws.send_text(f"Echo: {text}")
 except WebSocketDisconnect as e:
-    print(f"連線斷開: code={e.code}, reason={e.reason}")
+    print(f"連接斷開: code={e.code}, reason={e.reason}")
 except WebSocketError as e:
     print(f"WebSocket 錯誤: {e}")
 ```
@@ -492,16 +502,16 @@ class MyAdapter(BaseAdapter):
 
 ## 最佳實踐
 
-1. **優先使用全域客戶端**：使用 `from ErisPulse.Core import client` 取得全域單例，便於框架統一管理和監控
-2. **避免直接引入 aiohttp**：使用 `client` 取代 `aiohttp.ClientSession`，未來更換底層實現時無需修改程式碼。舊程式碼直接使用 aiohttp 仍可正常運作，兩種方式可以共存
-3. **使用 ErisPulse 異常體系**：透過 `sdk.client` 發出請求時捕獲 `ClientError` 而非 `aiohttp.ClientError`，確保程式碼不依賴特定 HTTP 庫。直接使用 aiohttp 的舊程式碼不受影響
-4. **合理設定超時時間**：根據 API 回應速度設定合理的超時時間，避免長時間阻塞
+1. **優先使用全域客戶端**：使用 `from ErisPulse.Core import client` 獲取全域單例，便於框架統一管理和監控
+2. **使用客戶端標準面**：用 `text()` / `json()` / `content` 與 `headers` / `url` 等自有類型訪問回應，未來更換底層實現無需修改程式碼；僅在抽象面表達不了時使用 `raw` 逃生艙
+3. **使用 ErisPulse 異常體系**：透過 `sdk.client` 請求時捕獲 `ClientError` 而非底層庫異常，確保程式碼不依賴特定 HTTP 庫。直接使用底層庫的舊程式碼不受影響
+4. **合理設定超時**：根據 API 回應速度設定合理的超時時間，避免長時間阻塞
 5. **使用重試機制**：對不穩定的 API 啟用重試，提高可靠性
 6. **監控請求統計**：透過 `sdk.client.stats` 或 `client.request` 生命週期事件監控請求情況
-7. **WebSocket 使用進階方法**：優先使用 `iter_text` / `iter_json` 等進階方法，僅在需要區分訊息類型時使用 `iter_messages`
+7. **WebSocket 使用高階方法**：優先使用 `iter_text` / `iter_json` 等高階方法，僅在需要區分訊息類型時使用 `iter_messages`
 
 ## 相關文件
 
-- [路由管理器](router.md) - HTTP/WebSocket 服務器端路由（服務器端 WebSocketConnection 與客戶端共享同一基類）
+- [路由管理器](router.md) - HTTP/WebSocket 伺服器路由（伺服器 WebSocketConnection 與客戶端共享同一基類）
 - [適配器開發指南](../developer-guide/adapters/getting-started.md) - 適配器中使用 HTTP 客戶端
 - [生命週期管理](lifecycle.md) - 監聽請求事件

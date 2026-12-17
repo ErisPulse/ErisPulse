@@ -1,22 +1,23 @@
 # 路由管理器
 
 > [!TIP]
-> **什麼時候需要閱讀這篇**：需要 HTTP / WebSocket / SSE 路由（含連接池廣播）時。不需要則跳過，不影響其它功能的使用。
+> **什麼時候需要閱讀這篇**：需要 HTTP / WebSocket / SSE 路由（含連接池廣播）時。不需要則跳過，不影響其他功能的使用。
 
 
-ErisPulse 路由管理器提供統一的 HTTP 和 WebSocket 路由管理，支援多適配器路由註冊和生命週期管理。底層透過抽象層封裝（目前為 FastAPI + Uvicorn）
+ErisPulse 路由管理器提供統一的 HTTP 和 WebSocket 路由管理，支援多適配器路由註冊和生命週期管理。路由、請求與響應均通過 ErisPulse 自有抽象層表達（後端無關），邊界層負責翻譯到當前 web 栈（當前為 FastAPI + Uvicorn）。
 
 ## 概述
 
 路由管理器的主要功能：
 
-- **裝飾器路由**：支援 `@http` / `@get` / `@post` / `@put` / `@delete` / `@ws` 裝飾器快捷註冊
+- **裝飾器路由**：支援 `@http` / `@get` / `@post` / `@put` / `@delete` / `@ws` 裝飾器快速註冊
 - **自動注入**：路由處理器無需導入 FastAPI 類型，框架自動注入抽象物件
+- **響應抽象**：處理器返回 ErisPulse 自有響應類（JSON / 文本 / HTML / 重定向 / 檔案 / 流），後端無關、統一翻譯
 - **路由分組**：支援帶前綴和版本號的 `RouteGroup`
 - **路由中間件**：支援 glob 模式匹配的請求攔截
 - **速率限制**：內建滑動窗口限流
 - **CORS 支援**：一鍵開啟跨域資源共享
-- **安全頭**：自動添加安全回應頭
+- **安全頭**：自動添加安全響應頭
 - **自動文件**：基於 OpenAPI 的互動式文件
 - **WebSocket 支援**：完整的 WebSocket 連接管理、自訂認證和生命週期鉤子
 - **生命週期集成**：與 ErisPulse 生命週期系統深度集成
@@ -27,19 +28,75 @@ ErisPulse 路由管理器提供統一的 HTTP 和 WebSocket 路由管理，支�
 
 ErisPulse 提供了服務端抽象類型，使模組無需直接依賴 FastAPI：
 
-| 抽象類型 | FastAPI 對應 | 說明 |
-|---------|-------------|------|
-| `HttpRequest` | `fastapi.Request` | HTTP 請求封裝，介面完全相容 |
-| `WebSocketConnection` | `fastapi.WebSocket` | WebSocket 連接封裝，額外提供生命週期鉤子 |
-| `WebSocketDisconnect` | `fastapi.WebSocketDisconnect` | WebSocket 斷開異常 |
+| 抽象類型 | 說明 |
+|---------|------|
+| `HttpRequest` | HTTP 請求封裝，介面風格與 `fastapi.Request` 一致 |
+| `WebSocketConnection` | WebSocket 連接封裝，額外提供生命週期鉤子 |
+| `WebSocketDisconnect` | WebSocket 斷開異常 |
+| `JsonResponse` / `TextResponse` / `HtmlResponse` | JSON / 純文本 / HTML 響應語義模型 |
+| `RedirectResponse` / `FileResponse` / `StreamResponse` | 重定向 / 檔案 / 流式響應語義模型 |
 
-> `WebSocketConnection` 繼承自 `WebSocketConnectionBase`，與客戶端 WebSocket (`ClientWebSocket`) 共享相同的 send/receive/iter/close 介面。客戶端和服務端 WebSocket 可以使用相同的業務邏輯程式碼。
+> `WebSocketConnection` 繼承自 `WebSocketConnectionBase`，與客戶端 WebSocket (`ClientWebSocket`) 共享相同的 send/receive/iter/close 接口。客戶端和服務端 WebSocket 可以使用相同的業務邏輯代碼。
 >
-> 透過 `.raw` 屬性可存取底層 FastAPI 原生物件。直接使用 FastAPI 類型的程式碼也完全相容。
+> 請求與 WebSocket 物件通過 `.raw` 屬性可存取底層原生物件；路由返回原生 `fastapi.Response` 也會原樣透傳。原生物件透傳為**逃生艙**（非穩定契約），業務代碼應優先使用自有抽象類型。
+
+### 響應模型（後端無關）
+
+路由處理器可直接返回 ErisPulse 自有響應類（從根包導入），由路由邊界統一翻譯為當前 web 栈響應；公共契約不依賴任何具體 web 框架的響應類型。所有響應類共用 `status_code`（預設 200）、`headers`（`dict[str, str]`）與 `media_type` 字段。
+
+| 響應類 | 建構參數 | 說明 |
+|--------|---------|------|
+| `JsonResponse` | `content, status_code=200, headers=None` | JSON 數據，預設 `application/json` |
+| `TextResponse` | `text, status_code=200, headers=None` | 純文本，預設 `text/plain` |
+| `HtmlResponse` | `html, status_code=200, headers=None` | HTML 文本，預設 `text/html` |
+| `RedirectResponse` | `url, status_code=307, headers=None` | 重定向，預設 307 |
+| `FileResponse` | `path, media_type=None, filename=None, headers=None` | 檔案響應，可指定下載檔案名 |
+| `StreamResponse` | `stream, media_type=None, status_code=200, headers=None` | 流式響應，同步/異步字節迭代器均可 |
+| `HttpResponse` | `content, status_code=200, headers=None, media_type=None` | 原始字節響應基類（`ErisPulse.Core.Bases.HttpResponse`） |
+
+```python
+from ErisPulse import (
+    JsonResponse,
+    TextResponse,
+    HtmlResponse,
+    RedirectResponse,
+    FileResponse,
+    StreamResponse,
+)
+
+@router.get("/json")
+async def get_json():
+    return JsonResponse({"ok": True}, status_code=200, headers={"X-Custom": "1"})
+
+@router.get("/text")
+async def get_text():
+    return TextResponse("plain text")
+
+@router.get("/page")
+async def get_page():
+    return HtmlResponse("<h1>Hello</h1>")
+
+@router.get("/old")
+async def old_path():
+    return RedirectResponse("/new", status_code=307)
+
+@router.get("/file")
+async def download():
+    return FileResponse("/srv/files/report.pdf", filename="report.pdf")
+
+@router.get("/stream")
+async def stream():
+    async def gen():
+        yield b"chunk1"
+        yield b"chunk2"
+    return StreamResponse(gen(), media_type="application/octet-stream")
+```
+
+> 狀態碼、響應頭與媒體類型在邊界翻譯時原樣保留；`FileResponse` / `StreamResponse` 由當前 web 栈的對應傳輸實現承載。
 
 ## 裝飾器路由（推薦）
 
-### 註冊形態：單參（推薦）與雙參
+### 注冊形態：單參（推薦）與雙參
 
 裝飾器路由支援兩種形態，**推薦單參**——與命令 / 事件觸發器一致，命名空間自動歸屬當前模組：
 
@@ -56,7 +113,7 @@ async def hello():
 async def chat(ws):
     ...
 
-# 雙參：顯式指定模組名（規則不變，跨模組/工具程式碼註冊時使用）
+# 雙參：顯式指定模組名（規則不變，跨模組/工具代碼註冊時使用）
 @router.get("other_module", "/info")
 async def get_info(request):
     return {"method": request.method, "path": str(request.url)}
@@ -88,26 +145,35 @@ async def delete_data(request):
 
 > **自動注入規則**：當處理器第一個參數名為 `request` 或 `req` 且無 FastAPI 類型註解時，框架自動注入 `HttpRequest`。無參數或非請求參數名的處理器不受影響。
 
-#### 回應返回約定（2.10+）
+#### 響應返回約定（2.10+）
 
-處理器返回值支援**元組約定**（推薦寫法，明確控制狀態碼），dict/str/Response 照舊：
+處理器可返回自有響應物件、元組約定或 `respond()` 幫助函數，邊界層統一翻譯：
 
 ```python
+from ErisPulse import JsonResponse, TextResponse, respond
+
+# 直接返回自有響應物件（推薦）
+@router.get("/hello")
+async def hello():
+    return TextResponse("hello", status_code=200, headers={"X-Custom": "1"})
+
+# 元組約定：按 body 類型智能落型
 @router.post("/login")
 async def login(request):
     if not check_token(request):
-        # (body, status_code) → 401 JSON
-        return {"error": "unauthorized", "message": "token 無效"}, 401
-    # (body, status_code, headers) 還可帶回應頭
+        # str → 文本響應；bytes/bytearray → 原始字節響應；dict/list → JSON 響應
+        return "unauthorized", 401
     return {"user_id": 1}, 200, {"X-Request-Cost": "12ms"}
 
-# 或使用 respond() 幫助函數（message 自動合併進回應體）
-from ErisPulse import respond
-
+# respond() 返回自有 JsonResponse，message 僅合併進 dict 響應體
 @router.get("/me")
 async def me():
     return respond({"user_id": 1}, status_code=200, message="ok")
 ```
+
+- **元組約定**：`(body, status_code)` / `(body, status_code, headers)`；`str` → `TextResponse`、`bytes` / `bytearray` → 原始字節 `HttpResponse`、`dict` / `list` → `JsonResponse`，其餘類型按 JSON 處理
+- **裸返回**：dict / str 保持既有原生行為不變
+- **原生透傳**：返回當前 web 栈的原生 `Response` 對象時原樣透傳，作為**逃生艙**（非穩定契約，優先使用自有響應類）
 
 路徑 / 查詢參數直接用 FastAPI 原生註解即可（`item_id: int`、`page: int = 1`），
 中間件見[路由中間件](#路由中間件)一節。
@@ -128,7 +194,7 @@ async def websocket_handler(ws):
 async def chat(ws: WebSocketConnection):
     @ws.on_disconnect
     async def on_disconnect(ws, reason="unknown"):
-        print(f"使用者斷開: {reason}")
+        print(f"用戶斷開: {reason}")
 
     @ws.on_error
     async def on_error(ws, error=""):
@@ -137,7 +203,7 @@ async def chat(ws: WebSocketConnection):
     async for msg in ws.iter_text():
         await ws.send_text(f"Echo: {msg}")
 
-# 帶認證的 WebSocket（金鑰從環境變數讀取，勿在程式碼中硬編碼）
+# 帶認證的 WebSocket（令牌從環境變數讀取，勿在代碼中硬編碼）
 import os
 
 async def ws_auth(ws: WebSocketConnection) -> bool:
@@ -152,7 +218,7 @@ async def secure_ws_handler(ws):
         await ws.send_text(f"Echo: {data}")
 ```
 
-> **注意**：WebSocket 處理器和認證處理器也支援自動注入。無需參數註解即可獲得 `WebSocketConnection`。標註 `fastapi.WebSocket` 也可傳入原生物件，但推薦使用抽象類型。
+> **注意**：WebSocket 處理器和認證處理器也支援自動注入。無需參數註解即可獲得 `WebSocketConnection`；僅在逃生艙場景才標註原生 WebSocket 類型，推薦始終使用抽象類型。
 
 ### 連接自動登記（連接池，2.10+）
 
@@ -182,7 +248,7 @@ router.register_http_route(
     handler=data_handler,
     methods=["POST"],
     rate_limit="10/minute",
-    summary="數據介面",
+    summary="數據接口",
     tags=["API"],
 )
 ```
@@ -223,10 +289,10 @@ router.register_websocket(
 | `module_name` | 模組名稱（必須） | - |
 | `path` | WebSocket 路徑 | - |
 | `handler` | 處理函數 | - |
-| `auth_handler` | 認證函數，回傳 `False` 會自動關閉連接 | `None` |
+| `auth_handler` | 認證函數，返回 `False` 會自動關閉連接 | `None` |
 | `auto_accept` | 是否自動 `accept()` | `True` |
 
-> **推薦**：使用 `auth_handler` 進行連接確認，而非關閉 `auto_accept`。僅在你需要完全控制連接流程時才設定 `auto_accept=False`。
+> **推薦**：使用 `auth_handler` 進行連接確認，而非關閉 `auto_accept`。僅在你需要完全控制連接流程時才設置 `auto_accept=False`。
 
 ## WebSocket 生命週期鉤子
 
@@ -255,7 +321,7 @@ async def my_ws(ws: WebSocketConnection):
 ## 路由分組
 
 ```python
-# 創建帶前綴的路由組
+# 建立帶前綴的路由組
 group = router.group("my_module", prefix="/v1")
 
 @group.get("/users")
@@ -290,12 +356,12 @@ async def admin_middleware(request, call_next):
 
 從 2.7.0 起，每個 HTTP 請求都會攜帶一個 `X-Request-ID` 關聯 ID，用於日誌 / 鏈路追蹤串聯：
 
-- **生成規則**：優先沿用客戶端傳入的 `X-Request-ID` 請求頭（分散式追蹤場景）；否則自生成 UUID
-- **回應頭**：回應會回寫 `X-Request-ID`，方便客戶端把請求與日誌對應
+- **生成規則**：優先沿用客戶端傳入的 `X-Request-ID` 請求頭（分佈式追蹤場景）；否則自生成 UUID
+- **響應頭**：響應會回寫 `X-Request-ID`，方便客戶端把請求與日誌對應
 - **生命週期事件**：`server.request` 與 `server.response` 事件資料中新增 `request_id` 字段
 
 ```python
-# 在模組中監聽請求事件，按 request_id 串聯請求-回應
+# 在模組中監聽請求事件，按 request_id 串聯請求-響應
 @sdk.lifecycle.on("server.request")
 async def on_request(data):
     print(f"[{data['request_id']}] {data['method']} {data['path']}")
@@ -371,7 +437,7 @@ router.disable_docs()
 
 # 自訂文件資訊
 router.set_docs_info(
-    title="我的 API",
+    title="My API",
     description="API 文件",
     version="1.0.0"
 )
@@ -409,7 +475,7 @@ GET /
 # 回傳 ErisPulse 品牌頁
 ```
 
-根路由 `/` 顯示 ErisPulse 品牌頁面，自動檢測 Dashboard 可用性並添加入口按鈕。
+根路由 `/` 顯示 ErisPulse 品牌頁面，自動偵測 Dashboard 可用性並添加入口按鈕。
 
 ## 主頁入口
 
@@ -424,7 +490,7 @@ router.register_home_entry(
     url="/mymodule/admin",
 )
 
-# 帶圖示的註冊（SVG）
+# 帶圖標的註冊（SVG）
 router.register_home_entry(
     name="控制台",
     url="/console",
@@ -442,13 +508,13 @@ router.register_home_entry(
 
 | 參數 | 類型 | 說明 | 必填 |
 |------|------|------|------|
-| `name` | `str` / `dict` | 按鈕顯示文字；傳入 `{"i18n": "key", "default": "文字"}` 字典時使用國際化 | 是 |
+| `name` | `str` / `dict` | 按鈕顯示文本；傳入 `{"i18n": "key", "default": "文本"}` 字典時使用國際化 | 是 |
 | `url` | `str` | 按鈕連結地址 | 是 |
-| `icon_svg` | `str` | 可選 SVG 圖示標記 | 否 |
+| `icon_svg` | `str` | 可選 SVG 圖標標記 | 否 |
 
 ### Dashboard 自動註冊
 
-當檢測到 `sdk.Dashboard` 可用時，路由管理器自動在入口列表首位添加 Dashboard 按鈕，無需手動註冊。
+當偵測到 `sdk.Dashboard` 可用時，路由管理器自動在入口列表首位添加 Dashboard 按鈕，無需手動註冊。
 
 ## 生命週期集成
 
@@ -466,49 +532,48 @@ async def on_server_stop(event):
 
 ## 請求物件高階屬性
 
-`HttpRequest` 除了 `method` / `query` / `headers` / `json` / `body` 基礎層面外，
-還暴露高階能力（鑑權中介軟體、斷線感知長時間任務常用）：
+`HttpRequest` 除 `method` / `query` / `headers` / `json` / `body` 基礎面外，
+還透出高階能力（鑑權中間件、斷連感知長任務常用）：
 
 | 屬性 / 方法 | 說明 |
 |-------------|------|
-| `request.session` | 會話 dict（需會話中介軟體支援），跨請求保持 |
-| `request.auth` | 認證資訊（認證中介軟體寫入） |
-| `request.user` | 當前使用者物件（認證中介軟體寫入） |
-| `request.url_for(name, **params)` | 反向路由：按路由名稱生成 URL |
-| `await request.is_disconnected()` | 客戶端是否已斷線（SSE / 長時間任務輪詢退出用） |
+| `request.session` | 會話 dict（需會話中間件支援），跨請求保持 |
+| `request.auth` | 鑑權資訊（鑑權中間件寫入） |
+| `request.user` | 當前使用者物件（鑑權中間件寫入） |
+| `request.url_for(name, **params)` | 反向路由：按路由名生成 URL |
+| `await request.is_disconnected()` | 客戶端是否已斷連（SSE / 長任務輪詢退出用） |
 | `request.raw` | 底層 Starlette 請求物件（逃生艙，見下節相容性說明） |
 
-## 逃生艙：router.app
+## 逃生艙：router.app 與原生響應
 
 `router.app` 直接暴露底層 FastAPI 應用實例（惰性建立，首次存取載入 web
-堆疊並註冊核心路由），涵蓋裝飾器表達不了的場景——掛載子應用、全域中介軟體、
-接入 FastAPI 生態（StaticFiles / 背景任務模板等）：
+棧並註冊核心路由），覆蓋裝飾器表達不了的場景——掛載子應用、全域中間件、
+接駁當前 web 生態：
 
 ```python
 from ErisPulse.Core import router
-from starlette.staticfiles import StaticFiles
 
 app = router.app
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", ...)  # 依賴當前 FastAPI/Starlette 原生能力
 ```
 
 > [!WARNING]
-> **相容性邊界**：`router.app` 是逃生艙而非穩定契約——取得的是當前 web
-> 堆疊（FastAPI/Starlette）的實例。框架日後若遷移底層 web 實作，依賴
-> `app` 內部結構（中介軟體順序、Starlette 特定 API）的程式碼會遇到**破壞性
-> 變更**。優先使用 `@router.http` / `HttpRequest` 抽象層（`request.raw`
-> 同理），並把 `.app` 的使用收斂在模組的獨立適配層裡——遷移時只需改一處。
+> **相容性邊界**：`router.app` 與處理器直接回傳原生 `fastapi.Response` 都是逃生艙而非穩定契約——拿到的是當前 web
+> 栈（FastAPI/Starlette）的實例/響應。框架日後若遷移底層 web 實現，依賴
+> `app` 內部結構（中間件順序、Starlette 特定 API）或原生響應構造的代碼會遇到**破壞性
+> 變更**。優先使用 `@router.http` / `HttpRequest` 與自有響應類（`JsonResponse` / `TextResponse` 等）抽象層，把
+> `.app` 與原生響應的使用收斂在模組的獨立適配層裡——遷移時只需改一處。
 
 ## 最佳實踐
 
-1. **優先使用抽象類型**：使用 `HttpRequest` / `WebSocketConnection` 替代 `fastapi.Request` / `fastapi.WebSocket`，避免硬依賴
+1. **優先使用抽象類型**：使用 `HttpRequest` / `WebSocketConnection` 與自有響應類（`JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`），避免硬依賴底層框架
 2. **利用自動注入**：處理器第一個參數命名為 `request` 或 `req`，無需任何類型註解即可獲得 `HttpRequest`
-3. **單參形態優先**：模組載入上下文中優先單參形態（自動歸屬命名空間）；跨模組/工具程式碼註冊時顯式傳模組名
+3. **單參形態優先**：模組加載上下文中優先單參形態（自動歸屬命名空間）；跨模組/工具代碼註冊時顯式傳模組名
 4. **使用路由分組**：對同一模組的多個路由使用 `group()` 組織
-5. **安全性考量**：為敏感操作實作認證機制和安全標頭
-6. **合理限流**：對高頻介面設定速率限制
+5. **安全性考量**：為敏感操作實現鑑權機制和安全頭
+6. **合理限流**：對高頻接口設定速率限制
 7. **使用生命週期鉤子**：透過 `@ws.on_disconnect` / `@ws.on_error` 處理 WebSocket 異常，避免手動 try/catch
-8. **逃生艙收斂使用**：`router.app` / `request.raw` 僅在抽象層表達不了時使用，並把依賴收斂到單點，降低框架底層遷移時的適配面
+8. **逃生艙收斂使用**：`router.app` / `request.raw` / 原生響應透傳僅在抽象層表達不了時使用，並把依賴收斂到單點，降低框架底層遷移時的適配面
 
 ## 相關文件
 

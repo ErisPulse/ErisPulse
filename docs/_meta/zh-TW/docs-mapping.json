@@ -501,7 +501,7 @@
           "icon": "fa-comments"
         },
         {
-          "title": "網路用戶端",
+          "title": "網路客戶端",
           "path": "advanced/client.md",
           "level": 1,
           "icon": "fa-globe"

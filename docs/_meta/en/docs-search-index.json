@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2167,
+  "total_keywords": 2169,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -2673,7 +2673,7 @@
     "Abstract Types": [
       {
         "document": "advanced/router.md",
-        "line": 25,
+        "line": 26,
         "level": 2,
         "title": "Abstract Types"
       }
@@ -3118,14 +3118,6 @@
         "title": "Advanced Feature Version Quick Reference"
       }
     ],
-    "Advanced HttpRequest Properties": [
-      {
-        "document": "advanced/router.md",
-        "line": 462,
-        "level": 2,
-        "title": "Advanced HttpRequest Properties"
-      }
-    ],
     "Advanced Interactive Sessions": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
@@ -3140,6 +3132,22 @@
         "line": 231,
         "level": 2,
         "title": "Advanced Message Sending (Retry/Timeout/Batch)"
+      }
+    ],
+    "Advanced Methods (Recommended)": [
+      {
+        "document": "advanced/client.md",
+        "line": 306,
+        "level": 4,
+        "title": "Advanced Methods (Recommended)"
+      }
+    ],
+    "Advanced Request Object Properties": [
+      {
+        "document": "advanced/router.md",
+        "line": 532,
+        "level": 2,
+        "title": "Advanced Request Object Properties"
       }
     ],
     "Advanced Topics": [
@@ -3441,7 +3449,7 @@
     "Automatic Connection Registration (Connection Pool, 2.10+)": [
       {
         "document": "advanced/router.md",
-        "line": 153,
+        "line": 222,
         "level": 3,
         "title": "Automatic Connection Registration (Connection Pool, 2.10+)"
       }
@@ -3457,7 +3465,7 @@
     "Automatic Documentation": [
       {
         "document": "advanced/router.md",
-        "line": 359,
+        "line": 429,
         "level": 2,
         "title": "Automatic Documentation"
       }
@@ -3883,7 +3891,7 @@
     "Basic Usage": [
       {
         "document": "advanced/client.md",
-        "line": 285,
+        "line": 292,
         "level": 3,
         "title": "Basic Usage"
       },
@@ -4009,7 +4017,7 @@
     "Best Practices": [
       {
         "document": "advanced/client.md",
-        "line": 493,
+        "line": 502,
         "level": 2,
         "title": "Best Practices"
       },
@@ -4027,7 +4035,7 @@
       },
       {
         "document": "advanced/router.md",
-        "line": 490,
+        "line": 559,
         "level": 2,
         "title": "Best Practices"
       },
@@ -4324,14 +4332,6 @@
         "title": "Buttons (keyboard)"
       }
     ],
-    "By Scenario Grouping": [
-      {
-        "document": "advanced/README.md",
-        "line": 20,
-        "level": 2,
-        "title": "By Scenario Grouping"
-      }
-    ],
     "CLI Command Reference": [
       {
         "document": "user-guide/cli-reference.md",
@@ -4351,7 +4351,7 @@
     "CORS Configuration": [
       {
         "document": "advanced/router.md",
-        "line": 325,
+        "line": 395,
         "level": 2,
         "title": "CORS Configuration"
       }
@@ -4727,7 +4727,7 @@
     "ClientWebSocket Properties": [
       {
         "document": "advanced/client.md",
-        "line": 357,
+        "line": 364,
         "level": 3,
         "title": "ClientWebSocket Properties"
       }
@@ -4735,7 +4735,7 @@
     "Closing the Connection": [
       {
         "document": "advanced/client.md",
-        "line": 384,
+        "line": 391,
         "level": 3,
         "title": "Closing the Connection"
       }
@@ -5733,7 +5733,7 @@
     "Context Management": [
       {
         "document": "advanced/client.md",
-        "line": 272,
+        "line": 279,
         "level": 2,
         "title": "Context Management"
       }
@@ -6183,7 +6183,7 @@
     "Custom Default Headers": [
       {
         "document": "advanced/client.md",
-        "line": 221,
+        "line": 228,
         "level": 2,
         "title": "Custom Default Headers"
       }
@@ -6239,7 +6239,7 @@
     "Dashboard Auto-Registration": [
       {
         "document": "advanced/router.md",
-        "line": 444,
+        "line": 514,
         "level": 3,
         "title": "Dashboard Auto-Registration"
       }
@@ -6423,7 +6423,7 @@
     "Decorator Routing (Recommended)": [
       {
         "document": "advanced/router.md",
-        "line": 38,
+        "line": 96,
         "level": 2,
         "title": "Decorator Routing (Recommended)"
       }
@@ -7560,12 +7560,12 @@
         "title": "Error Handling"
       }
     ],
-    "Escape Hatch: router.app": [
+    "Escape Hatch: router.app and Native Responses": [
       {
         "document": "advanced/router.md",
-        "line": 475,
+        "line": 545,
         "level": 2,
-        "title": "Escape Hatch: router.app"
+        "title": "Escape Hatch: router.app and Native Responses"
       }
     ],
     "Event Basic Information": [
@@ -8205,7 +8205,7 @@
     "Exception Handling": [
       {
         "document": "advanced/client.md",
-        "line": 408,
+        "line": 417,
         "level": 3,
         "title": "Exception Handling"
       }
@@ -8213,13 +8213,7 @@
     "Exception Hierarchy": [
       {
         "document": "advanced/client.md",
-        "line": 390,
-        "level": 2,
-        "title": "Exception Hierarchy"
-      },
-      {
-        "document": "advanced/client.md",
-        "line": 396,
+        "line": 405,
         "level": 3,
         "title": "Exception Hierarchy"
       },
@@ -8236,6 +8230,14 @@
         "line": 14,
         "level": 2,
         "title": "Exception Overview"
+      }
+    ],
+    "Exception System": [
+      {
+        "document": "advanced/client.md",
+        "line": 397,
+        "level": 2,
+        "title": "Exception System"
       }
     ],
     "Exception System and Handling Guide": [
@@ -8835,7 +8837,7 @@
     "GET": [
       {
         "document": "advanced/client.md",
-        "line": 95,
+        "line": 102,
         "level": 3,
         "title": "GET"
       }
@@ -8947,7 +8949,7 @@
     "Generic request": [
       {
         "document": "advanced/client.md",
-        "line": 166,
+        "line": 173,
         "level": 3,
         "title": "Generic request"
       }
@@ -9198,6 +9200,14 @@
         "title": "Group/Channel Information"
       }
     ],
+    "Grouped by Scenario": [
+      {
+        "document": "advanced/README.md",
+        "line": 20,
+        "level": 2,
+        "title": "Grouped by Scenario"
+      }
+    ],
     "Groups (Subscription Model)": [
       {
         "document": "advanced/connections.md",
@@ -9271,7 +9281,7 @@
     "HTTP Decorators": [
       {
         "document": "advanced/router.md",
-        "line": 66,
+        "line": 125,
         "level": 3,
         "title": "HTTP Decorators"
       }
@@ -9279,7 +9289,7 @@
     "HTTP Request Events": [
       {
         "document": "advanced/client.md",
-        "line": 248,
+        "line": 255,
         "level": 3,
         "title": "HTTP Request Events"
       }
@@ -9287,7 +9297,7 @@
     "HTTP Request Parameters": [
       {
         "document": "advanced/client.md",
-        "line": 180,
+        "line": 187,
         "level": 3,
         "title": "HTTP Request Parameters"
       }
@@ -9319,7 +9329,7 @@
     "HTTPStatusError": [
       {
         "document": "advanced/client.md",
-        "line": 456,
+        "line": 465,
         "level": 3,
         "title": "HTTPStatusError"
       }
@@ -9467,7 +9477,7 @@
     "Health Check": [
       {
         "document": "advanced/router.md",
-        "line": 392,
+        "line": 462,
         "level": 3,
         "title": "Health Check"
       },
@@ -9500,18 +9510,10 @@
         "title": "Heartbeat Mechanism"
       }
     ],
-    "High-Level Methods (Recommended)": [
-      {
-        "document": "advanced/client.md",
-        "line": 299,
-        "level": 4,
-        "title": "High-Level Methods (Recommended)"
-      }
-    ],
     "Home Page Entry": [
       {
         "document": "advanced/router.md",
-        "line": 409,
+        "line": 479,
         "level": 2,
         "title": "Home Page Entry"
       }
@@ -10266,12 +10268,12 @@
         "title": "Kook Platform Feature Documentation"
       }
     ],
-    "L2 Core Four Articles": [
+    "L2 Must-Read Four Articles": [
       {
         "document": "advanced/README.md",
         "line": 11,
         "level": 2,
-        "title": "L2 Core Four Articles"
+        "title": "L2 Must-Read Four Articles"
       }
     ],
     "Language Commands": [
@@ -10373,7 +10375,7 @@
     "Lifecycle Events": [
       {
         "document": "advanced/client.md",
-        "line": 246,
+        "line": 253,
         "level": 2,
         "title": "Lifecycle Events"
       },
@@ -10399,7 +10401,7 @@
     "Lifecycle Hooks": [
       {
         "document": "advanced/client.md",
-        "line": 366,
+        "line": 373,
         "level": 3,
         "title": "Lifecycle Hooks"
       }
@@ -10407,7 +10409,7 @@
     "Lifecycle Integration": [
       {
         "document": "advanced/router.md",
-        "line": 448,
+        "line": 518,
         "level": 2,
         "title": "Lifecycle Integration"
       }
@@ -10697,7 +10699,7 @@
     "Low-Level Methods": [
       {
         "document": "advanced/client.md",
-        "line": 325,
+        "line": 332,
         "level": 4,
         "title": "Low-Level Methods"
       }
@@ -12944,20 +12946,20 @@
         "title": "Outbound Connections (Client Side)"
       }
     ],
-    "Outbound Connections Auto-Registered in Pool (2.10+)": [
-      {
-        "document": "advanced/client.md",
-        "line": 52,
-        "level": 4,
-        "title": "Outbound Connections Auto-Registered in Pool (2.10+)"
-      }
-    ],
     "Outbound Protocols": [
       {
         "document": "platform-guide/webhook.md",
         "line": 198,
         "level": 2,
         "title": "Outbound Protocols"
+      }
+    ],
+    "Outbound connections automatically pool (2.10+)": [
+      {
+        "document": "advanced/client.md",
+        "line": 52,
+        "level": 4,
+        "title": "Outbound connections automatically pool (2.10+)"
       }
     ],
     "Output Control": [
@@ -13059,7 +13061,7 @@
     "POST": [
       {
         "document": "advanced/client.md",
-        "line": 107,
+        "line": 114,
         "level": 3,
         "title": "POST"
       }
@@ -13067,7 +13069,7 @@
     "PUT / DELETE / PATCH": [
       {
         "document": "advanced/client.md",
-        "line": 156,
+        "line": 163,
         "level": 3,
         "title": "PUT / DELETE / PATCH"
       }
@@ -13106,6 +13108,12 @@
     ],
     "Parameter Description": [
       {
+        "document": "advanced/client.md",
+        "line": 185,
+        "level": 2,
+        "title": "Parameter Description"
+      },
+      {
         "document": "advanced/interaction.md",
         "line": 106,
         "level": 3,
@@ -13113,12 +13121,6 @@
       }
     ],
     "Parameter Descriptions": [
-      {
-        "document": "advanced/client.md",
-        "line": 178,
-        "level": 2,
-        "title": "Parameter Descriptions"
-      },
       {
         "document": "ecosystem/dashboard.md",
         "line": 58,
@@ -13145,7 +13147,7 @@
     "Path Handling": [
       {
         "document": "advanced/router.md",
-        "line": 375,
+        "line": 445,
         "level": 2,
         "title": "Path Handling"
       }
@@ -13999,7 +14001,7 @@
     "Rate Limiting": [
       {
         "document": "advanced/router.md",
-        "line": 309,
+        "line": 379,
         "level": 2,
         "title": "Rate Limiting"
       }
@@ -14051,7 +14053,7 @@
     "Receiving Messages": [
       {
         "document": "advanced/client.md",
-        "line": 297,
+        "line": 304,
         "level": 3,
         "title": "Receiving Messages"
       }
@@ -14112,14 +14114,6 @@
         "title": "Refresh Timing"
       }
     ],
-    "Register Entry": [
-      {
-        "document": "advanced/router.md",
-        "line": 413,
-        "level": 3,
-        "title": "Register Entry"
-      }
-    ],
     "Registering Commands": [
       {
         "document": "api-reference/event-system.md",
@@ -14142,6 +14136,14 @@
         "line": 493,
         "level": 3,
         "title": "Registering Cross-Platform Methods"
+      }
+    ],
+    "Registering Entry": [
+      {
+        "document": "advanced/router.md",
+        "line": 483,
+        "level": 3,
+        "title": "Registering Entry"
       }
     ],
     "Registering Handlers": [
@@ -14168,12 +14170,12 @@
         "title": "Registration API"
       }
     ],
-    "Registration Forms: Single-Parameter (Recommended) and Dual-Parameter": [
+    "Registration Forms: Single-Arg (Recommended) vs. Double-Arg": [
       {
         "document": "advanced/router.md",
-        "line": 40,
+        "line": 98,
         "level": 3,
-        "title": "Registration Forms: Single-Parameter (Recommended) and Dual-Parameter"
+        "title": "Registration Forms: Single-Arg (Recommended) vs. Double-Arg"
       }
     ],
     "Registration Timing → Ownership Outcome Table": [
@@ -14203,7 +14205,7 @@
     "Related Documentation": [
       {
         "document": "advanced/client.md",
-        "line": 503,
+        "line": 512,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -14275,7 +14277,7 @@
       },
       {
         "document": "advanced/router.md",
-        "line": 501,
+        "line": 570,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -14653,7 +14655,7 @@
     "Request Correlation ID (X-Request-ID)": [
       {
         "document": "advanced/router.md",
-        "line": 284,
+        "line": 354,
         "level": 2,
         "title": "Request Correlation ID (X-Request-ID)"
       }
@@ -14739,7 +14741,7 @@
     "Request Methods": [
       {
         "document": "advanced/client.md",
-        "line": 93,
+        "line": 100,
         "level": 2,
         "title": "Request Methods"
       }
@@ -14797,7 +14799,7 @@
     "Request Statistics": [
       {
         "document": "advanced/client.md",
-        "line": 233,
+        "line": 240,
         "level": 2,
         "title": "Request Statistics"
       }
@@ -14866,10 +14868,18 @@
         "title": "Response"
       }
     ],
+    "Response Models (Backend-Agnostic)": [
+      {
+        "document": "advanced/router.md",
+        "line": 42,
+        "level": 3,
+        "title": "Response Models (Backend-Agnostic)"
+      }
+    ],
     "Response Return Convention (2.10+)": [
       {
         "document": "advanced/router.md",
-        "line": 88,
+        "line": 147,
         "level": 4,
         "title": "Response Return Convention (2.10+)"
       }
@@ -15069,7 +15079,7 @@
     "Root Page": [
       {
         "document": "advanced/router.md",
-        "line": 400,
+        "line": 470,
         "level": 3,
         "title": "Root Page"
       }
@@ -15085,7 +15095,7 @@
     "Route Grouping": [
       {
         "document": "advanced/router.md",
-        "line": 250,
+        "line": 320,
         "level": 2,
         "title": "Route Grouping"
       }
@@ -15093,7 +15103,7 @@
     "Route Middleware": [
       {
         "document": "advanced/router.md",
-        "line": 267,
+        "line": 337,
         "level": 2,
         "title": "Route Middleware"
       }
@@ -15427,7 +15437,7 @@
     "Security Headers": [
       {
         "document": "advanced/router.md",
-        "line": 344,
+        "line": 414,
         "level": 2,
         "title": "Security Headers"
       }
@@ -17063,7 +17073,7 @@
     "System Routes": [
       {
         "document": "advanced/router.md",
-        "line": 388,
+        "line": 458,
         "level": 2,
         "title": "System Routes"
       }
@@ -17358,12 +17368,12 @@
         "title": "Three-Tier Deduplication Mechanism Division"
       }
     ],
-    "Timeout and Retry": [
+    "Timeouts and Retries": [
       {
         "document": "advanced/client.md",
-        "line": 201,
+        "line": 208,
         "level": 2,
-        "title": "Timeout and Retry"
+        "title": "Timeouts and Retries"
       }
     ],
     "Token Management": [
@@ -17401,7 +17411,7 @@
     "Traditional Registration Method": [
       {
         "document": "advanced/router.md",
-        "line": 159,
+        "line": 229,
         "level": 2,
         "title": "Traditional Registration Method"
       }
@@ -17561,7 +17571,7 @@
     "Unified Exception Handling": [
       {
         "document": "advanced/client.md",
-        "line": 443,
+        "line": 452,
         "level": 3,
         "title": "Unified Exception Handling"
       }
@@ -17993,7 +18003,7 @@
     "Using in Adapters": [
       {
         "document": "advanced/client.md",
-        "line": 468,
+        "line": 477,
         "level": 2,
         "title": "Using in Adapters"
       },
@@ -18157,7 +18167,7 @@
     "WSMessage": [
       {
         "document": "advanced/client.md",
-        "line": 348,
+        "line": 355,
         "level": 3,
         "title": "WSMessage"
       }
@@ -18309,7 +18319,7 @@
     "WebSocket Client": [
       {
         "document": "advanced/client.md",
-        "line": 281,
+        "line": 288,
         "level": 2,
         "title": "WebSocket Client"
       }
@@ -18343,7 +18353,7 @@
     "WebSocket Connection Events": [
       {
         "document": "advanced/client.md",
-        "line": 260,
+        "line": 267,
         "level": 3,
         "title": "WebSocket Connection Events"
       }
@@ -18351,7 +18361,7 @@
     "WebSocket Decorators": [
       {
         "document": "advanced/router.md",
-        "line": 111,
+        "line": 180,
         "level": 3,
         "title": "WebSocket Decorators"
       }
@@ -18359,7 +18369,7 @@
     "WebSocket Lifecycle Hooks": [
       {
         "document": "advanced/router.md",
-        "line": 226,
+        "line": 296,
         "level": 2,
         "title": "WebSocket Lifecycle Hooks"
       }
@@ -18367,7 +18377,7 @@
     "WebSocket Registration": [
       {
         "document": "advanced/router.md",
-        "line": 185,
+        "line": 255,
         "level": 3,
         "title": "WebSocket Registration"
       }
@@ -19879,7 +19889,7 @@
     "ws_connect Parameters": [
       {
         "document": "advanced/client.md",
-        "line": 193,
+        "line": 200,
         "level": 3,
         "title": "ws_connect Parameters"
       }
