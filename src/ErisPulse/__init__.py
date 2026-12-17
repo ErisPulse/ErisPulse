@@ -64,7 +64,9 @@ from .Core import (
 # ==================== 路由 / 连接 / 客户端类型 ====================
 from .Core import (
     Client,
+    ClientAddress,
     ClientWebSocket,
+    ConnectionState,
     Depends,
     FileResponse,
     HtmlResponse,
@@ -78,6 +80,7 @@ from .Core import (
     StreamResponse,
     TextResponse,
     WSMessage,
+    WebSocketCloseCode,
     WebSocketConnection,
     WebSocketConnectionBase,
     WebSocketDisconnect,
@@ -330,6 +333,9 @@ __all__ = [
     "HttpHeaders",
     "SseEmitter",
     "WSMessage",
+    "ClientAddress",
+    "ConnectionState",
+    "WebSocketCloseCode",
     "WebSocketConnection",
     "WebSocketConnectionBase",
     "WebSocketDisconnect",

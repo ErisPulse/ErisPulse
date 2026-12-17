@@ -317,8 +317,8 @@ class WebSocketDisconnect(WebSocketError):
     """
     WebSocket 断开连接异常
 
-    与 starlette.websockets.WebSocketDisconnect 完全兼容。
-    客户端和服务端 WebSocket 均可使用此异常表示连接断开。
+    服务端与客户端 WebSocket 连接断开时统一抛出本异常，
+    属性 ``code`` / ``reason`` 携带关闭码与关闭原因。
 
     :param code: int 关闭码 (默认: 1000)
     :param reason: str | None 关闭原因 (可选)

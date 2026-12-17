@@ -9,48 +9,158 @@ send/receive/iter 方法签名在两端保持一致，具体实现由子类提�
 2. iter_text/iter_bytes/iter_json 自动在断开时停止迭代
 3. 通过 on_disconnect/on_error 注册生命周期回调
 4. 连接池身份（id/namespace/owner/groups）由 _ConnectionIdentity 混入提供
+5. 消息载荷模型 WSMessage、关闭码 WebSocketCloseCode 与断开异常
+   WebSocketDisconnect 均为 ErisPulse 自有类型
 {!--< /tips >!--}
 """
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Callable
-from typing import Any
+from collections.abc import AsyncIterator, Callable, Iterator, MutableMapping
+from enum import IntEnum
+from typing import Any, NamedTuple
 
+from ..constants import (
+    WS_CLOSE_INTERNAL_ERROR,
+    WS_CLOSE_NORMAL,
+    WS_CLOSE_POLICY_VIOLATION,
+)
 from .errors import WebSocketDisconnect
+
+
+class WebSocketCloseCode(IntEnum):
+    """
+    WebSocket 关闭码常量（RFC 6455 及常用扩展码）
+
+    :example:
+    >>> await ws.close(code=WebSocketCloseCode.POLICY_VIOLATION, reason="rejected")
+    """
+
+    NORMAL = WS_CLOSE_NORMAL
+    GOING_AWAY = 1001
+    PROTOCOL_ERROR = 1002
+    UNSUPPORTED_DATA = 1003
+    NO_STATUS_RECEIVED = 1005
+    ABNORMAL_CLOSURE = 1006
+    INVALID_PAYLOAD = 1007
+    POLICY_VIOLATION = WS_CLOSE_POLICY_VIOLATION
+    MESSAGE_TOO_BIG = 1009
+    MANDATORY_EXTENSION = 1010
+    INTERNAL_ERROR = WS_CLOSE_INTERNAL_ERROR
+    SERVICE_RESTART = 1012
+    TRY_AGAIN_LATER = 1013
+    BAD_GATEWAY = 1014
+    TLS_HANDSHAKE = 1015
+
+
+class ClientAddress(NamedTuple):
+    """
+    客户端地址抽象
+
+    :attribute host: str 客户端主机地址
+    :attribute port: int | None 客户端端口（不可用时为 None）
+    """
+
+    host: str
+    port: int | None = None
+
+
+class ConnectionState(MutableMapping[str, Any]):
+    """
+    连接级状态存储（读写均透传到后端状态字典）
+
+    支持属性读写与字典读写两种访问方式。
+
+    :example:
+    >>> ws.state.user_id = "u-1"
+    >>> ws.state["user_id"]
+    'u-1'
+    """
+
+    __slots__ = ("_state",)
+
+    def __init__(self, state: dict[str, Any] | None = None):
+        """
+        :param state: dict[str, Any] | None 后端状态字典（缺省新建空字典）
+        """
+        object.__setattr__(self, "_state", state if state is not None else {})
+
+    def __getattr__(self, key: str) -> Any:
+        try:
+            return self._state[key]
+        except KeyError:
+            raise AttributeError(
+                f"'{type(self).__name__}' object has no attribute '{key}'"
+            ) from None
+
+    def __setattr__(self, key: str, value: Any) -> None:
+        self._state[key] = value
+
+    def __delattr__(self, key: str) -> None:
+        try:
+            del self._state[key]
+        except KeyError:
+            raise AttributeError(
+                f"'{type(self).__name__}' object has no attribute '{key}'"
+            ) from None
+
+    def __getitem__(self, key: str) -> Any:
+        return self._state[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self._state[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        del self._state[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._state)
+
+    def __len__(self) -> int:
+        return len(self._state)
 
 
 class WSMessage:
     """
-    WebSocket 消息抽象
+    WebSocket 消息载荷模型
 
     统一的 WebSocket 消息类型，不依赖底层库的消息类型。
-    用于客户端 WebSocket 的低级消息接收。
+    ``TEXT`` 载荷为 str，``BINARY`` 载荷为 bytes，``CLOSE`` 载荷为关闭码
+    （``reason`` 携带关闭原因），``ERROR`` 载荷为错误描述；
+    JSON 消息经 ``send_json`` / ``receive_json`` / ``iter_json`` 以 dict/list 语义收发。
 
     :example:
     >>> async for msg in ws.iter_messages():
     ...     if msg.type == WSMessage.TEXT:
     ...         print(msg.data)
     ...     elif msg.type == WSMessage.CLOSE:
+    ...         print(msg.data, msg.reason)
     ...         break
     """
 
-    __slots__ = ("data", "type")
+    __slots__ = ("data", "reason", "type")
 
     TEXT = "text"
     BINARY = "binary"
     CLOSE = "close"
     ERROR = "error"
 
-    def __init__(self, type: str, data: Any = None):
+    def __init__(self, type: str, data: Any = None, *, reason: str = ""):
         """
         :param type: str 消息类型 (WSMessage.TEXT / BINARY / CLOSE / ERROR)
         :param data: Any 消息数据
+        :param reason: str 关闭原因（仅 CLOSE 消息使用）
         """
         self.type = type
         self.data = data
+        self.reason = reason
 
     def __repr__(self) -> str:
+        if self.reason:
+            return (
+                f"WSMessage(type={self.type!r}, data={self.data!r}, "
+                f"reason={self.reason!r})"
+            )
         return f"WSMessage(type={self.type!r}, data={self.data!r})"
 
 
@@ -295,11 +405,20 @@ class WebSocketConnectionBase(_ConnectionIdentity):
     @property
     def raw(self) -> Any:
         """
-        底层框架原生对象
+        底层框架原生对象（逃生舱，非稳定契约）
 
         :return: object 原生 WebSocket 实例
         """
         return self._ws
+
+    @property
+    def closed(self) -> bool:
+        """
+        连接是否已关闭
+
+        :return: bool 是否已关闭
+        """
+        raise NotImplementedError
 
     # ---- Send (abstract) ----
 
@@ -398,7 +517,7 @@ class WebSocketConnectionBase(_ConnectionIdentity):
 
     # ---- Close ----
 
-    async def close(self, code: int = 1000, reason: str | None = None, *, force: bool = False) -> None:
+    async def close(self, code: int = WS_CLOSE_NORMAL, reason: str | None = None, *, force: bool = False) -> None:
         """
         关闭 WebSocket 连接（默认校验归属权限）
 
@@ -415,7 +534,7 @@ class WebSocketConnectionBase(_ConnectionIdentity):
             self._check_close_permission()
         await self._close(code, reason)
 
-    async def _close(self, code: int = 1000, reason: str | None = None) -> None:
+    async def _close(self, code: int = WS_CLOSE_NORMAL, reason: str | None = None) -> None:
         """
         实际关闭动作（子类实现，绕过权限层）
 
@@ -472,6 +591,9 @@ class WebSocketConnectionBase(_ConnectionIdentity):
 
 
 __all__ = [
+    "ClientAddress",
+    "ConnectionState",
     "WSMessage",
+    "WebSocketCloseCode",
     "WebSocketConnectionBase",
 ]

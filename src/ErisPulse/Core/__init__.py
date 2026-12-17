@@ -38,6 +38,7 @@ from .Bases import (
 )
 from .Bases.sql_base import AlterTableBuilder, SQLDialect, SQLQueryBuilder, SQLStorageBase
 from .Bases import HttpRequest, WebSocketConnection, WebSocketConnectionBase, WSMessage
+from .Bases import ClientAddress, ConnectionState, WebSocketCloseCode
 from .Bases import (
     WebSocketDisconnect,
     ErisPulseError,
@@ -151,6 +152,9 @@ __all__ = [
     "ClientConnectionError",  # HTTP 连接错误基类
     "ClientError",  # HTTP 错误基类
     "ClientTimeoutError",  # HTTP 超时错误基类
+    "ClientAddress",  # 客户端地址抽象
+    "ConnectionState",  # 连接级状态存储
+    "WebSocketCloseCode",  # WebSocket 关闭码常量
     "ClientWebSocket",  # WebSocket 客户端类
     "ConfigManager",  # 配置管理器类
     "ConnectionManager",  # 连接注册表管理器类

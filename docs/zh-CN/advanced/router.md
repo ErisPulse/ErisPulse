@@ -4,13 +4,13 @@
 > **什么时候需要读这篇**：需要 HTTP / WebSocket / SSE 路由（含连接池广播）时。不需要则跳过，不影响其它功能的使用。
 
 
-ErisPulse 路由管理器提供统一的 HTTP 和 WebSocket 路由管理，支持多适配器路由注册和生命周期管理。路由、请求与响应均通过 ErisPulse 自有抽象层表达（后端无关），边界层负责翻译到当前 web 栈（当前为 FastAPI + Uvicorn）。
+ErisPulse 路由管理器提供统一的 HTTP、WebSocket 和 SSE 路由管理，支持多适配器路由注册和生命周期管理。路由、请求、WebSocket/SSE 与响应均通过 ErisPulse 自有抽象层表达（后端无关），边界层负责翻译到当前 web 栈（当前为 FastAPI + Uvicorn）。
 
 ## 概述
 
 路由管理器的主要功能：
 
-- **装饰器路由**：支持 `@http` / `@get` / `@post` / `@put` / `@delete` / `@ws` 装饰器快捷注册
+- **装饰器路由**：支持 `@http` / `@get` / `@post` / `@put` / `@delete` / `@ws` / `@sse` 装饰器快捷注册
 - **自动注入**：路由处理器无需导入 FastAPI 类型，框架自动注入抽象对象
 - **响应抽象**：处理器返回 ErisPulse 自有响应类（JSON / 文本 / HTML / 重定向 / 文件 / 流），后端无关、统一翻译
 - **路由分组**：支持带前缀和版本号的 `RouteGroup`
@@ -26,19 +26,24 @@ ErisPulse 路由管理器提供统一的 HTTP 和 WebSocket 路由管理，支�
 
 ## 抽象类型
 
-ErisPulse 提供了服务端抽象类型，使模块无需直接依赖 FastAPI：
+ErisPulse 提供了服务端抽象类型，使模块无需直接依赖底层 web 框架：
 
 | 抽象类型 | 说明 |
 |---------|------|
-| `HttpRequest` | HTTP 请求封装，接口风格与 `fastapi.Request` 一致 |
-| `WebSocketConnection` | WebSocket 连接封装，额外提供生命周期钩子 |
-| `WebSocketDisconnect` | WebSocket 断开异常 |
+| `HttpRequest` | HTTP 请求封装（后端无关，`.raw` 为逃生舱） |
+| `WebSocketConnection` | 服务端 WebSocket 连接抽象（自有收发方法 / 载荷模型 / 生命周期钩子） |
+| `WebSocketDisconnect` | WebSocket 断开异常（自有异常体系，属性 `code` / `reason`） |
+| `WSMessage` | WebSocket 消息载荷模型（`TEXT` / `BINARY` / `CLOSE` / `ERROR`） |
+| `WebSocketCloseCode` | WebSocket 关闭码常量（`NORMAL` / `GOING_AWAY` / `POLICY_VIOLATION` / `INTERNAL_ERROR` 等） |
+| `ClientAddress` | 客户端地址（`host` / `port`） |
+| `ConnectionState` | 连接级状态存储（属性与字典访问） |
+| `SseEmitter` | SSE 事件发送器（后端无关，`request` 为 `HttpRequest \| None`） |
 | `JsonResponse` / `TextResponse` / `HtmlResponse` | JSON / 纯文本 / HTML 响应语义模型 |
 | `RedirectResponse` / `FileResponse` / `StreamResponse` | 重定向 / 文件 / 流式响应语义模型 |
 
 > `WebSocketConnection` 继承自 `WebSocketConnectionBase`，与客户端 WebSocket (`ClientWebSocket`) 共享相同的 send/receive/iter/close 接口。客户端和服务端 WebSocket 可以使用相同的业务逻辑代码。
 >
-> 请求与 WebSocket 对象通过 `.raw` 属性可访问底层原生对象；路由返回原生 `fastapi.Response` 也会原样透传。原生对象透传为**逃生舱**（非稳定契约），业务代码应优先使用自有抽象类型。
+> 请求、WebSocket 与 SSE 的公共契约全部为 ErisPulse 自有类型；底层原生对象仅通过 `.raw` 访问，或由处理器标注原生 `fastapi.WebSocket` / 返回原生 `fastapi.Response` 时透传。这些原生透传均为**逃生舱**（非稳定契约），业务代码应优先使用自有抽象类型。
 
 ### 响应模型（后端无关）
 
@@ -181,12 +186,22 @@ async def me():
 ### WebSocket 装饰器
 
 ```python
-from ErisPulse import WebSocketConnection, WebSocketDisconnect
+from ErisPulse import (
+    WebSocketConnection,
+    WebSocketDisconnect,
+    WebSocketCloseCode,
+    WSMessage,
+)
 
-# 基本 WebSocket（单参形态）
+# 基本 WebSocket（单参形态）：显式捕获自有断开异常
 @router.ws("ws")
-async def websocket_handler(ws):
-    async for msg in ws.iter_text():
+async def websocket_handler(ws: WebSocketConnection):
+    while True:
+        try:
+            msg = await ws.receive_text()
+        except WebSocketDisconnect as e:
+            print(f"断开: code={e.code}, reason={e.reason}")
+            break
         await ws.send_text(f"Echo: {msg}")
 
 # 带生命周期钩子的 WebSocket
@@ -203,6 +218,24 @@ async def chat(ws: WebSocketConnection):
     async for msg in ws.iter_text():
         await ws.send_text(f"Echo: {msg}")
 
+# 自有消息载荷模型：按类型分发文本 / 二进制 / 关闭事件
+@router.ws("/ws/room")
+async def room(ws: WebSocketConnection):
+    async for msg in ws.iter_messages():
+        if msg.type == WSMessage.TEXT:
+            await ws.send_text(msg.data)
+        elif msg.type == WSMessage.BINARY:
+            await ws.send_bytes(msg.data)
+    print(f"连接已关闭: code={ws.close_code}, reason={ws.close_reason}")
+
+# 主动关闭：关闭码使用自有常量
+@router.ws("/ws/guarded", auto_accept=False)
+async def guarded(ws: WebSocketConnection):
+    if ws.query_params.get("token") != "secret":
+        await ws.close(code=WebSocketCloseCode.POLICY_VIOLATION, reason="denied")
+        return
+    await ws.accept()
+
 # 带认证的 WebSocket（令牌从环境变量读取，勿在代码中硬编码）
 import os
 
@@ -218,7 +251,52 @@ async def secure_ws_handler(ws):
         await ws.send_text(f"Echo: {data}")
 ```
 
-> **注意**：WebSocket 处理器和认证处理器也支持自动注入。无需参数注解即可获得 `WebSocketConnection`；仅在逃生舱场景才标注原生 WebSocket 类型，推荐始终使用抽象类型。
+`WebSocketConnection` 的公共属性与状态：
+
+| 属性 / 方法 | 类型 | 说明 |
+|-------------|------|------|
+| `ws.url` / `ws.base_url` | `str` | 连接 URL / 基础 URL |
+| `ws.headers` | `HttpHeaders` | 请求头（只读、大小写不敏感） |
+| `ws.query_params` / `ws.path_params` / `ws.cookies` | `dict` | 查询参数 / 路径参数 / Cookie |
+| `ws.client` | `ClientAddress \| None` | 客户端地址（`host` / `port`） |
+| `ws.state` | `ConnectionState` | 连接级状态（属性与字典读写） |
+| `ws.closed` / `ws.close_code` / `ws.close_reason` | `bool` / `int \| None` / `str \| None` | 连接关闭状态与关闭原因 |
+| `receive_text` / `receive_bytes` / `receive_json` | `str` / `bytes` / `dict` | 语义接收；断开时抛出 `WebSocketDisconnect` |
+| `receive_message` / `iter_messages` | `WSMessage` | 自有载荷模型接收（`TEXT` / `BINARY` / `CLOSE` / `ERROR`） |
+| `send_text` / `send_bytes` / `send_json` | `None` | 语义发送 |
+| `close(code=1000, reason=None)` | `None` | 关闭连接，默认校验归属权限 |
+| `accept(subprotocol=None, headers=None)` | `None` | 接受连接 |
+| `ws.raw` | `object` | 底层原生对象（逃生舱，非稳定契约） |
+
+> **注意**：WebSocket 处理器和认证处理器也支持自动注入。无需参数注解即可获得 `WebSocketConnection`；仅在逃生舱场景才标注原生 WebSocket 类型（如 `fastapi.WebSocket`，非稳定契约），推荐始终使用抽象类型。
+
+### SSE（Server-Sent Events）
+
+```python
+from ErisPulse import HttpRequest, SseEmitter
+
+@router.sse("/events")
+async def event_stream(sse: SseEmitter):
+    await sse.send({"msg": "hello"}, event="update")
+    await sse.close()
+
+# 处理器第一参声明 request / HttpRequest 时注入 HttpRequest
+@router.sse("/logs")
+async def log_stream(request: HttpRequest, sse: SseEmitter):
+    token = request.query_params.get("token")
+    # sse.request 与会话请求同为 HttpRequest 抽象
+    client_token = sse.request.query_params.get("token")
+    await sse.send(f"token={token == client_token}", event="log")
+```
+
+`SseEmitter` 公共面只使用自有类型（`request` 为 `HttpRequest | None`）：
+
+| 方法 / 属性 | 说明 |
+|-------------|------|
+| `sse.send(data, event=None, id=None, retry=None)` | 发送 SSE 事件；非 `str` 的 `data` 自动 JSON 序列化 |
+| `sse.close(force=False)` | 关闭 SSE 连接（默认校验归属权限，可多次调用） |
+| `sse.closed` | 连接是否已关闭 |
+| `sse.request` | 客户端请求抽象（`HttpRequest \| None`，可读取查询参数、请求头等） |
 
 ### 连接自动登记（连接池，2.10+）
 
@@ -544,7 +622,7 @@ async def on_server_stop(event):
 | `await request.is_disconnected()` | 客户端是否已断连（SSE / 长任务轮询退出用） |
 | `request.raw` | 底层 Starlette 请求对象（逃生舱，见下节兼容性说明） |
 
-## 逃生舱：router.app 与原生响应
+## 逃生舱：router.app 与原生对象
 
 `router.app` 直接暴露底层 FastAPI 应用实例（惰性创建，首次访问加载 web
 栈并注册核心路由），覆盖装饰器表达不了的场景——挂载子应用、全局中间件、
@@ -558,22 +636,24 @@ app.mount("/static", ...)  # 依赖当前 FastAPI/Starlette 原生能力
 ```
 
 > [!WARNING]
-> **兼容性边界**：`router.app` 与处理器直接返回原生 `fastapi.Response` 都是逃生舱而非稳定契约——拿到的是当前 web
-> 栈（FastAPI/Starlette）的实例/响应。框架日后若迁移底层 web 实现，依赖
-> `app` 内部结构（中间件顺序、Starlette 特定 API）或原生响应构造的代码会遇到**破坏性
-> 变更**。优先使用 `@router.http` / `HttpRequest` 与自有响应类（`JsonResponse` / `TextResponse` 等）抽象层，把
-> `.app` 与原生响应的使用收敛在模块的独立适配层里——迁移时只需改一处。
+> **兼容性边界**：`router.app`、`.raw` 属性（`request.raw` / `ws.raw` / `sse.request.raw`）、
+> 处理器标注原生 WebSocket 类型（`fastapi.WebSocket`）以及直接返回原生 `fastapi.Response`
+> 都是逃生舱而非稳定契约——拿到的是当前 web 栈（FastAPI/Starlette）的实例/响应。
+> 框架日后若迁移底层 web 实现，依赖 `app` 内部结构（中间件顺序、Starlette 特定 API）
+> 或原生类型构造的代码会遇到**破坏性变更**。优先使用 `@router.http` / `HttpRequest` /
+> `WebSocketConnection` / `SseEmitter` 与自有响应类（`JsonResponse` / `TextResponse` 等）
+> 抽象层，把原生调用的使用收敛在模块的独立适配层里——迁移时只需改一处。
 
 ## 最佳实践
 
-1. **优先使用抽象类型**：使用 `HttpRequest` / `WebSocketConnection` 与自有响应类（`JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`），避免硬依赖底层框架
+1. **优先使用抽象类型**：使用 `HttpRequest` / `WebSocketConnection` / `SseEmitter` / `WSMessage` / `WebSocketCloseCode` 与自有响应类（`JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`），避免硬依赖底层框架
 2. **利用自动注入**：处理器第一个参数命名为 `request` 或 `req`，无需任何类型注解即可获得 `HttpRequest`
 3. **单参形态优先**：模块加载上下文中优先单参形态（自动归属命名空间）；跨模块/工具代码注册时显式传模块名
 4. **使用路由分组**：对同一模块的多个路由使用 `group()` 组织
 5. **安全性考虑**：为敏感操作实现认证机制和安全头
 6. **合理限流**：对高频接口设置速率限制
-7. **使用生命周期钩子**：通过 `@ws.on_disconnect` / `@ws.on_error` 处理 WebSocket 异常，避免手动 try/catch
-8. **逃生舱收敛使用**：`router.app` / `request.raw` / 原生响应透传仅在抽象层表达不了时使用，并把依赖收敛到单点，降低框架底层迁移时的适配面
+7. **使用生命周期钩子与自有异常**：通过 `@ws.on_disconnect` / `@ws.on_error` 处理 WebSocket 生命周期，收发断开统一捕获 `WebSocketDisconnect`
+8. **逃生舱收敛使用**：`router.app` / `.raw` / 原生类型标注 / 原生响应透传仅在抽象层表达不了时使用，并把依赖收敛到单点，降低框架底层迁移时的适配面
 
 ## 相关文档
 
