@@ -65,6 +65,7 @@ from .Core import (
 from .Core import (
     Client,
     ClientAddress,
+    ClientSseStream,
     ClientWebSocket,
     ConnectionState,
     Depends,
@@ -77,6 +78,8 @@ from .Core import (
     JsonResponse,
     RedirectResponse,
     SseEmitter,
+    SseEvent,
+    SseParser,
     StreamResponse,
     TextResponse,
     WSMessage,
@@ -114,6 +117,7 @@ from .Core.Bases import (
     BaseConverter,
     BaseHttpClient,
     BaseHttpResponse,
+    BaseSseStream,
 )
 
 # ==================== 错误族 ====================
@@ -144,6 +148,7 @@ from .Core import (
     StorageUnreachableError,
     StrictModeError,
     WebSocketError,
+    WebSocketHandshakeError,
 )
 
 # ==================== ORM / 存储 ====================
@@ -325,6 +330,7 @@ __all__ = [
     "shadow_manager",
     # 路由 / 连接 / 客户端类型
     "Client",
+    "ClientSseStream",
     "ClientWebSocket",
     "Depends",
     "HttpClient",
@@ -332,6 +338,8 @@ __all__ = [
     "HttpRequest",
     "HttpHeaders",
     "SseEmitter",
+    "SseEvent",
+    "SseParser",
     "WSMessage",
     "ClientAddress",
     "ConnectionState",
@@ -355,6 +363,7 @@ __all__ = [
     "BaseConverter",
     "BaseHttpClient",
     "BaseHttpResponse",
+    "BaseSseStream",
     "BaseModule",
     "BatchContext",
     "ModuleMeta",
@@ -398,6 +407,7 @@ __all__ = [
     "StorageUnreachableError",
     "StrictModeError",
     "WebSocketError",
+    "WebSocketHandshakeError",
     # ORM / 存储
     "AlterTableBuilder",
     "AsyncBridge",

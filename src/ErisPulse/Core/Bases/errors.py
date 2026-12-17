@@ -5,9 +5,9 @@ ErisPulse 异常体系
 底层实现（如 aiohttp）的异常会在内部捕获并转换为对应的 ErisPulse 异常。
 
 {!--< tips >!--}
-1. 使用 ClientError 统一捕获所有 HTTP/WS 客户端请求异常
-2. WebSocket 断开使用 WebSocketDisconnect，服务端和客户端通用
-3. 底层库异常（aiohttp.ClientError 等）不会泄露到业务代码
+1. 使用 ClientError 统一捕获所有 HTTP/WS/SSE 客户端请求异常
+2. WebSocket 断开使用 WebSocketDisconnect，握手失败使用 WebSocketHandshakeError
+3. 底层请求库异常不会泄露到业务代码
 {!--< /tips >!--}
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ class ClientError(ErisPulseError):
     """
     客户端异常基类
 
-    所有 HTTP/WS 客户端请求相关的异常基类。
+    所有 HTTP/WS/SSE 客户端请求相关的异常基类。
     可用于统一捕获所有客户端错误。
 
     :attribute url: 请求 URL（构建异常时提供则非空）
@@ -109,11 +109,11 @@ class HTTPStatusError(ClientError):
         super().__init__(f"HTTP {status}: {message}" if message else f"HTTP {status}")
 
 
-class WebSocketError(ErisPulseError):
+class WebSocketError(ClientError):
     """
     WebSocket 异常基类
 
-    WebSocket 连接、通信相关的异常。
+    WebSocket 连接、通信相关的异常，属于 ClientError 家族。
     """
 
 
@@ -336,6 +336,47 @@ class WebSocketDisconnect(WebSocketError):
         self.reason = reason or ""
         super().__init__(f"code={self.code}, reason={self.reason}")
 
+    @property
+    def close_code(self) -> int:
+        """
+        关闭码
+
+        :return: int 关闭码
+        """
+        return self.code
+
+
+class WebSocketHandshakeError(WebSocketError):
+    """
+    WebSocket 握手失败异常
+
+    握手阶段服务端返回非 101 响应或协议升级失败时抛出。
+
+    :attribute status: HTTP 状态码（服务端返回握手响应时提供）
+    :attribute url: 握手目标 URL
+
+    :example:
+    >>> from ErisPulse.Core.Bases.errors import WebSocketHandshakeError
+    >>> try:
+    ...     ws = await sdk.client.ws_connect("wss://example.com/ws")
+    ... except WebSocketHandshakeError as e:
+    ...     print(f"握手失败: HTTP {e.status}")
+    """
+
+    def __init__(
+        self,
+        message: str = "",
+        *,
+        status: int | None = None,
+        url: str | None = None,
+    ):
+        self.status = status
+        super().__init__(
+            message or (f"WebSocket handshake failed (HTTP {status})" if status else "WebSocket handshake failed"),
+            url=url,
+            method="GET",
+        )
+
 
 class InteractionCancelled(InteractionError):
     """
@@ -456,4 +497,5 @@ __all__ = [
     "StrictModeError",
     "WebSocketDisconnect",
     "WebSocketError",
+    "WebSocketHandshakeError",
 ]

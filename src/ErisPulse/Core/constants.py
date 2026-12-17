@@ -1817,6 +1817,10 @@ STORAGE_LEGACY_ENTRY_POINT_GROUP: Final[str] = "erispulse.storage.backends"
 # WebSocket 正常关闭码（RFC 6455）。
 WS_CLOSE_NORMAL: Final[int] = 1000
 
+# WebSocket 异常断开关闭码（RFC 6455，无关闭帧时使用）。
+# 使用位置: Core/client.py ClientWebSocket 收发异常映射
+WS_CLOSE_ABNORMAL: Final[int] = 1006
+
 # PyPI JSON API URL 模板。
 # 使用位置: CLI/utils/package_manager.py（单包查询与 SDK 自更新检查）。
 PYPI_PACKAGE_JSON_URL_TEMPLATE: Final[str] = "https://pypi.org/pypi/{package}/json"
@@ -1885,6 +1889,7 @@ __all__ = [
     "STORAGE_POOL_FAIL_COOLDOWN_SECS",
     "TRANSCRIPT_TABLE",
     "WS_CLOSE_NORMAL",
+    "WS_CLOSE_ABNORMAL",
     "SDK_HARD_RESTART_SETTLE_DELAY_SECS",
     "ADAPTER_START_TASK_JOIN_TIMEOUT_SECS",
     "STORAGE_CLOSE_OTHER_LOOP_TIMEOUT_SECS",

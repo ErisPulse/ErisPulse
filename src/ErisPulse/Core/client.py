@@ -1,15 +1,16 @@
 """
-ErisPulse HTTP/WS 客户端
+ErisPulse HTTP/WS/SSE 客户端
 
-基于 aiohttp 的统一 HTTP 和 WebSocket 客户端实现，提供完整的请求/响应/WS 抽象。
-模块和适配器应优先使用此客户端发送 HTTP 请求和建立 WS 连接，而非自行导入 aiohttp。
+基于 aiohttp 的统一 HTTP、WebSocket 与 SSE 客户端实现，提供完整的
+请求/响应/WS/SSE 抽象。模块和适配器应优先使用此客户端发送 HTTP 请求、
+建立 WS/SSE 连接，而非自行导入 aiohttp。
 
 底层 aiohttp 异常会在内部捕获并转换为 ErisPulse 异常体系，
 确保业务代码不依赖任何特定 HTTP 库。
 
 {!--< tips >!--}
 1. 使用 sdk.client 获取全局客户端单例
-2. 支持 get / post / put / delete / patch / request / ws_connect 等方法
+2. 支持 get / post / put / delete / patch / request / ws_connect / sse 等方法
 3. aiohttp 异常自动转换为 ErisPulse 异常 (ClientError 体系)
 4. 自动记录请求日志和统计信息
 {!--< /tips >!--}
@@ -21,6 +22,8 @@ import asyncio
 import json
 import time
 from collections import deque
+from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager
 from typing import Any
 
 from .Bases.client import BaseClient, BaseClientWebSocket, BaseHttpResponse
@@ -28,10 +31,13 @@ from .Bases.errors import (
     ClientConnectionError,
     ClientError,
     ClientTimeoutError,
+    HTTPStatusError,
     WebSocketDisconnect,
     WebSocketError,
+    WebSocketHandshakeError,
 )
 from .Bases.http import HttpHeaders
+from .Bases.sse import BaseSseStream, SseEvent, SseParser
 from .Bases.websocket import WSMessage
 from .constants import (
     CLIENT_LATENCY_SAMPLES_MAX,
@@ -45,6 +51,7 @@ from .constants import (
     EVENT_CLIENT_REQUEST_FAILED,
     EVENT_CLIENT_REQUEST_SUCCESS,
     EVENT_CLIENT_WS_CONNECT,
+    WS_CLOSE_ABNORMAL,
     WS_CLOSE_NORMAL,
 )
 from .i18n import i18n
@@ -157,7 +164,7 @@ class HttpResponse(BaseHttpResponse):
         """
         底层框架原生 Response 对象（逃生舱，非稳定契约）
 
-        :return: object 原生响应实例 (当前为 aiohttp.ClientResponse)
+        :return: object 原生响应实例
         """
         return self._response
 
@@ -226,15 +233,16 @@ class HttpResponse(BaseHttpResponse):
 
 class ClientWebSocket(BaseClientWebSocket):
     """
-    客户端 WebSocket 连接 (基于 aiohttp)
+    客户端 WebSocket 连接
 
-    封装 aiohttp.ClientWebSocketResponse，提供统一的 WebSocket 客户端接口。
+    提供统一的 WebSocket 客户端接口。公共属性与消息模型均为 ErisPulse
+    自有类型，连接、握手与断开异常统一映射到 ClientError 家族。
     通过 sdk.client.ws_connect() 获取实例。
 
     {!--< tips >!--}
     1. 使用 iter_text/iter_bytes/iter_json 自动过滤消息类型
     2. 使用 receive/iter_messages 处理原始消息类型 (如 CLOSE/ERROR)
-    3. 通过 .raw 属性可访问底层 aiohttp.ClientWebSocketResponse
+    3. 通过 .raw 属性可访问底层原生对象（逃生舱，非稳定契约）
     {!--< /tips >!--}
 
     :example:
@@ -243,14 +251,24 @@ class ClientWebSocket(BaseClientWebSocket):
     ...     await ws.send_text(f"Echo: {text}")
     """
 
-    __slots__ = ("_recv_lock",)
+    __slots__ = ("_close_code", "_close_reason", "_recv_lock")
 
-    def __init__(self, ws: Any) -> None:
+    def __init__(
+        self,
+        ws: Any,
+        *,
+        url: str | None = None,
+        headers: Mapping[str, str] | HttpHeaders | None = None,
+    ) -> None:
         """
-        :param ws: [Any] 底层 aiohttp WS 对象
+        :param ws: [Any] 底层框架 WebSocket 对象
+        :param url: str | None 握手请求 URL
+        :param headers: Mapping[str, str] | HttpHeaders | None 握手请求头快照
         """
-        super().__init__(ws)
+        super().__init__(ws, url=url, headers=headers)
         self._recv_lock = asyncio.Lock()
+        self._close_code: int | None = None
+        self._close_reason: str = ""
 
     @property
     def closed(self) -> bool:
@@ -259,7 +277,45 @@ class ClientWebSocket(BaseClientWebSocket):
 
         :return: bool 是否已关闭
         """
-        return self._ws.closed
+        return bool(getattr(self._ws, "closed", False)) or self._closed
+
+    @property
+    def close_code(self) -> int | None:
+        """
+        连接关闭码
+
+        :return: int | None 关闭码（未知或未关闭时为 None）
+        """
+        if self._close_code is not None:
+            return self._close_code
+        code = getattr(self._ws, "close_code", None)
+        return code if isinstance(code, int) else None
+
+    def _translate_ws_error(self, exc: Exception) -> ClientError:
+        """
+        {!--< internal-use >!--}
+        将底层 WebSocket 传输异常转换为 ErisPulse ClientError 家族
+        """
+        if isinstance(exc, ClientError):
+            return exc
+        import aiohttp
+
+        if isinstance(exc, (asyncio.TimeoutError, TimeoutError)):
+            return ClientTimeoutError(str(exc))
+        if isinstance(exc, aiohttp.WSServerHandshakeError):
+            return WebSocketHandshakeError(
+                str(exc),
+                status=getattr(exc, "status", None),
+                url=self.url or None,
+            )
+        if isinstance(exc, (aiohttp.ClientConnectionError, ConnectionError, OSError)):
+            return WebSocketDisconnect(
+                code=self.close_code or WS_CLOSE_ABNORMAL,
+                reason=str(exc),
+            )
+        if isinstance(exc, aiohttp.ClientError):
+            return ClientError(str(exc))
+        return ClientError(str(exc))
 
     # ---- Send ----
 
@@ -270,10 +326,14 @@ class ClientWebSocket(BaseClientWebSocket):
         :param data: str 文本内容
         :return: [None] 无返回值
         :raises WebSocketError: 连接已关闭
+        :raises WebSocketDisconnect: 发送过程中连接断开
         """
-        if self._ws.closed:
+        if self.closed:
             raise WebSocketError(i18n.t("core.client.ws_closed"))
-        await self._ws.send_str(data)
+        try:
+            await self._ws.send_str(data)
+        except Exception as e:
+            raise self._translate_ws_error(e) from e
 
     async def send_bytes(self, data: bytes) -> None:
         """
@@ -282,10 +342,14 @@ class ClientWebSocket(BaseClientWebSocket):
         :param data: bytes 二进制内容
         :return: [None] 无返回值
         :raises WebSocketError: 连接已关闭
+        :raises WebSocketDisconnect: 发送过程中连接断开
         """
-        if self._ws.closed:
+        if self.closed:
             raise WebSocketError(i18n.t("core.client.ws_closed"))
-        await self._ws.send_bytes(data)
+        try:
+            await self._ws.send_bytes(data)
+        except Exception as e:
+            raise self._translate_ws_error(e) from e
 
     async def send_json(self, data: Any, mode: str = "text") -> None:
         """
@@ -295,23 +359,27 @@ class ClientWebSocket(BaseClientWebSocket):
         :param mode: str 发送模式 ("text" 或 "binary") (默认: "text")
         :return: [None] 无返回值
         :raises WebSocketError: 连接已关闭
+        :raises WebSocketDisconnect: 发送过程中连接断开
         """
-        if self._ws.closed:
+        if self.closed:
             raise WebSocketError(i18n.t("core.client.ws_closed"))
-        if mode == "binary":
-            payload = json.dumps(data).encode("utf-8")
-            await self._ws.send_bytes(payload)
-        else:
-            await self._ws.send_json(data)
+        try:
+            if mode == "binary":
+                payload = json.dumps(data).encode("utf-8")
+                await self._ws.send_bytes(payload)
+            else:
+                await self._ws.send_json(data)
+        except Exception as e:
+            raise self._translate_ws_error(e) from e
 
     # ---- Receive ----
 
     def _convert_ws_msg(self, msg: Any) -> WSMessage:
         """
-        转换 aiohttp WSMessage 为 ErisPulse WSMessage
+        转换底层 WS 消息为 ErisPulse WSMessage
 
         {!--< internal-use >!--}
-        :param msg: [Any] aiohttp WSMessage
+        :param msg: [Any] 底层 WS 消息
         :return: [WSMessage] 统一消息对象
         {!--< /internal-use >!--}
         """
@@ -320,22 +388,36 @@ class ClientWebSocket(BaseClientWebSocket):
         if msg.type == aiohttp.WSMsgType.TEXT:
             return WSMessage(WSMessage.TEXT, msg.data)
         if msg.type == aiohttp.WSMsgType.BINARY:
-            return WSMessage(WSMessage.BINARY, msg.data)
+            return WSMessage(WSMessage.BYTES, msg.data)
         if msg.type in (
             aiohttp.WSMsgType.CLOSE,
             aiohttp.WSMsgType.CLOSING,
             aiohttp.WSMsgType.CLOSED,
         ):
-            return WSMessage(WSMessage.CLOSE, msg.data)
+            code = msg.data if isinstance(msg.data, int) else getattr(self._ws, "close_code", None)
+            if not isinstance(code, int):
+                code = None
+            reason = getattr(msg, "extra", None)
+            if not isinstance(reason, str):
+                reason = self._close_reason
+            self._close_code = code
+            self._close_reason = reason
+            return WSMessage(WSMessage.CLOSE, None, code, reason)
         if msg.type == aiohttp.WSMsgType.ERROR:
-            return WSMessage(WSMessage.ERROR, str(self._ws.exception()))
-        return WSMessage("unknown", msg.data)
+            exc = self._ws.exception()
+            detail = str(exc) if exc is not None else str(getattr(msg, "data", ""))
+            return WSMessage(WSMessage.ERROR, detail)
+        return WSMessage(
+            WSMessage.ERROR,
+            i18n.t("core.client.ws_unexpected_type", type=msg.type),
+        )
 
     def _note_closed(self) -> None:
         """
         {!--< internal-use >!--}
-        远端断开感知：aiohttp 被动关闭不会经 close()，在接收路径同步注销登记
+        远端断开感知：被动关闭不经 close()，在接收路径同步注销登记
         """
+        self._closed = True
         if self._conn_id:
             from .connections import connections
 
@@ -345,14 +427,22 @@ class ClientWebSocket(BaseClientWebSocket):
         """
         接收原始消息
 
-        :return: WSMessage 消息对象
+        :return: WSMessage 消息对象（type / data / close_code / reason）
         """
-        async with self._recv_lock:
-            msg = await self._ws.receive()
-        converted = self._convert_ws_msg(msg)
-        if converted.type == WSMessage.CLOSE:
-            self._note_closed()
-        return converted
+        import aiohttp
+
+        while True:
+            try:
+                async with self._recv_lock:
+                    msg = await self._ws.receive()
+            except Exception as e:
+                raise self._translate_ws_error(e) from e
+            if msg.type in (aiohttp.WSMsgType.PING, aiohttp.WSMsgType.PONG):
+                continue
+            converted = self._convert_ws_msg(msg)
+            if converted.type == WSMessage.CLOSE:
+                self._note_closed()
+            return converted
 
     async def receive_text(self) -> str:
         """
@@ -362,22 +452,16 @@ class ClientWebSocket(BaseClientWebSocket):
         :raises WebSocketDisconnect: 连接断开时
         :raises WebSocketError: 收到非文本消息时
         """
-        import aiohttp
-
-        async with self._recv_lock:
-            msg = await self._ws.receive()
-        if msg.type == aiohttp.WSMsgType.TEXT:
+        msg = await self.receive()
+        if msg.type == WSMessage.TEXT:
             return msg.data
-        if msg.type in (
-            aiohttp.WSMsgType.CLOSE,
-            aiohttp.WSMsgType.CLOSING,
-            aiohttp.WSMsgType.CLOSED,
-        ):
-            self._note_closed()
-            code = msg.data if isinstance(msg.data, int) else WS_CLOSE_NORMAL
-            raise WebSocketDisconnect(code=code)
-        if msg.type == aiohttp.WSMsgType.ERROR:
-            raise WebSocketError(str(self._ws.exception()))
+        if msg.type == WSMessage.CLOSE:
+            raise WebSocketDisconnect(
+                code=msg.close_code if msg.close_code is not None else WS_CLOSE_NORMAL,
+                reason=msg.reason or "",
+            )
+        if msg.type == WSMessage.ERROR:
+            raise WebSocketError(str(msg.data))
         raise WebSocketError(i18n.t("core.client.ws_unexpected_type", type=msg.type))
 
     async def receive_bytes(self) -> bytes:
@@ -388,22 +472,16 @@ class ClientWebSocket(BaseClientWebSocket):
         :raises WebSocketDisconnect: 连接断开时
         :raises WebSocketError: 收到非二进制消息时
         """
-        import aiohttp
-
-        async with self._recv_lock:
-            msg = await self._ws.receive()
-        if msg.type == aiohttp.WSMsgType.BINARY:
+        msg = await self.receive()
+        if msg.type == WSMessage.BYTES:
             return msg.data
-        if msg.type in (
-            aiohttp.WSMsgType.CLOSE,
-            aiohttp.WSMsgType.CLOSING,
-            aiohttp.WSMsgType.CLOSED,
-        ):
-            self._note_closed()
-            code = msg.data if isinstance(msg.data, int) else WS_CLOSE_NORMAL
-            raise WebSocketDisconnect(code=code)
-        if msg.type == aiohttp.WSMsgType.ERROR:
-            raise WebSocketError(str(self._ws.exception()))
+        if msg.type == WSMessage.CLOSE:
+            raise WebSocketDisconnect(
+                code=msg.close_code if msg.close_code is not None else WS_CLOSE_NORMAL,
+                reason=msg.reason or "",
+            )
+        if msg.type == WSMessage.ERROR:
+            raise WebSocketError(str(msg.data))
         raise WebSocketError(i18n.t("core.client.ws_unexpected_type", type=msg.type))
 
     async def receive_json(self, mode: str = "text") -> Any:
@@ -429,26 +507,210 @@ class ClientWebSocket(BaseClientWebSocket):
         :param code: int 关闭码 (默认: 1000)
         :param reason: str | None 关闭原因 (可选)
         """
-        await self._ws.close(code=code, message=reason)
+        try:
+            message = (reason or "").encode("utf-8")
+            await self._ws.close(code=code, message=message)
+        except Exception as e:
+            raise self._translate_ws_error(e) from e
         self._closed = True
+        self._close_code = code
+        self._close_reason = reason or ""
         if self._conn_id:
             from .connections import connections
 
             connections.unregister(self)
 
 
+class _AiohttpSseTransport:
+    """
+    {!--< internal-use >!--}
+    将底层流式 HTTP 响应适配为 SSE 传输面（状态 / 头 / 字节块迭代）
+    """
+
+    __slots__ = ("_headers", "_response")
+
+    def __init__(self, response: Any) -> None:
+        self._response = response
+        self._headers: HttpHeaders | None = None
+
+    @property
+    def status(self) -> int:
+        """
+        HTTP 状态码
+
+        :return: int 状态码
+        """
+        return int(self._response.status)
+
+    @property
+    def reason(self) -> str | None:
+        """
+        状态描述
+
+        :return: str | None 原因短语
+        """
+        reason = self._response.reason
+        return str(reason) if reason is not None else None
+
+    @property
+    def headers(self) -> HttpHeaders:
+        """
+        响应头（自有只读映射）
+
+        :return: HttpHeaders 响应头
+        """
+        if self._headers is None:
+            self._headers = HttpHeaders(self._response.headers)
+        return self._headers
+
+    async def iter_bytes(self) -> AsyncIterator[bytes]:
+        """
+        按到达顺序迭代响应体字节块
+
+        :return: AsyncIterator[bytes] 字节块迭代器
+        """
+        async for chunk in self._response.content.iter_any():
+            yield chunk
+
+
+class ClientSseStream(BaseSseStream):
+    """
+    SSE 客户端事件流
+
+    同时是异步上下文管理器与异步迭代器，按顺序产出 :class:`SseEvent`。
+    通过 sdk.client.sse() 获取实例；退出 ``async with`` 或调用 ``aclose()``
+    会关闭底层连接，取消迭代同样触发连接清理。
+
+    :example:
+    >>> async with sdk.client.sse("https://example.com/events") as stream:
+    ...     async for event in stream:
+    ...         print(event.event, event.data)
+    """
+
+    __slots__ = ("_closed", "_event_iter", "_last_event_id", "_parser", "_url")
+
+    def __init__(
+        self,
+        url: str,
+        event_iter: AsyncIterator[SseEvent],
+        *,
+        last_event_id: str | None = None,
+        parser: SseParser | None = None,
+    ) -> None:
+        """
+        :param url: str SSE 端点 URL
+        :param event_iter: AsyncIterator[SseEvent] 事件异步迭代器
+        :param last_event_id: str | None 初始事件 ID（断线重连位置）
+        :param parser: SseParser | None 流使用的增量解析器（用于跟踪事件 ID）
+        """
+        self._url = str(url)
+        self._event_iter = event_iter
+        self._closed = False
+        self._last_event_id = last_event_id
+        self._parser = parser
+
+    @property
+    def url(self) -> str:
+        """
+        流端点 URL
+
+        :return: str URL 字符串
+        """
+        return self._url
+
+    @property
+    def closed(self) -> bool:
+        """
+        流是否已关闭
+
+        :return: bool 是否已关闭
+        """
+        return self._closed
+
+    @property
+    def last_event_id(self) -> str | None:
+        """
+        已接收事件的最近有效事件 ID
+
+        :return: str | None 事件 ID
+        """
+        if self._parser is not None and self._parser.last_event_id is not None:
+            return self._parser.last_event_id
+        return self._last_event_id
+
+    def __aiter__(self) -> ClientSseStream:
+        """
+        返回异步迭代器（自身）
+
+        :return: ClientSseStream 流对象
+        """
+        return self
+
+    async def __anext__(self) -> SseEvent:
+        """
+        读取下一个 SSE 事件
+
+        :return: SseEvent 事件对象
+        :raises StopAsyncIteration: 流结束
+        """
+        if self._closed:
+            raise StopAsyncIteration
+        try:
+            event = await self._event_iter.__anext__()
+        except StopAsyncIteration:
+            await self.aclose()
+            raise
+        except asyncio.CancelledError:
+            await self.aclose()
+            raise
+        except Exception:
+            await self.aclose()
+            raise
+        if event.id is not None:
+            self._last_event_id = event.id
+        return event
+
+    async def aclose(self) -> None:
+        """
+        关闭流并释放底层连接（幂等）
+        """
+        if self._closed:
+            return
+        self._closed = True
+        aclose = getattr(self._event_iter, "aclose", None)
+        if aclose is not None:
+            await aclose()
+
+    async def __aenter__(self) -> ClientSseStream:
+        """
+        异步上下文入口
+
+        :return: ClientSseStream 流对象
+        """
+        return self
+
+    async def __aexit__(self, *args: Any) -> None:
+        """
+        异步上下文出口：关闭流
+
+        :param args: Any 上下文异常信息（不使用）
+        :return: None 无返回值
+        """
+        await self.aclose()
+
+
 class Client(BaseClient):
     """
-    HTTP/WS 客户端 (基于 aiohttp)
+    HTTP/WS/SSE 客户端
 
-    提供统一的异步 HTTP 请求和 WebSocket 连接接口。
-    自动管理连接池和会话生命周期，底层 aiohttp 异常自动转换为 ErisPulse 异常。
+    提供统一的异步 HTTP 请求、WebSocket 连接与 SSE 事件流接口。
+    自动管理连接池和会话生命周期，底层异常自动转换为 ErisPulse 异常。
 
     {!--< tips >!--}
     1. 通过 sdk.client 获取全局单例，也可自行实例化
     2. 使用 get/post/put/delete/patch 快捷方法或通用 request 方法
-    3. 使用 ws_connect 建立 WebSocket 连接
-    4. 支持 ErisPulse 异常体系，业务代码不依赖 aiohttp
+    3. 使用 ws_connect 建立 WebSocket 连接、sse 建立 SSE 事件流
+    4. 支持 ErisPulse 异常体系，业务代码不依赖底层请求库
     5. 所有请求自动通过 lifecycle 发送事件，可用于监控
     {!--< /tips >!--}
 
@@ -458,6 +720,10 @@ class Client(BaseClient):
     >>>
     >>> ws = await sdk.client.ws_connect("wss://example.com/ws")
     >>> await ws.send_text("Hello")
+    >>>
+    >>> async with sdk.client.sse("https://example.com/events") as stream:
+    ...     async for event in stream:
+    ...         print(event.data)
     """
 
     @staticmethod
@@ -604,7 +870,7 @@ class Client(BaseClient):
 
         :param data: Any 表单数据 (dict 时合并进 FormData)
         :param files: dict[str, Any] 文件字段
-        :return: aiohttp.FormData multipart 表单对象
+        :return: 构建完成的 multipart/form-data 请求体对象
 
         :raises ValueError: data 为非 dict 类型且不为 None
         """
@@ -860,7 +1126,7 @@ class Client(BaseClient):
         *,
         headers: dict[str, str] | None = None,
         heartbeat: float | None = DEFAULT_WS_CLIENT_HEARTBEAT_SECS,
-        timeout: float = DEFAULT_WS_CLIENT_CONNECT_TIMEOUT_SECS,
+        timeout: float | None = None,
         track: bool = True,
         owner: str | None = None,
         **kwargs,
@@ -871,7 +1137,7 @@ class Client(BaseClient):
         :param url: str WebSocket 服务器 URL
         :param headers: dict[str, str] | None 额外请求头 (可选)
         :param heartbeat: float | None 心跳间隔秒数 (可选)
-        :param timeout: float 连接超时秒数 (默认: DEFAULT_WS_CLIENT_CONNECT_TIMEOUT_SECS)
+        :param timeout: float | None 连接超时秒数 (默认: DEFAULT_WS_CLIENT_CONNECT_TIMEOUT_SECS)
         :param track: bool 是否将连接自动登记进连接池（默认 True）
         :param owner: str | None 连接归属者（默认取当前 owner 上下文；
                       上下文不可用时建议显式传模块名，卸载时框架按其统一关闭）
@@ -879,6 +1145,8 @@ class Client(BaseClient):
         :return: ClientWebSocket WebSocket 连接对象
 
         :raises ClientConnectionError: 连接失败
+        :raises ClientTimeoutError: 握手超时
+        :raises WebSocketHandshakeError: 握手被拒绝
         :raises ClientError: 其他客户端错误
 
         :example:
@@ -891,7 +1159,9 @@ class Client(BaseClient):
 
         try:
             session = await self._get_ws_session()
-            ws_timeout = aiohttp.ClientWSTimeout(ws_close=timeout)  # pyright: ignore[reportCallIssue]
+            ws_timeout = aiohttp.ClientWSTimeout(
+                ws_close=timeout if timeout is not None else DEFAULT_WS_CLIENT_CONNECT_TIMEOUT_SECS  # pyright: ignore[reportCallIssue]
+            )
             ws = await session.ws_connect(
                 url,
                 headers=headers,
@@ -899,31 +1169,208 @@ class Client(BaseClient):
                 timeout=ws_timeout,
                 **kwargs,
             )
-
-            await lifecycle.emit(
-                EVENT_CLIENT_WS_CONNECT,
-                {
-                    "url": str(url),
-                },
-            )
-
-            conn = ClientWebSocket(ws)
-            if track:
-                from .connections import connections
-
-                connections.register(conn, kind="client", owner=owner or None, meta={"url": str(url)})
-
-            logger.debug(i18n.t("core.client.ws_connect", url=url))
-            return conn
-
         except ClientError:
             raise
+        except aiohttp.WSServerHandshakeError as e:
+            raise WebSocketHandshakeError(
+                str(e),
+                status=getattr(e, "status", None),
+                url=str(url),
+            ) from e
+        except asyncio.TimeoutError as e:
+            err = ClientTimeoutError(str(e))
+            err.url = str(url)
+            err.method = "GET"
+            raise err from e
+        except TimeoutError as e:
+            err = ClientTimeoutError(str(e))
+            err.url = str(url)
+            err.method = "GET"
+            raise err from e
+        except aiohttp.ClientConnectionError as e:
+            err = ClientConnectionError(str(e))
+            err.url = str(url)
+            err.method = "GET"
+            raise err from e
+        except aiohttp.ClientError as e:
+            err = self._convert_aiohttp_exception(e)
+            err.url = str(url)
+            err.method = "GET"
+            raise err from e
         except Exception as e:
-            if isinstance(e, aiohttp.ClientError):
-                err = self._convert_aiohttp_exception(e)
-                err.url = str(url)
-                raise err from e
             raise ClientError(str(e), url=str(url)) from e
+
+        await lifecycle.emit(
+            EVENT_CLIENT_WS_CONNECT,
+            {
+                "url": str(url),
+            },
+        )
+
+        conn = ClientWebSocket(ws, url=str(url), headers=HttpHeaders(headers or {}))
+        if track:
+            from .connections import connections
+
+            connections.register(conn, kind="client", owner=owner or None, meta={"url": str(url)})
+
+        logger.debug(i18n.t("core.client.ws_connect", url=url))
+        return conn
+
+    # ---- SSE 客户端 ----
+
+    @asynccontextmanager
+    async def _open_sse_transport(
+        self,
+        url: str,
+        *,
+        params: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: float | None = None,
+        **kwargs: Any,
+    ) -> AsyncIterator[Any]:
+        """
+        {!--< internal-use >!--}
+        建立 SSE 流式 HTTP 传输并产出适配后的传输对象
+        """
+        import aiohttp
+
+        session = await self._get_http_session()
+        request_timeout = None
+        if timeout is not None:
+            request_timeout = aiohttp.ClientTimeout(
+                total=timeout,
+                connect=self._connect_timeout,
+            )
+        async with session.get(
+            url,
+            params=params,
+            headers=headers,
+            timeout=request_timeout,
+            **kwargs,
+        ) as response:
+            yield _AiohttpSseTransport(response)
+
+    def _translate_stream_exception(self, exc: Exception) -> ClientError:
+        """
+        {!--< internal-use >!--}
+        将 SSE 传输异常转换为 ErisPulse ClientError 家族
+        """
+        if isinstance(exc, ClientError):
+            return exc
+        if isinstance(exc, (asyncio.TimeoutError, TimeoutError)):
+            return ClientTimeoutError(str(exc))
+        if isinstance(exc, (ConnectionError, OSError)):
+            return ClientConnectionError(str(exc))
+        import aiohttp
+
+        if isinstance(exc, aiohttp.ClientConnectorError):
+            return ClientConnectionError(str(exc))
+        if isinstance(exc, aiohttp.ClientConnectionError):
+            return ClientConnectionError(str(exc))
+        if isinstance(exc, aiohttp.ClientError):
+            return ClientError(str(exc))
+        return ClientError(str(exc))
+
+    async def _sse_event_stream(
+        self,
+        url: str,
+        *,
+        params: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: float | None = None,
+        parser: SseParser | None = None,
+        **kwargs: Any,
+    ) -> AsyncIterator[SseEvent]:
+        """
+        {!--< internal-use >!--}
+        SSE 事件异步生成器：打开流式传输、增量解析并产出 SseEvent
+        """
+        parser = parser if parser is not None else SseParser()
+        try:
+            async with self._open_sse_transport(
+                url,
+                params=params,
+                headers=headers,
+                timeout=timeout,
+                **kwargs,
+            ) as transport:
+                status = int(transport.status)
+                if status >= 400:
+                    err = HTTPStatusError(status, transport.reason or "")
+                    err.url = str(url)
+                    err.method = "GET"
+                    raise err
+                async for chunk in transport.iter_bytes():
+                    if not chunk:
+                        continue
+                    for event in parser.feed(chunk):
+                        yield event
+                for event in parser.flush():
+                    yield event
+        except ClientError:
+            raise
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            err = self._translate_stream_exception(e)
+            if err.url is None:
+                err.url = str(url)
+            if err.method is None:
+                err.method = "GET"
+            raise err from e
+
+    def sse(
+        self,
+        url: str,
+        *,
+        params: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        last_event_id: str | None = None,
+        timeout: float | None = None,
+        **kwargs: Any,
+    ) -> ClientSseStream:
+        """
+        建立 SSE (Server-Sent Events) 事件流
+
+        返回异步上下文管理器与异步迭代器：进入 ``async with`` 后按顺序迭代
+        :class:`SseEvent`；退出上下文或取消迭代会关闭底层连接。
+        非 2xx（>= 400）响应抛 :class:`HTTPStatusError`，传输失败抛
+        :class:`ClientConnectionError` / :class:`ClientTimeoutError` 等
+        ClientError 家族异常。
+
+        :param url: str SSE 端点 URL
+        :param params: dict[str, str] | None 查询参数 (可选)
+        :param headers: dict[str, str] | None 额外请求头 (可选)
+        :param last_event_id: str | None 断线重连的 Last-Event-ID 请求头 (可选)
+        :param timeout: float | None 本次请求超时秒数 (可选)
+        :param kwargs: 传递给底层流式请求的额外参数
+        :return: ClientSseStream SSE 事件流对象
+
+        :example:
+        >>> async with sdk.client.sse("https://example.com/events") as stream:
+        ...     async for event in stream:
+        ...         print(event.event, event.data)
+        """
+        request_headers = dict(headers or {})
+        if last_event_id is not None and not any(
+            key.lower() == "last-event-id" for key in request_headers
+        ):
+            request_headers["Last-Event-ID"] = str(last_event_id)
+        parser = SseParser()
+        event_iter = self._sse_event_stream(
+            url,
+            params=params,
+            headers=request_headers,
+            timeout=timeout,
+            parser=parser,
+            **kwargs,
+        )
+        return ClientSseStream(
+            url,
+            event_iter,
+            last_event_id=last_event_id,
+            parser=parser,
+        )
 
     # ---- 快捷方法 ----
 
@@ -1102,6 +1549,7 @@ HttpClient = Client
 
 __all__ = [
     "Client",
+    "ClientSseStream",
     "ClientWebSocket",
     "HttpClient",
     "HttpResponse",

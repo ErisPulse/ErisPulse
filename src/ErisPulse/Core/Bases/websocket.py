@@ -16,7 +16,7 @@ send/receive/iter 方法签名在两端保持一致，具体实现由子类提�
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Callable, Iterator, MutableMapping
+from collections.abc import AsyncIterator, Callable, Iterator, Mapping, MutableMapping
 from enum import IntEnum
 from typing import Any, NamedTuple
 
@@ -26,6 +26,7 @@ from ..constants import (
     WS_CLOSE_POLICY_VIOLATION,
 )
 from .errors import WebSocketDisconnect
+from .http import HttpHeaders
 
 
 class WebSocketCloseCode(IntEnum):
@@ -125,43 +126,57 @@ class WSMessage:
     WebSocket 消息载荷模型
 
     统一的 WebSocket 消息类型，不依赖底层库的消息类型。
-    ``TEXT`` 载荷为 str，``BINARY`` 载荷为 bytes，``CLOSE`` 载荷为关闭码
-    （``reason`` 携带关闭原因），``ERROR`` 载荷为错误描述；
+    ``TEXT`` 载荷为 str，``BYTES`` 载荷为 bytes（``BINARY`` 为同值别名），``CLOSE`` 载荷为关闭码
+    （``close_code`` / ``reason`` 携带关闭元数据），``ERROR`` 载荷为错误描述；
     JSON 消息经 ``send_json`` / ``receive_json`` / ``iter_json`` 以 dict/list 语义收发。
+
+    {!--< tips >!--}
+    1. 文本消息：``type == WSMessage.TEXT``，``data`` 为 ``str``
+    2. 二进制消息：``type == WSMessage.BYTES``，``data`` 为 ``bytes``
+    3. 关闭消息：``type == WSMessage.CLOSE``，``close_code`` / ``reason`` 携带关闭元数据
+    4. 错误消息：``type == WSMessage.ERROR``，``data`` 为错误描述字符串
+    {!--< /tips >!--}
 
     :example:
     >>> async for msg in ws.iter_messages():
     ...     if msg.type == WSMessage.TEXT:
     ...         print(msg.data)
     ...     elif msg.type == WSMessage.CLOSE:
-    ...         print(msg.data, msg.reason)
+    ...         print(msg.close_code, msg.reason)
     ...         break
     """
 
-    __slots__ = ("data", "reason", "type")
+    __slots__ = ("close_code", "data", "reason", "type")
 
     TEXT = "text"
-    BINARY = "binary"
+    BYTES = "bytes"
+    BINARY = BYTES
     CLOSE = "close"
     ERROR = "error"
 
-    def __init__(self, type: str, data: Any = None, *, reason: str = ""):
+    def __init__(
+        self,
+        type: str,
+        data: Any = None,
+        close_code: int | None = None,
+        reason: str | None = None,
+    ):
         """
-        :param type: str 消息类型 (WSMessage.TEXT / BINARY / CLOSE / ERROR)
+        :param type: str 消息类型 (WSMessage.TEXT / BYTES / CLOSE / ERROR)
         :param data: Any 消息数据
-        :param reason: str 关闭原因（仅 CLOSE 消息使用）
+        :param close_code: int | None 关闭码（仅关闭消息提供）
+        :param reason: str | None 关闭原因（仅关闭消息提供）
         """
         self.type = type
         self.data = data
+        self.close_code = close_code
         self.reason = reason
 
     def __repr__(self) -> str:
-        if self.reason:
-            return (
-                f"WSMessage(type={self.type!r}, data={self.data!r}, "
-                f"reason={self.reason!r})"
-            )
-        return f"WSMessage(type={self.type!r}, data={self.data!r})"
+        return (
+            f"WSMessage(type={self.type!r}, data={self.data!r}, "
+            f"close_code={self.close_code!r}, reason={self.reason!r})"
+        )
 
 
 class _ConnectionIdentity:
@@ -354,7 +369,7 @@ class WebSocketConnectionBase(_ConnectionIdentity):
     ...     await ws.send_text(f"Echo: {msg}")
     """
 
-    __slots__ = ("_on_disconnect_handlers", "_on_error_handlers", "_ws")
+    __slots__ = ("_headers", "_on_disconnect_handlers", "_on_error_handlers", "_url", "_ws")
 
     def __init__(
         self,
@@ -364,6 +379,8 @@ class WebSocketConnectionBase(_ConnectionIdentity):
         namespace: str = "",
         owner: str = "",
         kind: str = "",
+        url: str | None = None,
+        headers: Mapping[str, str] | HttpHeaders | None = None,
     ):
         """
         :param ws: object 底层框架 WebSocket 对象
@@ -371,6 +388,8 @@ class WebSocketConnectionBase(_ConnectionIdentity):
         :param namespace: str 服务端路由命名空间（客户端连接为空）
         :param owner: str 归属 owner（模块名 / 平台名），拥有关闭权
         :param kind: str 连接种类（"server" / "client"）
+        :param url: str | None 连接 URL（客户端连接由握手参数提供）
+        :param headers: Mapping[str, str] | HttpHeaders | None 请求头快照
         """
         super().__init__(
             connection_id=connection_id,
@@ -379,28 +398,41 @@ class WebSocketConnectionBase(_ConnectionIdentity):
             kind=kind,
         )
         self._ws = ws
+        self._url: str | None = str(url) if url is not None else None
+        if isinstance(headers, HttpHeaders):
+            self._headers: HttpHeaders | None = headers
+        elif headers is not None:
+            self._headers = HttpHeaders(headers)
+        else:
+            self._headers = None
         self._on_disconnect_handlers: list[Callable] = []
         self._on_error_handlers: list[Callable] = []
 
     # ---- Properties ----
 
     @property
-    def url(self) -> Any:
+    def url(self) -> str:
         """
         连接 URL
 
-        :return: object URL 对象
+        :return: str URL 字符串
         """
-        return self._ws.url
+        if self._url is not None:
+            return self._url
+        raw_url = getattr(self._ws, "url", None)
+        return "" if raw_url is None else str(raw_url)
 
     @property
-    def headers(self) -> Any:
+    def headers(self) -> HttpHeaders:
         """
-        请求头
+        请求头（只读大小写不敏感映射）
 
-        :return: object Headers 对象
+        :return: HttpHeaders 请求头映射
         """
-        return self._ws.headers
+        if self._headers is None:
+            raw_headers = getattr(self._ws, "headers", None)
+            self._headers = HttpHeaders(raw_headers if raw_headers is not None else {})
+        return self._headers
 
     @property
     def raw(self) -> Any:

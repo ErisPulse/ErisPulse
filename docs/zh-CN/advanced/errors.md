@@ -17,12 +17,13 @@ ErisPulse 所有自定义异常都继承自 `ErisPulseError`，底层库异常�
 
 ```text
 ErisPulseError                      # 所有框架异常的基类
-├── ClientError                     # HTTP/WS 客户端请求异常基类（Core/client）
+├── ClientError                     # HTTP/WS/SSE 客户端请求异常基类（Core/client）
 │   ├── ClientConnectionError       # 连接层错误：DNS 解析失败、连接被拒、网络不可达
 │   ├── ClientTimeoutError          # 请求超时
-│   └── HTTPStatusError             # HTTP 状态码错误（如 4xx/5xx 且 raise_for_status）
-├── WebSocketError                  # WebSocket 异常基类（服务端/客户端 WS 连接）
-│   └── WebSocketDisconnect         # WebSocket 断开连接（服务端/客户端通用）
+│   ├── HTTPStatusError             # HTTP 状态码错误（如 4xx/5xx 且 raise_for_status）
+│   └── WebSocketError              # WebSocket 异常基类（Core/client 的 WS 连接）
+│       ├── WebSocketDisconnect     # WebSocket 断开连接（服务端/客户端通用）
+│       └── WebSocketHandshakeError # WebSocket 握手失败（status / url）
 ├── ConnectionRegistryError         # 连接注册表异常基类（Core/connections，2.10+）
 │   ├── ConnectionNotFoundError     # 连接不存在/已断开注销（connections.get/close）
 │   └── ConnectionPermissionError   # 非 owner 关闭他人连接（关闭权归创建者）
@@ -54,7 +55,8 @@ ErisPulseError                      # 所有框架异常的基类
 |------|------|
 | `ClientError`（含子类） | `.url` 请求 URL、`.method` 请求方法、`.attempts` 已尝试次数（重试耗尽时） |
 | `HTTPStatusError` | `.status` 状态码、`.message` 响应消息 |
-| `WebSocketDisconnect` | `.code` 关闭码、`.reason` 关闭原因 |
+| `WebSocketDisconnect` | `.code` 关闭码（`.close_code` 同值别名）、`.reason` 关闭原因 |
+| `WebSocketHandshakeError` | `.status` 握手 HTTP 状态码、`.url` 握手 URL |
 | `ConnectionNotFoundError` | `.connection_id` 查找的连接 id |
 | `ConnectionPermissionError` | `.connection_id` 目标连接 id、`.owner` 连接归属 owner |
 | `StorageUnreachableError` | `.backend` 后端名（sqlite/mysql/postgres）、`.cooldown` 冷却秒数 |
@@ -79,14 +81,14 @@ except ClientError as e:
 
 ### Client 系列 — `Core/client.py` / `Core/Bases/client.py`
 
-`sdk.client` / HTTP 客户端与 WebSocket 客户端发起请求时抛出：
+`sdk.client` / HTTP 客户端、WebSocket 客户端与 SSE 客户端流发起请求时抛出：
 
 | 异常 | 发生位置 | 典型场景 |
 |------|----------|----------|
-| `ClientError` | 请求封装层 | 其它客户端错误（底层 aiohttp 异常已转换） |
-| `ClientConnectionError` | 连接建立阶段 | 目标服务不可达、DNS 失败、连接被拒 |
-| `ClientTimeoutError` | 请求执行阶段 | 超过请求超时时间 |
-| `HTTPStatusError` | `raise_for_status()` | 响应状态码为 4xx/5xx |
+| `ClientError` | 请求/流封装层 | 其它客户端错误（底层请求库异常已转换） |
+| `ClientConnectionError` | 连接建立阶段 / SSE 读取 | 目标服务不可达、DNS 失败、连接被拒、流中断 |
+| `ClientTimeoutError` | 请求执行阶段 / SSE 读取 | 超过请求超时时间 |
+| `HTTPStatusError` | `raise_for_status()` / SSE 建连 | 响应状态码为 4xx/5xx（SSE 非 2xx 直接抛出） |
 
 ```python
 from ErisPulse.Core.Bases.errors import ClientTimeoutError
@@ -97,12 +99,15 @@ except ClientTimeoutError:
     ...
 ```
 
-### WebSocket 系列 — `Core/Bases/router.py` 服务端与 `Core/client.py` 客户端（`send` / `receive`）
+### WebSocket 系列 — 服务端 `Core/Bases/router.py` 与客户端 `Core/client.py`（`send` / `receive`）
+
+`WebSocketError` 属于 `ClientError` 家族，可被 `ClientError` 统一捕获：
 
 | 异常 | 发生位置 | 典型场景 |
 |------|----------|----------|
 | `WebSocketError` | WS 收发方法 | 连接已关闭、收到意外消息类型、底层 WS 异常 |
-| `WebSocketDisconnect` | WS 收发方法（`receive_*` / `iter_*`） | 对端断开连接（服务端与客户端通用，含关闭码与原因） |
+| `WebSocketDisconnect` | WS 收发方法 | 对端断开或传输中断（`code` / `reason`，服务端/客户端通用） |
+| `WebSocketHandshakeError` | `ws_connect` 握手阶段 | 服务端拒绝协议升级（`status` / `url`） |
 
 ### 连接注册表系列 — `Core/connections.py`（2.10+）
 

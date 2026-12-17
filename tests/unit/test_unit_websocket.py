@@ -69,7 +69,8 @@ class _ControllableWS(WebSocketConnectionBase):
 class TestWSMessage:
     def test_type_constants(self):
         assert WSMessage.TEXT == "text"
-        assert WSMessage.BINARY == "binary"
+        assert WSMessage.BYTES == "bytes"
+        assert WSMessage.BINARY == WSMessage.BYTES
         assert WSMessage.CLOSE == "close"
         assert WSMessage.ERROR == "error"
 
@@ -108,11 +109,16 @@ class TestProperties:
         raw = _FakeRaw()
         ws = _ControllableWS(raw)
         assert ws.url == "ws://example.com/ws"
+        assert isinstance(ws.url, str)
 
     def test_headers_proxies_underlying(self):
+        from ErisPulse.Core.Bases.http import HttpHeaders
+
         raw = _FakeRaw()
         ws = _ControllableWS(raw)
         assert ws.headers == {"X-Test": "yes"}
+        assert isinstance(ws.headers, HttpHeaders)
+        assert ws.headers["x-test"] == "yes"
 
 
 # ==================== iter_* 迭代器 ====================
