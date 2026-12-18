@@ -7,19 +7,20 @@ ErisPulse HTTP 客户端抽象基类
 
 {!--< tips >!--}
 1. 支持 get / post / put / delete / patch / request 等常用方法
-2. 支持 ws_connect 建立 WebSocket 连接
+2. 支持 ws_connect 建立 WebSocket 连接、sse 建立 SSE 事件流
 3. 自动记录请求日志和统计信息
-4. 推荐所有模块和适配器使用此客户端发送 HTTP 请求和建立 WS 连接
+4. 推荐所有模块和适配器使用此客户端发送 HTTP 请求、建立 WS/SSE 连接
 {!--< /tips >!--}
 """
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from typing import Any
 
 from .errors import WebSocketDisconnect
 from .http import HttpHeaders
+from .sse import BaseSseStream
 from .websocket import WebSocketConnectionBase, WSMessage
 
 
@@ -142,6 +143,7 @@ class BaseClientWebSocket(WebSocketConnectionBase):
     1. 通过 sdk.client.ws_connect() 获取实例
     2. 使用 receive() / iter_messages() 处理原始消息类型
     3. 使用 receive_text() / iter_text() 等高级方法自动过滤消息类型
+    4. ``closed`` / ``close_code`` 暴露连接状态与关闭码
     {!--< /tips >!--}
 
     :example:
@@ -161,6 +163,8 @@ class BaseClientWebSocket(WebSocketConnectionBase):
         namespace: str = "",
         owner: str = "",
         kind: str = "client",
+        url: str | None = None,
+        headers: Mapping[str, str] | HttpHeaders | None = None,
     ) -> None:
         """
         :param ws: [Any] 底层框架 WebSocket 对象
@@ -168,6 +172,8 @@ class BaseClientWebSocket(WebSocketConnectionBase):
         :param namespace: str 服务端路由命名空间（客户端出站连接为空）
         :param owner: str 归属 owner（模块名 / 平台名），拥有关闭权
         :param kind: str 连接种类（默认 "client"）
+        :param url: str | None 连接 URL（握手请求 URL）
+        :param headers: Mapping[str, str] | HttpHeaders | None 握手请求头快照
         """
         super().__init__(
             ws,
@@ -175,6 +181,8 @@ class BaseClientWebSocket(WebSocketConnectionBase):
             namespace=namespace,
             owner=owner,
             kind=kind,
+            url=url,
+            headers=headers,
         )
         self._closed = False
 
@@ -187,11 +195,20 @@ class BaseClientWebSocket(WebSocketConnectionBase):
         """
         raise NotImplementedError
 
+    @property
+    def close_code(self) -> int | None:
+        """
+        连接关闭码
+
+        :return: int | None 关闭码（未知或未关闭时为 None）
+        """
+        raise NotImplementedError
+
     async def receive(self) -> WSMessage:
         """
         接收原始消息
 
-        :return: WSMessage 消息对象 (包含 type 和 data 属性)
+        :return: WSMessage 消息对象（type / data / close_code / reason）
         """
         raise NotImplementedError
 
@@ -279,6 +296,7 @@ class BaseClient:
         *,
         headers: dict[str, str] | None = None,
         heartbeat: float | None = None,
+        timeout: float | None = None,
         track: bool = True,
         owner: str | None = None,
         **kwargs,
@@ -289,15 +307,52 @@ class BaseClient:
         :param url: str WebSocket 服务器 URL
         :param headers: dict[str, str] | None 额外请求头 (可选)
         :param heartbeat: float | None 心跳间隔秒数 (可选)
+        :param timeout: float | None 握手超时秒数 (可选)
         :param track: bool 是否登记进连接池 (默认: True)
         :param owner: str | None 连接归属者 (默认: 当前 owner 上下文)
         :param kwargs: 传递给底层 WS 连接的额外参数
         :return: BaseClientWebSocket WebSocket 连接对象
 
+        :raises ClientConnectionError: 连接失败
+        :raises ClientTimeoutError: 握手超时
+        :raises WebSocketHandshakeError: 握手被拒绝
+        :raises ClientError: 其他客户端错误
+
         :example:
         >>> ws = await sdk.client.ws_connect("wss://example.com/ws")
         >>> async for text in ws.iter_text():
         ...     await ws.send_text(f"Echo: {text}")
+        """
+        raise NotImplementedError
+
+    def sse(
+        self,
+        url: str,
+        *,
+        params: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        last_event_id: str | None = None,
+        timeout: float | None = None,
+        **kwargs,
+    ) -> BaseSseStream:
+        """
+        建立 SSE (Server-Sent Events) 事件流
+
+        返回异步上下文管理器与异步迭代器：在 ``async with`` 中按顺序产出
+        :class:`SseEvent`，退出上下文时关闭底层连接。
+
+        :param url: str SSE 端点 URL
+        :param params: dict[str, str] | None 查询参数 (可选)
+        :param headers: dict[str, str] | None 额外请求头 (可选)
+        :param last_event_id: str | None 断线重连的 Last-Event-ID 请求头 (可选)
+        :param timeout: float | None 本次请求超时秒数 (可选)
+        :param kwargs: 传递给底层流式请求的额外参数
+        :return: BaseSseStream SSE 事件流对象
+
+        :example:
+        >>> async with sdk.client.sse("https://example.com/events") as stream:
+        ...     async for event in stream:
+        ...         print(event.event, event.data)
         """
         raise NotImplementedError
 

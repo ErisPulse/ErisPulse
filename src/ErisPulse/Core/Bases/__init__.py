@@ -52,6 +52,7 @@ from .errors import (
     StrictModeError,
     WebSocketError,
     WebSocketDisconnect,
+    WebSocketHandshakeError,
 )
 from .websocket import (
     ClientAddress,
@@ -60,6 +61,7 @@ from .websocket import (
     WebSocketConnectionBase,
     WSMessage,
 )
+from .sse import BaseSseStream, SseEvent, SseParser
 from .http import (
     FileResponse,
     HtmlResponse,
@@ -94,6 +96,7 @@ __all__ = [
     "ApiDSL",
     "BaseAdapter",
     "BaseClientWebSocket",
+    "BaseSseStream",
     "BaseConfig",
     "BaseConverter",
     "BaseClient",
@@ -167,6 +170,8 @@ __all__ = [
     "ShadowSourceError",
     "ShadowStateError",
     "SseEmitter",
+    "SseEvent",
+    "SseParser",
     "StorageError",
     "StorageOperationError",
     "StorageUnreachableError",
@@ -177,6 +182,7 @@ __all__ = [
     "WebSocketConnectionBase",
     "WebSocketDisconnect",
     "WebSocketError",
+    "WebSocketHandshakeError",
     "WebhookAdapter",
     # SQL 存储基类（自定义 SQL 后端扩展用）
     "AlterTableBuilder",

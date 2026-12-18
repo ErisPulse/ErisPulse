@@ -1,17 +1,18 @@
 # 网络客户端
 
 > [!TIP]
-> **什么时候需要读这篇**：需要出站 HTTP / WebSocket 请求时。不需要则跳过，不影响其它功能的使用。
+> **什么时候需要读这篇**：需要出站 HTTP / WebSocket / SSE 请求时。不需要则跳过，不影响其它功能的使用。
 
 
-ErisPulse 提供了统一的网络客户端，聚合了 HTTP 请求、WebSocket 连接和连接池管理。客户端公共访问面为 ErisPulse 自有抽象类型（后端无关），模块和适配器**必须优先使用**此客户端，而非自行导入第三方 HTTP 库；当前内部实现基于 aiohttp，底层对象仅通过 `raw` 逃生舱暴露。
+ErisPulse 提供了统一的网络客户端，聚合了 HTTP 请求、WebSocket 连接、SSE 事件流和连接池管理。客户端公共访问面（响应、消息、事件、头映射、异常族）均为 ErisPulse 自有抽象类型（后端无关），模块和适配器**必须优先使用**此客户端，而非自行导入第三方 HTTP 库；当前内部实现基于 aiohttp，底层对象仅通过 `raw` 逃生舱暴露。
 
 ## 概述
 
 网络客户端的主要功能：
 
 - **统一接口**：提供 `get` / `post` / `put` / `delete` / `patch` / `request` 方法
-- **WebSocket 客户端**：通过 `ws_connect` 建立客户端 WebSocket 连接
+- **WebSocket 客户端**：通过 `ws_connect` 建立客户端 WebSocket 连接，统一产出自有 `WSMessage`
+- **SSE 客户端**：通过 `sse` 建立 `text/event-stream` 长连接，增量解析为自有 `SseEvent`
 - **自动日志**：所有请求自动记录日志和统计信息
 - **生命周期集成**：每次请求触发 `client.request` 生命周期事件，WS 连接触发 `client.ws.connect` 事件
 - **重试支持**：可配置自动重试次数和间隔
@@ -96,7 +97,7 @@ text = await resp.text("gbk")  # 指定编码
 **标准面与逃生舱**：
 
 - **标准面**：`status` / `reason` / `headers` / `content` / `content_type` / `charset` / `url` 与 `read()` / `text()` / `json()`。其中 `headers` 为 ErisPulse 自有只读大小写不敏感映射（支持 `headers["Content-Type"]`、`in`、`.get()`），`url` 为字符串，`content` 为 `bytes`；业务代码不接触底层库类型。
-- **逃生舱**：`raw` 保留底层原生响应对象（当前为 aiohttp.ClientResponse），仅在抽象面表达不了时使用；框架更换后端实现时 `raw` 的结构可能破坏性变更。`read()` / `text()` / `json()` 与 `content` 始终是推荐访问面。
+- **逃生舱**：`raw` 保留底层原生响应对象（逃生舱，非稳定契约），仅在抽象面表达不了时使用；框架更换后端实现时 `raw` 的结构可能破坏性变更。`read()` / `text()` / `json()` 与 `content` 始终是推荐访问面。
 
 ## 请求方法
 
@@ -288,7 +289,7 @@ async with Client(timeout=30) as client:
 
 ## WebSocket 客户端
 
-通过 `client.ws_connect()` 建立 WebSocket 客户端连接，返回 `ClientWebSocket` 对象。客户端和服务端 WebSocket 共享相同的 `WebSocketConnectionBase` 基类，send/receive/iter 接口完全一致。
+通过 `client.ws_connect()` 建立 WebSocket 客户端连接，返回 `ClientWebSocket` 对象。客户端和服务端 WebSocket 共享相同的 `WebSocketConnectionBase` 基类，send/receive/iter 接口完全一致；客户端公共面均为 ErisPulse 自有类型（`WSMessage` / `HttpHeaders` / `str` / `WSMessage.type` 语义），底层对象仅经 `raw` 逃生舱暴露。
 
 ### 基本用法
 
@@ -306,7 +307,7 @@ await ws.send_json({"type": "ping"})
 
 #### 高级方法 (推荐)
 
-自动过滤消息类型，断开时抛出 `WebSocketDisconnect`：
+自动过滤消息类型，断开时抛出 `WebSocketDisconnect`（属于 `ClientError` 家族）：
 
 ```python
 from ErisPulse.Core import client
@@ -332,7 +333,7 @@ async for obj in ws.iter_json():
 
 #### 低级方法
 
-使用 `receive()` 和 `iter_messages()` 处理原始消息类型，可区分 TEXT / BINARY / CLOSE / ERROR：
+使用 `receive()` 和 `iter_messages()` 处理原始消息类型，可区分 `text` / `bytes` / `close` / `error`：
 
 ```python
 from ErisPulse.Core import client
@@ -342,15 +343,17 @@ ws = await client.ws_connect("wss://example.com/ws")
 
 # 单条接收原始消息
 msg = await ws.receive()
-# msg.type  -> WSMessage.TEXT / WSMessage.BINARY / WSMessage.CLOSE / WSMessage.ERROR
+# msg.type  -> WSMessage.TEXT / WSMessage.BYTES / WSMessage.CLOSE / WSMessage.ERROR
 # msg.data  -> str | bytes | None
 
 # 迭代原始消息 (CLOSE/ERROR 时自动停止)
 async for msg in ws.iter_messages():
     if msg.type == WSMessage.TEXT:
         print(f"文本: {msg.data}")
-    elif msg.type == WSMessage.BINARY:
+    elif msg.type == WSMessage.BYTES:
         print(f"二进制: {len(msg.data)} bytes")
+    elif msg.type == WSMessage.CLOSE:
+        print(f"关闭: code={msg.close_code}, reason={msg.reason}")
 ```
 
 ### WSMessage
@@ -359,17 +362,19 @@ async for msg in ws.iter_messages():
 
 | 属性 | 类型 | 说明 |
 |------|------|------|
-| `type` | `str` | 消息类型: `WSMessage.TEXT` / `WSMessage.BINARY` / `WSMessage.CLOSE` / `WSMessage.ERROR` |
-| `data` | `Any` | 消息数据（`TEXT` 为 str、`BINARY` 为 bytes、`CLOSE` 为关闭码） |
-| `reason` | `str` | 关闭原因（仅 `CLOSE` 消息使用，默认空串） |
+| `type` | `str` | 消息类型: `WSMessage.TEXT` / `WSMessage.BYTES` / `WSMessage.CLOSE` / `WSMessage.ERROR`（`WSMessage.BINARY` 为 `BYTES` 兼容别名） |
+| `data` | `Any` | 文本为 `str`、二进制为 `bytes`、关闭为 `None`、错误为描述字符串 |
+| `close_code` | `int \| None` | 关闭码（仅 `CLOSE` 消息提供） |
+| `reason` | `str \| None` | 关闭原因（仅 `CLOSE` 消息提供） |
 
 ### ClientWebSocket 属性
 
 | 属性 | 类型 | 说明 |
 |------|------|------|
-| `url` | 当前底层对象表示 | 连接 URL |
-| `headers` | 当前底层对象表示 | 请求头 |
+| `url` | `str` | 握手请求 URL |
+| `headers` | `HttpHeaders` | 握手请求头（只读大小写不敏感映射） |
 | `closed` | `bool` | 连接是否已关闭 |
+| `close_code` | `int \| None` | 关闭码（未知或未关闭时为 `None`） |
 | `raw` | `object` | 底层原生对象（逃生舱，非稳定契约） |
 
 ### 生命周期钩子
@@ -396,24 +401,72 @@ async def handle_error(ws, error=""):
 await ws.close(code=1000, reason="Normal closure")
 ```
 
+## SSE 客户端
+
+通过 `client.sse()` 建立 `text/event-stream` 长连接，返回 `ClientSseStream`：同时是异步上下文管理器与异步迭代器，按顺序产出 `SseEvent`。
+
+### 基本用法
+
+```python
+from ErisPulse.Core import client
+
+async with client.sse("https://example.com/events") as stream:
+    async for event in stream:
+        print(event.event, event.data)
+        if event.event == "close":
+            break
+```
+
+### 断线重连
+
+`last_event_id` 会作为 `Last-Event-ID` 请求头发送（请求头中已有同名头时不覆盖）；`stream.last_event_id` 记录已接收事件的最近有效事件 ID：
+
+```python
+async with client.sse(
+    "https://example.com/events",
+    last_event_id=last_seen_id,
+) as stream:
+    async for event in stream:
+        last_seen_id = stream.last_event_id or last_seen_id
+```
+
+### SseEvent
+
+`SseEvent` 是统一的事件模型，不依赖底层 HTTP 库：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `event` | `str` | 事件类型，默认 `message` |
+| `data` | `str` | 事件数据（多行 `data:` 以换行符拼接） |
+| `id` | `str \| None` | 当前帧的 `id:` 字段值 |
+| `retry` | `int \| None` | 当前帧的 `retry:` 重连间隔（毫秒） |
+
+### 解析与生命周期
+
+- 支持 LF / CRLF / CR 行尾与跨 chunk 行重组；字节输入按 UTF-8 增量解码
+- `data:` 多行拼接；注释/心跳行（以 `:` 开头）忽略；空行分帧，无 data 的块不分发
+- 非 2xx（>= 400）响应抛 `HTTPStatusError`，传输失败抛 `ClientConnectionError` / `ClientTimeoutError` 等 `ClientError` 家族异常
+- 退出 `async with`、提前 `break` 后离开上下文或任务取消都会关闭底层连接；`aclose()` 幂等
+
 ## 异常体系
 
 ErisPulse 定义了统一的异常层级，通过 `sdk.client` 发起的请求会自动将底层请求库异常转换为 ErisPulse 异常。
 
-> **向后兼容**：直接使用底层库（当前为 aiohttp）的旧模块/适配器完全不受影响。异常转换仅在通过 `sdk.client` 发起请求时生效，直接使用 aiohttp 的代码仍然捕获 `aiohttp.ClientError` 等原生异常。两种方式可以共存。
+> **向后兼容**：直接使用底层库（当前为 aiohttp）的旧模块/适配器完全不受影响。异常转换仅在通过 `sdk.client` 发起请求时生效，直接使用底层库的代码仍按其原生异常捕获；两种方式可以共存。
 >
-> **后端无关**：客户端公共响应面（`headers` / `url` / `content` / 标准读取方法）与异常体系不暴露底层库类型；`resp.raw` 为原生对象逃生舱。当前实现基于 aiohttp，后续可替换底层请求实现而保持公共契约不变。
+> **后端无关**：客户端公共面（HTTP 响应、WS 消息与连接属性、SSE 事件与流）与异常体系不暴露底层库类型；`raw` 为原生对象逃生舱。当前实现基于 aiohttp，后续可替换底层请求实现而保持公共契约不变。
 
 ### 异常层级
 
 ```
 ErisPulseError
-├── ClientError                  # 所有 HTTP/WS 客户端请求异常的基类
-│   ├── ClientConnectionError    # 连接失败 (DNS 解析失败、连接被拒绝、网络不可达)
-│   ├── ClientTimeoutError       # 连接超时或请求超时
-│   └── HTTPStatusError          # HTTP 4xx/5xx 状态码错误
-└── WebSocketError               # WebSocket 异常基类
-    └── WebSocketDisconnect      # WebSocket 连接断开 (客户端和服务端通用)
+└── ClientError                  # 所有 HTTP/WS/SSE 客户端请求异常的基类
+    ├── ClientConnectionError    # 连接失败 (DNS 解析失败、连接被拒绝、网络不可达)
+    ├── ClientTimeoutError       # 连接超时或请求超时
+    ├── HTTPStatusError          # HTTP 4xx/5xx 状态码错误
+    └── WebSocketError           # WebSocket 异常基类
+        ├── WebSocketDisconnect  # WebSocket 连接断开 (客户端和服务端通用)
+        └── WebSocketHandshakeError  # WebSocket 握手失败 (status / url)
 ```
 
 ### 异常捕获
@@ -427,6 +480,7 @@ from ErisPulse.Core.Bases.errors import (
     HTTPStatusError,
     WebSocketDisconnect,
     WebSocketError,
+    WebSocketHandshakeError,
 )
 
 # HTTP 请求异常处理
@@ -447,6 +501,8 @@ try:
         await ws.send_text(f"Echo: {text}")
 except WebSocketDisconnect as e:
     print(f"连接断开: code={e.code}, reason={e.reason}")
+except WebSocketHandshakeError as e:
+    print(f"握手失败: status={e.status}, url={e.url}")
 except WebSocketError as e:
     print(f"WebSocket 错误: {e}")
 ```
@@ -509,7 +565,8 @@ class MyAdapter(BaseAdapter):
 4. **合理设置超时**：根据 API 响应速度设置合理的超时时间，避免长时间阻塞
 5. **使用重试机制**：对不稳定的 API 启用重试，提高可靠性
 6. **监控请求统计**：通过 `sdk.client.stats` 或 `client.request` 生命周期事件监控请求情况
-7. **WebSocket 使用高级方法**：优先使用 `iter_text` / `iter_json` 等高级方法，仅在需要区分消息类型时使用 `iter_messages`
+7. **WebSocket 使用高级方法**：优先使用 `iter_text` / `iter_json` 等高级方法，仅在需要区分消息类型时使用 `iter_messages`；WS/SSE 公共面只使用自有类型与 `ClientError` 家族异常
+8. **SSE 使用异步上下文**：用 `async with client.sse(url) as stream` 管理生命周期，提前退出或取消时自动释放连接
 
 ## 相关文档
 

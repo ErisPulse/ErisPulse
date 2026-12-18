@@ -68,8 +68,9 @@ from .Bases import (
     StorageUnreachableError,
     StrictModeError,
     WebSocketError,
+    WebSocketHandshakeError,
 )
-from .Bases import BaseClient, BaseHttpResponse, BaseClientWebSocket
+from .Bases import BaseClient, BaseHttpResponse, BaseClientWebSocket, BaseSseStream, SseEvent, SseParser
 from .Bases.client import BaseHttpClient  # 向后兼容别名
 from .Bases import (
     FileResponse,
@@ -81,7 +82,7 @@ from .Bases import (
     TextResponse,
 )
 from .Bases.router import SseEmitter, respond
-from .client import Client, HttpResponse, ClientWebSocket
+from .client import Client, ClientSseStream, HttpResponse, ClientWebSocket
 from .client import HttpClient  # 向后兼容别名
 from .connections import BroadcastResult, ConnectionManager, connections
 from .storage import storage, StorageManager
@@ -135,6 +136,7 @@ __all__ = [
     "BaseAdapter",  # 适配器基类
     "BaseClient",  # HTTP 客户端基类
     "BaseClientWebSocket",  # WebSocket 客户端基类
+    "BaseSseStream",  # SSE 客户端流基类
     "BaseHttpClient",  # HTTP 客户端基类（向后兼容别名）
     "BaseHttpResponse",  # HTTP 响应基类
     "BaseModule",  # 模块基类
@@ -156,6 +158,7 @@ __all__ = [
     "ConnectionState",  # 连接级状态存储
     "WebSocketCloseCode",  # WebSocket 关闭码常量
     "ClientWebSocket",  # WebSocket 客户端类
+    "ClientSseStream",  # SSE 客户端流类
     "ConfigManager",  # 配置管理器类
     "ConnectionManager",  # 连接注册表管理器类
     "connections",  # 连接注册表单例（连接池）
@@ -164,6 +167,8 @@ __all__ = [
     "ConnectionNotFoundError",  # 连接不存在异常
     "ConnectionPermissionError",  # 连接关闭权限异常
     "SseEmitter",  # SSE 事件发送器类
+    "SseEvent",  # SSE 客户端事件模型
+    "SseParser",  # SSE 客户端增量解析器
     "respond",  # HTTP JSON 响应构造帮助函数（返回自有 JsonResponse）
     "JsonResponse",  # JSON 响应语义模型
     "TextResponse",  # 纯文本响应语义模型
@@ -226,6 +231,7 @@ __all__ = [
     "WebSocketConnectionBase",  # WebSocket 连接基类
     "WebSocketDisconnect",  # WebSocket 断开连接异常类
     "WebSocketError",  # WebSocket 错误基类
+    "WebSocketHandshakeError",  # WebSocket 握手失败异常类
     "adapter",  # 适配器模块单例
     "client",  # HTTP 客户端别名
     "config",  # 配置模块单例

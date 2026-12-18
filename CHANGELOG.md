@@ -78,7 +78,7 @@
 > 开发版
 
 **版本摘要**
-命令 ACL 的用户标识条目接入统一匹配语法：`allow` / `deny` 可用 glob 或 `re:` 正则，与命令名同口径；纯字面条目保持整串精确匹配。HTTP 层与路由服务端（WebSocket / SSE）接入 ErisPulse 自有抽象：响应模型后端无关、元组返回按 body 类型智能落型，服务端 WS 收发走自有类型，`SseEmitter.request` 返回 `HttpRequest`，客户端响应去除底层类型暴露并补齐 `content`。
+命令 ACL 的用户标识条目接入统一匹配语法：`allow` / `deny` 可用 glob 或 `re:` 正则，与命令名同口径；纯字面条目保持整串精确匹配。HTTP、WebSocket 与 SSE 全面接入 ErisPulse 自有抽象：响应模型后端无关、元组返回按 body 类型智能落型，服务端 WS/SSE 与客户端 WS/SSE 公共面均以自有类型表达，客户端响应去除底层类型暴露并补齐 `content`，底层对象仅经 `raw` 逃生舱暴露。
 
 **升级建议**
 - dev 版，建议开发环境先行验证
@@ -91,11 +91,13 @@
 
 - @wsu2059q
   - `安装` 一键安装脚本合并为单文件并统一地址 `https://get.erisdev.com/install`：同一份文件可被 bash 与 PowerShell 解析（Windows 执行 `irm https://get.erisdev.com/install | iex`，macOS / Linux 执行 `curl -fsSL https://get.erisdev.com/install | bash`），原 `install.sh` / `install.ps1` 地址保留；bash 脚本在 Git Bash / MSYS2 / Cygwin 下自动转交 PowerShell 安装流程
+  - `客户端` 新增 SSE 客户端抽象 `client.sse(url)`：自有 `SseEvent` 事件模型与异步上下文/迭代器事件流，增量解析 text/event-stream（跨 chunk 行重组、多行 data、注释忽略、UTF-8 与 Last-Event-ID），错误走 `ClientError` 家族
 
 ### 变更
 
 - @wsu2059q
   - `HTTP` / `路由` 引入 ErisPulse 自有抽象层（后端无关，边界翻译）：路由可返回 `JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`，元组返回按 body 类型智能落型为文本/字节/JSON，`respond()` 返回自有 `JsonResponse`；服务端 WebSocket 收发以自有 `WSMessage` 载荷、`WebSocketDisconnect` 断开异常与 `WebSocketCloseCode` 关闭码表达，`SseEmitter.request` 返回 `HttpRequest`，原生类型仅保留 `.raw` 与标注逃生舱；客户端响应 `headers` 改为自有只读大小写不敏感映射、`url` 返回 `str` 并新增 `content` 字节属性，`raw` 保留为逃生舱
+  - `客户端` WebSocket 公共面收口为 ErisPulse 自有抽象：`WSMessage` 统一 text/bytes/close/error 语义并携带 `close_code` / `reason`，连接 `url` / `headers` 返回自有类型，`WebSocketError` / `WebSocketDisconnect` 归入 `ClientError` 家族并新增 `WebSocketHandshakeError`，`raw` 保留为逃生舱
 
 ### 修复
 
