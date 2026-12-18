@@ -2708,6 +2708,10 @@ class AdapterManager(ManagerBase):
                     )
                 )
             finally:
+                # 同步移除本任务：不依赖 done-callback 在下一轮事件循环的调度时序
+                _cur_task = asyncio.current_task()
+                if _cur_task is not None:
+                    self._pending_handler_tasks.discard(_cur_task)
                 elapsed = time.monotonic() - t0
                 handler_waits.reset(_wait_token)
                 _di_cache.reset(_di_token)

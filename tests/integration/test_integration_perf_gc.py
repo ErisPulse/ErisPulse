@@ -76,6 +76,13 @@ def clean_state():
 class TestHandlerTaskTrackingIntegration:
     """事件处理器 Task 追踪集成测试"""
 
+    @staticmethod
+    async def _wait_cleared(timeout: float = 2.0) -> None:
+        """deadline 轮询等待追踪集合清零（消除完成回调调度时序依赖）"""
+        deadline = asyncio.get_running_loop().time() + timeout
+        while adapter._pending_handler_tasks and asyncio.get_running_loop().time() < deadline:
+            await asyncio.sleep(0.01)
+
     @pytest.mark.asyncio
     async def test_emit_creates_tracked_tasks(self, clean_state):
         """emit 后 handler Task 被追踪到 _pending_handler_tasks"""
@@ -90,7 +97,7 @@ class TestHandlerTaskTrackingIntegration:
         assert len(adapter._pending_handler_tasks) > 0
 
         # 等待 handler 完成
-        await asyncio.sleep(0.1)
+        await self._wait_cleared()
 
         # Task 完成后自动从集合移除
         assert len(adapter._pending_handler_tasks) == 0
@@ -113,7 +120,7 @@ class TestHandlerTaskTrackingIntegration:
         # 两个 handler 各一个 Task
         assert len(adapter._pending_handler_tasks) == 2
 
-        await asyncio.sleep(0.15)
+        await self._wait_cleared()
         assert len(adapter._pending_handler_tasks) == 0
 
     @pytest.mark.asyncio
@@ -143,7 +150,7 @@ class TestHandlerTaskTrackingIntegration:
             raise ValueError("boom")
 
         await adapter.emit(_make_msg("test"))
-        await asyncio.sleep(0.1)
+        await self._wait_cleared()
 
         assert len(adapter._pending_handler_tasks) == 0
 
