@@ -116,7 +116,7 @@ class TestOwnedTypesExports:
 
     def test_ws_message_reason_default(self):
         msg = WSMessage(WSMessage.CLOSE, 1001)
-        assert msg.reason == ""
+        assert msg.reason is None
         msg2 = WSMessage(WSMessage.CLOSE, 1001, reason="bye")
         assert msg2.data == 1001
         assert msg2.reason == "bye"
