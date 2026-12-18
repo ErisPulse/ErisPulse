@@ -555,7 +555,7 @@
           "icon": "fa-server"
         },
         {
-          "title": "エラー体系とキャッチガイド",
+          "title": "異常体系とキャッチガイド",
           "path": "advanced/errors.md",
           "level": 1,
           "icon": "fa-triangle-exclamation"

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2242,
+  "total_keywords": 2244,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -3129,7 +3129,7 @@
     "Client 系列 — `Core/client.py` / `Core/Bases/client.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 78,
+        "line": 80,
         "level": 3,
         "title": "Client 系列 — `Core/client.py` / `Core/Bases/client.py`"
       }
@@ -3137,7 +3137,7 @@
     "ClientWebSocket 属性": [
       {
         "document": "advanced/client.md",
-        "line": 366,
+        "line": 369,
         "level": 3,
         "title": "ClientWebSocket 属性"
       }
@@ -3611,7 +3611,7 @@
     "File 系列 — `Core/file.py`（2.13+）": [
       {
         "document": "advanced/errors.md",
-        "line": 127,
+        "line": 132,
         "level": 3,
         "title": "File 系列 — `Core/file.py`（2.13+）"
       }
@@ -3721,7 +3721,7 @@
     "HTTPStatusError": [
       {
         "document": "advanced/client.md",
-        "line": 467,
+        "line": 522,
         "level": 3,
         "title": "HTTPStatusError"
       }
@@ -3769,7 +3769,7 @@
     "Interaction — `Core/Event/interaction.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 147,
+        "line": 152,
         "level": 3,
         "title": "Interaction — `Core/Event/interaction.py`"
       }
@@ -3953,7 +3953,7 @@
     "Module 系列 — `Core/module.py`（`sdk.module.call`）": [
       {
         "document": "advanced/errors.md",
-        "line": 159,
+        "line": 164,
         "level": 3,
         "title": "Module 系列 — `Core/module.py`（`sdk.module.call`）"
       }
@@ -4442,6 +4442,14 @@
         "title": "SQLチェーン式クエリ"
       }
     ],
+    "SSE クライアント": [
+      {
+        "document": "advanced/client.md",
+        "line": 403,
+        "level": 2,
+        "title": "SSE クライアント"
+      }
+    ],
     "SSE（Server-Sent Events）": [
       {
         "document": "advanced/router.md",
@@ -4610,12 +4618,12 @@
         "title": "Sendのクエリメソッド（廃止済み）"
       }
     ],
-    "Shadow 系列 — `Core/shadow.py`（影子モジュール）": [
+    "Shadow 系列 — `Core/shadow.py`（シャドウモジュール）": [
       {
         "document": "advanced/errors.md",
-        "line": 188,
+        "line": 193,
         "level": 3,
-        "title": "Shadow 系列 — `Core/shadow.py`（影子モジュール）"
+        "title": "Shadow 系列 — `Core/shadow.py`（シャドウモジュール）"
       }
     ],
     "SnowLuma 固有アクション（SnowLumaExtensionApi）": [
@@ -4642,6 +4650,14 @@
         "title": "SseEmitter API"
       }
     ],
+    "SseEvent": [
+      {
+        "document": "advanced/client.md",
+        "line": 432,
+        "level": 3,
+        "title": "SseEvent"
+      }
+    ],
     "Storage モジュール": [
       {
         "document": "api-reference/core-modules.md",
@@ -4653,7 +4669,7 @@
     "Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 112,
+        "line": 117,
         "level": 3,
         "title": "Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`"
       }
@@ -4789,7 +4805,7 @@
     "WSMessage": [
       {
         "document": "advanced/client.md",
-        "line": 356,
+        "line": 358,
         "level": 3,
         "title": "WSMessage"
       }
@@ -4862,12 +4878,12 @@
         "title": "WebSocket 接続イベント"
       }
     ],
-    "WebSocket 系列 — `Core/Bases/router.py`（サーバ側）および `Core/client.py`（クライアント側）（`send` / `receive`）": [
+    "WebSocket 系列 — サーバー側 `Core/Bases/router.py` とクライアント側 `Core/client.py`（`send` / `receive`）": [
       {
         "document": "advanced/errors.md",
-        "line": 98,
+        "line": 100,
         "level": 3,
-        "title": "WebSocket 系列 — `Core/Bases/router.py`（サーバ側）および `Core/client.py`（クライアント側）（`send` / `receive`）"
+        "title": "WebSocket 系列 — サーバー側 `Core/Bases/router.py` とクライアント側 `Core/client.py`（`send` / `receive`）"
       }
     ],
     "WebSocketデコレータ": [
@@ -6754,14 +6770,6 @@
         "title": "アダプタが Meta イベントを送信"
       }
     ],
-    "アダプタでの使用": [
-      {
-        "document": "advanced/client.md",
-        "line": 479,
-        "level": 2,
-        "title": "アダプタでの使用"
-      }
-    ],
     "アダプタとは何か": [
       {
         "document": "developer-guide/adapters/getting-started.md",
@@ -6875,6 +6883,12 @@
       }
     ],
     "アダプターでの使用": [
+      {
+        "document": "advanced/client.md",
+        "line": 534,
+        "level": 2,
+        "title": "アダプターでの使用"
+      },
       {
         "document": "advanced/i18n.md",
         "line": 153,
@@ -7844,14 +7858,6 @@
         "title": "エスケープハッチ：router.app と生オブジェクト"
       }
     ],
-    "エラーの概要": [
-      {
-        "document": "advanced/errors.md",
-        "line": 14,
-        "level": 2,
-        "title": "エラーの概要"
-      }
-    ],
     "エラーコードの標準化（0.3.1）": [
       {
         "document": "platform-guide/bilibili.md",
@@ -8018,14 +8024,6 @@
         "title": "エラー体系"
       }
     ],
-    "エラー体系とキャッチガイド": [
-      {
-        "document": "advanced/errors.md",
-        "line": 1,
-        "level": 1,
-        "title": "エラー体系とキャッチガイド"
-      }
-    ],
     "エラー処理": [
       {
         "document": "developer-guide/modules/best-practices.md",
@@ -8158,12 +8156,12 @@
         "title": "キャッシュとホットアップデート"
       }
     ],
-    "キャッチの提案": [
+    "キャッチの推奨": [
       {
         "document": "advanced/errors.md",
-        "line": 203,
+        "line": 208,
         "level": 2,
-        "title": "キャッチの提案"
+        "title": "キャッチの推奨"
       }
     ],
     "キャンセルシーケンス（モジュールのアンロード）": [
@@ -9096,6 +9094,14 @@
         "title": "シナリオ別グループ分け"
       }
     ],
+    "シャットダウン時のノイズ折りたたみ": [
+      {
+        "document": "advanced/errors.md",
+        "line": 223,
+        "level": 2,
+        "title": "シャットダウン時のノイズ折りたたみ"
+      }
+    ],
     "シャドウモジュールとグレーディングからの本番移行": [
       {
         "document": "advanced/shadow.md",
@@ -9876,12 +9882,12 @@
         "title": "デバッグのテクニック"
       }
     ],
-    "デフォルトヘッダーのカスタマイズ": [
+    "デフォルトヘッダのカスタマイズ": [
       {
         "document": "advanced/client.md",
         "line": 229,
         "level": 2,
-        "title": "デフォルトヘッダーのカスタマイズ"
+        "title": "デフォルトヘッダのカスタマイズ"
       }
     ],
     "デフォルト設定": [
@@ -10625,7 +10631,7 @@
     "フレームワーク内部のパラメータ検証（ValueError）": [
       {
         "document": "advanced/errors.md",
-        "line": 197,
+        "line": 202,
         "level": 3,
         "title": "フレームワーク内部のパラメータ検証（ValueError）"
       }
@@ -12565,7 +12571,7 @@
     "ライフサイクルフック": [
       {
         "document": "advanced/client.md",
-        "line": 375,
+        "line": 379,
         "level": 3,
         "title": "ライフサイクルフック"
       }
@@ -13056,14 +13062,6 @@
         "line": 457,
         "level": 2,
         "title": "レート制限"
-      }
-    ],
-    "ログのノイズ折りたたみ": [
-      {
-        "document": "advanced/errors.md",
-        "line": 218,
-        "level": 2,
-        "title": "ログのノイズ折りたたみ"
       }
     ],
     "ログの記録": [
@@ -13604,12 +13602,12 @@
         "title": "伝統的な登録方法"
       }
     ],
-    "低レベルメソッド": [
+    "低級メソッド": [
       {
         "document": "advanced/client.md",
         "line": 333,
         "level": 4,
-        "title": "低レベルメソッド"
+        "title": "低級メソッド"
       }
     ],
     "作成後は": [
@@ -13709,7 +13707,7 @@
     "例外のキャッチ": [
       {
         "document": "advanced/client.md",
-        "line": 419,
+        "line": 471,
         "level": 3,
         "title": "例外のキャッチ"
       },
@@ -13723,7 +13721,7 @@
     "例外体系": [
       {
         "document": "advanced/client.md",
-        "line": 399,
+        "line": 450,
         "level": 2,
         "title": "例外体系"
       }
@@ -13731,7 +13729,7 @@
     "例外階層": [
       {
         "document": "advanced/client.md",
-        "line": 407,
+        "line": 458,
         "level": 3,
         "title": "例外階層"
       }
@@ -14522,20 +14520,20 @@
         "title": "各プラットフォームマッピング対照"
       }
     ],
+    "各例外の説明と発生場所": [
+      {
+        "document": "advanced/errors.md",
+        "line": 78,
+        "level": 2,
+        "title": "各例外の説明と発生場所"
+      }
+    ],
     "各家 unsupported 摘要と注記": [
       {
         "document": "standards/action-coverage.md",
         "line": 95,
         "level": 2,
         "title": "各家 unsupported 摘要と注記"
-      }
-    ],
-    "各種例外の説明と発生場所": [
-      {
-        "document": "advanced/errors.md",
-        "line": 76,
-        "level": 2,
-        "title": "各種例外の説明と発生場所"
       }
     ],
     "合併転送（オプション、§2.4参照）": [
@@ -14898,6 +14896,12 @@
       {
         "document": "advanced/client.md",
         "line": 293,
+        "level": 3,
+        "title": "基本的な使い方"
+      },
+      {
+        "document": "advanced/client.md",
+        "line": 407,
         "level": 3,
         "title": "基本的な使い方"
       },
@@ -16236,12 +16240,12 @@
         "title": "接続と実行のフランジ"
       }
     ],
-    "接続の閉じ方": [
+    "接続の切断": [
       {
         "document": "advanced/client.md",
-        "line": 393,
+        "line": 397,
         "level": 3,
-        "title": "接続の閉じ方"
+        "title": "接続の切断"
       }
     ],
     "接続イベント": [
@@ -16304,12 +16308,12 @@
         "title": "接続モードの半完成基底クラス"
       }
     ],
-    "接続レジストリ系 — `Core/connections.py`（2.10+）": [
+    "接続レジストリ系列 — `Core/connections.py`（2.10+）": [
       {
         "document": "advanced/errors.md",
-        "line": 105,
+        "line": 110,
         "level": 3,
-        "title": "接続レジストリ系 — `Core/connections.py`（2.10+）"
+        "title": "接続レジストリ系列 — `Core/connections.py`（2.10+）"
       }
     ],
     "接続再試行": [
@@ -16487,6 +16491,12 @@
       }
     ],
     "断線再接続": [
+      {
+        "document": "advanced/client.md",
+        "line": 419,
+        "level": 3,
+        "title": "断線再接続"
+      },
       {
         "document": "platform-guide/kook.md",
         "line": 411,
@@ -16726,12 +16736,6 @@
     ],
     "最適な実践": [
       {
-        "document": "advanced/client.md",
-        "line": 504,
-        "level": 2,
-        "title": "最適な実践"
-      },
-      {
         "document": "platform-guide/onebot12.md",
         "line": 548,
         "level": 2,
@@ -16739,6 +16743,12 @@
       }
     ],
     "最適実践": [
+      {
+        "document": "advanced/client.md",
+        "line": 559,
+        "level": 2,
+        "title": "最適実践"
+      },
       {
         "document": "advanced/router.md",
         "line": 642,
@@ -16925,7 +16935,7 @@
     "概要": [
       {
         "document": "advanced/client.md",
-        "line": 9,
+        "line": 8,
         "level": 2,
         "title": "概要"
       },
@@ -16981,7 +16991,7 @@
     "構造化属性": [
       {
         "document": "advanced/errors.md",
-        "line": 47,
+        "line": 48,
         "level": 2,
         "title": "構造化属性"
       }
@@ -17996,6 +18006,22 @@
         "title": "異スレッド非同期API"
       }
     ],
+    "異常の概要": [
+      {
+        "document": "advanced/errors.md",
+        "line": 14,
+        "level": 2,
+        "title": "異常の概要"
+      }
+    ],
+    "異常体系とキャッチガイド": [
+      {
+        "document": "advanced/errors.md",
+        "line": 1,
+        "level": 1,
+        "title": "異常体系とキャッチガイド"
+      }
+    ],
     "発見メカニズム": [
       {
         "document": "developer-guide/cli/core-concepts.md",
@@ -18246,12 +18272,12 @@
         "title": "統一イベントオーバーライド設定（event.overrides）"
       }
     ],
-    "統一的なキャッチ": [
+    "統一キャッチ": [
       {
         "document": "advanced/client.md",
-        "line": 454,
+        "line": 509,
         "level": 3,
-        "title": "統一的なキャッチ"
+        "title": "統一キャッチ"
       }
     ],
     "統計概要": [
@@ -18618,6 +18644,14 @@
         "line": 154,
         "level": 3,
         "title": "規則形態（インライン表）"
+      }
+    ],
+    "解析とライフサイクル": [
+      {
+        "document": "advanced/client.md",
+        "line": 443,
+        "level": 3,
+        "title": "解析とライフサイクル"
       }
     ],
     "言語の切り替え": [
@@ -19721,7 +19755,7 @@
     "関連ドキュメント": [
       {
         "document": "advanced/client.md",
-        "line": 514,
+        "line": 570,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -19739,7 +19773,7 @@
       },
       {
         "document": "advanced/errors.md",
-        "line": 222,
+        "line": 227,
         "level": 2,
         "title": "関連ドキュメント"
       },
@@ -20060,14 +20094,6 @@
         "title": "骨格が完成した後"
       }
     ],
-    "高レベルメソッド（推奨）": [
-      {
-        "document": "advanced/client.md",
-        "line": 307,
-        "level": 4,
-        "title": "高レベルメソッド（推奨）"
-      }
-    ],
     "高度な機能のバージョン別速見表": [
       {
         "document": "README.md",
@@ -20082,6 +20108,14 @@
         "line": 1,
         "level": 1,
         "title": "高級トピック"
+      }
+    ],
+    "高級メソッド（推奨）": [
+      {
+        "document": "advanced/client.md",
+        "line": 307,
+        "level": 4,
+        "title": "高級メソッド（推奨）"
       }
     ],
     "高級：辞書式ドット区切りパスバックアップ": [

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2235,
+  "total_keywords": 2241,
   "keywords": {
     "0 Успех (OK)": [
       {
@@ -2887,7 +2887,7 @@
     "GET": [
       {
         "document": "advanced/client.md",
-        "line": 102,
+        "line": 103,
         "level": 3,
         "title": "GET"
       }
@@ -2911,7 +2911,7 @@
     "HTTP-запросы": [
       {
         "document": "advanced/client.md",
-        "line": 23,
+        "line": 24,
         "level": 3,
         "title": "HTTP-запросы"
       }
@@ -2935,7 +2935,7 @@
     "HTTPStatusError": [
       {
         "document": "advanced/client.md",
-        "line": 466,
+        "line": 522,
         "level": 3,
         "title": "HTTPStatusError"
       }
@@ -2943,7 +2943,7 @@
     "HttpResponse": [
       {
         "document": "advanced/client.md",
-        "line": 70,
+        "line": 71,
         "level": 2,
         "title": "HttpResponse"
       }
@@ -2962,6 +2962,14 @@
         "line": 797,
         "level": 3,
         "title": "ID бота в событиях"
+      }
+    ],
+    "Interaction — `Core/Event/interaction.py`": [
+      {
+        "document": "advanced/errors.md",
+        "line": 152,
+        "level": 3,
+        "title": "Interaction — `Core/Event/interaction.py`"
       }
     ],
     "Kook": [
@@ -3087,7 +3095,7 @@
     "POST": [
       {
         "document": "advanced/client.md",
-        "line": 114,
+        "line": 115,
         "level": 3,
         "title": "POST"
       }
@@ -3095,7 +3103,7 @@
     "PUT / DELETE / PATCH": [
       {
         "document": "advanced/client.md",
-        "line": 163,
+        "line": 164,
         "level": 3,
         "title": "PUT / DELETE / PATCH"
       }
@@ -3252,6 +3260,14 @@
         "title": "SSE (Server-Sent Events)"
       }
     ],
+    "SSE-клиент": [
+      {
+        "document": "advanced/client.md",
+        "line": 403,
+        "level": 2,
+        "title": "SSE-клиент"
+      }
+    ],
     "Send наследует BaseAdapter.Send": [
       {
         "document": "platform-guide/terminal.md",
@@ -3266,6 +3282,14 @@
         "line": 1,
         "level": 1,
         "title": "SendDSL详解"
+      }
+    ],
+    "SseEvent": [
+      {
+        "document": "advanced/client.md",
+        "line": 432,
+        "level": 3,
+        "title": "SseEvent"
       }
     ],
     "Storage (Хранение)": [
@@ -3359,7 +3383,7 @@
     "WSMessage": [
       {
         "document": "advanced/client.md",
-        "line": 355,
+        "line": 358,
         "level": 3,
         "title": "WSMessage"
       }
@@ -3404,18 +3428,10 @@
         "title": "WebSocket подключение"
       }
     ],
-    "WebSocket-исключения — `Core/Bases/router.py` (сервер) и `Core/client.py` (клиент) (`send` / `receive`)": [
-      {
-        "document": "advanced/errors.md",
-        "line": 98,
-        "level": 3,
-        "title": "WebSocket-исключения — `Core/Bases/router.py` (сервер) и `Core/client.py` (клиент) (`send` / `receive`)"
-      }
-    ],
     "WebSocket-клиент": [
       {
         "document": "advanced/client.md",
-        "line": 288,
+        "line": 289,
         "level": 2,
         "title": "WebSocket-клиент"
       }
@@ -3423,7 +3439,7 @@
     "WebSocket-соединение": [
       {
         "document": "advanced/client.md",
-        "line": 41,
+        "line": 42,
         "level": 3,
         "title": "WebSocket-соединение"
       },
@@ -4448,12 +4464,12 @@
         "title": "Автоматическая регистрация Dashboard"
       }
     ],
-    "Автоматическая регистрация исходящих соединений в пул (2.10+)": [
+    "Автоматическая регистрация исходящих соединений в пул (с версии 2.10+)": [
       {
         "document": "advanced/client.md",
-        "line": 52,
+        "line": 53,
         "level": 4,
-        "title": "Автоматическая регистрация исходящих соединений в пул (2.10+)"
+        "title": "Автоматическая регистрация исходящих соединений в пул (с версии 2.10+)"
       }
     ],
     "Автоматическая регистрация подключений (пул соединений, 2.10+)": [
@@ -4933,7 +4949,7 @@
     "Быстрый старт": [
       {
         "document": "advanced/client.md",
-        "line": 21,
+        "line": 22,
         "level": 2,
         "title": "Быстрый старт"
       },
@@ -5112,14 +5128,6 @@
         "title": "Взаимодействие (Interaction)"
       }
     ],
-    "Взаимодействие — `Core/Event/interaction.py`": [
-      {
-        "document": "advanced/errors.md",
-        "line": 147,
-        "level": 3,
-        "title": "Взаимодействие — `Core/Event/interaction.py`"
-      }
-    ],
     "Взаимоисключающие аренды сессий: acquire / hold / get_owner_of": [
       {
         "document": "advanced/interaction.md",
@@ -5179,7 +5187,7 @@
     "Внутренняя проверка параметров фреймворка (ValueError)": [
       {
         "document": "advanced/errors.md",
-        "line": 197,
+        "line": 202,
         "level": 3,
         "title": "Внутренняя проверка параметров фреймворка (ValueError)"
       }
@@ -5539,7 +5547,7 @@
     "Высокоуровневые методы (рекомендуется)": [
       {
         "document": "advanced/client.md",
-        "line": 306,
+        "line": 307,
         "level": 4,
         "title": "Высокоуровневые методы (рекомендуется)"
       }
@@ -6576,24 +6584,10 @@
     ],
     "Жизненные циклы событий": [
       {
-        "document": "advanced/client.md",
-        "line": 253,
-        "level": 2,
-        "title": "Жизненные циклы событий"
-      },
-      {
         "document": "api-reference/adapter-system.md",
         "line": 298,
         "level": 3,
         "title": "Жизненные циклы событий"
-      }
-    ],
-    "Жизненные циклы хуки": [
-      {
-        "document": "advanced/client.md",
-        "line": 374,
-        "level": 3,
-        "title": "Жизненные циклы хуки"
       }
     ],
     "Жизненный цикл HTTP-маршрутов": [
@@ -6646,6 +6640,22 @@
         "line": 393,
         "level": 3,
         "title": "Жизненный цикл обработчиков событий"
+      }
+    ],
+    "Жизненный цикл событий": [
+      {
+        "document": "advanced/client.md",
+        "line": 254,
+        "level": 2,
+        "title": "Жизненный цикл событий"
+      }
+    ],
+    "Жизненный цикл хуки": [
+      {
+        "document": "advanced/client.md",
+        "line": 379,
+        "level": 3,
+        "title": "Жизненный цикл хуки"
       }
     ],
     "Журнал событий (records)": [
@@ -6707,7 +6717,7 @@
     "Закрытие соединения": [
       {
         "document": "advanced/client.md",
-        "line": 392,
+        "line": 397,
         "level": 3,
         "title": "Закрытие соединения"
       }
@@ -6927,7 +6937,13 @@
     "Иерархия исключений": [
       {
         "document": "advanced/client.md",
-        "line": 406,
+        "line": 450,
+        "level": 2,
+        "title": "Иерархия исключений"
+      },
+      {
+        "document": "advanced/client.md",
+        "line": 458,
         "level": 3,
         "title": "Иерархия исключений"
       }
@@ -7416,46 +7432,6 @@
         "title": "Инъекция полей событий"
       }
     ],
-    "Исключения модуля — `Core/module.py` (`sdk.module.call`)": [
-      {
-        "document": "advanced/errors.md",
-        "line": 159,
-        "level": 3,
-        "title": "Исключения модуля — `Core/module.py` (`sdk.module.call`)"
-      }
-    ],
-    "Исключения теневых модулей — `Core/shadow.py` (теневые модули)": [
-      {
-        "document": "advanced/errors.md",
-        "line": 188,
-        "level": 3,
-        "title": "Исключения теневых модулей — `Core/shadow.py` (теневые модули)"
-      }
-    ],
-    "Исключения хранилища — `Core/storage` / `Core/Bases/sql_base.py`": [
-      {
-        "document": "advanced/errors.md",
-        "line": 112,
-        "level": 3,
-        "title": "Исключения хранилища — `Core/storage` / `Core/Bases/sql_base.py`"
-      }
-    ],
-    "Исключения, связанные с реестром соединений — `Core/connections.py` (2.10+)": [
-      {
-        "document": "advanced/errors.md",
-        "line": 105,
-        "level": 3,
-        "title": "Исключения, связанные с реестром соединений — `Core/connections.py` (2.10+)"
-      }
-    ],
-    "Исключения, связанные с файлами — `Core/file.py` (2.13+)": [
-      {
-        "document": "advanced/errors.md",
-        "line": 127,
-        "level": 3,
-        "title": "Исключения, связанные с файлами — `Core/file.py` (2.13+)"
-      }
-    ],
     "Использование": [
       {
         "document": "platform-guide/sandbox.md",
@@ -7499,7 +7475,7 @@
     "Использование в адаптерах": [
       {
         "document": "advanced/client.md",
-        "line": 478,
+        "line": 534,
         "level": 2,
         "title": "Использование в адаптерах"
       },
@@ -7782,14 +7758,6 @@
         "title": "Классификация типов"
       }
     ],
-    "Клиентские исключения — `Core/client.py` / `Core/Bases/client.py`": [
-      {
-        "document": "advanced/errors.md",
-        "line": 78,
-        "level": 3,
-        "title": "Клиентские исключения — `Core/client.py` / `Core/Bases/client.py`"
-      }
-    ],
     "Ключевые моменты безопасности": [
       {
         "document": "ecosystem/apimcp.md",
@@ -8016,20 +7984,20 @@
         "title": "Контекст и персистентность"
       }
     ],
-    "Контекстное управление": [
-      {
-        "document": "advanced/client.md",
-        "line": 279,
-        "level": 2,
-        "title": "Контекстное управление"
-      }
-    ],
     "Контекстные токены и ответы": [
       {
         "document": "platform-guide/wechatclaw.md",
         "line": 44,
         "level": 3,
         "title": "Контекстные токены и ответы"
+      }
+    ],
+    "Контекстный менеджер": [
+      {
+        "document": "advanced/client.md",
+        "line": 280,
+        "level": 2,
+        "title": "Контекстный менеджер"
       }
     ],
     "Контракт выходного кода 42": [
@@ -8506,12 +8474,6 @@
     ],
     "Лучшие практики": [
       {
-        "document": "advanced/client.md",
-        "line": 503,
-        "level": 2,
-        "title": "Лучшие практики"
-      },
-      {
         "document": "advanced/i18n.md",
         "line": 551,
         "level": 2,
@@ -8794,13 +8756,15 @@
         "title": "Методы `BaseAdapter`"
       }
     ],
-    "Методы запросов": [
+    "Методы запроса": [
       {
         "document": "advanced/client.md",
-        "line": 100,
+        "line": 101,
         "level": 2,
-        "title": "Методы запросов"
-      },
+        "title": "Методы запроса"
+      }
+    ],
+    "Методы запросов": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
         "line": 226,
@@ -9467,7 +9431,7 @@
     "Настройка заголовков по умолчанию": [
       {
         "document": "advanced/client.md",
-        "line": 228,
+        "line": 229,
         "level": 2,
         "title": "Настройка заголовков по умолчанию"
       }
@@ -9599,7 +9563,7 @@
     "Низкоуровневые методы": [
       {
         "document": "advanced/client.md",
-        "line": 332,
+        "line": 333,
         "level": 4,
         "title": "Низкоуровневые методы"
       }
@@ -10033,7 +9997,7 @@
     "Обработка исключений": [
       {
         "document": "advanced/client.md",
-        "line": 418,
+        "line": 471,
         "level": 3,
         "title": "Обработка исключений"
       }
@@ -10359,7 +10323,7 @@
     "Общая обработка": [
       {
         "document": "advanced/client.md",
-        "line": 453,
+        "line": 509,
         "level": 3,
         "title": "Общая обработка"
       }
@@ -10439,7 +10403,7 @@
     "Общий request": [
       {
         "document": "advanced/client.md",
-        "line": 173,
+        "line": 174,
         "level": 3,
         "title": "Общий request"
       }
@@ -10797,7 +10761,7 @@
     "Описание исключений и места их возникновения": [
       {
         "document": "advanced/errors.md",
-        "line": 76,
+        "line": 78,
         "level": 2,
         "title": "Описание исключений и места их возникновения"
       }
@@ -11209,7 +11173,13 @@
     "Основное использование": [
       {
         "document": "advanced/client.md",
-        "line": 292,
+        "line": 293,
+        "level": 3,
+        "title": "Основное использование"
+      },
+      {
+        "document": "advanced/client.md",
+        "line": 407,
         "level": 3,
         "title": "Основное использование"
       },
@@ -12051,7 +12021,7 @@
     "Параметры": [
       {
         "document": "advanced/client.md",
-        "line": 185,
+        "line": 186,
         "level": 2,
         "title": "Параметры"
       }
@@ -12059,7 +12029,7 @@
     "Параметры HTTP-запроса": [
       {
         "document": "advanced/client.md",
-        "line": 187,
+        "line": 188,
         "level": 3,
         "title": "Параметры HTTP-запроса"
       }
@@ -12067,7 +12037,7 @@
     "Параметры ws_connect": [
       {
         "document": "advanced/client.md",
-        "line": 200,
+        "line": 201,
         "level": 3,
         "title": "Параметры ws_connect"
       }
@@ -12160,6 +12130,14 @@
         "title": "Параметры события"
       }
     ],
+    "Парсинг и жизненный цикл": [
+      {
+        "document": "advanced/client.md",
+        "line": 443,
+        "level": 3,
+        "title": "Парсинг и жизненный цикл"
+      }
+    ],
     "Перезапись события: без изменения кода модуля, перезаписать поведение любого типа события": [
       {
         "document": "getting-started/event-handling.md",
@@ -12230,6 +12208,14 @@
         "line": 425,
         "level": 3,
         "title": "Переподключение и RESUME"
+      }
+    ],
+    "Переподключение после разрыва": [
+      {
+        "document": "advanced/client.md",
+        "line": 419,
+        "level": 3,
+        "title": "Переподключение после разрыва"
       }
     ],
     "Переподключение при разрыве": [
@@ -13073,7 +13059,7 @@
     "Получение сообщений": [
       {
         "document": "advanced/client.md",
-        "line": 304,
+        "line": 305,
         "level": 3,
         "title": "Получение сообщений"
       }
@@ -15111,7 +15097,7 @@
     "Рекомендации по перехвату": [
       {
         "document": "advanced/errors.md",
-        "line": 203,
+        "line": 208,
         "level": 2,
         "title": "Рекомендации по перехвату"
       }
@@ -15149,6 +15135,12 @@
       }
     ],
     "Рекомендуемые практики": [
+      {
+        "document": "advanced/client.md",
+        "line": 559,
+        "level": 2,
+        "title": "Рекомендуемые практики"
+      },
       {
         "document": "advanced/lazy-loading.md",
         "line": 238,
@@ -15421,9 +15413,17 @@
     "Свойства ClientWebSocket": [
       {
         "document": "advanced/client.md",
-        "line": 365,
+        "line": 369,
         "level": 3,
         "title": "Свойства ClientWebSocket"
+      }
+    ],
+    "Сворачивание шума при завершении": [
+      {
+        "document": "advanced/errors.md",
+        "line": 223,
+        "level": 2,
+        "title": "Сворачивание шума при завершении"
       }
     ],
     "Связанная документация": [
@@ -15461,7 +15461,7 @@
     "Связанные документы": [
       {
         "document": "advanced/client.md",
-        "line": 513,
+        "line": 570,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -15479,7 +15479,7 @@
       },
       {
         "document": "advanced/errors.md",
-        "line": 222,
+        "line": 227,
         "level": 2,
         "title": "Связанные документы"
       },
@@ -15854,6 +15854,62 @@
         "title": "Сервисный контракт (meta.services)"
       }
     ],
+    "Серия Client — `Core/client.py` / `Core/Bases/client.py`": [
+      {
+        "document": "advanced/errors.md",
+        "line": 80,
+        "level": 3,
+        "title": "Серия Client — `Core/client.py` / `Core/Bases/client.py`"
+      }
+    ],
+    "Серия Connection Registry — `Core/connections.py` (2.10+)": [
+      {
+        "document": "advanced/errors.md",
+        "line": 110,
+        "level": 3,
+        "title": "Серия Connection Registry — `Core/connections.py` (2.10+)"
+      }
+    ],
+    "Серия File — `Core/file.py` (2.13+)": [
+      {
+        "document": "advanced/errors.md",
+        "line": 132,
+        "level": 3,
+        "title": "Серия File — `Core/file.py` (2.13+)"
+      }
+    ],
+    "Серия Module — `Core/module.py` (`sdk.module.call`)": [
+      {
+        "document": "advanced/errors.md",
+        "line": 164,
+        "level": 3,
+        "title": "Серия Module — `Core/module.py` (`sdk.module.call`)"
+      }
+    ],
+    "Серия Shadow — `Core/shadow.py` (теневые модули)": [
+      {
+        "document": "advanced/errors.md",
+        "line": 193,
+        "level": 3,
+        "title": "Серия Shadow — `Core/shadow.py` (теневые модули)"
+      }
+    ],
+    "Серия Storage — `Core/storage` / `Core/Bases/sql_base.py`": [
+      {
+        "document": "advanced/errors.md",
+        "line": 117,
+        "level": 3,
+        "title": "Серия Storage — `Core/storage` / `Core/Bases/sql_base.py`"
+      }
+    ],
+    "Серия WebSocket — сервер `Core/Bases/router.py` и клиент `Core/client.py` (`send` / `receive`)": [
+      {
+        "document": "advanced/errors.md",
+        "line": 100,
+        "level": 3,
+        "title": "Серия WebSocket — сервер `Core/Bases/router.py` и клиент `Core/client.py` (`send` / `receive`)"
+      }
+    ],
     "Сессионные таймеры: remind / escalate": [
       {
         "document": "advanced/interaction.md",
@@ -15933,12 +15989,6 @@
       }
     ],
     "Система исключений": [
-      {
-        "document": "advanced/client.md",
-        "line": 398,
-        "level": 2,
-        "title": "Система исключений"
-      },
       {
         "document": "advanced/module-communication.md",
         "line": 42,
@@ -16064,14 +16114,6 @@
         "line": 338,
         "level": 3,
         "title": "Скрытие секретных данных и проверка конфигурации"
-      }
-    ],
-    "Скрытие шума при завершении": [
-      {
-        "document": "advanced/errors.md",
-        "line": 218,
-        "level": 2,
-        "title": "Скрытие шума при завершении"
       }
     ],
     "Следование официальному стандарту": [
@@ -16307,17 +16349,17 @@
     "События HTTP-запросов": [
       {
         "document": "advanced/client.md",
-        "line": 255,
+        "line": 256,
         "level": 3,
         "title": "События HTTP-запросов"
       }
     ],
-    "События WebSocket-соединений": [
+    "События WebSocket-соединения": [
       {
         "document": "advanced/client.md",
-        "line": 267,
+        "line": 268,
         "level": 3,
-        "title": "События WebSocket-соединений"
+        "title": "События WebSocket-соединения"
       }
     ],
     "События адаптера": [
@@ -17925,7 +17967,7 @@
     "Статистика запросов": [
       {
         "document": "advanced/client.md",
-        "line": 240,
+        "line": 241,
         "level": 2,
         "title": "Статистика запросов"
       }
@@ -18057,7 +18099,7 @@
     "Структурированные свойства": [
       {
         "document": "advanced/errors.md",
-        "line": 47,
+        "line": 48,
         "level": 2,
         "title": "Структурированные свойства"
       }
@@ -18110,12 +18152,12 @@
         "title": "Таблицы не нужны, достаточно хранить несколько пар ключ-значение"
       }
     ],
-    "Таймауты и повторные попытки": [
+    "Тайм-ауты и повторные попытки": [
       {
         "document": "advanced/client.md",
-        "line": 208,
+        "line": 209,
         "level": 2,
-        "title": "Таймауты и повторные попытки"
+        "title": "Тайм-ауты и повторные попытки"
       }
     ],
     "Текстовое сообщение": [

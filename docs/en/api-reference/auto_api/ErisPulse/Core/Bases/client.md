@@ -13,9 +13,9 @@ ErisPulse HTTP 客户端抽象基类
 
 > **提示**
 > 1. 支持 get / post / put / delete / patch / request 等常用方法
-> 2. 支持 ws_connect 建立 WebSocket 连接
+> 2. 支持 ws_connect 建立 WebSocket 连接、sse 建立 SSE 事件流
 > 3. 自动记录请求日志和统计信息
-> 4. 推荐所有模块和适配器使用此客户端发送 HTTP 请求和建立 WS 连接
+> 4. 推荐所有模块和适配器使用此客户端发送 HTTP 请求、建立 WS/SSE 连接
 
 ---
 
@@ -150,6 +150,7 @@ Content-Type 值
 > 1. 通过 sdk.client.ws_connect() 获取实例
 > 2. 使用 receive() / iter_messages() 处理原始消息类型
 > 3. 使用 receive_text() / iter_text() 等高级方法自动过滤消息类型
+> 4. ``closed`` / ``close_code`` 暴露连接状态与关闭码
 
 **示例**:
 
@@ -164,13 +165,15 @@ async for msg in ws.iter_messages():
 #### 方法列表
 
 
-##### `__init__(ws: Any, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = 'client') -> None`
+##### `__init__(ws: Any, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = 'client', url: str | None = None, headers: Mapping[str, str] | HttpHeaders | None = None) -> None`
 
 - **ws** (`Any`): 底层框架 WebSocket 对象
 - **connection_id** (`str`): 连接池分配的连接 id（未登记时为空串）
 - **namespace** (`str`): 服务端路由命名空间（客户端出站连接为空）
 - **owner** (`str`): 归属 owner（模块名 / 平台名），拥有关闭权
 - **kind** (`str`): 连接种类（默认 "client"）
+- **url** (`str | None`): 连接 URL（握手请求 URL）
+- **headers** (`Mapping[str, str] | HttpHeaders | None`): 握手请求头快照
 
 ---
 
@@ -184,11 +187,20 @@ async for msg in ws.iter_messages():
 ---
 
 
+##### `close_code -> int | None`（property）
+
+连接关闭码
+
+**返回值** (`int | None`): 关闭码（未知或未关闭时为 None）
+
+---
+
+
 ##### `async receive() -> WSMessage`
 
 接收原始消息
 
-**返回值** (`WSMessage`): 消息对象 (包含 type 和 data 属性)
+**返回值** (`WSMessage`): 消息对象（type / data / close_code / reason）
 
 ---
 
@@ -261,18 +273,27 @@ await ws.send_text("Hello")
 ---
 
 
-##### `async ws_connect(url: str, *, headers: dict[str, str] | None = None, heartbeat: float | None = None, track: bool = True, owner: str | None = None, **kwargs) -> BaseClientWebSocket`
+##### `async ws_connect(url: str, *, headers: dict[str, str] | None = None, heartbeat: float | None = None, timeout: float | None = None, track: bool = True, owner: str | None = None, **kwargs) -> BaseClientWebSocket`
 
 建立 WebSocket 连接
 
 - **url**: str WebSocket 服务器 URL
 - **headers** (`dict[str, str] | None`): 额外请求头 (可选)
 - **heartbeat** (`float | None`): 心跳间隔秒数 (可选)
+- **timeout** (`float | None`): 握手超时秒数 (可选)
 - **track** (`bool`): 是否登记进连接池 (默认: True)
 - **owner** (`str | None`): 连接归属者 (默认: 当前 owner 上下文)
 - **kwargs**: 传递给底层 WS 连接的额外参数
 
 **返回值**: BaseClientWebSocket WebSocket 连接对象
+
+**异常**: `ClientConnectionError` - 连接失败
+
+**异常**: `ClientTimeoutError` - 握手超时
+
+**异常**: `WebSocketHandshakeError` - 握手被拒绝
+
+**异常**: `ClientError` - 其他客户端错误
 
 **示例**:
 
@@ -280,6 +301,33 @@ await ws.send_text("Hello")
 ws = await sdk.client.ws_connect("wss://example.com/ws")
 async for text in ws.iter_text():
     await ws.send_text(f"Echo: {text}")
+```
+
+---
+
+
+##### `sse(url: str, *, params: dict[str, str] | None = None, headers: dict[str, str] | None = None, last_event_id: str | None = None, timeout: float | None = None, **kwargs) -> BaseSseStream`
+
+建立 SSE (Server-Sent Events) 事件流
+
+返回异步上下文管理器与异步迭代器：在 ``async with`` 中按顺序产出
+:class:`SseEvent`，退出上下文时关闭底层连接。
+
+- **url**: str SSE 端点 URL
+- **params** (`dict[str, str] | None`): 查询参数 (可选)
+- **headers** (`dict[str, str] | None`): 额外请求头 (可选)
+- **last_event_id** (`str | None`): 断线重连的 Last-Event-ID 请求头 (可选)
+- **timeout** (`float | None`): 本次请求超时秒数 (可选)
+- **kwargs**: 传递给底层流式请求的额外参数
+
+**返回值**: BaseSseStream SSE 事件流对象
+
+**示例**:
+
+```python
+async with sdk.client.sse("https://example.com/events") as stream:
+    async for event in stream:
+        print(event.event, event.data)
 ```
 
 ---

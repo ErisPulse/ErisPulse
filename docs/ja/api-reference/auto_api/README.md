@@ -19,10 +19,10 @@
 
 ## 统计信息
 
-- **模块总数**: 156
-- **类总数**: 229（包括 6 个嵌套类）
+- **模块总数**: 157
+- **类总数**: 235（包括 6 个嵌套类）
 - **函数总数**: 459
-- **方法总数**: 2047
+- **方法总数**: 2079
 
 ---
 
@@ -246,7 +246,7 @@
 
 ### [ErisPulse.Core.Bases.client](ErisPulse/Core/Bases/client.md)
 
-3 个类 | 24 个方法
+3 个类 | 26 个方法
 
 
 ### [ErisPulse.Core.Bases.config_schema](ErisPulse/Core/Bases/config_schema.md)
@@ -261,7 +261,7 @@
 
 ### [ErisPulse.Core.Bases.errors](ErisPulse/Core/Bases/errors.md)
 
-28 个类
+29 个类 | 1 个方法
 
 
 ### [ErisPulse.Core.Bases.http](ErisPulse/Core/Bases/http.md)
@@ -312,6 +312,11 @@
 ### [ErisPulse.Core.Bases.sql_base](ErisPulse/Core/Bases/sql_base.md)
 
 5 个类 | 77 个方法 | 3 个函数
+
+
+### [ErisPulse.Core.Bases.sse](ErisPulse/Core/Bases/sse.md)
+
+3 个类 | 10 个方法
 
 
 ### [ErisPulse.Core.Bases.storage](ErisPulse/Core/Bases/storage.md)
@@ -431,7 +436,7 @@
 
 ### [ErisPulse.Core.client](ErisPulse/Core/client.md)
 
-3 个类 | 42 个方法
+5 个类 | 61 个方法
 
 
 ### [ErisPulse.Core.component_gate](ErisPulse/Core/component_gate.md)

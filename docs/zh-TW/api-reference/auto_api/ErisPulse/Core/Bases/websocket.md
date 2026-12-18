@@ -72,9 +72,15 @@ ws.state["user_id"]
 WebSocket 消息载荷模型
 
 统一的 WebSocket 消息类型，不依赖底层库的消息类型。
-``TEXT`` 载荷为 str，``BINARY`` 载荷为 bytes，``CLOSE`` 载荷为关闭码
-（``reason`` 携带关闭原因），``ERROR`` 载荷为错误描述；
+``TEXT`` 载荷为 str，``BYTES`` 载荷为 bytes（``BINARY`` 为同值别名），``CLOSE`` 载荷为关闭码
+（``close_code`` / ``reason`` 携带关闭元数据），``ERROR`` 载荷为错误描述；
 JSON 消息经 ``send_json`` / ``receive_json`` / ``iter_json`` 以 dict/list 语义收发。
+
+> **提示**
+> 1. 文本消息：``type == WSMessage.TEXT``，``data`` 为 ``str``
+> 2. 二进制消息：``type == WSMessage.BYTES``，``data`` 为 ``bytes``
+> 3. 关闭消息：``type == WSMessage.CLOSE``，``close_code`` / ``reason`` 携带关闭元数据
+> 4. 错误消息：``type == WSMessage.ERROR``，``data`` 为错误描述字符串
 
 **示例**:
 
@@ -83,7 +89,7 @@ async for msg in ws.iter_messages():
     if msg.type == WSMessage.TEXT:
         print(msg.data)
     elif msg.type == WSMessage.CLOSE:
-        print(msg.data, msg.reason)
+        print(msg.close_code, msg.reason)
         break
 ```
 
@@ -91,11 +97,12 @@ async for msg in ws.iter_messages():
 #### 方法列表
 
 
-##### `__init__(type: str, data: Any = None, *, reason: str = '')`
+##### `__init__(type: str, data: Any = None, close_code: int | None = None, reason: str | None = None)`
 
-- **type** (`str`): 消息类型 (WSMessage.TEXT / BINARY / CLOSE / ERROR)
+- **type** (`str`): 消息类型 (WSMessage.TEXT / BYTES / CLOSE / ERROR)
 - **data** (`Any`): 消息数据
-- **reason** (`str`): 关闭原因（仅 CLOSE 消息使用）
+- **close_code** (`int | None`): 关闭码（仅关闭消息提供）
+- **reason** (`str | None`): 关闭原因（仅关闭消息提供）
 
 ---
 
@@ -261,31 +268,33 @@ async for msg in ws.iter_text():
 #### 方法列表
 
 
-##### `__init__(ws, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = '')`
+##### `__init__(ws, *, connection_id: str = '', namespace: str = '', owner: str = '', kind: str = '', url: str | None = None, headers: Mapping[str, str] | HttpHeaders | None = None)`
 
 - **ws** (`object`): 底层框架 WebSocket 对象
 - **connection_id** (`str`): 连接池分配的连接 id（未登记时为空串）
 - **namespace** (`str`): 服务端路由命名空间（客户端连接为空）
 - **owner** (`str`): 归属 owner（模块名 / 平台名），拥有关闭权
 - **kind** (`str`): 连接种类（"server" / "client"）
+- **url** (`str | None`): 连接 URL（客户端连接由握手参数提供）
+- **headers** (`Mapping[str, str] | HttpHeaders | None`): 请求头快照
 
 ---
 
 
-##### `url -> Any`（property）
+##### `url -> str`（property）
 
 连接 URL
 
-**返回值**: object URL 对象
+**返回值**: str URL 字符串
 
 ---
 
 
-##### `headers -> Any`（property）
+##### `headers -> HttpHeaders`（property）
 
-请求头
+请求头（只读大小写不敏感映射）
 
-**返回值**: object Headers 对象
+**返回值** (`HttpHeaders`): 请求头映射
 
 ---
 

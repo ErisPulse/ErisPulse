@@ -15,12 +15,13 @@ ErisPulse 所有自定義錯誤都繼承自 `ErisPulseError`，底層庫異常�
 
 ```text
 ErisPulseError                      # 所有框架異常的基類
-├── ClientError                     # HTTP/WS 客戶端請求異常基類（Core/client）
-│   ├── ClientConnectionError       # 連接層錯誤：DNS 解析失敗、連接被拒、網路不可達
+├── ClientError                     # HTTP/WS/SSE 客戶端請求異常基類（Core/client）
+│   ├── ClientConnectionError       # 連接層錯誤：DNS 解析失敗、連接被拒絕、網路不可達
 │   ├── ClientTimeoutError          # 請求超時
-│   └── HTTPStatusError             # HTTP 狀態碼錯誤（如 4xx/5xx 且 raise_for_status）
-├── WebSocketError                  # WebSocket 異常基類（服務端/客戶端 WS 連接）
-│   └── WebSocketDisconnect         # WebSocket 斷開連接（服務端/客戶端通用）
+│   ├── HTTPStatusError             # HTTP 狀態碼錯誤（如 4xx/5xx 且 raise_for_status）
+│   └── WebSocketError              # WebSocket 異常基類（Core/client 的 WS 連接）
+│       ├── WebSocketDisconnect     # WebSocket 斷開連接（服務端/客戶端通用）
+│       └── WebSocketHandshakeError # WebSocket 握手失敗（status / url）
 ├── ConnectionRegistryError         # 連接註冊表異常基類（Core/connections，2.10+）
 │   ├── ConnectionNotFoundError     # 連接不存在/已斷開註銷（connections.get/close）
 │   └── ConnectionPermissionError   # 非 owner 關閉他人連接（關閉權歸創建者）
@@ -28,12 +29,12 @@ ErisPulseError                      # 所有框架異常的基類
 │   ├── StorageOperationError       # 存儲操作執行失敗（2.12 起寫路徑預設拋出）
 │   └── StorageUnreachableError     # 存儲後端不可達（建池重試耗盡：資料庫不可達/憑證錯誤）
 ├── FileError                       # 檔案資源異常基類（Core/file，2.13+）
-│   └── FileNotFoundError           # 檔案不存在（file_id 未登記/已清理，或上傳源路徑不存在）
+│   └── FileNotFoundError           # 檔案不存在（file_id 未登記/已清理，或上傳來源路徑不存在）
 ├── InteractionError                # 交互會話異常基類（Core/Event/interaction）
 │   ├── InteractionCancelled        # 掛起的等待/租約被取消（wait_reply 上層轉為返回 None）
-│   └── SessionOccupiedError        # 會話互斥租約被佔用（hold() 獲取失敗）
+│   └── SessionOccupiedError        # 會話互斥租約被占用（hold() 獲取失敗）
 ├── ModuleError                     # 模組系統異常基類（Core/module）
-│   └── ModuleCallError             # 模組間調用異常基類
+│   └── ModuleCallError             # 模組間呼叫異常基類
 │       ├── ModuleNotAvailableError # 目標模組未註冊/未啟用/初始化失敗（含懶加載訪問）
 │       ├── ServiceNotProvidedError # 目標模組未聲明該服務（meta.services 白名單外）
 │       └── ModuleCallTimeoutError  # 被調方法執行超時（預設 30s）
@@ -52,16 +53,17 @@ ErisPulseError                      # 所有框架異常的基類
 |------|------|
 | `ClientError`（含子類） | `.url` 請求 URL、`.method` 請求方法、`.attempts` 已嘗試次數（重試耗盡時） |
 | `HTTPStatusError` | `.status` 狀態碼、`.message` 回應訊息 |
-| `WebSocketDisconnect` | `.code` 關閉碼、`.reason` 關閉原因 |
-| `ConnectionNotFoundError` | `.connection_id` 查找的連線 id |
-| `ConnectionPermissionError` | `.connection_id` 目標連線 id、`.owner` 連線歸屬 owner |
+| `WebSocketDisconnect` | `.code` 關閉碼（`.close_code` 同值別名）、`.reason` 關閉原因 |
+| `WebSocketHandshakeError` | `.status` 握手 HTTP 狀態碼、`.url` 握手 URL |
+| `ConnectionNotFoundError` | `.connection_id` 查找的連接 id |
+| `ConnectionPermissionError` | `.connection_id` 目標連接 id、`.owner` 連接歸屬 owner |
 | `StorageUnreachableError` | `.backend` 後端名（sqlite/mysql/postgres）、`.cooldown` 冷卻秒數 |
 | `StorageOperationError` | `.operation` 操作名（set/delete/clear/set_multi/transaction_begin）、`.key` 操作鍵 |
-| `FileNotFoundError` | `.file_id` 查找的檔案 ID 或來源路徑 |
+| `FileNotFoundError` | `.file_id` 查找的檔案 ID 或源路徑 |
 | `ModuleCallError`（含子類） | `.module` 目標模組名、`.method` 目標方法名 |
 | `ModuleCallTimeoutError` | 繼承 `.module/.method`，另有 `.timeout` 超時時限（秒） |
 | `InteractionCancelled` | `.reason` 取消原因、`.wait_key` 會話鍵 |
-| `SessionOccupiedError` | `.wait_key` 會話鍵、`.owner` 占用者 |
+| `SessionOccupiedError` | `.wait_key` 會話鍵、`.owner` 佔用者 |
 | `StrictModeError` | `.violations` 違規記錄列表 |
 
 ```python
@@ -77,14 +79,14 @@ except ClientError as e:
 
 ### Client 系列 — `Core/client.py` / `Core/Bases/client.py`
 
-`sdk.client` / HTTP 客戶端與 WebSocket 客戶端發起請求時拋出：
+`sdk.client` / HTTP 客戶端、WebSocket 客戶端與 SSE 客戶端流發起請求時拋出：
 
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
-| `ClientError` | 請求封裝層 | 其它客戶端錯誤（底層 aiohttp 異常已轉換） |
-| `ClientConnectionError` | 連接建立階段 | 目標服務不可達、DNS 失敗、連接被拒 |
-| `ClientTimeoutError` | 請求執行階段 | 超過請求超時時間 |
-| `HTTPStatusError` | `raise_for_status()` | 响應狀態碼為 4xx/5xx |
+| `ClientError` | 請求/流封裝層 | 其它客戶端錯誤（底層請求庫異常已轉換） |
+| `ClientConnectionError` | 連接建立階段 / SSE 讀取 | 目標服務不可達、DNS 失敗、連接被拒、流中斷 |
+| `ClientTimeoutError` | 請求執行階段 / SSE 讀取 | 超過請求超時時間 |
+| `HTTPStatusError` | `raise_for_status()` / SSE 建連 | 回應狀態碼為 4xx/5xx（SSE 非 2xx 直接拋出） |
 
 ```python
 from ErisPulse.Core.Bases.errors import ClientTimeoutError
@@ -95,44 +97,47 @@ except ClientTimeoutError:
     ...
 ```
 
-### WebSocket 系列 — `Core/Bases/router.py` 服務端與 `Core/client.py` 客戶端（`send` / `receive`）
+### WebSocket 系列 — 服務端 `Core/Bases/router.py` 與客戶端 `Core/client.py`（`send` / `receive`）
+
+`WebSocketError` 屬於 `ClientError` 家族，可被 `ClientError` 統一捕獲：
 
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
-| `WebSocketError` | WS 收發方法 | 連接已關閉、收到意外消息類型、底層 WS 異常 |
-| `WebSocketDisconnect` | WS 收發方法（`receive_*` / `iter_*`） | 對端斷開連接（服務端與客戶端通用，含關閉碼與原因） |
+| `WebSocketError` | WS 收發方法 | 連接已關閉、收到意外訊息類型、底層 WS 異常 |
+| `WebSocketDisconnect` | WS 收發方法 | 對端斷開或傳輸中斷（`code` / `reason`，服務端/客戶端通用） |
+| `WebSocketHandshakeError` | `ws_connect` 握手指定 | 服務端拒絕協議升級（`status` / `url`） |
 
 ### 連接註冊表系列 — `Core/connections.py`（2.10+）
 
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
 | `ConnectionNotFoundError` | `connections.get` / `assign` / `dismiss` / `close` | 連接 id 不存在或已斷開註銷 |
-| `ConnectionPermissionError` | 非 owner 調用 `conn.close()` | 跨模塊關閉他人連接（發送與分組不受限） |
+| `ConnectionPermissionError` | 非 owner 調用 `conn.close()` | 跨模組關閉他人連接（發送與分組不受限） |
 
 ### Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`
 
 | 異常 | 發生位置 | 典型場景 |
 |------|----------|----------|
 | `StorageError` | 存儲層 | 存儲相關異常基類 |
-| `StorageOperationError` | KV 寫路徑 / 事務開啟（2.12 起） | 寫鎖競爭超時 / SQL 錯誤 / 約束衝突 / 事務開啟超時——**預設拋出** |
-| `StorageUnreachableError` | 建池階段 | 資料庫不可達 / 凭據錯誤 / 網路隔離，重試耗盡 |
+| `StorageOperationError` | KV 寫入路徑 / 事務開啟（2.12 起） | 寫鎖競爭超時 / SQL 錯誤 / 約束衝突 / 事務開啟超時——**預設拋出** |
+| `StorageUnreachableError` | 建池階段 | 資料庫不可達 / 憑證錯誤 / 網路隔離，重試耗盡 |
 
-> **儲存操作的失敗語義（2.12 起分層）**：
-> - **寫路徑執行失敗預設拋出** `StorageOperationError`（`aset` / `adelete` / `aclear` / `set_multi`
->   及同步橋同路徑）——庫可達而寫失敗意味著資料未寫入，靜默返回會讓調用方無感知丟資料；
+> **存儲操作的失敗語義（2.12 起分層）**：
+> - **寫入路徑執行失敗預設拋出** `StorageOperationError`（`aset` / `adelete` / `aclear` / `set_multi`
+>   及同步橋同路徑）——庫可達而寫失敗意味著資料未寫入，靜默返回會讓呼叫方無感知丟資料；
 >   重要寫入請 try/except 並做補償
 > - **連接級不可達**（冷卻期快速失敗）仍返回 `False` / `None` / `default`（框架韌性語義），
 >   業務程式碼通常不會捕獲到 `StorageUnreachableError`；執行時感知連接狀態請訂閱生命週期事件
->   `storage.unreachable` / `storage.recovered`（詳見[lifecycle.md#儲存連接狀態](lifecycle.md#儲存連接狀態)）
-> - **事務開啟超過 30s** 抛 `StorageOperationError`（`STORAGE_TXN_BEGIN_TIMEOUT_SECS`）——
+>   `storage.unreachable` / `storage.recovered`（詳見[生命週期事件](lifecycle.md#存儲連接狀態)）
+> - **事務開啟超過 30s** 拋 `StorageOperationError`（`STORAGE_TXN_BEGIN_TIMEOUT_SECS`）——
 >   併發長事務無限死等屬框架缺陷，必須可觀測
 
-連接失敗行為詳見[儲存後端 → 連接失敗行為](storage-backends.md#連接失敗行為)。
+連接失敗行為詳見[存儲後端 → 連接失敗行為](storage-backends.md#連接失敗行為)。
 
 ### File 系列 — `Core/file.py`（2.13+）
 
 `sdk.file`（FileManager）與 `adapter.Api.upload_file / get_file` 的框架預設實現拋出；
-經 Api DSL 調用時異常已轉換為標準失敗響應（10001 / 10004 / 34600），業務程式碼直接
+經 Api DSL 調用時異常已轉換為標準失敗回應（10001 / 10004 / 34600），業務程式碼直接
 使用 `sdk.file` 時才需要捕獲：
 
 | 異常 | 發生位置 | 典型場景 |
@@ -204,11 +209,11 @@ except ServiceNotProvidedError:
 
 ### 框架內部參數校驗（ValueError）
 
-儲存查詢建構器的參數校驗（空欄位類型、`Insert` 非 dict、不安全欄位類型等）拋標準
-`ValueError`——這類屬於**開發期編碼錯誤**，正常業務程式碼不應捕獲，而應修正調用。
+存儲查詢建構器的參數校驗（空列類型、`Insert` 非 dict、不安全列類型等）拋標準
+`ValueError`——這類屬於**開發期編碼錯誤**，正常業務程式碼不應捕獲，而應修正呼叫。
 
-適配器標準動作失敗**不拋異常**：返回帶 `retcode` 的響應字典（協定語義，如
-`retcode=10002` 表示動作未實現）——與 client 層"失敗拋 `ClientError`"是兩條並行
+適配器標準動作失敗**不拋異常**：返回帶 `retcode` 的回應字典（協定語義，如
+`retcode=10002` 表示動作未實現）——與 client 層"失敗拋 `ClientError`"是兩條平行
 的錯誤通道，適配器開發時需同時處理。
 
 ## 捕獲建議

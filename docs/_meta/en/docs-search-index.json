@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2169,
+  "total_keywords": 2175,
   "keywords": {
     "0 Success (OK)": [
       {
@@ -3867,7 +3867,13 @@
     "Basic Usage": [
       {
         "document": "advanced/client.md",
-        "line": 292,
+        "line": 293,
+        "level": 3,
+        "title": "Basic Usage"
+      },
+      {
+        "document": "advanced/client.md",
+        "line": 407,
         "level": 3,
         "title": "Basic Usage"
       },
@@ -3993,7 +3999,7 @@
     "Best Practices": [
       {
         "document": "advanced/client.md",
-        "line": 503,
+        "line": 559,
         "level": 2,
         "title": "Best Practices"
       },
@@ -4423,7 +4429,7 @@
     "Catching Recommendations": [
       {
         "document": "advanced/errors.md",
-        "line": 209,
+        "line": 208,
         "level": 2,
         "title": "Catching Recommendations"
       }
@@ -4695,7 +4701,7 @@
     "Client Series — `Core/client.py` / `Core/Bases/client.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 78,
+        "line": 80,
         "level": 3,
         "title": "Client Series — `Core/client.py` / `Core/Bases/client.py`"
       }
@@ -4703,7 +4709,7 @@
     "ClientWebSocket Properties": [
       {
         "document": "advanced/client.md",
-        "line": 365,
+        "line": 369,
         "level": 3,
         "title": "ClientWebSocket Properties"
       }
@@ -4711,7 +4717,7 @@
     "Closing the Connection": [
       {
         "document": "advanced/client.md",
-        "line": 392,
+        "line": 397,
         "level": 3,
         "title": "Closing the Connection"
       }
@@ -5645,7 +5651,7 @@
     "Connection Registry Series — `Core/connections.py` (2.10+)": [
       {
         "document": "advanced/errors.md",
-        "line": 105,
+        "line": 110,
         "level": 3,
         "title": "Connection Registry Series — `Core/connections.py` (2.10+)"
       }
@@ -5709,7 +5715,7 @@
     "Context Management": [
       {
         "document": "advanced/client.md",
-        "line": 279,
+        "line": 280,
         "level": 2,
         "title": "Context Management"
       }
@@ -6159,7 +6165,7 @@
     "Custom Default Headers": [
       {
         "document": "advanced/client.md",
-        "line": 228,
+        "line": 229,
         "level": 2,
         "title": "Custom Default Headers"
       }
@@ -8173,7 +8179,7 @@
     "Exception Descriptions and Occurrence Locations": [
       {
         "document": "advanced/errors.md",
-        "line": 76,
+        "line": 78,
         "level": 2,
         "title": "Exception Descriptions and Occurrence Locations"
       }
@@ -8181,7 +8187,7 @@
     "Exception Handling": [
       {
         "document": "advanced/client.md",
-        "line": 418,
+        "line": 471,
         "level": 3,
         "title": "Exception Handling"
       }
@@ -8189,13 +8195,7 @@
     "Exception Hierarchy": [
       {
         "document": "advanced/client.md",
-        "line": 398,
-        "level": 2,
-        "title": "Exception Hierarchy"
-      },
-      {
-        "document": "advanced/client.md",
-        "line": 406,
+        "line": 458,
         "level": 3,
         "title": "Exception Hierarchy"
       },
@@ -8212,6 +8212,14 @@
         "line": 14,
         "level": 2,
         "title": "Exception Overview"
+      }
+    ],
+    "Exception System": [
+      {
+        "document": "advanced/client.md",
+        "line": 450,
+        "level": 2,
+        "title": "Exception System"
       }
     ],
     "Exception System and Handling Guide": [
@@ -8687,7 +8695,7 @@
     "Framework Internal Parameter Validation (ValueError)": [
       {
         "document": "advanced/errors.md",
-        "line": 203,
+        "line": 202,
         "level": 3,
         "title": "Framework Internal Parameter Validation (ValueError)"
       }
@@ -8811,7 +8819,7 @@
     "GET": [
       {
         "document": "advanced/client.md",
-        "line": 102,
+        "line": 103,
         "level": 3,
         "title": "GET"
       }
@@ -8923,7 +8931,7 @@
     "Generic request": [
       {
         "document": "advanced/client.md",
-        "line": 173,
+        "line": 174,
         "level": 3,
         "title": "Generic request"
       }
@@ -9263,7 +9271,7 @@
     "HTTP Request Events": [
       {
         "document": "advanced/client.md",
-        "line": 255,
+        "line": 256,
         "level": 3,
         "title": "HTTP Request Events"
       }
@@ -9271,7 +9279,7 @@
     "HTTP Request Parameters": [
       {
         "document": "advanced/client.md",
-        "line": 187,
+        "line": 188,
         "level": 3,
         "title": "HTTP Request Parameters"
       }
@@ -9279,7 +9287,7 @@
     "HTTP Requests": [
       {
         "document": "advanced/client.md",
-        "line": 23,
+        "line": 24,
         "level": 3,
         "title": "HTTP Requests"
       }
@@ -9303,7 +9311,7 @@
     "HTTPStatusError": [
       {
         "document": "advanced/client.md",
-        "line": 466,
+        "line": 522,
         "level": 3,
         "title": "HTTPStatusError"
       }
@@ -9487,7 +9495,7 @@
     "High-Level Methods (Recommended)": [
       {
         "document": "advanced/client.md",
-        "line": 306,
+        "line": 307,
         "level": 4,
         "title": "High-Level Methods (Recommended)"
       }
@@ -9649,7 +9657,7 @@
     "HttpResponse": [
       {
         "document": "advanced/client.md",
-        "line": 70,
+        "line": 71,
         "level": 2,
         "title": "HttpResponse"
       }
@@ -10071,7 +10079,7 @@
     "Interaction — `Core/Event/interaction.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 153,
+        "line": 152,
         "level": 3,
         "title": "Interaction — `Core/Event/interaction.py`"
       }
@@ -10365,7 +10373,7 @@
     "Lifecycle Events": [
       {
         "document": "advanced/client.md",
-        "line": 253,
+        "line": 254,
         "level": 2,
         "title": "Lifecycle Events"
       },
@@ -10391,7 +10399,7 @@
     "Lifecycle Hooks": [
       {
         "document": "advanced/client.md",
-        "line": 374,
+        "line": 379,
         "level": 3,
         "title": "Lifecycle Hooks"
       }
@@ -10689,7 +10697,7 @@
     "Low-Level Methods": [
       {
         "document": "advanced/client.md",
-        "line": 332,
+        "line": 333,
         "level": 4,
         "title": "Low-Level Methods"
       }
@@ -11883,7 +11891,7 @@
     "Module Series — `Core/module.py` (`sdk.module.call`)": [
       {
         "document": "advanced/errors.md",
-        "line": 165,
+        "line": 164,
         "level": 3,
         "title": "Module Series — `Core/module.py` (`sdk.module.call`)"
       }
@@ -12936,12 +12944,12 @@
         "title": "Outbound Connections (Client Side)"
       }
     ],
-    "Outbound Connections Automatically Pool (2.10+)": [
+    "Outbound Connections Auto-Registered to Pool (2.10+)": [
       {
         "document": "advanced/client.md",
-        "line": 52,
+        "line": 53,
         "level": 4,
-        "title": "Outbound Connections Automatically Pool (2.10+)"
+        "title": "Outbound Connections Auto-Registered to Pool (2.10+)"
       }
     ],
     "Outbound Protocols": [
@@ -13051,7 +13059,7 @@
     "POST": [
       {
         "document": "advanced/client.md",
-        "line": 114,
+        "line": 115,
         "level": 3,
         "title": "POST"
       }
@@ -13059,7 +13067,7 @@
     "PUT / DELETE / PATCH": [
       {
         "document": "advanced/client.md",
-        "line": 163,
+        "line": 164,
         "level": 3,
         "title": "PUT / DELETE / PATCH"
       }
@@ -13107,7 +13115,7 @@
     "Parameter Descriptions": [
       {
         "document": "advanced/client.md",
-        "line": 185,
+        "line": 186,
         "level": 2,
         "title": "Parameter Descriptions"
       },
@@ -13124,6 +13132,14 @@
         "line": 360,
         "level": 2,
         "title": "Parameterized Queries"
+      }
+    ],
+    "Parsing and Lifecycle": [
+      {
+        "document": "advanced/client.md",
+        "line": 443,
+        "level": 3,
+        "title": "Parsing and Lifecycle"
       }
     ],
     "PascalCase Naming": [
@@ -13933,7 +13949,7 @@
     "Quick Start": [
       {
         "document": "advanced/client.md",
-        "line": 21,
+        "line": 22,
         "level": 2,
         "title": "Quick Start"
       },
@@ -14043,7 +14059,7 @@
     "Receiving Messages": [
       {
         "document": "advanced/client.md",
-        "line": 304,
+        "line": 305,
         "level": 3,
         "title": "Receiving Messages"
       }
@@ -14078,6 +14094,14 @@
         "line": 427,
         "level": 3,
         "title": "Reconnection and RESUME"
+      }
+    ],
+    "Reconnection on Disconnection": [
+      {
+        "document": "advanced/client.md",
+        "line": 419,
+        "level": 3,
+        "title": "Reconnection on Disconnection"
       }
     ],
     "Reference Documents": [
@@ -14195,7 +14219,7 @@
     "Related Documentation": [
       {
         "document": "advanced/client.md",
-        "line": 513,
+        "line": 570,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -14208,12 +14232,6 @@
       {
         "document": "advanced/conversation.md",
         "line": 422,
-        "level": 2,
-        "title": "Related Documentation"
-      },
-      {
-        "document": "advanced/errors.md",
-        "line": 228,
         "level": 2,
         "title": "Related Documentation"
       },
@@ -14375,6 +14393,12 @@
       }
     ],
     "Related Documents": [
+      {
+        "document": "advanced/errors.md",
+        "line": 227,
+        "level": 2,
+        "title": "Related Documents"
+      },
       {
         "document": "advanced/lazy-loading.md",
         "line": 283,
@@ -14731,7 +14755,7 @@
     "Request Methods": [
       {
         "document": "advanced/client.md",
-        "line": 100,
+        "line": 101,
         "level": 2,
         "title": "Request Methods"
       }
@@ -14789,7 +14813,7 @@
     "Request Statistics": [
       {
         "document": "advanced/client.md",
-        "line": 240,
+        "line": 241,
         "level": 2,
         "title": "Request Statistics"
       }
@@ -15310,6 +15334,14 @@
         "line": 271,
         "level": 3,
         "title": "SSE (Server-Sent Events)"
+      }
+    ],
+    "SSE Client": [
+      {
+        "document": "advanced/client.md",
+        "line": 403,
+        "level": 2,
+        "title": "SSE Client"
       }
     ],
     "SVG Output Example": [
@@ -15944,12 +15976,12 @@
         "title": "Shadow Modules and Gray Promotion"
       }
     ],
-    "Shadow Series — `Core/shadow.py` (Shadow Modules)": [
+    "Shadow Series — `Core/shadow.py` (Shadow Module)": [
       {
         "document": "advanced/errors.md",
-        "line": 194,
+        "line": 193,
         "level": 3,
-        "title": "Shadow Series — `Core/shadow.py` (Shadow Modules)"
+        "title": "Shadow Series — `Core/shadow.py` (Shadow Module)"
       }
     ],
     "Shutdown Adapter": [
@@ -15963,7 +15995,7 @@
     "Shutdown Noise Folding": [
       {
         "document": "advanced/errors.md",
-        "line": 224,
+        "line": 223,
         "level": 2,
         "title": "Shutdown Noise Folding"
       }
@@ -16112,6 +16144,14 @@
         "line": 614,
         "level": 4,
         "title": "SseEmitter API"
+      }
+    ],
+    "SseEvent": [
+      {
+        "document": "advanced/client.md",
+        "line": 432,
+        "level": 3,
+        "title": "SseEvent"
       }
     ],
     "Standalone Renderer": [
@@ -16651,7 +16691,7 @@
     "Storage Series — `Core/storage` / `Core/Bases/sql_base.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 112,
+        "line": 117,
         "level": 3,
         "title": "Storage Series — `Core/storage` / `Core/Bases/sql_base.py`"
       }
@@ -16713,7 +16753,7 @@
     "Structured Attributes": [
       {
         "document": "advanced/errors.md",
-        "line": 47,
+        "line": 48,
         "level": 2,
         "title": "Structured Attributes"
       }
@@ -17377,7 +17417,7 @@
     "Timeouts and Retries": [
       {
         "document": "advanced/client.md",
-        "line": 208,
+        "line": 209,
         "level": 2,
         "title": "Timeouts and Retries"
       }
@@ -17577,7 +17617,7 @@
     "Unified Exception Handling": [
       {
         "document": "advanced/client.md",
-        "line": 453,
+        "line": 509,
         "level": 3,
         "title": "Unified Exception Handling"
       }
@@ -17848,6 +17888,14 @@
         "title": "Usage Instructions"
       }
     ],
+    "Usage in Adapters": [
+      {
+        "document": "advanced/client.md",
+        "line": 534,
+        "level": 2,
+        "title": "Usage in Adapters"
+      }
+    ],
     "Use event.reply() to automatically reply (will automatically choose the correct sending method based on the platform)": [
       {
         "document": "platform-guide/yunhu.md",
@@ -18008,12 +18056,6 @@
     ],
     "Using in Adapters": [
       {
-        "document": "advanced/client.md",
-        "line": 478,
-        "level": 2,
-        "title": "Using in Adapters"
-      },
-      {
         "document": "advanced/i18n.md",
         "line": 156,
         "level": 4,
@@ -18173,7 +18215,7 @@
     "WSMessage": [
       {
         "document": "advanced/client.md",
-        "line": 355,
+        "line": 358,
         "level": 3,
         "title": "WSMessage"
       }
@@ -18325,7 +18367,7 @@
     "WebSocket Client": [
       {
         "document": "advanced/client.md",
-        "line": 288,
+        "line": 289,
         "level": 2,
         "title": "WebSocket Client"
       }
@@ -18333,7 +18375,7 @@
     "WebSocket Connection": [
       {
         "document": "advanced/client.md",
-        "line": 41,
+        "line": 42,
         "level": 3,
         "title": "WebSocket Connection"
       },
@@ -18359,7 +18401,7 @@
     "WebSocket Connection Events": [
       {
         "document": "advanced/client.md",
-        "line": 267,
+        "line": 268,
         "level": 3,
         "title": "WebSocket Connection Events"
       }
@@ -18388,12 +18430,12 @@
         "title": "WebSocket Registration"
       }
     ],
-    "WebSocket Series — `Core/Bases/router.py` (server) and `Core/client.py` (client) (`send` / `receive`)": [
+    "WebSocket Series — Server `Core/Bases/router.py` and Client `Core/client.py` (`send` / `receive`)": [
       {
         "document": "advanced/errors.md",
-        "line": 98,
+        "line": 100,
         "level": 3,
-        "title": "WebSocket Series — `Core/Bases/router.py` (server) and `Core/client.py` (client) (`send` / `receive`)"
+        "title": "WebSocket Series — Server `Core/Bases/router.py` and Client `Core/client.py` (`send` / `receive`)"
       }
     ],
     "Webhook Generic Bridge Adapter Platform Features Documentation": [
@@ -19895,7 +19937,7 @@
     "ws_connect Parameters": [
       {
         "document": "advanced/client.md",
-        "line": 200,
+        "line": 201,
         "level": 3,
         "title": "ws_connect Parameters"
       }

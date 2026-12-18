@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2105,
+  "total_keywords": 2108,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -2953,7 +2953,7 @@
     "Client 系列 — `Core/client.py` / `Core/Bases/client.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 80,
+        "line": 82,
         "level": 3,
         "title": "Client 系列 — `Core/client.py` / `Core/Bases/client.py`"
       }
@@ -2961,7 +2961,7 @@
     "ClientWebSocket 属性": [
       {
         "document": "advanced/client.md",
-        "line": 366,
+        "line": 370,
         "level": 3,
         "title": "ClientWebSocket 属性"
       }
@@ -3363,7 +3363,7 @@
     "File 系列 — `Core/file.py`（2.13+）": [
       {
         "document": "advanced/errors.md",
-        "line": 134,
+        "line": 139,
         "level": 3,
         "title": "File 系列 — `Core/file.py`（2.13+）"
       }
@@ -3371,7 +3371,7 @@
     "GET": [
       {
         "document": "advanced/client.md",
-        "line": 103,
+        "line": 104,
         "level": 3,
         "title": "GET"
       }
@@ -3433,7 +3433,7 @@
     "HTTP 请求": [
       {
         "document": "advanced/client.md",
-        "line": 24,
+        "line": 25,
         "level": 3,
         "title": "HTTP 请求"
       }
@@ -3441,7 +3441,7 @@
     "HTTP 请求事件": [
       {
         "document": "advanced/client.md",
-        "line": 256,
+        "line": 257,
         "level": 3,
         "title": "HTTP 请求事件"
       }
@@ -3449,7 +3449,7 @@
     "HTTP 请求参数": [
       {
         "document": "advanced/client.md",
-        "line": 188,
+        "line": 189,
         "level": 3,
         "title": "HTTP 请求参数"
       }
@@ -3473,7 +3473,7 @@
     "HTTPStatusError": [
       {
         "document": "advanced/client.md",
-        "line": 467,
+        "line": 523,
         "level": 3,
         "title": "HTTPStatusError"
       }
@@ -3481,7 +3481,7 @@
     "HttpResponse": [
       {
         "document": "advanced/client.md",
-        "line": 71,
+        "line": 72,
         "level": 2,
         "title": "HttpResponse"
       }
@@ -3505,7 +3505,7 @@
     "Interaction — `Core/Event/interaction.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 156,
+        "line": 161,
         "level": 3,
         "title": "Interaction — `Core/Event/interaction.py`"
       }
@@ -3681,7 +3681,7 @@
     "Module 系列 — `Core/module.py`（`sdk.module.call`）": [
       {
         "document": "advanced/errors.md",
-        "line": 169,
+        "line": 174,
         "level": 3,
         "title": "Module 系列 — `Core/module.py`（`sdk.module.call`）"
       }
@@ -3897,7 +3897,7 @@
     "POST": [
       {
         "document": "advanced/client.md",
-        "line": 115,
+        "line": 116,
         "level": 3,
         "title": "POST"
       }
@@ -3905,7 +3905,7 @@
     "PUT / DELETE / PATCH": [
       {
         "document": "advanced/client.md",
-        "line": 164,
+        "line": 165,
         "level": 3,
         "title": "PUT / DELETE / PATCH"
       }
@@ -4124,6 +4124,14 @@
         "title": "SQLite（`ErisPulse.storage.sqlite`）"
       }
     ],
+    "SSE 客户端": [
+      {
+        "document": "advanced/client.md",
+        "line": 404,
+        "level": 2,
+        "title": "SSE 客户端"
+      }
+    ],
     "SSE（Server-Sent Events）": [
       {
         "document": "advanced/router.md",
@@ -4267,7 +4275,7 @@
     "Shadow 系列 — `Core/shadow.py`（影子模块）": [
       {
         "document": "advanced/errors.md",
-        "line": 198,
+        "line": 203,
         "level": 3,
         "title": "Shadow 系列 — `Core/shadow.py`（影子模块）"
       }
@@ -4296,6 +4304,14 @@
         "title": "SseEmitter API"
       }
     ],
+    "SseEvent": [
+      {
+        "document": "advanced/client.md",
+        "line": 433,
+        "level": 3,
+        "title": "SseEvent"
+      }
+    ],
     "Storage 模块": [
       {
         "document": "api-reference/core-modules.md",
@@ -4307,7 +4323,7 @@
     "Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 114,
+        "line": 119,
         "level": 3,
         "title": "Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`"
       }
@@ -4435,7 +4451,7 @@
     "WSMessage": [
       {
         "document": "advanced/client.md",
-        "line": 356,
+        "line": 359,
         "level": 3,
         "title": "WSMessage"
       }
@@ -4475,7 +4491,7 @@
     "WebSocket 客户端": [
       {
         "document": "advanced/client.md",
-        "line": 289,
+        "line": 290,
         "level": 2,
         "title": "WebSocket 客户端"
       }
@@ -4496,12 +4512,12 @@
         "title": "WebSocket 生命周期钩子"
       }
     ],
-    "WebSocket 系列 — `Core/Bases/router.py` 服务端与 `Core/client.py` 客户端（`send` / `receive`）": [
+    "WebSocket 系列 — 服务端 `Core/Bases/router.py` 与客户端 `Core/client.py`（`send` / `receive`）": [
       {
         "document": "advanced/errors.md",
-        "line": 100,
+        "line": 102,
         "level": 3,
-        "title": "WebSocket 系列 — `Core/Bases/router.py` 服务端与 `Core/client.py` 客户端（`send` / `receive`）"
+        "title": "WebSocket 系列 — 服务端 `Core/Bases/router.py` 与客户端 `Core/client.py`（`send` / `receive`）"
       }
     ],
     "WebSocket 装饰器": [
@@ -4515,7 +4531,7 @@
     "WebSocket 连接": [
       {
         "document": "advanced/client.md",
-        "line": 42,
+        "line": 43,
         "level": 3,
         "title": "WebSocket 连接"
       },
@@ -4535,7 +4551,7 @@
     "WebSocket 连接事件": [
       {
         "document": "advanced/client.md",
-        "line": 268,
+        "line": 269,
         "level": 3,
         "title": "WebSocket 连接事件"
       }
@@ -5917,7 +5933,7 @@
     "ws_connect 参数": [
       {
         "document": "advanced/client.md",
-        "line": 201,
+        "line": 202,
         "level": 3,
         "title": "ws_connect 参数"
       }
@@ -6051,7 +6067,7 @@
     "上下文管理": [
       {
         "document": "advanced/client.md",
-        "line": 280,
+        "line": 281,
         "level": 2,
         "title": "上下文管理"
       }
@@ -7469,7 +7485,7 @@
     "低级方法": [
       {
         "document": "advanced/client.md",
-        "line": 333,
+        "line": 334,
         "level": 4,
         "title": "低级方法"
       }
@@ -7937,7 +7953,7 @@
     "关停噪音折叠": [
       {
         "document": "advanced/errors.md",
-        "line": 231,
+        "line": 236,
         "level": 2,
         "title": "关停噪音折叠"
       }
@@ -7961,7 +7977,7 @@
     "关闭连接": [
       {
         "document": "advanced/client.md",
-        "line": 393,
+        "line": 398,
         "level": 3,
         "title": "关闭连接"
       }
@@ -8201,7 +8217,7 @@
     "出站连接自动入池（2.10+）": [
       {
         "document": "advanced/client.md",
-        "line": 53,
+        "line": 54,
         "level": 4,
         "title": "出站连接自动入池（2.10+）"
       }
@@ -8717,7 +8733,7 @@
     "参数说明": [
       {
         "document": "advanced/client.md",
-        "line": 186,
+        "line": 187,
         "level": 2,
         "title": "参数说明"
       },
@@ -9167,7 +9183,7 @@
     "各异常说明与发生位置": [
       {
         "document": "advanced/errors.md",
-        "line": 78,
+        "line": 80,
         "level": 2,
         "title": "各异常说明与发生位置"
       }
@@ -9985,7 +10001,13 @@
     "基本用法": [
       {
         "document": "advanced/client.md",
-        "line": 293,
+        "line": 294,
+        "level": 3,
+        "title": "基本用法"
+      },
+      {
+        "document": "advanced/client.md",
+        "line": 408,
         "level": 3,
         "title": "基本用法"
       },
@@ -11911,7 +11933,7 @@
     "异常体系": [
       {
         "document": "advanced/client.md",
-        "line": 399,
+        "line": 451,
         "level": 2,
         "title": "异常体系"
       },
@@ -11933,7 +11955,7 @@
     "异常层级": [
       {
         "document": "advanced/client.md",
-        "line": 407,
+        "line": 459,
         "level": 3,
         "title": "异常层级"
       }
@@ -11949,7 +11971,7 @@
     "异常捕获": [
       {
         "document": "advanced/client.md",
-        "line": 419,
+        "line": 472,
         "level": 3,
         "title": "异常捕获"
       },
@@ -12223,7 +12245,7 @@
     "快速开始": [
       {
         "document": "advanced/client.md",
-        "line": 22,
+        "line": 23,
         "level": 2,
         "title": "快速开始"
       },
@@ -12765,7 +12787,7 @@
     "捕获建议": [
       {
         "document": "advanced/errors.md",
-        "line": 216,
+        "line": 221,
         "level": 2,
         "title": "捕获建议"
       }
@@ -12805,7 +12827,7 @@
     "接收消息": [
       {
         "document": "advanced/client.md",
-        "line": 305,
+        "line": 306,
         "level": 3,
         "title": "接收消息"
       }
@@ -13366,6 +13388,12 @@
     ],
     "断线重连": [
       {
+        "document": "advanced/client.md",
+        "line": 420,
+        "level": 3,
+        "title": "断线重连"
+      },
+      {
         "document": "platform-guide/kook.md",
         "line": 410,
         "level": 3,
@@ -13689,7 +13717,7 @@
     "最佳实践": [
       {
         "document": "advanced/client.md",
-        "line": 504,
+        "line": 560,
         "level": 2,
         "title": "最佳实践"
       },
@@ -14547,7 +14575,7 @@
     "框架内部参数校验（ValueError）": [
       {
         "document": "advanced/errors.md",
-        "line": 207,
+        "line": 212,
         "level": 3,
         "title": "框架内部参数校验（ValueError）"
       }
@@ -15903,7 +15931,7 @@
     "生命周期事件": [
       {
         "document": "advanced/client.md",
-        "line": 254,
+        "line": 255,
         "level": 2,
         "title": "生命周期事件"
       },
@@ -15945,7 +15973,7 @@
     "生命周期钩子": [
       {
         "document": "advanced/client.md",
-        "line": 375,
+        "line": 380,
         "level": 3,
         "title": "生命周期钩子"
       }
@@ -16159,7 +16187,7 @@
     "相关文档": [
       {
         "document": "advanced/client.md",
-        "line": 514,
+        "line": 571,
         "level": 2,
         "title": "相关文档"
       },
@@ -16177,7 +16205,7 @@
       },
       {
         "document": "advanced/errors.md",
-        "line": 241,
+        "line": 246,
         "level": 2,
         "title": "相关文档"
       },
@@ -16717,7 +16745,7 @@
     "结构化属性": [
       {
         "document": "advanced/errors.md",
-        "line": 49,
+        "line": 50,
         "level": 2,
         "title": "结构化属性"
       }
@@ -16733,7 +16761,7 @@
     "统一捕获": [
       {
         "document": "advanced/client.md",
-        "line": 454,
+        "line": 510,
         "level": 3,
         "title": "统一捕获"
       }
@@ -17079,7 +17107,7 @@
     "自定义默认头": [
       {
         "document": "advanced/client.md",
-        "line": 229,
+        "line": 230,
         "level": 2,
         "title": "自定义默认头"
       }
@@ -17258,6 +17286,14 @@
         "line": 223,
         "level": 2,
         "title": "视口与输出格式"
+      }
+    ],
+    "解析与生命周期": [
+      {
+        "document": "advanced/client.md",
+        "line": 444,
+        "level": 3,
+        "title": "解析与生命周期"
       }
     ],
     "触发": [
@@ -17557,7 +17593,7 @@
     "请求方法": [
       {
         "document": "advanced/client.md",
-        "line": 101,
+        "line": 102,
         "level": 2,
         "title": "请求方法"
       }
@@ -17581,7 +17617,7 @@
     "请求统计": [
       {
         "document": "advanced/client.md",
-        "line": 241,
+        "line": 242,
         "level": 2,
         "title": "请求统计"
       }
@@ -17781,7 +17817,7 @@
     "超时与重试": [
       {
         "document": "advanced/client.md",
-        "line": 209,
+        "line": 210,
         "level": 2,
         "title": "超时与重试"
       }
@@ -18185,7 +18221,7 @@
     "连接注册表系列 — `Core/connections.py`（2.10+）": [
       {
         "document": "advanced/errors.md",
-        "line": 107,
+        "line": 112,
         "level": 3,
         "title": "连接注册表系列 — `Core/connections.py`（2.10+）"
       }
@@ -18275,7 +18311,7 @@
     "适配器中使用": [
       {
         "document": "advanced/client.md",
-        "line": 479,
+        "line": 535,
         "level": 2,
         "title": "适配器中使用"
       }
@@ -18481,7 +18517,7 @@
     "通用 request": [
       {
         "document": "advanced/client.md",
-        "line": 174,
+        "line": 175,
         "level": 3,
         "title": "通用 request"
       }
@@ -19745,7 +19781,7 @@
     "高级方法 (推荐)": [
       {
         "document": "advanced/client.md",
-        "line": 307,
+        "line": 308,
         "level": 4,
         "title": "高级方法 (推荐)"
       }
