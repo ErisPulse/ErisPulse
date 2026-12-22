@@ -23,6 +23,8 @@ import tempfile
 import threading
 import time
 import weakref
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, ClassVar, TypeAlias
 
@@ -35,6 +37,9 @@ from .constants import (
     CONFIG_MALFORMED_WARN_COOLDOWN_SECS,
     CONFIG_WATCH_INTERVAL_SECS,
     CONFIG_WRITE_DELAY_SECS,
+    CONFIG_WRITE_LOCK_FILE_NAME,
+    CONFIG_WRITE_LOCK_RETRY_SECS,
+    CONFIG_WRITE_LOCK_TIMEOUT_SECS,
     CONFIG_WRITE_RETRY_DELAY_SECS,
     DEFAULT_CONFIG_FILE_PATH,
     RUNTIME_STATE_DIR_NAME,
@@ -107,6 +112,7 @@ class ConfigManager:
         self._flush_wakeup = threading.Event()  # 常驻 watcher 线程的提前唤醒信号
         self._lock = threading.RLock()  # 线程安全锁
         self._file_lock = threading.RLock()  # 文件操作锁
+        self._write_lock_active = False  # 当前线程已进入配置落盘临界区（进程间写锁已获取或已放弃）
         self._atexit_registered = False  # atexit 钩子注册标记
         self._last_self_write_mtime: float = 0.0  # 框架自身最后一次刷盘的 mtime
         self._migrate_config()  # 迁移旧配置文件
@@ -187,11 +193,8 @@ class ConfigManager:
         watcher.start()
         ConfigManager._register_watcher_shutdown(self)
 
-    # 注册了 watcher 的实例（弱引用，随实例回收）。自由线程构建（3.14t）下
-    # threading._shutdown 会等待全部后台线程结束——多个测试/多实例泄漏的
-    # watcher 若在收尾阶段仍参与 config._lock 竞争，会让进程退出挂死；
-    # 经 threading._register_atexit（先于 join 执行，concurrent.futures 同款
-    # 机制）统一发出停止信号，watcher 至多等一个轮询周期后自然退出。
+    # 注册了 watcher 的实例（弱引用，随实例回收）。自由线程构建（3.15t）下
+    # 经 threading._register_atexit 在 join 前统一发出停止信号。
     _active_watchers: ClassVar["weakref.WeakSet[ConfigManager]"] = weakref.WeakSet()
     _watcher_shutdown_hook_registered: ClassVar[bool] = False
 
@@ -454,41 +457,72 @@ class ConfigManager:
         """
         return Path(self.CONFIG_FILE).parent / ".flush_malformed_cooldown"
 
+    def _runtime_state_dir(self) -> Path:
+        """
+        {!--< internal-use >!--}
+        运行状态目录路径：配置文件父目录的上一级（项目根）+ ``.erispulse``
+
+        不做 ``resolve()``，保持与调用方一致的路径形态。
+
+        :return: Path 运行状态目录
+        """
+        return Path(self.CONFIG_FILE).parent.parent / RUNTIME_STATE_DIR_NAME
+
+    @staticmethod
+    def _try_os_lock(fd: int) -> None:
+        """
+        {!--< internal-use >!--}
+        对文件首字节加进程间排他锁（非阻塞）
+
+        :param fd: 已打开的文件描述符
+        :raises OSError: 锁被其他进程 / 句柄持有，或平台不支持文件锁
+        """
+        if os.name == "nt":
+            import msvcrt
+
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    @staticmethod
+    def _os_unlock(fd: int) -> None:
+        """{!--< internal-use >!--} 释放 :meth:`_try_os_lock` 加上的排他锁；失败时静默，描述符关闭时由 OS 归还"""
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        except Exception:
+            return
+
     def _acquire_instance_lock(self) -> None:
         """
-        尝试以独占方式锁定运行状态目录的实例锁文件，检测多实例共享配置目录
+        以独占方式锁定运行状态目录的实例锁文件（多实例共享配置目录检测）
 
-        锁文件位于项目根的运行状态目录（``.erispulse/config.lock``，
-        :data:`~.constants.RUNTIME_STATE_DIR_NAME` +
-        :data:`~.constants.CONFIG_LOCK_FILE_NAME`），进程持锁后全生命周期
-        不释放，由 OS 在进程退出时自动归还——无需清理逻辑，进程被强杀也不会
-        留下"幽灵锁"。锁被占用说明另一个 ErisPulse 实例正在使用同一配置目录，
-        此时仅记录告警（并发写入可能互相覆盖），不阻塞框架启动。
-        持锁成功后顺带清除 2.10 及以前位于 ``config/`` 目录的旧版锁文件残留。
+        锁文件为运行状态目录下的 ``config.lock``，进程持锁后全生命周期不释放，
+        由 OS 在进程退出时归还。锁被占用时记录告警，不阻塞框架启动；持锁成功后
+        删除配置目录内的旧版锁文件 ``.erispulse_config.lock``。
 
         {!--< internal-use >!--}
         {!--< /internal-use >!--}
         """
         self._instance_lock_fd: int | None = None
-        # 配置文件父目录的上一级（项目根）+ 运行状态目录：
-        # 不做 resolve()——保持与调用方一致的路径形态（Windows 短路径场景下
-        # resolve 展开会让测试/外部工具按原路径找不到锁文件）
-        state_dir = Path(self.CONFIG_FILE).parent.parent / RUNTIME_STATE_DIR_NAME
-        lock_path = state_dir / CONFIG_LOCK_FILE_NAME
+        lock_path = self._runtime_state_dir() / CONFIG_LOCK_FILE_NAME
         try:
             lock_path.parent.mkdir(parents=True, exist_ok=True)
             fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o644)
         except OSError:
             return  # 文件系统只读等场景：放弃检测，不影响框架启动
         try:
-            if os.name == "nt":
-                import msvcrt
-
-                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self._try_os_lock(fd)
             self._instance_lock_fd = fd
         except OSError:
             os.close(fd)
@@ -500,12 +534,77 @@ class ConfigManager:
             # 平台不支持等异常场景：静默放弃检测，不影响框架启动
             os.close(fd)
             return
-        # 持锁成功（本实例是当前项目唯一的 2.11+ 实例）：清除旧版锁文件残留
         try:
             legacy_lock = Path(self.CONFIG_FILE).parent / ".erispulse_config.lock"
             legacy_lock.unlink(missing_ok=True)
         except Exception:
             pass
+
+    def _acquire_write_lock(self) -> int | None:
+        """
+        {!--< internal-use >!--}
+        获取配置落盘的进程间排他锁
+
+        非阻塞加锁失败后按 ``CONFIG_WRITE_LOCK_RETRY_SECS`` 轮询重试，超过
+        ``CONFIG_WRITE_LOCK_TIMEOUT_SECS`` 放弃等待并记 WARNING，无锁继续。
+        锁文件创建失败（文件系统只读等）同样无锁继续。
+
+        :return: 持锁的文件描述符；未获得锁时为 None
+        """
+        lock_path = self._runtime_state_dir() / CONFIG_WRITE_LOCK_FILE_NAME
+        try:
+            lock_path.parent.mkdir(parents=True, exist_ok=True)
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o644)
+        except OSError:
+            return None
+        deadline = time.monotonic() + CONFIG_WRITE_LOCK_TIMEOUT_SECS
+        while True:
+            try:
+                self._try_os_lock(fd)
+                return fd
+            except OSError:
+                if time.monotonic() >= deadline:
+                    os.close(fd)
+                    self._log_config_error(
+                        i18n.t("core.config.write_lock_timeout", path=self.CONFIG_FILE),
+                        level="warning",
+                    )
+                    return None
+            except Exception:
+                os.close(fd)
+                return None
+            time.sleep(CONFIG_WRITE_LOCK_RETRY_SECS)
+
+    def _release_write_lock(self, fd: int) -> None:
+        """{!--< internal-use >!--} 释放配置落盘的进程间排他锁并关闭锁文件描述符"""
+        self._os_unlock(fd)
+        try:
+            os.close(fd)
+        except OSError:
+            return
+
+    @contextmanager
+    def _write_lock(self) -> Iterator[None]:
+        """
+        {!--< internal-use >!--}
+        配置落盘临界区的进程间排他锁
+
+        读取-合并-写入全程持锁：多进程并发写同一配置文件时串行执行。调用方须
+        已持有 ``_file_lock``；同一线程内可重入，外层已进入临界区时内层直接进入。
+
+        :return: Iterator[None] 临界区上下文
+        """
+        if getattr(self, "_write_lock_active", False):
+            yield
+            return
+        fd = self._acquire_write_lock()
+        self._write_lock_active = True
+        try:
+            yield
+        finally:
+            self._write_lock_active = False
+            if fd is not None:
+                self._release_write_lock(fd)
 
     def _ensure_config_gitignore(self) -> None:
         """
@@ -717,7 +816,8 @@ class ConfigManager:
         """
         将待写入的配置刷新到文件
 
-        使用文件锁确保多线程环境下的原子性操作。
+        使用文件锁确保多线程环境下的原子性操作，并以进程间排他锁串行化多进程
+        并发落盘。
         基于无损文档树做增量修改后整体回写，
         文件中已有的注释与键顺序不因框架写入而丢失或重排。
 
@@ -729,7 +829,7 @@ class ConfigManager:
             if not self._dirty_keys:
                 return
 
-            with self._file_lock:
+            with self._file_lock, self._write_lock():
                 try:
                     if Path(self.CONFIG_FILE).exists():
                         doc = tomlclass.load_path(self.CONFIG_FILE)
@@ -1323,7 +1423,7 @@ class ConfigManager:
         """
         import asyncio
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, self.getConfig, key, default)
 
     async def asetConfig(self, key: str, value: Any, immediate: bool = False) -> bool:
@@ -1337,7 +1437,7 @@ class ConfigManager:
         """
         import asyncio
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, lambda: self.setConfig(key, value, immediate))
 
     async def agetAllConfig(self) -> dict[str, Any]:
@@ -1348,7 +1448,7 @@ class ConfigManager:
         """
         import asyncio
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, self.getAllConfig)
 
     async def adelConfig(self, key: str, *, immediate: bool = False) -> bool:
@@ -1361,7 +1461,7 @@ class ConfigManager:
         """
         import asyncio
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, lambda: self.delConfig(key, immediate=immediate))
 
     def setConfigTemplate(self, key: str, toml_text: str, immediate: bool = True) -> bool:
@@ -1397,7 +1497,7 @@ class ConfigManager:
             return False
 
         with self._lock:
-            with self._file_lock:
+            with self._file_lock, self._write_lock():
                 try:
                     text = ""
                     if Path(self.CONFIG_FILE).exists():
@@ -1797,7 +1897,7 @@ class ConfigManager:
         """
         import asyncio
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         await loop.run_in_executor(None, self.force_save)
 
     async def areload(self) -> None:
@@ -1806,7 +1906,7 @@ class ConfigManager:
         """
         import asyncio
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         await loop.run_in_executor(None, self.reload)
 
 

@@ -890,7 +890,7 @@ class ModuleLoader(BaseLoader):
                         timeout=timeout,
                     )
                 success = True
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 logger.warning(
                     i18n.t(
                         "loader.module.reload_rollback_replay_timeout",
@@ -1358,7 +1358,24 @@ class ModuleLoader(BaseLoader):
         strategy = self._get_load_strategy(loaded_obj)
         lazy_load = self._extract_strategy_value(strategy, "lazy_load", True)
         priority = self._extract_strategy_value(strategy, "priority", 0)
-        depends = self._extract_strategy_value(strategy, "depends", None) or []
+        # depends 归一化：单个模块名字符串按单元素列表处理；
+        # 其余非列表形态按未声明处理并留痕
+        depends_raw = self._extract_strategy_value(strategy, "depends", None)
+        if depends_raw is None:
+            depends: list = []
+        elif isinstance(depends_raw, str):
+            depends = [depends_raw] if depends_raw else []
+        elif isinstance(depends_raw, (list, tuple, set)):
+            depends = [d for d in depends_raw if isinstance(d, str) and d]
+        else:
+            logger.warning(
+                i18n.t(
+                    "loader.module.depends_invalid",
+                    name=meta_name,
+                    kind=type(depends_raw).__name__,
+                )
+            )
+            depends = []
 
         top_level = []
         if entry_point.dist:
@@ -1723,7 +1740,10 @@ class ModuleLoader(BaseLoader):
         if len(sorted_list) != len(all_names):
             remaining = all_names - set(sorted_list)
             remaining_deps = {n: graph[n] & remaining for n in remaining}
-            raise RuntimeError(i18n.t("core.module.circular_dependency", deps=remaining_deps))
+            error = RuntimeError(i18n.t("core.module.circular_dependency", deps=remaining_deps))
+            # 环成员及其下游依赖者（未进入排序结果的全部节点）
+            error.cycle_members = frozenset(remaining)  # type: ignore[attr-defined]
+            raise error
 
         return sorted_list
 
@@ -1949,9 +1969,22 @@ class ModuleLoader(BaseLoader):
             sorted_meta_names = self._topological_sort(valid_modules, module_objs)
         except RuntimeError as e:
             logger.error(str(e))
-            sorted_meta_names = [
-                module_objs[m].moduleInfo["meta"]["name"] for m in valid_modules
+            # 循环依赖拒绝加载：环成员及其下游依赖者不初始化；环外模块仍按拓扑序加载
+            cycle_members = set(getattr(e, "cycle_members", ()) or ())
+            acyclic_modules = [
+                m
+                for m in valid_modules
+                if module_objs[m].moduleInfo["meta"]["name"] not in cycle_members
             ]
+            for name in valid_modules:
+                if name not in acyclic_modules:
+                    skip_set.add(name)
+            try:
+                sorted_meta_names = self._topological_sort(acyclic_modules, module_objs)
+            except RuntimeError:
+                sorted_meta_names = [
+                    module_objs[m].moduleInfo["meta"]["name"] for m in acyclic_modules
+                ]
 
         name_to_entry = {}
         for name in valid_modules:
@@ -1960,6 +1993,8 @@ class ModuleLoader(BaseLoader):
 
         for meta_name in sorted_meta_names:
             entry_name = name_to_entry[meta_name]
+            if entry_name in skip_set:
+                continue
 
             # 安全校验：防止模块名称覆盖 SDK 关键属性
             if not _validate_sdk_attr_name(meta_name):

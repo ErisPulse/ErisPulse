@@ -1089,7 +1089,7 @@ class MyAdapter(BaseAdapter):
                 data = await websocket.receive_text()
                 onebot_event = self.convert(data)
                 if onebot_event:
-                    await self.adapter.emit(onebot_event)
+                    await self.emit_event(onebot_event)
         except WebSocketDisconnect:
             self.logger.info("连接已断开")
         finally:
@@ -1119,7 +1119,7 @@ class MyAdapter(BaseAdapter):
         data = await request.json()
         onebot_event = self.convert(data)
         if onebot_event:
-            await self.adapter.emit(onebot_event)
+            await self.emit_event(onebot_event)
         return {"status": "ok"}
 ```
 
@@ -1308,7 +1308,7 @@ AdapterManager 内置了 Bot 状态追踪系统，自动维护所有已注册 Bo
 
 ```python
 # 所有包含 self 字段的事件都会触发自动发现
-await self.adapter.emit({
+await self.emit_event({
     "type": "message",
     "platform": "myplatform",
     "self": {"platform": "myplatform", "user_id": "bot123"},

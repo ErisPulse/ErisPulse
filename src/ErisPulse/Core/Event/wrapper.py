@@ -20,7 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional, TypedDict
 
-from ...runtime.frame_config import get_file_config
+from ...runtime.context import current_owner
+from ...runtime.frame_config import get_file_value
 from ..adapter import adapter
 from ..constants import (
     CONFIRM_NO_WORDS,
@@ -716,11 +717,35 @@ class Event(dict):
         """
         super().__init__(event_data)
         self._event_data = event_data
+        self._init_wrapper_state()
+        self._schedule_file_prefetch()
+
+    def _init_wrapper_state(self) -> None:
+        """{!--< internal-use >!--} 初始化事件包装器的附件解析缓存字段"""
         self._file_records: list[dict[str, Any]] | None = None
         self._file_prefetch: asyncio.Task | None = None
         self._file_retry_done = False
         self._file_lock: asyncio.Lock | None = None
-        self._schedule_file_prefetch()
+
+    @classmethod
+    def _new_from(cls, source: dict[str, Any]) -> "Event":
+        """
+        {!--< internal-use >!--}
+        由既有字典一次性构造事件副本（同优先级并行分发专用）
+
+        直接以 ``dict.update`` 把源事件顶层条目复制进新实例，省去
+        ``dict(source)`` 之后再经 ``__init__`` 的第二次整字典拷贝。
+
+        :param source: 源事件数据
+        :return: 顶层条目与源事件一致的新 Event 实例
+        """
+        instance = cls.__new__(cls)
+        dict.__init__(instance)
+        dict.update(instance, source)
+        instance._event_data = instance
+        instance._init_wrapper_state()
+        instance._schedule_file_prefetch()
+        return instance
 
     # ==================== 核心必填字段方法 ====================
 
@@ -950,7 +975,7 @@ class Event(dict):
         """{!--< internal-use >!--} 入站预取开关开启且存在运行中事件循环时调度后台预取"""
         if not self.files:
             return
-        if not get_file_config().get("inbound_pin", DEFAULT_FILE_INBOUND_PIN):
+        if not get_file_value("inbound_pin", DEFAULT_FILE_INBOUND_PIN):
             return
         try:
             loop = asyncio.get_running_loop()
@@ -2138,13 +2163,18 @@ class Event(dict):
             except Exception as _e:
                 logger.trace(i18n.t("core.event.wait_handler_error", error=_e))
 
-        handler_wrapper = {"func": _temp_handler, "platform": None}
+        # 临时处理器携带调用方的归属 owner，卸载时由 unregister_handlers_by_owner 移除
+        handler_wrapper = {
+            "func": _temp_handler,
+            "platform": None,
+            "owner": current_owner.get(),
+        }
         adapter._onebot_handlers[event_type].append(handler_wrapper)
 
         try:
             raw_result = await asyncio.wait_for(future, timeout=timeout)
             return Event(raw_result) if raw_result is not None else None
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return None
         finally:
             try:

@@ -9,16 +9,12 @@ conftest 口径）、生成代码离线干跑、driver client/server 类目的�
 import importlib
 import json
 import sys
+import tomllib
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
 
 from ErisPulse.CLI.commands import create as create_cmd
 
@@ -153,7 +149,7 @@ class TestCliScaffold:
         assert eps == {"my_command": "erispulse_my_command.command:MyCommandCommand"}
         assert data["project"]["dependencies"] == []
         assert "pytest>=8" in data["project"]["optional-dependencies"]["test"]
-        assert data["tool"]["ruff"]["target-version"] == "py310"
+        assert data["tool"]["ruff"]["target-version"] == "py311"
         assert data["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"] == [
             "src/erispulse_my_command"
         ]
@@ -218,7 +214,7 @@ class TestDriverStorageScaffold:
         assert eps == {"my_storage": "erispulse_my_storage"}
         assert f"ErisPulse>={create_cmd._DRIVER_MIN_SDK_VERSION},<3" in data["project"]["dependencies"]
         assert "pytest>=8" in data["project"]["optional-dependencies"]["test"]
-        assert data["tool"]["ruff"]["target-version"] == "py310"
+        assert data["tool"]["ruff"]["target-version"] == "py311"
 
     def test_generated_driver_dry_run(self, tmp_path, monkeypatch):
         args = _args(tmp_path, name="MyStorage")

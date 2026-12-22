@@ -169,7 +169,7 @@
 
 `face`（`id: str`）和 `keyboard`（`rows: list[list[button]]`，见 §4.1.1）是 ErisPulse 共享扩展段，不是 OneBot12 基线消息段；既有段名保持不变。
 
-> **便利接口不等于协议字段**：`file`（URL / 本地路径 / bytes）、`url`、`filename`、`mention.data.user_name` 属于 ErisPulse 或平台扩展。`BaseConverter.image(file)` 当前生成 `data.file` 直传形态，不自动注册 OB12 文件资源；需要输出 OB12 媒体段时使用 `file_id`，其可解析性由适配器的文件动作实现保证。框架尚无统一默认文件资源后端，详见 [API 动作标准 §3.5](api-action-spec.md#35-文件资源操作)。
+> **便利接口不等于协议字段**：`file`（URL / 本地路径 / bytes）、`url`、`filename`、`mention.data.user_name` 属于 ErisPulse 或平台扩展。`BaseConverter.image(file)` 当前生成 `data.file` 直传形态，不自动注册 OB12 文件资源；需要输出 OB12 媒体段时使用 `file_id`，其可解析性由适配器的文件动作实现保证。框架已内置统一默认文件资源后端（`sdk.file`，`ep:` 前缀 file_id），详见 [API 动作标准 §3.5](api-action-spec.md#35-文件资源操作)。
 
 **媒体段 `file` 字段格式**（发送方向，`image` / `audio` / `video` / `file` 通用）：
 

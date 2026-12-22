@@ -133,7 +133,7 @@ sequenceDiagram
     E->>E: 按优先级分组：高→低、组间串行、组内并发
     E->>E: 组内副本执行 + 字段合并（冲突告警）
     E->>E: 组后检查 stop() 阻断更低优先级
-    T->>T: 慢日志（超 1s 告警，wait_reply 时间白名单）
+    T->>T: 慢日志（超 framework.handler_slow_threshold 告警，默认 10s；wait_reply 时间白名单）
 ```
 
 **每一步框架做了什么、你能干预什么：**
@@ -154,7 +154,7 @@ sequenceDiagram
 > 1. **作用域过滤是静默的**——被屏蔽的 handler 不报错不响应，只在 TRACE 级日志可见（`core.scope.denied`）。「我的模块没收到消息」优先排查作用域绑定。
 > 2. **handler 天然并发**——框架已为每个 handler 建独立 Task，你**不需要**再自己 `asyncio.create_task` 包一层。
 > 3. **同优先级组内不阻断**——`mark_processed(stop=True)` 只阻止更低优先级组，同组内已并发的 handler 不会中途被打断。
-> 4. **慢日志阈值固定 1 秒**——处理器耗时超 1s 会在日志打 WARNING（`wait_reply` 等待时间已从耗时中剔除），但不中断执行。
+> 4. **慢日志阈值可配置**——处理器耗时超过 `ErisPulse.framework.handler_slow_threshold`（默认 10 秒，热更新生效）会在日志打 WARNING（`wait_reply` 等待时间已从耗时中剔除），但不中断执行；事件处理器、生命周期钩子共用该阈值。
 
 > 作用域（scope）的模块维度三级绑定、身份维度准入与出站动作限制细节见 [作用域（scope）](advanced/scope.md)；事件作用域文本过滤与命令用户 ACL 见 [事件处理入门](getting-started/event-handling.md)；并发上限配置见 [配置指南](user-guide/configuration.md#框架配置)。
 

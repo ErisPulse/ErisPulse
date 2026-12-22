@@ -139,6 +139,9 @@ class I18nManager:
         self._domains: dict[
             str, set[str]
         ] = {}  # domain -> set of keys (for unregister)
+        # domain -> 注册时的归属 owner（模块名 / 平台名；无归属上下文为 None）。
+        # 归属审计按 owner 计数，显式自定义 domain 的词条归到注册它的 owner 名下
+        self._domain_owners: dict[str, str | None] = {}
         # 初始检测语言（先检测后加载：启动即装齐 检测语言 + en 兜底）
         self._detected_lang = self._detect_language()
         # 加载内置翻译
@@ -745,10 +748,11 @@ class I18nManager:
         ...     "mybot.goodbye": "Goodbye",
         ... }, domain="mybot")
         """
-        if domain is None:
-            from ...runtime.context import current_owner
+        from ...runtime.context import current_owner
 
-            domain = current_owner.get() or "app"
+        owner = current_owner.get()
+        if domain is None:
+            domain = owner or "app"
         resolved = self._resolve_nearest(lang)
         with self._lock:
             if resolved not in self._translations:
@@ -759,6 +763,8 @@ class I18nManager:
             if domain not in self._domains:
                 self._domains[domain] = set()
             self._domains[domain].update(translations.keys())
+            if self._domain_owners.get(domain) is None:
+                self._domain_owners[domain] = owner
 
     def unregister_domain(self, domain: str) -> None:
         """
@@ -771,6 +777,7 @@ class I18nManager:
         """
         with self._lock:
             keys = self._domains.pop(domain, set())
+            self._domain_owners.pop(domain, None)
             for key in keys:
                 for lang_dict in self._translations.values():
                     lang_dict.pop(key, None)
@@ -796,6 +803,7 @@ class I18nManager:
         with self._lock:
             self._translations.clear()
             self._domains.clear()
+            self._domain_owners.clear()
             self._builtin_loaded.clear()
             self._detected_lang = self._detect_language()
             self._load_builtin_translations()

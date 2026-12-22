@@ -132,18 +132,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # ubuntu 全版本轴；windows / macos 取代表版本（平台敏感面：事件循环
-        # 策略、路径分隔符、文件锁与信号语义）。发行版差异（glibc 下限）由
-        # docker-publish 链路的 python:3.13-slim 基座承担，不在本矩阵展开
+        # ubuntu 全版本轴；windows / macos 取代表版本（平台敏感面：路径分隔符、
+        # 文件锁与信号语义）。发行版差异（glibc 下限）由 docker-publish 链路的
+        # python:3.13-slim 基座承担，不在本矩阵展开
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         exclude:
-          - { os: windows-latest, python-version: "3.10" }
           - { os: windows-latest, python-version: "3.11" }
           - { os: windows-latest, python-version: "3.14" }
-          - { os: macos-latest, python-version: "3.10" }
+          - { os: windows-latest, python-version: "3.15" }
           - { os: macos-latest, python-version: "3.11" }
           - { os: macos-latest, python-version: "3.14" }
+          - { os: macos-latest, python-version: "3.15" }
     steps:
       - name: Generate App Token
         id: app-token
@@ -327,8 +327,8 @@ jobs:
         run: uv run pytest tests/integration -p no:cacheprovider -n auto --tb=short -q --no-cov
 
   free-threaded-smoke:
-    # Experimental Python 3.14t (free-threaded / no-GIL) smoke: monitoring signal only,
-    # NOT a supported platform. Skips gracefully when the ecosystem lacks cp314t wheels.
+    # Experimental Python 3.15t (free-threaded / no-GIL) smoke: monitoring signal only,
+    # NOT a supported platform. Skips gracefully when the ecosystem lacks cp315t wheels.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     continue-on-error: true
@@ -341,18 +341,18 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Smoke test on Python 3.14t (free-threaded)
+      - name: Smoke test on Python 3.15t (free-threaded)
         run: |
-          uv python install 3.14t
-          if uv run --python 3.14t --isolated python -c "import ErisPulse" 2>uv_314t_err.log; then
-            echo "3.14t import smoke passed; running unit tests..."
+          uv python install 3.15t
+          if uv run --python 3.15t --isolated python -c "import ErisPulse" 2>uv_315t_err.log; then
+            echo "3.15t import smoke passed; running unit tests..."
             # --isolated 环境只装运行依赖，不装任何依赖组/extras，测试依赖须经 --extra test 显式带入
-            # 经 pytest.main + os._exit 硬退出：3.14t 测试全部完成后解释器收尾阶段会卡住不退出
+            # 经 pytest.main + os._exit 硬退出：3.15t 测试全部完成后解释器收尾阶段会卡住不退出
             # （仅影响进程生命周期，结果在收尾前已完整输出），跳过收尾以保住退出码
-            uv run --python 3.14t --isolated --extra test python -c "import sys, pytest, os; code = pytest.main(['tests/unit', '-p', 'no:cacheprovider', '-q', '--no-cov']); sys.stdout.flush(); sys.stderr.flush(); os._exit(code)"
+            uv run --python 3.15t --isolated --extra test python -c "import sys, pytest, os; code = pytest.main(['tests/unit', '-p', 'no:cacheprovider', '-q', '--no-cov']); sys.stdout.flush(); sys.stderr.flush(); os._exit(code)"
           else
-            echo "::warning::Python 3.14t smoke skipped: cp314t dependency wheels unavailable"
-            cat uv_314t_err.log || true
+            echo "::warning::Python 3.15t smoke skipped: cp315t dependency wheels unavailable"
+            cat uv_315t_err.log || true
             exit 0
           fi
 

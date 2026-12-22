@@ -62,10 +62,10 @@ def test_example_adapter_converter_inherits_base_converter():
     assert event["message_id"] == "m1"
     assert event["group_id"] == "g1"
     assert event["sub_type"] == ""
-    assert event["myplatform_raw"] is not raw
+    assert event["my_adapter_raw"] is not raw
     assert event["message"][0]["type"] == "text"
     assert event["alt_message"] == "hello"
-    assert event["myplatform_raw"] == raw  # 原始数据按扩展命名保留
+    assert event["my_adapter_raw"] == raw  # 原始数据按扩展命名保留
 
 
 def test_example_polling_adapter_imports():

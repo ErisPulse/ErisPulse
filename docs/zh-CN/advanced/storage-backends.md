@@ -178,7 +178,7 @@ async with sdk.storage.atransaction():
 
 | 场景 | 判定 | 处置 |
 |------|------|------|
-| 事务内慢操作 | `atransaction` 块内有慢活（外部 HTTP、大计算），持锁超过 busy_timeout——框架对持锁超过 1s（`STORAGE_TXN_SLOW_WARN_SECS`）的事务输出告警并附开启位置，可据此直接定位 | 事务块内只做库操作，慢操作移出 |
+| 事务内慢操作 | `atransaction` 块内有慢活（外部 HTTP、大计算），持锁超过 busy_timeout——框架对持锁超过 `ErisPulse.framework.txn_slow_warn`（默认 3s，热更新生效）的事务输出告警并附开启位置，可据此直接定位 | 事务块内只做库操作，慢操作移出 |
 | 同步 API 阻塞事件循环 | 事件 handler 大量超时 + 按调用点的「存储同步 API 在异步上下文调用」告警 | 告警指出的调用点迁移为 a 前缀异步方法（`set` → `aset` 等） |
 | 混用第二套 ORM | 同一进程内 sqlmodel / SQLAlchemy / 裸 sqlite3 自开连接写同一个库文件 | **同一库文件只用一套 ORM**（内置本就是异步原生），不要混用过渡 |
 | 多进程同文件 | 多实例 / Dashboard / 数据库工具打开同一 sqlite | 各实例独立 `config/` 目录；管理工具用只读模式打开；高频写场景切 mysql / postgres（配置一改零代码迁移） |

@@ -13,18 +13,11 @@ ErisPulse 会话类型管理模块
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import TypeAlias
 
 from ..i18n import i18n
 from ..logger import logger
-
-
-# Python 3.11+ 提供了 enum.StrEnum，3.10 需手动实现
-# 项目要求 >=3.10，这里统一用本地实现，避免 pyright 识别不了两种不同的 StrEnum
-class StrEnum(str, Enum):
-    """字符串枚举：成员值同时是 str，可直接用于字符串上下文。"""
-
 
 ReceiveTypeStr: TypeAlias = str
 SendTypeStr: TypeAlias = str

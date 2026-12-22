@@ -85,7 +85,7 @@ uv sync --extra test
 # Activate venv: source .venv/bin/activate (macOS/Linux) or .venv\Scripts\activate (Windows)
 ```
 
-> ErisPulse is developed with Python 3.13, supporting Python 3.10–3.14 (3.14t free-threaded is experimental, monitored by CI smoke tests)
+> ErisPulse is developed with Python 3.13, supporting Python 3.11–3.15 (3.15t free-threaded is experimental, monitored by CI smoke tests)
 
 ### Project Structure
 
@@ -284,7 +284,7 @@ uv sync --extra test
 # 激活虚拟环境: source .venv/bin/activate (macOS/Linux) 或 .venv\Scripts\activate (Windows)
 ```
 
-> ErisPulse 使用 Python 3.13 开发，支持 Python 3.10–3.14（3.14t 自由线程 / 无 GIL 构建为实验性，由 CI 冒烟持续监测）
+> ErisPulse 使用 Python 3.13 开发，支持 Python 3.11–3.15（3.15t 自由线程 / 无 GIL 构建为实验性，由 CI 冒烟持续监测）
 
 ### 项目结构
 
@@ -500,7 +500,7 @@ uv sync --extra test
 # 啟用虛擬環境: source .venv/bin/activate (macOS/Linux) 或 .venv\Scripts\activate (Windows)
 ```
 
-> ErisPulse 使用 Python 3.13 開發，支援 Python 3.10–3.14（3.14t 自由執行緒 / 無 GIL 建置為實驗性，由 CI 冒煙持續監測）
+> ErisPulse 使用 Python 3.13 開發，支援 Python 3.11–3.15（3.15t 自由執行緒 / 無 GIL 建置為實驗性，由 CI 冒煙持續監測）
 
 ### 專案結構
 
@@ -706,7 +706,7 @@ uv sync --extra test
 # 仮想環境を有効化: source .venv/bin/activate (macOS/Linux) または .venv\Scripts\activate (Windows)
 ```
 
-> ErisPulse は Python 3.13 で開発され、Python 3.10–3.14 をサポートします（3.14t フリースレッド / GIL なしビルドは実験的で、CI スモークテストで継続監視）
+> ErisPulse は Python 3.13 で開発され、Python 3.11–3.15 をサポートします（3.15t フリースレッド / GIL なしビルドは実験的で、CI スモークテストで継続監視）
 
 ### プロジェクト構成
 
@@ -902,7 +902,7 @@ uv sync --extra test
 # Активация venv: source .venv/bin/activate (macOS/Linux) или .venv\Scripts\activate (Windows)
 ```
 
-> ErisPulse разрабатывается на Python 3.13, поддерживается Python 3.10–3.14 (3.14t free-threaded — экспериментально, отслеживается CI-смоками)
+> ErisPulse разрабатывается на Python 3.13, поддерживается Python 3.11–3.15 (3.15t free-threaded — экспериментально, отслеживается CI-смоками)
 
 ### Структура проекта
 

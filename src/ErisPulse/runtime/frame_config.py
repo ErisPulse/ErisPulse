@@ -20,6 +20,7 @@ from ..Core.constants import (
     DEFAULT_COMMAND_IGNORE_OTHER_MENTIONS,
     DEFAULT_COMMAND_MUST_AT_BOT,
     DEFAULT_COMMAND_PREFIX,
+    DEFAULT_FILE_CLEANUP_INTERVAL_SECS,
     DEFAULT_FILE_DIR,
     DEFAULT_FILE_ENABLED,
     DEFAULT_FILE_INBOUND_PIN,
@@ -110,6 +111,7 @@ DEFAULT_ERISPULSE_CONFIG = {
     # quota_mb: 目录容量上限（MB，0 = 不限，超限按最久未访问淘汰）；
     # max_file_mb: 单文件大小上限（MB，0 = 不限，超限拒绝存储）；
     # ttl_hours: 过期时间（小时，0 = 永不过期，按最后访问时间惰性清理）；
+    # cleanup_interval: 后台周期清理间隔（秒，0 = 关闭周期清理）；
     # inbound_pin: 入站媒体到达预取（事件构造时后台解析全部媒体段并存入
     # 框架文件后端、签发 ep: file_id；默认关闭，消费时按需解析）。
     "file": {
@@ -118,6 +120,7 @@ DEFAULT_ERISPULSE_CONFIG = {
         "quota_mb": DEFAULT_FILE_QUOTA_MB,
         "max_file_mb": DEFAULT_FILE_MAX_FILE_MB,
         "ttl_hours": DEFAULT_FILE_TTL_HOURS,
+        "cleanup_interval": DEFAULT_FILE_CLEANUP_INTERVAL_SECS,
         "inbound_pin": DEFAULT_FILE_INBOUND_PIN,
     },
     "modules": {},
@@ -511,7 +514,7 @@ def get_event_config_value(section: str, key: str, default: Any) -> Any:
 
     :func:`get_event_config` 每次调用 deepcopy 整棵配置树——每条回复命中
     事件调用两次即制造 MB 级暂态垃圾；仅读单值的调用点用本入口直取。
-    环境变量覆盖不适用于本入口（低频行为参数不提供 env 覆盖）。
+    环境变量覆盖与整树读取同口径生效（``ERISPULSE_EVENT_<SECTION>_<KEY>``）。
 
     :param section: 事件配置子节名（如 ``"wait_reply"``）
     :param key: 键名（如 ``"cmdpass"``）
@@ -521,11 +524,15 @@ def get_event_config_value(section: str, key: str, default: Any) -> Any:
     config_service = _get_config_service()
     section_config = config_service.getConfig(f"{CONFIG_ROOT_KEY}.event.{section}")
     if isinstance(section_config, dict) and key in section_config:
-        return section_config[key]
-    section_default = DEFAULT_ERISPULSE_CONFIG.get("event", {}).get(section, {})
-    if isinstance(section_default, dict) and key in section_default:
-        return section_default[key]
-    return default
+        value = section_config[key]
+    else:
+        section_default = DEFAULT_ERISPULSE_CONFIG.get("event", {}).get(section, {})
+        if isinstance(section_default, dict) and key in section_default:
+            value = section_default[key]
+        else:
+            return default
+    env_val = os.environ.get(f"{CONFIG_ROOT_KEY}.event.{section}.{key}".upper().replace(".", "_"))
+    return _coerce_env_value(value, env_val) if env_val is not None else value
 
 
 def get_framework_value(key: str, default: Any) -> Any:
@@ -534,7 +541,8 @@ def get_framework_value(key: str, default: Any) -> Any:
 
     :func:`get_erispulse_config` 每次调用合并整棵配置树——事务/慢处理器
     告警等逐调用读取点走本入口直取。声明默认值经 :func:`_framework_defaults`
-    兜底，Core/constants 同名常量保留为直接引用方的兼容默认。
+    兜底，Core/constants 同名常量保留为直接引用方的兼容默认。环境变量覆盖与
+    整树读取同口径生效（``ERISPULSE_FRAMEWORK_<KEY>``，键内点号转下划线）。
 
     :param key: framework 节键名（如 ``"txn_begin_timeout"``）
     :param default: 键缺失时的兜底值
@@ -542,6 +550,8 @@ def get_framework_value(key: str, default: Any) -> Any:
     """
     config_service = _get_config_service()
     section_config = config_service.getConfig(f"{CONFIG_ROOT_KEY}.framework")
+    value = None
+    resolved = False
     if isinstance(section_config, dict):
         node: Any = section_config
         for part in key.split("."):
@@ -550,13 +560,39 @@ def get_framework_value(key: str, default: Any) -> Any:
                 break
             node = node[part]
         if node is not None:
-            return node
-    node = _framework_defaults()
-    for part in key.split("."):
-        if not isinstance(node, dict) or part not in node:
-            return default
-        node = node[part]
-    return node
+            value = node
+            resolved = True
+    if not resolved:
+        node = _framework_defaults()
+        for part in key.split("."):
+            if not isinstance(node, dict) or part not in node:
+                value = default
+                break
+            value = node[part]
+    env_val = os.environ.get(f"{CONFIG_ROOT_KEY}.framework.{key}".upper().replace(".", "_"))
+    return _coerce_env_value(value, env_val) if env_val is not None else value
+
+
+def get_file_value(key: str, default: Any) -> Any:
+    """
+    读取 ``ErisPulse.file.<key>`` 单值（高频热点路径专用，无快照开销）
+
+    :func:`get_file_config` 每次调用 deepcopy 整棵配置树；文件模型的逐次
+    store / resolve 与事件构造期的预取开关判定走本入口直取。环境变量覆盖与
+    整树读取同口径生效（``ERISPULSE_FILE_<KEY>``）。
+
+    :param key: file 节键名（如 ``"inbound_pin"``）
+    :param default: 键缺失时的兜底值
+    :return: 配置值
+    """
+    config_service = _get_config_service()
+    section_config = config_service.getConfig(f"{CONFIG_ROOT_KEY}.file")
+    if isinstance(section_config, dict) and key in section_config:
+        value = section_config[key]
+    else:
+        value = DEFAULT_ERISPULSE_CONFIG.get("file", {}).get(key, default)
+    env_val = os.environ.get(f"{CONFIG_ROOT_KEY}.file.{key}".upper().replace(".", "_"))
+    return _coerce_env_value(value, env_val) if env_val is not None else value
 
 
 def _apply_env_overrides(config: dict[str, Any], root: str = CONFIG_ROOT_KEY) -> None:
@@ -744,6 +780,7 @@ __all__ = [
     "get_event_config",
     "get_event_config_value",
     "get_file_config",
+    "get_file_value",
     "get_framework_config",
     "get_framework_value",
     "get_i18n_config",

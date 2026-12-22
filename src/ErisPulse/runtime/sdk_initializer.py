@@ -447,6 +447,14 @@ class Initializer:
             # 启动主动 GC 后台任务
             self._sdk._start_proactive_gc()
 
+            # 启动文件后端周期清理任务（ErisPulse.file.cleanup_interval）
+            try:
+                self._sdk.file.start_cleanup_scheduler()
+            except Exception as e:
+                self.logger.debug(
+                    i18n.t("core.file.cleanup_scheduler_failed", error=e)
+                )
+
             # 启动热重载自动监控（framework.auto_reload.enabled 时生效）
             self._sdk._start_hot_reload_watcher()
 
@@ -685,6 +693,13 @@ class Uninitializer:
             self._sdk._adapter_loader = None
             # 停止主动 GC 后台任务
             self._sdk._stop_proactive_gc()
+            # 停止文件后端周期清理任务
+            try:
+                await self._sdk.file.stop_cleanup_scheduler()
+            except Exception as e:
+                self.logger.debug(
+                    i18n.t("core.file.cleanup_scheduler_failed", error=e)
+                )
             duration_str = (
                 f"{uninit_duration:.2f}s"
                 if uninit_duration >= 1
@@ -722,7 +737,7 @@ class Uninitializer:
                     _do_uninit(), timeout=uninit_timeout
                 )
             return await _do_uninit()
-        except asyncio.TimeoutError:
+        except TimeoutError:
             uninit_duration = self.lifecycle.stop_timer(LIFECYCLE_TIMER_CORE_UNINIT)
             self.logger.warning(
                 i18n.t("core.sdk.uninit.timeout", timeout=uninit_timeout)

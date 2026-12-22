@@ -168,12 +168,12 @@ venv_activated=虚拟环境已激活
 venv_activate_fail=虚拟环境激活脚本不存在
 activating_venv=正在激活虚拟环境...
 python_path=当前Python路径
-python_not_found=未找到 Python，请先安装 Python 3.10 或更高版本
+python_not_found=未找到 Python，请先安装 Python 3.11 或更高版本
 python_download=下载地址: https://www.python.org/downloads/
 install_uv_for_python=是否安装 uv 以安装 Python 继续？ [Y/n]
 python_version_fail=无法检测 Python 版本
 python_detected=检测到 Python
-python_version_low=Python 版本过低，建议使用 3.10 或更高版本
+python_version_low=Python 版本过低，建议使用 3.11 或更高版本
 continue_=是否继续？ [y/N]
 docker_detected=检测到 Docker
 docker_not_running=Docker 已安装但未运行，已跳过 Docker 安装方式；请启动 Docker 后重试
@@ -306,12 +306,12 @@ venv_activated=虛擬環境已啟用
 venv_activate_fail=虛擬環境啟用指令碼不存在
 activating_venv=正在啟用虛擬環境...
 python_path=目前 Python 路徑
-python_not_found=未找到 Python，請先安裝 Python 3.10 或更高版本
+python_not_found=未找到 Python，請先安裝 Python 3.11 或更高版本
 python_download=下載位址: https://www.python.org/downloads/
 install_uv_for_python=是否安裝 uv 以安裝 Python 繼續？ [Y/n]
 python_version_fail=無法偵測 Python 版本
 python_detected=偵測到 Python
-python_version_low=Python 版本過低，建議使用 3.10 或更高版本
+python_version_low=Python 版本過低，建議使用 3.11 或更高版本
 continue_=是否繼續？ [y/N]
 docker_detected=偵測到 Docker
 docker_not_running=Docker 已安裝但未執行，已跳過 Docker 安裝方式；請啟動 Docker 後重試
@@ -444,12 +444,12 @@ venv_activated=Virtual environment activated
 venv_activate_fail=Virtual environment activation script not found
 activating_venv=Activating virtual environment...
 python_path=Current Python path
-python_not_found=Python not found. Please install Python 3.10+
+python_not_found=Python not found. Please install Python 3.11+
 python_download=Download: https://www.python.org/downloads/
 install_uv_for_python=Install uv to install Python and continue? [Y/n]
 python_version_fail=Cannot detect Python version
 python_detected=Detected Python
-python_version_low=Python version too low, 3.10+ recommended
+python_version_low=Python version too low, 3.11+ recommended
 continue_=Continue? [y/N]
 docker_detected=Detected Docker
 docker_not_running=Docker is installed but not running; Docker install skipped. Start Docker and re-run
@@ -582,12 +582,12 @@ venv_activated=仮想環境が有効化されました
 venv_activate_fail=仮想環境のアクティベーションスクリプトが見つかりません
 activating_venv=仮想環境を有効化中...
 python_path=現在の Python パス
-python_not_found=Python が見つかりません。Python 3.10+ をインストールしてください
+python_not_found=Python が見つかりません。Python 3.11+ をインストールしてください
 python_download=ダウンロード: https://www.python.org/downloads/
 install_uv_for_python=uv をインストールして Python を導入し続行しますか？ [Y/n]
 python_version_fail=Python バージョンを検出できません
 python_detected=Python を検出
-python_version_low=Python バージョンが低すぎます。3.10+ を推奨
+python_version_low=Python バージョンが低すぎます。3.11+ を推奨
 continue_=続行しますか？ [y/N]
 docker_detected=Docker を検出
 docker_not_running=Docker はインストール済みですが起動していません。Docker インストールをスキップしました。Docker を起動して再実行してください
@@ -720,12 +720,12 @@ venv_activated=Виртуальное окружение активирован�
 venv_activate_fail=Скрипт активации не найден
 activating_venv=Активация виртуального окружения...
 python_path=Текущий путь Python
-python_not_found=Python не найден. Установите Python 3.10+
+python_not_found=Python не найден. Установите Python 3.11+
 python_download=Скачать: https://www.python.org/downloads/
 install_uv_for_python=Установить uv для установки Python и продолжения? [Y/n]
 python_version_fail=Не удалось определить версию Python
 python_detected=Обнаружен Python
-python_version_low=Версия Python слишком старая, рекомендуется 3.10+
+python_version_low=Версия Python слишком старая, рекомендуется 3.11+
 continue_=Продолжить? [y/N]
 docker_detected=Обнаружен Docker
 docker_not_running=Docker установлен, но не запущен — установка через Docker пропущена; запустите Docker и повторите
@@ -999,7 +999,7 @@ check_python() {
     print_success "$(t 'python_detected') $py_version"
     local major=$(echo $py_version | cut -d'.' -f1)
     local minor=$(echo $py_version | cut -d'.' -f2)
-    if [ "$major" -lt 3 ] || ([ "$major" -eq 3 ] && [ "$minor" -lt 10 ]); then
+    if [ "$major" -lt 3 ] || ([ "$major" -eq 3 ] && [ "$minor" -lt 11 ]); then
         print_warning "$(t 'python_version_low')"
         read -p "$(t 'continue_'): " continue_choice
         [[ ! "$continue_choice" =~ ^[yY]$ ]] && return 1
@@ -1461,7 +1461,7 @@ main() {
         print_error "$(t 'no_install_method')"
         print_info "$(t 'install_tools')"
         print_info "  - Docker: https://docs.docker.com/get-docker/"
-        print_info "  - Python >= 3.10: https://www.python.org/downloads/"
+        print_info "  - Python >= 3.11: https://www.python.org/downloads/"
         print_info "  - uv: https://docs.astral.sh/uv/getting-started/installation/"
         exit 1
     fi

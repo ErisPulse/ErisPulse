@@ -426,14 +426,10 @@ class TranscriptManager:
             else:
                 await self._amigrate_add_sender()
                 await self._amigrate_add_meta()
-            # 查询/保留策略索引：retention 的 session_key 裁剪与 TTL 删除
-            # 均为按列过滤，无索引时全表扫描；方言不支持时跳过（debug 留痕）
+            # 查询 / 保留策略索引（retention 的 session_key 裁剪与 TTL 删除按列过滤）；方言不支持时跳过并 debug 留痕
             try:
-                for idx_sql in (
-                    f"CREATE INDEX IF NOT EXISTS idx_transcript_session ON {TRANSCRIPT_TABLE} (session_key)",
-                    f"CREATE INDEX IF NOT EXISTS idx_transcript_ts ON {TRANSCRIPT_TABLE} (ts)",
-                ):
-                    await storage._execute_query("dml", idx_sql, [])
+                await storage._ensure_index(TRANSCRIPT_TABLE, "idx_transcript_session", "session_key")
+                await storage._ensure_index(TRANSCRIPT_TABLE, "idx_transcript_ts", "ts")
             except Exception as e:
                 logger.debug(f"transcript index creation skipped: {e!r}")
             self._table_ready = True

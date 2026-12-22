@@ -333,8 +333,8 @@ class TestIgnoreSelf:
         with (
             patch.object(scope_module, "scope", mgr),
             patch(
-                "ErisPulse.Core.Event.base.get_event_config",
-                return_value={"message": {"ignore_self": True}},
+                "ErisPulse.Core.Event.base.get_event_config_value",
+                lambda section, key, default: True if key == "ignore_self" else default,
             ),
         ):
             token = current_owner.set("ModuleA")
@@ -365,8 +365,8 @@ class TestIgnoreSelf:
         with (
             patch.object(scope_module, "scope", mgr),
             patch(
-                "ErisPulse.Core.Event.base.get_event_config",
-                return_value={"message": {"ignore_self": False}},
+                "ErisPulse.Core.Event.base.get_event_config_value",
+                lambda section, key, default: False if key == "ignore_self" else default,
             ),
         ):
             token = current_owner.set("ModuleA")

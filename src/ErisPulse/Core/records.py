@@ -365,11 +365,8 @@ class RecordsManager:
                 )
             # 查询 / 保留策略索引；方言不支持时跳过（debug 留痕）
             try:
-                for idx_sql in (
-                    f"CREATE INDEX IF NOT EXISTS idx_records_kind_ts ON {RECORDS_TABLE} (kind, ts)",
-                    f"CREATE INDEX IF NOT EXISTS idx_records_trace ON {RECORDS_TABLE} (trace_id)",
-                ):
-                    await storage._execute_query("dml", idx_sql, [])
+                await storage._ensure_index(RECORDS_TABLE, "idx_records_kind_ts", ["kind", "ts"])
+                await storage._ensure_index(RECORDS_TABLE, "idx_records_trace", "trace_id")
             except Exception as e:
                 logger.debug(f"records index creation skipped: {e!r}")
             self._table_ready = True

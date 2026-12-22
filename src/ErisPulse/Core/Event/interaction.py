@@ -43,7 +43,7 @@ import time
 from typing import TYPE_CHECKING, Any
 
 from ...runtime import get_event_config_value
-from ...runtime.context import current_owner
+from ...runtime.context import current_owner, owner_scope
 from ..Bases.errors import InteractionCancelled, SessionOccupiedError
 from ..constants import (
     DEFAULT_INTERACTION_LEASE_TTL_SECS,
@@ -847,7 +847,16 @@ class InteractionManager:
         if platform:
             self._timers_by_platform.setdefault(platform, []).append(reminder)
 
-        reminder.task = asyncio.get_running_loop().create_task(self._run_reminder(reminder))
+        # 提醒任务在注册 owner 的归属上下文内创建，卸载时随 cancel_owner_tasks 取消
+        if owner is not None:
+            with owner_scope(owner):
+                reminder.task = asyncio.get_running_loop().create_task(
+                    self._run_reminder(reminder)
+                )
+        else:
+            reminder.task = asyncio.get_running_loop().create_task(
+                self._run_reminder(reminder)
+            )
         return reminder
 
     async def _run_reminder(self, reminder: Reminder) -> None:

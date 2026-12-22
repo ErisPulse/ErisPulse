@@ -70,6 +70,13 @@ class KVQueryBuilder(BaseQueryBuilder["BaseStorage"]):
         self._storage.set(self._next_id_key(), next_id + 1)
         return next_id
 
+    async def _aget_next_id(self) -> int:
+        """获取并递增自增 ID（异步路径，只走存储的 a 前缀接口）"""
+        current = await self._storage.aget(self._next_id_key(), 1)
+        next_id = int(current)
+        await self._storage.aset(self._next_id_key(), next_id + 1)
+        return next_id
+
     def _set_next_id(self, value: int) -> None:
         self._storage.set(self._next_id_key(), value)
 
@@ -225,25 +232,26 @@ class KVQueryBuilder(BaseQueryBuilder["BaseStorage"]):
             count += 1
         return count
 
-    def _exec_select(self) -> "list[tuple] | list[dict[str, Any]]":
-        rows = self._scan_rows()
-        # filter
+    # ---- select pipeline（同步 / 异步路径共用）----
+
+    def _apply_query(self, rows: list[tuple[int, dict]]) -> list[tuple[int, dict]]:
+        """依次应用 WHERE 过滤、ORDER BY 排序、OFFSET / LIMIT 截断"""
         if self._where_clauses:
             rows = [(rid, r) for rid, r in rows if self._match_row(r)]
-        # order
         if self._order_by:
             for col, desc in reversed(self._order_by):
                 try:
                     rows.sort(key=lambda x: x[1].get(col, ""), reverse=desc)
                 except TypeError:
                     rows.sort(key=lambda x: str(x[1].get(col, "")), reverse=desc)
-        # offset
         if self._offset:
             rows = rows[self._offset:]
-        # limit
         if self._limit is not None:
-            rows = rows[:self._limit]
-        # project
+            rows = rows[: self._limit]
+        return rows
+
+    def _project(self, rows: list[tuple[int, dict]]) -> "list[tuple] | list[dict[str, Any]]":
+        """列投影并按 ToDict() 决定行形态（默认 tuple，ToDict 后为 dict）"""
         if self._columns:
             if self._as_dict:
                 return [{c: r.get(c) for c in self._columns} for _, r in rows]
@@ -251,6 +259,9 @@ class KVQueryBuilder(BaseQueryBuilder["BaseStorage"]):
         if self._as_dict:
             return [dict(r) for _, r in rows]
         return [tuple(r.values()) for _, r in rows]
+
+    def _exec_select(self) -> "list[tuple] | list[dict[str, Any]]":
+        return self._project(self._apply_query(self._scan_rows()))
 
     def _exec_update(self) -> int:
         data = self._require_data(dict, "core.kvbuilder.update_needs_dict")
@@ -312,18 +323,18 @@ class KVQueryBuilder(BaseQueryBuilder["BaseStorage"]):
                     rows.append((row_id, value))
         return rows
 
-    async def aExecute(self) -> list[tuple] | int:
+    async def aExecute(self) -> "list[tuple] | list[dict[str, Any]] | int":
         """异步执行查询"""
         if self._operation == "insert":
             data = self._require_data(dict, "core.kvbuilder.insert_needs_dict")
-            row_id = self._get_next_id()
+            row_id = await self._aget_next_id()
             await self._storage.aset(self._row_key(row_id), json.dumps(data, ensure_ascii=False))
             return 1
         if self._operation == "insert_multi":
             rows = self._require_data(list, "core.kvbuilder.insert_multi_needs_list")
             count = 0
             for row in rows:
-                row_id = self._get_next_id()
+                row_id = await self._aget_next_id()
                 await self._storage.aset(self._row_key(row_id), json.dumps(row, ensure_ascii=False))
                 count += 1
             return count
@@ -347,25 +358,10 @@ class KVQueryBuilder(BaseQueryBuilder["BaseStorage"]):
             return count
         raise ValueError(i18n.t("core.kvbuilder.unknown_operation", op=self._operation))
 
-    async def _aexec_select(self) -> list[tuple]:
-        rows = await self._ascan_rows()
-        if self._where_clauses:
-            rows = [(rid, r) for rid, r in rows if self._match_row(r)]
-        if self._order_by:
-            for col, desc in reversed(self._order_by):
-                try:
-                    rows.sort(key=lambda x: x[1].get(col, ""), reverse=desc)
-                except TypeError:
-                    rows.sort(key=lambda x: str(x[1].get(col, "")), reverse=desc)
-        if self._offset:
-            rows = rows[self._offset:]
-        if self._limit is not None:
-            rows = rows[:self._limit]
-        if self._columns:
-            return [tuple(r.get(c) for c in self._columns) for _, r in rows]
-        return [tuple(r.values()) for _, r in rows]
+    async def _aexec_select(self) -> "list[tuple] | list[dict[str, Any]]":
+        return self._project(self._apply_query(await self._ascan_rows()))
 
-    async def aExecuteOne(self) -> tuple | None:
+    async def aExecuteOne(self) -> "tuple | dict[str, Any] | None":
         old_limit = self._limit
         self._limit = 1
         try:

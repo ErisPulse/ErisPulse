@@ -492,6 +492,35 @@ class TestPromote:
         assert isinstance(manager._modules["Roll"], _V1)
         assert sdk is not None
 
+    def test_promote_failure_keeps_shadow_binding_and_ledger(self):
+        """转正失败：绑定、覆盖层与账本保留（可继续 diff / 排障，经 dismiss 清理）"""
+        from ErisPulse.loaders.module import ModuleLoader
+
+        manager = self._fresh_manager()
+        _V2Fail.fail_on_load = False  # 影子首装须成功（类属性可能被前序用例置位）
+        self._setup_shadow(manager, _V2Fail)
+        _V2Fail.fail_on_load = True
+        shadow_ledger.record("Roll_shadow", {"kind": "send", "preview": "hi"})
+
+        result = asyncio.run(shadow_manager.promote("Roll", manager, types.SimpleNamespace(), ModuleLoader()))
+
+        assert result is False
+        assert shadow_manager.shadow_owner_of("Roll") == "Roll_shadow"
+        assert len(shadow_ledger.entries("Roll_shadow")) == 1
+        assert ownership.is_shadow("Roll_shadow") is True
+
+    def test_promote_success_clears_shadow_catalog(self):
+        """转正成功：影子命令目录随解绑清理，旧影子命令不驻留内存"""
+        from ErisPulse.loaders.module import ModuleLoader
+
+        manager = self._fresh_manager()
+        self._setup_shadow(manager, _V2Ok)
+        command_handler._shadow_catalog["shadow_only_cmd"] = {"owner": "Roll_shadow"}
+
+        asyncio.run(shadow_manager.promote("Roll", manager, types.SimpleNamespace(), ModuleLoader()))
+
+        assert "shadow_only_cmd" not in command_handler._shadow_catalog
+
     def test_promote_unloads_shadow_instance(self):
         from ErisPulse.loaders.module import ModuleLoader
 

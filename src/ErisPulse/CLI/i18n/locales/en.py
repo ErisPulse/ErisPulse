@@ -608,7 +608,7 @@ TRANSLATIONS = {
     "cli.doctor.fix_wizard_interrupted": "Config wizard interrupted",
     "cli.doctor.fix_non_interactive": "Non-interactive environment: cannot open the config wizard. Run `epsdk config <name>` to complete component config",
     "cli.doctor.fix_unrecoverable": "The following issues cannot be fixed automatically, please handle manually:",
-    "cli.doctor.fix_hint_python": "Python version too old, please upgrade to 3.10+",
+    "cli.doctor.fix_hint_python": "Python version too old, please upgrade to 3.11+",
     "cli.doctor.fix_hint_pypi": "PyPI is unreachable, please check network or proxy settings",
     "cli.help.category.project": "Project",
     "cli.help.category.components": "Components",

@@ -608,7 +608,7 @@ TRANSLATIONS = {
     "cli.doctor.fix_wizard_interrupted": "Мастер настройки прерван",
     "cli.doctor.fix_non_interactive": "Неинтерактивная среда: мастер настройки недоступен. Выполните `epsdk config <имя>` для завершения настройки",
     "cli.doctor.fix_unrecoverable": "Следующие проблемы нельзя исправить автоматически, обработайте вручную:",
-    "cli.doctor.fix_hint_python": "Версия Python слишком старая, обновитесь до 3.10+",
+    "cli.doctor.fix_hint_python": "Версия Python слишком старая, обновитесь до 3.11+",
     "cli.doctor.fix_hint_pypi": "PyPI недоступен, проверьте сеть или настройки прокси",
     "cli.help.category.project": "Проект",
     "cli.help.category.components": "Компоненты",

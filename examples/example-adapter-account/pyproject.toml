@@ -3,7 +3,7 @@ name = "ErisPulse-ExampleAccountAdapter"
 version = "1.0.0"
 description = "ErisPulse 按账户组织的连接型适配器示例（AccountAdapter）"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 

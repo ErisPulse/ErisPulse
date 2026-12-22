@@ -25,7 +25,7 @@
 ```python
 class MyAdapter(BaseAdapter):
     async def _ws_handler(self, websocket):
-        bot_id = self._get_bot_id()
+        bot_id = self.platform  # 注册的平台名即机器人自身标识
 
         # Bot 上线：一行发送 connect 事件
         await self.emit_meta("connect", bot_id, user_name="MyBot", nickname="我的机器人")
@@ -35,7 +35,7 @@ class MyAdapter(BaseAdapter):
                 data = await websocket.receive_text()
                 event = self.convert(data)
                 if event:
-                    await self.adapter.emit(event)
+                    await self.emit_event(event)
         except WebSocketDisconnect:
             pass
         finally:
@@ -46,7 +46,7 @@ class MyAdapter(BaseAdapter):
 也可手动构造标准 meta 事件（旧版方式仍然兼容）：
 
 ```python
-await self.adapter.emit({
+await self.emit_event({
     "id": str(uuid4()),
     "time": int(time.time()),
     "type": "meta",
@@ -97,7 +97,7 @@ onebot_event = {
     },
     # ... 其他字段
 }
-await self.adapter.emit(onebot_event)
+await self.emit_event(onebot_event)
 # Bot "bot123" 已自动注册并更新活跃时间
 ```
 

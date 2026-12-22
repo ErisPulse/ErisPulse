@@ -58,16 +58,9 @@ import copy
 import hashlib
 import json
 import re
-import sys
 import time
 from collections.abc import Generator
-from typing import Any, ClassVar, Generic, TypeVar
-
-if sys.version_info >= (3, 11):
-    from typing import Self, dataclass_transform
-else:
-    from typing_extensions import Self, dataclass_transform
-
+from typing import Any, ClassVar, Generic, Self, TypeVar, dataclass_transform
 
 from .config_schema import python_type_category, validate_field_constraints
 from .sql_base import SQLDialect, SQLStorageBase
@@ -1130,17 +1123,11 @@ class Model:
                 return False
         else:
             await cls._migrate_new_columns(storage)
-        dialect = storage.dialect
         for name, field_obj in cls._fields.items():
             if field_obj.index:
                 idx = cls._index_name(cls.table_name(), name)
-                exists_sql, exists_params = dialect.has_index_sql(cls.table_name(), idx)
-                row, _ = await storage._execute_query("one", exists_sql, exists_params)
-                if row is None:
-                    await storage._execute_query(
-                        "dml", dialect.create_index_sql(cls.table_name(), idx, name), []
-                    )
-        await cls._create_unique_indexes(storage, dialect)
+                await storage._ensure_index(cls.table_name(), idx, name)
+        await cls._create_unique_indexes(storage)
         return True
 
     @classmethod
@@ -1153,24 +1140,13 @@ class Model:
         return [f"PRIMARY KEY ({quoted})"]
 
     @classmethod
-    async def _create_unique_indexes(cls, storage, dialect) -> None:
+    async def _create_unique_indexes(cls, storage) -> None:
         """{!--< internal-use >!--}
-        联合唯一分组建唯一索引（``CREATE UNIQUE INDEX``；存在性预检幂等，
-        已存在的表无需重建即可补索引）
+        联合唯一分组建唯一索引（存在性预检幂等，已存在的表无需重建即可补索引）
         """
         for group in cls._unique_groups:
             idx = cls._index_name(cls.table_name(), "_".join(group), prefix="uq")
-            exists_sql, exists_params = dialect.has_index_sql(cls.table_name(), idx)
-            row, _ = await storage._execute_query("one", exists_sql, exists_params)
-            if row is not None:
-                continue
-            quoted_cols = ", ".join(_quote_ident(c, dialect) for c in group)
-            await storage._execute_query(
-                "dml",
-                f"CREATE UNIQUE INDEX {dialect.quote(idx)} "
-                f"ON {dialect.quote(cls.table_name())} ({quoted_cols})",
-                [],
-            )
+            await storage._ensure_index(cls.table_name(), idx, list(group), unique=True)
 
     @classmethod
     def _index_name(cls, table: str, column: str, prefix: str = "idx") -> str:

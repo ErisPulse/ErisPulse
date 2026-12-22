@@ -41,6 +41,7 @@ from .Bases.config_schema import BaseConfig
 from .Bases.errors import ClientError, FileError, FileNotFoundError
 from .constants import (
     DEFAULT_FILE_BACKEND,
+    DEFAULT_FILE_CLEANUP_INTERVAL_SECS,
     DEFAULT_FILE_DIR,
     DEFAULT_FILE_ENABLED,
     DEFAULT_FILE_INBOUND_PIN,
@@ -104,12 +105,20 @@ class FileConfig(BaseConfig):
             "ui": {"widget": "number", "group": "basic", "order": 4},
         },
     )
+    cleanup_interval: float = field(
+        default=DEFAULT_FILE_CLEANUP_INTERVAL_SECS,
+        metadata={
+            "description": {"i18n": "core.file.cfg.cleanup_interval", "default": "background cleanup interval in seconds (0 = disable scheduled cleanup; lazy cleanup still applies)"},
+            "required": False,
+            "ui": {"widget": "number", "group": "basic", "order": 5},
+        },
+    )
     inbound_pin: bool = field(
         default=DEFAULT_FILE_INBOUND_PIN,
         metadata={
             "description": {"i18n": "core.file.cfg.inbound_pin", "default": "prefetch inbound media on arrival (resolve media segments into the framework file backend and mint ep: file_ids when the event is constructed; off by default, resolution happens on demand at consumption)"},
             "required": False,
-            "ui": {"widget": "switch", "group": "basic", "order": 5},
+            "ui": {"widget": "switch", "group": "basic", "order": 6},
         },
     )
     max_file_mb: float = field(
@@ -117,7 +126,7 @@ class FileConfig(BaseConfig):
         metadata={
             "description": {"i18n": "core.file.cfg.max_file_mb", "default": "per-file size limit in MB (0 = unlimited; larger files are rejected)"},
             "required": False,
-            "ui": {"widget": "number", "group": "basic", "order": 6},
+            "ui": {"widget": "number", "group": "basic", "order": 7},
         },
     )
 
@@ -455,6 +464,7 @@ class FileManager:
         self._backend_instance: BaseFileBackend | None = None
         self._frag_sessions: dict[str, dict[str, Any]] = {}
         self._frag_lock = threading.Lock()
+        self._cleanup_task: asyncio.Task[None] | None = None
 
     @property
     def enabled(self) -> bool:
@@ -495,14 +505,19 @@ class FileManager:
             raise FileError(i18n.t("core.file.disabled"))
         if not str(name):
             raise ValueError("upload_file requires a non-empty name")
-        payload = await self._acquire(type=type, url=url, path=path, data=data, headers=headers)
-        max_file_mb = float(get_file_config().get("max_file_mb", DEFAULT_FILE_MAX_FILE_MB) or 0)
-        if max_file_mb > 0:
-            limit_bytes = int(max_file_mb * 1024 * 1024)
-            if len(payload) > limit_bytes:
-                raise FileError(
-                    i18n.t("core.file.max_file_exceeded", size=len(payload), limit=limit_bytes)
-                )
+        limit_bytes = self._max_file_bytes()
+        payload = await self._acquire(
+            type=type,
+            url=url,
+            path=path,
+            data=data,
+            headers=headers,
+            max_bytes=limit_bytes,
+        )
+        if limit_bytes > 0 and len(payload) > limit_bytes:
+            raise FileError(
+                i18n.t("core.file.max_file_exceeded", size=len(payload), limit=limit_bytes)
+            )
         digest = hashlib.sha256(payload).hexdigest()
         if sha256 is not None and str(sha256).lower() != digest:
             raise FileError(i18n.t("core.file.sha256_mismatch", expected=sha256, actual=digest))
@@ -535,6 +550,91 @@ class FileManager:
         """
         return await self._backend().cleanup()
 
+    def start_cleanup_scheduler(self, interval: float | None = None) -> bool:
+        """
+        启动周期清理后台任务（需在运行中的事件循环内调用）
+
+        间隔取自 ``ErisPulse.file.cleanup_interval``（秒，0 禁用）或显式
+        ``interval`` 参数；每轮重新读取配置，支持运行期调整间隔或在置 0 后
+        于下一轮退出。已存在运行中的清理任务时不重复创建。
+
+        :param interval: 显式清理间隔（秒）；None 时读取配置
+        :return: 是否成功启动新任务
+        """
+        if self._cleanup_task is not None and not self._cleanup_task.done():
+            return False
+        if not self.enabled:
+            return False
+        if interval is None:
+            raw_interval = get_file_config().get(
+                "cleanup_interval", DEFAULT_FILE_CLEANUP_INTERVAL_SECS
+            )
+            try:
+                interval = float(raw_interval)
+            except (TypeError, ValueError):
+                interval = DEFAULT_FILE_CLEANUP_INTERVAL_SECS
+        if interval <= 0:
+            return False
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return False
+        self._cleanup_task = loop.create_task(
+            self._cleanup_loop(), name="ErisPulse-FileCleanup"
+        )
+        return True
+
+    async def stop_cleanup_scheduler(self) -> None:
+        """停止周期清理后台任务（幂等）"""
+        task = self._cleanup_task
+        self._cleanup_task = None
+        if task is not None and not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                return
+
+    async def _cleanup_loop(self) -> None:
+        """{!--< internal-use >!--} 周期清理循环（异常留痕后继续下一轮）"""
+        try:
+            while True:
+                cfg = get_file_config()
+                try:
+                    interval = float(
+                        cfg.get("cleanup_interval", DEFAULT_FILE_CLEANUP_INTERVAL_SECS)
+                        or 0
+                    )
+                except (TypeError, ValueError):
+                    interval = DEFAULT_FILE_CLEANUP_INTERVAL_SECS
+                if interval <= 0:
+                    break
+                await asyncio.sleep(max(0.0, interval))
+                cfg = get_file_config()
+                if not bool(cfg.get("enabled", DEFAULT_FILE_ENABLED)):
+                    continue
+                try:
+                    removed = await self.cleanup()
+                    if removed > 0:
+                        logger.debug(
+                            i18n.t("core.file.cleanup_removed", count=removed)
+                        )
+                except asyncio.CancelledError:
+                    raise
+                except Exception as e:
+                    logger.warning(
+                        i18n.t(
+                            "core.file.cleanup_failed",
+                            path=str(cfg.get("dir", DEFAULT_FILE_DIR)),
+                            error=e,
+                        )
+                    )
+        except asyncio.CancelledError:
+            return
+        finally:
+            if self._cleanup_task is asyncio.current_task():
+                self._cleanup_task = None
+
     def frag_prepare(self, name: str, total_size: int) -> str:
         """
         创建分片上传会话并返回会话 id
@@ -551,6 +651,15 @@ class FileManager:
             raise ValueError("upload_file_fragmented requires a non-empty name")
         if int(total_size) < 0:
             raise ValueError("total_size must be non-negative")
+        limit_bytes = self._max_file_bytes()
+        if limit_bytes > 0 and int(total_size) > limit_bytes:
+            raise FileError(
+                i18n.t(
+                    "core.file.max_file_exceeded",
+                    size=int(total_size),
+                    limit=limit_bytes,
+                )
+            )
         with self._frag_lock:
             self._evict_frag_sessions()
             if len(self._frag_sessions) >= FILE_FRAG_MAX_SESSIONS:
@@ -612,8 +721,12 @@ class FileManager:
                 )
             payload = bytes(sess["buf"])
             name = sess["name"]
-            del self._frag_sessions[session]
-        return await self.store(type="data", name=name, data=payload, sha256=sha256)
+        file_id = await self.store(
+            type="data", name=name, data=payload, sha256=sha256
+        )
+        with self._frag_lock:
+            self._frag_sessions.pop(str(session), None)
+        return file_id
 
     async def frag_get_prepare(self, file_id: str) -> "dict[str, Any]":
         """
@@ -624,12 +737,34 @@ class FileManager:
         :raises FileError: 后端禁用 / 非框架 id
         :raises FileNotFoundError: file_id 未登记或已被清理
         """
-        info = await self.resolve(file_id, "data")
-        return {"name": info["name"], "total_size": len(info["data"]), "sha256": info["sha256"]}
+        try:
+            info = await self.resolve(file_id, "path")
+        except ValueError:
+            data_info = await self.resolve(file_id, "data")
+            return {
+                "name": data_info["name"],
+                "total_size": len(data_info["data"]),
+                "sha256": data_info["sha256"],
+            }
+        blob = Path(str(info["path"]))
+        try:
+            total_size = blob.stat().st_size
+        except OSError as e:
+            raise FileError(
+                i18n.t("core.file.read_failed", path=str(blob), error=e)
+            ) from e
+        return {
+            "name": info["name"],
+            "total_size": total_size,
+            "sha256": info["sha256"],
+        }
 
     async def frag_get_transfer(self, file_id: str, offset: int, size: int) -> bytes:
         """
         分片下载传输：按偏移取一片（最后一片可小于 size）
+
+        本地路径后端按偏移 seek/read 读取所需区间；不支持 ``path`` 方式的
+        后端回退到全量 ``data``。
 
         :param file_id: 框架 file_id
         :param offset: 字节偏移
@@ -638,14 +773,41 @@ class FileManager:
         :raises FileError: 后端禁用 / 非框架 id / 偏移越界
         :raises FileNotFoundError: file_id 未登记或已被清理
         """
-        info = await self.resolve(file_id, "data")
-        payload = info["data"]
         start = int(offset)
-        if start < 0 or start > len(payload):
+        want = max(0, int(size))
+        try:
+            info = await self.resolve(file_id, "path")
+        except ValueError:
+            payload = (await self.resolve(file_id, "data"))["data"]
+            if start < 0 or start > len(payload):
+                raise FileError(
+                    i18n.t(
+                        "core.file.frag_offset_invalid",
+                        offset=start,
+                        received=len(payload),
+                    )
+                ) from None
+            return payload[start : start + want]
+        blob = Path(str(info["path"]))
+        try:
+            total = blob.stat().st_size
+            if start < 0 or start > total:
+                raise FileError(
+                    i18n.t(
+                        "core.file.frag_offset_invalid",
+                        offset=start,
+                        received=total,
+                    )
+                )
+            with blob.open("rb") as fh:
+                fh.seek(start)
+                return fh.read(want)
+        except FileError:
+            raise
+        except OSError as e:
             raise FileError(
-                i18n.t("core.file.frag_offset_invalid", offset=start, received=len(payload))
-            )
-        return payload[start : start + max(0, int(size))]
+                i18n.t("core.file.read_failed", path=str(blob), error=e)
+            ) from e
 
     def _frag_session(self, session: str) -> "dict[str, Any]":
         """{!--< internal-use >!--} 取未过期分片会话（调用方持锁）"""
@@ -679,6 +841,74 @@ class FileManager:
             self._backend_instance = cls()
         return self._backend_instance
 
+    def _max_file_bytes(self) -> int:
+        """{!--< internal-use >!--} 读取单文件大小上限（字节；0 = 不限）"""
+        raw = get_file_config().get("max_file_mb", DEFAULT_FILE_MAX_FILE_MB)
+        try:
+            max_file_mb = float(raw or 0)
+        except (TypeError, ValueError):
+            max_file_mb = DEFAULT_FILE_MAX_FILE_MB
+        return int(max_file_mb * 1024 * 1024) if max_file_mb > 0 else 0
+
+    @staticmethod
+    def _parse_content_length(headers: Any) -> int | None:
+        """{!--< internal-use >!--} 从响应头取 Content-Length（兼容大小写键）"""
+        if headers is None:
+            return None
+        value: Any = None
+        try:
+            value = headers.get("content-length")
+        except Exception:
+            value = None
+        if value is None:
+            try:
+                for key, item in headers.items():
+                    if str(key).lower() == "content-length":
+                        value = item
+                        break
+            except Exception:
+                value = None
+        if value is None:
+            return None
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None
+
+    @staticmethod
+    def _read_path_limited(source: Path, max_bytes: int) -> bytes:
+        """{!--< internal-use >!--} 分块读取本地文件并在超限时提前拒绝"""
+        try:
+            size = source.stat().st_size
+            if max_bytes > 0 and size > max_bytes:
+                raise FileError(
+                    i18n.t("core.file.max_file_exceeded", size=size, limit=max_bytes)
+                )
+            chunks: list[bytes] = []
+            total = 0
+            with source.open("rb") as fh:
+                while True:
+                    chunk = fh.read(65536)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if max_bytes > 0 and total > max_bytes:
+                        raise FileError(
+                            i18n.t(
+                                "core.file.max_file_exceeded",
+                                size=total,
+                                limit=max_bytes,
+                            )
+                        )
+                    chunks.append(chunk)
+            return b"".join(chunks)
+        except FileError:
+            raise
+        except OSError as e:
+            raise FileError(
+                i18n.t("core.file.read_failed", path=str(source), error=e)
+            ) from e
+
     async def _acquire(
         self,
         *,
@@ -687,6 +917,7 @@ class FileManager:
         path: str | None,
         data: bytes | None,
         headers: dict[str, str] | None,
+        max_bytes: int = 0,
     ) -> bytes:
         """{!--< internal-use >!--} 按来源方式取得文件字节（url 下载 / path 读取 / data 直传）"""
         if type == "data":
@@ -694,6 +925,11 @@ class FileManager:
                 raise ValueError("upload_file(type='data') requires data")
             if not isinstance(data, (bytes, bytearray, memoryview)):
                 raise ValueError("upload_file data must be bytes")
+            size = len(data)
+            if max_bytes > 0 and size > max_bytes:
+                raise FileError(
+                    i18n.t("core.file.max_file_exceeded", size=size, limit=max_bytes)
+                )
             return bytes(data)
         if type == "path":
             if not path:
@@ -701,26 +937,88 @@ class FileManager:
             source = Path(str(path)).expanduser().resolve()
             if not source.is_file():
                 raise FileNotFoundError(str(source))
-            try:
-                return source.read_bytes()
-            except OSError as e:
-                raise FileError(i18n.t("core.file.read_failed", path=str(source), error=e)) from e
+            return self._read_path_limited(source, max_bytes)
         if type == "url":
             if not url:
                 raise ValueError("upload_file(type='url') requires url")
-            return await self._download(str(url), headers)
+            return await self._download(str(url), headers, max_bytes)
         raise ValueError(f"unsupported upload_file type: {type!r}")
 
-    async def _download(self, url: str, headers: dict[str, str] | None) -> bytes:
-        """{!--< internal-use >!--} 经框架 HTTP 客户端下载 URL 内容（非 2xx / 客户端异常转 FileError）"""
-        client = importlib.import_module("ErisPulse.Core").client
+    async def _download(
+        self, url: str, headers: dict[str, str] | None, max_bytes: int = 0
+    ) -> bytes:
+        """{!--< internal-use >!--} 经框架 HTTP 客户端流式下载 URL 内容（边读边校验大小上限）"""
+        client: Any = importlib.import_module("ErisPulse.Core").client
+        stream: Any = getattr(client, "stream", None)
         try:
-            resp = await client.get(url, headers=headers, timeout=FILE_DOWNLOAD_TIMEOUT_SECS)
+            if callable(stream):
+                stream_cm: Any = stream(
+                    "GET", url, headers=headers, timeout=FILE_DOWNLOAD_TIMEOUT_SECS
+                )
+                async with stream_cm as resp:
+                    if int(resp.status) >= 400:
+                        raise FileError(
+                            i18n.t(
+                                "core.file.download_failed",
+                                url=url,
+                                error=f"HTTP {resp.status}",
+                            )
+                        )
+                    declared = self._parse_content_length(
+                        getattr(resp, "headers", None)
+                    )
+                    if max_bytes > 0 and declared is not None and declared > max_bytes:
+                        raise FileError(
+                            i18n.t(
+                                "core.file.max_file_exceeded",
+                                size=declared,
+                                limit=max_bytes,
+                            )
+                        )
+                    chunks: list[bytes] = []
+                    total = 0
+                    async for chunk in resp.iter_bytes():
+                        if not chunk:
+                            continue
+                        total += len(chunk)
+                        if max_bytes > 0 and total > max_bytes:
+                            raise FileError(
+                                i18n.t(
+                                    "core.file.max_file_exceeded",
+                                    size=total,
+                                    limit=max_bytes,
+                                )
+                            )
+                        chunks.append(chunk)
+                    return b"".join(chunks)
+            resp = await client.get(
+                url, headers=headers, timeout=FILE_DOWNLOAD_TIMEOUT_SECS
+            )
             if resp.status >= 400:
                 raise FileError(
                     i18n.t("core.file.download_failed", url=url, error=f"HTTP {resp.status}")
                 )
-            return await resp.read()
+            declared = self._parse_content_length(getattr(resp, "headers", None))
+            if max_bytes > 0 and declared is not None and declared > max_bytes:
+                raise FileError(
+                    i18n.t(
+                        "core.file.max_file_exceeded",
+                        size=declared,
+                        limit=max_bytes,
+                    )
+                )
+            payload = await resp.read()
+            if max_bytes > 0 and len(payload) > max_bytes:
+                raise FileError(
+                    i18n.t(
+                        "core.file.max_file_exceeded",
+                        size=len(payload),
+                        limit=max_bytes,
+                    )
+                )
+            return payload
+        except FileError:
+            raise
         except ClientError as e:
             logger.warning(i18n.t("core.file.download_failed", url=url, error=e))
             raise FileError(i18n.t("core.file.download_failed", url=url, error=e)) from e

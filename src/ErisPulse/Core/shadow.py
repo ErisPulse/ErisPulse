@@ -177,6 +177,8 @@ class ShadowManager:
         self._shadows: dict[str, dict[str, str]] = {}
         # 影子 owner → 覆盖层
         self._overlays: dict[str, ShadowOverlay] = {}
+        # start 写入的启用状态键影子 owner（解绑时按此清理）
+        self._status_keys_written: set[str] = set()
         # 「转正并持久化」后台 pip 任务状态：task_id → {status, output, ...}
         self._persist_tasks: dict[str, dict[str, Any]] = {}
 
@@ -442,7 +444,10 @@ class ShadowManager:
 
     def unbind(self, shadow_owner: str) -> "str | None":
         """
-        解除影子绑定（dismiss / 转正后调用；同步移除归属权影子状态）
+        解除影子绑定（dismiss / 转正后调用）
+
+        移除归属权影子状态、存储覆盖层、影子账本与影子命令目录；start 时
+        写入的插件目录启用状态键一并清理（未写入过的不触碰用户配置）。
 
         :param shadow_owner: 影子 owner 名
         :return: 对应原模块名（未绑定为 None）
@@ -453,6 +458,28 @@ class ShadowManager:
             self._shadows.pop(real, None)
         self._overlays.pop(shadow_owner, None)
         shadow_ledger.clear(shadow_owner)
+        # 影子命令目录：转正与放弃路径统一在此清理
+        try:
+            from .Event import command as command_service
+
+            for key in [
+                k
+                for k, v in command_service._shadow_catalog.items()
+                if v.get("owner") == shadow_owner
+            ]:
+                command_service._shadow_catalog.pop(key, None)
+        except Exception:
+            pass
+        if shadow_owner in self._status_keys_written:
+            self._status_keys_written.discard(shadow_owner)
+            try:
+                from .config import config as config_service
+
+                config_service.delConfig(
+                    quote_config_path(CONFIG_KEY_MODULES_STATUS, shadow_owner)
+                )
+            except Exception as e:
+                logger.warning(i18n.t("core.shadow.status_cleanup_failed", owner=shadow_owner, error=e))
         return real
 
     # ---- 覆盖层 ----
@@ -599,6 +626,7 @@ class ShadowManager:
                 config_service.setConfig(
                     quote_config_path(CONFIG_KEY_MODULES_STATUS, owner), False
                 )
+                self._status_keys_written.add(owner)
             except Exception as e:
                 logger.warning(i18n.t("core.shadow.status_disable_failed", owner=owner, error=e))
 
@@ -691,7 +719,6 @@ class ShadowManager:
         # 影子实例先退场：新版以真名加载前释放影子占用的事件处理器与运行态，
         # 避免新旧两个实例同时对真实事件作出响应
         await self._retire_shadow(shadow_owner, manager, purge=False)
-        self.unbind(shadow_owner)
 
         try:
             manager.register(real_name, v2_class, v2_info)
@@ -705,7 +732,12 @@ class ShadowManager:
             logger.error(i18n.t("core.shadow.promote_failed", real_name=real_name, error=e))
             await loader._restore_reload_snapshot(v1_snapshot, real_name, manager, sdk)
             await loader._restore_failed_dependents(dep_snapshots, manager, sdk)
+            # 转正失败：绑定、覆盖层与账本保留供 diff / 排障查看；影子实例已退场，可经 dismiss 清理
+            logger.warning(i18n.t("core.shadow.promote_rollback_kept", owner=shadow_owner, real_name=real_name))
             return False
+
+        # 新版以真名加载成功后再解绑
+        self.unbind(shadow_owner)
 
         self._cleanup_sdk_attr(sdk, shadow_owner)
         logger.info(i18n.t("core.shadow.promoted", real_name=real_name, owner=shadow_owner))
@@ -729,17 +761,6 @@ class ShadowManager:
 
         await self._retire_shadow(shadow_owner, manager, purge=True)
         self.unbind(shadow_owner)
-        try:
-            from .Event import command as command_service
-
-            for key in [
-                k
-                for k, v in command_service._shadow_catalog.items()
-                if v.get("owner") == shadow_owner
-            ]:
-                command_service._shadow_catalog.pop(key, None)
-        except Exception:
-            pass
         self._cleanup_sdk_attr(sdk, shadow_owner)
         logger.info(i18n.t("core.shadow.dismissed", owner=shadow_owner, real_name=real_name))
         return True

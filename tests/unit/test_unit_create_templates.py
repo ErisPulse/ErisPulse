@@ -206,12 +206,26 @@ class _StubClient:
 
 
 class _FakeRequest:
-    """WebhookAdapter 处理器所需的请求桩"""
+    """WebhookAdapter 处理器所需的请求桩（提供原始请求体 body() 与 method）"""
 
-    def __init__(self, payload: Any = None, bad_json: bool = False, headers: dict | None = None):
+    def __init__(
+        self,
+        payload: Any = None,
+        bad_json: bool = False,
+        headers: dict | None = None,
+        method: str = "POST",
+    ):
         self.headers = headers or {}
+        self.method = method
         self._payload = payload
         self._bad_json = bad_json
+
+    async def body(self) -> bytes:
+        if self._bad_json:
+            return b"{not json"
+        import json as _json
+
+        return _json.dumps(self._payload).encode("utf-8")
 
     async def json(self) -> Any:
         if self._bad_json:
@@ -325,7 +339,7 @@ class TestTemplatePackageDryRun:
                 await adapter.start()
                 assert registered and registered[0]["module_name"] == "myadapter"
                 assert registered[0]["path"] == "/webhook"
-                assert registered[0]["methods"] == ["POST"]
+                assert registered[0]["methods"] == ["GET", "HEAD", "POST"]
 
                 # 处理器契约：合法载荷 → ok 且事件上报
                 resp = await adapter._webhook_handler(
@@ -505,7 +519,8 @@ class TestWebhookAdapterBase:
         adapter = self._make_adapter(lambda _s, p: None)
 
         asyncio.run(adapter.start())
-        assert registered == [("testhook", "/webhook", ["POST"], "testhook")]
+        # POST 收事件；GET / HEAD 服务平台探测与挑战应答
+        assert registered == [("testhook", "/webhook", ["GET", "HEAD", "POST"], "testhook")]
 
     def test_handler_contract(self):
         adapter = self._make_adapter(
@@ -555,6 +570,103 @@ class TestWebhookAdapterBase:
 
         sig = inspect.signature(adapter.verify_request)
         assert sig.parameters["request"].annotation is HttpRequest
+
+    def test_verify_payload_with_raw_body_precedes_verify_request(self):
+        """带原始请求体的校验先于 verify_request 执行（HMAC 签名等需要原始字节）"""
+        seen: list[bytes] = []
+
+        def _verify_payload(self, request, body: bytes):
+            seen.append(body)
+            return body == b'{"type": "message"}'
+
+        adapter = self._make_adapter(lambda _s, p: {"type": "message"})
+        adapter.verify_payload = _verify_payload.__get__(adapter, type(adapter))
+
+        async def scenario():
+            resp = await adapter._webhook_handler(_FakeRequest({"type": "message"}))
+            assert resp == {"status": "ok"}
+            assert seen == [b'{"type": "message"}']
+            assert len(adapter.emitted) == 1
+
+            # 原始体不匹配 → 403，不进入转换
+            resp = await adapter._webhook_handler(_FakeRequest({"type": "other"}))
+            assert resp == ({"status": "denied"}, 403)
+            assert len(adapter.emitted) == 1
+
+        asyncio.run(scenario())
+
+    def test_verify_payload_none_falls_back_to_verify_request(self):
+        """verify_payload 返回 None 时回落到 verify_request"""
+        calls: list[str] = []
+
+        def _verify_payload(self, request, body: bytes):
+            calls.append("payload")
+
+        def _verify_request(self, request):
+            calls.append("request")
+            return False
+
+        adapter = self._make_adapter(lambda _s, p: {"type": "message"})
+        adapter.verify_payload = _verify_payload.__get__(adapter, type(adapter))
+        adapter.verify_request = _verify_request.__get__(adapter, type(adapter))
+
+        async def scenario():
+            resp = await adapter._webhook_handler(_FakeRequest({"type": "message"}))
+            assert resp == ({"status": "denied"}, 403)
+            assert calls == ["payload", "request"]
+
+        asyncio.run(scenario())
+
+    def test_challenge_response_short_circuits(self):
+        """挑战应答钩子给出响应即直接返回，不进入校验与事件转换"""
+
+        def _challenge(self, request, body: bytes):
+            if request.method == "GET":
+                return {"challenge": "ok"}, 200
+            return None
+
+        adapter = self._make_adapter(lambda _s, p: {"type": "message"})
+        adapter.handle_challenge = _challenge.__get__(adapter, type(adapter))
+
+        async def scenario():
+            resp = await adapter._webhook_handler(_FakeRequest(method="GET"))
+            assert resp == ({"challenge": "ok"}, 200)
+            assert adapter.emitted == []
+
+            resp = await adapter._webhook_handler(_FakeRequest({"type": "message"}))
+            assert resp == {"status": "ok"}
+            assert len(adapter.emitted) == 1
+
+        asyncio.run(scenario())
+
+    def test_batch_events_and_custom_response(self):
+        """一次回调携带多条事件：逐条上报，单条上报异常不丢弃同批其余事件"""
+        events = [{"id": "1"}, {"id": "2"}, {"id": "3"}]
+        emitted: list[dict] = []
+
+        def _convert_events(self, payload):
+            return payload["events"]
+
+        def _build_response(self, payload, events):
+            return {"received": len(events or [])}, 202
+
+        adapter = self._make_adapter(lambda _s, p: None)
+        adapter.convert_events = _convert_events.__get__(adapter, type(adapter))
+        adapter.build_response = _build_response.__get__(adapter, type(adapter))
+
+        async def _emit(event):
+            if event["id"] == "2":
+                raise RuntimeError("emit boom")
+            emitted.append(event)
+
+        adapter.emit_event = _emit
+
+        async def scenario():
+            resp = await adapter._webhook_handler(_FakeRequest({"events": events}))
+            assert resp == ({"received": 3}, 202)
+            assert [e["id"] for e in emitted] == ["1", "3"]
+
+        asyncio.run(scenario())
 
 
 # ==================== 常量与导出契约 ====================

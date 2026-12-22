@@ -125,7 +125,7 @@ async def run_owner_cleanups(owner: str) -> int:
             else:
                 callback(owner)
             executed += 1
-        except asyncio.TimeoutError:
+        except TimeoutError:
             _log_failure(owner, callback, timeout=True)
         except Exception as e:
             _log_failure(owner, callback, error=e)

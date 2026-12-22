@@ -14,6 +14,7 @@ pytest 配置文件
 import os
 import sys
 from collections.abc import AsyncGenerator, Generator
+from contextlib import contextmanager
 from pathlib import Path
 
 # 测试隔离：默认开启的文件日志（log_dir="logs"）不在测试进程落盘——
@@ -90,6 +91,37 @@ def _reset_event_dedupe() -> Generator[None, None, None]:
         _adapter._seen_event_ids.clear()
     except Exception:
         pass
+
+
+@contextmanager
+def _slow_threshold(value: float) -> Generator[None, None, None]:
+    """
+    以配置写入慢日志阈值（``framework.handler_slow_threshold``），退出时恢复原值
+
+    慢日志阈值已配置化：事件桥接层与适配器分发层都经 ``get_framework_value``
+    读取，patch 模块常量不再影响判定。原先未显式配置时退出即删除该键，
+    避免把测试值遗留在共享配置里影响后续用例。
+
+    {!--< internal-use >!--}
+    """
+    from ErisPulse.Core.config import config as _config
+
+    key = "ErisPulse.framework.handler_slow_threshold"
+    previous = _config.getConfig(key, None)
+    _config.setConfig(key, value)
+    try:
+        yield
+    finally:
+        if previous is None:
+            _config.delConfig(key)
+        else:
+            _config.setConfig(key, previous)
+
+
+@pytest.fixture
+def slow_threshold():
+    """慢日志阈值写入器：``with slow_threshold(0.01):`` 期间阈值生效，退出恢复"""
+    return _slow_threshold
 
 
 @pytest.fixture(scope="session", autouse=True)

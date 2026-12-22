@@ -358,7 +358,7 @@ async def _concurrent_contention(storage: Any, params: dict[str, Any]) -> None:
         await asyncio.wait_for(
             asyncio.gather(worker(0), worker(1)), timeout=STORAGE_TXN_SLOW_WARN_SECS
         )
-    except asyncio.TimeoutError:
+    except TimeoutError:
         _fail(f"双协程争用在 {STORAGE_TXN_SLOW_WARN_SECS:g}s 内未完成（疑似死锁）")
     keys = [f"{prefix}{w}:{i}" for w in (0, 1) for i in range(iterations)]
     await storage.adelete_multi(keys)

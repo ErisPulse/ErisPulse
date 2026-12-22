@@ -3,7 +3,7 @@ name = "ErisPulse-WebModule"
 version = "1.0.0"
 description = "Web 能力示例模块：router.http / ws / sse / middleware 与 router.app 逃生舱"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 

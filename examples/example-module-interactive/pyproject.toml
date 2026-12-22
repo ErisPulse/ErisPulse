@@ -3,7 +3,7 @@ name = "ErisPulse-InteractModule"
 version = "1.0.0"
 description = "交互进阶示例模块：消息事务与回执、ORM 进阶声明、请求审批与发送链修饰"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 

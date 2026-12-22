@@ -608,7 +608,7 @@ TRANSLATIONS = {
     "cli.doctor.fix_wizard_interrupted": "配置向导已中断",
     "cli.doctor.fix_non_interactive": "当前为非交互环境，无法打开配置向导。请运行 `epsdk config <名称>` 补全组件配置",
     "cli.doctor.fix_unrecoverable": "以下问题无法自动修复，请手动处理:",
-    "cli.doctor.fix_hint_python": "Python 版本过低，请升级到 3.10 及以上",
+    "cli.doctor.fix_hint_python": "Python 版本过低，请升级到 3.11 及以上",
     "cli.doctor.fix_hint_pypi": "PyPI 无法访问，请检查网络或代理设置",
     "cli.help.category.project": "项目",
     "cli.help.category.components": "组件管理",

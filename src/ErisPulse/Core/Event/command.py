@@ -598,17 +598,31 @@ class CommandHandler:
 
             # 注册命令
             for cmd_name in cmd_names:
-                # 跨模块重名检测：后注册者会静默顶掉先注册者（"命令没反应"
-                # 的常见病灶）；同 owner 重注册属正常流程（如懒激活占位命令
-                # 被真实命令替换），不告警
+                # 跨模块重名：priority 高者优先；后注册者 priority 更高时覆盖先注册者（留痕），
+                # 更低时不注册本名并留痕；priority 相等时后注册者生效。
+                # 同 owner 重注册（如懒激活占位命令被真实命令替换）不告警
                 _existing = self.commands.get(cmd_name)
-                if _existing is not None and _existing.get("owner") != current_owner.get():
+                _current_owner = current_owner.get()
+                if _existing is not None and _existing.get("owner") != _current_owner:
+                    _existing_priority = _existing.get("priority", 0) or 0
+                    if _existing_priority > priority:
+                        logger.warning(
+                            i18n.t(
+                                "core.command.duplicate_name_lower_priority",
+                                cmd_name=cmd_name,
+                                old_owner=_existing.get("owner") or "-",
+                                new_owner=_current_owner or "-",
+                                priority=priority,
+                                existing_priority=_existing_priority,
+                            )
+                        )
+                        continue
                     logger.warning(
                         i18n.t(
                             "core.command.duplicate_name",
                             cmd_name=cmd_name,
                             old_owner=_existing.get("owner") or "-",
-                            new_owner=current_owner.get() or "-",
+                            new_owner=_current_owner or "-",
                         )
                     )
                 # 命令名 vs 别名冲突：命令名优先，指向其它命令的既有别名
@@ -624,6 +638,7 @@ class CommandHandler:
                     self.aliases.pop(cmd_name, None)
                 self.commands[cmd_name] = {
                     "func": func,
+                    "priority": priority,
                     "help": help,
                     "usage": usage,
                     "group": group,
@@ -631,7 +646,7 @@ class CommandHandler:
                     "hidden": hidden,
                     "must_master": master,
                     "main_name": main_name,
-                    "owner": current_owner.get(),
+                    "owner": _current_owner,
                     "args_spec": args_spec,
                     "options_spec": options_spec,
                     "depends": depends,
@@ -899,7 +914,7 @@ class CommandHandler:
                     callback(result)
 
             return result
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.trace(i18n.t("core.command.wait_reply_timeout", key=wait_key, timeout=timeout))
             return None
         except InteractionCancelled as e:

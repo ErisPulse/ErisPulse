@@ -7,12 +7,14 @@
 import asyncio
 import importlib
 import inspect
+import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
 from fastapi import WebSocket
 
+from ErisPulse.Core.Bases import JsonResponse, TextResponse
 from ErisPulse.Core.router import FuncMiddleware, RouteGroup, RouterManager, router
 from ErisPulse.runtime.context import current_owner
 
@@ -1851,3 +1853,128 @@ class TestPublicContract:
     def test_func_middleware_public_methods_declare_types_and_docstring_contracts(self, name):
         """FuncMiddleware 公共方法：全参数/返回值类型标注 + :param/:return 契约"""
         self._assert_contract(FuncMiddleware, name)
+
+
+# ==================== 中间件响应短路 / 替换 ====================
+
+
+class TestMiddlewareResponse:
+    """前置中间件返回 Response 短路、后置中间件返回 Response 替换"""
+
+    @pytest.fixture
+    def router_manager(self):
+        manager = RouterManager()
+        yield manager
+
+    @staticmethod
+    def _pipeline(manager):
+        return next(
+            m.kwargs["dispatch"]
+            for m in manager.app.user_middleware
+            if m.kwargs.get("dispatch") is not None
+            and m.kwargs["dispatch"].__name__ == "route_middleware_pipeline"
+        )
+
+    @staticmethod
+    def _request(path="/mod/api/data"):
+        return SimpleNamespace(url=SimpleNamespace(path=path), headers={}, method="GET", client=None)
+
+    @staticmethod
+    def _run(pipeline, request, call_next):
+        async def _go():
+            return await pipeline(request, call_next)
+
+        return asyncio.run(_go())
+
+    def test_before_own_response_short_circuits_handler_and_later_middleware(self, router_manager):
+        """全局前置返回自有 JsonResponse：路由前置与处理器均不执行"""
+        calls = []
+
+        async def auth(request):
+            calls.append("auth")
+            return JsonResponse({"error": "Unauthorized"}, status_code=401)
+
+        async def later(request):
+            calls.append("later")
+            return request
+
+        async def call_next(req):
+            calls.append("handler")
+            return SimpleNamespace(status_code=200, headers={})
+
+        router_manager.middleware()(auth)
+        router_manager.middleware("/mod/*")(later)
+
+        response = self._run(self._pipeline(router_manager), self._request(), call_next)
+
+        assert calls == ["auth"]
+        assert response.status_code == 401
+        assert json.loads(response.body) == {"error": "Unauthorized"}
+
+    def test_route_before_native_response_short_circuits(self, router_manager):
+        """路由前置返回原生 Response：处理器不执行"""
+        from fastapi import Response
+
+        calls = []
+
+        async def guard(request):
+            calls.append("guard")
+            return Response(status_code=429)
+
+        async def call_next(req):
+            calls.append("handler")
+            return SimpleNamespace(status_code=200, headers={})
+
+        router_manager.middleware("/mod/*")(guard)
+
+        response = self._run(self._pipeline(router_manager), self._request(), call_next)
+
+        assert calls == ["guard"]
+        assert response.status_code == 429
+
+    def test_before_non_response_return_continues(self, router_manager):
+        """前置返回 request / None / 非 Response 对象：不短路"""
+        calls = []
+
+        async def passthrough(request):
+            calls.append("passthrough")
+            return request
+
+        async def returns_none(request):
+            calls.append("returns_none")
+
+        async def returns_dict(request):
+            calls.append("returns_dict")
+            return {"error": "not a response"}
+
+        async def call_next(req):
+            calls.append("handler")
+            return SimpleNamespace(status_code=200, headers={})
+
+        for mw in (passthrough, returns_none, returns_dict):
+            router_manager.middleware()(mw)
+
+        response = self._run(self._pipeline(router_manager), self._request(), call_next)
+
+        assert calls == ["passthrough", "returns_none", "returns_dict", "handler"]
+        assert response.status_code == 200
+
+    def test_after_own_response_replaces_response(self, router_manager):
+        """后置中间件返回自有 TextResponse：替换为当前 web 栈响应并回写关联 ID"""
+        async def rewrite(request, response):
+            return TextResponse("rewritten", status_code=202)
+
+        async def keep(request, response):
+            return None
+
+        async def call_next(req):
+            return SimpleNamespace(status_code=200, headers={})
+
+        router_manager.middleware("/mod/*")(rewrite)
+        router_manager.middleware()(keep)
+
+        response = self._run(self._pipeline(router_manager), self._request(), call_next)
+
+        assert response.status_code == 202
+        assert response.body == b"rewritten"
+        assert response.headers["X-Request-ID"]

@@ -17,8 +17,9 @@ from collections.abc import Callable
 from itertools import groupby
 from typing import Any
 
-from ...runtime import get_event_config
+from ...runtime import get_event_config_value
 from ...runtime.context import current_owner, handler_waits, owner_scope
+from ...runtime.frame_config import get_framework_value
 from ..adapter import adapter
 from ..constants import (
     DEFAULT_HANDLER_PRIORITY,
@@ -31,8 +32,6 @@ from ..i18n import i18n
 from ..lifecycle import lifecycle
 from ..logger import TRACE, logger
 from .wrapper import Event
-
-_sentinel = object()
 
 
 async def _invoke_handler(handler_info: dict, event: Event) -> None:
@@ -53,6 +52,15 @@ async def _invoke_handler(handler_info: dict, event: Event) -> None:
         + handler_source_loc(handler)
     )
     _owner = handler_info.get("owner") or current_owner.get()
+
+    # 慢日志阈值：framework.handler_slow_threshold（热路径单值读取，缺省回落
+    # 模块常量）；看门狗、结束统计与等待白名单判定共用同一口径
+    try:
+        _slow_threshold = float(
+            get_framework_value("handler_slow_threshold", HANDLER_SLOW_THRESHOLD_SECS)
+        )
+    except Exception:
+        _slow_threshold = HANDLER_SLOW_THRESHOLD_SECS
 
     # 影子模块隔离（方向十一）：影子 handler 收到的是事件的定向拷贝副本（带
     # _shadow 标记）——影子对副本的改写（含嵌套 message 段等内层结构）/
@@ -106,14 +114,14 @@ async def _invoke_handler(handler_info: dict, event: Event) -> None:
                 i18n.t(
                     "core.event.handler_still_running",
                     handler=_hname,
-                    threshold=HANDLER_SLOW_THRESHOLD_SECS,
+                    threshold=_slow_threshold,
                     loc=deepest_user_frame(_dispatch_task) or "<unknown>",
                     owner=_owner_tag_pre,
                 )
             )
 
         _watchdog_handle = asyncio.get_running_loop().call_later(
-            HANDLER_SLOW_THRESHOLD_SECS, _slow_watchdog
+            _slow_threshold, _slow_watchdog
         )
 
     # 注入 owner 上下文：handler 执行期间 current_owner = 模块 owner，
@@ -196,7 +204,7 @@ async def _invoke_handler(handler_info: dict, event: Event) -> None:
         # 该 handler 调用过 wait_reply —— 在白名单内：
         # 真正的 CPU/IO 慢才需要 WARNING；纯等待用户回复一律降级到 DEBUG。
         _wait_keys = ",".join(w.get("wait_key", "") for w in _local_waits)
-        if _pure > HANDLER_SLOW_THRESHOLD_SECS:
+        if _pure > _slow_threshold:
             logger.warning(
                 i18n.t(
                     "core.event.slow_handler_wait",
@@ -221,7 +229,7 @@ async def _invoke_handler(handler_info: dict, event: Event) -> None:
                     cmd=_cmd_tag,
                 )
             )
-    elif _elapsed > HANDLER_SLOW_THRESHOLD_SECS:
+    elif _elapsed > _slow_threshold:
         logger.warning(
             i18n.t("core.event.slow_handler", handler=_hname, elapsed=f"{_elapsed:.4f}", owner=_owner_tag, cmd=_cmd_tag)
         )
@@ -469,9 +477,7 @@ class BaseEventHandler:
         if self.event_type == EVENT_TYPE_MESSAGE:
             _self_id = event.get_self_bot_id()
             if _self_id and str(_self_id) == str(event.get("user_id")):
-                event_config = get_event_config()
-                ignore_self = event_config.get("message", {}).get("ignore_self", True)
-                if ignore_self:
+                if get_event_config_value("message", "ignore_self", True):
                     return
 
         # 作用域上下文（每个事件只计算一次）：平台 + Bot 标识 + 会话标识
@@ -555,20 +561,27 @@ class BaseEventHandler:
                         break
                     continue
 
-                # 多个同优先级处理器：各自独立副本并行执行（顶层浅拷贝 +
-                # message 段与平台原生负载逐段深拷贝——嵌套结构共享会让
-                # 任一处理器的就地改写泄露进其他副本）
+                # 同优先级处理器各自使用独立副本并行执行（顶层条目复制 +
+                # 嵌套字典 / 列表逐值深拷贝；message 与 *_raw 仅在源事件含该键时拷贝）
                 copies: list[Event] = []
                 for _ in active:
-                    copy_data = dict(event)
-                    copy_data["message"] = [
-                        copy.deepcopy(seg) if isinstance(seg, dict) else seg
-                        for seg in copy_data.get("message", [])
-                    ]
-                    for raw_key in [k for k in copy_data if k.endswith("_raw")]:
-                        if isinstance(copy_data[raw_key], dict):
-                            copy_data[raw_key] = copy.deepcopy(copy_data[raw_key])
-                    copies.append(Event(copy_data))
+                    copy_evt = Event._new_from(event)
+                    for key, value in list(copy_evt.items()):
+                        if key == "message" or key.endswith("_raw"):
+                            continue
+                        if isinstance(value, (dict, list)):
+                            copy_evt[key] = copy.deepcopy(value)
+                    if "message" in copy_evt:
+                        copy_evt["message"] = [
+                            copy.deepcopy(seg) if isinstance(seg, dict) else seg
+                            for seg in copy_evt["message"]
+                        ]
+                    for raw_key in [k for k in copy_evt if k.endswith("_raw")]:
+                        if isinstance(copy_evt[raw_key], (dict, list)):
+                            copy_evt[raw_key] = copy.deepcopy(copy_evt[raw_key])
+                    copies.append(copy_evt)
+                # 合并基线：组执行前原事件的顶层条目；仅副本相对基线的变化合并回原事件
+                _merge_baseline: dict[str, Any] = dict(event)
                 _multi_t = _time.monotonic()
                 await asyncio.gather(*(_invoke_handler(h, c) for h, c in zip(active, copies, strict=False)))
                 _multi_elapsed = _time.monotonic() - _multi_t
@@ -586,7 +599,8 @@ class BaseEventHandler:
                             }
                         )
 
-                # 合并修改（后者覆盖前者），并检测同优先级冲突
+                # 各副本相对基线的变更（含字段删除）按处理器顺序应用到原事件，同字段后者覆盖前者
+                # 同优先级冲突另行检测；_processed / _propagation_stopped 随同一合并循环传播
                 _modified_tracker: dict[str, list[dict]] = {}  # field -> [{handler_info}]
                 for h_info, copy_evt in zip(active, copies, strict=False):
                     _h_name = getattr(
@@ -596,7 +610,7 @@ class BaseEventHandler:
                     )
                     _h_owner = h_info.get("owner", "<unknown>")
                     for key, value in copy_evt.items():
-                        if value != event.get(key, _sentinel):
+                        if key not in _merge_baseline or value != _merge_baseline[key]:
                             event[key] = value
                             _modified_tracker.setdefault(key, []).append(
                                 {
@@ -604,8 +618,15 @@ class BaseEventHandler:
                                     "owner": _h_owner,
                                 }
                             )
-                    # _processed / _propagation_stopped 已由上方字段合并循环传播，
-                    # 此处不再调用 mark_processed()（其默认会触发 _propagation_stopped 副作用）
+                    for key in _merge_baseline:
+                        if key not in copy_evt:
+                            event.pop(key, None)
+                            _modified_tracker.setdefault(key, []).append(
+                                {
+                                    "handler": _h_name,
+                                    "owner": _h_owner,
+                                }
+                            )
 
                 # 冲突告警：同一 field 被多个同优先级 handler 修改
                 for field, mods in _modified_tracker.items():

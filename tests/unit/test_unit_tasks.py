@@ -173,7 +173,7 @@ class TestCancelSelfProtection:
             survivor_flag["done"] = True
             return cancelled
 
-        task = asyncio.get_event_loop().create_task(canceller())
+        task = asyncio.get_running_loop().create_task(canceller())
         await asyncio.sleep(0.2)
 
         assert survivor_flag["done"] is True, "取消逻辑不应中断当前任务"
@@ -231,7 +231,7 @@ class TestCancelSelfProtection:
                 return "cancelled"
             return "ok"
 
-        t = asyncio.get_event_loop().create_task(parent())
+        t = asyncio.get_running_loop().create_task(parent())
         result = await asyncio.wait_for(t, timeout=3)
         assert result == "ok", "不应被取消或递归卡死"
 

@@ -228,7 +228,7 @@ def apply_send_rules(
                         result = await asyncio.wait_for(asyncio.ensure_future(task), timeout)
                     else:
                         result = await task
-                except asyncio.TimeoutError as exc:
+                except TimeoutError as exc:
                     ctx.stage = "timeout"
                     ctx.error = exc
                     await _invoke_callback(on_progress, ctx)

@@ -466,7 +466,7 @@ class _AsyncTransaction:
             self.handle = await asyncio.wait_for(
                 self.storage._begin_txn(self.conn), begin_timeout
             )
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             await self._release_failed_conn()
             raise StorageOperationError(
                 f"事务开启超时（>{begin_timeout}s）:"
@@ -518,7 +518,7 @@ class _AsyncTransaction:
                     self.storage._rollback_txn(conn, handle),
                     commit_timeout,
                 )
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             raise StorageOperationError(
                 f"事务{'提交' if exc is None else '回滚'}超时"
                 f"（>{STORAGE_TXN_COMMIT_TIMEOUT_SECS:g}s）：连接半死或锁长时间"

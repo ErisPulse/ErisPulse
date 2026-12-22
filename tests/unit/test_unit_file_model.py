@@ -6,6 +6,7 @@ OneBot12 文件模型框架默认实现单元测试
 原生能力适配器透传守护、URL 下载桩 client（不触网）。
 """
 
+import asyncio
 import hashlib
 import json
 import time
@@ -336,7 +337,15 @@ class TestConfigIntegration:
 
         assert DEFAULT_ERISPULSE_CONFIG["file"]["enabled"] is True
         cfg = get_file_config()
-        for key in ("enabled", "dir", "quota_mb", "max_file_mb", "ttl_hours", "inbound_pin"):
+        for key in (
+            "enabled",
+            "dir",
+            "quota_mb",
+            "max_file_mb",
+            "ttl_hours",
+            "cleanup_interval",
+            "inbound_pin",
+        ):
             assert key in cfg
 
     def test_full_example_contains_file_section(self):
@@ -382,3 +391,133 @@ class TestMaxFileSize:
         file_cfg["max_file_mb"] = 0.001
         r = await plain.Api.upload_file(type="data", name="big", data=b"x" * 2048)
         assert r["status"] == "failed"
+
+    async def test_path_over_limit_rejected(self, file_cfg, tmp_path):
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        src = tmp_path / "big.bin"
+        src.write_bytes(b"x" * 2048)
+        with pytest.raises(FileError):
+            await file_manager.store(type="path", name="big.bin", path=str(src))
+
+    async def test_url_stream_over_limit_rejected_early(self, file_cfg, monkeypatch):
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        yielded: list[int] = []
+
+        class _StreamResp:
+            status = 200
+            headers: dict[str, str] = {}
+
+            async def iter_bytes(self):
+                for chunk in (b"x" * 600, b"y" * 600, b"z" * 600):
+                    yielded.append(len(chunk))
+                    yield chunk
+
+        class _StreamCM:
+            async def __aenter__(self):
+                return _StreamResp()
+
+            async def __aexit__(self, *args):
+                return False
+
+        class _StubClient:
+            def stream(self, method, url, *, headers=None, timeout=None, **kwargs):
+                return _StreamCM()
+
+        monkeypatch.setattr("ErisPulse.Core.client", _StubClient())
+        with pytest.raises(FileError):
+            await file_manager.store(
+                type="url", name="big.bin", url="https://example.com/big.bin"
+            )
+        # 达到上限后立即中止，不读取后续分片
+        assert len(yielded) == 2
+
+    async def test_url_content_length_over_limit_rejected_before_read(
+        self, file_cfg, monkeypatch
+    ):
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        read_called = False
+
+        class _StreamResp:
+            status = 200
+            headers = {"Content-Length": "4096"}
+
+            async def iter_bytes(self):
+                nonlocal read_called
+                read_called = True
+                yield b"x" * 4096
+
+        class _StreamCM:
+            async def __aenter__(self):
+                return _StreamResp()
+
+            async def __aexit__(self, *args):
+                return False
+
+        class _StubClient:
+            def stream(self, method, url, *, headers=None, timeout=None, **kwargs):
+                return _StreamCM()
+
+        monkeypatch.setattr("ErisPulse.Core.client", _StubClient())
+        with pytest.raises(FileError):
+            await file_manager.store(
+                type="url", name="big.bin", url="https://example.com/big.bin"
+            )
+        assert read_called is False
+
+
+class TestGetFileDefaultType:
+    async def test_ep_default_type_is_data(self, file_cfg, plain):
+        upload = await plain.Api.upload_file(
+            type="data", name="default.bin", data=b"default-data"
+        )
+        got = await plain.Api.get_file(upload["data"]["file_id"])
+        assert got["status"] == "ok"
+        assert got["data"]["data"] == b"default-data"
+
+    async def test_explicit_ep_url_still_unsupported(self, file_cfg, plain):
+        upload = await plain.Api.upload_file(
+            type="data", name="u.bin", data=b"explicit"
+        )
+        got = await plain.Api.get_file(upload["data"]["file_id"], "url")
+        assert got["status"] == "failed"
+        assert got["retcode"] == 10004
+
+    async def test_platform_default_type_remains_url(self, file_cfg):
+        seen: dict = {}
+
+        class _Recorder(_PlainAdapter):
+            _platform = "rec"
+
+            async def call_api(self, endpoint: str, **params):
+                seen.update(params)
+                return self.make_response(data={"url": "https://platform.example/f"})
+
+        adapter = _Recorder()
+        result = await adapter.Api.get_file("platform_file")
+        assert result["status"] == "ok"
+        assert seen["type"] == "url"
+
+
+class TestCleanupScheduler:
+    async def test_scheduler_runs_and_stops(self, file_cfg, monkeypatch):
+        calls: list[int] = []
+
+        async def fake_cleanup() -> int:
+            calls.append(1)
+            return 0
+
+        monkeypatch.setattr(file_manager, "cleanup", fake_cleanup)
+        file_cfg["cleanup_interval"] = 0.01
+        try:
+            assert file_manager.start_cleanup_scheduler() is True
+            assert file_manager.start_cleanup_scheduler() is False
+            await asyncio.sleep(0.05)
+        finally:
+            await file_manager.stop_cleanup_scheduler()
+        assert len(calls) >= 1
+        assert file_manager._cleanup_task is None
+
+    async def test_interval_zero_disables_scheduler(self, file_cfg):
+        file_cfg["cleanup_interval"] = 0
+        assert file_manager.start_cleanup_scheduler() is False
+        assert file_manager._cleanup_task is None

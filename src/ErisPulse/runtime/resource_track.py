@@ -147,7 +147,7 @@ async def release_owner_tracked(owner: str) -> int:
                     result, timeout=TRACKED_RELEASE_TIMEOUT_SECS
                 )
             released += 1
-        except asyncio.TimeoutError:
+        except TimeoutError:
             _log_release_failure(owner, resource, timeout=True)
         except Exception as e:
             _log_release_failure(owner, resource, error=e)

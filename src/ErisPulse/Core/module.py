@@ -8,11 +8,14 @@ import asyncio
 import inspect
 import time
 import traceback
+import types
 import warnings
 from typing import Any, TypeVar
 
-from ..runtime.context import current_caller, current_owner
+from ..runtime.context import current_caller, current_owner, owner_scope
+from ..runtime.owner_cleanup import run_owner_cleanups
 from ..runtime.resource_track import release_owner_tracked
+from ..runtime.tasks import cancel_owner_tasks, spawn_background
 from .Bases import BaseModule
 from .Bases.errors import (
     ModuleCallError,
@@ -26,6 +29,7 @@ from .constants import (
     CONFIG_KEY_MODULES_STATUS,
     DEFAULT_MODULE_ENABLED,
     EVENT_MODULE_RELOAD,
+    MODULE_CALL_TIMEOUT_UNSET,
     MODULE_SOURCE_PLUGIN_FOLDER,
     MODULE_SOURCE_RUNTIME,
     UNLOAD_LOCK_WAIT_TIMEOUT_SECS,
@@ -67,6 +71,8 @@ class ModuleManager(ManagerBase):
         self._sleep_hint_logged: set[str] = set()
         self._dormant_after: dict[str, float] = {}  # 休眠阈值（秒；initialize_modules 挂载时解析 dormant_after）
         self._dormancy_sweeper_started = False  # 休眠清扫器防重入标记
+        # 已完成冷启动事件回放的模块（每轮注册生命周期只回放一次）
+        self._replayed: set[str] = set()
         # 注册配置变更路由：将 config.set / config.updated 事件转发到各模块的 on_config_update
         self._register_config_change_routing()
 
@@ -166,6 +172,7 @@ class ModuleManager(ManagerBase):
             new_dict,
             i18n_key="core.module.config_update_failed",
             log_params={"name": module_name},
+            owner=module_name,
         )
 
     # ==================== 模块注册与管理 ====================
@@ -466,14 +473,14 @@ class ModuleManager(ManagerBase):
                 pass
 
             # 冷启动事件回放（get_load_strategy(replay="5m") 声明时）：
-            # 模块就绪后从会话收件箱回放最近消息，热插拔进进行中的聊天
+            # 模块就绪后从会话收件箱回放最近消息；每轮注册生命周期只回放一次
             try:
                 strat = module_class.get_load_strategy()
                 replay = getattr(strat, "replay", None)
-                if replay:
-                    from ..runtime.tasks import spawn_background
-
-                    spawn_background(self._replay_events(module_name, replay))
+                if replay and module_name not in self._replayed:
+                    self._replayed.add(module_name)
+                    with owner_scope(module_name):
+                        spawn_background(self._replay_events(module_name, replay))
             except Exception as e:
                 # 派发失败即重放不发生（模块错过加载窗口内的事件）：必须可见
                 logger.warning(
@@ -529,16 +536,20 @@ class ModuleManager(ManagerBase):
             )
             logger.error(i18n.t("core.module.systemexit", name=module_name, code=e.code))
             self._record_load_error(module_name, e)
+            # 构造器 / on_load 内 sys.exit() 时回收以模块名为 owner 登记的资源
+            try:
+                await self._half_unload_failed_module(module_name, instance)
+            except Exception:
+                pass
             self._cleanup_failed_module_cache(module_name)
             return False
         except Exception as e:
-            # 半卸载：构造成功但后续阶段（moduleInfo 注入 / i18n 预注册 /
-            # on_load 前的准备）抛异常时，实例与注册资源同样需要回收
-            if instance is not None:
-                try:
-                    await self._half_unload_failed_module(module_name, instance)
-                except Exception:
-                    pass
+            # 半卸载：on_load 前准备阶段抛异常时回收实例与注册资源；
+            # 构造器抛异常（实例为 None）时跳过 on_unload，仅做归属回收
+            try:
+                await self._half_unload_failed_module(module_name, instance)
+            except Exception:
+                pass
             self._record_load_error(module_name, e)
             self._cleanup_failed_module_cache(module_name)
             await lifecycle.submit_event(
@@ -772,8 +783,6 @@ class ModuleManager(ManagerBase):
         if self._dormancy_sweeper_started or not self._dormant_after:
             return
         self._dormancy_sweeper_started = True
-        from ..runtime.tasks import spawn_background
-
         spawn_background(self._dormancy_sweep_loop())
 
     async def _dormancy_sweep_loop(self) -> None:
@@ -934,15 +943,17 @@ class ModuleManager(ManagerBase):
             return
         import asyncio
 
+        # 钩子执行期间 owner 上下文为模块名
         try:
-            await asyncio.wait_for(
-                call_with_depends(
-                    instance.on_before_unload,
-                    {"module_name": module_name, "reason": reason},
-                ),
-                timeout=timeout,
-            )
-        except asyncio.TimeoutError:
+            with owner_scope(module_name):
+                await asyncio.wait_for(
+                    call_with_depends(
+                        instance.on_before_unload,
+                        {"module_name": module_name, "reason": reason},
+                    ),
+                    timeout=timeout,
+                )
+        except TimeoutError:
             logger.warning(
                 i18n.t("core.module.on_unload_timeout", name=module_name, timeout=timeout)
             )
@@ -986,15 +997,16 @@ class ModuleManager(ManagerBase):
 
             if instance and hasattr(instance, "on_unload"):
                 try:
-                    # 优雅收尾超时保护：on_unload 卡死不再阻塞卸载/级联/重载/uninit
-                    await asyncio.wait_for(
-                        call_with_depends(
-                            instance.on_unload,
-                            {"module_name": module_name, "reason": reason},
-                        ),
-                        timeout=unload_timeout,
-                    )
-                except asyncio.TimeoutError:
+                    # 优雅收尾超时保护：on_unload 超时后强制清理；执行期间 owner 上下文为模块名
+                    with owner_scope(module_name):
+                        await asyncio.wait_for(
+                            call_with_depends(
+                                instance.on_unload,
+                                {"module_name": module_name, "reason": reason},
+                            ),
+                            timeout=unload_timeout,
+                        )
+                except TimeoutError:
                     logger.warning(
                         i18n.t(
                             "core.module.on_unload_timeout",
@@ -1021,8 +1033,6 @@ class ModuleManager(ManagerBase):
 
             # on_unload 之后兜底取消该模块名下的后台任务：
             # 模块未自行取消的任务可能持有实例引用，导致卸载后无法被 GC
-            from ..runtime.tasks import cancel_owner_tasks
-
             cancelled_tasks = await cancel_owner_tasks(module_name)
             if cancelled_tasks > 0:
                 logger.warning(
@@ -1049,8 +1059,6 @@ class ModuleManager(ManagerBase):
 
             # 触发外部工具模块登记的归属清理钩子（on_cleanup）：
             # 工具模块借此抛弃内部持有的本模块句柄，使本模块实例可被 GC
-            from ..runtime.owner_cleanup import run_owner_cleanups
-
             cleaned_hooks = await run_owner_cleanups(module_name)
             if cleaned_hooks > 0:
                 logger.debug(
@@ -1222,14 +1230,15 @@ class ModuleManager(ManagerBase):
         """
         if instance is not None and hasattr(instance, "on_unload"):
             try:
-                await asyncio.wait_for(
-                    call_with_depends(
-                        instance.on_unload,
-                        {"module_name": module_name, "reason": "load-failed"},
-                    ),
-                    timeout=self._shutdown_timeout(),
-                )
-            except asyncio.TimeoutError:
+                with owner_scope(module_name):
+                    await asyncio.wait_for(
+                        call_with_depends(
+                            instance.on_unload,
+                            {"module_name": module_name, "reason": "load-failed"},
+                        ),
+                        timeout=self._shutdown_timeout(),
+                    )
+            except TimeoutError:
                 logger.warning(
                     i18n.t(
                         "core.module.on_unload_timeout",
@@ -1471,6 +1480,12 @@ class ModuleManager(ManagerBase):
         self._module_classes.pop(module_name, None)
         self._module_info.pop(module_name, None)
         self.unregister_lazy(module_name)
+        # 随存根一并清理该模块的派生状态：服务契约缓存、休眠阈值 / 活跃时间、加载失败现场与冷启动回放标记
+        self._module_services.pop(module_name, None)
+        self._dormant_after.pop(module_name, None)
+        self._module_activity.pop(module_name, None)
+        self._last_errors.pop(module_name, None)
+        self._replayed.discard(module_name)
 
         # 保守清理 sys.modules：仅插件文件夹来源（本地插件），不碰已安装包/共享库
         meta = (info or {}).get("meta", {}) or {}
@@ -1799,8 +1814,9 @@ class ModuleManager(ManagerBase):
                 self.disable(dep_name)
 
         if module_name not in self._loaded_modules:
-            # 即使模块尚未实例化（懒加载代理），也要清理代理与 SDK 属性
+            # 清理懒加载代理、SDK 属性与以模块名为 owner 登记的注册类资源（含 activate_on 占位命令）
             self._cleanup_lazy(module_name)
+            self._cleanup_module_registrations(module_name)
             # 与 unload 对等：禁用同样通知依赖方（on_dependency_lost 契约含"禁用"）
             lifecycle.fire(
                 "module.unload",
@@ -1812,36 +1828,44 @@ class ModuleManager(ManagerBase):
         if instance is not None:
             # 卸载前钩子（禁用来意）：先于 on_unload 派发；disable 为同步
             # 入口，此处以后台任务并行触发（创建顺序在前，尽力而为保序）
-            from ..runtime.tasks import spawn_background
-
             spawn_background(
                 self._run_before_unload(module_name, instance, "disable", self._shutdown_timeout())
             )
-        if instance and hasattr(instance, "on_unload"):
-            from ..runtime.owner_cleanup import run_owner_cleanups
-            from ..runtime.tasks import cancel_owner_tasks, spawn_background
 
-            async def _fallback_cleanup() -> None:
-                """兜底收尾：取消后台任务并触发外部归属清理钩子"""
-                cancelled = await cancel_owner_tasks(module_name)
-                if cancelled > 0:
-                    logger.warning(
-                        i18n.t(
-                            "core.module.unload_tasks_cancelled",
-                            name=module_name,
-                            count=cancelled,
-                        )
+        from .connections import connections
+
+        async def _fallback_cleanup() -> None:
+            """兜底收尾：取消后台任务、关闭连接、触发清理钩子、释放登记资源（与 unload 对等）"""
+            cancelled = await cancel_owner_tasks(module_name)
+            if cancelled > 0:
+                logger.warning(
+                    i18n.t(
+                        "core.module.unload_tasks_cancelled",
+                        name=module_name,
+                        count=cancelled,
                     )
-                cleaned_hooks = await run_owner_cleanups(module_name)
-                if cleaned_hooks > 0:
-                    logger.debug(
-                        i18n.t(
-                            "core.cleanup.executed",
-                            owner=module_name,
-                            count=cleaned_hooks,
-                        )
+                )
+            closed_conns = await connections.close_owner(module_name)
+            if closed_conns > 0:
+                logger.debug(
+                    i18n.t(
+                        "core.module.unload_connections_closed",
+                        name=module_name,
+                        count=closed_conns,
                     )
-                await release_owner_tracked(module_name)
+                )
+            cleaned_hooks = await run_owner_cleanups(module_name)
+            if cleaned_hooks > 0:
+                logger.debug(
+                    i18n.t(
+                        "core.cleanup.executed",
+                        owner=module_name,
+                        count=cleaned_hooks,
+                    )
+                )
+            await release_owner_tracked(module_name)
+
+        if instance is not None and hasattr(instance, "on_unload"):
 
             if inspect.iscoroutinefunction(instance.on_unload):
 
@@ -1851,14 +1875,15 @@ class ModuleManager(ManagerBase):
 
                     unload_timeout = self._shutdown_timeout()
                     try:
-                        await asyncio.wait_for(
-                            call_with_depends(
-                                instance.on_unload,
-                                {"module_name": module_name, "reason": "disable"},
-                            ),
-                            timeout=unload_timeout,
-                        )
-                    except asyncio.TimeoutError:
+                        with owner_scope(module_name):
+                            await asyncio.wait_for(
+                                call_with_depends(
+                                    instance.on_unload,
+                                    {"module_name": module_name, "reason": "disable"},
+                                ),
+                                timeout=unload_timeout,
+                            )
+                    except TimeoutError:
                         logger.warning(
                             i18n.t(
                                 "core.module.on_unload_timeout",
@@ -1880,16 +1905,20 @@ class ModuleManager(ManagerBase):
             else:
                 # 同步 on_unload 内联执行（保持在路由/事件清理之前完成）
                 try:
-                    call_with_depends_sync(
-                        instance.on_unload,
-                        {"module_name": module_name, "reason": "disable"},
-                    )
+                    with owner_scope(module_name):
+                        call_with_depends_sync(
+                            instance.on_unload,
+                            {"module_name": module_name, "reason": "disable"},
+                        )
                 except TypeError as e:
                     # 同步上下文不支持异步依赖
                     logger.error(str(e))
                 except Exception as e:
                     logger.error(i18n.t("core.module.on_unload_failed", name=module_name, error=e))
                 spawn_background(_fallback_cleanup())
+        else:
+            # 模块未定义 on_unload 时同样回收运行期资源（任务 / 连接 / 清理钩子 / 登记资源）
+            spawn_background(_fallback_cleanup())
 
         # 嵌套生命周期：同步入口先标记 inflight，随后由后台任务异步级联回收
         # 子资源；_cleanup_module_registrations 的 reclaim_sync 据此跳过子级联
@@ -1897,9 +1926,7 @@ class ModuleManager(ManagerBase):
             from .ownership import ownership as ownership_service
 
             if ownership_service.begin_nested_reclaim(module_name):
-                from ..runtime.tasks import spawn_background as _spawn_nested
-
-                _spawn_nested(ownership_service.reclaim_nested(module_name))
+                spawn_background(ownership_service.reclaim_nested(module_name))
         except Exception as e:
             logger.warning(
                 i18n.t(
@@ -2016,6 +2043,11 @@ class ModuleManager(ManagerBase):
         self._module_activity.clear()
         self._dormant_after.clear()
         self._dormancy_sweeper_started = False
+
+        # 清除加载失败现场、归眠提示标记与冷启动回放标记
+        self._last_errors.clear()
+        self._sleep_hint_logged.clear()
+        self._replayed.clear()
 
         logger.debug(i18n.t("core.module.cleared"))
 
@@ -2524,9 +2556,15 @@ class ModuleManager(ManagerBase):
         {!--< internal-use >!--}
         解析模块的服务契约（get_meta().services），规范化为字典列表
 
+        未声明 services（None）或模块类无 ``get_meta`` 时返回 None（公开方法全开放）；
+        显式声明为空列表表示不对外暴露任何服务。声明无法解析（``get_meta()``
+        抛异常、类型非法）时按空列表处理（不暴露任何服务）并留痕——契约声明了
+        却解析失败时收紧调用面，不因解析失败放开全部公开方法。
+
         :param module_name: 模块名称
         :return: ``[{"name": ..., "description": <str|i18n dict|None>,
-            "parameters": <dict|None>}, ...]``；未声明时返回 None（公开方法全开放）
+            "parameters": <dict|None>, "schema": <dict|None>}, ...]``；
+            未声明时返回 None（公开方法全开放）
         """
         module_class = self._module_classes.get(module_name)
         if module_class is None:
@@ -2537,30 +2575,39 @@ class ModuleManager(ManagerBase):
                 return None
             meta = get_meta()
             services = meta.get("services") if isinstance(meta, dict) else getattr(meta, "services", None)
-            if isinstance(services, (list, tuple, set)):
-                normalized: list[dict[str, Any]] = []
-                seen: set[str] = set()
-                for item in services:
-                    if isinstance(item, dict) and item.get("name"):
-                        parameters = item.get("parameters")
-                        entry = {
-                            "name": str(item["name"]),
-                            "description": item.get("description"),
-                            "parameters": parameters if isinstance(parameters, dict) else None,
-                        }
-                    elif item:
-                        entry = {"name": str(item), "description": None, "parameters": None}
-                    else:
-                        continue
-                    # 保序去重（重复声明取首个，含 description 的首个优先）
-                    if entry["name"] in seen:
-                        continue
-                    seen.add(entry["name"])
-                    normalized.append(entry)
-                return normalized
+            if services is None:
+                return None
+            if isinstance(services, str):
+                services = [services]
+            if not isinstance(services, (list, tuple, set)):
+                raise TypeError(
+                    f"services must be a list of names/dicts, got {type(services).__name__}"
+                )
+            normalized: list[dict[str, Any]] = []
+            seen: set[str] = set()
+            for item in services:
+                if isinstance(item, dict) and item.get("name"):
+                    parameters = item.get("parameters")
+                    schema = item.get("schema")
+                    entry = {
+                        "name": str(item["name"]),
+                        "description": item.get("description"),
+                        "parameters": parameters if isinstance(parameters, dict) else None,
+                        "schema": schema if isinstance(schema, dict) else None,
+                    }
+                elif item:
+                    entry = {"name": str(item), "description": None, "parameters": None, "schema": None}
+                else:
+                    continue
+                # 保序去重（重复声明取首个，含 description 的首个优先）
+                if entry["name"] in seen:
+                    continue
+                seen.add(entry["name"])
+                normalized.append(entry)
+            return normalized
         except Exception as e:
-            logger.trace(i18n.t("core.module.services_resolve_failed", name=module_name, error=e))
-        return None
+            logger.warning(i18n.t("core.module.services_resolve_failed", name=module_name, error=e))
+        return []
 
     def _service_names(self, module_name: str) -> "list[str] | None":
         """
@@ -2693,34 +2740,161 @@ class ModuleManager(ManagerBase):
                 hints[param.name] = hint
         return hints
 
+    @staticmethod
+    def _json_schema_of(annotation: Any) -> "dict[str, Any]":
+        """
+        {!--< internal-use >!--}
+        类型注解 → JSON Schema 片段
+
+        覆盖内置标量 / 容器、Optional、Union、Literal 与 Enum；无法识别的注解
+        返回空字典（调用方按"无类型约束"处理）。
+
+        :param annotation: 类型注解（``inspect.Parameter.empty`` 等同于无注解）
+        :return: JSON Schema 片段
+        """
+        import datetime
+        import enum
+        import inspect
+        import typing as _typing
+
+        if annotation is None or annotation is type(None) or annotation is inspect.Parameter.empty:
+            return {"type": "null"} if annotation is not inspect.Parameter.empty else {}
+        origin = _typing.get_origin(annotation)
+        if origin is None:
+            if annotation is bool:
+                return {"type": "boolean"}
+            if annotation is int:
+                return {"type": "integer"}
+            if annotation is float:
+                return {"type": "number"}
+            if annotation is str:
+                return {"type": "string"}
+            if annotation in (bytes, bytearray):
+                return {"type": "string"}
+            if annotation in (list, tuple, set, frozenset):
+                return {"type": "array"}
+            if annotation is dict:
+                return {"type": "object"}
+            if isinstance(annotation, type) and issubclass(annotation, enum.Enum):
+                return {"enum": [member.value for member in annotation]}
+            if annotation is datetime.datetime:
+                return {"type": "string", "format": "date-time"}
+            if annotation is datetime.date:
+                return {"type": "string", "format": "date"}
+            return {}
+        args = _typing.get_args(annotation)
+        if origin is _typing.Literal:
+            return {"enum": list(args)}
+        if origin in (_typing.Union, types.UnionType):
+            return {"anyOf": [ModuleManager._json_schema_of(arg) or {} for arg in args]}
+        if origin in (list, tuple, set, frozenset):
+            schema: dict[str, Any] = {"type": "array"}
+            if args:
+                item_schema = ModuleManager._json_schema_of(args[0])
+                if item_schema:
+                    schema["items"] = item_schema
+            return schema
+        if origin is dict:
+            schema = {"type": "object"}
+            if len(args) > 1:
+                value_schema = ModuleManager._json_schema_of(args[1])
+                if value_schema:
+                    schema["additionalProperties"] = value_schema
+            return schema
+        return {}
+
+    def _service_input_schema(
+        self, module_name: str, entry: dict[str, Any], parameters: dict[str, str]
+    ) -> "dict[str, Any]":
+        """
+        {!--< internal-use >!--}
+        服务的输入 JSON Schema（对象形态：``{"type": "object", "properties", "required"}``）
+
+        显式声明的 ``schema``（完整形态的 ``{"name", ..., "schema": {...}}``）优先；
+        否则由方法签名与类型注解生成——参数名即属性名，无默认值的参数进 ``required``，
+        参数提示进 ``description``。类级方法（模块未加载）自动跳过首个 ``self``。
+
+        :param module_name: 模块名
+        :param entry: 规范化服务条目
+        :param parameters: 已解析的参数提示（``{参数名: 提示文本}``）
+        :return: JSON Schema 字典
+        """
+        empty: dict[str, Any] = {"type": "object", "properties": {}}
+        declared_schema = entry.get("schema")
+        if isinstance(declared_schema, dict):
+            return dict(declared_schema)
+
+        instance = self._modules.get(module_name)
+        owner = instance if instance is not None else self._module_classes.get(module_name)
+        func = getattr(owner, entry.get("name", ""), None)
+        if func is None:
+            return empty
+        try:
+            signature = inspect.signature(func)
+        except (ValueError, TypeError):
+            return empty
+        try:
+            import typing as _typing
+
+            hints = _typing.get_type_hints(func)
+        except Exception:
+            hints = dict(getattr(func, "__annotations__", {}) or {})
+
+        properties: dict[str, Any] = {}
+        required: list[str] = []
+        for index, param in enumerate(signature.parameters.values()):
+            if index == 0 and param.name in ("self", "cls"):
+                continue
+            if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
+                continue
+            prop = self._json_schema_of(hints.get(param.name, inspect.Parameter.empty))
+            hint = parameters.get(param.name)
+            if hint:
+                prop = {**prop, "description": hint}
+            properties[param.name] = prop
+            if param.default is inspect.Parameter.empty:
+                required.append(param.name)
+        schema = {"type": "object", "properties": properties}
+        if required:
+            schema["required"] = required
+        return schema
+
     def services(self, module_name: str | None = None) -> "dict[str, list[dict[str, Any]]]":
         """
         服务目录：列出模块通过 ``get_meta().services`` 声明的对外服务
 
         仅包含**显式声明**的模块（未声明的模块不出现在结果中）；
-        每个服务附带方法签名字符串、介绍文本与参数提示：
+        每个服务附带方法签名字符串、介绍文本、参数提示与输入 JSON Schema：
 
         - **介绍来源**：``services`` 中 ``{"name", "description"}`` 的显式声明
           （支持 i18n 字典，解析为当前语言）> 方法 docstring 首行 > 空串
-        - **签名**：``inspect.signature`` 提取
+        - **签名**：``inspect.signature`` 提取（模块未加载时取类级方法并跳过
+          首个 ``self``，与加载后的签名一致）
         - **参数提示**：``parameters`` 中 ``{参数名: 说明}`` 显式声明
           （支持 i18n 字典）与方法 docstring ``:param:`` 行按参数合并，
           单参数内显式声明优先；仅含签名内实际存在的参数
+        - **输入 Schema**（``input_schema``）：完整形态声明的 ``schema`` 优先；
+          否则由方法签名与类型注解生成 ``{"type": "object", "properties",
+          "required"}``——可直接作为 Agent 工具 / MCP 工具的输入契约
 
         懒加载（已注册未加载）模块同样进入目录——服务发现先于加载发生，
         调用方可据此决定是否 ``call()`` 唤醒目标模块。
 
-        为后续 MCP 化（调用点暴露给 AI）与生态服务发现提供数据基础。
+        为 MCP 化（调用点暴露给 AI）与生态服务发现提供数据基础。
 
         :param module_name: 仅查询指定模块；None 时列出全部已注册模块中声明了服务的
-        :return: ``{模块名: [{"name", "signature", "description", "parameters"}]}``
+        :return: ``{模块名: [{"name", "signature", "description", "parameters",
+            "input_schema"}]}``
 
         :example:
         >>> sdk.module.services()
         {'Chat': [{'name': 'get_history',
                    'signature': '(session_id, n=20)',
                    'description': '查询会话历史',
-                   'parameters': {'session_id': '会话 ID', 'n': '返回条数'}}]}
+                   'parameters': {'session_id': '会话 ID', 'n': '返回条数'},
+                   'input_schema': {'type': 'object',
+                                    'properties': {'session_id': {'type': 'string'}, 'n': {'type': 'integer'}},
+                                    'required': ['session_id']}}]}
         >>> sdk.module.services("Chat")
         {'Chat': [{'name': 'get_history', ...}]}
         """
@@ -2742,15 +2916,22 @@ class ModuleManager(ManagerBase):
                 func = getattr(owner, svc_name, None)
                 if func is not None:
                     try:
-                        sig = str(inspect.signature(func))
+                        sig_obj = inspect.signature(func)
+                        sig_params = list(sig_obj.parameters.values())
+                        # 类级方法（模块未加载）跳过首个 self / cls，与加载后的绑定方法签名一致
+                        if sig_params and sig_params[0].name in ("self", "cls"):
+                            sig_obj = sig_obj.replace(parameters=sig_params[1:])
+                        sig = str(sig_obj)
                     except (ValueError, TypeError):
                         sig = "(...)"
+                parameter_hints = self._service_parameters(name, svc)
                 entries.append(
                     {
                         "name": svc_name,
                         "signature": sig,
                         "description": self._service_description(name, svc),
-                        "parameters": self._service_parameters(name, svc),
+                        "parameters": parameter_hints,
+                        "input_schema": self._service_input_schema(name, svc, parameter_hints),
                     }
                 )
             result[name] = entries
@@ -2812,7 +2993,7 @@ class ModuleManager(ManagerBase):
         module_name: str,
         method: str,
         *args: Any,
-        timeout: float | None = None,
+        timeout: float | object | None = MODULE_CALL_TIMEOUT_UNSET,
         **kwargs: Any,
     ) -> Any:
         """
@@ -2830,8 +3011,10 @@ class ModuleManager(ManagerBase):
 
         :param module_name: 目标模块名
         :param method: 目标方法名
-        :param args: 位置参数（透传给目标方法）
-        :param timeout: 超时秒数（默认 30 秒；None 表示不限时；仅对协程方法生效）
+        :param args: 位置参数（透传给目标方法；目标方法含名为 ``timeout``
+            的参数时经位置参数传入）
+        :param timeout: RPC 超时秒数——未传取默认 30 秒；显式传 ``None``
+            表示不限时；仅对协程方法生效
         :param kwargs: 关键字参数（透传给目标方法）
         :return: 目标方法的返回值
         :raises ModuleNotAvailableError: 目标模块未注册 / 未启用 / 唤醒失败
@@ -2841,6 +3024,7 @@ class ModuleManager(ManagerBase):
 
         :example:
         >>> result = await sdk.module.call("Chat", "get_history", session_id, n=20)
+        >>> slow = await sdk.module.call("Chat", "long_job", timeout=None)  # 不限时
 
         {!--< tips >!--}
         服务方在 ``get_meta().services`` 声明契约收紧调用面（缺省时公开方法全开放）::
@@ -2853,10 +3037,15 @@ class ModuleManager(ManagerBase):
                 async def get_history(self, session_id, n=20): ...
         {!--< /tips >!--}
         """
-        if timeout is None:
+        rpc_timeout: float | None
+        if timeout is MODULE_CALL_TIMEOUT_UNSET:
             from .constants import DEFAULT_MODULE_CALL_TIMEOUT_SECS
 
-            timeout = DEFAULT_MODULE_CALL_TIMEOUT_SECS
+            rpc_timeout = DEFAULT_MODULE_CALL_TIMEOUT_SECS
+        elif timeout is None:
+            rpc_timeout = None
+        else:
+            rpc_timeout = float(timeout)  # type: ignore[arg-type]
 
         # 调用量观测（跨模块 RPC 频次与目标分布）
         try:
@@ -2917,13 +3106,13 @@ class ModuleManager(ManagerBase):
             result = func(*args, **kwargs)
             if inspect.iscoroutine(result):
                 try:
-                    return await asyncio.wait_for(result, timeout=timeout)
-                except asyncio.TimeoutError:
+                    return await asyncio.wait_for(result, timeout=rpc_timeout)
+                except TimeoutError:
                     raise ModuleCallTimeoutError(
                         module_name,
                         method,
-                        i18n.t("core.module.call_timeout", module=module_name, method=method, timeout=timeout),
-                        timeout=timeout,
+                        i18n.t("core.module.call_timeout", module=module_name, method=method, timeout=rpc_timeout),
+                        timeout=rpc_timeout,
                     ) from None
             return result
         finally:

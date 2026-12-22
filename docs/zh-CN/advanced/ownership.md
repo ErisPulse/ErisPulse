@@ -111,6 +111,8 @@ class MyModule(BaseModule):
 | 交互会话（该平台挂起的 wait_reply / 租约） | `interaction.cancel_by_platform(platform)` |
 | i18n 翻译域（domain=配置键） | `i18n.unregister_domain(配置键)` |
 | 细颗粒命名空间路由 | `router.unregister_all_by_owner(platform)` |
+| 外部归属清理钩子 | `run_owner_cleanups(platform)` |
+| 经 `track()` 登记的外部资源 | `release_owner_tracked(platform)` |
 
 ## 卸载/禁用清理序列
 

@@ -16,7 +16,7 @@ import inspect
 import re
 import time
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
 from ...runtime.context import current_trace_id, get_current_event_account, get_current_owner
 from ...runtime.metrics import metrics
@@ -36,10 +36,6 @@ from ..logger import logger
 from .errors import FileError, FileNotFoundError
 
 if TYPE_CHECKING:
-    # Self 用于让链式方法返回子类类型，使 IDE 能补全平台特有方法
-    # typing.Self 仅在 3.11+ 提供，3.10 需 typing_extensions 兜底
-    from typing_extensions import Self
-
     from .adapter import BaseAdapter
 
 # api.call 参数摘要的敏感键模式：命中即以掩码替换值（不截断展示原文）
@@ -47,13 +43,6 @@ _SECRET_PARAM_RE = re.compile(
     r"token|password|passwd|secret|authorization|credential|api_?key|access_?key",
     re.IGNORECASE,
 )
-
-if TYPE_CHECKING:
-    # Self 用于让链式方法返回子类类型，使 IDE 能补全平台特有方法
-    # typing.Self 仅在 3.11+ 提供，3.10 需 typing_extensions 兜底
-    from typing_extensions import Self
-
-    from .adapter import BaseAdapter
 
 
 def _code_string_constants(code) -> set:
@@ -740,7 +729,7 @@ class ApiDSL:
             return await self._upload_file_default(merged)
         return response
 
-    async def get_file(self, file_id: str, type: str = "url") -> dict[str, Any]:
+    async def get_file(self, file_id: str, type: str | None = None) -> dict[str, Any]:
         """
         从资源库获取文件（OB12 文件资源模型）
 
@@ -749,17 +738,25 @@ class ApiDSL:
         （框架无法解析平台 id，不兜底）。不支持指定获取方式时返回 10004
         （不产出不可访问的 URL / 路径；框架本地后端支持 ``path`` / ``data``）。
 
+        ``type`` 缺省语义按 file_id 来源对齐：框架 ``ep:`` id 默认 ``data``
+        （本地后端不产出 URL，默认即可取到内容）；平台原生 id 默认 ``url``
+        （保持平台动作既有契约）。显式传入 ``type="url"`` 解析 ``ep:`` id
+        仍返回 10004。
+
         :param file_id: 文件 ID
-        :param type: 获取方式（``url`` / ``path`` / ``data``），默认 ``url``
+        :param type: 获取方式（``url`` / ``path`` / ``data``）；缺省按来源取默认值
         :return: 标准响应，data 包含 name / sha256 / url 或 path 或 data
 
         :example:
         >>> result = await adapter.myplatform.Api.get_file("file_abc", "url")
         >>> download_url = result["data"]["url"]
+        >>> content = await adapter.Api.get_file("ep:...")  # 框架 id 默认 data
         """
         fid = str(file_id)
-        merged = self._merge_context({"file_id": fid, "type": type})
-        if fid.startswith(FILE_ID_PREFIX):
+        is_framework = fid.startswith(FILE_ID_PREFIX)
+        resolved_type = type if type is not None else ("data" if is_framework else "url")
+        merged = self._merge_context({"file_id": fid, "type": resolved_type})
+        if is_framework:
             return await self._api_call("get_file", _default=self._get_file_default, **merged)
         return await self._api_call("get_file", **merged)
 
@@ -802,7 +799,7 @@ class ApiDSL:
             )
         try:
             data = await file_manager.resolve(
-                str(params.get("file_id", "")), str(params.get("type", "url"))
+                str(params.get("file_id", "")), str(params.get("type", "data"))
             )
         except ValueError as e:
             return self._adapter.make_error(retcode=RETCODE_UNSUPPORTED_PARAM, message=str(e))

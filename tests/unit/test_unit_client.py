@@ -920,3 +920,33 @@ class TestDrainSessionsRobustness:
         await c._drain_sessions()
         assert c._session is None
         assert any("旧会话" in m for m in messages)
+
+
+class TestClientStream:
+    """流式 HTTP 响应上下文（按块迭代，不预读完整响应体）"""
+
+    @pytest.mark.asyncio
+    async def test_stream_yields_chunks(self, monkeypatch):
+        class _Transport:
+            status = 200
+            headers = {}
+
+            async def iter_bytes(self):
+                yield b"ab"
+                yield b"cd"
+
+        class _CM:
+            async def __aenter__(self):
+                return _Transport()
+
+            async def __aexit__(self, *args):
+                return False
+
+        c = HttpClient()
+        monkeypatch.setattr(c, "_open_stream", lambda *a, **k: _CM())
+        chunks: list[bytes] = []
+        async with c.stream("GET", "http://example.com/file") as resp:
+            assert resp.status == 200
+            async for chunk in resp.iter_bytes():
+                chunks.append(chunk)
+        assert chunks == [b"ab", b"cd"]

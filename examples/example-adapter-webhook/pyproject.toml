@@ -3,7 +3,7 @@ name = "ErisPulse-ExampleWebhookAdapter"
 version = "1.0.0"
 description = "ErisPulse HTTP 回调模式适配器示例（WebhookAdapter / 平台推送回调型）"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 

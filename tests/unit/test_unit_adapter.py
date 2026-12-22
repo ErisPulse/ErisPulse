@@ -3209,9 +3209,9 @@ class TestAdapterUnload:
         old = config.getConfig("ErisPulse.framework", {}).get("uninit_timeout", 30)
         config.setConfig("ErisPulse.framework", {"uninit_timeout": 0.2}, immediate=True)
         try:
-            start = asyncio.get_event_loop().time()
+            start = asyncio.get_running_loop().time()
             assert await manager.unload("stuck") is True
-            elapsed = asyncio.get_event_loop().time() - start
+            elapsed = asyncio.get_running_loop().time() - start
         finally:
             config.setConfig("ErisPulse.framework", {"uninit_timeout": old}, immediate=True)
 

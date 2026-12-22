@@ -345,7 +345,7 @@ async def cancel_owner_tasks(owner: str | None, *, timeout: float = DEFAULT_OWNE
                 asyncio.gather(*pending, return_exceptions=True),
                 timeout=timeout,
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             # 超时：任务已处于 cancelled 状态，最终会自行结束
             pass
     return cancelled
@@ -748,7 +748,7 @@ def install_owner_task_factory(loop: asyncio.AbstractEventLoop) -> bool:
     if loop in _FACTORY_INSTALLED_LOOPS:
         return False
     # 协议标注（typeshed _TaskFactory）未覆盖 3.13 的 **kwargs 调用形态，
-    # 运行时签名以 3.10–3.13 实际调用约定为准，此处断言绕开协议收窄
+    # 运行时签名以 3.11–3.15 实际调用约定为准，此处断言绕开协议收窄
     loop.set_task_factory(cast(Any, _owner_aware_task_factory))
     _FACTORY_INSTALLED_LOOPS.add(loop)
     return True

@@ -113,10 +113,7 @@ def _view_storage_section(user_storage, *, invalidate: bool = True) -> dict:
 
 
 def _loads_toml(text: str) -> dict:
-    try:
-        import tomllib as _toml
-    except ModuleNotFoundError:  # Python 3.10：tomllib 是 3.11+ 标准库
-        import tomli as _toml
+    import tomllib as _toml
 
     return _toml.loads(text)
 

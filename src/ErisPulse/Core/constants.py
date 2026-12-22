@@ -11,7 +11,7 @@ ErisPulse 内部常量定义
 {!--< /tips >!--}
 """
 
-from typing import Final
+from typing import Any, Final
 
 # ==============================================================================
 # 适配器重试策略
@@ -175,6 +175,25 @@ RUNTIME_STATE_DIR_NAME: Final[str] = ".erispulse"
 #           2.10 及以前位于 config/ 目录（.erispulse_config.lock），升级后
 #           由框架自动清除残留。
 CONFIG_LOCK_FILE_NAME: Final[str] = "config.lock"
+
+# 配置写入的进程间排他锁文件名（位于 RUNTIME_STATE_DIR_NAME 目录下，仅在一次
+# 配置落盘的读取-合并-写入期间持有，写完即释放）。
+# 使用位置: Core/config.py -> ConfigManager._write_lock()（_flush_config /
+#           setConfigTemplate 的落盘临界区）。
+# 修改影响: 多进程（多实例 / CLI 子进程）并发写同一 config.toml 时的互斥——
+#           路径推导同 CONFIG_LOCK_FILE_NAME；变更后新旧版本进程互不互斥。
+CONFIG_WRITE_LOCK_FILE_NAME: Final[str] = "config.write.lock"
+
+# 配置写入锁的等待上限（秒）：超时后放弃等待、无锁继续写入并记 WARNING。
+# 使用位置: Core/config.py -> ConfigManager._write_lock()
+# 修改影响: 调大——他进程长时间持锁时本次落盘阻塞更久（watcher 线程或调用
+#           setConfig(immediate=True) 的线程）；调小——并发写互斥保障变弱。
+CONFIG_WRITE_LOCK_TIMEOUT_SECS: Final[float] = 5.0
+
+# 配置写入锁的轮询间隔（秒）：非阻塞加锁失败后到下一次尝试的等待。
+# 使用位置: Core/config.py -> ConfigManager._write_lock()
+# 修改影响: 跨进程写锁的获取延迟与空转开销。
+CONFIG_WRITE_LOCK_RETRY_SECS: Final[float] = 0.02
 
 # ==============================================================================
 # 日志系统
@@ -355,6 +374,12 @@ DEFAULT_FILE_QUOTA_MB: Final[int] = 512
 # 使用位置: Core/file.py FileManager.store()。
 # 修改影响: 单个入站附件 / 上传可落盘的大小上限。
 DEFAULT_FILE_MAX_FILE_MB: Final[float] = 64.0
+
+# 周期清理间隔（秒，0 = 关闭周期清理；惰性清理仍生效）。
+# 配置默认值，对应 ErisPulse.file.cleanup_interval。
+# 使用位置: Core/file.py FileManager.start_cleanup_scheduler()。
+# 修改影响: 后台清走过期 / 超配额文件的频率。
+DEFAULT_FILE_CLEANUP_INTERVAL_SECS: Final[float] = 3600.0
 
 # 文件过期时间（小时，0 = 永不过期；按最后访问时间惰性清理）。
 # 配置默认值，对应 ErisPulse.file.ttl_hours。
@@ -970,10 +995,22 @@ UNLOAD_LOCK_WAIT_TIMEOUT_SECS: Final[float] = 30.0
 # 修改影响: 调用目标方法未在时限内返回时抛出 ModuleCallTimeoutError。
 DEFAULT_MODULE_CALL_TIMEOUT_SECS: Final[float] = 30.0
 
+# module.call() 的 timeout 参数"未传"哨兵：区分"未传（取默认超时）"与
+# "显式传 None（不限时）"。
+# 使用位置: Core/module.py -> ModuleManager.call()
+# 修改影响: 仅作为默认值比较对象，不对外暴露语义。
+MODULE_CALL_TIMEOUT_UNSET: Final[Any] = object()
+
 # 事件幂等去重的 LRU 容量（记录最近 N 个已分发事件的 id）。
 # 使用位置: Core/adapter.py -> AdapterManager._is_duplicate_event()
 # 修改影响: 平台重连重推同 id 事件的去重窗口——容量越大可回溯越久，内存占用略增。
 DEFAULT_EVENT_DEDUPE_CAPACITY: Final[int] = 4096
+
+# 事件幂等去重记录的存活时间（秒）：同一 (平台, Bot, 事件 id) 在窗口内再次到达
+# 视为重推而丢弃，超过窗口后同 id 事件重新分发（平台回收事件 id / 时钟回拨场景）。
+# 使用位置: Core/adapter.py -> AdapterManager._is_duplicate_event()
+# 修改影响: 调大→更长的重推去重窗口；调小→重连较慢时重推事件可能重复分发。
+DEFAULT_EVENT_DEDUPE_TTL_SECS: Final[float] = 600.0
 
 # 事件幂等去重开关默认值（ErisPulse.framework.event_dedupe）。
 # 使用位置: Core/adapter.py -> _dedupe_enabled()；runtime/frame_config.py 声明默认。
@@ -1419,7 +1456,9 @@ TRANSCRIPT_OWNER: Final[str] = "transcript"
 # 框架自有 owner：不对应任何模块 / 适配器、由框架内部服务使用的 owner 名。
 # 使用位置: Core/ownership.py -> orphans（这些 owner 名下的资源不算泄漏）。
 # 修改影响: 从此集合移除某名字后，该名字名下仍在册的资源会被孤儿扫描报为泄漏。
-FRAMEWORK_OWNERS: Final[frozenset[str]] = frozenset({TRANSCRIPT_OWNER, RECORDS_OWNER})
+FRAMEWORK_OWNERS: Final[frozenset[str]] = frozenset(
+    {TRANSCRIPT_OWNER, RECORDS_OWNER, CONVERSATION_CHECKPOINT_GC_OWNER}
+)
 
 # 内存快照标签缓存上限（防动态 label 无界增长）。
 # 使用位置: runtime/memory.py -> snapshot。
@@ -1440,7 +1479,7 @@ MEMORY_SNAPSHOT_TOP_SITES: Final[int] = 10
 # 长事务持锁观测阈值（秒）。
 # 使用位置: Core/Bases/storage.py -> _AsyncTransaction.finish()（提交/回滚后统计持锁时长）。
 # 修改影响: 调小更早暴露慢事务（日志噪声增多），调大减少噪声；仅观测不阻断。
-# 配置项: framework.txn_slow_threshold（运行时可覆盖本默认值）。
+# 配置项: framework.txn_slow_warn（运行时可覆盖本默认值）。
 # 默认从 1.0 调至 3.0：远端数据库（MySQL/PostgreSQL）一次批量写入加网络往返
 # 常超过 1s，1s 阈值在正常负载下持续告警；3s 以上才指向真正的长事务。
 STORAGE_TXN_SLOW_WARN_SECS: Final[float] = 3.0
@@ -1903,6 +1942,9 @@ __all__ = [
     "CONFIG_KEY_ROUTER_CORS",
     "CONFIG_KEY_ROUTER_SECURITY",
     "CONFIG_LOCK_FILE_NAME",
+    "CONFIG_WRITE_LOCK_FILE_NAME",
+    "CONFIG_WRITE_LOCK_TIMEOUT_SECS",
+    "CONFIG_WRITE_LOCK_RETRY_SECS",
     "CONFIG_ROOT_KEY",
     "CONFIG_WRITE_DELAY_SECS",
     "CONFIG_WRITE_RETRY_DELAY_SECS",
@@ -2007,6 +2049,7 @@ __all__ = [
     "DEFAULT_FILE_DIR",
     "DEFAULT_FILE_QUOTA_MB",
     "DEFAULT_FILE_MAX_FILE_MB",
+    "DEFAULT_FILE_CLEANUP_INTERVAL_SECS",
     "DEFAULT_FILE_TTL_HOURS",
     "DEFAULT_FILE_INBOUND_PIN",
     "FILE_DOWNLOAD_TIMEOUT_SECS",
@@ -2064,8 +2107,10 @@ __all__ = [
     "RECORDS_EVENT_FIELDS_MAX_COUNT",
     "UNLOAD_LOCK_WAIT_TIMEOUT_SECS",
     "DEFAULT_MODULE_CALL_TIMEOUT_SECS",
+    "MODULE_CALL_TIMEOUT_UNSET",
     "DEFAULT_EVENT_DEDUPE_CAPACITY",
     "DEFAULT_EVENT_DEDUPE_ENABLED",
+    "DEFAULT_EVENT_DEDUPE_TTL_SECS",
     "DEFAULT_CROSS_RECEIPT_WINDOW_SECS",
     "DEFAULT_CROSS_RECEIPT_CAPACITY",
     "DEFAULT_CROSS_RECEIPT_POLICY",

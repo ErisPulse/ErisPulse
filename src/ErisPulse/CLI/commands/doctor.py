@@ -80,7 +80,7 @@ class DoctorCommand(Command):
         }
 
         # 1. Python 解释器
-        py_ok = sys.version_info >= (3, 10)
+        py_ok = sys.version_info >= (3, 11)
         rows.append(
             (
                 self._status(py_ok),

@@ -1087,6 +1087,7 @@ def _notify_instance_config_update(
     *,
     i18n_key: str,
     log_params: dict,
+    owner: str | None = None,
 ) -> None:
     """
     调用实例的 ``on_config_update`` 回调，传入类型安全的配置对象
@@ -1094,6 +1095,11 @@ def _notify_instance_config_update(
     若实例声明了 ``ConfigClass``，则将字典通过 :func:`dict_to_dataclass`
     转换为 dataclass 实例；否则原样传入字典。回调中抛出的异常会被捕获
     并按指定的 i18n 键记录日志，不会向上传播。
+
+    回调可为同步或异步（``async def``）：异步回调调度到事件循环后台执行
+    （执行期间 owner 上下文为 ``owner``），调用方不等待其完成。回调执行期间
+    的 owner 上下文取 ``owner``（缺省取 ``log_params`` 中的 ``name`` / ``platform``），
+    使回调内派生的任务与资源归属对应模块 / 适配器。
 
     供 ``ModuleManager`` 与 ``AdapterManager`` 的配置热更新路由共用，
     避免在两处重复实现字典→dataclass 转换 + 异常兜底逻辑。
@@ -1106,8 +1112,23 @@ def _notify_instance_config_update(
     :param new_dict: 变更后的配置字典（可能为 None）
     :param i18n_key: 回调异常日志的 i18n 键（如 ``core.module.config_update_failed``）
     :param log_params: 异常日志的额外格式化参数（如 ``{"name": "MyModule"}``）
+    :param owner: 回调执行期间的归属 owner（模块名 / 适配器平台名）
     """
     config_class = getattr(instance, "ConfigClass", None)
+
+    def _log_error(error: Exception) -> None:
+        try:
+            from ErisPulse.Core.logger import logger
+
+            params = dict(log_params)
+            params["error"] = error
+            logger.error(i18n.t(i18n_key, **params))
+        except Exception:
+            pass
+
+    owner = owner or log_params.get("name") or log_params.get("platform")
+    from ...runtime.context import owner_scope
+
     try:
         if config_class is not None:
             old_config = (
@@ -1119,16 +1140,32 @@ def _notify_instance_config_update(
         else:
             old_config = old_dict
             new_config = new_dict
-        instance.on_config_update(old_config, new_config)
+        with owner_scope(owner):
+            result = instance.on_config_update(old_config, new_config)
     except Exception as e:
-        try:
-            from ErisPulse.Core.logger import logger
+        _log_error(e)
+        return
 
-            params = dict(log_params)
-            params["error"] = e
-            logger.error(i18n.t(i18n_key, **params))
-        except Exception:
-            pass
+    if not inspect.isawaitable(result):
+        return
+
+    async def _run_async_callback() -> None:
+        try:
+            with owner_scope(owner):
+                await result
+        except Exception as e:
+            _log_error(e)
+
+    try:
+        from ...runtime.tasks import spawn_background
+
+        spawn_background(_run_async_callback())
+    except RuntimeError as e:
+        # 无可用事件循环时关闭未执行的协程对象
+        close = getattr(result, "close", None)
+        if callable(close):
+            close()
+        _log_error(e)
 
 
 def validate_field_constraints(
