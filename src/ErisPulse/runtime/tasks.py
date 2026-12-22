@@ -15,6 +15,8 @@
    ``spawn_later(delay, coro_fn)`` 归属化的延迟调度（裸 ``loop.call_later`` 不归属）
 7. ``spawn_thread(name, target)`` 归属化的线程启动（观测面；线程不可强杀，
    退出清理靠 ``on_cleanup`` 约定）
+8. ``await_with_timeout(awaitable, timeout)`` 到点即返回的带超时等待
+   （替代会等吞取消协程真正退出的 ``asyncio.wait_for``）
 {!--< /tips >!--}
 """
 
@@ -385,6 +387,42 @@ async def cancel_all_background_tasks(*, timeout: float = DEFAULT_OWNER_CANCEL_T
     return total
 
 
+def _consume_late_task_result(task: asyncio.Future[Any]) -> None:
+    """{!--< internal-use >!--} 超时放弃等待后的收尾：消费迟到异常，避免 GC 时告警"""
+    if not task.cancelled():
+        task.exception()
+
+
+async def await_with_timeout(awaitable: Awaitable[_T], timeout: float | None) -> _T:
+    """
+    带超时等待单个可等待对象；到点即返回，不随吞掉取消的内部协程阻塞
+
+    与 ``asyncio.wait_for`` 的差异：``wait_for`` 超时后会一直等待被取消的
+    协程真正结束——用户钩子 / 适配器关闭逻辑一旦吞掉 ``CancelledError``，
+    “带超时”的等待会无限阻塞关闭 / 卸载 / 重载链路。本函数超时后发起取消
+    并立即抛出 ``TimeoutError``，被放弃的任务由完成回调消费迟到异常。
+
+    :param awaitable: 协程 / Future / Task
+    :param timeout: 超时秒数（``None`` 等价于不限时）
+    :return: 可等待对象的返回值
+    :raises TimeoutError: 超过 ``timeout`` 仍未完成（已对其发起取消）
+    """
+    task = asyncio.ensure_future(awaitable)
+    try:
+        done, _still_running = await asyncio.wait({task}, timeout=timeout)
+    except asyncio.CancelledError:
+        # 调用方被取消：同步取消内部任务，不等它退出
+        if not task.done():
+            task.cancel()
+            task.add_done_callback(_consume_late_task_result)
+        raise
+    if task not in done:
+        task.cancel()
+        task.add_done_callback(_consume_late_task_result)
+        raise TimeoutError
+    return task.result()
+
+
 def spawn_background(coro: Awaitable[_T] | Coroutine[Any, Any, _T], *, owner: str | None = None) -> asyncio.Task[_T] | concurrent.futures.Future[_T] | None:
     """
     调度一个 fire-and-forget 后台任务
@@ -686,6 +724,7 @@ def get_owner_threads(owner: str | None) -> set[threading.Thread]:
 
 
 __all__ = [
+    "await_with_timeout",
     "cancel_all_background_tasks",
     "install_owner_task_factory",
     "cancel_owner_tasks",

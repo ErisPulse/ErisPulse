@@ -20,6 +20,7 @@ import time
 from collections import deque
 from typing import TYPE_CHECKING, Any
 
+from ...runtime.tasks import await_with_timeout
 from ..constants import (
     GOVERNANCE_STATE_MAX_ENTRIES,
     GOVERNANCE_USAGE_KEY_PREFIX,
@@ -482,7 +483,7 @@ class GovernanceGate:
         try:
             # wait_for 兜底：后台桥接 loop 不可用（如裸 asyncio.run 测试
             # 场景）时限时回退内存计数，避免分发路径卡死
-            stored = await asyncio.wait_for(
+            stored = await await_with_timeout(
                 storage.aget(f"{GOVERNANCE_USAGE_KEY_PREFIX}{chr(0)}{u_key}"),
                 timeout=GOVERNANCE_USAGE_STORAGE_TIMEOUT_SECS,
             )
@@ -522,7 +523,7 @@ class GovernanceGate:
             try:
                 # aset 内部吞异常返回 False（存储不可达时的快速失败语义），
                 # 返回 False 说明持久化已降级为内存计数，显式告警避免"重启不丢"静默失效
-                ok = await asyncio.wait_for(
+                ok = await await_with_timeout(
                     storage.aset(f"{GOVERNANCE_USAGE_KEY_PREFIX}{chr(0)}{u_key}", used + 1),
                     timeout=GOVERNANCE_USAGE_STORAGE_TIMEOUT_SECS,
                 )

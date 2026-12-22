@@ -25,6 +25,7 @@ from typing import Any, TypeVar
 
 from ..Core.i18n import i18n
 from ..Core.logger import logger
+from .tasks import await_with_timeout
 
 _T = TypeVar("_T")
 
@@ -184,7 +185,7 @@ class ReloadOpsCoordinator:
         if self.is_reentrant():
             return await fn()
         try:
-            await asyncio.wait_for(self._lock.acquire(), timeout=timeout)
+            await await_with_timeout(self._lock.acquire(), timeout=timeout)
         except TimeoutError:
             logger.debug(i18n.t(skip_log_key, **(log_params or {})))
             return None
@@ -246,7 +247,7 @@ async def run_reload_exclusive_bounded(
     if reload_ops.is_reentrant():
         return await fn()
     try:
-        await asyncio.wait_for(reload_ops._lock.acquire(), timeout=timeout)
+        await await_with_timeout(reload_ops._lock.acquire(), timeout=timeout)
     except TimeoutError:
         logger.warning(i18n.t(warn_log_key, **(log_params or {})))
         return await fn()

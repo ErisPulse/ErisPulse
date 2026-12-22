@@ -26,6 +26,7 @@ from ..loaders.adapter import AdapterLoader
 
 # 导入懒加载模块类
 from ..loaders.module import LazyModule, ModuleLoader
+from .tasks import await_with_timeout
 
 if TYPE_CHECKING:
     from ..sdk import SDK
@@ -733,7 +734,7 @@ class Uninitializer:
 
         try:
             if uninit_timeout > 0:
-                return await asyncio.wait_for(
+                return await await_with_timeout(
                     _do_uninit(), timeout=uninit_timeout
                 )
             return await _do_uninit()

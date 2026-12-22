@@ -30,6 +30,7 @@ if TYPE_CHECKING:
 
 from ...runtime import get_event_config
 from ...runtime.context import current_owner, handler_waits
+from ...runtime.tasks import await_with_timeout
 from ..adapter import adapter
 from ..constants import (
     DEFAULT_COMMAND_ALLOW_SPACE_PREFIX,
@@ -891,7 +892,7 @@ class CommandHandler:
 
             _wait_t0 = _time.monotonic()
             try:
-                result = await asyncio.wait_for(future, timeout=timeout)
+                result = await await_with_timeout(future, timeout=timeout)
             finally:
                 _wait_elapsed = _time.monotonic() - _wait_t0
                 # 如果当前在 handler / Task 内，记录本次等待供 slow-log 扣除；

@@ -232,6 +232,42 @@ class TestRuntimeFailureBranches:
         assert instance not in manager._started_instances
 
     @pytest.mark.asyncio
+    async def test_stop_adapter_returns_when_shutdown_swallows_cancel(self, monkeypatch):
+        """适配器 shutdown 吞掉取消：到点即返回，不再被关闭链路拖住"""
+        release = asyncio.Event()
+        cancelled = []
+
+        class _StubbornShutdown(_Stub):
+            async def shutdown(self):
+                while not release.is_set():
+                    try:
+                        await release.wait()
+                    except asyncio.CancelledError:
+                        cancelled.append(True)
+                return "survived"
+
+        manager = _new_manager()
+        manager.register("stubbornstop", _StubbornShutdown)
+        instance = manager._adapters["stubbornstop"]
+        manager._started_instances.add(instance)
+        monkeypatch.setattr(manager, "_shutdown_timeout", lambda: 0.05)
+
+        try:
+            started = time.monotonic()
+            await manager._stop_adapter("stubbornstop")
+            elapsed = time.monotonic() - started
+            # 取消投递需一次循环轮转才落到吞取消协程的 except 分支
+            await asyncio.sleep(0)
+            await asyncio.sleep(0)
+
+            assert elapsed < 1.0
+            assert cancelled == [True]
+            assert instance not in manager._started_instances
+        finally:
+            release.set()
+            await asyncio.sleep(0)
+
+    @pytest.mark.asyncio
     async def test_drain_timeout_with_uncancellable_task(self):
         manager = _new_manager()
         release = asyncio.Event()

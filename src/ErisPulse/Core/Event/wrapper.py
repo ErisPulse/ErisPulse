@@ -22,6 +22,7 @@ from typing import Any, Optional, TypedDict
 
 from ...runtime.context import current_owner
 from ...runtime.frame_config import get_file_value
+from ...runtime.tasks import await_with_timeout
 from ..adapter import adapter
 from ..constants import (
     CONFIRM_NO_WORDS,
@@ -2172,7 +2173,7 @@ class Event(dict):
         adapter._onebot_handlers[event_type].append(handler_wrapper)
 
         try:
-            raw_result = await asyncio.wait_for(future, timeout=timeout)
+            raw_result = await await_with_timeout(future, timeout=timeout)
             return Event(raw_result) if raw_result is not None else None
         except TimeoutError:
             return None

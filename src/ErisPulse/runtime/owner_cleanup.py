@@ -19,13 +19,13 @@
 
 from __future__ import annotations
 
-import asyncio
 import inspect
 from collections.abc import Callable
 from typing import Any
 
 from ..Core.constants import CLEANUP_CALLBACK_TIMEOUT_SECS
 from .context import current_caller, current_owner
+from .tasks import await_with_timeout
 
 # 按 owner 索引的清理钩子表：
 #   key   = owner（模块名/适配器平台名）
@@ -119,7 +119,7 @@ async def run_owner_cleanups(owner: str) -> int:
     for callback in hooks:
         try:
             if inspect.iscoroutinefunction(callback):
-                await asyncio.wait_for(
+                await await_with_timeout(
                     callback(owner), timeout=CLEANUP_CALLBACK_TIMEOUT_SECS
                 )
             else:

@@ -287,6 +287,8 @@ class TestRouterManager:
     @pytest.mark.asyncio
     async def test_server_start(self, router_manager):
         """测试启动服务器"""
+        # 独立用例不依赖同 worker 中先前的路由用例触发过懒加载
+        router_module._load_web_stack()
         mock_server = MagicMock()
         mock_server._serve = AsyncMock(return_value=None)
         with (
@@ -301,6 +303,7 @@ class TestRouterManager:
     @pytest.mark.asyncio
     async def test_server_start_with_ssl(self, router_manager):
         """测试启动带SSL的服务器"""
+        router_module._load_web_stack()
         mock_server = MagicMock()
         mock_server._serve = AsyncMock(return_value=None)
         with (

@@ -27,6 +27,7 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from contextvars import ContextVar
 from typing import Any, ClassVar, Generic, TypeVar
 
+from ...runtime.tasks import await_with_timeout
 from ..constants import (
     STORAGE_BRIDGE_JOIN_TIMEOUT_SECS,
     STORAGE_SYNC_IN_ASYNC_WARN_COOLDOWN_SECS,
@@ -460,10 +461,10 @@ class _AsyncTransaction:
             "txn_begin_timeout", STORAGE_TXN_BEGIN_TIMEOUT_SECS
         )
         try:
-            self.conn = await asyncio.wait_for(
+            self.conn = await await_with_timeout(
                 self.storage._acquire_txn_conn(), begin_timeout
             )
-            self.handle = await asyncio.wait_for(
+            self.handle = await await_with_timeout(
                 self.storage._begin_txn(self.conn), begin_timeout
             )
         except TimeoutError as e:
@@ -509,12 +510,12 @@ class _AsyncTransaction:
         )
         try:
             if exc is None:
-                await asyncio.wait_for(
+                await await_with_timeout(
                     self.storage._commit_txn(conn, handle),
                     commit_timeout,
                 )
             else:
-                await asyncio.wait_for(
+                await await_with_timeout(
                     self.storage._rollback_txn(conn, handle),
                     commit_timeout,
                 )

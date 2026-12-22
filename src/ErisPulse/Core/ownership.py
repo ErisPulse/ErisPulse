@@ -26,9 +26,9 @@ ErisPulse 归属权统一门面
 {!--< /tips >!--}
 """
 
-import asyncio
 from typing import Any
 
+from ..runtime.tasks import await_with_timeout
 from .constants import FRAMEWORK_OWNERS
 from .i18n import i18n
 from .logger import logger
@@ -173,7 +173,7 @@ class OwnershipManager:
 
             for child in reversed(children):
                 try:
-                    await asyncio.wait_for(
+                    await await_with_timeout(
                         self.reclaim(child),
                         timeout=CLEANUP_CALLBACK_TIMEOUT_SECS,
                     )

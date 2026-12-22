@@ -543,7 +543,9 @@ class TestSlowHandlerLogging:
 
         async def handler(event):
             base_module.handler_waits.get().append({"wait_key": "menu", "duration": 0.0})
-            await asyncio.sleep(0.01)
+            # > Windows 3.12 time.monotonic 粒度（15.6ms）：10ms 休眠可能在同一时钟滴答内
+            # 结束，_elapsed 恰为 0.0 而不满足 _pure > 0.0 的告警条件
+            await asyncio.sleep(0.05)
 
         await self._dispatch(handler)
 

@@ -48,6 +48,7 @@ if TYPE_CHECKING:
 
 from ..runtime.context import current_owner, owner_scope
 from ..runtime.metrics import metrics as runtime_metrics
+from ..runtime.tasks import await_with_timeout
 from .Bases import http as _http
 from .Bases.errors import WebSocketDisconnect
 from .Bases.router import HttpRequest, SseEmitter, WebSocketConnection
@@ -3549,17 +3550,12 @@ class RouterManager:
             self._uvicorn_server.should_exit = True
         if self._server_task:
             try:
-                await asyncio.wait_for(
+                await await_with_timeout(
                     self._server_task, timeout=SERVER_SHUTDOWN_TIMEOUT_SECS
                 )
             except TimeoutError:
-                self._server_task.cancel()
-                try:
-                    await self._server_task
-                except asyncio.CancelledError:
-                    pass
-                except Exception:
-                    pass
+                # 到点即返回：helper 已发起取消并消费迟到结果，不再无界等待退出
+                pass
             except asyncio.CancelledError:
                 raise
             except Exception:
@@ -3854,20 +3850,14 @@ class RouterManager:
         if self._server_task:
             logger.debug(i18n.t("core.router.stopping"))
             try:
-                await asyncio.wait_for(
+                await await_with_timeout(
                     self._server_task, timeout=SERVER_SHUTDOWN_TIMEOUT_SECS
                 )
                 logger.debug(i18n.t("core.router.stopped_normal"))
             except asyncio.CancelledError:
                 logger.info(i18n.t("core.router.stopped_cancelled"))
             except TimeoutError:
-                self._server_task.cancel()
-                try:
-                    await self._server_task
-                except asyncio.CancelledError:
-                    pass  # 目标任务被取消即预期结果（非本协程被取消，无需重抛）
-                except Exception:
-                    pass
+                # 到点即返回：helper 已发起取消并消费迟到结果，不再无界等待退出
                 logger.warning(i18n.t("core.router.stop_timeout"))
             except Exception as e:
                 # websockets InvalidState：uvicorn 关停时对已关闭连接发送 close 帧的已知竞态，记 debug

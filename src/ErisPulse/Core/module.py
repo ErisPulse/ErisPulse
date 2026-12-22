@@ -15,7 +15,7 @@ from typing import Any, TypeVar
 from ..runtime.context import current_caller, current_owner, owner_scope
 from ..runtime.owner_cleanup import run_owner_cleanups
 from ..runtime.resource_track import release_owner_tracked
-from ..runtime.tasks import cancel_owner_tasks, spawn_background
+from ..runtime.tasks import await_with_timeout, cancel_owner_tasks, spawn_background
 from .Bases import BaseModule
 from .Bases.errors import (
     ModuleCallError,
@@ -941,12 +941,11 @@ class ModuleManager(ManagerBase):
             pass
         if instance is None or not hasattr(instance, "on_before_unload"):
             return
-        import asyncio
 
         # 钩子执行期间 owner 上下文为模块名
         try:
             with owner_scope(module_name):
-                await asyncio.wait_for(
+                await await_with_timeout(
                     call_with_depends(
                         instance.on_before_unload,
                         {"module_name": module_name, "reason": reason},
@@ -986,7 +985,6 @@ class ModuleManager(ManagerBase):
             return True
 
         try:
-            import asyncio
 
             unload_timeout = self._shutdown_timeout()
             instance = self._modules.get(module_name)
@@ -999,7 +997,7 @@ class ModuleManager(ManagerBase):
                 try:
                     # 优雅收尾超时保护：on_unload 超时后强制清理；执行期间 owner 上下文为模块名
                     with owner_scope(module_name):
-                        await asyncio.wait_for(
+                        await await_with_timeout(
                             call_with_depends(
                                 instance.on_unload,
                                 {"module_name": module_name, "reason": reason},
@@ -1231,7 +1229,7 @@ class ModuleManager(ManagerBase):
         if instance is not None and hasattr(instance, "on_unload"):
             try:
                 with owner_scope(module_name):
-                    await asyncio.wait_for(
+                    await await_with_timeout(
                         call_with_depends(
                             instance.on_unload,
                             {"module_name": module_name, "reason": "load-failed"},
@@ -1871,12 +1869,11 @@ class ModuleManager(ManagerBase):
 
                 async def _unload_then_cancel_tasks() -> None:
                     """异步 on_unload：完成后兜底取消（与 unload 时序一致）"""
-                    import asyncio
 
                     unload_timeout = self._shutdown_timeout()
                     try:
                         with owner_scope(module_name):
-                            await asyncio.wait_for(
+                            await await_with_timeout(
                                 call_with_depends(
                                     instance.on_unload,
                                     {"module_name": module_name, "reason": "disable"},
@@ -3106,7 +3103,7 @@ class ModuleManager(ManagerBase):
             result = func(*args, **kwargs)
             if inspect.iscoroutine(result):
                 try:
-                    return await asyncio.wait_for(result, timeout=rpc_timeout)
+                    return await await_with_timeout(result, timeout=rpc_timeout)
                 except TimeoutError:
                     raise ModuleCallTimeoutError(
                         module_name,

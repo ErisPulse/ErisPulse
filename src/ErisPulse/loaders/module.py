@@ -35,6 +35,7 @@ from ..Core.lifecycle import lifecycle
 from ..Core.logger import logger
 from ..finders import ModuleFinder
 from ..runtime.context import owner_scope
+from ..runtime.tasks import await_with_timeout
 from ._reload_utils import (
     check_reload_identity,
     clear_source_caches,
@@ -882,7 +883,7 @@ class ModuleLoader(BaseLoader):
                 timeout = None
             try:
                 with owner_scope(module_name):
-                    await asyncio.wait_for(
+                    await await_with_timeout(
                         call_with_depends(
                             on_load,
                             {"module_name": module_name, "reason": "rollback"},

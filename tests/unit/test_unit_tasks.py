@@ -12,6 +12,7 @@ import pytest
 
 from ErisPulse.runtime.context import owner_scope
 from ErisPulse.runtime.tasks import (
+    await_with_timeout,
     cancel_all_background_tasks,
     cancel_owner_tasks,
     get_owner_tasks,
@@ -355,3 +356,73 @@ class TestPendingQueueIsolation:
         await asyncio.sleep(0)
         with tasks._PENDING_LOCK:
             assert [entry for entry in tasks._PENDING_TASKS if entry[1] is None] == []
+
+
+class TestAwaitWithTimeout:
+    """await_with_timeout：到点即返回，不随吞取消的内部协程阻塞"""
+
+    async def test_returns_result_before_timeout(self):
+        """限时内完成：原样返回结果"""
+
+        async def quick():
+            return 42
+
+        assert await await_with_timeout(quick(), timeout=1.0) == 42
+
+    async def test_propagates_inner_exception(self):
+        """内部异常原样传播"""
+
+        async def boom():
+            raise ValueError("inner")
+
+        with pytest.raises(ValueError, match="inner"):
+            await await_with_timeout(boom(), timeout=1.0)
+
+    async def test_timeout_none_waits_for_completion(self):
+        """timeout=None 等价不限时"""
+
+        async def quick():
+            await asyncio.sleep(0)
+            return "ok"
+
+        assert await await_with_timeout(quick(), timeout=None) == "ok"
+
+    async def test_swallowed_cancellation_raises_timeout_immediately(self):
+        """吞掉取消的内部协程不得阻塞超时返回（asyncio.wait_for 会无限等）"""
+        release = asyncio.Event()
+
+        async def stubborn():
+            try:
+                await asyncio.sleep(100)
+            except asyncio.CancelledError:
+                await release.wait()
+                return "late"
+
+        started = time.monotonic()
+        with pytest.raises(TimeoutError):
+            await await_with_timeout(stubborn(), timeout=0.05)
+        assert time.monotonic() - started < 0.5
+        release.set()
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+
+    async def test_outer_cancel_propagates_and_cancels_inner(self):
+        """调用方被取消：内部任务同步取消，CancelledError 原样传播"""
+        cancelled = asyncio.Event()
+
+        async def slow():
+            try:
+                await asyncio.sleep(100)
+            finally:
+                cancelled.set()
+
+        async def caller():
+            await await_with_timeout(slow(), timeout=10.0)
+
+        task = asyncio.create_task(caller())
+        await asyncio.sleep(0)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        await asyncio.sleep(0)
+        assert cancelled.is_set()

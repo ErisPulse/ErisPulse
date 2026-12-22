@@ -21,12 +21,12 @@ Loop-bound 对象）永远不会经过任务工厂。本模块提供**合作式�
 
 from __future__ import annotations
 
-import asyncio
 import inspect
 from typing import Any
 
 from ..Core.constants import TRACKED_RELEASE_TIMEOUT_SECS
 from .context import current_caller, current_owner
+from .tasks import await_with_timeout
 
 # 按 owner 索引的合作式登记表：
 #   key   = owner（模块名/适配器平台名）
@@ -143,7 +143,7 @@ async def release_owner_tracked(owner: str) -> int:
         try:
             result = resource.release()
             if inspect.isawaitable(result):
-                await asyncio.wait_for(
+                await await_with_timeout(
                     result, timeout=TRACKED_RELEASE_TIMEOUT_SECS
                 )
             released += 1

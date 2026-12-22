@@ -34,6 +34,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..runtime.context import current_caller, current_owner
+from ..runtime.tasks import await_with_timeout
 from .Bases.errors import ConnectionNotFoundError
 from .constants import (
     CONNECTION_ID_HEX_CHARS,
@@ -468,9 +469,9 @@ class ConnectionManager:
             async with semaphore:
                 try:
                     if conn.kind == "sse":
-                        await asyncio.wait_for(conn.send(data), timeout=timeout)
+                        await await_with_timeout(conn.send(data), timeout=timeout)
                     else:
-                        await asyncio.wait_for(conn.send_json(data), timeout=timeout)
+                        await await_with_timeout(conn.send_json(data), timeout=timeout)
                     result.sent.append(conn.id)
                 except Exception as exc:  # 单条失败需明细而非中断广播；
                     # CancelledError（BaseException）不捕获，保持取消传播
@@ -515,7 +516,7 @@ class ConnectionManager:
         closed = 0
         for conn in conns:
             try:
-                await asyncio.wait_for(
+                await await_with_timeout(
                     conn.close(force=True),
                     timeout=DEFAULT_CONNECTION_CLOSE_TIMEOUT_SECS,
                 )

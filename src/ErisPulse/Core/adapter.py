@@ -25,7 +25,7 @@ from ..runtime.context import (
 from ..runtime.frame_config import get_event_config_value
 from ..runtime.metrics import metrics
 from ..runtime.resource_track import release_owner_tracked
-from ..runtime.tasks import spawn_background
+from ..runtime.tasks import await_with_timeout, spawn_background
 from .Bases.adapter import BaseAdapter
 from .Bases.manager import ManagerBase
 from .config import config, quote_config_path
@@ -877,7 +877,7 @@ class AdapterManager(ManagerBase):
                             )
 
                     try:
-                        await asyncio.wait_for(
+                        await await_with_timeout(
                             adapter_instance.shutdown(),
                             timeout=self._shutdown_timeout(),
                         )
@@ -1004,7 +1004,7 @@ class AdapterManager(ManagerBase):
 
         # 调用适配器自身 shutdown（未启动/半途失败的重试场景也需清理部分状态）
         try:
-            await asyncio.wait_for(
+            await await_with_timeout(
                 adapter_instance.shutdown(),
                 timeout=self._shutdown_timeout(),
             )

@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from ...runtime.metrics import metrics
+from ...runtime.tasks import await_with_timeout
 from ..constants import (
     DEFAULT_KV_TABLE_NAME,
     EVENT_STORAGE_READY,
@@ -1933,7 +1934,7 @@ class SQLStorageBase(BaseStorage):
                     close_future = asyncio.run_coroutine_threadsafe(
                         self._destroy_loop_resource(resource), other_loop
                     )
-                    await asyncio.wait_for(
+                    await await_with_timeout(
                         asyncio.wrap_future(close_future),
                         timeout=STORAGE_CLOSE_OTHER_LOOP_TIMEOUT_SECS,
                     )

@@ -80,6 +80,7 @@ from .plugin_reload import PluginReloadWatcher
 from .package_reload import PackageReloadWatcher
 from .kernel import Kernel
 from .tasks import (
+    await_with_timeout,
     cancel_all_background_tasks,
     cancel_owner_tasks,
     get_owner_tasks,
@@ -106,6 +107,7 @@ __all__ = [
     "best_match",
     "bind_owner",
     "best_match_with_prefix",
+    "await_with_timeout",
     "cancel_all_background_tasks",
     "cancel_owner_tasks",
     "dataclass_to_defaults_dict",
