@@ -1217,6 +1217,34 @@ class TestStorageObservability:
         assert len(released) == 1
 
     @pytest.mark.asyncio
+    async def test_txn_commit_timeout_releases_conn(self, storage_manager, monkeypatch):
+        """提交挂起超过兜底阈值时释放连接并抛 StorageOperationError"""
+        import asyncio
+
+        async def hanging_commit(conn, handle):
+            await asyncio.sleep(999)
+
+        released: list = []
+
+        async def tracking_release(conn):
+            released.append(conn)
+
+        monkeypatch.setattr(
+            "ErisPulse.runtime.frame_config.get_framework_value",
+            lambda key, default=None: 0.05 if key == "txn_commit_timeout" else default,
+        )
+        monkeypatch.setattr(storage_manager, "_commit_txn", hanging_commit)
+        monkeypatch.setattr(storage_manager, "_release_txn_conn", tracking_release)
+
+        from ErisPulse.Core import StorageOperationError as _SOE
+
+        with pytest.raises(_SOE, match="事务提交超时"):
+            async with storage_manager.atransaction():
+                pass
+
+        assert len(released) == 1
+
+    @pytest.mark.asyncio
     async def test_slow_txn_warns_with_open_site(self, storage_manager, caplog, monkeypatch):
         """持锁超过阈值的事务提交后告警，并附事务开启调用点"""
         # 阈值已配置化：monkeypatch 配置读取器（确定性，不依赖全局配置实例状态）

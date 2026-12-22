@@ -1670,8 +1670,8 @@ DEFAULT_PROACTIVE_GC_GEN0_MIN: Final[int] = 500
 DEFAULT_HANDLER_DRAIN_TIMEOUT_SECS: Final[float] = 5.0
 
 # 按 owner 取消后台任务时等待任务回收的超时（秒）。
-# 运行时行为。模块卸载 / 适配器关闭时兜底取消名下后台任务后，
-# 等待其进入 cancelled 状态的最大耐心时间；超时不再阻塞（任务已取消，最终自行结束）。
+# 运行时行为。模块卸载 / 适配器关闭时兜底取消名下后台任务后等待其退出的时间上限；
+# 超时即返回不再阻塞（吞掉取消的任务会残留到自行结束或进程退出）。
 # 修改影响: 设大确保任务彻底回收，设小加速卸载流程。
 DEFAULT_OWNER_CANCEL_TIMEOUT_SECS: Final[float] = 5.0
 

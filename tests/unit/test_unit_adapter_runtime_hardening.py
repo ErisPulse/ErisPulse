@@ -10,6 +10,7 @@
 
 import asyncio
 import importlib
+import time
 from unittest.mock import Mock, patch
 
 import pytest
@@ -197,3 +198,174 @@ class TestUnregisterHttpRouteState:
         assert full_path not in manager._route_middlewares
         assert key not in manager._rate_limit_store
         assert key not in manager._rate_limit_windows
+
+
+class TestRuntimeFailureBranches:
+    """适配器运行期的失败分支：EventMixin 注册异常、关闭 / 排水超时、登记资源释放失败、调度失败"""
+
+    def test_event_mixin_registration_failure_is_contained(self):
+        class _MixinBoom(_Stub):
+            def _ensure_event_mixin_registered(self):
+                raise RuntimeError("mixin boom")
+
+        manager = _new_manager()
+        manager.register("mixinplat", _MixinBoom)
+
+        assert "mixinplat" in manager._adapters
+
+    @pytest.mark.asyncio
+    async def test_stop_adapter_shutdown_timeout_still_cleans_up(self, monkeypatch):
+        class _Stuck(_Stub):
+            async def shutdown(self):
+                await asyncio.Event().wait()
+
+        manager = _new_manager()
+        manager.register("stuckstop", _Stuck)
+        instance = manager._adapters["stuckstop"]
+        manager._started_instances.add(instance)
+        monkeypatch.setattr(manager, "_shutdown_timeout", lambda: 0.05)
+
+        started = time.monotonic()
+        await manager._stop_adapter("stuckstop")
+
+        assert time.monotonic() - started < 3
+        assert instance not in manager._started_instances
+
+    @pytest.mark.asyncio
+    async def test_drain_timeout_with_uncancellable_task(self):
+        manager = _new_manager()
+        release = asyncio.Event()
+        cancellations = []
+
+        async def stubborn():
+            # 吞掉每一次取消并继续等待：排水超时后仍存活，直到 release 置位
+            while not release.is_set():
+                try:
+                    await release.wait()
+                except asyncio.CancelledError:
+                    cancellations.append(True)
+            return "survived"
+
+        task = asyncio.get_running_loop().create_task(stubborn())
+        await asyncio.sleep(0)  # 让 Task 先进入等待点，取消才会落在 await 上而非启动前
+        manager._pending_handler_tasks.add(task)
+        try:
+            started = time.monotonic()
+            await manager._drain_pending_handler_tasks(timeout=0.2)
+            elapsed = time.monotonic() - started
+
+            # 排水到点即返回，不被吞掉取消的 Task 拖住
+            assert 0.1 <= elapsed < 3
+            assert cancellations == [True]
+            assert not task.done()
+            assert manager._pending_handler_tasks == set()
+        finally:
+            release.set()
+            assert await asyncio.wait_for(task, timeout=3) == "survived"
+
+    @pytest.mark.asyncio
+    async def test_drain_retrieves_failed_task_exception(self, caplog):
+        """排水取回已结束任务的异常：失败处理器不在 GC 时再报 never retrieved"""
+        import gc
+        import logging
+
+        async def failing():
+            raise RuntimeError("handler boom")
+
+        manager = _new_manager()
+        task = asyncio.get_running_loop().create_task(failing())
+        await asyncio.sleep(0)  # 让任务以异常结束
+        manager._pending_handler_tasks.add(task)
+
+        await manager._drain_pending_handler_tasks(timeout=1)
+
+        assert task.done() and not task.cancelled()
+        with caplog.at_level(logging.ERROR, logger="asyncio"):
+            del task
+            gc.collect()
+        assert not [record for record in caplog.records if "never retrieved" in record.getMessage()]
+
+    @pytest.mark.asyncio
+    async def test_tracked_release_failure_is_contained(self, monkeypatch):
+        async def boom(platform):
+            raise RuntimeError("release boom")
+
+        monkeypatch.setattr(adapter_module, "release_owner_tracked", boom)
+        manager = _new_manager()
+
+        await manager._cleanup_adapter_resources("ghostplat")
+
+    @pytest.mark.asyncio
+    async def test_start_platform_guards(self):
+        manager = _new_manager()
+        assert await manager._start_platform("missing") is False
+
+        manager.register("rtp", _Stub)
+        instance = manager._adapters["rtp"]
+        manager._started_instances.add(instance)
+
+        assert await manager._start_platform("rtp") is True
+        assert instance.started == 0
+
+    @pytest.mark.asyncio
+    async def test_start_platform_failure_rolls_back(self):
+        class _Boom(_Stub):
+            async def start(self):
+                raise RuntimeError("start boom")
+
+        manager = _new_manager()
+        manager.register("boomstart", _Boom)
+        instance = manager._adapters["boomstart"]
+
+        assert await manager._start_platform("boomstart") is False
+        assert instance not in manager._started_instances
+        assert instance.stopped == 1
+
+    @pytest.mark.asyncio
+    async def test_restart_stops_then_starts(self):
+        manager = _new_manager()
+        manager.register("rtrestart", _Stub)
+        instance = manager._adapters["rtrestart"]
+        manager._started_instances.add(instance)
+
+        with patch.object(adapter_module, "config", Mock()):
+            assert await manager.restart("rtrestart") is True
+
+        assert instance.stopped == 1
+        assert instance.started == 1
+        assert instance in manager._started_instances
+
+    @pytest.mark.asyncio
+    async def test_runtime_change_schedule_failure_closes_coroutine(self, monkeypatch):
+        async def change():
+            return None
+
+        def no_schedule(coro):
+            raise RuntimeError("no loop")
+
+        monkeypatch.setattr(adapter_module, "spawn_background", no_schedule)
+        manager = _new_manager()
+        coro = change()
+
+        manager._schedule_runtime_change(coro, platform="p", action="start")
+
+        assert coro.cr_frame is None
+
+    @pytest.mark.asyncio
+    async def test_middleware_cancellation_propagates(self):
+        async def cancelling(data):
+            raise asyncio.CancelledError()
+
+        manager = _new_manager()
+        manager._onebot_middlewares.append(cancelling)
+        try:
+            with pytest.raises(asyncio.CancelledError):
+                await manager.emit(_message_event())
+        finally:
+            manager._onebot_middlewares.remove(cancelling)
+
+    def test_ignored_self_message_requires_self_mapping(self):
+        manager = _new_manager()
+
+        assert manager._is_ignored_self_message({"self": "bot", "user_id": "bot"}) is False
+        assert manager._is_ignored_self_message("not-a-dict") is False

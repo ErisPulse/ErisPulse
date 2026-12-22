@@ -10,6 +10,7 @@ import tempfile
 import time
 import tomllib as _toml
 from dataclasses import dataclass
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -2706,3 +2707,37 @@ class TestQuotedConfigKeys:
 
         diffs = _iter_leaf_diff({}, {key: 1})
         assert ConfigManager._split_key(diffs[0][0]) == [key]
+
+
+class TestAsyncApi:
+    """异步桥接入口与同步入口行为一致"""
+
+    @pytest.fixture
+    def manager(self, tmp_path):
+        manager = ConfigManager(config_file=str(tmp_path / "config.toml"))
+        yield manager
+        manager._watcher_stop.set()
+        fd = getattr(manager, "_instance_lock_fd", None)
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            manager._instance_lock_fd = None
+
+    async def test_async_roundtrip_matches_sync_api(self, manager):
+        assert await manager.agetConfig("a.b", "missing") == "missing"
+        assert await manager.asetConfig("a.b", 1) is True
+        assert await manager.agetConfig("a.b") == 1
+        assert (await manager.agetAllConfig())["a"]["b"] == 1
+
+        await manager.aforce_save()
+        assert _toml.loads(Path(manager.CONFIG_FILE).read_text(encoding="utf-8"))["a"]["b"] == 1
+
+        assert await manager.adelConfig("a.b") is True
+        await manager.aforce_save()
+        assert "b" not in _toml.loads(Path(manager.CONFIG_FILE).read_text(encoding="utf-8")).get("a", {})
+
+        await manager.asetConfig("a.c", 2)
+        await manager.areload()
+        assert manager.getConfig("a.c", "discarded") == "discarded"

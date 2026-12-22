@@ -6,12 +6,17 @@ HTTP 客户端单元测试
 使用 aiohttp.test_utils.AioHTTPTestCase / aiohttp.ClientSession mock 避免真实网络。
 """
 
+import asyncio
 import importlib
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from ErisPulse.Core.Bases.errors import ClientError
+from ErisPulse.Core.Bases.errors import (
+    ClientConnectionError,
+    ClientError,
+    ClientTimeoutError,
+)
 from ErisPulse.Core.client import HttpClient, HttpResponse
 
 # importlib.import_module 返回真实子模块（Core.client 包属性被 Client() 单例遮蔽）
@@ -950,3 +955,131 @@ class TestClientStream:
             async for chunk in resp.iter_bytes():
                 chunks.append(chunk)
         assert chunks == [b"ab", b"cd"]
+
+    @staticmethod
+    def _fake_session(chunks, captured, *, status=200, content_type="application/octet-stream"):
+        """假 aiohttp 会话：request() 记录入参并返回按块产出 chunks 的响应上下文"""
+
+        class _Content:
+            async def iter_any(self):
+                for chunk in chunks:
+                    yield chunk
+
+        class _Response:
+            reason = "OK"
+            headers = {"Content-Type": content_type}
+            content = _Content()
+
+        _Response.status = status
+
+        class _Context:
+            exited = False
+
+            async def __aenter__(self):
+                return _Response()
+
+            async def __aexit__(self, *args):
+                _Context.exited = True
+                return False
+
+        class _Session:
+            def request(self, method, url, **kwargs):
+                captured.update({"method": method, "url": url, **kwargs})
+                return _Context()
+
+        return _Session(), _Context
+
+    @pytest.mark.asyncio
+    async def test_stream_reads_chunks_from_transport_and_closes(self, monkeypatch):
+        c = HttpClient()
+        captured = {}
+        session, context = self._fake_session([b"ab", b"cd"], captured)
+
+        async def _session():
+            return session
+
+        monkeypatch.setattr(c, "_get_http_session", _session)
+        chunks = []
+        async with c.stream(
+            "GET",
+            "http://example.com/file",
+            params={"q": "v"},
+            headers={"X-A": "1"},
+            timeout=5.0,
+        ) as resp:
+            assert resp.status == 200
+            async for chunk in resp.iter_bytes():
+                chunks.append(chunk)
+
+        assert chunks == [b"ab", b"cd"]
+        assert context.exited is True
+        assert captured["method"] == "GET"
+        assert captured["url"] == "http://example.com/file"
+        assert captured["params"] == {"q": "v"}
+        assert captured["headers"] == {"X-A": "1"}
+        assert captured["timeout"].total == 5.0
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "raised, expected",
+        [
+            (OSError("connection refused"), ClientConnectionError),
+            (TimeoutError("read timed out"), ClientTimeoutError),
+        ],
+    )
+    async def test_stream_maps_transport_errors_with_request_identity(self, monkeypatch, raised, expected):
+        c = HttpClient()
+
+        class _Context:
+            async def __aenter__(self):
+                raise raised
+
+            async def __aexit__(self, *args):
+                return False
+
+        monkeypatch.setattr(c, "_open_stream", lambda *args, **kwargs: _Context())
+
+        with pytest.raises(expected) as info:
+            async with c.stream("POST", "http://example.com/stream"):
+                pass
+
+        assert info.value.url == "http://example.com/stream"
+        assert info.value.method == "POST"
+
+    @pytest.mark.asyncio
+    async def test_stream_reraises_own_client_error_unchanged(self, monkeypatch):
+        c = HttpClient()
+        own = ClientError("already translated")
+
+        class _Context:
+            async def __aenter__(self):
+                raise own
+
+            async def __aexit__(self, *args):
+                return False
+
+        monkeypatch.setattr(c, "_open_stream", lambda *args, **kwargs: _Context())
+
+        with pytest.raises(ClientError) as info:
+            async with c.stream("GET", "http://example.com/stream"):
+                pass
+
+        assert info.value is own
+        assert info.value.url is None and info.value.method is None
+
+    @pytest.mark.asyncio
+    async def test_stream_propagates_cancellation(self, monkeypatch):
+        c = HttpClient()
+
+        class _Context:
+            async def __aenter__(self):
+                raise asyncio.CancelledError()
+
+            async def __aexit__(self, *args):
+                return False
+
+        monkeypatch.setattr(c, "_open_stream", lambda *args, **kwargs: _Context())
+
+        with pytest.raises(asyncio.CancelledError):
+            async with c.stream("GET", "http://example.com/stream"):
+                pass

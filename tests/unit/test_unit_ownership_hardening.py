@@ -30,6 +30,7 @@ router_module = importlib.import_module("ErisPulse.Core.router")
 lifecycle_module = importlib.import_module("ErisPulse.Core.lifecycle")
 command_module = importlib.import_module("ErisPulse.Core.Event.command")
 conversation_module = importlib.import_module("ErisPulse.Core.Event.conversation")
+shadow_module = importlib.import_module("ErisPulse.Core.shadow")
 interaction_module = importlib.import_module("ErisPulse.Core.Event.interaction")
 
 
@@ -245,6 +246,14 @@ class TestRouterEndpointOwner:
         assert bound_sync() == 2
         assert seen == [("async", "HardBind"), ("sync", "HardBind")]
 
+    def test_bind_endpoint_without_owner_returns_endpoint(self):
+        manager = router_module.RouterManager()
+
+        def endpoint():
+            return "raw"
+
+        assert manager._bind_endpoint_owner(endpoint, "") is endpoint
+
 
 # ==================== 生命周期钩子归属 ====================
 
@@ -282,6 +291,27 @@ class TestLifecycleHookOwner:
             lifecycle_module.lifecycle.unregister_by_owner("HardHookOwner")
 
         assert seen == ["HardHookOwner"]
+
+    @pytest.mark.asyncio
+    async def test_async_hook_via_emit_sync_is_scheduled_with_owner(self):
+        """同步入口触发异步钩子：调度到事件循环时带上注册 owner"""
+        seen = []
+
+        async def hook(data):
+            seen.append(current_owner.get())
+
+        with owner_scope("HardSyncAsyncOwner"):
+            lifecycle_module.lifecycle.register("hard.own.sync_async", hook)
+        try:
+            lifecycle_module.lifecycle.emit_sync("hard.own.sync_async", {})
+            for _ in range(50):
+                if seen:
+                    break
+                await asyncio.sleep(0.02)
+        finally:
+            lifecycle_module.lifecycle.unregister_by_owner("HardSyncAsyncOwner")
+
+        assert seen == ["HardSyncAsyncOwner"]
 
 
 # ==================== module.disable 对等 unload ====================
@@ -389,6 +419,36 @@ class TestShadowHardening:
         ) == "still-there"
         assert ownership.is_shadow(shadow_owner) is False
 
+    def test_unbind_tolerates_cleanup_failures(self, monkeypatch):
+        """影子命令目录与启用状态键清理失败：不阻断解绑，状态键失败留痕"""
+        from ErisPulse.Core.config import config as config_service
+        from ErisPulse.Core.ownership import ownership
+        from ErisPulse.Core.shadow import shadow_manager
+
+        shadow_owner = "hard_shadow_cleanup_fail"
+        ownership.register_shadow(shadow_owner)
+        shadow_manager.bind("hard_real", shadow_owner)
+        shadow_manager._status_keys_written.add(shadow_owner)
+
+        class _BrokenCatalog(dict):
+            def items(self):
+                raise RuntimeError("catalog down")
+
+        def failing_delete(key):
+            raise RuntimeError("config locked")
+
+        warnings = []
+        monkeypatch.setattr(command_module.command, "_shadow_catalog", _BrokenCatalog())
+        monkeypatch.setattr(config_service, "delConfig", failing_delete)
+        monkeypatch.setattr(shadow_module.logger, "warning", lambda msg, *a, **k: warnings.append(str(msg)))
+
+        real = shadow_manager.unbind(shadow_owner)
+
+        assert real == "hard_real"
+        assert shadow_owner not in shadow_manager._status_keys_written
+        assert len(warnings) == 1
+        assert ownership.is_shadow(shadow_owner) is False
+
 
 # ==================== 回调 / 提醒 / 对话恢复归属 ====================
 
@@ -420,6 +480,28 @@ class TestCallbackOwnerContext:
 
         assert seen == [("HardCfgMod", {"a": 2})]
 
+    def test_callback_log_failure_is_swallowed(self, monkeypatch):
+        """回调异常留痕时日志 / 翻译自身出错：不向外抛"""
+        import ErisPulse.Core.Bases.config_schema as schema_module
+        from ErisPulse.Core.Bases.config_schema import _notify_instance_config_update
+
+        class _Inst:
+            ConfigClass = None
+
+            def on_config_update(self, old, new):
+                raise RuntimeError("boom")
+
+        def broken_t(key, **kwargs):
+            raise RuntimeError("i18n down")
+
+        monkeypatch.setattr(schema_module.i18n, "t", broken_t)
+
+        _notify_instance_config_update(
+            _Inst(), None, {"a": 2},
+            i18n_key="core.module.config_update_failed",
+            log_params={"name": "HardLogFail"},
+        )
+
     def test_sync_on_config_update_runs_with_owner(self):
         from ErisPulse.Core.Bases.config_schema import _notify_instance_config_update
 
@@ -438,6 +520,96 @@ class TestCallbackOwnerContext:
             owner="HardCfgSync",
         )
         assert seen == ["HardCfgSync"]
+
+    @pytest.fixture
+    def logged_errors(self, monkeypatch):
+        """收集经 ErisPulse 日志器 error 级别输出的消息"""
+        from ErisPulse.Core.logger import logger as ep_logger
+
+        errors: list[str] = []
+        monkeypatch.setattr(ep_logger, "error", lambda msg, *a, **k: errors.append(str(msg)))
+        return errors
+
+    def test_sync_callback_exception_is_logged_not_raised(self, logged_errors):
+        from ErisPulse.Core.Bases.config_schema import _notify_instance_config_update
+
+        class _Inst:
+            ConfigClass = None
+
+            def on_config_update(self, old, new):
+                raise RuntimeError("sync boom")
+
+        _notify_instance_config_update(
+            _Inst(), {"a": 1}, {"a": 2},
+            i18n_key="core.module.config_update_failed",
+            log_params={"name": "HardCfgFail"},
+            owner="HardCfgFail",
+        )
+
+        assert len(logged_errors) == 1
+        assert "sync boom" in logged_errors[0]
+
+    @pytest.mark.asyncio
+    async def test_async_callback_exception_is_logged(self, logged_errors):
+        from ErisPulse.Core.Bases.config_schema import _notify_instance_config_update
+
+        class _Inst:
+            ConfigClass = None
+
+            async def on_config_update(self, old, new):
+                raise RuntimeError("async boom")
+
+        _notify_instance_config_update(
+            _Inst(), {"a": 1}, {"a": 2},
+            i18n_key="core.module.config_update_failed",
+            log_params={"name": "HardCfgAsyncFail"},
+            owner="HardCfgAsyncFail",
+        )
+        for _ in range(50):
+            if logged_errors:
+                break
+            await asyncio.sleep(0.02)
+
+        assert len(logged_errors) == 1
+        assert "async boom" in logged_errors[0]
+
+    def test_async_callback_without_loop_is_closed_and_logged(self, logged_errors, monkeypatch):
+        """无可用事件循环：回调协程就地关闭（不留 never awaited），失败留痕"""
+        import ErisPulse.runtime.tasks as tasks_module
+        from ErisPulse.Core.Bases.config_schema import _notify_instance_config_update
+
+        class _Inst:
+            ConfigClass = None
+            returned = None
+
+            def on_config_update(self, old, new):
+                self.returned = self._work()
+                return self.returned
+
+            async def _work(self):
+                return None
+
+        scheduled = []
+
+        def no_loop(coro):
+            scheduled.append(coro)
+            raise RuntimeError("no running event loop")
+
+        monkeypatch.setattr(tasks_module, "spawn_background", no_loop)
+        inst = _Inst()
+
+        _notify_instance_config_update(
+            inst, None, {"a": 2},
+            i18n_key="core.module.config_update_failed",
+            log_params={"name": "HardCfgNoLoop"},
+            owner="HardCfgNoLoop",
+        )
+
+        assert inst.returned is not None
+        assert inst.returned.cr_frame is None
+        # 调度失败的包装协程同样被关闭，不留 never awaited
+        assert [coro.cr_frame for coro in scheduled] == [None]
+        assert logged_errors and "no running event loop" in logged_errors[-1]
 
     @pytest.mark.asyncio
     async def test_reminder_task_registered_under_owner(self):

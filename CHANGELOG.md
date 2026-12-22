@@ -118,6 +118,7 @@
   - `适配器` / `热重载` 修复 ws-server / account 模板；`WebhookAdapter` 支持原始 body 校验、GET/HEAD challenge、自定义响应与批量事件；`enable/disable` 实际启停并 await 异步配置回调；同 class 多平台实例隔离、硬依赖缺失不重试；补齐 teardown、单平台 reload drain、回滚、依赖方通知与路由中间件 / 限流窗口清理
   - `存储` / `路由` 补齐 `storage.ops` 指标、KVQueryBuilder 异步路径与索引方言；env 覆盖恢复至热路径；`/health` storage 检查对齐冷却状态；路由中间件短路示例与实现对齐
   - `文件` 单文件上限在读取前与流式分块中校验；`frag_finish` 存储失败保留会话可重试；校正 API 动作、事件转换、标准化指南与收件箱文档
+  - `运行时` 适配器关闭排水与按归属取消后台任务改为到点即返回：吞掉取消的处理器 / 后台任务不再无限拖住关闭、卸载与重载链路
 
 ### 移除
 

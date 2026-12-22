@@ -1156,15 +1156,17 @@ def _notify_instance_config_update(
         except Exception as e:
             _log_error(e)
 
+    wrapped = _run_async_callback()
     try:
         from ...runtime.tasks import spawn_background
 
-        spawn_background(_run_async_callback())
+        spawn_background(wrapped)
     except RuntimeError as e:
-        # 无可用事件循环时关闭未执行的协程对象
-        close = getattr(result, "close", None)
-        if callable(close):
-            close()
+        # 无可用事件循环时关闭未执行的协程对象（包装协程与回调协程各一份）
+        for unstarted in (wrapped, result):
+            close = getattr(unstarted, "close", None)
+            if callable(close):
+                close()
         _log_error(e)
 
 

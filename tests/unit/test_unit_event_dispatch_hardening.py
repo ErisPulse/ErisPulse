@@ -210,6 +210,31 @@ class TestSamePriorityMerge:
         assert event.is_stopped()
         assert low_priority_seen == []
 
+    @pytest.mark.asyncio
+    async def test_raw_payload_is_deep_copied_per_handler(self):
+        """同优先级副本各自深拷贝 *_raw 载荷：只读处理器看不到并行处理器的改写"""
+        seen = []
+
+        async def writer(event):
+            event["onebot_raw"]["touched_by"] = "writer"
+
+        async def reader(event):
+            await asyncio.sleep(0.02)
+            seen.append(event["onebot_raw"].get("touched_by"))
+
+        holder = BaseEventHandler("message")
+        holder.register(writer)
+        holder.register(reader)
+        event = Event(_message_event(onebot_raw={"keep": True}))
+        try:
+            await holder._process_event(event)
+        finally:
+            holder.unregister(writer)
+            holder.unregister(reader)
+
+        assert seen == [None]
+        assert event["onebot_raw"] == {"keep": True, "touched_by": "writer"}
+
 
 # ==================== 中间件 / 直连处理器 ====================
 
@@ -285,6 +310,31 @@ class TestMiddlewareAndDirectHandlers:
         await asyncio.sleep(0.1)
 
         assert seen == [None]
+
+    @pytest.mark.asyncio
+    async def test_direct_handler_outside_owner_scope_is_skipped(self, monkeypatch):
+        """带 owner 的直连处理器：事件不在该 owner 作用域内时跳过分发"""
+        manager = _new_manager()
+        received = []
+
+        with owner_scope("ScopedMod"):
+
+            @manager.on("message")
+            async def handler(data):
+                received.append(data.get("id"))
+
+        assert manager._onebot_handlers["message"][-1]["owner"] == "ScopedMod"
+
+        scope_module = importlib.import_module("ErisPulse.Core.scope")
+        monkeypatch.setattr(scope_module.scope, "is_allowed", lambda *args, **kwargs: False)
+        await manager.emit(_message_event(id="scoped-1"))
+        await asyncio.sleep(0.05)
+        assert received == []
+
+        monkeypatch.setattr(scope_module.scope, "is_allowed", lambda *args, **kwargs: True)
+        await manager.emit(_message_event(id="scoped-2"))
+        await asyncio.sleep(0.05)
+        assert received == ["scoped-2"]
 
 
 # ==================== 事件幂等去重 ====================
@@ -435,3 +485,67 @@ class TestCommandPriorityAndTaskOwner:
                 await waiter
             adapter._onebot_handlers.get("notice", []).clear()
             interaction.clear()
+
+
+# ==================== 慢处理器日志 ====================
+
+
+class TestSlowHandlerLogging:
+    """阈值读取失败回落模块常量；调用过 wait_reply 的慢处理器走白名单告警"""
+
+    @staticmethod
+    async def _dispatch(handler):
+        holder = BaseEventHandler("notice")
+        holder.register(handler)
+        event = Event({"id": "n-slow", "type": "notice", "detail_type": "friend_increase",
+                       "platform": "test", "self": {"user_id": "bot_x"}, "user_id": "u1"})
+        try:
+            await holder._process_event(event)
+        finally:
+            holder.unregister(handler)
+
+    @pytest.mark.asyncio
+    async def test_threshold_falls_back_when_config_unreadable(self, monkeypatch):
+        real = base_module.get_framework_value
+
+        def unreachable(key, default=None):
+            if key == "handler_slow_threshold":
+                raise RuntimeError("config down")
+            return real(key, default)
+
+        monkeypatch.setattr(base_module, "get_framework_value", unreachable)
+        seen = []
+
+        async def handler(event):
+            seen.append(event["id"])
+
+        await self._dispatch(handler)
+
+        assert seen == ["n-slow"]
+
+    @pytest.mark.asyncio
+    async def test_wait_reply_slow_handler_warns_with_wait_key(self, monkeypatch):
+        real = base_module.get_framework_value
+        monkeypatch.setattr(
+            base_module,
+            "get_framework_value",
+            lambda key, default=None: 0.0 if key == "handler_slow_threshold" else real(key, default),
+        )
+        keys = []
+        real_t = base_module.i18n.t
+
+        def spy_t(key, **kwargs):
+            keys.append(key)
+            return real_t(key, **kwargs)
+
+        monkeypatch.setattr(base_module.i18n, "t", spy_t)
+        monkeypatch.setattr(base_module.logger, "warning", lambda msg, *args, **kwargs: None)
+
+        async def handler(event):
+            base_module.handler_waits.get().append({"wait_key": "menu", "duration": 0.0})
+            await asyncio.sleep(0.01)
+
+        await self._dispatch(handler)
+
+        assert "core.event.slow_handler_wait" in keys
+        assert "core.event.slow_handler" not in keys

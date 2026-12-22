@@ -16,6 +16,7 @@ import sys
 from collections.abc import AsyncGenerator, Generator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 # 测试隔离：默认开启的文件日志（log_dir="logs"）不在测试进程落盘——
 # 必须先于 ErisPulse logger 单例构造重置默认值
@@ -381,6 +382,61 @@ def _isolate_scope_state() -> Generator[None, None, None]:
         _scope._invalidate_cache()
     except Exception:
         pass
+
+
+@pytest.fixture(scope="function", autouse=True)
+def _isolate_background_tasks() -> Generator[None, None, None]:
+    """
+    隔离后台任务登记表，避免用例间互相污染
+
+    同步上下文（无事件循环）触发的后台发射（如 ``lifecycle.fire``）把协程放入
+    进程级待发队列；归属任务表与定时器表同样是进程级单例。用例的事件循环关闭后，
+    这些条目既不会完成也不会被移除，后续用例按归属者统计 / 取消任务时会把它们
+    计入（精确计数类断言随同 worker 的用例顺序漂移）。
+
+    此 fixture 在每个用例前后快照登记表，用例结束后移除期间新增的条目（待发
+    协程就地关闭），用例开始前已存在的条目保持不变。
+
+    {!--< internal-use >!--}
+    """
+    from ErisPulse.runtime import tasks as _tasks
+
+    with _tasks._PENDING_LOCK:
+        pending_before = list(_tasks._PENDING_TASKS)
+    with _tasks._OWNER_TABLES_LOCK:
+        tasks_before = {owner: set(entries) for owner, entries in _tasks._owner_tasks.items()}
+        timers_before = {owner: set(handles) for owner, handles in _tasks._owner_timers.items()}
+    background_before = set(_tasks._background_tasks)
+
+    yield
+
+    leaked_pending: list[tuple[Any, str | None]] = []
+    with _tasks._PENDING_LOCK:
+        remaining = list(_tasks._PENDING_TASKS)
+        leaked_pending = [entry for entry in remaining if entry not in pending_before]
+        _tasks._PENDING_TASKS.clear()
+        _tasks._PENDING_TASKS.extend(entry for entry in remaining if entry in pending_before)
+    for awaitable, _owner in leaked_pending:
+        _tasks._close_awaitable(awaitable)
+
+    leaked_timers: list[Any] = []
+    with _tasks._OWNER_TABLES_LOCK:
+        for owner, entries in list(_tasks._owner_tasks.items()):
+            if not entries:
+                continue
+            stale = [entry for entry in entries if entry not in tasks_before.get(owner, ())]
+            if stale:
+                entries.difference_update(stale)
+        for owner, handles in list(_tasks._owner_timers.items()):
+            stale_timers = [handle for handle in handles if handle not in timers_before.get(owner, ())]
+            if stale_timers:
+                handles.difference_update(stale_timers)
+                leaked_timers.extend(stale_timers)
+    for handle in leaked_timers:
+        handle.cancel()
+    _tasks._background_tasks.difference_update(
+        entry for entry in list(_tasks._background_tasks) if entry not in background_before
+    )
 
 
 # ==================== 命令/事件系统共享清理 ====================

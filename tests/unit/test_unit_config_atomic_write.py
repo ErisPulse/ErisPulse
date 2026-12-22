@@ -314,3 +314,104 @@ class TestAtomicWrite:
                 self._stop(cfg)
         finally:
             os.chdir(old_cwd)
+
+
+class TestOsLockPlatformDispatch:
+    """两个平台的文件锁实现各自可验证：当前平台走真实互斥，另一平台以假模块驱动"""
+
+    def test_posix_branch_uses_flock(self, monkeypatch):
+        import types
+        from unittest.mock import Mock, call
+
+        fake = types.ModuleType("fcntl")
+        fake.LOCK_EX, fake.LOCK_NB, fake.LOCK_UN = 2, 4, 8
+        fake.flock = Mock()
+        monkeypatch.setitem(sys.modules, "fcntl", fake)
+
+        ConfigManager._os_lock_posix(123, unlock=False)
+        ConfigManager._os_lock_posix(123, unlock=True)
+
+        assert fake.flock.call_args_list == [call(123, 6), call(123, 8)]
+
+    def test_windows_branch_uses_byte_range_lock(self, monkeypatch):
+        import types
+        from unittest.mock import Mock, call
+
+        fake = types.ModuleType("msvcrt")
+        fake.LK_NBLCK, fake.LK_UNLCK = 1, 2
+        fake.locking = Mock()
+        monkeypatch.setitem(sys.modules, "msvcrt", fake)
+        fd = os.open(os.devnull, os.O_RDWR)
+        try:
+            ConfigManager._os_lock_nt(fd, unlock=False)
+            ConfigManager._os_lock_nt(fd, unlock=True)
+        finally:
+            os.close(fd)
+
+        assert fake.locking.call_args_list == [call(fd, 1, 1), call(fd, 2, 1)]
+
+    def test_dispatch_is_exclusive_until_unlocked(self, tmp_path):
+        lock_path = tmp_path / "dispatch.lock"
+        lock_path.write_bytes(b"0")
+        first = os.open(str(lock_path), os.O_RDWR)
+        second = os.open(str(lock_path), os.O_RDWR)
+        try:
+            ConfigManager._try_os_lock(first)
+            with pytest.raises(OSError):
+                ConfigManager._try_os_lock(second)
+            ConfigManager._os_unlock(first)
+            ConfigManager._try_os_lock(second)
+            ConfigManager._os_unlock(second)
+        finally:
+            os.close(first)
+            os.close(second)
+
+    def test_unlock_failure_is_silent(self):
+        """无效描述符解锁失败不抛出"""
+        ConfigManager._os_unlock(-1)
+
+
+class TestWriteLockRobustness:
+    """写锁不可得（文件系统只读 / 平台不支持）时无锁继续落盘"""
+
+    @pytest.fixture
+    def nested_project(self, tmp_path):
+        """真实布局的迷你项目：<root>/config/config.toml"""
+        cfg = ConfigManager(config_file=str(tmp_path / "config" / "config.toml"))
+        yield tmp_path, cfg
+        TestAtomicWrite._stop(cfg)
+
+    def test_lock_file_unopenable_writes_without_lock(self, nested_project, monkeypatch):
+        root, cfg = nested_project
+        real_open = os.open
+
+        def failing_open(path, *args, **kwargs):
+            if str(path).endswith(CONFIG_WRITE_LOCK_FILE_NAME):
+                raise OSError("read-only filesystem")
+            return real_open(path, *args, **kwargs)
+
+        monkeypatch.setattr(config_module.os, "open", failing_open)
+
+        cfg.setConfig("nolock.key", "value")
+        cfg._flush_config()
+
+        text = Path(cfg.CONFIG_FILE).read_text(encoding="utf-8")
+        assert _toml.loads(text)["nolock"]["key"] == "value"
+        assert cfg._write_lock_active is False
+
+    def test_unsupported_lock_backend_writes_without_lock(self, nested_project, monkeypatch):
+        def unsupported(fd):
+            raise ValueError("file lock not supported on this filesystem")
+
+        monkeypatch.setattr(ConfigManager, "_try_os_lock", staticmethod(unsupported))
+        root, cfg = nested_project
+
+        cfg.setConfig("nolock.key", "value")
+        cfg._flush_config()
+
+        text = Path(cfg.CONFIG_FILE).read_text(encoding="utf-8")
+        assert _toml.loads(text)["nolock"]["key"] == "value"
+
+    def test_release_ignores_close_errors(self, nested_project):
+        _root, cfg = nested_project
+        cfg._release_write_lock(-1)

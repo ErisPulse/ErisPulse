@@ -336,6 +336,45 @@ class TestAutoResume:
         assert await Conversation.try_auto_resume(_evt()) is False
 
     @pytest.mark.asyncio
+    async def test_async_factory_resumes(self, temp_sm):
+        evt = _evt()
+        await _conv_with_branch(evt).save()
+
+        @Conversation.register_resume_handler()
+        async def factory(e):
+            return _conv_with_branch(e)
+
+        target = _evt()
+        assert await Conversation.try_auto_resume(target) is True
+        assert target.get("_processed") is True
+
+    @pytest.mark.asyncio
+    async def test_factory_exception_is_skipped(self, temp_sm):
+        evt = _evt()
+        await _conv_with_branch(evt).save()
+
+        @Conversation.register_resume_handler()
+        def broken(e):
+            raise RuntimeError("factory boom")
+
+        assert await Conversation.try_auto_resume(_evt()) is False
+
+    @pytest.mark.asyncio
+    async def test_factory_exception_does_not_block_later_factories(self, temp_sm):
+        evt = _evt()
+        await _conv_with_branch(evt).save()
+
+        @Conversation.register_resume_handler()
+        def broken(e):
+            raise RuntimeError("factory boom")
+
+        @Conversation.register_resume_handler()
+        def factory(e):
+            return _conv_with_branch(e)
+
+        assert await Conversation.try_auto_resume(_evt()) is True
+
+    @pytest.mark.asyncio
     async def test_expired_checkpoint_not_resumed(self, temp_sm):
         evt = _evt(user_id="old")
         temp_sm.set(Conversation._checkpoint_key(_evt(user_id="old")), {

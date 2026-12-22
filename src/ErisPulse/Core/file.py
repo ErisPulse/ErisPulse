@@ -629,8 +629,6 @@ class FileManager:
                             error=e,
                         )
                     )
-        except asyncio.CancelledError:
-            return
         finally:
             if self._cleanup_task is asyncio.current_task():
                 self._cleanup_task = None

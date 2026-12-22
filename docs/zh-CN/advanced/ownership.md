@@ -282,6 +282,10 @@ await self.sdk.module.unload(child, reason="cascade")
 警告，但**不等待**其结束（跨循环等待不安全）。看到该警告应检查是否自建了
 事件循环。
 
+**取消等待有上限**：`cancel_owner_tasks` 对同循环任务发出取消后，最多等待
+超时时间即返回。任务吞掉 `CancelledError` 时不会被无限等待，该任务会残留到
+自行结束或进程退出——处理器与后台任务不应吞掉取消。
+
 ### 模块侧守则
 
 ```python

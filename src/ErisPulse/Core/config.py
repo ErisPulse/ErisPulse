@@ -469,6 +469,39 @@ class ConfigManager:
         return Path(self.CONFIG_FILE).parent.parent / RUNTIME_STATE_DIR_NAME
 
     @staticmethod
+    def _os_lock_nt(fd: int, *, unlock: bool) -> None:
+        """
+        {!--< internal-use >!--}
+        Windows 平台文件锁：文件位置归零后对首字节加 / 解除字节区间锁
+
+        :param fd: 已打开的文件描述符
+        :param unlock: True 解锁，False 加非阻塞排他锁
+        """
+        import msvcrt
+
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK if unlock else msvcrt.LK_NBLCK, 1)
+
+    @staticmethod
+    def _os_lock_posix(fd: int, *, unlock: bool) -> None:
+        """
+        {!--< internal-use >!--}
+        POSIX 平台文件锁：对整个文件加非阻塞排他建议锁 / 解锁
+
+        :param fd: 已打开的文件描述符
+        :param unlock: True 解锁，False 加非阻塞排他锁
+        """
+        import fcntl
+
+        fcntl.flock(fd, fcntl.LOCK_UN if unlock else fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    @classmethod
+    def _os_lock(cls, fd: int, *, unlock: bool) -> None:
+        """{!--< internal-use >!--} 按当前平台分派文件锁实现（Windows 用 msvcrt，其余用 fcntl）"""
+        lock = cls._os_lock_nt if os.name == "nt" else cls._os_lock_posix
+        lock(fd, unlock=unlock)
+
+    @staticmethod
     def _try_os_lock(fd: int) -> None:
         """
         {!--< internal-use >!--}
@@ -477,29 +510,13 @@ class ConfigManager:
         :param fd: 已打开的文件描述符
         :raises OSError: 锁被其他进程 / 句柄持有，或平台不支持文件锁
         """
-        if os.name == "nt":
-            import msvcrt
-
-            os.lseek(fd, 0, os.SEEK_SET)
-            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        ConfigManager._os_lock(fd, unlock=False)
 
     @staticmethod
     def _os_unlock(fd: int) -> None:
         """{!--< internal-use >!--} 释放 :meth:`_try_os_lock` 加上的排他锁；失败时静默，描述符关闭时由 OS 归还"""
         try:
-            if os.name == "nt":
-                import msvcrt
-
-                os.lseek(fd, 0, os.SEEK_SET)
-                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
-            else:
-                import fcntl
-
-                fcntl.flock(fd, fcntl.LOCK_UN)
+            ConfigManager._os_lock(fd, unlock=True)
         except Exception:
             return
 

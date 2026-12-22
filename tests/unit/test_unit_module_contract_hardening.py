@@ -13,8 +13,11 @@
 """
 
 import asyncio
+import importlib
+import time
 from types import SimpleNamespace
 from typing import Literal
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -26,7 +29,7 @@ from ErisPulse.Core.Bases.errors import (
 from ErisPulse.Core.module import ModuleManager
 from ErisPulse.loaders.module import ModuleLoader
 from ErisPulse.loaders.strategy import ModuleLoadStrategy
-from ErisPulse.runtime.context import owner_scope
+from ErisPulse.runtime.context import current_owner, owner_scope
 from ErisPulse.runtime.tasks import get_owner_tasks, spawn_background
 
 
@@ -285,8 +288,20 @@ class _DependsBadType(BaseModule):
         return True
 
 
+class _DependsDirtyList(BaseModule):
+    @staticmethod
+    def get_load_strategy():
+        return ModuleLoadStrategy(depends=["DepA", "", 1, None, "DepB"], lazy_load=False)
+
+    async def on_load(self, event):
+        return True
+
+    async def on_unload(self, event):
+        return True
+
+
 class TestDependsNormalization:
-    """depends 字符串不按字符拆分；非法类型按未声明处理"""
+    """depends 字符串不按字符拆分；列表仅保留非空字符串；非法类型按未声明处理"""
 
     @staticmethod
     def _build(loader, cls, name):
@@ -300,6 +315,10 @@ class TestDependsNormalization:
     def test_invalid_depends_type_is_empty(self):
         info = self._build(ModuleLoader(), _DependsBadType, "DependsBad")
         assert info["meta"]["depends"] == []
+
+    def test_list_depends_keeps_non_empty_strings_only(self):
+        info = self._build(ModuleLoader(), _DependsDirtyList, "DependsList")
+        assert info["meta"]["depends"] == ["DepA", "DepB"]
 
 
 # ==================== 循环依赖拒绝加载 ====================
@@ -327,6 +346,21 @@ class _RecordingManager:
 
 class TestCircularDependencyRejected:
     """环成员及其下游不初始化，环外模块照常加载"""
+
+    @pytest.mark.asyncio
+    async def test_unlabelled_sort_error_falls_back_to_declaration_order(self, monkeypatch):
+        """排序抛出未标注环成员的 RuntimeError：按声明序兜底初始化全部模块"""
+        def unlabelled_sort(modules, module_objs):
+            raise RuntimeError("cycle")
+
+        loader = ModuleLoader()
+        monkeypatch.setattr(loader, "_topological_sort", unlabelled_sort)
+        module_objs = {"A": _mock_module("A", []), "B": _mock_module("B", [])}
+        recording = _RecordingManager()
+
+        await loader.initialize_modules(["B", "A"], module_objs, recording, SimpleNamespace())
+
+        assert recording.loaded == ["B", "A"]
 
     def test_topological_sort_error_carries_cycle_members(self):
         loader = ModuleLoader()
@@ -467,3 +501,376 @@ class TestPurgeAndReplay:
         await asyncio.sleep(0.05)
 
         assert calls == ["ReplayMod"]
+
+
+# ==================== 服务目录：Schema 分支与声明归一化 ====================
+
+
+class TestServiceSchemaBranches:
+    """输入 JSON Schema 生成的各类型分支；声明归一化的空项与重复项处理"""
+
+    def test_input_schema_covers_scalar_container_enum_datetime(self, manager):
+        import datetime
+        import enum
+        from typing import Any
+
+        class Color(enum.Enum):
+            RED = "red"
+            BLUE = "blue"
+
+        class _RichSvc(BaseModule):
+            def __init__(self, sdk=None):
+                self.sdk = sdk
+
+            @staticmethod
+            def get_meta():
+                return ModuleMeta(services=["rich"])
+
+            async def on_load(self, event):
+                return True
+
+            async def on_unload(self, event):
+                return True
+
+            def rich(
+                self,
+                flag: bool = False,
+                raw: bytes = b"",
+                items: list[int] | None = None,
+                mapping: dict[str, int] | None = None,
+                bare_list: list | None = None,
+                color: Color | None = None,
+                at: datetime.datetime | None = None,
+                day: datetime.date | None = None,
+                nothing: None = None,
+                anything: Any = None,
+                *args,
+                **kwargs,
+            ):
+                return None
+
+        manager.register("RichSvc", _RichSvc)
+        props = manager.services("RichSvc")["RichSvc"][0]["input_schema"]["properties"]
+
+        assert props["flag"] == {"type": "boolean"}
+        assert props["raw"] == {"type": "string"}
+        assert props["items"] == {
+            "anyOf": [{"type": "array", "items": {"type": "integer"}}, {"type": "null"}]
+        }
+        assert props["mapping"] == {
+            "anyOf": [
+                {"type": "object", "additionalProperties": {"type": "integer"}},
+                {"type": "null"},
+            ]
+        }
+        assert props["bare_list"] == {"anyOf": [{"type": "array"}, {"type": "null"}]}
+        assert props["color"] == {"anyOf": [{"enum": ["red", "blue"]}, {"type": "null"}]}
+        assert props["at"] == {
+            "anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]
+        }
+        assert props["day"] == {"anyOf": [{"type": "string", "format": "date"}, {"type": "null"}]}
+        assert props["nothing"] == {"type": "null"}
+        assert props["anything"] == {}
+        assert "args" not in props and "kwargs" not in props
+
+    def test_json_schema_of_bare_dict_and_unrecognized_origin(self, manager):
+        """裸 dict 注解映射为 object；无法识别的 origin 退化为无约束"""
+        import typing
+
+        schema_of = ModuleManager._json_schema_of
+        assert schema_of(dict) == {"type": "object"}
+        assert schema_of(typing.Callable[[int], int]) == {}
+
+    def test_input_schema_for_missing_or_unintrospectable_service(self, manager):
+        """方法缺失 / 无签名 / 注解无法解析的服务：退化为无约束的对象 Schema"""
+
+        class _OddSvc(BaseModule):
+            def __init__(self, sdk=None):
+                self.sdk = sdk
+
+            @staticmethod
+            def get_meta():
+                return ModuleMeta(services=["ghost", "factory", "sketch"])
+
+            async def on_load(self, event):
+                return True
+
+            async def on_unload(self, event):
+                return True
+
+            factory = staticmethod(dict)
+
+            def sketch(self, x: "NotDefinedHere" = None):  # noqa: F821  注解故意不可解析
+                return x
+
+        manager.register("OddSvc", _OddSvc)
+        entries = {e["name"]: e for e in manager.services("OddSvc")["OddSvc"]}
+        empty = {"type": "object", "properties": {}}
+
+        assert entries["ghost"]["signature"] == ""
+        assert entries["ghost"]["input_schema"] == empty
+        assert entries["factory"]["signature"] == "(...)"
+        assert entries["factory"]["input_schema"] == empty
+        assert entries["sketch"]["input_schema"] == {"type": "object", "properties": {"x": {}}}
+
+    def test_services_declaration_skips_blank_and_duplicates(self, manager):
+        """空项跳过、重名取首个声明"""
+
+        class _DupSvc(BaseModule):
+            def __init__(self, sdk=None):
+                self.sdk = sdk
+
+            @staticmethod
+            def get_meta():
+                return ModuleMeta(
+                    services=[
+                        "dup",
+                        "dup",
+                        {"name": "dup", "description": "later"},
+                        "",
+                        None,
+                        "ok",
+                    ]
+                )
+
+            async def on_load(self, event):
+                return True
+
+            async def on_unload(self, event):
+                return True
+
+            def dup(self):
+                return None
+
+            def ok(self):
+                return None
+
+        manager.register("DupSvc", _DupSvc)
+        entries = manager.services("DupSvc")["DupSvc"]
+
+        assert [e["name"] for e in entries] == ["dup", "ok"]
+        assert entries[0]["description"] != "later"
+
+
+# ==================== 加载失败：半卸载自身失败 / on_unload 超时 ====================
+
+
+class _OnLoadRaises(BaseModule):
+    def __init__(self, sdk=None):
+        self.sdk = sdk
+
+    async def on_load(self, event):
+        raise RuntimeError("on_load boom")
+
+    async def on_unload(self, event):
+        raise RuntimeError("on_unload boom")
+
+
+class _OnLoadSystemExit(BaseModule):
+    def __init__(self, sdk=None):
+        self.sdk = sdk
+
+    async def on_load(self, event):
+        raise SystemExit(1)
+
+    async def on_unload(self, event):
+        return True
+
+
+@pytest.fixture
+def tiny_uninit_timeout():
+    """把优雅收尾超时调小（秒），退出时恢复"""
+    from ErisPulse.Core.config import config as _config
+
+    key = "ErisPulse.framework.uninit_timeout"
+    previous = _config.getConfig(key, None)
+    _config.setConfig(key, 0.2)
+    try:
+        yield
+    finally:
+        if previous is None:
+            _config.delConfig(key)
+        else:
+            _config.setConfig(key, previous)
+
+
+class TestLoadFailureHalfUnload:
+    """加载失败后的半卸载：自身崩溃 / on_unload 超时都不改变失败结论"""
+
+    @pytest.mark.asyncio
+    async def test_half_unload_crash_does_not_mask_load_failure(self, manager, monkeypatch):
+        async def crashing(module_name, instance):
+            raise RuntimeError("half unload crashed")
+
+        monkeypatch.setattr(manager, "_half_unload_failed_module", crashing)
+
+        manager.register("LoadFail", _OnLoadRaises)
+        assert await manager.load("LoadFail") is False
+
+        manager.register("SysExitFail", _OnLoadSystemExit)
+        assert await manager.load("SysExitFail") is False
+
+    @pytest.mark.asyncio
+    async def test_half_unload_on_unload_timeout_is_contained(
+        self, manager, monkeypatch, tiny_uninit_timeout
+    ):
+        async def stuck_unload(event):
+            await asyncio.Event().wait()
+
+        monkeypatch.setattr(_OnLoadRaises, "on_unload", stuck_unload)
+        manager.register("LoadFailStuck", _OnLoadRaises)
+
+        started = time.monotonic()
+        assert await manager.load("LoadFailStuck") is False
+        assert time.monotonic() - started < 3
+
+
+# ==================== disable：已加载模块的各卸载分支 ====================
+
+
+class TestDisableLoadedModulePaths:
+    """已加载模块的 disable：同步 on_unload 内联、异步 on_unload 超时、兜底回收留痕、嵌套级联"""
+
+    @staticmethod
+    def _mark_loaded(manager, name, instance):
+        manager._modules[name] = instance
+        manager._loaded_modules.add(name)
+
+    @pytest.mark.asyncio
+    async def test_sync_on_unload_runs_inline_under_owner(self, manager):
+        seen: list[tuple[str | None, dict]] = []
+
+        class _Plain:
+            def __init__(self, sdk=None):
+                self.sdk = sdk
+
+            async def on_load(self, event):
+                return True
+
+            def on_unload(self, event):
+                seen.append((current_owner.get(), dict(event)))
+                return True
+
+        manager.register("PlainSync", _Plain)
+        self._mark_loaded(manager, "PlainSync", _Plain())
+
+        assert manager.disable("PlainSync") is True
+        await asyncio.sleep(0.05)
+
+        assert seen == [("PlainSync", {"module_name": "PlainSync", "reason": "disable"})]
+        assert "PlainSync" not in manager._loaded_modules
+
+    @pytest.mark.asyncio
+    async def test_async_on_unload_timeout_falls_back_to_task_cancel(
+        self, manager, tiny_uninit_timeout
+    ):
+        class _Stuck(BaseModule):
+            def __init__(self, sdk=None):
+                self.sdk = sdk
+
+            async def on_load(self, event):
+                return True
+
+            async def on_unload(self, event):
+                await asyncio.Event().wait()
+
+        manager.register("StuckUnload", _Stuck)
+        self._mark_loaded(manager, "StuckUnload", _Stuck())
+        with owner_scope("StuckUnload"):
+            task = spawn_background(asyncio.Event().wait())
+
+        assert manager.disable("StuckUnload") is True
+        for _ in range(200):
+            if task.done():
+                break
+            await asyncio.sleep(0.02)
+
+        assert task.done()
+        assert "StuckUnload" not in manager._loaded_modules
+
+    @pytest.mark.asyncio
+    async def test_fallback_cleanup_closes_connections_runs_hooks_and_nested(
+        self, manager, monkeypatch
+    ):
+        from ErisPulse.Core.connections import connections
+        from ErisPulse.Core.ownership import ownership
+        from ErisPulse.runtime.owner_cleanup import off_cleanup, on_cleanup
+
+        hooks: list[str] = []
+
+        class _Conn:
+            closed = 0
+
+            async def close(self, force=True):
+                self.closed += 1
+
+        class _Plain:
+            def __init__(self, sdk=None):
+                self.sdk = sdk
+
+            async def on_load(self, event):
+                return True
+
+        manager.register("ResMod", _Plain)
+        self._mark_loaded(manager, "ResMod", _Plain())
+        conn = _Conn()
+        connections.register(conn, owner="ResMod")
+        on_cleanup(lambda owner: hooks.append(owner), owner="ResMod")
+        ownership.nest("ResMod", "ResMod.child")
+        try:
+            assert manager.disable("ResMod") is True
+            for _ in range(200):
+                if hooks and not ownership.nested_children("ResMod"):
+                    break
+                await asyncio.sleep(0.02)
+
+            assert conn.closed == 1
+            assert hooks == ["ResMod"]
+            assert ownership.nested_children("ResMod") == frozenset()
+        finally:
+            off_cleanup(hooks.append)
+            ownership.unnest("ResMod", "ResMod.child")
+
+
+# ==================== 回滚后重放 on_load ====================
+
+
+class TestRollbackReplayOnLoad:
+    """回滚后重放 on_load：超时仅告警，回滚事件携带 success=False"""
+
+    @pytest.mark.asyncio
+    async def test_replay_timeout_is_contained(self):
+        class _Stuck:
+            async def on_load(self, event):
+                await asyncio.Event().wait()
+
+        loader = ModuleLoader()
+        manager = SimpleNamespace(_shutdown_timeout=lambda: 0.2)
+        loaders_module = importlib.import_module("ErisPulse.loaders.module")
+        started = time.monotonic()
+        with patch.object(loaders_module, "lifecycle") as lifecycle_mock:
+            lifecycle_mock.submit_event = AsyncMock()
+            await loader._replay_on_load("SlowMod", _Stuck(), manager)
+        elapsed = time.monotonic() - started
+
+        # 走的是超时分支（而非 on_load 抛错）：耗时抵达超时阈值后才返回
+        assert 0.1 <= elapsed < 3
+        assert lifecycle_mock.submit_event.await_args.kwargs["data"] == {
+            "module_name": "SlowMod",
+            "success": False,
+        }
+
+    @pytest.mark.asyncio
+    async def test_replay_success_flags_event(self):
+        class _Quick:
+            async def on_load(self, event):
+                return True
+
+        loader = ModuleLoader()
+        manager = SimpleNamespace(_shutdown_timeout=lambda: 1.0)
+        loaders_module = importlib.import_module("ErisPulse.loaders.module")
+        with patch.object(loaders_module, "lifecycle") as lifecycle_mock:
+            lifecycle_mock.submit_event = AsyncMock()
+            await loader._replay_on_load("QuickMod", _Quick(), manager)
+
+        assert lifecycle_mock.submit_event.await_args.kwargs["data"]["success"] is True

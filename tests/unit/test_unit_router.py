@@ -1341,6 +1341,34 @@ class TestSSERoutes:
         assert "/mod/stream" in router_manager._sse_routes["mod"]
         assert stream_handler is stream_handler  # 装饰器返回原函数
 
+    @pytest.mark.asyncio
+    async def test_stream_close_cancels_running_handler(self, router_manager):
+        """响应流在处理器任务未结束时关闭：处理器任务被取消"""
+        started = asyncio.Event()
+        cancelled = []
+
+        async def handler(sse):
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                cancelled.append(True)
+                raise
+
+        endpoint = router_manager._make_sse_endpoint(handler, module_name="mod", track=False)
+        response = await endpoint(SimpleNamespace())
+        stream = response.body_iterator
+        assert await stream.__anext__() == ":ok\n\n"
+        await started.wait()
+
+        await stream.aclose()
+        for _ in range(200):
+            if cancelled:
+                break
+            await asyncio.sleep(0.01)
+
+        assert cancelled == [True]
+
 
 # ==================== Owner 归属清理测试 ====================
 
@@ -1977,4 +2005,20 @@ class TestMiddlewareResponse:
 
         assert response.status_code == 202
         assert response.body == b"rewritten"
+        assert response.headers["X-Request-ID"]
+
+    def test_global_after_own_response_replaces_response(self, router_manager):
+        """全局后置中间件返回自有 JsonResponse：替换为当前 web 栈响应"""
+        async def rewrite(request, response):
+            return JsonResponse({"rewritten": True}, status_code=203)
+
+        async def call_next(req):
+            return SimpleNamespace(status_code=200, headers={})
+
+        router_manager.middleware()(rewrite)
+
+        response = self._run(self._pipeline(router_manager), self._request(), call_next)
+
+        assert response.status_code == 203
+        assert json.loads(response.body) == {"rewritten": True}
         assert response.headers["X-Request-ID"]

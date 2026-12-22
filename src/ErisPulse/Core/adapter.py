@@ -1041,22 +1041,20 @@ class AdapterManager(ManagerBase):
         for task in pending:
             if not task.done():
                 task.cancel()
-        # 等待它们退出（带超时）
-        try:
-            await asyncio.wait_for(
-                asyncio.gather(*pending, return_exceptions=True),
-                timeout=timeout,
-            )
-        except TimeoutError:
+        # 等待它们退出（带超时）：到点即返回，不随吞掉取消的 Task 一直阻塞
+        done, still_running = await asyncio.wait(pending, timeout=timeout)
+        for task in done:
+            if not task.cancelled():
+                task.exception()
+        if still_running:
             logger.trace(
                 i18n.t(
                     "core.adapter.handler_drain_timeout",
-                    count=len(pending),
+                    count=len(still_running),
                     timeout=timeout,
                 )
             )
-        finally:
-            self._pending_handler_tasks.clear()
+        self._pending_handler_tasks.clear()
 
     async def _cleanup_adapter_resources(self, platform: str) -> None:
         """

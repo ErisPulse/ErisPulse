@@ -340,14 +340,11 @@ async def cancel_owner_tasks(owner: str | None, *, timeout: float = DEFAULT_OWNE
         _warn_cross_loop_residual(owner, task, task_loop)
 
     if pending:
-        try:
-            await asyncio.wait_for(
-                asyncio.gather(*pending, return_exceptions=True),
-                timeout=timeout,
-            )
-        except TimeoutError:
-            # 超时：任务已处于 cancelled 状态，最终会自行结束
-            pass
+        # 到点即返回：吞掉取消的任务不阻塞卸载 / 关闭链路
+        done, _still_running = await asyncio.wait(pending, timeout=timeout)
+        for task in done:
+            if not task.cancelled():
+                task.exception()
     return cancelled
 
 
