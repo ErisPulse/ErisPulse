@@ -140,6 +140,7 @@ MYMODULE_API_KEY=sk-xxx docker compose up -d
 | **事件去重/跨账户** | `framework.event_dedupe` / `cross_account_policy` | 惰性缓存失效，下一次事件按新值重读 |
 | **会话账户绑定** | `framework.session_accounts` | 每事件实时读取，变更即时生效 |
 | **内存追踪** | `framework.memory_tracing` | 下一次主动 GC 轮生效（tracemalloc 无法安全热重置帧数） |
+| **慢日志 / 存储调优** | `framework.handler_slow_threshold` / `txn_begin_timeout` / `txn_commit_timeout` / `txn_slow_warn` / `sync_warn_cooldown` / `sync_in_async_bridge_wait` / `cross_receipt_window` | 每次使用时实时读取，变更即时生效 |
 | **主人系统 Master** | `master.users` | 每次 `is_master()` 检查实时读取，无需重启 |
 | **模块/适配器配置** | 各自的配置项 | 触发 `on_config_update(old, new)` 回调 |
 
@@ -486,6 +487,13 @@ adapters = []
 | cross_account_policy | string | "off" | 跨账户重复受理策略：同一物理消息经多个账户先后到达时的处理——`off` 不关联（事件照常逐一分发，默认）；`mark` 副本注入顶层 `multi_receipt` 字段（指向首个受理事件）后照常分发，模块读取该字段自行裁决；`drop` 副本在分发入口直接丢弃（框架层去重，模块无感）。mention 目标命中接收账户自身（`user_id` / `account_id`）的副本不参与关联（at 点名优待）；策略支持热更新，变更即时生效 |
 | session_accounts | table | {} | 会话账户绑定：`{"平台名": {"会话ID": "账户bot_id"}}`，把会话精确绑定到唯一归属账户——绑定会话仅归属账户分发，其他账户副本丢弃（独立于 `cross_account_policy` 生效，配置即开启；at 点名优待保留）。会话 ID 推荐 `"group:123"` 前缀格式（隔离同数值的私聊会话），裸键 `"123"` 兼容写法匹配全部会话类型；实时读配置，热更新生效 |
 | memory_tracing | boolean | false | 内存追踪（tracemalloc）：开启后 `/metrics` 与内存快照可输出 traced 内存与 top 分配点，增长门限不再误用 RSS；约 2 倍分配路径 CPU 开销——排障时开启，常态关闭；热更新，下一次主动 GC 轮生效 |
+| handler_slow_threshold | number | 10 | 慢日志阈值（秒）：单个事件处理器 / 生命周期钩子执行超过该时长记 WARNING（`wait_reply` 等待时间不计入），不中断执行；热更新生效 |
+| cross_receipt_window | number | 3 | 跨账户重复受理判定窗口（秒）：同平台 + 同会话 + 同发送者 + 同内容在窗口内再次到达（无论经哪个 `self_id`）视为同一物理消息的重复受理，供 `cross_account_policy` 关联 / 丢弃；热更新生效 |
+| txn_begin_timeout | number | 30 | 存储事务开启兜底超时（秒）：超过该时长仍拿不到事务连接或写锁则释放已获取的连接并抛 `StorageOperationError`（内层为 SQLite `busy_timeout`）；热更新生效 |
+| txn_commit_timeout | number | 30 | 存储事务提交 / 回滚兜底超时（秒）：连接半死（TCP 未断无读超时）时 commit 挂起的上限，超时转 `StorageOperationError` 并释放连接；热更新生效 |
+| txn_slow_warn | number | 3 | 长事务持锁告警阈值（秒）：事务持锁超过该时长输出告警并附开启位置，仅观测不阻断；热更新生效 |
+| sync_warn_cooldown | number | 60 | 「存储同步 API 在异步上下文调用」告警的汇总窗口（秒）：按调用点累计次数，每个窗口输出一条汇总（总次数与 Top 调用点）；`framework.strict.sync_in_async = true` 时不汇总，直接抛 `StrictModeError`；热更新生效 |
+| sync_in_async_bridge_wait | number | 10 | 异步上下文调用同步存储 API 时的桥接等待上限（秒）：超过即取消桥接任务并返回 `None` / `False`（纯同步线程不受限）；`0` 表示不设限；热更新生效 |
 
 会话账户绑定示例（推荐前缀键格式）：
 
@@ -493,6 +501,29 @@ adapters = []
 [ErisPulse.framework.session_accounts.snowluma]
 "group:643319481" = "1325859446"
 ```
+
+### 已安装发行版热重载配置（auto_reload）
+
+监控已加载模块 / 适配器的来源发行版文件，pip 升级或修改包文件后自动重载对应组件。初始化完成后也可随时调用 `await sdk.enable_hot_reload()`（显式传参覆盖配置；已在运行返回 `False`，先 `await sdk.disable_hot_reload()` 再启用可更换参数）。
+
+```toml
+[ErisPulse.framework.auto_reload]
+enabled = false
+interval = 2.0
+allow = []
+deny = []
+```
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|---------|------|---------|------|
+| enabled | boolean | false | 初始化时自动启用热重载监控：`true` 时 `init` 按 `interval` / `allow` / `deny` 启用 |
+| interval | number | 2.0 | 轮询间隔（秒），对本地插件面与发行版面同时生效：mtime / size 快扫，仅在命中时计算 sha256 确认 |
+| allow | list | [] | 监控白名单：组件名或发行版名，支持 glob；为空表示除 `deny` 外的全部已加载组件 |
+| deny | list | [] | 监控黑名单：优先于 `allow`，命中名单的组件 / 发行版不监控 |
+
+- 仅监控经 entry-points 安装的组件（带发行版信息）；运行时注册的组件不在监控面，本地插件目录的变化由 `plugins_dir` 文件监控负责
+- 重载失败不回滚签名快照——文件再次变化时自然重试，失败以 WARNING 留痕
+- 轮询为本地文件扫描，不产生网络请求；本节在初始化时读取，修改后需重启生效
 
 ### 主动 GC 配置
 
@@ -613,6 +644,7 @@ dir = "config/files"
 quota_mb = 512
 max_file_mb = 64.0
 ttl_hours = 168
+cleanup_interval = 3600
 inbound_pin = false
 ```
 
@@ -623,6 +655,7 @@ inbound_pin = false
 | quota_mb | int | 512 | 目录容量上限（MB，0 = 不限；超限按最久未访问淘汰） |
 | max_file_mb | float | 64.0 | 单文件大小上限（MB，0 = 不限；超限拒绝存储，防大附件 / 大媒体瞬间打满配额） |
 | ttl_hours | int | 168 | 文件过期时间（小时，自最后访问起算；0 = 永不过期，惰性清理） |
+| cleanup_interval | float | 3600.0 | 后台周期清理间隔（秒，0 = 关闭周期清理；惰性清理仍按文件操作触发） |
 | inbound_pin | boolean | false | 入站媒体到达预取（事件构造时后台解析全部媒体段并存入框架文件后端、签发 `ep:` file_id；默认关闭，关闭时在 `event.get_files()` / `event.get_file()` 消费时按需解析） |
 
 > - 框架签发的 `file_id` 形如 `ep:<sha256>`（同内容同 id）；`ep:` 前缀的 id 由框架解析，平台原生 id 由产生它的适配器解析

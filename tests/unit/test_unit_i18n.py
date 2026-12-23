@@ -10,6 +10,7 @@ from unittest.mock import patch
 import pytest
 
 from ErisPulse.Core.i18n import I18nManager
+from ErisPulse.runtime.context import owner_scope
 
 # ==================== I18nManager 基础测试 ====================
 
@@ -229,6 +230,36 @@ class TestI18nManager:
         i18n_manager.register("en-US", {"test.nearest": "US English"}, domain="test")
         i18n_manager.set_language("en")
         assert i18n_manager.t("test.nearest") == "US English"
+
+    def test_register_without_domain_inherits_owner(self, i18n_manager):
+        """未显式传 domain：在 owner 归属上下文内注册时自动归属本模块"""
+        with owner_scope("OwnerMod"):
+            i18n_manager.register("en", {"ownermod.key": "from owner"})
+        i18n_manager.set_language("en")
+
+        assert i18n_manager.t("ownermod.key") == "from owner"
+        assert i18n_manager._domain_owners == {"OwnerMod": "OwnerMod"}
+
+        i18n_manager.unregister_domain("OwnerMod")
+        assert i18n_manager.t("ownermod.key") == "ownermod.key"
+
+    def test_register_without_owner_falls_to_app_domain(self, i18n_manager):
+        """既无 domain 也无 owner：词条落入 app 域"""
+        i18n_manager.register("en", {"appkey.key": "app text"})
+
+        assert i18n_manager._domains["app"] == {"appkey.key"}
+        assert i18n_manager._domain_owners == {"app": None}
+
+    def test_reload_clears_custom_domains(self, i18n_manager):
+        """reload 重新加载内置翻译：自定义域及其归属记录一并清空"""
+        with owner_scope("ReloadMod"):
+            i18n_manager.register("en", {"test.reload": "x"}, domain="ReloadMod")
+        assert "ReloadMod" in i18n_manager._domains
+
+        i18n_manager.reload()
+
+        assert "ReloadMod" not in i18n_manager._domains
+        assert i18n_manager._domain_owners == {}
 
     # ==================== 环境检测测试 ====================
 

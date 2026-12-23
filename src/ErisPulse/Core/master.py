@@ -207,9 +207,9 @@ class MasterManager:
         if fn not in self._providers:
             self._providers.append(fn)
 
-        from ..runtime.context import current_owner
+        from ..runtime.context import registration_owner
 
-        owner = current_owner.get()
+        owner = registration_owner()
         if owner:
             self._provider_owners[id(fn)] = owner
 

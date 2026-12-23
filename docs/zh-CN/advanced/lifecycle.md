@@ -445,6 +445,7 @@ class Main(BaseModule):
 
 - **`self.spawn(coro)`**（模块内推荐）：任务自动归属模块名，模块卸载时框架在 `on_unload` **之后**兜底取消未结束的任务并记录警告
 - **`spawn_background(coro)`**（`ErisPulse.runtime`）：自动捕获当前 `owner_scope` 上下文；`cancel_owner_tasks(owner)` 按归属取消，`cancel_all_background_tasks()` 供 `sdk.uninit()` 兜底
+- **`await_with_timeout(awaitable, timeout)`**（`ErisPulse.runtime`）：到点即返回的带超时等待——超时后对内部任务发起取消并立即抛 `TimeoutError`，不像 `asyncio.wait_for` 那样等吞掉取消的协程退出；关闭 / 卸载链路里的框架超时统一走它
 - **适配器**：关闭时对平台名下的后台任务同样兜底取消
 
 **主循环注册前的任务**（2.12+）：`spawn_background()` 与 `run_main_loop()`

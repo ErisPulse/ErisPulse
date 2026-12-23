@@ -62,7 +62,7 @@ class MyConverter(BaseConverter):
 
 ```python
 converter.text("hi")          # {"type": "text", "data": {"text": "hi"}}
-converter.at("123456")        # {"type": "at", "data": {"user_id": "123456"}}
+converter.at("123456")        # {"type": "mention", "data": {"user_id": "123456"}}
 converter.image("file.png")   # {"type": "image", "data": {"file": "file.png"}}
 ```
 

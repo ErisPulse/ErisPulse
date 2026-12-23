@@ -347,9 +347,9 @@ class Logger:
         if level_value is None:
             return
         if owner is None:
-            from ..runtime.context import current_owner
+            from ..runtime.context import registration_owner
 
-            owner = current_owner.get()
+            owner = registration_owner(via_framework=1)
         self._log_handlers[handler_id] = (callback, level_value, owner)
         # 补发内存中已有的历史日志（按 level 筛选；记录类在此处转 dict 形态）
         for logs in self._logs.values():

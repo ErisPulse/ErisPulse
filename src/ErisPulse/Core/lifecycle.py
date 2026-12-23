@@ -19,7 +19,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from ..runtime.context import current_owner
+from ..runtime.context import owner_scope, registration_owner
 from .constants import (
     DEFAULT_EVENT_SOURCE,
     EVENT_CLIENT_REQUEST_FAILED,
@@ -170,7 +170,7 @@ class LifecycleManager:
             raise ValueError(i18n.t("core.lifecycle.event_name_required"))
 
         def decorator(func: Callable) -> Callable:
-            owner = current_owner.get()
+            owner = registration_owner()
             # copy-on-write：构建新列表后整体替换——emit_sync 在 config watcher
             # 线程遍历 _hooks 的同时主线程可能注册，原地 append + sort 会让遍历
             # 方读到中间态；替换后读侧持有的旧列表不可变，天然安全
@@ -195,7 +195,7 @@ class LifecycleManager:
         """
         if not isinstance(event, str) or not event:
             raise ValueError(i18n.t("core.lifecycle.event_name_required"))
-        owner = current_owner.get()
+        owner = registration_owner()
         # 同上：copy-on-write 注册
         hooks = list(self._hooks.get(event, ()))
         hooks.append((priority, handler, owner, extract_depends(handler)))
@@ -674,9 +674,16 @@ class LifecycleManager:
                 )
                 return None
 
-        results = await asyncio.gather(
-            *(_run_one(handler, priority, depends) for priority, handler, _, depends in selected)
-        )
+        # 每个处理器独立 Task 执行：归属上下文随 Task 隔离，处理器在注册 owner 上下文中运行
+        scheduled: list[asyncio.Future] = []
+        for _priority, handler, h_owner, depends in selected:
+            if h_owner:
+                with owner_scope(h_owner):
+                    scheduled.append(asyncio.ensure_future(_run_one(handler, _priority, depends)))
+            else:
+                scheduled.append(asyncio.ensure_future(_run_one(handler, _priority, depends)))
+
+        results = await asyncio.gather(*scheduled)
         for result in results:
             if result is not None:
                 data = result
@@ -716,11 +723,20 @@ class LifecycleManager:
                     kwargs = await resolve_depends(depends, data)
                     return await handler(data, **kwargs)
 
-                spawn_background(_run())
+                # 调度到事件循环时带上注册 owner
+                if _owner:
+                    with owner_scope(_owner):
+                        spawn_background(_run())
+                else:
+                    spawn_background(_run())
                 continue
             try:
                 call_kwargs = call_with_depends_sync(handler, data) if depends else {}
-                result = handler(data, **call_kwargs)
+                if _owner:
+                    with owner_scope(_owner):
+                        result = handler(data, **call_kwargs)
+                else:
+                    result = handler(data, **call_kwargs)
                 if result is not None:
                     data = result
             except Exception as e:

@@ -6,9 +6,11 @@ OneBot12 文件模型框架默认实现单元测试
 原生能力适配器透传守护、URL 下载桩 client（不触网）。
 """
 
+import asyncio
 import hashlib
 import json
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -336,7 +338,15 @@ class TestConfigIntegration:
 
         assert DEFAULT_ERISPULSE_CONFIG["file"]["enabled"] is True
         cfg = get_file_config()
-        for key in ("enabled", "dir", "quota_mb", "max_file_mb", "ttl_hours", "inbound_pin"):
+        for key in (
+            "enabled",
+            "dir",
+            "quota_mb",
+            "max_file_mb",
+            "ttl_hours",
+            "cleanup_interval",
+            "inbound_pin",
+        ):
             assert key in cfg
 
     def test_full_example_contains_file_section(self):
@@ -382,3 +392,548 @@ class TestMaxFileSize:
         file_cfg["max_file_mb"] = 0.001
         r = await plain.Api.upload_file(type="data", name="big", data=b"x" * 2048)
         assert r["status"] == "failed"
+
+    async def test_path_over_limit_rejected(self, file_cfg, tmp_path):
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        src = tmp_path / "big.bin"
+        src.write_bytes(b"x" * 2048)
+        with pytest.raises(FileError):
+            await file_manager.store(type="path", name="big.bin", path=str(src))
+
+    async def test_url_stream_over_limit_rejected_early(self, file_cfg, monkeypatch):
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        yielded: list[int] = []
+
+        class _StreamResp:
+            status = 200
+            headers: dict[str, str] = {}
+
+            async def iter_bytes(self):
+                for chunk in (b"x" * 600, b"y" * 600, b"z" * 600):
+                    yielded.append(len(chunk))
+                    yield chunk
+
+        class _StreamCM:
+            async def __aenter__(self):
+                return _StreamResp()
+
+            async def __aexit__(self, *args):
+                return False
+
+        class _StubClient:
+            def stream(self, method, url, *, headers=None, timeout=None, **kwargs):
+                return _StreamCM()
+
+        monkeypatch.setattr("ErisPulse.Core.client", _StubClient())
+        with pytest.raises(FileError):
+            await file_manager.store(
+                type="url", name="big.bin", url="https://example.com/big.bin"
+            )
+        # 达到上限后立即中止，不读取后续分片
+        assert len(yielded) == 2
+
+    async def test_url_content_length_over_limit_rejected_before_read(
+        self, file_cfg, monkeypatch
+    ):
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        read_called = False
+
+        class _StreamResp:
+            status = 200
+            headers = {"Content-Length": "4096"}
+
+            async def iter_bytes(self):
+                nonlocal read_called
+                read_called = True
+                yield b"x" * 4096
+
+        class _StreamCM:
+            async def __aenter__(self):
+                return _StreamResp()
+
+            async def __aexit__(self, *args):
+                return False
+
+        class _StubClient:
+            def stream(self, method, url, *, headers=None, timeout=None, **kwargs):
+                return _StreamCM()
+
+        monkeypatch.setattr("ErisPulse.Core.client", _StubClient())
+        with pytest.raises(FileError):
+            await file_manager.store(
+                type="url", name="big.bin", url="https://example.com/big.bin"
+            )
+        assert read_called is False
+
+
+class TestGetFileDefaultType:
+    async def test_ep_default_type_is_data(self, file_cfg, plain):
+        upload = await plain.Api.upload_file(
+            type="data", name="default.bin", data=b"default-data"
+        )
+        got = await plain.Api.get_file(upload["data"]["file_id"])
+        assert got["status"] == "ok"
+        assert got["data"]["data"] == b"default-data"
+
+    async def test_explicit_ep_url_still_unsupported(self, file_cfg, plain):
+        upload = await plain.Api.upload_file(
+            type="data", name="u.bin", data=b"explicit"
+        )
+        got = await plain.Api.get_file(upload["data"]["file_id"], "url")
+        assert got["status"] == "failed"
+        assert got["retcode"] == 10004
+
+    async def test_platform_default_type_remains_url(self, file_cfg):
+        seen: dict = {}
+
+        class _Recorder(_PlainAdapter):
+            _platform = "rec"
+
+            async def call_api(self, endpoint: str, **params):
+                seen.update(params)
+                return self.make_response(data={"url": "https://platform.example/f"})
+
+        adapter = _Recorder()
+        result = await adapter.Api.get_file("platform_file")
+        assert result["status"] == "ok"
+        assert seen["type"] == "url"
+
+
+class TestCleanupScheduler:
+    async def test_scheduler_runs_and_stops(self, file_cfg, monkeypatch):
+        calls: list[int] = []
+
+        async def fake_cleanup() -> int:
+            calls.append(1)
+            return 0
+
+        monkeypatch.setattr(file_manager, "cleanup", fake_cleanup)
+        file_cfg["cleanup_interval"] = 0.01
+        try:
+            assert file_manager.start_cleanup_scheduler() is True
+            assert file_manager.start_cleanup_scheduler() is False
+            await asyncio.sleep(0.05)
+        finally:
+            await file_manager.stop_cleanup_scheduler()
+        assert len(calls) >= 1
+        assert file_manager._cleanup_task is None
+
+    async def test_interval_zero_disables_scheduler(self, file_cfg):
+        file_cfg["cleanup_interval"] = 0
+        assert file_manager.start_cleanup_scheduler() is False
+        assert file_manager._cleanup_task is None
+
+
+class TestDownloadStreaming:
+    """client.stream 流式下载路径与无 stream 时的回退（假客户端，不触网）"""
+
+    @staticmethod
+    def _stream_client(chunks, *, status=200, headers=None):
+        captured = {}
+
+        class _Resp:
+            reason = "OK"
+
+            def iter_bytes(self):
+                async def _gen():
+                    for chunk in chunks:
+                        yield chunk
+
+                return _gen()
+
+        _Resp.status = status
+        _Resp.headers = headers if headers is not None else {}
+
+        class _Context:
+            closed = False
+
+            async def __aenter__(self):
+                return _Resp()
+
+            async def __aexit__(self, *args):
+                _Context.closed = True
+                return False
+
+        class _Client:
+            def stream(self, method, url, *, headers=None, timeout=None, **kwargs):
+                captured.update({"method": method, "url": url, "headers": headers})
+                return _Context()
+
+        return _Client(), _Context, captured
+
+    @staticmethod
+    def _plain_client(payload, *, status=200, headers=None):
+        class _Resp:
+            reason = "OK"
+
+            async def read(self):
+                return payload
+
+        _Resp.status = status
+        _Resp.headers = headers if headers is not None else {}
+
+        class _Client:
+            async def get(self, url, *, headers=None, timeout=None, **kwargs):
+                return _Resp()
+
+        return _Client()
+
+    async def test_url_stream_success_skips_empty_chunks(self, file_cfg, monkeypatch):
+        client, context, captured = self._stream_client([b"ab", b"", b"cd"])
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+
+        fid = await file_manager.store(
+            type="url", name="s.bin", url="https://example.com/s.bin", headers={"X-T": "1"}
+        )
+
+        assert fid == "ep:" + hashlib.sha256(b"abcd").hexdigest()
+        assert context.closed is True
+        assert captured == {
+            "method": "GET",
+            "url": "https://example.com/s.bin",
+            "headers": {"X-T": "1"},
+        }
+
+    async def test_url_stream_http_error_fails(self, file_cfg, monkeypatch):
+        client, _context, _captured = self._stream_client([b""], status=503)
+        monkeypatch.setattr("ErisPulse.Core.client", client)
+
+        with pytest.raises(FileError, match="503"):
+            await file_manager.store(type="url", name="e.bin", url="https://example.com/e.bin")
+
+    async def test_url_fallback_declared_length_over_limit(self, file_cfg, monkeypatch):
+        """客户端无 stream：按 Content-Length（大小写混合键）在读响应体前拒绝"""
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        read = {"called": False}
+
+        class _Resp:
+            status = 200
+            reason = "OK"
+            headers = {"Content-Length": "4096"}
+
+            async def read(self):
+                read["called"] = True
+                return b"x" * 4096
+
+        class _Client:
+            async def get(self, url, *, headers=None, timeout=None, **kwargs):
+                return _Resp()
+
+        monkeypatch.setattr("ErisPulse.Core.client", _Client())
+
+        with pytest.raises(FileError):
+            await file_manager.store(type="url", name="big.bin", url="https://example.com/big.bin")
+        assert read["called"] is False
+
+    async def test_url_fallback_payload_over_limit(self, file_cfg, monkeypatch):
+        """客户端无 stream 且未声明长度：读取后超过上限拒绝"""
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        monkeypatch.setattr(
+            "ErisPulse.Core.client", self._plain_client(b"x" * 2048)
+        )
+
+        with pytest.raises(FileError):
+            await file_manager.store(type="url", name="big.bin", url="https://example.com/big.bin")
+
+    async def test_url_fallback_client_error_becomes_file_error(self, file_cfg, monkeypatch):
+        """客户端无 stream 且请求抛 ClientError：留痕后统一转 FileError"""
+        from ErisPulse.Core.Bases.errors import ClientConnectionError
+
+        class _Client:
+            async def get(self, url, *, headers=None, timeout=None, **kwargs):
+                raise ClientConnectionError("connection refused")
+
+        monkeypatch.setattr("ErisPulse.Core.client", _Client())
+
+        with pytest.raises(FileError, match="connection refused"):
+            await file_manager.store(type="url", name="down.bin", url="https://example.com/down.bin")
+
+    def test_parse_content_length_edge_cases(self):
+        from ErisPulse.Core.file import FileManager
+
+        parse = FileManager._parse_content_length
+        assert parse(None) is None
+        assert parse({"content-length": "12"}) == 12
+        assert parse({"Content-Length": "34"}) == 34
+        assert parse({"Content-Length": "abc"}) is None
+        assert parse({}) is None
+        assert parse(42) is None  # 既无 get 也无 items 的响应头对象
+
+    def test_max_file_bytes_invalid_value_falls_back_to_default(self, file_cfg):
+        from ErisPulse.Core.constants import DEFAULT_FILE_MAX_FILE_MB
+        from ErisPulse.Core.file import FileManager
+
+        file_cfg["max_file_mb"] = "not-a-number"
+        assert FileManager._max_file_bytes(file_manager) == int(
+            DEFAULT_FILE_MAX_FILE_MB * 1024 * 1024
+        )
+        file_cfg["max_file_mb"] = -1
+        assert FileManager._max_file_bytes(file_manager) == 0
+
+    def test_path_read_rejects_growth_during_read(self):
+        """stat 时未超限、读取中超过上限：提前拒绝"""
+        from ErisPulse.Core.file import FileManager
+
+        class _File:
+            def __init__(self):
+                self.chunks = [b"x" * 2048]
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self, size):
+                return self.chunks.pop(0) if self.chunks else b""
+
+        class _GrowingPath:
+            def stat(self):
+                return SimpleNamespace(st_size=1)
+
+            def open(self, mode):
+                return _File()
+
+        with pytest.raises(FileError):
+            FileManager._read_path_limited(_GrowingPath(), 1024)  # type: ignore[arg-type]
+
+    def test_path_read_open_failure_is_file_error(self):
+        from ErisPulse.Core.file import FileManager
+
+        class _UnreadablePath:
+            def stat(self):
+                return SimpleNamespace(st_size=1)
+
+            def open(self, mode):
+                raise PermissionError("denied")
+
+        with pytest.raises(FileError):
+            FileManager._read_path_limited(_UnreadablePath(), 0)  # type: ignore[arg-type]
+
+    async def test_store_never_hands_oversized_payload_to_backend(self, file_cfg, monkeypatch):
+        """来源获取环节之后的终检：超限载荷不进入后端"""
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+
+        async def _oversized(**kwargs):
+            return b"x" * 2048
+
+        monkeypatch.setattr(file_manager, "_acquire", _oversized)
+
+        with pytest.raises(FileError):
+            await file_manager.store(type="data", name="big.bin", data=b"")
+
+
+class TestFragmentedDownloadBackendFallback:
+    """分片下载：不支持 path 方式的后端回退到全量 data；路径失效转 FileError"""
+
+    @staticmethod
+    def _install_backend(monkeypatch, *, path: str | None, data: bytes, support_path=True):
+        from ErisPulse.Core.file import FileManager
+
+        class _Backend:
+            async def store(self, *, data, name):
+                raise NotImplementedError
+
+            async def resolve(self, file_id, type):
+                if type == "path":
+                    if not support_path:
+                        raise ValueError("unsupported get_file type: 'path'")
+                    return {"name": "f.bin", "sha256": "0" * 64, "path": path}
+                return {"name": "f.bin", "sha256": "0" * 64, "data": data}
+
+            async def cleanup(self):
+                return 0
+
+        monkeypatch.setattr(file_manager, "_backend_instance", _Backend())
+        return FileManager
+
+    async def test_data_only_backend_prepare_and_transfer(self, file_cfg, monkeypatch):
+        self._install_backend(monkeypatch, path=None, data=b"0123456789", support_path=False)
+        fid = "ep:" + "0" * 64
+
+        info = await file_manager.frag_get_prepare(fid)
+        assert info == {"name": "f.bin", "total_size": 10, "sha256": "0" * 64}
+        assert await file_manager.frag_get_transfer(fid, 2, 4) == b"2345"
+
+    async def test_data_only_backend_rejects_out_of_range_offset(self, file_cfg, monkeypatch):
+        self._install_backend(monkeypatch, path=None, data=b"0123", support_path=False)
+        fid = "ep:" + "0" * 64
+
+        with pytest.raises(FileError):
+            await file_manager.frag_get_transfer(fid, 99, 4)
+
+    async def test_missing_blob_prepare_is_file_error(self, file_cfg, tmp_path, monkeypatch):
+        self._install_backend(monkeypatch, path=str(tmp_path / "gone.bin"), data=b"")
+        fid = "ep:" + "0" * 64
+
+        with pytest.raises(FileError):
+            await file_manager.frag_get_prepare(fid)
+
+    async def test_path_backend_rejects_out_of_range_offset(self, file_cfg, tmp_path, monkeypatch):
+        blob = tmp_path / "blob.bin"
+        blob.write_bytes(b"0123")
+        self._install_backend(monkeypatch, path=str(blob), data=b"")
+        fid = "ep:" + "0" * 64
+
+        with pytest.raises(FileError):
+            await file_manager.frag_get_transfer(fid, 5, 4)
+
+    async def test_path_backend_read_failure_is_file_error(self, file_cfg, tmp_path, monkeypatch):
+        import pathlib
+
+        blob = tmp_path / "blob.bin"
+        blob.write_bytes(b"0123")
+        self._install_backend(monkeypatch, path=str(blob), data=b"")
+        real_open = pathlib.Path.open
+
+        def failing_open(self, *args, **kwargs):
+            if self == blob:
+                raise PermissionError("denied")
+            return real_open(self, *args, **kwargs)
+
+        monkeypatch.setattr(pathlib.Path, "open", failing_open)
+
+        with pytest.raises(FileError):
+            await file_manager.frag_get_transfer("ep:" + "0" * 64, 0, 4)
+
+
+class TestCleanupSchedulerBranches:
+    """周期清理循环的各分支：禁用 / 非法间隔 / 置零退出 / 关闭跳过 / 异常留痕 / 取消"""
+
+    @staticmethod
+    def _capture_log(monkeypatch, name):
+        from ErisPulse.Core.file import logger
+
+        messages: list[str] = []
+        monkeypatch.setattr(logger, name, lambda msg, *a, **k: messages.append(str(msg)))
+        return messages
+
+    async def test_disabled_backend_does_not_start(self, file_cfg):
+        file_cfg["enabled"] = False
+        assert file_manager.start_cleanup_scheduler() is False
+        assert file_manager._cleanup_task is None
+
+    def test_no_running_loop_does_not_start(self, file_cfg):
+        assert file_manager.start_cleanup_scheduler() is False
+        assert file_manager._cleanup_task is None
+
+    async def test_invalid_interval_falls_back_to_default(self, file_cfg):
+        file_cfg["cleanup_interval"] = "not-a-number"
+        assert file_manager.start_cleanup_scheduler() is True
+        try:
+            assert file_manager._cleanup_task is not None
+        finally:
+            await file_manager.stop_cleanup_scheduler()
+
+    async def test_stop_cancels_sleeping_task_and_is_idempotent(self, file_cfg):
+        file_cfg["cleanup_interval"] = 3600
+        assert file_manager.start_cleanup_scheduler() is True
+        task = file_manager._cleanup_task
+        await asyncio.sleep(0)
+
+        await file_manager.stop_cleanup_scheduler()
+        await file_manager.stop_cleanup_scheduler()
+
+        assert task.cancelled()
+        assert file_manager._cleanup_task is None
+
+    async def test_interval_reset_to_zero_stops_loop(self, file_cfg, monkeypatch):
+        """运行期间把间隔置 0：下一轮退出并清空任务引用"""
+        calls: list[int] = []
+
+        async def fake_cleanup() -> int:
+            calls.append(1)
+            file_cfg["cleanup_interval"] = 0
+            return 0
+
+        monkeypatch.setattr(file_manager, "cleanup", fake_cleanup)
+        file_cfg["cleanup_interval"] = 0.01
+        assert file_manager.start_cleanup_scheduler() is True
+
+        await asyncio.wait_for(file_manager._cleanup_task, timeout=5)
+
+        assert calls == [1]
+        assert file_manager._cleanup_task is None
+
+    async def test_invalid_interval_during_loop_uses_default(self, file_cfg, monkeypatch):
+        """循环内读到非法间隔：按默认间隔继续，不退出"""
+        state = {"round": 0}
+
+        async def fake_cleanup() -> int:
+            state["round"] += 1
+            file_cfg["cleanup_interval"] = "later-invalid"
+            return 0
+
+        monkeypatch.setattr(file_manager, "cleanup", fake_cleanup)
+        file_cfg["cleanup_interval"] = 0.01
+        assert file_manager.start_cleanup_scheduler() is True
+        try:
+            for _ in range(200):
+                if state["round"]:
+                    break
+                await asyncio.sleep(0.01)
+            await asyncio.sleep(0.03)
+            assert file_manager._cleanup_task is not None
+            assert not file_manager._cleanup_task.done()
+        finally:
+            await file_manager.stop_cleanup_scheduler()
+
+    async def test_disabled_during_loop_skips_cleanup(self, file_cfg, monkeypatch):
+        calls: list[int] = []
+
+        async def fake_cleanup() -> int:
+            calls.append(1)
+            file_cfg["enabled"] = False
+            return 0
+
+        monkeypatch.setattr(file_manager, "cleanup", fake_cleanup)
+        file_cfg["cleanup_interval"] = 0.01
+        assert file_manager.start_cleanup_scheduler() is True
+        try:
+            for _ in range(200):
+                if file_cfg["enabled"] is False:
+                    break
+                await asyncio.sleep(0.01)
+            await asyncio.sleep(0.05)
+            assert calls == [1]
+        finally:
+            await file_manager.stop_cleanup_scheduler()
+
+    async def test_removed_files_logged_and_cleanup_error_logged(self, file_cfg, monkeypatch):
+        debug = self._capture_log(monkeypatch, "debug")
+        warnings = self._capture_log(monkeypatch, "warning")
+        state = {"round": 0}
+
+        async def fake_cleanup() -> int:
+            state["round"] += 1
+            if state["round"] == 1:
+                return 2
+            raise RuntimeError("disk hiccup")
+
+        monkeypatch.setattr(file_manager, "cleanup", fake_cleanup)
+        file_cfg["cleanup_interval"] = 0.01
+        assert file_manager.start_cleanup_scheduler() is True
+        try:
+            for _ in range(200):
+                if warnings:
+                    break
+                await asyncio.sleep(0.01)
+            assert debug and "2" in debug[0]
+            assert warnings and "disk hiccup" in warnings[0]
+        finally:
+            await file_manager.stop_cleanup_scheduler()
+
+    async def test_cancellation_inside_cleanup_ends_loop(self, file_cfg, monkeypatch):
+        async def fake_cleanup() -> int:
+            raise asyncio.CancelledError()
+
+        monkeypatch.setattr(file_manager, "cleanup", fake_cleanup)
+        file_cfg["cleanup_interval"] = 0.01
+        assert file_manager.start_cleanup_scheduler() is True
+        task = file_manager._cleanup_task
+
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(task, timeout=5)
+
+        assert task.cancelled()
+        assert file_manager._cleanup_task is None

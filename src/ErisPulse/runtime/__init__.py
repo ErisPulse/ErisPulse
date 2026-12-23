@@ -18,6 +18,7 @@ from .context import (
     current_event_account,
     current_owner,
     current_trace_id,
+    entry_owned,
     get_current_caller,
     get_current_event_account,
     get_current_owner,
@@ -26,6 +27,7 @@ from .context import (
     get_send_receipts,
     handler_waits,
     owner_scope,
+    registration_owner,
     send_receipts,
 )
 from .diagnostics import (
@@ -53,6 +55,7 @@ from .frame_config import (
     get_event_config,
     get_event_config_value,
     get_file_config,
+    get_file_value,
     get_framework_config,
     get_i18n_config,
     get_logger_config,
@@ -79,6 +82,7 @@ from .plugin_reload import PluginReloadWatcher
 from .package_reload import PackageReloadWatcher
 from .kernel import Kernel
 from .tasks import (
+    await_with_timeout,
     cancel_all_background_tasks,
     cancel_owner_tasks,
     get_owner_tasks,
@@ -105,6 +109,7 @@ __all__ = [
     "best_match",
     "bind_owner",
     "best_match_with_prefix",
+    "await_with_timeout",
     "cancel_all_background_tasks",
     "cancel_owner_tasks",
     "dataclass_to_defaults_dict",
@@ -117,6 +122,7 @@ __all__ = [
     "current_event_account",
     "current_owner",
     "current_trace_id",
+    "entry_owned",
     "MetricsRegistry",
     "metrics",
     "get_config",
@@ -143,6 +149,7 @@ __all__ = [
     "get_owner_tracked",
     "get_storage_config",
     "get_file_config",
+    "get_file_value",
     "get_traced_mb",
     "global_exception_handler",
     "handler_waits",
@@ -152,6 +159,7 @@ __all__ = [
     "off_cleanup",
     "on_cleanup",
     "owner_scope",
+    "registration_owner",
     "PackageReloadWatcher",
     "PluginReloadWatcher",
     "redact_secret",

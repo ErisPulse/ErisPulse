@@ -104,6 +104,24 @@ class TestUploadFragmentedLoop:
         f = await plain.Api.upload_file_fragmented_finish(sess, "0" * 64)
         assert f["status"] == "failed"
 
+    async def test_finish_failure_keeps_session_for_retry(self, file_cfg, plain):
+        payload = b"retry-after-failure"
+        p = await plain.Api.upload_file_fragmented_prepare("f.bin", len(payload))
+        sess = p["data"]["file_id"]
+        await plain.Api.upload_file_fragmented_transfer(sess, 0, payload)
+        failed = await plain.Api.upload_file_fragmented_finish(sess, "0" * 64)
+        assert failed["status"] == "failed"
+        retried = await plain.Api.upload_file_fragmented_finish(
+            sess, hashlib.sha256(payload).hexdigest()
+        )
+        assert retried["status"] == "ok"
+        assert retried["data"]["file_id"] == "ep:" + hashlib.sha256(payload).hexdigest()
+
+    async def test_prepare_over_max_file_rejected(self, file_cfg, plain):
+        file_cfg["max_file_mb"] = 1 / 1024  # 1024 字节
+        p = await plain.Api.upload_file_fragmented_prepare("big.bin", 2048)
+        assert p["status"] == "failed"
+
     async def test_non_contiguous_offset_rejected(self, file_cfg, plain):
         p = await plain.Api.upload_file_fragmented_prepare("f.bin", 8)
         sess = p["data"]["file_id"]

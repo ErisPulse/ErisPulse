@@ -316,10 +316,7 @@ class TestSwitchesAndBuffer:
 
 def test_full_example_contains_records_section():
     """config.full.example 含 records 配置节，字段与默认配置一致"""
-    try:
-        import tomllib as _toml
-    except ModuleNotFoundError:  # Python 3.10：tomllib 是 3.11+ 标准库
-        import tomli as _toml
+    import tomllib as _toml
 
     from ErisPulse.runtime import example_config
     from ErisPulse.runtime.frame_config import DEFAULT_ERISPULSE_CONFIG

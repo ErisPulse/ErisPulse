@@ -2023,7 +2023,7 @@ class TestDispatchOwnerAttribution:
         assert current_owner.get() is None
 
     @pytest.mark.asyncio
-    async def test_slow_log_owner_prefers_command_owner(self):
+    async def test_slow_log_owner_prefers_command_owner(self, slow_threshold):
         """无注册 owner 的命令分发处理器执行命令后，慢日志归因到命令所属模块
 
         对应懒加载场景：activate_on 占位命令首令激活，激活耗时主体是目标模块
@@ -2035,7 +2035,7 @@ class TestDispatchOwnerAttribution:
         handler = BaseEventHandler("message")
         handler.register(dispatcher, priority=1)
         event = Event({"type": "message", "platform": "sandbox", "self": {"user_id": "bot1"}, "user_id": "u1"})
-        with patch("ErisPulse.Core.Event.base.HANDLER_SLOW_THRESHOLD_SECS", 0.001):
+        with slow_threshold(0.001):
             with patch("ErisPulse.Core.Event.base.logger") as mock_logger:
                 await handler._process_event(event)
 
@@ -2044,7 +2044,7 @@ class TestDispatchOwnerAttribution:
         assert not any("owner=<unknown>" in w for w in warnings)
 
     @pytest.mark.asyncio
-    async def test_registered_owner_wins_over_command_owner(self):
+    async def test_registered_owner_wins_over_command_owner(self, slow_threshold):
         """注册 owner 优先于命令 owner（模块自身处理器慢日志归属自己）"""
         from ErisPulse.runtime.context import owner_scope
 
@@ -2056,7 +2056,7 @@ class TestDispatchOwnerAttribution:
         with owner_scope("MyModule"):
             handler.register(module_handler, priority=1)
         event = Event({"type": "message", "platform": "sandbox", "self": {"user_id": "bot1"}, "user_id": "u1"})
-        with patch("ErisPulse.Core.Event.base.HANDLER_SLOW_THRESHOLD_SECS", 0.001):
+        with slow_threshold(0.001):
             with patch("ErisPulse.Core.Event.base.logger") as mock_logger:
                 await handler._process_event(event)
 

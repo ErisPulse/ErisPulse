@@ -15,7 +15,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -288,7 +288,7 @@ class PackageManager:
         :param url: [str] 远程包列表URL
         :return: [Optional[dict]] 解析后的包列表字典，失败时返回 None
         """
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         try:
             return await loop.run_in_executor(
                 None, self._fetch_remote_packages_sync, url
@@ -517,7 +517,7 @@ class PackageManager:
             if time.time() - self._pypi_cache_time[cache_key] < self.CACHE_EXPIRY:
                 return self._pypi_cache[cache_key]
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         try:
             version = await loop.run_in_executor(
                 None, self._get_pypi_version_sync, package_name
@@ -1554,7 +1554,7 @@ class PackageManager:
 
         :return: [List[Dict[str, Any]]] 版本信息列表，失败时返回空列表
         """
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         try:
             return await loop.run_in_executor(None, self._get_pypi_versions_sync)
         except Exception:
@@ -2010,7 +2010,7 @@ def is_uv_project(project_dir: "Path | None" = None) -> bool:
     return False
 
 
-class PythonSource(str, Enum):
+class PythonSource(StrEnum):
     """
     解释器解析来源（resolve_target_python 的返回标签）
 

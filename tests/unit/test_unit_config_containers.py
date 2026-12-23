@@ -6,12 +6,8 @@ dict_to_dataclass 容器成员规范化（标量转换 / dataclass 实例化 / J
 validate_config 成员校验、TOML 模板表数组与动态键表渲染（含 tomllib 回读）。
 """
 
+import tomllib
 from dataclasses import dataclass, field
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python 3.10：tomllib 是 3.11+ 标准库
-    import tomli as tomllib
 
 from ErisPulse.Core.Bases.config_schema import (
     BaseConfig,

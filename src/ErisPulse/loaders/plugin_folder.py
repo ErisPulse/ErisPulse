@@ -253,7 +253,15 @@ class PluginFolderLoader:
           复用（discover 全量扫描不重执行无关插件的模块级代码）
         - 包目录：将插件目录加入 sys.path 首位后 import_module
           （路径优先级保证本地包覆盖同名安装包；import 机制天然带缓存）
+
+        :raises ImportError: 插件顶层模块名与标准库模块、或与另一来源的已导入
+            模块重名（见 :meth:`_import_name_conflict`）
         """
+        conflict = self._import_name_conflict(name, path)
+        if conflict is not None:
+            key, origin = conflict
+            raise ImportError(i18n.t(key, name=name, origin=origin))
+
         if path.is_file():
             cached = sys.modules.get(name)
             try:
@@ -287,6 +295,79 @@ class PluginFolderLoader:
         if base_str not in sys.path:
             sys.path.insert(0, base_str)
         return importlib.import_module(name)
+
+    def _import_name_conflict(self, name: str, path: Path) -> "tuple[str, str] | None":
+        """
+        {!--< internal-use >!--}
+        判定插件顶层模块名是否与其它来源重名
+
+        插件以目录名 / 文件名作为顶层模块名进入 ``sys.modules``：与标准库重名
+        会全局遮蔽标准库；与已导入的另一来源模块重名时，包目录插件的
+        ``import_module`` 取回的是那个已导入模块（插件代码不执行），单文件
+        插件则直接覆盖 ``sys.modules`` 条目。本加载器此前导入过的同名插件
+        （重扫 / 热重载 / 插件在目录间迁移）与任一插件目录下同名插件的残留
+        （``plugins_dir`` 变更后）不算冲突，按既有导入路径重新导入。
+
+        :param name: 插件名（即顶层模块名）
+        :param path: 插件路径（.py 文件或包目录）
+        :return: ``(文案键, 冲突来源)``；无冲突时为 None
+        """
+        if name in sys.stdlib_module_names:
+            return "loader.plugin.conflicts_stdlib", name
+        cached = sys.modules.get(name)
+        if cached is None or name in self._loaded_paths:
+            return None
+        cached_file = getattr(cached, "__file__", None) or ""
+        if not cached_file:
+            return "loader.plugin.conflicts_imported", name
+        cached_path = Path(cached_file).resolve()
+        own_file = path if path.is_file() else path / "__init__.py"
+        if cached_path == own_file.resolve():
+            return None
+        plugin_dirs = {directory.resolve() for directory in self.get_plugins_dirs()}
+        if any(parent in plugin_dirs for parent in cached_path.parents):
+            return None
+        return "loader.plugin.conflicts_imported", cached_file
+
+    def helper_modules(self, plugins_dir: "str | Path | None") -> "list[str]":
+        """
+        列出插件目录下不属于任何插件的已导入顶层模块（插件的辅助模块）
+
+        与插件同目录的辅助模块（如 ``plugins/utils.py``）经插件 import 进入
+        ``sys.modules``，不在插件 ``top_level`` 之内。purge 卸载 / 热重载时
+        一并移除：辅助模块随插件回收，并重导入到磁盘上的新代码。仅匹配该
+        目录直接子级的 ``.py`` 源文件；插件名（目录内可识别的插件与已登记的
+        加载路径）不视为辅助模块。
+
+        :param plugins_dir: 插件目录；None 或目录不存在时返回空列表
+        :return: ``sys.modules`` 中的辅助模块名列表（按名排序）
+        """
+        if not plugins_dir:
+            return []
+        base = Path(plugins_dir)
+        if not base.is_dir():
+            return []
+        base_resolved = base.resolve()
+        plugin_names = set(self._loaded_paths)
+        for entry in base.iterdir():
+            plugin_name = self._plugin_name_of(entry)
+            if plugin_name is not None:
+                plugin_names.add(plugin_name)
+
+        helpers: list[str] = []
+        for mod_name, mod in list(sys.modules.items()):
+            if "." in mod_name or mod_name in plugin_names:
+                continue
+            file = getattr(mod, "__file__", None)
+            if not file:
+                continue
+            try:
+                if Path(file).resolve().parent != base_resolved:
+                    continue
+            except OSError:
+                continue
+            helpers.append(mod_name)
+        return sorted(helpers)
 
     def _build_plugin_info(
         self, name: str, path: Path, module_obj: Any, module_key: str
@@ -366,6 +447,7 @@ class PluginFolderLoader:
                 "is_base_module": is_base_module,
                 "top_level": [module_key],
                 "source": MODULE_SOURCE_PLUGIN_FOLDER,
+                "plugins_dir": str(path.parent.resolve()),
             },
             "module_class": module_class,
             "strategy": strategy,

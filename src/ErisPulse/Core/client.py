@@ -987,7 +987,7 @@ class Client(BaseClient):
 
                     return response
 
-            except asyncio.TimeoutError as e:
+            except TimeoutError as e:
                 last_exc = self._convert_aiohttp_exception(e)
                 last_cause = e
                 self._stats["total_errors"] += 1
@@ -1177,11 +1177,6 @@ class Client(BaseClient):
                 status=getattr(e, "status", None),
                 url=str(url),
             ) from e
-        except asyncio.TimeoutError as e:
-            err = ClientTimeoutError(str(e))
-            err.url = str(url)
-            err.method = "GET"
-            raise err from e
         except TimeoutError as e:
             err = ClientTimeoutError(str(e))
             err.url = str(url)
@@ -1219,6 +1214,37 @@ class Client(BaseClient):
     # ---- SSE 客户端 ----
 
     @asynccontextmanager
+    async def _open_stream(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: float | None = None,
+        **kwargs: Any,
+    ) -> AsyncIterator[Any]:
+        """{!--< internal-use >!--} 建立流式 HTTP 响应并产出字节块迭代传输对象"""
+        import aiohttp
+
+        session = await self._get_http_session()
+        request_timeout = None
+        if timeout is not None:
+            request_timeout = aiohttp.ClientTimeout(
+                total=timeout,
+                connect=self._connect_timeout,
+            )
+        async with session.request(
+            method,
+            url,
+            params=params,
+            headers=headers,
+            timeout=request_timeout,
+            **kwargs,
+        ) as response:
+            yield _AiohttpSseTransport(response)
+
+    @asynccontextmanager
     async def _open_sse_transport(
         self,
         url: str,
@@ -1232,23 +1258,76 @@ class Client(BaseClient):
         {!--< internal-use >!--}
         建立 SSE 流式 HTTP 传输并产出适配后的传输对象
         """
-        import aiohttp
-
-        session = await self._get_http_session()
-        request_timeout = None
-        if timeout is not None:
-            request_timeout = aiohttp.ClientTimeout(
-                total=timeout,
-                connect=self._connect_timeout,
-            )
-        async with session.get(
+        async with self._open_stream(
+            "GET",
             url,
             params=params,
             headers=headers,
-            timeout=request_timeout,
+            timeout=timeout,
             **kwargs,
-        ) as response:
-            yield _AiohttpSseTransport(response)
+        ) as transport:
+            yield transport
+
+    @asynccontextmanager
+    async def stream(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: float | None = None,
+        **kwargs: Any,
+    ) -> AsyncIterator[Any]:
+        """
+        建立流式 HTTP 响应（按块读取，不在内存中预读完整响应体）
+
+        返回异步上下文管理器，退出上下文时关闭底层连接。产出的响应对象提供
+        ``status`` / ``reason`` / ``headers`` 与 ``iter_bytes()`` 异步迭代器，
+        便于下载大文件时边读边做大小限制 / 流式落盘。
+
+        :param method: str HTTP 方法（GET / POST 等）
+        :param url: str 请求 URL
+        :param params: dict[str, str] | None 查询参数（可选）
+        :param headers: dict[str, str] | None 额外请求头（可选）
+        :param timeout: float | None 本次请求超时秒数（可选）
+        :param kwargs: 传递给底层流式请求的额外参数
+        :return: 异步上下文管理器，产出流式响应对象
+
+        :raises ClientConnectionError: 连接失败
+        :raises ClientTimeoutError: 请求超时
+        :raises ClientError: 其他客户端错误
+
+        :example:
+        >>> async with sdk.client.stream("GET", "https://example.com/big.bin") as resp:
+        ...     async for chunk in resp.iter_bytes():
+        ...         process(chunk)
+        """
+        stream_cm = self._open_stream(
+            method,
+            url,
+            params=params,
+            headers=headers,
+            timeout=timeout,
+            **kwargs,
+        )
+        try:
+            transport = await stream_cm.__aenter__()
+        except ClientError:
+            raise
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            err = self._translate_stream_exception(e)
+            if err.url is None:
+                err.url = str(url)
+            if err.method is None:
+                err.method = method
+            raise err from e
+        try:
+            yield transport
+        finally:
+            await stream_cm.__aexit__(None, None, None)
 
     def _translate_stream_exception(self, exc: Exception) -> ClientError:
         """

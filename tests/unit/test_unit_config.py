@@ -8,17 +8,13 @@ import importlib
 import os
 import tempfile
 import time
+import tomllib as _toml
 from dataclasses import dataclass
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-
-try:
-    import tomllib as _toml
-except ModuleNotFoundError:  # Python 3.10：tomllib 是 3.11+ 标准库
-    import tomli as _toml
-
 import tomlclass
 
 from ErisPulse.Core.Bases.adapter import BaseAdapter
@@ -30,7 +26,7 @@ logger_module = importlib.import_module("ErisPulse.Core.logger")
 
 
 def _toml_loads(text):
-    """独立参照解析器（tomllib/tomli）加载 TOML 文本，用于校验写出内容"""
+    """独立参照解析器（tomllib）加载 TOML 文本，用于校验写出内容"""
     return _toml.loads(text)
 
 # ==================== ConfigManager 基础测试 ====================
@@ -2297,7 +2293,7 @@ class TestTomlclassEngineMigration:
 
     覆盖：未触碰行字节级保真、CRLF 行尾保真、模板幂等与嵌套子表锚定、
     删除的干净行移除、脏写与既有注释共存、注释回读（上方独立注释行与
-    行尾注释两种布局）。写入内容一律用独立参照解析器（tomllib/tomli）
+    行尾注释两种布局）。写入内容一律用独立参照解析器（tomllib）
     复核，避免"同一引擎自我验证"。
     """
 
@@ -2711,3 +2707,37 @@ class TestQuotedConfigKeys:
 
         diffs = _iter_leaf_diff({}, {key: 1})
         assert ConfigManager._split_key(diffs[0][0]) == [key]
+
+
+class TestAsyncApi:
+    """异步桥接入口与同步入口行为一致"""
+
+    @pytest.fixture
+    def manager(self, tmp_path):
+        manager = ConfigManager(config_file=str(tmp_path / "config.toml"))
+        yield manager
+        manager._watcher_stop.set()
+        fd = getattr(manager, "_instance_lock_fd", None)
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            manager._instance_lock_fd = None
+
+    async def test_async_roundtrip_matches_sync_api(self, manager):
+        assert await manager.agetConfig("a.b", "missing") == "missing"
+        assert await manager.asetConfig("a.b", 1) is True
+        assert await manager.agetConfig("a.b") == 1
+        assert (await manager.agetAllConfig())["a"]["b"] == 1
+
+        await manager.aforce_save()
+        assert _toml.loads(Path(manager.CONFIG_FILE).read_text(encoding="utf-8"))["a"]["b"] == 1
+
+        assert await manager.adelConfig("a.b") is True
+        await manager.aforce_save()
+        assert "b" not in _toml.loads(Path(manager.CONFIG_FILE).read_text(encoding="utf-8")).get("a", {})
+
+        await manager.asetConfig("a.c", 2)
+        await manager.areload()
+        assert manager.getConfig("a.c", "discarded") == "discarded"

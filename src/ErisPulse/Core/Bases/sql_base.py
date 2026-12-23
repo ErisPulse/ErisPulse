@@ -25,6 +25,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+from ...runtime.metrics import metrics
+from ...runtime.tasks import await_with_timeout
 from ..constants import (
     DEFAULT_KV_TABLE_NAME,
     EVENT_STORAGE_READY,
@@ -43,6 +45,8 @@ from .config_schema import dict_to_dataclass
 from .errors import StorageOperationError, StorageUnreachableError
 from .storage import _SENTINEL, BaseQueryBuilder, BaseStorage, _current_txn
 
+# 事务控制语句：经 _execute_query 执行但不计入 storage.ops 指标
+_TXN_CONTROL_SQL = frozenset({"BEGIN", "COMMIT", "ROLLBACK"})
 # SQL 标识符（表名/列名）合法模式——用于 INSERT/UPDATE 列名、表名等必须为简单标识符的场景
 _IDENTIFIER_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
 # SQL 注入危险字符黑名单
@@ -710,6 +714,11 @@ class SQLStorageBase(BaseStorage):
         """{!--< internal-use >!--} 检查存储后端是否已初始化完成"""
         return getattr(self, "_initialized", False)
 
+    def _health_ok(self) -> bool:
+        """{!--< internal-use >!--} 存储可用性：已初始化完成且未处于建池失败冷却期（被动判定，不发起探测）"""
+        self._ensure_resource_state()
+        return self._is_ready() and self._resource_failed_until <= time.monotonic()
+
     def _finish_init(self) -> None:
         """{!--< internal-use >!--} 子类完成后调用：标记就绪并订阅配置热更新告警
 
@@ -1022,7 +1031,20 @@ class SQLStorageBase(BaseStorage):
     async def _execute_query(
         self, kind: str, sql: str, params: Any, *, conn: Any = None
     ) -> Any:
-        """{!--< internal-use >!--} 查询执行统一入口（连接路由 → 执行漏斗）"""
+        """{!--< internal-use >!--} 查询执行统一入口（连接路由 → 执行漏斗）
+
+        :param kind: "select" / "one" / "count" / "dml" / "dml_multi"
+        :param sql: 内部 ``?`` 占位符 SQL
+        :param params: 参数列表（dml_multi 为参数行列表）
+        :param conn: 事务连接；None 时按连接池路由取连接
+        :return: select/one 返回 (行, 列名列表或None)；其余返回受影响行数
+
+        每条业务语句计入 ``storage.ops.total`` 与 ``storage.ops.<kind>`` 指标，
+        事务控制语句（BEGIN / COMMIT / ROLLBACK）不计。
+        """
+        if sql not in _TXN_CONTROL_SQL:
+            metrics.inc("storage.ops.total")
+            metrics.inc(f"storage.ops.{kind}")
         if conn is not None:
             return await self._exec_query_on(kind, sql, params, conn)
         async with self._acquire() as acquired:
@@ -1383,10 +1405,9 @@ class SQLStorageBase(BaseStorage):
     :example:
     >>> await storage.aset("user.settings.theme", "dark")
     """
-        # 影子覆盖层（方向十一）：影子 owner 的写进内存覆盖层、不落库
-        # （事务连接内写首版透传，保证与事务状态一致）
+        # 影子覆盖层：影子 owner 的写进入内存覆盖层、不落库；事务连接内同样走覆盖层
         _overlay = self._shadow_overlay()
-        if _overlay is not None and conn is None:
+        if _overlay is not None:
             _overlay.write(key, value)
             if logger.should_log(TRACE):
                 logger.trace(f"shadow overlay set: key={key}")
@@ -1445,14 +1466,6 @@ class SQLStorageBase(BaseStorage):
 
     async def adelete(self, key: str, *, conn: Any = None) -> bool:
         """
-        if sql not in ("BEGIN", "COMMIT", "ROLLBACK"):  # 事务控制语句不计业务操作量
-            try:
-                from ...runtime.metrics import metrics
-
-                metrics.inc("storage.ops.total")
-                metrics.inc(f"storage.ops.{kind}")
-            except Exception:
-                pass
         异步删除存储项
 
         支持嵌套键删除，如 "user.settings.theme" 会删除嵌套对象中的对应字段
@@ -1466,7 +1479,7 @@ class SQLStorageBase(BaseStorage):
     """
         # 影子覆盖层（方向十一）：影子 owner 的删写为墓碑、不触真库
         _overlay = self._shadow_overlay()
-        if _overlay is not None and conn is None:
+        if _overlay is not None:
             _overlay.delete(key)
             if logger.should_log(TRACE):
                 logger.trace(f"shadow overlay delete: key={key}")
@@ -1804,6 +1817,42 @@ class SQLStorageBase(BaseStorage):
             logger.error(i18n.t("core.storage.has_table_failed", table=table_name, error=e))
             return False
 
+    async def _ensure_index(
+        self, table: str, index: str, columns: "str | list[str]", *, unique: bool = False
+    ) -> bool:
+        """{!--< internal-use >!--} 幂等建索引：存在性预检后按方言生成并执行 DDL
+
+        单列普通索引走 :meth:`SQLDialect.create_index_sql`；联合 / 唯一索引按
+        方言引号拼接。标识符须为简单标识符（表名 / 索引名 / 列名）。
+
+        :param table: 表名（未引用）
+        :param index: 索引名（未引用）
+        :param columns: 单个列名或列名列表（未引用）
+        :param unique: 是否唯一索引
+        :return: 是否新建了索引（已存在返回 False）
+        :raises StorageOperationError: 预检或 DDL 执行失败时
+        """
+        _validate_identifier(table, context="table_name")
+        _validate_identifier(index, context="index_name")
+        col_list = [columns] if isinstance(columns, str) else list(columns)
+        for column in col_list:
+            _validate_identifier(column, context="column_name")
+        dialect = self.dialect
+        exists_sql, exists_params = dialect.has_index_sql(table, index)
+        row, _cols = await self._execute_query("one", exists_sql, exists_params)
+        if row is not None:
+            return False
+        if len(col_list) == 1 and not unique:
+            ddl = dialect.create_index_sql(table, index, col_list[0])
+        else:
+            quoted_cols = ", ".join(dialect.quote(column) for column in col_list)
+            ddl = (
+                f"CREATE {'UNIQUE ' if unique else ''}INDEX {dialect.quote(index)} "
+                f"ON {dialect.quote(table)} ({quoted_cols})"
+            )
+        await self._execute_query("dml", ddl, [])
+        return True
+
     async def aGetTableColumns(self, table_name: str) -> list[str]:
         """
         异步列举表的现有列名（ORM 自动迁移用）
@@ -1885,7 +1934,7 @@ class SQLStorageBase(BaseStorage):
                     close_future = asyncio.run_coroutine_threadsafe(
                         self._destroy_loop_resource(resource), other_loop
                     )
-                    await asyncio.wait_for(
+                    await await_with_timeout(
                         asyncio.wrap_future(close_future),
                         timeout=STORAGE_CLOSE_OTHER_LOOP_TIMEOUT_SECS,
                     )

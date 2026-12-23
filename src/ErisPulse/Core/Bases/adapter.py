@@ -12,12 +12,9 @@ ErisPulse 适配器基础模块
 import asyncio
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING, Any, ClassVar, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Self, cast
 
 if TYPE_CHECKING:
-    # typing.Self 仅 3.11+ 提供，3.10 经 typing_extensions 导入
-    from typing_extensions import Self
-
     from .send_builder import SendBuilder
 
 from ...runtime.context import get_current_event_account

@@ -18,7 +18,7 @@ class MyAdapterConverter(BaseConverter):
     """
 
     def __init__(self) -> None:
-        super().__init__(platform="myplatform")
+        super().__init__(platform="my_adapter")
 
     def convert(self, raw_event: dict) -> dict | None:
         """

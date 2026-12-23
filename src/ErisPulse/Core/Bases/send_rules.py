@@ -23,6 +23,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from ...runtime.tasks import await_with_timeout
 from ..constants import (
     RETCODE_NOT_IMPLEMENTED,
     SEND_RULE_PRIORITY_THRESHOLD,
@@ -225,10 +226,10 @@ def apply_send_rules(
                 try:
                     task = base_task_factory()
                     if timeout and timeout > 0:
-                        result = await asyncio.wait_for(asyncio.ensure_future(task), timeout)
+                        result = await await_with_timeout(asyncio.ensure_future(task), timeout)
                     else:
                         result = await task
-                except asyncio.TimeoutError as exc:
+                except TimeoutError as exc:
                     ctx.stage = "timeout"
                     ctx.error = exc
                     await _invoke_callback(on_progress, ctx)

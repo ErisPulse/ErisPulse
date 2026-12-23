@@ -53,7 +53,7 @@ name = "ErisPulse-{name}"
 version = "1.0.0"
 description = "{description}"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {{ file = "LICENSE" }}
 authors = [ {{ name = "{author}", email = "{email}" }} ]
 
@@ -83,7 +83,7 @@ name = "{pypi_name}"
 version = "1.0.0"
 description = "{description}"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {{ file = "LICENSE" }}
 authors = [ {{ name = "{author}", email = "{email}" }} ]
 
@@ -332,7 +332,7 @@ name = "ErisPulse-{name}"
 version = "1.0.0"
 description = "{description}"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {{ file = "LICENSE" }}
 authors = [ {{ name = "{author}", email = "{email}" }} ]
 
@@ -415,6 +415,14 @@ class {name}(BaseAdapter):
             default=30,
             metadata={{"example": True, "min": 1, "max": 300}},
         )
+        bot_id: str = field(
+            default="",
+            metadata={{
+                "description": {{"i18n": "adapter.{name}.bot_id", "default": "Bot ID"}},
+                "required": False,
+                "ui": {{"widget": "text", "group": "connection", "order": 3}},
+            }},
+        )
 
     # {text[adapter.i18n_hint]}
     class I18nClass(BaseI18n):
@@ -437,6 +445,15 @@ class {name}(BaseAdapter):
             ja="トークン",
             ru="Токен",
             zh_TW="權杖",
+        )
+        bot_id: I18nKey = I18nKey(
+            key="adapter.{name}.bot_id",
+            default="Bot ID",
+            zh_CN="机器人 ID",
+            en="Bot ID",
+            ja="ボット ID",
+            ru="ID бота",
+            zh_TW="機器人 ID",
         )
 
     # 多账户配置类以嵌套类形式声明（多账户时取消注释，并从 ErisPulse 导入 BotAccountConfig）
@@ -467,6 +484,10 @@ class {name}(BaseAdapter):
     def _setup_converter(self):
         from .Converter import {converter_name}
         return {converter_name}()
+
+    def _get_bot_id(self) -> str:
+        \"\"\"机器人自身标识：取配置的 bot_id，缺省回退注册的平台名\"\"\"
+        return str(getattr(self.cfg, "bot_id", "") or self.platform or "{entry_key}")
 
     class Send(BaseAdapter.Send):
         \"\"\"
@@ -571,7 +592,7 @@ class {name}(BaseAdapter):
                 event = self.convert(raw)
                 if event:
                     await self.emit_event(event)
-        except Exception as e:
+        except Exception:
             self.logger.warning("{text[adapter.log.connection_lost]}")
         finally:
             await self.emit_meta("disconnect", bot_id)
@@ -595,7 +616,7 @@ class {name}(BaseAdapter):
                 url,
                 json=params,
                 headers=headers,
-                timeout=30,
+                timeout=self.cfg.request_timeout,
                 max_retries=2,
             )
             result = await resp.json()
@@ -1085,9 +1106,12 @@ class {name}(AccountAdapter):
         \"\"\"
         {text[adapter.account.open_doc]}
         \"\"\"
-        # TODO: 替换为平台的身份探测接口（从响应中取出机器人 ID）
+        # TODO: 替换为平台的身份探测接口（从响应中取出机器人 ID）。
+        # call_api 返回标准响应信封（status / retcode / data），业务数据在 data 内
         me = await self.call_api("/me", _account=account)
-        account.set_bot_id(str(me.get("id", "")))
+        if me.get("status") != "ok":
+            raise RuntimeError(f"identity probe failed: {{me.get('message')}}")
+        account.set_bot_id(str((me.get("data") or {{}}).get("id", "")))
         await self.emit_meta("connect", account.bot_id)
 
     async def run_account(self, account) -> None:
@@ -1097,12 +1121,15 @@ class {name}(AccountAdapter):
         cursor = self._cursors.get(account.name, 0)
         while True:
             # TODO: 替换为平台的增量拉取接口（长轮询挂起时长/游标字段按平台调整）
-            events = await self.call_api(
+            resp = await self.call_api(
                 "/events",
                 _account=account,
                 params={{"after": cursor, "wait": 30}},
             )
-            for raw in events:
+            if resp.get("status") != "ok":
+                # 非成功响应按断线处理：抛出后由基类按退避策略重连
+                raise RuntimeError(f"poll failed: {{resp.get('message')}}")
+            for raw in resp.get("data") or []:
                 cursor = int(raw.get("id", cursor))
                 event = self.converter.convert(raw)
                 if event is not None:
@@ -1165,8 +1192,13 @@ class {name}(AccountAdapter):
 
     # Api 内部类继承基类默认实现即可；如需平台特定方法可按需覆盖
 
-    async def call_api(self, endpoint: str, _account=None, _account_id=None, **params):
-        \"\"\"Call platform API; _account/_account_id select the account (receive side passes _account, send side passes _account_id via DSL)\"\"\"
+    async def call_api(self, endpoint: str, _account=None, _account_id=None, account_id=None, **params):
+        \"\"\"Call platform API.
+
+        账户选择：接收侧（open_account / run_account）传 _account；发送侧由 DSL 的
+        send_context 传入 account_id（Using 指定的账户），Request/Api 侧传 _account_id。
+        \"\"\"
+        _account_id = _account_id or account_id
         if _account is not None:
             token = _account.config.token
         else:
@@ -1260,7 +1292,7 @@ _README_MODULE = """<div align="center">
 
 <p>
   <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/pypi/v/ErisPulse-{name}?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
   <a href="https://github.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/Powered_by-ErisPulse-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ErisPulse"></a>
 </p>
@@ -1286,7 +1318,7 @@ _README_ADAPTER = """<div align="center">
 
 <p>
   <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/pypi/v/ErisPulse-{name}?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
   <a href="https://github.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/Powered_by-ErisPulse-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ErisPulse"></a>
 </p>
@@ -1340,7 +1372,7 @@ name = "ErisPulse-{name}"
 version = "1.0.0"
 description = "{description}"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {{ file = "LICENSE" }}
 authors = [ {{ name = "{author}", email = "{email}" }} ]
 
@@ -1349,7 +1381,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "tomli>=2; python_version < '3.11'"]
+test = ["pytest>=8"]
 
 [project.urls]
 "homepage" = "{homepage}"
@@ -1366,7 +1398,7 @@ build-backend = "hatchling.build"
 packages = ["src/{pkg}"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 
 [tool.ruff.lint]
@@ -1479,10 +1511,7 @@ from pathlib import Path
 
 from {pkg}.command import {class_name}
 
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
+import tomllib
 
 
 def test_metadata():
@@ -1578,7 +1607,7 @@ name = "ErisPulse-{name}"
 version = "1.0.0"
 description = "{description}"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {{ file = "LICENSE" }}
 authors = [ {{ name = "{author}", email = "{email}" }} ]
 
@@ -1589,7 +1618,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "tomli>=2; python_version < '3.11'"]
+test = ["pytest>=8"]
 
 [project.urls]
 "homepage" = "{homepage}"
@@ -1606,7 +1635,7 @@ build-backend = "hatchling.build"
 packages = ["src/{pkg}"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 
 [tool.ruff.lint]
@@ -1747,10 +1776,7 @@ from pathlib import Path
 
 import {pkg} as tpl
 
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
+import tomllib
 
 # ErisPulse.Core.storage 属性被单例遮蔽，取真实子模块须 importlib
 storage_mod = importlib.import_module("ErisPulse.Core.storage")
@@ -1818,7 +1844,7 @@ _README_CLI = """<div align="center">
 
 <p>
   <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/pypi/v/ErisPulse-{name}?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
   <a href="https://github.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/Powered_by-ErisPulse-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ErisPulse"></a>
 </p>
@@ -1860,7 +1886,7 @@ _README_DRIVER = """<div align="center">
 
 <p>
   <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/pypi/v/ErisPulse-{name}?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse-{name}/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
   <a href="https://github.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/Powered_by-ErisPulse-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ErisPulse"></a>
 </p>

@@ -78,8 +78,10 @@ def file_cfg(tmp_path, monkeypatch):
     monkeypatch.setattr(file_mod, "get_file_config", lambda: dict(cfg))
     frame_mod = importlib.import_module("ErisPulse.runtime.frame_config")
     monkeypatch.setattr(frame_mod, "get_file_config", lambda: dict(cfg))
+    # 事件包装器经单值入口读预取开关（无整树快照开销），补丁需同时覆盖 get_file_value
+    monkeypatch.setattr(frame_mod, "get_file_value", lambda key, default=None: cfg.get(key, default))
     wrapper_mod = importlib.import_module("ErisPulse.Core.Event.wrapper")
-    monkeypatch.setattr(wrapper_mod, "get_file_config", lambda: dict(cfg))
+    monkeypatch.setattr(wrapper_mod, "get_file_value", lambda key, default=None: cfg.get(key, default))
     return cfg
 
 

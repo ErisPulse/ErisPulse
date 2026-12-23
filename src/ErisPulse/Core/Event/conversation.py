@@ -16,8 +16,10 @@ import asyncio
 import inspect
 import time
 from collections.abc import Callable
+from contextlib import nullcontext
 from typing import TYPE_CHECKING, Any, Optional
 
+from ...runtime.context import owner_scope
 from ...runtime.tasks import spawn_background
 from ..adapter import adapter
 from ..constants import (
@@ -364,7 +366,7 @@ class Conversation:
         async def _run_branch():
             handler = self._branches[branch_name]
             try:
-                if asyncio.iscoroutinefunction(handler):
+                if inspect.iscoroutinefunction(handler):
                     await handler(self, evt)
                 else:
                     handler(self, evt)
@@ -656,9 +658,9 @@ class Conversation:
         ...     return conv
         """
         def decorator(func: Callable):
-            from ...runtime.context import current_owner
+            from ...runtime.context import registration_owner
 
-            _conversation_resume_handlers.append((func, platform, current_owner.get()))
+            _conversation_resume_handlers.append((func, platform, registration_owner()))
             return func
 
         return decorator
@@ -730,25 +732,27 @@ class Conversation:
                 continue
             if owner and registered_owners is not None and owner not in registered_owners:
                 continue
-            try:
-                if inspect.iscoroutinefunction(handler):
-                    conv = await handler(event)
-                else:
-                    conv = handler(event)
-            except Exception as _e:
-                logger.trace(i18n.t("core.event.conversation_resume_failed", error=_e))
-                continue
-            if conv is None:
-                continue
-            # 恢复上下文并从存档分支继续
-            conv.context = data.get("context", {}) or {}
-            timeout = data.get("timeout")
-            if isinstance(timeout, (int, float)):
-                conv._timeout = timeout
-            mark_processed = getattr(event, "mark_processed", None)
-            if callable(mark_processed):
-                mark_processed()
-            conv.goto(branch, event)
+            # 恢复工厂与恢复后的对话在工厂注册 owner 的归属上下文内执行
+            with owner_scope(owner) if owner else nullcontext():
+                try:
+                    if inspect.iscoroutinefunction(handler):
+                        conv = await handler(event)
+                    else:
+                        conv = handler(event)
+                except Exception as _e:
+                    logger.trace(i18n.t("core.event.conversation_resume_failed", error=_e))
+                    continue
+                if conv is None:
+                    continue
+                # 恢复上下文并从存档分支继续
+                conv.context = data.get("context", {}) or {}
+                timeout = data.get("timeout")
+                if isinstance(timeout, (int, float)):
+                    conv._timeout = timeout
+                mark_processed = getattr(event, "mark_processed", None)
+                if callable(mark_processed):
+                    mark_processed()
+                conv.goto(branch, event)
             logger.trace(i18n.t("core.event.conversation_auto_resumed", branch=branch))
             return True
         return False

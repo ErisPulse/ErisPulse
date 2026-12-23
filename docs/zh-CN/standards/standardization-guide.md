@@ -253,7 +253,7 @@ def get_interaction_id(self) -> str: ...  # interaction_id
 | 表态/表情回应（reactions） | QQBot / Telegram / Discord / Kook | 高 | 动作 + 事件两侧标准化 |
 | 群管理动作（禁言/踢人/审批） | QQBot / 云湖 / OB11 | 高 | 多数已实现为平台动作，待抽取标准签名 |
 | 公告/看板 | 云湖 / Telegram / Discord | 中 | `set_announcement` 类动作 |
-| 文件资源模型（file_id 两段式） | 各平台 | 高（OB12 基线） | upload_file / get_file 框架默认可用（`sdk.file` 本地后端，`ep:` 前缀 id），声明原生文件能力的适配器透传；分片动作与完整资源生命周期尚待补齐，直传 File 不能替代资源登记，见 [API 动作标准 §3.5](api-action-spec.md) |
+| 文件资源模型（file_id 两段式） | 各平台 | 高（OB12 基线） | upload_file / get_file 与分片动作框架默认可用（`sdk.file` 本地后端，`ep:` 前缀 id，配额 / TTL / 周期清理已接入），声明原生文件能力的适配器透传；完整资源生命周期（多后端 / 租赁 / 引用计数）后续演进，直传 File 不能替代资源登记，见 [API 动作标准 §3.5](api-action-spec.md) |
 | 卡片 card | Kook / 云湖 | 低 | 结构差异大，见 §5.5 |
 | 表单 form | 云湖 | 低 | 平台特有，保持 `{platform}_` 前缀 |
 | 媒体转码/大小探测 | 各平台 | 低 | 适配器内部实现，不对外标准化 |

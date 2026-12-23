@@ -356,6 +356,39 @@ class TestAsyncInterface:
         assert affected == 1
         assert await storage.Table("users").aCount() == 1
 
+    async def test_async_insert_uses_only_async_storage_api(self, storage):
+        """异步插入的自增 ID 分配只走 a 前缀接口，不触发同步存储调用"""
+        sync_calls = []
+        original_get, original_set = storage.get, storage.set
+
+        def tracking_get(key, default=None):
+            sync_calls.append(("get", key))
+            return original_get(key, default)
+
+        def tracking_set(key, value):
+            sync_calls.append(("set", key))
+            return original_set(key, value)
+
+        storage.get = tracking_get
+        storage.set = tracking_set
+
+        await storage.Table("users").Insert({"name": "Alice", "age": 1}).aExecute()
+        await storage.Table("users").InsertMulti([{"name": "Bob", "age": 2}]).aExecute()
+
+        assert sync_calls == []
+        assert await storage.Table("users").aCount() == 2
+        assert storage.get("__erispulse_sql__:users:next_id") == 3
+
+    async def test_async_select_honors_to_dict(self, storage):
+        """ToDict() 对异步路径同样生效（列投影与整行）"""
+        await storage.Table("users").Insert({"name": "Alice", "age": 1}).aExecute()
+
+        rows = await storage.Table("users").Select("name").ToDict().aExecute()
+        assert rows == [{"name": "Alice"}]
+
+        row = await storage.Table("users").ToDict().aExecuteOne()
+        assert row == {"name": "Alice", "age": 1}
+
 
 # ==================== 输入校验 ====================
 

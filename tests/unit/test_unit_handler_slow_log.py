@@ -119,7 +119,7 @@ class TestHandlerStillRunningWatchdog:
         adapter_manager._bots.clear()
 
     @pytest.mark.asyncio
-    async def test_watchdog_reports_current_await_point(self, clean_bus, caplog):
+    async def test_watchdog_reports_current_await_point(self, clean_bus, caplog, slow_threshold):
         """执行超阈 → 告警含入口位置 + 当前业务等待点（模拟等 AI 场景）"""
         from ErisPulse.Core.adapter import adapter as adapter_manager
 
@@ -133,9 +133,7 @@ class TestHandlerStillRunningWatchdog:
         holder.register(slow_biz_handler)
 
         try:
-            with patch.object(
-                base_module, "HANDLER_SLOW_THRESHOLD_SECS", 0.02
-            ), caplog.at_level(logging.WARNING):
+            with slow_threshold(0.02), caplog.at_level(logging.WARNING):
                 data = {
                     "id": "watchdog_1",
                     "time": 1,
@@ -163,7 +161,7 @@ class TestHandlerStillRunningWatchdog:
         )
 
     @pytest.mark.asyncio
-    async def test_watchdog_silent_when_handler_fast(self, clean_bus, caplog):
+    async def test_watchdog_silent_when_handler_fast(self, clean_bus, caplog, slow_threshold):
         """处理器在阈值内完成 → 不触发执行中告警"""
         from ErisPulse.Core.adapter import adapter as adapter_manager
 
@@ -174,9 +172,7 @@ class TestHandlerStillRunningWatchdog:
         holder.register(fast_handler)
 
         try:
-            with patch.object(
-                base_module, "HANDLER_SLOW_THRESHOLD_SECS", 0.5
-            ), caplog.at_level(logging.WARNING):
+            with slow_threshold(0.5), caplog.at_level(logging.WARNING):
                 data = {
                     "id": "watchdog_2",
                     "time": 1,
@@ -214,21 +210,16 @@ class TestBridgeSlowLogDowngraded:
         return manager
 
     @staticmethod
-    async def _run_slow_task(manager, func):
+    async def _run_slow_task(manager, func, slow_threshold):
         # 阈值已配置化（framework.handler_slow_threshold）：以配置写入替代 patch 模块常量
-        from ErisPulse.Core.config import config as global_config
-
-        global_config.setConfig("ErisPulse.framework.handler_slow_threshold", 0.01)
-        try:
+        with slow_threshold(0.01):
             task = manager._dispatch_handler_task(func, _msg(), event_type="message", platform="test")
             if task is not None:
                 await task
             await asyncio.sleep(0.05)
-        finally:
-            global_config.setConfig("ErisPulse.framework.handler_slow_threshold", 5.0)
 
     @pytest.mark.asyncio
-    async def test_bridge_slow_not_warned_with_framework_name(self, manager):
+    async def test_bridge_slow_not_warned_with_framework_name(self, manager, slow_threshold):
         """桥接分发慢 → 不再以 BaseEventHandler._process_event 名义发 WARNING，降级 TRACE"""
         bridge = BaseEventHandler("message")
         # 手动注入慢业务处理器（不调 register，避免挂到全局适配器总线）
@@ -238,7 +229,7 @@ class TestBridgeSlowLogDowngraded:
         bridge.handlers.append({"func": slow_inner, "priority": 0, "condition": None, "owner": None, "scope_exempt": True})
 
         with patch.object(adapter_module, "logger") as log_mock:
-            await self._run_slow_task(manager, bridge._process_event)
+            await self._run_slow_task(manager, bridge._process_event, slow_threshold)
 
         for call in log_mock.warning.call_args_list:
             assert "BaseEventHandler._process_event" not in str(call)
@@ -246,13 +237,13 @@ class TestBridgeSlowLogDowngraded:
         assert any("0.01" in str(c) for c in log_mock.trace.call_args_list)
 
     @pytest.mark.asyncio
-    async def test_direct_handler_slow_keeps_warning_with_loc(self, manager):
+    async def test_direct_handler_slow_keeps_warning_with_loc(self, manager, slow_threshold):
         """直接注册的处理器慢 → 仍为 WARNING，且处理器名带定义位置标注"""
         async def slow_direct_handler(event):
             await asyncio.sleep(0.08)
 
         with patch.object(adapter_module, "logger") as log_mock:
-            await self._run_slow_task(manager, slow_direct_handler)
+            await self._run_slow_task(manager, slow_direct_handler, slow_threshold)
 
         warnings = [str(c) for c in log_mock.warning.call_args_list]
         assert any(
@@ -278,7 +269,7 @@ class TestFullChainSlowLogAttribution:
         adapter_manager._bots.clear()
 
     @pytest.mark.asyncio
-    async def test_warning_points_to_business_handler_not_bridge(self, caplog):
+    async def test_warning_points_to_business_handler_not_bridge(self, caplog, slow_threshold):
         """真实链路：WARNING 指向业务处理器（带位置），桥接层不出现框架函数名"""
         from ErisPulse.Core.adapter import adapter as adapter_manager
 
@@ -292,9 +283,7 @@ class TestFullChainSlowLogAttribution:
         handler_holder.register(slow_biz_handler)
 
         try:
-            with patch.object(adapter_module, "HANDLER_SLOW_THRESHOLD_SECS", 0.01), patch.object(
-                importlib.import_module("ErisPulse.Core.Event.base"), "HANDLER_SLOW_THRESHOLD_SECS", 0.01
-            ), caplog.at_level(5):
+            with slow_threshold(0.01), caplog.at_level(5):
                 await adapter_manager.emit(_msg())
                 await asyncio.sleep(0.3)
         finally:

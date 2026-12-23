@@ -269,7 +269,7 @@ class InitCommand(Command):
                     f.write(f'name = "{pkg_name}"\n')
                     f.write('version = "0.1.0"\n')
                     f.write('description = "ErisPulse project"\n')
-                    f.write('requires-python = ">=3.10"\n')
+                    f.write('requires-python = ">=3.11"\n')
                     # 适配器依赖不在此处写入：骨架阶段尚无别名→真包名解析
                     # （短名会让后续 uv 解析直接失败），依赖由适配器安装
                     # 成功后经 append_pyproject_dependencies / uv add 补写

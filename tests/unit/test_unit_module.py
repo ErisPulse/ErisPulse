@@ -1993,9 +1993,9 @@ class TestUnloadTimeout:
         assert await manager.load("Stuck")
         instance = manager._modules["Stuck"]
 
-        start = asyncio.get_event_loop().time()
+        start = asyncio.get_running_loop().time()
         ok = await manager.unload("Stuck")
-        elapsed = asyncio.get_event_loop().time() - start
+        elapsed = asyncio.get_running_loop().time() - start
 
         assert ok is True
         assert instance.unload_started is True
@@ -2009,9 +2009,9 @@ class TestUnloadTimeout:
         manager.register("Fast", cls, {"meta": {"name": "Fast"}, "module_class": cls})
         assert await manager.load("Fast")
 
-        start = asyncio.get_event_loop().time()
+        start = asyncio.get_running_loop().time()
         assert await manager.unload("Fast") is True
-        elapsed = asyncio.get_event_loop().time() - start
+        elapsed = asyncio.get_running_loop().time() - start
         assert elapsed < 1
 
     async def test_unload_timeout_reads_config(self, manager):

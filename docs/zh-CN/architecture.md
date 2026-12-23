@@ -133,7 +133,7 @@ sequenceDiagram
     E->>E: 按优先级分组：高→低、组间串行、组内并发
     E->>E: 组内副本执行 + 字段合并（冲突告警）
     E->>E: 组后检查 stop() 阻断更低优先级
-    T->>T: 慢日志（超 1s 告警，wait_reply 时间白名单）
+    T->>T: 慢日志（超 framework.handler_slow_threshold 告警，默认 10s；wait_reply 时间白名单）
 ```
 
 **每一步框架做了什么、你能干预什么：**
@@ -154,7 +154,7 @@ sequenceDiagram
 > 1. **作用域过滤是静默的**——被屏蔽的 handler 不报错不响应，只在 TRACE 级日志可见（`core.scope.denied`）。「我的模块没收到消息」优先排查作用域绑定。
 > 2. **handler 天然并发**——框架已为每个 handler 建独立 Task，你**不需要**再自己 `asyncio.create_task` 包一层。
 > 3. **同优先级组内不阻断**——`mark_processed(stop=True)` 只阻止更低优先级组，同组内已并发的 handler 不会中途被打断。
-> 4. **慢日志阈值固定 1 秒**——处理器耗时超 1s 会在日志打 WARNING（`wait_reply` 等待时间已从耗时中剔除），但不中断执行。
+> 4. **慢日志阈值可配置**——处理器耗时超过 `ErisPulse.framework.handler_slow_threshold`（默认 10 秒，热更新生效）会在日志打 WARNING（`wait_reply` 等待时间已从耗时中剔除），但不中断执行；事件处理器、生命周期钩子共用该阈值。
 
 > 作用域（scope）的模块维度三级绑定、身份维度准入与出站动作限制细节见 [作用域（scope）](advanced/scope.md)；事件作用域文本过滤与命令用户 ACL 见 [事件处理入门](getting-started/event-handling.md)；并发上限配置见 [配置指南](user-guide/configuration.md#框架配置)。
 
@@ -278,6 +278,8 @@ flowchart TD
 - 插件名来源：单文件取文件名，包形式取目录名
 - 本地插件 `moduleInfo.meta.source == "plugin_folder"`，与 PyPI 安装包模块无缝共存
 - 同名时本地优先（便于本地覆盖调试），被禁用时同时移除同名 entry-point 条目
+- 插件名即顶层模块名：与标准库模块、或与另一来源的已导入模块重名时拒绝加载并告警（前者会全局遮蔽标准库，后者取回的是别的模块）
+- 与插件同目录的辅助模块（`_` 前缀的 `.py`，被插件 import）随插件的 purge 卸载 / 热重载一并从 `sys.modules` 移除，重载时重导入磁盘上的新代码
 
 ## 模块热重载架构
 
@@ -310,7 +312,7 @@ flowchart TD
 
 **三种来源的差异仅在发现阶段**，预检、卸载、级联重载完全一致：
 
-- **本地插件**（`moduleInfo.meta.source == "plugin_folder"`）：清理插件名对应 `sys.modules` 后重扫描 `plugins/` 目录；文件已删除则从加载结果移除
+- **本地插件**（`moduleInfo.meta.source == "plugin_folder"`）：清理插件名对应 `sys.modules`（连同同目录的辅助模块）后重扫描 `plugins/` 目录；文件已删除则从加载结果移除
 - **运行时注册**（`source == "runtime"`）：按定义模块重导、按类名重取并重建注册；定义于 `__main__` / 无源文件的类拒绝重导（守卫告警，避免重执行入口脚本）
 - **PyPI 安装包**：按 `meta.top_level` 清理包的 `sys.modules` 子树，刷新导入缓存（突破 entry-point 60 秒缓存）后重查并重新导入；entry-point 已消失（pip 卸载）则从加载结果移除
 

@@ -26,10 +26,10 @@ ErisPulse 归属权统一门面
 {!--< /tips >!--}
 """
 
-import asyncio
 from typing import Any
 
-from .constants import FRAMEWORK_OWNERS
+from ..runtime.tasks import await_with_timeout
+from .constants import ENTRY_SCRIPT_OWNER, FRAMEWORK_OWNERS
 from .i18n import i18n
 from .logger import logger
 
@@ -173,11 +173,11 @@ class OwnershipManager:
 
             for child in reversed(children):
                 try:
-                    await asyncio.wait_for(
+                    await await_with_timeout(
                         self.reclaim(child),
                         timeout=CLEANUP_CALLBACK_TIMEOUT_SECS,
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     logger.warning(
                         i18n.t(
                             "core.ownership.nest_child_timeout",
@@ -556,9 +556,15 @@ class OwnershipManager:
         try:
             from .adapter import adapter as adapter_service
 
+            # 总线表为 事件类型 -> [处理器包装器...]，逐个展开内层列表再取 owner
+            _adapter_handler_wrappers = [
+                wrapper
+                for handler_list in list(adapter_service._onebot_handlers.values())
+                + list(adapter_service._raw_handlers.values())
+                for wrapper in (handler_list or [])
+            ]
             _items_count(
-                list(adapter_service._onebot_handlers.values())
-                + list(adapter_service._raw_handlers.values()),
+                _adapter_handler_wrappers,
                 lambda h: h.get("owner") if isinstance(h, dict) else getattr(h, "owner", None),
                 "adapter_handlers",
             )
@@ -658,30 +664,30 @@ class OwnershipManager:
         try:
             from .i18n import i18n as i18n_service
 
-            for domain, keys in (getattr(i18n_service, "_domains", {}) or {}).items():
-                _add(domain, "i18n_keys", len(keys or ()))
+            # 词条按注册时的归属 owner 计数（显式自定义 domain 的词条归注册者）；
+            # 无归属上下文注册的全局域（如 app / 存储后端自带文案）不计入任何 owner
+            for domain, domain_owner in (getattr(i18n_service, "_domain_owners", {}) or {}).items():
+                if domain_owner is not None:
+                    _add(domain_owner, "i18n_keys", len(i18n_service._domains.get(domain, ()) or ()))
         except Exception:
             pass
 
         try:
             from .logger import logger as logger_service
 
-            _items_count(
-                getattr(logger_service, "_log_handlers", []) or [],
-                lambda h: h.get("owner") if isinstance(h, dict) else getattr(h, "owner", None),
-                "log_handlers",
-            )
+            # 日志订阅表为 handler_id -> (callback, level, owner)，取元组第三项
+            for _callback, _level, log_owner in (getattr(logger_service, "_log_handlers", {}) or {}).values():
+                _add(log_owner, "log_handlers", 1)
         except Exception:
             pass
 
         try:
             from .Event.conversation import _conversation_resume_handlers
 
+            # 恢复工厂表为 (handler, platform_filter, owner) 元组的列表
             _items_count(
-                (_conversation_resume_handlers or {}).items()
-                if isinstance(_conversation_resume_handlers, dict)
-                else [],
-                lambda kv: kv[1],
+                list(_conversation_resume_handlers or []),
+                lambda entry: entry[2] if isinstance(entry, tuple) and len(entry) > 2 else None,
                 "resume_handlers",
             )
         except Exception:
@@ -728,6 +734,8 @@ class OwnershipManager:
         except Exception:
             pass
         registered |= FRAMEWORK_OWNERS
+        # 入口脚本（__main__）随进程存活：其顶层注册的资源归入口 owner，不算孤儿
+        registered.add(ENTRY_SCRIPT_OWNER)
 
         # 嵌套关系闭包：已注册 owner 名下的嵌套子（含多级）视为受管，
         # 不算孤儿；父已消失的残留关系仍会暴露

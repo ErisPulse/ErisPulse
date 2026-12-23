@@ -168,19 +168,10 @@ def _matching_owners(
     matched: list[str] = []
     for name, roots in sources.items():
         for root in roots:
-            if changed == root or _is_relative_to(changed, root):
+            if changed == root or changed.is_relative_to(root):
                 matched.append(name)
                 break
     return matched
-
-
-def _is_relative_to(path: Path, root: Path) -> bool:
-    """{!--< internal-use >!--} Python 3.10 兼容的 is_relative_to"""
-    try:
-        path.relative_to(root)
-        return True
-    except ValueError:
-        return False
 
 
 def _plugin_dirs() -> "list[Path]":
@@ -202,7 +193,7 @@ def _plugin_dirs() -> "list[Path]":
 
 def _is_in_plugin_dir(path: Path) -> bool:
     """{!--< internal-use >!--} 变更文件是否位于插件目录内"""
-    return any(_is_relative_to(path, base) for base in _plugin_dirs())
+    return any(path.is_relative_to(base) for base in _plugin_dirs())
 
 
 def _plugin_name(path: Path) -> "str | None":
@@ -225,4 +216,4 @@ def _framework_root() -> Path:
 
 def _is_in_framework(path: Path) -> bool:
     """{!--< internal-use >!--} 变更文件是否位于框架源码内"""
-    return _is_relative_to(path, _framework_root())
+    return path.is_relative_to(_framework_root())

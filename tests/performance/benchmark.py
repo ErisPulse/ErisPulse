@@ -41,7 +41,7 @@ import tempfile
 import time
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -1246,7 +1246,7 @@ def _env_meta(args: argparse.Namespace) -> dict:
     except Exception:
         pass
     return {
-        "timestamp": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "timestamp": datetime.now(UTC).astimezone().isoformat(timespec="seconds"),
         "python": sys.version.split()[0],
         "implementation": platform.python_implementation(),
         "platform": f"{platform.system()} {platform.release()} ({platform.machine()})",

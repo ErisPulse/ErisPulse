@@ -74,36 +74,59 @@
 
 ---
 
-## [2.13.0.dev3] - 2026/12/14
+## [2.13.0.dev3] - 2026/12/23
 > 开发版
 
 **版本摘要**
-命令 ACL 的用户标识条目接入统一匹配语法：`allow` / `deny` 可用 glob 或 `re:` 正则，与命令名同口径；纯字面条目保持整串精确匹配。HTTP、WebSocket 与 SSE 全面接入 ErisPulse 自有抽象：响应模型后端无关、元组返回按 body 类型智能落型，服务端 WS/SSE 与客户端 WS/SSE 公共面均以自有类型表达，客户端响应去除底层类型暴露并补齐 `content`，底层对象仅经 `raw` 逃生舱暴露。
+2.13 收口增量：Python 最低版本提升至 3.11（CI 3.11–3.15 与 3.15t 冒烟），事件、归属、模块、适配器、存储配置与热重载缺陷清零，并补齐文件模型流式上限、默认语义与周期清理。命令 ACL 用户标识接入统一匹配语法，HTTP、WebSocket 与 SSE 全面接入 ErisPulse 自有抽象。
 
 **升级建议**
 - dev 版，建议开发环境先行验证
+- Python 最低支持版本提升至 3.11（3.10 已 EOL）；升级前切换运行环境，脚手架与安装脚本已同步
 - 曾按文档写 glob 用户条目的 ACL 配置升级后即按模式生效；用户标识本身含 `*` / `?` / `[` 的纯字面条目需改用 `re:` 转义写法
 
 **注意事项**
 - 条目匹配大小写不敏感（与命令名 ACL 一致）；deny 优先与 `acl_default_allow` 语义不变
+- `get_file` 缺省 `type` 按 file_id 来源对齐：框架 `ep:` id 默认 `data`，平台原生 id 默认 `url`；显式 `type="url"` 解析 `ep:` 仍返回 10004
+- 文件后台周期清理间隔由 `ErisPulse.file.cleanup_interval` 控制（秒，默认 3600，0 关闭周期清理）
 
 ### 新增
 
 - @wsu2059q
   - `安装` 一键安装脚本合并为单文件并统一地址 `https://get.erisdev.com/install`：同一份文件可被 bash 与 PowerShell 解析（Windows 执行 `irm https://get.erisdev.com/install | iex`，macOS / Linux 执行 `curl -fsSL https://get.erisdev.com/install | bash`），原 `install.sh` / `install.ps1` 地址保留；bash 脚本在 Git Bash / MSYS2 / Cygwin 下自动转交 PowerShell 安装流程
   - `客户端` 新增 SSE 客户端抽象 `client.sse(url)`：自有 `SseEvent` 事件模型与异步上下文/迭代器事件流，增量解析 text/event-stream（跨 chunk 行重组、多行 data、注释忽略、UTF-8 与 Last-Event-ID），错误走 `ClientError` 家族
+  - `文件` 新增后台周期清理调度并接入 SDK 初始化/反初始化；`client.stream()` 提供按块读取的流式 HTTP 响应；URL / 本地路径上传流式校验单文件上限，分片下载本地后端按偏移读取
+  - `模块` 服务目录条目支持显式输入 JSON Schema 与按方法签名自动生成 schema
+  - `运行时` 新增 `await_with_timeout(awaitable, timeout)`：到点即返回的带超时等待，超时后取消内部任务并立即抛 `TimeoutError`，不等吞掉取消的协程退出
 
 ### 变更
 
 - @wsu2059q
   - `HTTP` / `路由` 引入 ErisPulse 自有抽象层（后端无关，边界翻译）：路由可返回 `JsonResponse` / `TextResponse` / `HtmlResponse` / `RedirectResponse` / `FileResponse` / `StreamResponse`，元组返回按 body 类型智能落型为文本/字节/JSON，`respond()` 返回自有 `JsonResponse`；服务端 WebSocket 收发以自有 `WSMessage` 载荷、`WebSocketDisconnect` 断开异常与 `WebSocketCloseCode` 关闭码表达，`SseEmitter.request` 返回 `HttpRequest`，原生类型仅保留 `.raw` 与标注逃生舱；客户端响应 `headers` 改为自有只读大小写不敏感映射、`url` 返回 `str` 并新增 `content` 字节属性，`raw` 保留为逃生舱
   - `客户端` WebSocket 公共面收口为 ErisPulse 自有抽象：`WSMessage` 统一 text/bytes/close/error 语义并携带 `close_code` / `reason`，连接 `url` / `headers` 返回自有类型，`WebSocketError` / `WebSocketDisconnect` 归入 `ClientError` 家族并新增 `WebSocketHandshakeError`，`raw` 保留为逃生舱
+  - `运行时` Python 最低版本提升至 3.11，CI 矩阵改为 3.11–3.15 + 3.15t 冒烟；脚手架、示例、安装脚本与 lint/类型检查目标版本同步
+  - `文件` `get_file` 缺省 `type` 按来源对齐（`ep:` 默认 `data`、平台 id 默认 `url`）；单文件上限覆盖本地路径、URL 下载与分片 prepare；`frag_finish` 存储失败保留会话以便重试
+  - `配置` 配置落盘持跨进程写锁（`config.toml` 读取-合并-写入临界区），并发写不再丢更新
 
 ### 修复
 
 - @wsu2059q
   - `命令` ACL 用户标识条目改经统一匹配器判定：含 `*` / `?` / `[` 或 `re:` 前缀时按模式匹配（此前按 `platform:uid` 整串字面比较，glob 白名单 / 黑名单静默不生效）；纯字面条目保持精确，deny 优先与严格模式语义不变
   - `安装` 一键安装脚本经管道执行（`curl … | bash`）时无输出退出：此前把 stdin 切回终端后，bash 改从终端读取脚本余下内容；现在先将余下内容转存为临时文件再以文件方式运行，退出时清理
+  - `事件` 同优先级处理器合并改为按执行前基线增量合并，支持字段删除且不把未改字段写回旧值；非 message 事件不再插入空 `message`；去重键加入 `self_id` 并支持 TTL；`@command(priority=...)` 生效；直连 `adapter.on` 统一应用 `ignore_self` 与独立副本；中间件异常留痕并按放行处理
+  - `归属` 路由 / 生命周期 / 模块回调 / 适配器任务 / 事件预取与等待 / 会话恢复 / 交互提醒补齐执行期 owner 注入；`module.disable()` 与卸载共用清理链；`ownership.counts()` 修正适配器处理器 / i18n / 日志 / 恢复工厂计数；适配器清理补充 `track()` 外部资源与 `on_cleanup` 钩子；影子覆盖层写不进入真库，解绑清理目录与状态配置；入口脚本（`__main__`）顶层直接注册的资源隐式归属入口 owner，随 `sdk.uninit()` 回收且不计孤儿，嵌入式宿主同进程反复 init / uninit 不再叠加
+  - `模块` `on_config_update` 支持异步并 await；`services=[]` 表示不暴露服务；`call(timeout=None)` 恢复不限时语义；`depends` 字符串归一化并拒绝循环依赖；构造器 / `SystemExit` 失败执行半卸载；`unload(purge=True)` 清理派生缓存；冷启动回放每轮注册生命周期仅一次
+  - `适配器` / `热重载` 修复 ws-server / account 模板；`WebhookAdapter` 支持原始 body 校验、GET/HEAD challenge、自定义响应与批量事件；`enable/disable` 实际启停并 await 异步配置回调；同 class 多平台实例隔离、硬依赖缺失不重试；补齐 teardown、单平台 reload drain、回滚、依赖方通知与路由中间件 / 限流窗口清理
+  - `存储` / `路由` 补齐 `storage.ops` 指标、KVQueryBuilder 异步路径与索引方言；env 覆盖恢复至热路径；`/health` storage 检查对齐冷却状态；路由中间件短路示例与实现对齐
+  - `文件` 单文件上限在读取前与流式分块中校验；`frag_finish` 存储失败保留会话可重试；校正 API 动作、事件转换、标准化指南与收件箱文档
+  - `运行时` 带超时的等待统一为到点即返回（适配器关闭排水、钩子 / 清理回调、按归属取消后台任务、RPC 调用、路由关停等）：吞掉取消的处理器 / 任务不再无限拖住关闭、卸载与重载链路；`uninit` 在未启动路由监听时同样回收路由注册表
+  - `加载` 本地插件名与标准库模块 / 另一来源的已导入模块重名时拒绝加载；插件同目录的辅助模块随 purge 卸载 / 热重载一并清理并重导入
+
+### 移除
+
+- @wsu2059q
+  - `运行时` 移除 Python 3.10 支持及相关兼容依赖 / 分支（`tomli`、`typing_extensions` 条件依赖与 3.10 兼容代码）
+
 ## [2.13.0.dev2] - 2026/12/13
 > 开发版
 

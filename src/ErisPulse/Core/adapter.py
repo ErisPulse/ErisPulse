@@ -15,8 +15,18 @@ from collections import OrderedDict, defaultdict
 from collections.abc import Callable
 from typing import Any, TypeVar, cast
 
-from ..runtime.context import current_event_account, current_owner, current_trace_id, handler_waits
+from ..runtime.context import (
+    current_event_account,
+    current_owner,
+    current_trace_id,
+    handler_waits,
+    owner_scope,
+    registration_owner,
+)
+from ..runtime.frame_config import get_event_config_value
 from ..runtime.metrics import metrics
+from ..runtime.resource_track import release_owner_tracked
+from ..runtime.tasks import await_with_timeout, spawn_background
 from .Bases.adapter import BaseAdapter
 from .Bases.manager import ManagerBase
 from .config import config, quote_config_path
@@ -41,10 +51,12 @@ from .constants import (
     DEFAULT_CROSS_RECEIPT_WINDOW_SECS,
     DEFAULT_EVENT_DEDUPE_CAPACITY,
     DEFAULT_EVENT_DEDUPE_ENABLED,
+    DEFAULT_EVENT_DEDUPE_TTL_SECS,
     DEFAULT_HANDLER_DRAIN_TIMEOUT_SECS,
     DEFAULT_HANDLER_MAX_CONCURRENCY,
     DEFAULT_OFFLINE_BOT_EXPIRY_SECS,
     EVENT_ADAPTER_EVENT_BLOCKED,
+    EVENT_TYPE_MESSAGE,
     HANDLER_QUEUE_MAX_PENDING,
     HANDLER_QUEUE_OVERFLOW_WARN_INTERVAL_SECS,
     HANDLER_SLOW_THRESHOLD_SECS,
@@ -177,7 +189,7 @@ class AdapterManager(ManagerBase):
 
         # 事件幂等去重：已分发 (platform, event_id) 的 LRU 记录（平台重连重推
         # 同 id 事件只分发一次；键带平台维度——不同平台的原生数值 id 可能碰撞）
-        self._seen_event_ids: OrderedDict[tuple, None] = OrderedDict()
+        self._seen_event_ids: OrderedDict[tuple, float] = OrderedDict()
         self._event_dedupe_enabled: bool | None = None  # None = 惰性读配置
 
         # 跨账户重复受理关联：内容键 → (首个受理 self_id, 事件 id, 单调时间戳) 的
@@ -417,6 +429,7 @@ class AdapterManager(ManagerBase):
             new_dict,
             i18n_key="core.adapter.config_update_failed",
             log_params={"platform": platform or instance.__class__.__name__},
+            owner=platform,
         )
 
     # ==================== 适配器注册与管理 ====================
@@ -506,23 +519,24 @@ class AdapterManager(ManagerBase):
 
                     sdk_to_use = sdk
 
-                # 根据参数情况创建实例
-                if params:
-                    instance = adapter_class(sdk_to_use)
-                else:
-                    instance = adapter_class()
+                # 实例化与 EventMixin 注册在平台名的归属上下文内进行
+                with owner_scope(platform):
+                    if params:
+                        instance = adapter_class(sdk_to_use)
+                    else:
+                        instance = adapter_class()
 
-                instance._platform = platform
+                    instance._platform = platform
 
-                # 注册适配器声明的 EventMixin（需先注入 _platform）
-                if hasattr(instance, "_ensure_event_mixin_registered"):
-                    try:
-                        instance._ensure_event_mixin_registered()
-                    except Exception:
-                        logger.debug(
-                            i18n.t("core.adapter.event_mixin_register_exception", platform=platform),
-                            exc_info=True,
-                        )
+                    # 注册适配器声明的 EventMixin（需先注入 _platform）
+                    if hasattr(instance, "_ensure_event_mixin_registered"):
+                        try:
+                            instance._ensure_event_mixin_registered()
+                        except Exception:
+                            logger.debug(
+                                i18n.t("core.adapter.event_mixin_register_exception", platform=platform),
+                                exc_info=True,
+                            )
 
                 self._adapters[platform] = instance
             except SystemExit as e:
@@ -864,7 +878,7 @@ class AdapterManager(ManagerBase):
                             )
 
                     try:
-                        await asyncio.wait_for(
+                        await await_with_timeout(
                             adapter_instance.shutdown(),
                             timeout=self._shutdown_timeout(),
                         )
@@ -880,7 +894,7 @@ class AdapterManager(ManagerBase):
                                     ),
                                     data={"platform": p, "status": ADAPTER_STATUS_STOPPED},
                                 )
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         # shutdown 超时：强杀语义——不再视为已启动，进入停止失败路径
                         self._started_instances.discard(adapter_instance)
                         logger.warning(
@@ -991,11 +1005,11 @@ class AdapterManager(ManagerBase):
 
         # 调用适配器自身 shutdown（未启动/半途失败的重试场景也需清理部分状态）
         try:
-            await asyncio.wait_for(
+            await await_with_timeout(
                 adapter_instance.shutdown(),
                 timeout=self._shutdown_timeout(),
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning(
                 i18n.t(
                     "core.adapter.shutdown_timeout",
@@ -1028,22 +1042,20 @@ class AdapterManager(ManagerBase):
         for task in pending:
             if not task.done():
                 task.cancel()
-        # 等待它们退出（带超时）
-        try:
-            await asyncio.wait_for(
-                asyncio.gather(*pending, return_exceptions=True),
-                timeout=timeout,
-            )
-        except asyncio.TimeoutError:
+        # 等待它们退出（带超时）：到点即返回，不随吞掉取消的 Task 一直阻塞
+        done, still_running = await asyncio.wait(pending, timeout=timeout)
+        for task in done:
+            if not task.cancelled():
+                task.exception()
+        if still_running:
             logger.trace(
                 i18n.t(
                     "core.adapter.handler_drain_timeout",
-                    count=len(pending),
+                    count=len(still_running),
                     timeout=timeout,
                 )
             )
-        finally:
-            self._pending_handler_tasks.clear()
+        self._pending_handler_tasks.clear()
 
     async def _cleanup_adapter_resources(self, platform: str) -> None:
         """
@@ -1124,6 +1136,22 @@ class AdapterManager(ManagerBase):
         except Exception as e:
             logger.trace(
                 i18n.t("core.adapter.cleanup_hooks_failed", platform=platform, error=e)
+            )
+
+        # 释放以平台名为 owner 经 track() 登记的外部资源
+        try:
+            released_tracked = await release_owner_tracked(platform)
+            if released_tracked > 0:
+                logger.debug(
+                    i18n.t(
+                        "core.adapter.tracked_released",
+                        platform=platform,
+                        count=released_tracked,
+                    )
+                )
+        except Exception as e:
+            logger.trace(
+                i18n.t("core.adapter.tracked_release_failed", platform=platform, error=e)
             )
 
         # ---- 2) 注册类资源：统一交 ownership 门面回收（与模块卸载同一条管线）----
@@ -1245,6 +1273,26 @@ class AdapterManager(ManagerBase):
         await self._stop_adapter(platform)
 
         # 2) 重新启动，注入 owner 使 start() 期间注册的资源归属该平台
+        return await self._start_platform(platform)
+
+    async def _start_platform(self, platform: str) -> bool:
+        """
+        {!--< internal-use >!--}
+        启动单个已注册平台（restart / enable 共用）
+
+        以平台名为 owner 上下文调用 ``start()``，刷新账户缓存使 Dashboard 的
+        配置变更即时生效；启动失败回滚为停止态（清理本次注册的资源）。
+        桥接处理器随启动自检重挂（总线被清空后的自愈）。
+
+        :param platform: 平台名称
+        :return: 是否启动成功
+        """
+        adapter_instance = self._adapters.get(platform)
+        if adapter_instance is None:
+            return False
+        if adapter_instance in self._started_instances:
+            return True
+
         await lifecycle.submit_event(
             "adapter.status.change",
             msg=i18n.t("core.adapter.state_starting", platform=platform),
@@ -1257,8 +1305,7 @@ class AdapterManager(ManagerBase):
             await adapter_instance.start()
         except Exception as e:
             logger.error(
-                i18n.t("core.adapter.restart_start_failed", platform=platform, error=e)
-            )
+                i18n.t("core.adapter.restart_start_failed", platform=platform, error=e))
             # 启动失败：回滚（停止 + 清理本次注册的资源），避免下次冲突
             await self._stop_adapter(platform)
             return False
@@ -1266,7 +1313,7 @@ class AdapterManager(ManagerBase):
             current_owner.reset(token)
         self._started_instances.add(adapter_instance)
 
-        # 自检自愈（restart 路径）：同主启动路径，总线被清空后主动重挂
+        # 自检自愈（restart / enable 路径）：沿主启动路径重挂事件总线
         try:
             from .Event import message as _ev_message
             from .Event import meta as _ev_meta
@@ -1284,6 +1331,34 @@ class AdapterManager(ManagerBase):
             data={"platform": platform, "status": ADAPTER_STATUS_STARTED},
         )
         return True
+
+    def _schedule_runtime_change(self, coro: Any, *, platform: str, action: str) -> None:
+        """
+        {!--< internal-use >!--}
+        把 enable / disable 的运行时启停调度到事件循环（同步入口内联调用）
+
+        同步的 ``enable()`` / ``disable()`` 写入配置后，运行态变更（启动 /
+        停止实例）经 ``spawn_background`` 异步执行；无事件循环时跳过（配置
+        已写入，下次启动按配置生效）。
+
+        :param coro: 运行时变更协程
+        :param platform: 平台名称
+        :param action: 动作名（start / stop，日志用）
+        """
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            # 无运行中的事件循环时关闭未执行的协程对象
+            coro.close()
+            return
+        try:
+            with owner_scope(platform):
+                spawn_background(coro)
+        except Exception as e:
+            coro.close()
+            logger.warning(
+                i18n.t("core.adapter.runtime_change_failed", platform=platform, action=action, error=e)
+            )
 
     async def reload(self, name: str, *, full: bool = True) -> bool:
         """
@@ -1527,6 +1602,9 @@ class AdapterManager(ManagerBase):
         """
         启用平台适配器
 
+        写入启用状态并立即启动已注册的运行实例（异步执行；无事件循环时仅写
+        配置，下次启动按配置生效）。
+
         :param name: 平台名称
         :param platform: [已弃用] 兼容旧关键字参数，等同 name
         :return: [bool] 操作是否成功
@@ -1545,12 +1623,21 @@ class AdapterManager(ManagerBase):
         config.setConfig(
             quote_config_path(CONFIG_KEY_ADAPTER_STATUS, platform), True, immediate=True
         )
+        # 运行态同步：已注册且未运行的平台立即启动；无事件循环时仅写配置
+        self._schedule_runtime_change(
+            self._start_platform(platform), platform=platform, action="start"
+        )
         logger.info(i18n.t("core.adapter.platform_enabled", platform=platform))
         return True
 
-    def disable(self, name: str | None = None, *, platform: str | None = None) -> bool:
+    def disable(
+        self, name: str | None = None, *, platform: str | None = None
+    ) -> bool:
         """
         禁用平台适配器
+
+        写入启用状态并停止运行中的实例（停止 = shutdown 即清理：路由 / 事件 /
+        命令 / 任务随之回收）。停止为异步执行，无事件循环时仅写配置。
 
         :param name: 平台名称
         :param platform: [已弃用] 兼容旧关键字参数，等同 name
@@ -1570,6 +1657,11 @@ class AdapterManager(ManagerBase):
         config.setConfig(
             quote_config_path(CONFIG_KEY_ADAPTER_STATUS, platform), False, immediate=True
         )
+        # 运行态同步：运行中的实例随禁用停止
+        if self._adapters[platform] in self._started_instances:
+            self._schedule_runtime_change(
+                self.shutdown(platform), platform=platform, action="stop"
+            )
         logger.info(i18n.t("core.adapter.platform_disabled", platform=platform))
         return True
 
@@ -1710,7 +1802,7 @@ class AdapterManager(ManagerBase):
             handler_wrapper = {
                 "func": wrapper,
                 "platform": platform,
-                "owner": current_owner.get(),
+                "owner": registration_owner(),
                 "scope_exempt": scope_exempt,
                 "detail_type": detail_type,
                 "pattern": pattern,
@@ -1754,7 +1846,7 @@ class AdapterManager(ManagerBase):
         >>>     return data
         """
         self._onebot_middlewares.append(func)
-        owner = current_owner.get()
+        owner = registration_owner()
         if owner is not None:
             self._onebot_middleware_owners[id(func)] = owner
         return func
@@ -1845,7 +1937,7 @@ class AdapterManager(ManagerBase):
         data.setdefault("id", trace_id)
 
         # 事件幂等去重：平台 websocket 重连重推（同 event id）只分发一次
-        if self._is_duplicate_event(trace_id, platform):
+        if self._is_duplicate_event(trace_id, platform, data):
             logger.trace(
                 i18n.t("core.adapter.event_duplicated", event_id=trace_id, platform=platform)
             )
@@ -1899,27 +1991,41 @@ class AdapterManager(ManagerBase):
                 self._event_dedupe_enabled = True
         return self._event_dedupe_enabled
 
-    def _is_duplicate_event(self, event_id: str, platform: str) -> bool:
+    def _is_duplicate_event(self, event_id: str, platform: str, event: Any = None) -> bool:
         """
         {!--< internal-use >!--}
-        事件幂等去重判定（LRU 记录已分发的 (platform, event_id)）
+        事件幂等去重判定（LRU 记录已分发的 (platform, self_id, event_id) 及其登记时间）
 
         平台 websocket 重连后重推同一事件（相同 ``event["id"]``）时只分发一次；
-        键带平台维度——适配器可透传平台原生数值 id，不同平台间碰撞时不互吞。
-        容量上限 ``DEFAULT_EVENT_DEDUPE_CAPACITY``，超出后淘汰最早记录。
+        键带平台与 Bot 维度——适配器可透传平台原生数值 id，不同平台 / 同平台
+        多账户间 id 碰撞时不互吞。容量上限 ``DEFAULT_EVENT_DEDUPE_CAPACITY``，
+        超出后淘汰最早记录；记录自登记起超过 ``DEFAULT_EVENT_DEDUPE_TTL_SECS``
+        视为过期，同 id 事件重新分发。
 
         :param event_id: 事件 id
         :param platform: 平台名
+        :param event: 事件数据（取 ``self.user_id`` / ``self.account_id`` 作 Bot 维度）
         :return: 是否为重复事件（True 时调用方应丢弃）
         """
         if not self._dedupe_enabled():
             return False
         seen = self._seen_event_ids
-        key = (platform, event_id)
+        self_id = ""
+        if isinstance(event, dict):
+            self_info = event.get("self")
+            if isinstance(self_info, dict):
+                self_id = str(self_info.get("user_id") or self_info.get("account_id") or "")
+        key = (platform, self_id, event_id)
+        now = time.monotonic()
         if key in seen:
+            if now - seen[key] <= DEFAULT_EVENT_DEDUPE_TTL_SECS:
+                seen.move_to_end(key)
+                return True
+            # 记录已过期：同 id 事件重新分发（刷新登记时间）
             seen.move_to_end(key)
-            return True
-        seen[key] = None
+            seen[key] = now
+            return False
+        seen[key] = now
         if len(seen) > DEFAULT_EVENT_DEDUPE_CAPACITY:
             seen.popitem(last=False)
         return False
@@ -2323,15 +2429,30 @@ class AdapterManager(ManagerBase):
                     )
 
         # 先执行OneBot12中间件（中间件可以修改数据，必须顺序执行）
-        # 返回契约：dict = 改写事件载荷；None = 放行（载荷不变）；False = 显式否决
+        # 中间件返回契约：dict 改写事件载荷；None 放行；False 否决。
+        # 中间件异常留痕并按放行处理，不中断后续中间件与分发
         processed_data = data
         for middleware in self._onebot_middlewares:
-            result = await middleware(processed_data)
+            mw_name = getattr(middleware, "__qualname__", repr(middleware))
+            try:
+                result = await middleware(processed_data)
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:
+                logger.error(
+                    i18n.t(
+                        "core.adapter.middleware_error",
+                        name=mw_name,
+                        event_type=event_type,
+                        platform=platform,
+                        error=e,
+                    )
+                )
+                continue
             if result is False:
                 # 显式否决：事件被丢弃——不进入任何处理器，无任何出站副作用。
                 # 仅显式返回 False 才否决（返回 None / dict 行为不变，现有中间件零影响）；
                 # TRACE 日志 + adapter.event.blocked 钩子（携带中间件名）供排查"事件没响应"
-                mw_name = getattr(middleware, "__qualname__", repr(middleware))
                 logger.trace(
                     i18n.t(
                         "core.adapter.middleware_veto",
@@ -2367,9 +2488,14 @@ class AdapterManager(ManagerBase):
                 logger.warning(
                     i18n.t(
                         "core.adapter.middleware_returned_none",
-                        name=middleware.__qualname__,
+                        name=mw_name,
                     )
                 )
+
+        # 自消息忽略对直连处理器同样生效；框架级桥接处理器 scope_exempt 保留内部判定
+        skip_direct_self_message = event_type == EVENT_TYPE_MESSAGE and self._is_ignored_self_message(
+            processed_data
+        )
 
         # 分发到OneBot12事件处理器（每个 handler 在独立 Task 中执行，不阻塞框架）
         handlers_to_call = []
@@ -2395,13 +2521,21 @@ class AdapterManager(ManagerBase):
         for handler_wrapper in handlers_to_call:
             handler_platform = handler_wrapper.get("platform")
             if handler_platform is None or handler_platform == platform:
+                if skip_direct_self_message and not handler_wrapper.get("scope_exempt"):
+                    continue
                 if not self._is_handler_scope_allowed(handler_wrapper, data):
                     continue
                 if not self._is_handler_match(handler_wrapper, data, detail_type):
                     continue
+                # 直连处理器各持一份顶层副本
+                payload = (
+                    processed_data
+                    if handler_wrapper.get("scope_exempt") or not isinstance(processed_data, dict)
+                    else dict(processed_data)
+                )
                 self._dispatch_handler_task(
                     handler_wrapper["func"],
-                    processed_data,
+                    payload,
                     event_type=event_type,
                     platform=platform,
                     owner=handler_wrapper.get("owner"),
@@ -2446,6 +2580,28 @@ class AdapterManager(ManagerBase):
                 "onebot_handlers_count": len(handlers_to_call),
             },
         )
+
+    def _is_ignored_self_message(self, data: Any) -> bool:
+        """
+        {!--< internal-use >!--}
+        判断消息事件是否为需忽略的机器人自身消息
+
+        入站 Bot 口径与模块级处理器一致：``self.user_id`` 优先、``account_id``
+        仅在 ``user_id`` 缺失时代位；开关取 ``ErisPulse.event.message.ignore_self``。
+
+        :param data: 事件数据
+        :return: 是否为自身消息且开关开启
+        """
+        if not isinstance(data, dict):
+            return False
+        self_info = data.get("self")
+        if not isinstance(self_info, dict):
+            return False
+        self_id = self_info.get("user_id") or self_info.get("account_id")
+        user_id = data.get("user_id")
+        if not self_id or not user_id or str(self_id) != str(user_id):
+            return False
+        return bool(get_event_config_value("message", "ignore_self", True))
 
     def _is_handler_scope_allowed(self, handler_wrapper: dict, data: dict) -> bool:
         """
@@ -2807,7 +2963,13 @@ class AdapterManager(ManagerBase):
             return None
 
         try:
-            task = asyncio.create_task(_safe_run())
+            # Task 创建瞬间注入处理器归属；owner 感知任务工厂按 current_owner 登记
+            _task_owner_token = current_owner.set(owner) if owner else None
+            try:
+                task = asyncio.create_task(_safe_run())
+            finally:
+                if _task_owner_token is not None:
+                    current_owner.reset(_task_owner_token)
             # 追踪 Task 以便 shutdown 时取消/等待
             self._pending_handler_tasks.add(task)
             task.add_done_callback(self._pending_handler_tasks.discard)
@@ -2817,8 +2979,6 @@ class AdapterManager(ManagerBase):
             # RuntimeError，且线程上若存在"已设但未运行"的循环，任务会落到
             # 死循环上静默不执行。改走 spawn_background（优先调度回已注册
             # 主循环并留痕），仍失败则记错误放弃（返回 None 由调用方兜底）
-            from ..runtime.tasks import spawn_background
-
             try:
                 future = spawn_background(_safe_run())
             except RuntimeError as e:

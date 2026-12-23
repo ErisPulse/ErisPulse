@@ -13,7 +13,7 @@
 
 - 一个 GitHub 账户
 - 本地装好 [uv](https://docs.astral.sh/uv/)（ErisPulse 的包管理器）
-- Python 3.10+
+- Python 3.11+
 
 ## 1. Fork 并克隆仓库
 

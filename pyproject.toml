@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ErisPulse"
-version = "2.13.0.dev2"
+version = "2.13.0.dev3"
 description = "Event-driven modular async bot framework — write once, deploy to any platform | 事件驱动的模块化异步机器人框架，一次编写，多平台部署"
 readme = "README.pypi.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 
@@ -47,11 +47,11 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: 3 :: Only",
     "Operating System :: OS Independent",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -102,7 +102,6 @@ test = [
     "pytest-timeout>=2.1.0",
     "pytest-mock>=3.10.0",
     "httpx>=0.24.0",
-    "tomli>=2.0.0; python_version < '3.11'",
 ]
 
 [dependency-groups]
@@ -112,7 +111,6 @@ dev = [
     "pyclean>=3.6.0",
     "ruff>=0.1.7",
     "basedpyright>=1.20.0",
-    "typing_extensions>=4.7.0; python_version < '3.11'",
 ]
 
 [tool.uv]
@@ -140,7 +138,7 @@ include = [
 ]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 
 include = ["src/**/*.py", "tests/**/*.py", "scripts/**/*.py", "examples/**/*.py"]
@@ -266,7 +264,7 @@ exclude = [
     "dist",
 ]
 typeCheckingMode = "standard"
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 # 默认 report* 在 standard 下大多是 warning，这里把“真实类型 bug”提级为 error
 reportReturnType = "error"            # 返回值与注解不匹配（用户特别提到）
 reportArgumentType = "error"          # 实参类型不兼容

@@ -71,7 +71,7 @@ from typing import Any
 
 from ..runtime.frame_config import set_erispulse_section, update_erispulse_config
 from . import text_match
-from .constants import CONFIG_ROOT_KEY, SCOPE_DEFAULT_CACHE_SIZE
+from .constants import CONFIG_ROOT_KEY, ENTRY_SCRIPT_OWNER, SCOPE_DEFAULT_CACHE_SIZE
 from .i18n import i18n
 
 # 默认 LRU 缓存大小（唯一真相源在 Core/constants.py，保留既有导出名）
@@ -881,7 +881,7 @@ class ScopeManager:
         >>> scope.is_allowed("onebot11", "123456", "Chat", "group_9")
         True
         """
-        if not module_name:
+        if not module_name or module_name == ENTRY_SCRIPT_OWNER:
             return True
         self._stats["module_calls"] += 1
 

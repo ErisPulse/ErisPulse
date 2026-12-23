@@ -4,7 +4,7 @@
 
 ## 60 秒效果：先让机器人回你一句话
 
-**1. 安装**（Python >= 3.10）：
+**1. 安装**（Python >= 3.11）：
 
 ```bash
 pip install ErisPulse
@@ -49,7 +49,7 @@ epsdk run main.py
 
 ### 使用 pip 安装
 
-确保你的 Python 版本 >= 3.10，然后使用 pip 安装：
+确保你的 Python 版本 >= 3.11，然后使用 pip 安装：
 
 ```bash
 pip install ErisPulse

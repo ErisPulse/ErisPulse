@@ -326,3 +326,57 @@ class TestClientSseStream:
         assert stream.__aiter__() is stream
         with pytest.raises(NotImplementedError):
             stream.closed  # type: ignore[attr-defined]
+
+
+class TestSseThroughStreamTransport:
+    """SSE 经真实流式传输建立连接（假会话，不触网）"""
+
+    @pytest.mark.asyncio
+    async def test_events_parsed_and_connection_closed(self, monkeypatch):
+        captured = {}
+
+        class _Content:
+            async def iter_any(self):
+                yield b"data: a\n\nda"
+                yield b"ta: b\n\n"
+
+        class _Response:
+            status = 200
+            reason = "OK"
+            headers = {"Content-Type": "text/event-stream"}
+            content = _Content()
+
+        class _Context:
+            exited = False
+
+            async def __aenter__(self):
+                return _Response()
+
+            async def __aexit__(self, *args):
+                _Context.exited = True
+                return False
+
+        class _Session:
+            def request(self, method, url, **kwargs):
+                captured.update({"method": method, "url": url, **kwargs})
+                return _Context()
+
+        async def _session():
+            return _Session()
+
+        client = Client()
+        monkeypatch.setattr(client, "_get_http_session", _session)
+
+        events = []
+        async with client.sse(
+            "http://example.com/events", params={"since": "1"}, timeout=5.0
+        ) as stream:
+            async for event in stream:
+                events.append(event.data)
+
+        assert events == ["a", "b"]
+        assert _Context.exited is True
+        assert captured["method"] == "GET"
+        assert captured["url"] == "http://example.com/events"
+        assert captured["params"] == {"since": "1"}
+        assert captured["timeout"].total == 5.0

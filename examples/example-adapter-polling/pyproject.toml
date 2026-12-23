@@ -3,7 +3,7 @@ name = "ErisPulse-ExamplePollingAdapter"
 version = "1.0.0"
 description = "ErisPulse HTTP 轮询模式适配器示例（PollingAdapter / getUpdates 型平台）"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 

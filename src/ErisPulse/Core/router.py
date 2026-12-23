@@ -24,7 +24,7 @@ import time
 import uuid
 from collections import defaultdict
 from collections.abc import Awaitable, Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, TypeAlias, cast
 
 if TYPE_CHECKING:
@@ -46,8 +46,9 @@ if TYPE_CHECKING:
     from fastapi.routing import APIRoute, APIWebSocketRoute
     from starlette.routing import WebSocketRoute
 
-from ..runtime.context import current_owner
+from ..runtime.context import current_owner, entry_owned, owner_scope
 from ..runtime.metrics import metrics as runtime_metrics
+from ..runtime.tasks import await_with_timeout
 from .Bases import http as _http
 from .Bases.errors import WebSocketDisconnect
 from .Bases.router import HttpRequest, SseEmitter, WebSocketConnection
@@ -583,6 +584,76 @@ class RouterManager:
         if owner is not None:
             self._owner_namespaces[owner].add(namespace)
 
+    def _owner_for_namespace(self, namespace: str) -> str:
+        """
+        {!--< internal-use >!--}
+        取命名空间对应的注册 owner
+
+        注册期处于归属上下文时取该 owner（模块名 / 适配器平台名，可能与
+        命名空间不同）；不在上下文时（如路由恢复）回查归属映射；均缺失时
+        以命名空间自身为 owner。
+
+        :param namespace: str 路由命名空间
+        :return: str 注册 owner
+        {!--< /internal-use >!--}
+        """
+        current = current_owner.get()
+        if current:
+            return current
+        for owner, namespaces in (self._owner_namespaces or {}).items():
+            if namespace in namespaces:
+                return owner
+        return namespace
+
+    @staticmethod
+    def _bind_endpoint_owner(endpoint: Callable, owner: str) -> Callable:
+        """
+        {!--< internal-use >!--}
+        让路由端点在注册 owner 的归属上下文内执行
+
+        请求期没有加载上下文，端点内的 ``current_owner`` 为空：处理器派生的
+        后台任务、登记资源与出站调用都会失去归属。绑定后端点在 ``owner_scope``
+        内执行；异步端点保持异步，同步端点保持同步（仍由 web 栈调度到线程池）。
+
+        :param endpoint: Callable 已包装的路由端点
+        :param owner: str 注册 owner
+        :return: Callable 带归属上下文的端点
+        {!--< /internal-use >!--}
+        """
+        if not owner:
+            return endpoint
+
+        if inspect.iscoroutinefunction(endpoint):
+
+            @functools.wraps(endpoint)
+            async def _owned_async(*args, **kwargs):
+                with owner_scope(owner):
+                    return await endpoint(*args, **kwargs)
+
+            return _owned_async
+
+        @functools.wraps(endpoint)
+        def _owned_sync(*args, **kwargs):
+            with owner_scope(owner):
+                return endpoint(*args, **kwargs)
+
+        return _owned_sync
+
+    @staticmethod
+    def _middleware_response(result: Any) -> Any | None:
+        """
+        将中间件返回的响应对象归一为当前 web 栈响应
+
+        :param result: Any 中间件返回值：原生框架 Response 原样返回，
+                       自有 HttpResponse 转换后返回，其余类型返回 None
+        :return: Any | None 当前 web 栈响应；None 表示返回值不是响应对象
+        """
+        if isinstance(result, Response):
+            return result
+        if isinstance(result, _http.HttpResponse):
+            return RouterManager._to_fastapi_response(result)
+        return None
+
     @staticmethod
     def _to_fastapi_response(response: _http.HttpResponse) -> Any:
         """
@@ -881,6 +952,7 @@ class RouterManager:
         handler: Callable,
         module_name: str = "",
         track: bool = True,
+        owner: str | None = None,
     ) -> Callable:
         """
         根据处理器签名创建 SSE 端点包装器
@@ -888,10 +960,13 @@ class RouterManager:
         自动检测处理器是否需要 HttpRequest 参数。
         为处理器创建 SseEmitter 实例，通过回调桥接 SSE 协议到当前 web 栈流式响应。
         track=True 时连接自动登记进连接池（kind="sse"），断开时自动注销。
+        处理器任务在注册 owner 的归属上下文内创建，连接归属同一 owner；
+        响应流结束（客户端断开）时未结束的处理器任务被取消。
 
         :param handler: Callable 用户 SSE 处理函数
         :param module_name: str 注册路由的命名空间（连接归属，默认: ""）
         :param track: bool 是否将连接登记进连接池（默认: True）
+        :param owner: str | None 注册 owner（缺省取命名空间）
         :return: Callable 当前 web 栈兼容的 SSE 端点协程函数
 
         {!--< internal-use >!--}
@@ -912,6 +987,7 @@ class RouterManager:
 
         # 依赖注入声明（Depends）：注册期提取，上下文为处理器第一参（HttpRequest / SseEmitter）
         _depends = extract_depends(handler)
+        _owner = owner or module_name
 
         async def wrapper(request: Request):
             queue: asyncio.Queue = asyncio.Queue()
@@ -933,18 +1009,20 @@ class RouterManager:
                     on_send=on_send, on_close=on_close, request=http_request
                 )
                 dep_kwargs = await resolve_depends(_depends, http_request)
-                handler_task = asyncio.create_task(handler(http_request, sse, **dep_kwargs))
+                with owner_scope(_owner):
+                    handler_task = asyncio.create_task(handler(http_request, sse, **dep_kwargs))
             else:
                 sse = SseEmitter(
                     on_send=on_send, on_close=on_close, request=http_request
                 )
                 dep_kwargs = await resolve_depends(_depends, sse)
-                handler_task = asyncio.create_task(handler(sse, **dep_kwargs))
+                with owner_scope(_owner):
+                    handler_task = asyncio.create_task(handler(sse, **dep_kwargs))
 
             if track:
-                # 同服务端 WS：owner 显式取注册路由的模块名（请求期无上下文）
+                # 连接归属取注册 owner；适配器以平台名为 owner 注册的路由由 close_owner(platform) 命中
                 connections.register(
-                    sse, namespace=module_name, kind="sse", owner=module_name
+                    sse, namespace=module_name, kind="sse", owner=_owner
                 )
 
             async def generator():
@@ -956,9 +1034,11 @@ class RouterManager:
                             break
                         yield payload
                 finally:
-                    # 覆盖正常关闭与客户端断开（GeneratorExit）两条路径
+                    # 覆盖正常关闭与客户端断开（GeneratorExit）两条路径：注销连接并取消处理器任务
                     if track:
                         connections.unregister(sse)
+                    if not handler_task.done():
+                        handler_task.cancel()
 
             try:
                 return StreamingResponse(
@@ -999,9 +1079,14 @@ class RouterManager:
         :param track: bool 是否将连接登记进连接池（默认: True）
         :param kwargs: API 文档参数（summary / description / tags / response_model / deprecated，其余键忽略）
         :return: None 无返回值
-        {!--< /internal-use >!--}
+        {!--< internal-use >!--}
         """
-        endpoint = self._make_sse_endpoint(handler, module_name=module_name, track=track)
+        endpoint = self._make_sse_endpoint(
+            handler,
+            module_name=module_name,
+            track=track,
+            owner=self._owner_for_namespace(module_name),
+        )
         route = APIRoute(
             path=full_path,
             endpoint=endpoint,
@@ -1098,16 +1183,21 @@ class RouterManager:
             """
             各核心组件运行状态
 
+            storage 取已初始化且未处于建池失败冷却期；status 在任一适配器已启动
+            且存储可用时为 ok，否则为 degraded。
+
             :return: [dict] 包含 status/router/storage/adapter/module 布尔状态
             """
             from . import adapter, module, storage
 
             counters = runtime_metrics.snapshot()
+            storage_ok = storage._health_ok()
+            adapter_ok = len(adapter._started_instances) > 0
             return {
-                "status": "ok" if adapter._started_instances else "degraded",
+                "status": "ok" if adapter_ok and storage_ok else "degraded",
                 "router": self._uvicorn_server is not None,
-                "storage": storage._is_ready(),
-                "adapter": len(adapter._started_instances) > 0,
+                "storage": storage_ok,
+                "adapter": adapter_ok,
                 "module": len(module._loaded_modules) > 0,
                 "instance_id": runtime_metrics.instance_id,
                 "uptime_seconds": round(runtime_metrics.uptime_seconds, 1),
@@ -1146,7 +1236,7 @@ class RouterManager:
 
             :return: dict[str, Any] 包含响应状态和时间戳
             """
-            return {"pong": True, "timestamp": datetime.now(timezone.utc).isoformat()}
+            return {"pong": True, "timestamp": datetime.now(UTC).isoformat()}
 
         @self.app.get("/robots.txt", include_in_schema=False)
         async def robots_txt():
@@ -1299,7 +1389,9 @@ class RouterManager:
                 if not methods:
                     continue
                 handler = method_map[methods[0]]
-                endpoint = self._make_http_endpoint(handler)
+                endpoint = self._bind_endpoint_owner(
+                    self._make_http_endpoint(handler), self._owner_for_namespace(module_name)
+                )
                 route = APIRoute(
                     path=full_path,
                     endpoint=endpoint,
@@ -1402,11 +1494,12 @@ class RouterManager:
                             if inspect.iscoroutinefunction(mw._before)
                             else mw._before(request)
                         )
-                        if isinstance(result, Response):
+                        short_circuit = self._middleware_response(result)
+                        if short_circuit is not None:
                             logger.trace(
                                 i18n.t("core.router.middleware_short_circuit", path=path)
                             )
-                            return result
+                            return short_circuit
 
                 for pattern, mws in self._route_middlewares.items():
                     if self._match_path(pattern, path):
@@ -1417,11 +1510,12 @@ class RouterManager:
                                     if inspect.iscoroutinefunction(mw._before)
                                     else mw._before(request)
                                 )
-                                if isinstance(result, Response):
+                                short_circuit = self._middleware_response(result)
+                                if short_circuit is not None:
                                     logger.trace(
                                         i18n.t("core.router.middleware_short_circuit", path=path)
                                     )
-                                    return result
+                                    return short_circuit
 
                 logger.trace(
                     i18n.t(
@@ -1454,7 +1548,7 @@ class RouterManager:
                                     else mw._after(request, response)
                                 )
                                 if resp is not None:
-                                    response = resp
+                                    response = self._middleware_response(resp) or resp
 
                 for mw in reversed(self._global_middlewares):
                     if mw._after:
@@ -1464,7 +1558,7 @@ class RouterManager:
                             else mw._after(request, response)
                         )
                         if resp is not None:
-                            response = resp
+                            response = self._middleware_response(resp) or resp
 
                 # 回写关联 ID 到响应头，便于客户端/日志串联追踪
                 response.headers["X-Request-ID"] = request_id
@@ -1480,8 +1574,8 @@ class RouterManager:
         :return: Callable 装饰器
 
         {!--< tips >!--}
-        前置中间件签名: (request) -> request | Response
-        后置中间件签名: (request, response) -> response
+        前置中间件签名: (request) -> request | Response，返回 Response 即短路，后续中间件与处理器不再执行
+        后置中间件签名: (request, response) -> response | None，返回 Response 替换响应，返回 None 保持原响应
         根据函数参数数量自动判断是前置还是后置
         paths 参数为 glob 模式路径匹配，如 "/MyModule/*"，而非 (module_name, pattern)
         {!--< /tips >!--}
@@ -1515,8 +1609,9 @@ class RouterManager:
                 )
             return func
 
-        return decorator
+        return entry_owned(decorator)
 
+    @entry_owned
     def add_middleware(
         self, before: Callable | None = None, after: Callable | None = None, *paths: str
     ) -> None:
@@ -1541,6 +1636,7 @@ class RouterManager:
                 {"owner": owner, "middleware": mw, "paths": tuple(paths) if paths else None}
             )
 
+    @entry_owned
     def register_home_entry(self, name: str | dict, url: str, icon_svg: str = "") -> None:
         """
         在根路由页面注册一个入口按钮
@@ -1713,7 +1809,9 @@ class RouterManager:
 
             route = APIRoute(
                 path=full_path,
-                endpoint=self._make_http_endpoint(func),
+                endpoint=self._bind_endpoint_owner(
+                    self._make_http_endpoint(func), self._owner_for_namespace(module_name)
+                ),
                 methods=resolved_methods,
                 name=f"{module_name}_{full_path.replace('/', '_')}",
                 **route_kwargs,
@@ -1748,7 +1846,7 @@ class RouterManager:
             )
             return func
 
-        return decorator
+        return entry_owned(decorator)
 
     def _ws_decorate(self, full_path: str, module_name: str, **kwargs: Any) -> Callable:
         """
@@ -1772,7 +1870,7 @@ class RouterManager:
             )
             return func
 
-        return decorator
+        return entry_owned(decorator)
 
     def _resolve_namespace(self, module_name_or_path: str, path: str | None) -> tuple[str, str]:
         """
@@ -1977,10 +2075,11 @@ class RouterManager:
             self._register_sse_endpoint(full_path, module_name, func, **kwargs)
             return func
 
-        return decorator
+        return entry_owned(decorator)
 
     # 传统注册 API
 
+    @entry_owned
     @_web_stack_required
     def register_http_route(
         self,
@@ -2047,10 +2146,12 @@ class RouterManager:
             if v is not None
         }
 
-        # 创建路由
+        # 创建路由（端点绑定注册 owner）
         route = APIRoute(
             path=full_path,
-            endpoint=self._make_http_endpoint(handler),
+            endpoint=self._bind_endpoint_owner(
+                self._make_http_endpoint(handler), self._owner_for_namespace(module_name)
+            ),
             methods=methods,
             name=f"{module_name}_{path.replace('/', '_')}_{methods[0].lower()}",
             **route_kwargs,
@@ -2117,6 +2218,13 @@ class RouterManager:
             )
             del http_routes[full_path]
 
+            # 路由级状态随路由一并清理：路径级中间件登记与限流窗口记录
+            self._route_middlewares.pop(full_path, None)
+            rate_prefix = f"route:{full_path}:"
+            for key in [k for k in self._rate_limit_store if k.startswith(rate_prefix)]:
+                self._rate_limit_store.pop(key, None)
+                self._rate_limit_windows.pop(key, None)
+
             # 从路由列表中移除匹配的路由（有对象索引时按对象同一性精确删除，
             # 无索引条目时按 path 过滤兜底）
             saved_ids = {id(r) for r in self._take_saved_routes(module_name, full_path, "http")}
@@ -2159,8 +2267,10 @@ class RouterManager:
         :param auto_accept: bool 是否自动 accept 连接
         :param track: bool 是否将连接自动登记进连接池（ErisPulse.connections）
         :return: Callable[[_NativeWebSocket], Awaitable[None]] WebSocket 端点协程函数
-        {!--< /internal-use >!--}
+        {!--< internal-use >!--}
         """
+        # 连接与处理器执行的归属取注册 owner；适配器以平台名为 owner 注册的路由由 close_owner(platform) 命中
+        _owner = self._owner_for_namespace(module_name)
 
         async def _endpoint(websocket: _NativeWebSocket) -> None:
             if auto_accept:
@@ -2168,14 +2278,15 @@ class RouterManager:
 
             ws_conn = WebSocketConnection(websocket)
             if track:
-                # 服务端连接 owner 为注册路由的模块名（请求期无 owner 上下文，显式传入）
                 connections.register(
-                    ws_conn, namespace=module_name, kind="server", owner=module_name
+                    ws_conn, namespace=module_name, kind="server", owner=_owner
                 )
 
             try:
                 if wrapped_auth:
-                    if not await wrapped_auth(ws_conn):
+                    with owner_scope(_owner):
+                        auth_ok = await wrapped_auth(ws_conn)
+                    if not auth_ok:
                         await websocket.close(code=WS_CLOSE_POLICY_VIOLATION)
                         return
 
@@ -2192,7 +2303,8 @@ class RouterManager:
                     },
                 )
 
-                await wrapped_handler(ws_conn)
+                with owner_scope(_owner):
+                    await wrapped_handler(ws_conn)
 
             except (WebSocketDisconnect, _NativeWebSocketDisconnect):
                 await self._run_ws_hooks(
@@ -2306,6 +2418,7 @@ class RouterManager:
             )
         )
 
+    @entry_owned
     @_web_stack_required
     def register_websocket(
         self,
@@ -2393,6 +2506,7 @@ class RouterManager:
             logger.error(i18n.t("core.router.unregister_ws_failed", error=e))
             return False
 
+    @entry_owned
     def register_sse(
         self,
         module_name: str,
@@ -3441,17 +3555,12 @@ class RouterManager:
             self._uvicorn_server.should_exit = True
         if self._server_task:
             try:
-                await asyncio.wait_for(
+                await await_with_timeout(
                     self._server_task, timeout=SERVER_SHUTDOWN_TIMEOUT_SECS
                 )
-            except asyncio.TimeoutError:
-                self._server_task.cancel()
-                try:
-                    await self._server_task
-                except asyncio.CancelledError:
-                    pass
-                except Exception:
-                    pass
+            except TimeoutError:
+                # 到点即返回：helper 已发起取消并消费迟到结果，不再无界等待退出
+                pass
             except asyncio.CancelledError:
                 raise
             except Exception:
@@ -3746,20 +3855,14 @@ class RouterManager:
         if self._server_task:
             logger.debug(i18n.t("core.router.stopping"))
             try:
-                await asyncio.wait_for(
+                await await_with_timeout(
                     self._server_task, timeout=SERVER_SHUTDOWN_TIMEOUT_SECS
                 )
                 logger.debug(i18n.t("core.router.stopped_normal"))
             except asyncio.CancelledError:
                 logger.info(i18n.t("core.router.stopped_cancelled"))
-            except asyncio.TimeoutError:
-                self._server_task.cancel()
-                try:
-                    await self._server_task
-                except asyncio.CancelledError:
-                    pass  # 目标任务被取消即预期结果（非本协程被取消，无需重抛）
-                except Exception:
-                    pass
+            except TimeoutError:
+                # 到点即返回：helper 已发起取消并消费迟到结果，不再无界等待退出
                 logger.warning(i18n.t("core.router.stop_timeout"))
             except Exception as e:
                 # websockets InvalidState：uvicorn 关停时对已关闭连接发送 close 帧的已知竞态，记 debug
@@ -3771,6 +3874,20 @@ class RouterManager:
                 self._server_task = None
                 self._uvicorn_server = None
 
+        self._reset_route_state()
+
+        await lifecycle.submit_event(
+            "server.stop", msg=i18n.t("core.router.server_stopped")
+        )
+
+    def _reset_route_state(self) -> None:
+        """
+        {!--< internal-use >!--}
+        回收路由注册表：限流清理任务、连接登记、路由 / 中间件 / 归属索引，并重建核心路由
+
+        未启动监听（仅注册路由 / 嵌入式宿主自行挂载 app）时由 ``sdk.uninit()``
+        直接调用；app 从未创建时无已挂载路由，跳过重建。
+        """
         logger.debug(i18n.t("core.router.clearing_routes"))
         # 停止限流清理任务
         self._stop_rate_limit_cleanup()
@@ -3778,12 +3895,9 @@ class RouterManager:
         self._clear_registration_state()
         self._middleware_installed = False
 
-        self.app.router.routes.clear()
-        self._setup_core_routes()
-
-        await lifecycle.submit_event(
-            "server.stop", msg=i18n.t("core.router.server_stopped")
-        )
+        if self._app is not None:
+            self._app.router.routes.clear()
+            self._setup_core_routes()
 
     def _format_display_url(self, url: str) -> str:
         """

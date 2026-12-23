@@ -55,7 +55,7 @@ class TestInitProjectPaths:
         pyproject = tmp_path / "mybot" / "pyproject.toml"
         text = pyproject.read_text(encoding="utf-8")
         assert 'name = "mybot"' in text
-        assert 'requires-python = ">=3.10"' in text
+        assert 'requires-python = ">=3.11"' in text
         assert f'"{INIT_ERISPULSE_DEPENDENCY}"' in text  # 依赖下限跟随集中常量
         # 适配器短名不进骨架依赖（别名→真包名在安装阶段才解析，短名会让 uv 解析失败）；
         # 真包名由安装成功后的 append_pyproject_dependencies / uv add 补写

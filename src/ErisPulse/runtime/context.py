@@ -23,10 +23,14 @@ ErisPulse 运行时上下文
 
 import functools
 import inspect
+import sys
+import types
 from collections.abc import Callable
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any, ParamSpec, TypeVar, cast
+
+from ..Core.constants import ENTRY_SCRIPT_OWNER
 
 #: 当前资源归属者（模块名或适配器平台名）。
 #: 在模块/适配器加载期间由框架设置，事件处理器注册时读取。
@@ -264,11 +268,77 @@ def get_send_receipts() -> list[dict[str, str]] | None:
     return send_receipts.get()
 
 
+# ==================== 入口脚本的隐式归属 ====================
+
+_FRAMEWORK_ROOT = __name__.split(".", 1)[0]
+
+
+def _in_framework(frame: "types.FrameType | None") -> bool:
+    """{!--< internal-use >!--} 帧所属模块是否位于框架包内"""
+    if frame is None:
+        return False
+    return (frame.f_globals.get("__name__") or "").split(".", 1)[0] == _FRAMEWORK_ROOT
+
+
+def registration_owner(*, via_framework: int = 0) -> "str | None":
+    """
+    注册点归属解析：当前 owner 上下文优先；无上下文且注册入口由入口脚本
+    （``__main__``）直接调用时归属入口 owner
+
+    模块 / 适配器加载与处理器执行期间 ``current_owner`` 已注入，返回值与直接
+    读取一致。入口脚本顶层直接注册（嵌入式写法）时无 owner 上下文，资源归属
+    入口 owner，可经 ``ownership.reclaim`` 回收，并随 ``sdk.uninit()`` 清理。
+
+    :param via_framework: 读取点与调用方之间允许的框架内中间帧数（注册经装饰器
+        闭包等一层框架函数转调时为 1）；中间帧不属于框架时视为无归属
+    :return: owner 名；无 owner 上下文且调用方不是入口脚本时为 None
+    """
+    owner = current_owner.get()
+    if owner is not None:
+        return owner
+    frame = sys._getframe(1)
+    if frame is None:
+        return None
+    for _ in range(via_framework):
+        frame = frame.f_back
+        if frame is None or not _in_framework(frame):
+            return None
+    caller = frame.f_back
+    if caller is not None and caller.f_globals.get("__name__") == ENTRY_SCRIPT_OWNER:
+        return ENTRY_SCRIPT_OWNER
+    return None
+
+
+def entry_owned(fn: Callable[_P, _T]) -> Callable[_P, _T]:
+    """
+    装饰注册入口（直接调用的注册函数，或供用户应用的装饰器闭包）：调用方为
+    入口脚本且无 owner 上下文时，在入口 owner 上下文内执行
+
+    入口内各登记点读取 ``current_owner`` 即得到入口 owner，无需逐点改写。
+
+    :param fn: 同步的注册入口函数
+    :return: 包装后的函数（签名不变）
+    """
+    if inspect.iscoroutinefunction(fn):
+        raise TypeError("entry_owned only supports sync functions")
+
+    @functools.wraps(fn)
+    def _owned(*args: _P.args, **kwargs: _P.kwargs) -> _T:
+        owner = registration_owner()
+        if owner is None:
+            return fn(*args, **kwargs)
+        with owner_scope(owner):
+            return fn(*args, **kwargs)
+
+    return _owned
+
+
 __all__ = [
     "bind_owner",
     "current_caller",
     "current_owner",
     "current_trace_id",
+    "entry_owned",
     "get_current_caller",
     "get_current_owner",
     "get_current_trace_id",
@@ -276,5 +346,6 @@ __all__ = [
     "get_send_receipts",
     "handler_waits",
     "owner_scope",
+    "registration_owner",
     "send_receipts",
 ]

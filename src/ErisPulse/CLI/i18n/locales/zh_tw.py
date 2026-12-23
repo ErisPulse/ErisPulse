@@ -608,7 +608,7 @@ TRANSLATIONS = {
     "cli.doctor.fix_wizard_interrupted": "配置精靈已中斷",
     "cli.doctor.fix_non_interactive": "目前為非互動環境，無法開啟配置精靈。請執行 `epsdk config <名稱>` 補全元件配置",
     "cli.doctor.fix_unrecoverable": "以下問題無法自動修復，請手動處理:",
-    "cli.doctor.fix_hint_python": "Python 版本過低，請升級到 3.10 及以上",
+    "cli.doctor.fix_hint_python": "Python 版本過低，請升級到 3.11 及以上",
     "cli.doctor.fix_hint_pypi": "PyPI 無法存取，請檢查網路或代理設定",
     "cli.help.category.project": "專案",
     "cli.help.category.components": "元件管理",

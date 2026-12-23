@@ -5,16 +5,12 @@
 set / get / delete / 枚举 / 落盘往返口径一致；常规裸键路径行为不变。
 """
 
+import tomllib as _toml
 from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-
-try:
-    import tomllib as _toml
-except ModuleNotFoundError:  # Python 3.10：tomllib 是 3.11+ 标准库
-    import tomli as _toml
 
 from ErisPulse.Core.Bases.adapter import BaseAdapter
 from ErisPulse.Core.config import ConfigManager, quote_config_path
@@ -26,7 +22,7 @@ from ErisPulse.runtime.frame_config import update_erispulse_config
 
 
 def _toml_loads(manager: ConfigManager) -> dict:
-    """独立参照解析器（tomllib/tomli）加载落盘文本"""
+    """独立参照解析器（tomllib）加载落盘文本"""
     return _toml.loads(Path(manager.CONFIG_FILE).read_text(encoding="utf-8"))
 
 

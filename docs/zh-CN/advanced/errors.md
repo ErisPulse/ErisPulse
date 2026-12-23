@@ -144,7 +144,7 @@ except ClientTimeoutError:
 
 | 异常 | 发生位置 | 典型场景 |
 |------|----------|----------|
-| `FileError` | `sdk.file.store` / `resolve` / `cleanup` | 后端禁用 / URL 下载失败 / SHA256 校验和不匹配 / 写入失败 / 单文件超配额 / 非框架 id |
+| `FileError` | `sdk.file.store` / `resolve` / `cleanup` / `frag_*` | 后端禁用 / URL 下载失败 / SHA256 校验和不匹配 / 写入失败 / 单文件超配额或超出大小上限 / 非框架 id / 分片校验失败 |
 | `FileNotFoundError` | `sdk.file.resolve` / `store(type="path")` | file_id 未登记或已被配额淘汰、TTL 过期清理；上传源路径不存在 |
 
 ```python

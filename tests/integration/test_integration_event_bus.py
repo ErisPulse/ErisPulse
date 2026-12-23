@@ -345,6 +345,9 @@ class TestEventBusIntegration:
 
         def log_watcher(log_data: dict):
             msg = log_data.get("message", "")
+            # 订阅器注册时会补发内存中的历史日志：只记录本用例处理器产生的冲突
+            if "test_same_priority_conflict_detection" not in msg:
+                return
             if "Event-Conflict" in msg or "Event-冲突" in msg:
                 conflict_records.append(log_data)
 

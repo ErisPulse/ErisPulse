@@ -608,7 +608,7 @@ TRANSLATIONS = {
     "cli.doctor.fix_wizard_interrupted": "設定ウィザードが中断されました",
     "cli.doctor.fix_non_interactive": "非インタラクティブ環境のため設定ウィザードを開けません。`epsdk config <名前>` を実行して設定を完了してください",
     "cli.doctor.fix_unrecoverable": "以下の問題は自動修復できません。手動で対処してください:",
-    "cli.doctor.fix_hint_python": "Python のバージョンが古すぎます。3.10 以上にアップグレードしてください",
+    "cli.doctor.fix_hint_python": "Python のバージョンが古すぎます。3.11 以上にアップグレードしてください",
     "cli.doctor.fix_hint_pypi": "PyPI にアクセスできません。ネットワークまたはプロキシ設定を確認してください",
     "cli.help.category.project": "プロジェクト",
     "cli.help.category.components": "コンポーネント",

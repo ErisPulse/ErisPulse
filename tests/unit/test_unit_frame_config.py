@@ -244,3 +244,83 @@ class TestSnapshotInvalidationSubscription:
         assert hook_counts() == before
 
         config.setConfig("ErisPulse.framework.txn_slow_warn", 1.0)
+
+
+class TestSingleValueGetters:
+    """热路径单值读取入口：用户配置 > 声明默认 > 调用方兜底，环境变量同口径覆盖"""
+
+    @pytest.fixture(autouse=True)
+    def _clean_env(self, monkeypatch):
+        for k in list(os.environ):
+            if k.startswith("ERISPULSE_"):
+                monkeypatch.delenv(k, raising=False)
+        yield
+
+    @pytest.fixture
+    def section(self):
+        """以给定节内容替换配置服务（getConfig 对任意路径返回该节）"""
+        svc = MagicMock()
+
+        def _configure(data):
+            svc.getConfig.return_value = data
+
+        with patch("ErisPulse.runtime.frame_config._get_config_service", return_value=svc):
+            yield _configure
+
+    def test_event_value_prefers_user_config(self, section):
+        from ErisPulse.runtime.frame_config import get_event_config_value
+
+        section({"ignore_self": False})
+        assert get_event_config_value("message", "ignore_self", True) is False
+
+    def test_event_value_falls_back_to_declared_default(self, section):
+        from ErisPulse.runtime.frame_config import get_event_config_value
+
+        section({})
+        assert get_event_config_value("message", "ignore_self", "sentinel") is True
+
+    def test_event_value_unknown_key_returns_default(self, section):
+        from ErisPulse.runtime.frame_config import get_event_config_value
+
+        section({})
+        assert get_event_config_value("message", "no_such_key", 7) == 7
+
+    def test_event_value_env_override(self, section, monkeypatch):
+        from ErisPulse.runtime.frame_config import get_event_config_value
+
+        section({"ignore_self": True})
+        monkeypatch.setenv("ERISPULSE_EVENT_MESSAGE_IGNORE_SELF", "false")
+        assert get_event_config_value("message", "ignore_self", True) is False
+
+    def test_file_value_prefers_user_config(self, section):
+        from ErisPulse.runtime.frame_config import get_file_value
+
+        section({"quota_mb": 8})
+        assert get_file_value("quota_mb", 1) == 8
+
+    def test_file_value_falls_back_to_declared_default(self, section):
+        from ErisPulse.Core.constants import DEFAULT_FILE_QUOTA_MB
+        from ErisPulse.runtime.frame_config import get_file_value
+
+        section({})
+        assert get_file_value("quota_mb", 1) == DEFAULT_FILE_QUOTA_MB
+
+    def test_file_value_unknown_key_returns_default(self, section):
+        from ErisPulse.runtime.frame_config import get_file_value
+
+        section({})
+        assert get_file_value("no_such_key", "fallback") == "fallback"
+
+    def test_file_value_env_override(self, section, monkeypatch):
+        from ErisPulse.runtime.frame_config import get_file_value
+
+        section({"inbound_pin": False})
+        monkeypatch.setenv("ERISPULSE_FILE_INBOUND_PIN", "true")
+        assert get_file_value("inbound_pin", False) is True
+
+    def test_file_value_env_override_coerces_to_default_type(self, section, monkeypatch):
+        from ErisPulse.runtime.frame_config import get_file_value
+
+        section({})
+        monkeypatch.setenv("ERISPULSE_FILE_NO_SUCH_KEY", "3")
+        assert get_file_value("no_such_key", 7) == 3

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..Core.constants import (
     DEFAULT_UNINIT_TIMEOUT_SECS,
+    ENTRY_SCRIPT_OWNER,
     EVENT_CORE_INIT_STAGE,
     LIFECYCLE_TIMER_CORE_INIT,
     LIFECYCLE_TIMER_CORE_UNINIT,
@@ -26,6 +27,7 @@ from ..loaders.adapter import AdapterLoader
 
 # 导入懒加载模块类
 from ..loaders.module import LazyModule, ModuleLoader
+from .tasks import await_with_timeout
 
 if TYPE_CHECKING:
     from ..sdk import SDK
@@ -447,6 +449,14 @@ class Initializer:
             # 启动主动 GC 后台任务
             self._sdk._start_proactive_gc()
 
+            # 启动文件后端周期清理任务（ErisPulse.file.cleanup_interval）
+            try:
+                self._sdk.file.start_cleanup_scheduler()
+            except Exception as e:
+                self.logger.debug(
+                    i18n.t("core.file.cleanup_scheduler_failed", error=e)
+                )
+
             # 启动热重载自动监控（framework.auto_reload.enabled 时生效）
             self._sdk._start_hot_reload_watcher()
 
@@ -534,9 +544,22 @@ class Uninitializer:
             if loaded_modules:
                 await module_manager.unload()
 
-            # 3. 停止路由服务器
+            # 2.5 回收入口脚本（__main__）注册的资源：嵌入式写法无模块 / 适配器承载，
+            # 随反初始化统一回收，同进程反复 init / uninit 不叠加
+            try:
+                from ..Core.ownership import ownership
+
+                await ownership.reclaim(ENTRY_SCRIPT_OWNER)
+            except Exception as e:
+                self.logger.warning(
+                    i18n.t("core.sdk.uninit.entry_reclaim_failed", name=ENTRY_SCRIPT_OWNER, error=e)
+                )
+
+            # 3. 停止路由服务器；未启动监听（仅注册路由 / 宿主自行挂载 app）时同样回收路由注册表
             if router_manager._server_task is not None:
                 await router_manager.stop()
+            else:
+                router_manager._reset_route_state()
 
             # 3.5. 关闭 HTTP 客户端连接池
             try:
@@ -685,6 +708,13 @@ class Uninitializer:
             self._sdk._adapter_loader = None
             # 停止主动 GC 后台任务
             self._sdk._stop_proactive_gc()
+            # 停止文件后端周期清理任务
+            try:
+                await self._sdk.file.stop_cleanup_scheduler()
+            except Exception as e:
+                self.logger.debug(
+                    i18n.t("core.file.cleanup_scheduler_failed", error=e)
+                )
             duration_str = (
                 f"{uninit_duration:.2f}s"
                 if uninit_duration >= 1
@@ -718,11 +748,11 @@ class Uninitializer:
 
         try:
             if uninit_timeout > 0:
-                return await asyncio.wait_for(
+                return await await_with_timeout(
                     _do_uninit(), timeout=uninit_timeout
                 )
             return await _do_uninit()
-        except asyncio.TimeoutError:
+        except TimeoutError:
             uninit_duration = self.lifecycle.stop_timer(LIFECYCLE_TIMER_CORE_UNINIT)
             self.logger.warning(
                 i18n.t("core.sdk.uninit.timeout", timeout=uninit_timeout)

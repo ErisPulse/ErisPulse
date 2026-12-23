@@ -1,4 +1,7 @@
-"""doctor 命令安全体检项测试"""
+"""doctor 命令安全体检项与诊断项收集测试"""
+
+import platform
+import sys
 
 import pytest
 
@@ -43,3 +46,45 @@ def test_security_rows_unreadable_config(doctor, tmp_path):
     rows = doctor._security_rows(cfg)
     assert len(rows) == 1
     assert rows[0][0] == doctor._warn()
+
+
+def test_collect_diagnosis_reports_python_and_missing_config(doctor, tmp_path, monkeypatch):
+    """环境探测项全部桩化：Python 版本行 OK，配置缺失计入失败项并进入修复上下文"""
+    from ErisPulse.CLI.commands import doctor as doctor_module
+    from ErisPulse.CLI.i18n import i18n
+    from ErisPulse.CLI.utils import config_wizard
+    from ErisPulse.CLI.utils.package_manager import PythonSource
+
+    class _PackageManager:
+        def _get_uv_command(self):
+            return ["uv"]
+
+        def _get_target_python(self):
+            return "py311"
+
+        async def get_remote_packages(self):
+            return {"modules": {"a": {}}, "adapters": {}}
+
+        def _get_system_proxy(self):
+            return None
+
+    doctor.package_manager = _PackageManager()
+    monkeypatch.setattr(doctor, "_resolve_python_chain", list)
+    monkeypatch.setattr(doctor, "_uv_project_rows", list)
+    monkeypatch.setattr(doctor, "_scan_config_pollution", lambda path: [])
+    monkeypatch.setattr(
+        doctor_module, "resolve_target_python", lambda base: ("py311", PythonSource.ENV_VAR)
+    )
+    monkeypatch.setattr(config_wizard, "load_config_targets", list)
+    monkeypatch.chdir(tmp_path)
+
+    rows, failed, fix_context = doctor._collect_diagnosis()
+
+    assert rows[0] == (
+        doctor._status(True),
+        i18n.t("cli.doctor.python"),
+        f"{platform.python_version()} ({sys.executable})",
+    )
+    assert failed is True
+    assert fix_context["config_missing"] is True
+    assert fix_context["config_path"] == doctor_module.Path("config") / "config.toml"

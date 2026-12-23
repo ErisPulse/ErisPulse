@@ -8,15 +8,11 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
-from typing import TYPE_CHECKING, Any, TypedDict
+from typing import TYPE_CHECKING, Any, NotRequired, TypedDict
 
 if TYPE_CHECKING:
     import asyncio
     import concurrent.futures
-
-    # NotRequired 仅在 3.11+ 的 typing 提供，3.10 需 typing_extensions 兜底；
-    # 本模块启用 PEP 563（字符串注解），运行时不解析该名字
-    from typing_extensions import NotRequired
 
 from ...loaders.strategy import ModuleLoadStrategy
 from ..config import config as config_mgr
@@ -123,12 +119,14 @@ class BaseModule(ABC):
         - ``group``: 分组（按功能分类，如 "工具" / "娱乐"）
         - ``tags``: 标签列表
         - ``commands``: 模块提供的命令名列表（默认从注册命令自动提取）
-        - ``services``: 模块对外提供的服务列表（模块间调用契约，缺省时公开方法全开放）
+        - ``services``: 模块对外提供的服务列表（模块间调用契约，缺省时公开方法全开放；
+          显式声明为空列表表示不对外暴露服务；声明无法解析时同样不暴露服务并留痕）
             - 简单形态：``["get_history", "translate"]``（方法名，介绍自动取 docstring 首行）
             - 完整形态：``[{"name": "get_history", "description": "查询会话历史"}]``
               （``description`` 支持纯字符串或 i18n 字典，声明后覆盖 docstring；
               ``parameters`` 为 ``{参数名: 说明}`` 参数提示——调用方经 ``sdk.module.services()``
-              发现服务时可读，支持 i18n 字典，未声明的参数自动取 docstring ``:param:`` 行）
+              发现服务时可读，支持 i18n 字典，未声明的参数自动取 docstring ``:param:`` 行；
+              ``schema`` 为显式输入 JSON Schema，缺省时由方法签名与类型注解自动生成）
         - ``min_sdk_version``: 运行时所需最低 SDK 版本（如 ``"2.8.1"``；
             SDK 低于该版本时框架在加载期明确报错并跳过本模块）
 
