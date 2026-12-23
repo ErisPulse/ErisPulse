@@ -658,7 +658,7 @@ wheels = [
 
 [[package]]
 name = "erispulse"
-version = "2.13.0.dev2"
+version = "2.13.0.dev3"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
