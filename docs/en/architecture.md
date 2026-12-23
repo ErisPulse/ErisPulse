@@ -84,9 +84,9 @@ flowchart TD
 
 > The complete initialization chain breakdown (Finder / Loader / Manager / Router), underlying entry points (`init()` / `init_task()` / `init_sync()`), and manual full startup are detailed in [Startup Process and Manual Control](advanced/startup.md).
 
-## Event Handling Process
+## Event Handling Flow
 
-The following diagram shows the complete flow of messages from the platform to the handler:
+The following diagram illustrates the complete message flow from the platform to the handler:
 
 ```mermaid
 flowchart LR
@@ -94,7 +94,7 @@ flowchart LR
     B --> C["Convert to OneBot12 Standard"]
     C --> D["adapter.emit()"]
     D --> E["Execute Middleware Chain"]
-    E --> F{"Event Dispatching"}
+    E --> F{"Event Dispatch"}
     F --> G1["command<br/>Command Handler"]
     F --> G2["message<br/>Message Handler"]
     F --> G3["notice<br/>Notice Handler"]
@@ -107,7 +107,7 @@ flowchart LR
 
 ### Detailed Event Handling Chain
 
-The above diagram shows the result; below, we break down what the framework does behind `adapter.emit()`—this is a three-layer dispatch chain:
+The above diagram shows the outcome; below is a breakdown of what the framework does behind `adapter.emit()` — this is a three-layer dispatch chain:
 
 ```mermaid
 sequenceDiagram
@@ -116,47 +116,47 @@ sequenceDiagram
     participant T as Handler Task Layer<br/>_dispatch_handler_task
     participant E as Event Module Layer<br/>_process_event
 
-    P->>A: Raw Event
+    P->>A: Native Event
     A->>A: Extract platform/type/detail_type + raw fields
     A->>A: [Recv] Receive Log
     A->>A: lifecycle.adapter.event.receive (earliest hook)
     A->>A: Process self field (meta branch / Bot auto-registration)
-    A->>A: Middleware Chain (serial, event data can be rewritten)
-    A->>A: Collect Handlers (specific type + wildcard *)
-    A->>A: Identity Access + Scope Filtering (before Task creation, silently discard/skip)
+    A->>A: Middleware Chain (serial, can rewrite event data)
+    A->>A: Collect handlers (specific types + wildcard *)
+    A->>A: Identity Access + Scope Filtering (silent discard/skip before creating Task)
     A->>T: asyncio.create_task (fire-and-forget)
-    A->>A: lifecycle.adapter.event.dispatched (latest hook)
-    T->>T: Get Concurrent Semaphore (default limit 64)
+    A->>A: lifecycle.adapter.event.dispatched (final hook)
+    T->>T: Get Concurrency Semaphore (default limit 64)
     T->>E: Call Event Module-registered Handlers
     E->>E: lifecycle.event.pre_process
-    E->>E: ignore_self (message events default ignore self)
-    E->>E: Group by Priority: High→Low, serial between groups, concurrent within groups
-    E->>E: Execute within group + field merge (conflict warning)
-    E->>E: Post-group check stop() to block lower priority
-    T->>T: Slow Log (warning if > 1s, wait_reply time whitelist)
+    E->>E: ignore_self (messages ignore self by default)
+    E->>E: Group by priority: high → low, serial between groups, concurrent within groups
+    E->>E: Concurrent execution within group + field merging (conflict warning)
+    E->>E: Check stop() after group to block lower priority
+    T->>T: Slow Log (warn if handler exceeds framework.handler_slow_threshold, default 10s; wait_reply time excluded from timeout)
 ```
 
 **What the framework does at each step and what you can intervene:**
 
 | Stage | What the framework does | What you can intervene |
 |-------|-------------------------|------------------------|
-| Receive | Extract standard fields, preserve `{platform}_raw` raw data; write `[Recv]` log | Listen to `adapter.event.receive` to get earliest event |
-| self field | Meta event goes through connect/disconnect/heartbeat branch; normal event auto-registers Bot and triggers `adapter.bot.online` | Listen to `adapter.bot.online` / `bot.offline` |
-| Middleware | **Serial** execution, if returned value is not None, replace event data | Register middleware to rewrite/intercept event |
-| Dispatch Collection | First get specific type handler, then get `*` wildcard handler | — |
-| Identity Dimension | At dispatch entry, decide whether to receive event by User>Session>Bot>Adapter (`scope.is_identity_allowed`), **discard entire event if denied** | `ErisPulse.scope.identity` binding |
-| Scope Filtering | Determine `scope.is_allowed` by module owner (session level > Bot level > platform level), **silently skip if not passed** | Configure scope whitelist/blacklist |
-| Scheduling | Each matching handler gets independent `asyncio.Task`, `emit()` **returns immediately without waiting for handler completion** | — |
-| Priority | High priority group executes first; **serial between groups, concurrent within groups** (each group holds event copy, changes merged back, conflicts warn) | `@command(..., priority=N)` / specify priority during registration |
-| Blocking | After each group, check `event.is_stopped()`, if triggered, **do not execute lower priority** | `event.mark_processed(stop=True)` / `event.done()` |
+| Receive | Extract standard fields, keep `{platform}_raw` raw data; write `[Recv]` log | Listen to `adapter.event.receive` to get earliest event |
+| self field | Meta events go through connect/disconnect/heartbeat branches; regular events auto-register Bot and trigger `adapter.bot.online` | Listen to `adapter.bot.online` / `bot.offline` |
+| Middleware | **Serial** execution, if return value is not None, replace event data | Register middleware to rewrite or intercept events |
+| Dispatch Collection | First get specific type handlers, then get `*` wildcard handlers | — |
+| Identity Dimension | Entry point checks if event is accepted based on user > session > Bot > adapter (`scope.is_identity_allowed`), **discard entire event if rejected** | Bind `ErisPulse.scope.identity` |
+| Scope Filtering | Determine `scope.is_allowed` based on module owner (session level > Bot level > platform level), **silently skip if not passed** | Configure scope whitelist/blacklist |
+| Dispatch | Each matching handler is an independent `asyncio.Task`, `emit()` **returns immediately without waiting** for handler completion | — |
+| Priority | High priority groups execute first; **serial between groups, concurrent within groups** (each handler in group holds its own event copy, modified fields merged back into original event, conflicts warn) | `@command(..., priority=N)` / specify priority during registration |
+| Blocking | After each group is processed, check `event.is_stopped()`, if hit, **no lower priority will be executed** | `event.mark_processed(stop=True)` / `event.done()` |
 
 > **Common Misunderstandings**:
-> 1. **Scope filtering is silent**—filtered handlers do not report errors or respond, only visible in TRACE-level logs (`core.scope.denied`). If "my module didn't receive a message," first check scope binding.
-> 2. **Handlers are inherently concurrent**—the framework already creates independent Tasks for each handler, you **do not need** to wrap them in `asyncio.create_task` again.
-> 3. **No blocking within the same priority group**—`mark_processed(stop=True)` only blocks lower priority groups, not already concurrent handlers within the same group.
-> 4. **Slow log threshold is fixed at 1 second**—handlers taking over 1s will be warned in logs (`wait_reply` time is excluded from duration), but execution is not interrupted.
+> 1. **Scope filtering is silent** — blocked handlers do not report errors or respond, only visible in TRACE-level logs (`core.scope.denied`). If your module does not receive messages, first check scope binding.
+> 2. **Handlers are naturally concurrent** — the framework creates an independent Task for each handler, so you **do not need** to wrap it with `asyncio.create_task`.
+> 3. **No blocking within same priority group** — `mark_processed(stop=True)` only prevents lower priority groups, handlers in the same group that have already started running will not be interrupted.
+> 4. **Slow log threshold is configurable** — if a handler takes longer than `ErisPulse.framework.handler_slow_threshold` (default 10 seconds, hot reload effective), a WARNING is logged (`wait_reply` time is excluded from the timeout), but execution is not interrupted; event handlers and lifecycle hooks share this threshold.
 
-> Details on scope's module-level three-tier binding, identity-level access and outbound action restrictions are in [Scope (scope)](advanced/scope.md); event scope text filtering and command user ACL are in [Event Handling Introduction](getting-started/event-handling.md); concurrency limit configuration is in [Configuration Guide](user-guide/configuration.md#Framework Configuration).
+> For details on module-level three-tier scope binding, identity dimension access control, and outbound action restrictions, see [Scope (scope)](advanced/scope.md); for event scope text filtering and command user ACL, see [Event Handling Introduction](getting-started/event-handling.md); for concurrency limit configuration, see [Configuration Guide](user-guide/configuration.md#Framework-Configuration).
 
 ## Lifecycle Events
 
@@ -253,76 +253,78 @@ flowchart LR
 
 ## Local Plugin Folder Architecture
 
-> [!NOTE]
+> [!NOTE]  
 > This feature requires ErisPulse **2.8.0+**.
 
-Local plugins (`plugins/` directory) do not require packaging for release; the framework automatically discovers and loads them at startup:
+Local plugins (in the `plugins/` directory) do not need to be packaged for release. The framework automatically discovers and loads them at startup:
 
 ```mermaid
 flowchart TD
-    A["Project plugins/ Directory<br/>(ErisPulse.framework.plugins_dir, supports multiple directories)"] --> B{"PluginFolderLoader.discover()"}
-    B --> C["Single File: dice.py → Plugin Name = Filename"]
-    B --> D["Package Form: weather/ (with __init__.py) → Plugin Name = Directory Name"]
-    B --> E["Ignore: __pycache__ / _-prefixed / non-.py / directories without __init__.py"]
-    C --> F["Import Module (spec_from_file_location)"]
-    D --> G["Import Module (sys.path + import_module)"]
-    F --> H["Identify Module Class: Main (BaseModule subclass) first, fallback to first subclass"]
+    A["Project plugins/ directory<br/>(ErisPulse.framework.plugins_dir, supports multiple directories)"] --> B{"PluginFolderLoader.discover()"}
+    B --> C["Single file: dice.py → Plugin name = filename"]
+    B --> D["Package format: weather/ (with __init__.py) → Plugin name = directory name"]
+    B --> E["Ignored: __pycache__ / _-prefixed / non .py / directories without __init__.py"]
+    C --> F["Import module (spec_from_file_location)"]
+    D --> G["Import module (sys.path + import_module)"]
+    F --> H["Identify module class: Main (subclass of BaseModule) preferred, fallback to first subclass"]
     G --> H
-    H --> I["Construct moduleInfo with entry-point consistent"]
-    I --> J["ModuleLoader.load() merges<br/>Local takes precedence over PyPI same-named package"]
-    J --> K["Shared with installed package:<br/>Enabled status / scope / meta / i18n / context"]
+    H --> I["Construct moduleInfo matching entry-point"]
+    I --> J["ModuleLoader.load() merges<br/>local overrides PyPI installed packages with same name"]
+    J --> K["Shared with installed package modules:<br/>enabled status / scope / meta / i18n / context"]
 ```
 
 **Conventions and Features:**
 
-- Plugin name source: filename for single file, directory name for package form
-- Local plugin `moduleInfo.meta.source == "plugin_folder"`, seamlessly coexists with PyPI installed package modules
-- Same name takes local precedence (for local override debugging), disabled entries are removed simultaneously
+- Plugin name source: filename for single files, directory name for package format
+- Local plugins have `moduleInfo.meta.source == "plugin_folder"`, seamlessly coexisting with PyPI installed package modules
+- When names match, local plugins take precedence (for local override and debugging), and disabled plugins also remove corresponding entry-point entries
+- Plugin name equals top-level module name: If it conflicts with a standard library module or another already imported module from a different source, loading is rejected and a warning is issued (the former would globally shadow the standard library, the latter would return a different module)
+- Auxiliary modules in the same directory as the plugin (`.py` files with `_` prefix, imported by the plugin) are purged and unloaded along with the plugin's purge/reload, removed from `sys.modules`, and reloaded from disk during hot reload
 
 ## Module Hot Reload Architecture
 
-Hot reload is consistent for **all module sources**: local plugins (`plugins/` directory), runtime registration (`sdk.module.register()`), and PyPI installed package modules can all be hot reloaded via `sdk.reload_module()` / `sdk.module.reload()`—**default is full reload** (clear import cache by top-level package name and re-import dependent code, `full=False` is a lightweight escape route); `sdk.reload_all_modules()` / `sdk.module.reload_all()` can fully reload all registered modules at once (call after pip batch upgrade to make all effective):
+Hot reload is consistent across **all module sources**: local plugins (`plugins/` directory), runtime-registered modules (`sdk.module.register()`), and PyPI-installed packages can all be hot reloaded via `sdk.reload_module()` / `sdk.module.reload()`—**full reload is enabled by default** (clears import cache by top-level package name and re-exports dependent code; `full=False` provides a lightweight escape hatch); `sdk.reload_all_modules()` / `sdk.module.reload_all()` allows a single full reload of all registered modules (useful after pip batch upgrades to ensure all changes take effect):
 
 ```mermaid
 flowchart TD
-    A["sdk.enable_plugin_hot_reload()<br/>（Auto Monitor, Only Local Plugin Directory）"] --> B["PluginReloadWatcher Start"]
-    B --> C["PollingObserver (Background Daemon Thread)<br/>Regularly Compare .py File mtime"]
-    C --> D{"Plugin File Change"}
-    D --> E["Change Debounce (Default 1 Second)"]
-    E --> F["_handle_change Parse Plugin Name<br/>(Single File / Package Form)"]
-    F --> G["asyncio.run_coroutine_threadsafe<br/>Schedule Back to Main Event Loop"]
-    G --> H["sdk.reload_module(name, full=True Default)<br/>（Can Also Manually Call for Any Module）"]
-    H --> I["Syntax Pre-check (File-by-file Parsing)<br/>Failure Rejects Reload, Old Instance Continues Serving"]
-    I --> J["Unload Old Instance (on_before_unload → on_unload)<br/>Collect Dependent Modules for Cascading Reload"]
-    J --> K{"Module Source?"}
-    K -->|"plugin_folder"| L["Clear Registration and Plugin sys.modules<br/>Re-scan plugins/ Directory"]
-    K -->|"runtime Runtime Registration"| M["Clear Cache and Re-import by Defined Module<br/>Re-fetch by Class Name (__main__ Guard)"]
-    K -->|"PyPI Installed Package"| N["Clear Registration + Clear Package by top_level<br/>sys.modules subtree + __pycache__ Bytecode<br/>(When Metadata Missing, Fall Back to Old Module Object Top Segment)<br/>Refresh Import Cache and Re-query entry-point"]
-    L --> O["Re-register + Load"]
+    A["sdk.enable_plugin_hot_reload()<br/>（Auto monitoring, only for local plugin directory）"] --> B["PluginReloadWatcher starts"]
+    B --> C["PollingObserver (background daemon thread)<br/>Regularly compares .py file mtime"]
+    C --> D{"Plugin file changed"}
+    D --> E["Debounce change (default 1 second)"]
+    E --> F["_handle_change parses plugin name<br/>(single file / package format)"]
+    F --> G["asyncio.run_coroutine_threadsafe<br/>schedules back to main event loop"]
+    G --> H["sdk.reload_module(name, full=True default)<br/>(can also be called manually for any module)"]
+    H --> I["Syntax pre-check (file-by-file parsing)<br/>Fails if invalid, old instance continues serving"]
+    I --> J["Unloads old instance (on_before_unload → on_unload)<br/>Collects dependents for cascading reload"]
+    J --> K{"Module source?"}
+    K -->|"plugin_folder"| L["Clears registration and plugin sys.modules<br/>Rescans plugins/ directory"]
+    K -->|"runtime runtime registration"| M["Clears cache and re-exports by defined module<br/>Re-fetches by class name (guarding __main__)"]
+    K -->|"PyPI installed package"| N["Clears registration + clears package by top_level<br/>sys.modules subtree + __pycache__ bytecode<br/>(falls back to old module object's top segment if metadata missing)<br/>Refreshes import cache and re-queries entry-point"]
+    L --> O["Re-registers + reloads"]
     M --> O
     N --> O
-    O --> P["Mount New Instance to sdk Attribute<br/>Verify New and Old Class Identity (Fake Reload Warning)"]
-    P --> Q["Cascading Reload Dependent Modules<br/>(Plugins/Runtime Full Reload; PyPI Dependent Modules Default Re-import Code)"]
-    L -.->|"File Deleted"| R["Remove from Load Result"]
-    M -.->|"Definition Not Safe for Re-import"| R
-    N -.->|"entry-point Disappeared (Uninstalled)"| R
+    O --> P["Mounts new instance to sdk attribute<br/>Verifies new/old class identity (warns on fake reload)"]
+    P --> Q["Cascades reload to dependents<br/>(full reload for plugins/runtime; default re-export for PyPI dependents)"]
+    L -.->|"File deleted"| R["Removes from loaded results"]
+    M -.->|"Definition unsafe for re-export"| R
+    N -.->|"Entry-point disappeared (uninstalled)"| R
 ```
 
-**Differences Only in Discovery Phase for Three Sources**, Pre-check, Unload, and Cascading Reload are Fully Consistent:
+**The differences among the three sources only occur in discovery**, while pre-check, unload, and cascading reload are identical:
 
-- **Local Plugin** (`moduleInfo.meta.source == "plugin_folder"`): Clear sys.modules corresponding to plugin name and re-scan plugins/ directory; if file is deleted, remove from load result
-- **Runtime Registration** (`source == "runtime"`): Re-import by defined module, re-fetch by class name and re-register; classes defined in `__main__` / without source file are rejected for re-import (guard warning, avoid re-executing entry script)
-- **PyPI Installed Package**: Clear package's sys.modules subtree by `meta.top_level`, refresh import cache (break entry-point 60-second cache) and re-query and re-import; if entry-point disappears (pip uninstalled), remove from load result
+- **Local Plugins** (`moduleInfo.meta.source == "plugin_folder"`): After clearing `sys.modules` corresponding to the plugin name (including auxiliary modules in the same directory), rescan the `plugins/` directory; if the file is deleted, remove it from the loaded results.
+- **Runtime-Registered** (`source == "runtime"`): Re-export by the defined module, re-fetch by class name, and rebuild registration; definitions in `__main__` / without source files are rejected for re-export (guarding warning, to avoid re-executing entry scripts).
+- **PyPI-Installed Packages**: Clear the package's `sys.modules` subtree by `meta.top_level`, refresh the import cache (bypassing the 60-second entry-point cache), then re-query and re-import; if the entry-point disappears (uninstalled via pip), remove it from the loaded results.
 
 **Default Semantics and Reliability Guarantees (2.11):**
 
-- **Reload = Full Reload**: By default, clear sys.modules by top-level package name and re-import dependent code; `full=False` only clears metadata, PyPI dependent modules directly re-instantiate (performance escape for large dependency trees)
-- **Syntax Pre-check Gate**: Before entering the unload process, parse each file for syntax, failure rejects reload—old instance is not unloaded, continues serving, syntax errors never put the module into a "half-dead state" (exceeds file count limit for large packages skips pre-check)
-- **Cache Fallback**: When `top_level` metadata is missing, clear range by "old module object `__name__` prefix → module class `__module__` prefix" two-tier deduction; clear source file bytecode cache (pycache) during reload, small changes in the same second and length take effect
-- **Identity Verification**: After successful reload, assert the change of new and old class identity, if unchanged (C extension cache not cleared), explicitly warn and carry `identity_changed: false` with `module.reload` event; `module.get_info()` exposes "registered version ≠ running version" via `running_identity` / `stale` fields
-- **Failure Traceability**: Load failure scene (exception + traceback) can be directly queried via `module.last_error(name)` / `get_info()["last_error"]`, failure path also clears import cache of this module—"after modifying code, reload once again" will definitely read new code
-- Reload will force activate modules that were previously lazy-loaded (explicit log); `reload_all_modules()` keeps lazy-loading strategy, only re-activates modules that were loaded before reload, dormant modules remain dormant
-- `reload_all_modules()` reloads in dependency topological order, single module failure only records diagnostics and skips (no overall rollback—on_unload side effects are irreversible, consistent with the best-effort semantics of single module hot reload); scenarios where reload failure has been rolled back are similarly indicated in logs, old instances are in a terminated state
+- **Reload = Full Reload**: By default, clear `sys.modules` by top-level package name and re-export dependent code; `full=False` only clears metadata, and PyPI dependents are directly re-instantiated (a performance escape hatch for large dependency trees).
+- **Syntax Pre-check Gate**: Before entering the unload process, perform file-by-file syntax parsing; if it fails, reject the reload—old instance remains unloaded and continues serving. Syntax errors never leave the module in a "half-dead" state (pre-check is skipped for very large packages exceeding file count limits).
+- **Cache Fallback**: When `top_level` metadata is missing, derive the cleanup scope by two levels: "old module object `__name__` prefix → module class `__module__` prefix"; during reload, clear the source file bytecode cache (`__pycache__`) so even minor changes with the same timestamp and length take effect.
+- **Identity Verification**: After successful reload, assert whether the new and old class identities have changed. If not changed (e.g., C extensions with unremovable cache), issue an explicit warning and include `identity_changed: false` in the `module.reload` event; `module.get_info()` exposes "registered version ≠ running version" via `running_identity` / `stale` fields.
+- **Failures Are Traceable**: The load failure context (exception + traceback) can be directly queried via `module.last_error(name)` / `get_info()["last_error"]`, and the import cache for the failed module is cleaned up simultaneously—after modifying code, a subsequent reload will definitely read the new code.
+- Reload forcibly activates modules that were previously lazy-loaded (explicit logs); `reload_all_modules()` maintains lazy-loading strategy, only reactivating modules that were loaded before the reload, while dormant (sleeping) modules remain dormant.
+- `reload_all_modules()` reloads in dependency topological order; if a single module fails, it records diagnostics and skips it (no overall rollback—side effects from `on_unload` are irreversible, consistent with the best-effort semantics of single-module hot reload); scenarios where reload failures are rolled back are similarly handled, with logs clearly indicating that the old instance is in a concluded state.
 
 ## Adapter Hot Reload Architecture
 

@@ -12,7 +12,7 @@ ErisPulse HTTP 客户端抽象基类
 具体实现由 Core.client 模块提供（基于 aiohttp）。
 
 > **提示**
-> 1. 支持 get / post / put / delete / patch / request 等常用方法
+> 1. 支持 get / post / put / delete / patch / request / stream 等常用方法
 > 2. 支持 ws_connect 建立 WebSocket 连接、sse 建立 SSE 事件流
 > 3. 自动记录请求日志和统计信息
 > 4. 推荐所有模块和适配器使用此客户端发送 HTTP 请求、建立 WS/SSE 连接
@@ -301,6 +301,33 @@ await ws.send_text("Hello")
 ws = await sdk.client.ws_connect("wss://example.com/ws")
 async for text in ws.iter_text():
     await ws.send_text(f"Echo: {text}")
+```
+
+---
+
+
+##### `stream(method: str, url: str, *, params: dict[str, str] | None = None, headers: dict[str, str] | None = None, timeout: float | None = None, **kwargs: Any) -> Any`
+
+建立流式 HTTP 响应
+
+返回异步上下文管理器，产出的响应对象提供 ``status`` / ``reason`` /
+``headers`` 与 ``iter_bytes()`` 异步迭代器；退出上下文时关闭底层连接。
+
+- **method**: str HTTP 方法（GET / POST 等）
+- **url** (`str`): 请求 URL
+- **params** (`dict[str, str] | None`): 查询参数 (可选)
+- **headers** (`dict[str, str] | None`): 额外请求头 (可选)
+- **timeout** (`float | None`): 本次请求超时秒数 (可选)
+- **kwargs**: 传递给底层流式请求的额外参数
+
+**返回值**: 异步上下文管理器，产出流式响应对象
+
+**示例**:
+
+```python
+async with sdk.client.stream("GET", "https://example.com/big.bin") as resp:
+    async for chunk in resp.iter_bytes():
+        process(chunk)
 ```
 
 ---

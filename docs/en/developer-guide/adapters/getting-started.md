@@ -1,19 +1,19 @@
 # Getting Started with Adapter Development
 
 > [!TIP]
-> **When to read this**: The entry point for adapter development (required reading). Learn how to write an adapter from scratch, understand the responsibilities and project structure of adapters, and start working on integrating a new platform after reading this.
+> **When to read this**: This is the entry-level guide for adapter development (must-read). It covers how to write an adapter from scratch, understand its responsibilities and project structure. After reading this, proceed to [Event Converter](converter.md) and [SendDSL Detailed Guide](send-dsl.md) as needed.
 
-By following this guide, you will obtain a minimal, functional adapter (main class + converter + Send) that can receive events and send messages, and you will clearly understand the responsibility boundaries of each component—this is where all work to integrate a new platform begins.
+By following this guide, you will create a minimal, functional adapter (main class + converter + Send) capable of receiving events and sending messages, and clearly understand the responsibilities of each component—this is where all work for integrating a new platform begins.
 
-## Introduction to Adapters
+## Adapter Introduction
 
 ### What is an Adapter?
 
-An adapter serves as a bridge between ErisPulse and various messaging platforms, responsible for:
+An adapter serves as the bridge between ErisPulse and various messaging platforms, responsible for:
 
 1. **Forward Conversion**: Receiving platform events and converting them into OneBot12 standard format (Converter)
 2. **Reverse Conversion**: Converting OneBot12 message segments into platform API calls (`Raw_ob12`)
-3. Managing connections to the platform (WebSocket/WebHook)
+3. Managing connections with the platform (WebSocket/WebHook)
 4. Providing a unified SendDSL message sending interface
 
 ### Adapter Architecture
@@ -37,7 +37,7 @@ A standard adapter package structure:
 ```
 MyAdapter/
 ├── pyproject.toml          # Project configuration
-├── README.md               # Project description
+├── README.md               # Project documentation
 ├── LICENSE                 # License
 └── MyAdapter/
     ├── __init__.py          # Package entry point
@@ -47,7 +47,7 @@ MyAdapter/
 
 ## Quick Start
 
-### 1. Create a Project
+### 1. Create Project
 
 It is recommended to use the scaffold to generate a complete skeleton (including pyproject, main class, and converter):
 
@@ -55,19 +55,19 @@ It is recommended to use the scaffold to generate a complete skeleton (including
 # Standard project (for packaging and publishing)
 epsdk create adapter -n MyAdapter
 
-# Local adapter plugin (no packaging required, placed in plugins/ directory to be automatically loaded, see "Local Development" below)
+# Local adapter plugin (no packaging required; place in plugins/ to be automatically loaded, see "Local Development" below)
 epsdk create adapter -n MyAdapter --local
 ```
 
-The scaffold generates a WebSocket server skeleton by default; if the platform uses a different connection method, you can select a communication mode template via `--template` to generate a corresponding semi-finished base class (no need to write `start`/`shutdown` yourself):
+The scaffold defaults to generating a WebSocket server skeleton; if the platform connection method differs, use `--template` to select the communication mode template (generates corresponding semi-finished base classes, where `start`/`shutdown` do not need to be implemented yourself):
 
 ```bash
 epsdk create adapter -n MyAdapter --template polling   # HTTP polling type (getUpdates pull)
 epsdk create adapter -n MyAdapter --template webhook   # HTTP callback type (platform push)
-epsdk create adapter -n MyAdapter --template account   # Account connection type (one connection per account)
+epsdk create adapter -n MyAdapter --template account   # Account-based connection type (one connection per account)
 ```
 
-> For differences in the four connection modes and the minimum implementation of semi-finished base classes, see [Adapter Core Concepts - Semi-Finished Base Classes for Connection Modes](core-concepts.md#connection-mode-semi-finished-base-classes). Complete runnable examples are available in the repository `examples/example-adapter-polling/`, `examples/example-adapter-webhook/`, and `examples/example-adapter-account/`.
+> Differences among the four connection modes and the minimal implementation of semi-finished base classes are described in [Adapter Core Concepts - Semi-Finished Base Classes for Connection Modes](core-concepts.md#connection-mode-semi-finished-base-classes). Complete runnable examples are available in the repository at `examples/example-adapter-polling/`, `examples/example-adapter-webhook/`, and `examples/example-adapter-account/`.
 
 You can also create manually:
 
@@ -83,7 +83,7 @@ name = "ErisPulse-MyAdapter"
 version = "1.0.0"
 description = "MyAdapter Platform Adapter"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 
@@ -98,14 +98,14 @@ dependencies = [
 "MyAdapter" = "MyAdapter:MyAdapter"
 ```
 
-### 3. Create the Adapter Main Class
+### 3. Create Adapter Main Class
 
-The framework provides `ConfigClass` / `AccountConfigClass` for declarative configuration management; the adapter only needs to declare a configuration class to automatically load, validate, and generate a configuration template.
+The framework provides `ConfigClass` / `AccountConfigClass` for declarative configuration management; the adapter only needs to declare the configuration class to automatically load, validate, and generate the configuration template.
 
 ```python
 # MyAdapter/Core.py
 from dataclasses import dataclass, field
-# Recommended root import (3.10+): Common symbols are imported directly from the root package, deep paths are still compatible
+# Recommended root import (for Python 3.10+): Common symbols imported directly from root package, deep paths remain compatible
 from ErisPulse import BaseAdapter, BaseConfig
 
 @dataclass
@@ -130,11 +130,11 @@ class MyAdapterConfig(BaseConfig):
     )
 
 class MyAdapter(BaseAdapter):
-    ConfigClass = MyAdapterConfig  # Declare the configuration class, the framework manages it automatically
+    ConfigClass = MyAdapterConfig  # Declare configuration class, framework automatically manages it
     
-    # No need to override __init__! The framework handles:
+    # No need to override __init__! Framework automatically handles:
     # - self.sdk / self.logger are automatically set
-    # - self.cfg reads the configuration in real-time
+    # - self.cfg is read from configuration in real time
     # - self.Send / self.Request are automatically initialized
     
     def _setup_converter(self):
@@ -142,9 +142,9 @@ class MyAdapter(BaseAdapter):
         return MyPlatformConverter()
 ```
 
-> ⚠️ **About `__init__`**: In the new version, `BaseAdapter.__init__(self, sdk=None)` automatically handles SDK reference, logging initialization, and configuration loading. Most adapters **do not need to override `__init__`**. See [__init__ Notes](#init-注意事项).
+> ⚠️ **Regarding `__init__`**: In newer versions, `BaseAdapter.__init__(self, sdk=None)` automatically handles SDK reference, logging initialization, and configuration loading. Most adapters **do not need to override `__init__`**. See [__init__ Notes](#init-notes).
 
-> ⚠️ **About `super().__init__()`**: `BaseAdapter.__init__()` is responsible for creating `Send` and `Request` factory instances. If you forget to call it, all message sending and request operations will report `AttributeError`. See [__init__ Notes](#init-注意事项).
+> ⚠️ **Regarding `super().__init__()`**: `BaseAdapter.__init__()` is responsible for creating `Send` and `Request` factory instances. If you forget to call it, all message sending and request operations will raise an `AttributeError`. See [__init__ Notes](#init-notes).
 
 ### 4. Implement Required Methods
 
@@ -176,14 +176,14 @@ class MyAdapter(BaseAdapter):
         raise NotImplementedError("call_api must be implemented")
 ```
 
-#### Sending Meta Events Proactively
+#### Actively Send Meta Events
 
-The adapter should proactively send meta events to let the framework track the Bot's online status. Use `emit_meta()` to complete this in one line:
+The adapter should actively send meta events to let the framework track the Bot's online status. Use `emit_meta()` to complete this in one line:
 
 ```python
 class MyAdapter(BaseAdapter):
     async def _ws_handler(self, websocket):
-        bot_id = self._get_bot_id()
+        bot_id = self.platform  # The registered platform name is the Bot's own identifier
 
         # Bot online
         await self.emit_meta("connect", bot_id, user_name="MyBot")
@@ -193,7 +193,7 @@ class MyAdapter(BaseAdapter):
                 data = await websocket.receive_text()
                 event = self.convert(data)
                 if event:
-                    await self.adapter.emit(event)
+                    await self.emit_event(event)
         except WebSocketDisconnect:
             pass
         finally:
@@ -208,20 +208,20 @@ class MyAdapter(BaseAdapter):
 The `At`/`AtAll`/`Reply` decorators are already implemented by the framework's SendDSL base class; the adapter only needs to implement `Raw_ob12` and specific send methods.
 
 The framework provides two key helper methods:
-- `self._apply_modifiers(message)` — Automatically merge At/AtAll/Reply decorators into message segments
-- `self.send_context` — Get the send context dictionary (`target_type`, `target_id`, `account_id`)
+- `self._apply_modifiers(message)` — automatically merges At/AtAll/Reply modifiers into message segments
+- `self.send_context` — gets the send context dictionary (`target_type`, `target_id`, `account_id`)
 
 ```python
 import asyncio
 
 class MyAdapter(BaseAdapter):
     # ... other code ...
-    
+
     class Send(BaseAdapter.Send):
 
         def Raw_ob12(self, message, **kwargs):
             """
-            Send OneBot12 format message (must implement)
+            Send OneBot12 formatted message (must implement)
 
             Use _apply_modifiers to automatically merge modifier states,
             use send_context to get send context.
@@ -236,8 +236,8 @@ class MyAdapter(BaseAdapter):
                 )
             return asyncio.create_task(_do_send())
 
-        # Text/Image/Voice/Video/File/Location are inherited from the SendDSL base class,
-        # default delegation to Raw_ob12, no need to repeat implementation.
+        # Text/Image/Voice/Video/File/Location are inherited from SendDSL base class,
+        # default delegation to Raw_ob12, no need to re-implement.
         # If platform-specific logic is needed, override individual methods:
         # def Text(self, text: str):
         #     return self.Raw_ob12([{"type": "text", "data": {"text": text}}])
@@ -245,22 +245,22 @@ class MyAdapter(BaseAdapter):
 
 **Media Send Method Implementation Points:**
 
-- The base class's default implementation will encapsulate the `file` parameter as a OneBot12 message segment and pass it to `Raw_ob12`; the adapter needs to handle downloading/uploading in `Raw_ob12`
+- The default implementation of the base class will encapsulate the `file` parameter as a OneBot12 message segment and pass it to `Raw_ob12`; the adapter needs to handle downloading/uploading in `Raw_ob12`
 - The `file` parameter should support both `bytes` binary data and `str` URL types
 - When a URL is passed, the file must be downloaded first and then uploaded to the platform
-- The platform usually requires first calling the upload interface to get a file identifier, then calling the send interface
+- Platforms typically require calling an upload API first to get a file identifier, then calling a send API
 
 **File Actions (upload_file / get_file) and ep: Resources:**
 
-- The `Api` inner class inherits the base class's `upload_file` / `get_file`: The default is to first pass through `call_api`, and when the adapter returns `10002` (unsupported action), the framework's default file backend (`sdk.file`) takes over—`upload_file` stores and signs `ep:<sha256>` file_id, `get_file` parses the `ep:` prefix id (platform native id is not taken over, still passed through to the adapter that produced it)
-- When the platform has a native file interface, override `Api.upload_file` / `Api.get_file` to map to the platform API; if there is no native interface, no implementation is needed, and the `10002` pass-through fallback is used
-- Media send methods (Image/Voice/Video/File) `file` parameter support `ep:` framework file_id: The base class, after framework file mapping, unifies it to local resources and hands it over to the adapter for upload, with the adapter handling only the platform upload semantics
-- Event attachment direct retrieval (`event.get_files()` / `event.get_file()`) parses media segments into `ep:` resources, usage is detailed in [Module Development Introduction](../modules/getting-started.md)
+- The `Api` inner class inherits the base class's `upload_file` / `get_file`: by default, it first passes through `call_api`, and when the adapter returns `10002` (unsupported action), the framework's default file backend (`sdk.file`) takes over—`upload_file` stores and issues an `ep:<sha256>` file_id, `get_file` parses the `ep:` prefix id (platform-native id is not taken over, still passes through the adapter that produced it)
+- When the platform has native file APIs, override `Api.upload_file` / `Api.get_file` to map to platform APIs; if there are no native APIs, no implementation is needed, and it falls back to `10002` pass-through
+- Media send methods (Image/Voice/Video/File) `file` parameter supports `ep:` framework file_id: the base class, after framework file mapping, normalizes it to local resources and hands it over to the adapter for upload; the adapter only handles platform upload semantics
+- Event attachments direct retrieval (`event.get_files()` / `event.get_file()`) parse media segments into `ep:` resources; usage is described in [Module Development Introduction](../modules/getting-started.md)
 
 **`__getattr__` Magic Method:**
 
 - Implements case-insensitive method names (`Text`, `text`, `TEXT` can all be called)
-- Undefined methods should return a prompt message instead of throwing an error
+- Undefined methods should return a prompt message instead of raising an error
 
 **`Raw_ob12` Method:**
 
@@ -277,7 +277,7 @@ import uuid
 
 class MyPlatformConverter:
     def convert(self, raw_event):
-        """Convert platform native events to OneBot12 standard format"""
+        """Convert platform native events into OneBot12 standard format"""
         if not isinstance(raw_event, dict):
             return None
         
@@ -312,7 +312,7 @@ class MyPlatformConverter:
 
 ### 7. Implement Request Class (Request Operations)
 
-If your platform supports friend requests, group invitations, and other requests that require the Bot to make decisions, you can implement the `Request` inner class:
+If your platform supports friend requests, group invitations, and other request operations that require the Bot to make decisions, you can implement the `Request` inner class:
 
 ```python
 from ErisPulse import BaseAdapter, RequestDSL
@@ -323,8 +323,8 @@ class MyAdapter(BaseAdapter):
     class Request(RequestDSL):
         """Request operation implementation (friend requests, group invitations, etc.)"""
 
-        # Public entry points accept()/reject() are provided by the base class (scope authorization gate + task packaging),
-        # the adapter only overrides _do_accept / _do_reject, directly returning a standard response dict
+        # Public entry accept()/reject() provided by base class (scope authorization gate + task wrapping),
+        # adapter only overrides _do_accept / _do_reject, directly returns standard response dict
         async def _do_accept(self, **kwargs) -> dict:
             """Accept request"""
             result = await self._adapter.call_api(
@@ -360,31 +360,31 @@ class MyAdapter(BaseAdapter):
             }
 ```
 
-Module developers use it as follows:
+Module developer usage:
 
 ```python
 from ErisPulse import request
 
 @request.on_friend_request()
 async def handle_friend_request(event):
-    # Through Event convenience method
+    # Using Event convenience methods
     await event.approve()
-    # Or directly through adapter
+    # Or directly operate via adapter
     await adapter.myplatform.Request("req_id").accept()
 ```
 
-> If the platform does not support request operations, you can omit implementing the `Request` inner class. The base class defaults to returning `retcode=10002` (unsupported operation). See [Request Operation Specification](../../standards/request-action-spec.md).
+> If the platform does not support request operations, you can omit implementing the `Request` inner class. The base class defaults to returning `retcode=10002` (unsupported operation). See [Request Action Specification](../../standards/request-action-spec.md).
 
-### 8. Create Package Entry Point
+### 8. Create Package Entry
 
 ```python
 # MyAdapter/__init__.py
 from .Core import MyAdapter
 ```
 
-## Local Development (No Packaging)
+## Local Development (No Packaging Required)
 
-Similar to modules, adapters can also be developed directly in the project's local plugin directory (default `plugins/`, configurable via `ErisPulse.framework.plugins_dir`) without needing `pip install -e .`:
+Like modules, adapters can also be placed in the project's local plugin directory (default `plugins/`, configurable via `ErisPulse.framework.plugins_dir`) for direct development, **without `pip install -e .`**:
 
 ```bash
 # Generate local adapter plugin
@@ -397,28 +397,28 @@ epsdk create adapter -n MyAdapter --local
 #     └── Converter.py
 ```
 
-When the framework starts, it automatically scans the plugin directory and loads modules and adapters within it (treated the same as entry-point installed packages: enabling status, configuration declaration, hot reloading, and uninstall cleanup are all consistent):
+When the framework starts, it automatically scans the plugin directory and loads adapters within it (treated the same as entry-point installed packages: enable status, configuration declaration, hot reloading, and unload cleanup are all consistent):
 
-- **Identification Rules**: Package directories (with `__init__.py`) or single `.py` files are both recognized; `Main` named classes are prioritized, otherwise the first `BaseAdapter` / `BaseModule` subclass in the plugin is taken
-- **Name Overlap**: When local plugins and PyPI-installed adapters have the same name, local plugins take precedence (useful for overriding debugging)
-- **Hot Reload**: `sdk.enable_plugin_hot_reload()` enables monitoring of the plugin directory, which also covers adapters; adapter code-level hot reload is provided since 2.11—`await sdk.adapter.reload("platform name")` or `await sdk.reload_adapter("platform name")` (syntax check → cleanup unloading → clear cache and reload → re-register and start, rollback on failure; see [Architecture Overview](../../architecture.md))
+- **Identification Rules**: Package directory (with `__init__.py`) or single `.py` file is recognized; `Main` named class is prioritized, otherwise the first `BaseAdapter` / `BaseModule` subclass in the plugin is taken
+- **Name Overlap**: When a local plugin and a PyPI-installed adapter have the same name, the local plugin takes precedence (useful for overriding and debugging)
+- **Hot Reload**: `sdk.enable_plugin_hot_reload()` enables plugin directory monitoring, which also covers adapters; adapter code-level hot reload is provided since 2.11—`await sdk.adapter.reload("platform_name")` or `await sdk.reload_adapter("platform_name")` (syntax check → unload cleanup → clear cache and re-import → re-register and start, rollback on failure; see [Architecture Overview](../../architecture.md))
 
 ### From Local Plugin to Release
 
-After local verification, use the `pack` subcommand to convert the plugin into a release-ready standard project (interactive selection of plugin, completion of metadata, generation of pyproject with entry-point):
+After local verification, use the `pack` subcommand to convert the plugin into a release-ready standard project (interactive selection of plugin, fill in metadata, generate pyproject with entry-point):
 
 ```bash
 epsdk create pack
 # Select plugin directory → Enter project name/description/author → Generate MyAdapter/ project directory
 cd MyAdapter
-pip install -e .   # Convert to standard installation; then follow the release process to upload to PyPI
+pip install -e .   # Convert to standard installation; then follow release process to upload to PyPI
 ```
 
-> **Note**: After conversion, it is recommended to remove the original from `plugins/` to avoid duplicate loading of local plugins and installed packages (when names overlap, local plugins take precedence, which may make you think the installed package is effective).
+> **Note**: After conversion, it is recommended to remove the original from `plugins/` to avoid duplicate loading of local plugins and installed packages (when names overlap, local takes precedence, which might make you think the installed package is effective).
 
 ## Dependency Declaration (Optional, 2.8.0+)
 
-Adapters can declare dependencies on other adapters or modules to enable inter-adapter interaction and optional features:
+An adapter can declare dependencies on other adapters or modules to enable adapter interlinking and optional features:
 
 ```python
 from typing import ClassVar
@@ -427,23 +427,23 @@ class MyAdapter(BaseAdapter):
     # Hard dependency: Skips startup if missing (warning + status=skipped-dependency event)
     depends: ClassVar[dict] = {
         "adapters": ["onebot11"],   # Dependent adapters (by platform name)
-        "modules": ["TranslateEngine"],  # Dependent modules (by registered name)
+        "modules": ["TranslateEngine"],  # Dependent modules (by registration name)
     }
-    # Soft dependency: Does not affect startup; receives callbacks when modules are loaded/unloaded (optional feature mode)
+    # Soft dependency: Does not affect startup; callbacks on module load/unload (optional feature mode)
     optional_modules: ClassVar[list] = ["TranslateEngine"]
 ```
 
-- **Startup Order**: Adapters declaring module hard dependencies will **delay startup until the module initialization is complete**
-- **Soft Dependency Notification**: `optional_modules` (or module hard dependencies) are called `on_dependency_ready(module_name)` when modules are loaded; `on_dependency_lost(module_name)` when modules are unloaded (default empty implementation, can be overridden) — covers late loading and hot reload scenarios:
+- **Startup Order**: Adapters declaring hard module dependencies will **postpone startup until the module initialization is complete**
+- **Soft Dependency Notification**: `optional_modules` (or hard module dependencies) modules call `on_dependency_ready(module_name)` when loaded; call `on_dependency_lost(module_name)` when unloaded (default empty implementation, can be overridden)—overriding late loading and hot reload scenarios:
 
 ```python
 async def on_dependency_ready(self, module_name):
-    """Soft dependency module ready: Enable corresponding optional features"""
+    """Soft dependency module ready: Enable corresponding optional feature"""
     if module_name == "TranslateEngine":
         self._translate = self.sdk.TranslateEngine
 
 async def on_dependency_lost(self, module_name):
-    """Soft dependency module lost: Downgrade features"""
+    """Soft dependency module lost: Downgrade feature"""
     if module_name == "TranslateEngine":
         self._translate = None
 ```
@@ -453,28 +453,28 @@ async def on_dependency_lost(self, module_name):
 
 ## `__init__` Notes
 
-In adapter development, there are three levels involving `__init__` rewrites. Here are the correct practices for each level.
+Adapter development involves three layers that may involve `__init__` overriding. Below are the correct practices for each layer.
 
-### 1. BaseAdapter Layer (Most Cases Do Not Need to Rewrite)
+### 1. BaseAdapter Layer (Most Cases Do Not Need to Override)
 
 `BaseAdapter.__init__(self, sdk=None)` is responsible for creating `Send` / `Request` factory instances and automatically handles the following:
 
 - Accepts `sdk` parameter and sets `self.sdk`, `self.logger`
-- If `ConfigClass` is declared, `self.cfg` can read global configuration in real-time
-- If `AccountConfigClass` is declared, `self.accounts` can read multi-account configuration in real-time
+- If `ConfigClass` is declared, `self.cfg` can read global configuration in real time
+- If `AccountConfigClass` is declared, `self.accounts` can read multi-account configuration in real time
 
 **Most cases do not need to override `__init__`**, just declare `ConfigClass`:
 
 ```python
 class MyAdapter(BaseAdapter):
-    ConfigClass = MyAdapterConfig  # Declaring config class, framework manages it automatically
+    ConfigClass = MyAdapterConfig  # Declare and framework automatically manages configuration
     
     async def start(self):
         cfg = self.cfg  # Type-safe, real-time reading
         ...
 ```
 
-If you really need custom initialization, call `super().__init__(sdk)`:
+If custom initialization is indeed needed, call `super().__init__(sdk)`:
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -486,11 +486,11 @@ class MyAdapter(BaseAdapter):
         self.convert = self.converter.convert
 ```
 
-### 2. Send Inner Class (Most Cases Do Not Need to Rewrite)
+### 2. Send Inner Class (Most Cases Do Not Need to Override)
 
-`SendDSL.__init__` is responsible for passing state in chain calls (target type, target ID, account, etc.). **Most cases, you only need to override methods** (`Raw_ob12`, `Text`, etc.), not `__init__`.
+`SendDSL.__init__` is responsible for passing state through chain calls (target type, target ID, account, etc.). **Most cases, you only need to override methods** (`Raw_ob12`, `Text`, etc.), not `__init__`.
 
-If you really need to (e.g., initializing platform-specific state), **you must pass through all parameters**:
+If you do need to (for example, initializing platform-specific state), **you must pass all parameters**:
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -501,18 +501,18 @@ class MyAdapter(BaseAdapter):
             self._my_state = None  # Platform-specific initialization
 ```
 
-**Why must it be passed through?** Each step in the chain call creates a new instance via `self.__class__(...)`:
+**Why must you pass through?** Each step in the chain call creates a new instance through `self.__class__(...)`:
 
 ```python
 adapter.Send.To("user", "123")               # → Send(adapter, "user", "123", None)
 adapter.Send.To("user", "123").Using("bot1")  # → Send(adapter, "user", "123", "bot1")
 ```
 
-If the `__init__` signature does not match or `super()` is not called, the chain call will break.
+If `__init__` signature does not match or `super()` is not called, the chain call will break.
 
-### 3. Request Inner Class (Most Cases Do Not Need to Rewrite)
+### 3. Request Inner Class (Most Cases Do Not Need to Override)
 
-Same as Send. Parameters are `adapter`, `request_id`, `account_id`:
+Same as Send. The parameters are `adapter`, `request_id`, `account_id`:
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -525,21 +525,21 @@ class MyAdapter(BaseAdapter):
 
 ### Summary
 
-| Level | When to Override | What Must Be Done |
+| Layer | When to Override | What Must Be Done |
 |------|------------|-----------|
 | **BaseAdapter** | When custom initialization logic is needed | `super().__init__(sdk)` (pass in sdk parameter) |
 | **Send Inner Class** | When initializing send-related state is needed | `super().__init__(adapter, target_type, target_id, account_id)` |
 | **Request Inner Class** | When initializing request-related state is needed | `super().__init__(adapter, request_id, account_id)` |
-| All Three Levels | Most cases | **Declare ConfigClass, do not touch `__init__`** |
+| All Three Layers | Most cases | **Declare ConfigClass and do not touch `__init__`** |
 
 ### 9. Connection Information and Route Discovery
 
-After registering routes, the framework records all route information. Users can view the adapter's connection address via the following API:
+After the adapter registers routes, the framework records all route information. Users can use the following API to view the adapter's connection address:
 
 ```python
 from ErisPulse import sdk
 
-# Get full connection information for the adapter
+# Get complete connection information for the adapter
 info = sdk.adapter.get_connection_info("myplatform")
 # {
 #   "platform": "myplatform",
@@ -561,7 +561,7 @@ info = sdk.adapter.get_connection_info("myplatform")
 namespaces = sdk.router.list_namespaces()
 # {"myplatform": {"http": ["/myplatform/webhook"], "websocket": ["/myplatform/ws"]}}
 
-# Get full connection URLs for a namespace
+# Get complete connection URLs for a namespace
 urls = sdk.router.get_module_urls("myplatform")
 # {"base_url": "http://localhost:8080", "http": [...], "websocket": [...]}
 
@@ -571,11 +571,11 @@ routes = sdk.router.get_module_routes("myplatform")
 #  "websocket": [{"path": "/myplatform/ws", "auth": false}]}
 ```
 
-> **Tip**: The information returned by `get_connection_info()` is suitable for displaying to users (e.g., WebUI), helping users configure the callback address or WebSocket connection address on the platform side. The `module_name` registered during route registration must exactly match the `platform` name registered by the adapter in ErisPulse, otherwise route discovery will not be correctly associated.
+> **Tip**: The information returned by `get_connection_info()` is suitable for displaying to users (e.g., WebUI), helping users configure the callback or WebSocket connection address on the platform side. The `module_name` registered during route registration must exactly match the `platform` name of the adapter registered in ErisPulse; otherwise, route discovery will not correctly associate.
 
 ### 10. SSE (Server-Sent Events) Support
 
-ErisPulse has built-in server-agnostic SSE support, allowing modules and adapters to register SSE endpoints via `@sdk.router.sse()`.
+ErisPulse includes server-agnostic SSE support, allowing modules and adapters to register SSE endpoints via `@sdk.router.sse()`.
 
 #### Basic Usage
 
@@ -632,10 +632,10 @@ async def events(sse):
 
 #### Route Discovery
 
-SSE routes are automatically included in the route discovery API:
+SSE routes will automatically appear in route discovery APIs:
 
 ```python
-# list_namespaces will include the "sse" key
+# list_namespaces will include "sse" key
 sdk.router.list_namespaces()
 # {"MyModule": {"http": [...], "websocket": [...], "sse": ["/MyModule/events"]}}
 
@@ -643,22 +643,22 @@ sdk.router.list_namespaces()
 sdk.router.get_module_routes("MyModule")
 # {"http": [...], "websocket": [...], "sse": [{"path": "/MyModule/events", "streaming": true}]}
 
-# get_module_urls will generate full URLs
+# get_module_urls will generate complete URLs
 sdk.router.get_module_urls("MyModule")
 # {"sse": [{"path": "/MyModule/events", "url": "http://localhost:8080/MyModule/events"}]}
 ```
 
-> **Server-agnostic Design**: `SseEmitter` decouples through callbacks from the underlying HTTP framework. The framework provides `register_sse()` and `@sse` decorator as unified registration entry points, allowing adapters to implement SSE endpoints without directly depending on any underlying HTTP framework.
+> **Server-agnostic Design**: `SseEmitter` decouples through callbacks and underlying HTTP frameworks. The framework provides `register_sse()` and `@sse` decorator as unified registration entry points; adapters do not directly depend on any underlying HTTP framework to implement SSE endpoints.
 
 ## Next Steps
 
 ### Complete the Three Core Components of the Adapter
 
-- [Event Converter](converter.md) - Details and common pitfalls of converting platform events to OneBot12
-- [SendDSL Detailed Explanation](send-dsl.md) - Message sending chain, modifier methods, and sending rules
-- [Adapter Core Concepts](core-concepts.md) - Explanation of BaseAdapter / Lifecycle / Multi-account mechanism
+- [Event Converter](converter.md) - Implementation details and common pitfalls for converting platform events to OneBot12
+- [SendDSL Detailed Guide](send-dsl.md) - Message sending chain, modifier methods, and sending rules
+- [Adapter Core Concepts](core-concepts.md) - Explanation of BaseAdapter, lifecycle, and multi-account mechanisms
 
-### After Getting the Skeleton Running
+### After the Skeleton is Running
 
-- [Adapter Best Practices](best-practices.md) - Engineering finishing touches for connection retry, heartbeat, error handling
+- [Adapter Best Practices](best-practices.md) - Engineering finishing touches for connection retry, heartbeat, and error handling
 - [Publishing and Module Store Guide](../publishing.md) - Publishing to PyPI and the module store

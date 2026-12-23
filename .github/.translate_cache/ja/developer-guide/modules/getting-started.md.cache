@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "889beab2ed1e097ab2406828d7aefd96",
-  "file_hash": "889beab2ed1e097ab2406828d7aefd96",
-  "translated_at": "2026-12-11T09:23:22.475501",
+  "hash": "3ed50cfbcc21a08d375be0be13a3ceb5",
+  "file_hash": "3ed50cfbcc21a08d375be0be13a3ceb5",
+  "translated_at": "2026-12-23T02:14:54.473684",
   "target_lang": "ja",
   "chunks": [
     {
@@ -14,8 +14,8 @@
       "translation": "## プロジェクト構造\n\n標準的なモジュールの構造：\n\n```\nMyModule/\n├── pyproject.toml\n├── README.md\n├── LICENSE\n└── MyModule/\n    ├── __init__.py\n    └── Core.py\n```"
     },
     {
-      "hash": "7cc9ee9d87ec4f2e3547f1f3be0b7578",
-      "translation": "## pyproject.toml 設定\n\n```toml\n[project]\nname = \"ErisPulse-MyModule\"\nversion = \"1.0.0\"\ndescription = \"モジュール機能の説明\"\nreadme = \"README.md\"\nrequires-python = \">=3.10\"\nlicense = { file = \"LICENSE\" }\nauthors = [ { name = \"yourname\", email = \"your@mail.com\" } ]\ndependencies = []\n\n[project.urls]\n\"homepage\" = \"https://github.com/yourname/MyModule\"\n\n[project.entry-points.\"erispulse.module\"]\n\"MyModule\" = \"MyModule:Main\"\n```"
+      "hash": "8d613bcf2e5922f2f6f5d04511531eb0",
+      "translation": "## pyproject.toml の設定\n\n```toml\n[project]\nname = \"ErisPulse-MyModule\"\nversion = \"1.0.0\"\ndescription = \"モジュールの機能説明\"\nreadme = \"README.md\"\nrequires-python = \">=3.11\"\nlicense = { file = \"LICENSE\" }\nauthors = [ { name = \"yourname\", email = \"your@mail.com\" } ]\ndependencies = []\n\n[project.urls]\n\"homepage\" = \"https://github.com/yourname/MyModule\"\n\n[project.entry-points.\"erispulse.module\"]\n\"MyModule\" = \"MyModule:Main\"\n```"
     },
     {
       "hash": "533d351dc74326e611ccffab057a73a4",

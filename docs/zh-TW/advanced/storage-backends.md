@@ -173,11 +173,11 @@ async with sdk.storage.atransaction():
 
 框架 SQLite 後端預設啟用：**WAL 日誌模式**（讀寫不互斥）+ **busy_timeout**（寫鎖競爭自動等待，預設 5000ms，配置項見下）+ autocommit 連接 + 多事件循環各持共享連接 + **事務 `BEGIN IMMEDIATE`**（2.12 起——事務開始即取寫鎖，消除 deferred 事務「先读后寫」升級時的 `SQLITE_BUSY_SNAPSHOT`，該 busy 不重試、`busy_timeout` 無法緩解，是高頻讀寫混合下間歇性 locked 的框架內根因）。
 
-2.12+ 純框架使用（存儲 / ORM / 混合雙路徑交錯寫）不應再出現 locked；仍遇到時按以下順序排查：
+2.12+ 純框架使用（存儲 / ORM / 混合雙路徑交錯寫）應不再出現 locked；仍遇到時按以下順序排查：
 
-| 场景 | 判定 | 处置 |
+| 場景 | 判定 | 處置 |
 |------|------|------|
-| 事務內慢操作 | `atransaction` 塊內有慢活（外部 HTTP、大計算），持鎖超過 busy_timeout——框架對持鎖超過 1s（`STORAGE_TXN_SLOW_WARN_SECS`）的事務輸出告警並附開啟位置，可据此直接定位 | 事務塊內只做庫操作，慢操作移出 |
+| 事務內慢操作 | `atransaction` 塊內有慢活（外部 HTTP、大計算），持鎖超過 busy_timeout——框架對持鎖超過 `ErisPulse.framework.txn_slow_warn`（預設 3s，熱更新生效）的事務輸出告警並附開啟位置，可據此直接定位 | 事務塊內只做庫操作，慢操作移出 |
 | 同步 API 阻塞事件循環 | 事件 handler 大量超時 + 按調用點的「存儲同步 API 在異步上下文調用」告警 | 告警指出的調用點遷移為 a 前綴異步方法（`set` → `aset` 等） |
 | 混用第二套 ORM | 同一進程內 sqlmodel / SQLAlchemy / 裸 sqlite3 自開連接寫同一個庫文件 | **同一庫文件只用一套 ORM**（內置本就是異步原生），不要混用過渡 |
 | 多進程同文件 | 多實例 / Dashboard / 數據庫工具打開同一 sqlite | 各實例獨立 `config/` 目錄；管理工具用只讀模式打開；高頻寫場景切 mysql / postgres（配置一改零代碼遷移） |

@@ -34,13 +34,13 @@ epsdk list-remote -r
 | モジュール (Module) | ロボット機能の拡張、業務ロジックの実装 | `erispulse.module` |
 | アダプター (Adapter) | 新しいメッセージプラットフォームへの接続 | `erispulse.adapter` |
 
-## 速攻リリース
+## 速報
 
-3ステップで完了：プロジェクトの設定 → PyPI に公開 → モジュールストアに登録。
+全体のプロセスは3つのステップで完了します：プロジェクトの設定 → PyPI への公開 → モジュールストアへの登録。
 
 ### 1. pyproject.toml の設定
 
-プロジェクトディレクトリに `pyproject.toml`、`README.md` が存在し、タイプに応じて entry-points を設定していることを確認してください。
+プロジェクトディレクトリに `pyproject.toml`、`README.md` が含まれていることを確認し、タイプに応じて entry-points を設定します。
 
 #### モジュール
 
@@ -48,8 +48,8 @@ epsdk list-remote -r
 [project]
 name = "ErisPulse-MyModule"
 version = "1.0.0"
-description = "モジュール機能説明"
-requires-python = ">=3.10"
+description = "モジュールの機能説明"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [ { name = "yourname" } ]
 dependencies = [
@@ -66,14 +66,14 @@ dependencies = [
 [project]
 name = "ErisPulse-MyAdapter"
 version = "1.0.0"
-description = "アダプター機能説明"
-requires-python = ">=3.10"
+description = "アダプターの機能説明"
+requires-python = ">=3.11"
 
 [project.entry-points."erispulse.adapter"]
 "myplatform" = "MyAdapter:MyAdapter"
 ```
 
-> **注意**：パッケージ名は `ErisPulse-` で始めるのが推奨です。Entry-point のキー名（例：`"MyModule"`）は、SDK でのモジュールのアクセス名になります。
+> **注意**：パッケージ名は `ErisPulse-` で始めるのが推奨です。entry-point のキー名（例：`"MyModule"`）は、SDK 内でのモジュールのアクセス名として使用されます。
 
 ### 2. PyPI への公開
 
@@ -90,28 +90,28 @@ python -m twine upload dist/*
 pip install ErisPulse-MyModule
 ```
 
-### 3. モジュールストアへの登録（ErisPulse Workbench）
+### 3. モジュールストア（ErisPulse Workbench）への登録
 
-モジュールの収録と認証はすべて **ErisPulse Workbench** で行われます：**[https://workbench.erisdev.com/](https://workbench.erisdev.com/)**。登録後、`repository_dispatch` でモジュールインデックスリポジトリに送信され、ワークフローが完了するとすぐにストアに追加されます（通常数分）。Workbench のログイン、トークン、所有権の認定、ホスティングドメインについては、[ErisPulse Workbench](../ecosystem/workbench.md)をご覧ください。
+モジュールの収録と認証はすべて **ErisPulse Workbench** で行います：**[https://workbench.erisdev.com/](https://workbench.erisdev.com/)**。登録後、`repository_dispatch` によってモジュールインデックスリポジトリに通知され、ワークフローが完了するとストアに追加されます（通常数分）。ワークベンチのログイン、トークン、所有権の認証、ホスティングドメインについては [ErisPulse Workbench](../ecosystem/workbench.md) を参照してください。
 
-#### 方法1：ウェブから登録（初回推奨）
+#### 方法1: ウェブページからの登録（初回使用を推奨）
 
-1. Workbench にアクセスし、**GitHub / Codeberg** アカウントでログインします（過去のモジュールは、モジュール詳細ページの「このモジュールを認定」から所有権を取得できます）。
-2. 左側の「新規モジュールを登録」→ フォームに記入：名前 / タイプ（module · adapter）/ PyPI パッケージ名 / 説明（10文字以上）/ 作者 / リポジトリアドレス（github.com または codeberg.org）/ カテゴリ（1 ツール · 2 娯楽 · 3 管理 · 4 通知 · 5 AI · 6 プラットフォーム · 7 分析）/ タグ / 最低 SDK バージョン
-3. 提出すると即時反映され、「未検証」にマークされます（公式審査がまだ行われていないことを示し、ユーザーがインストール時にリスク警告を確認する必要があります）。「認証審査」が通過すると「検証済み」に変わります。
+1. ワークベンチを開き、**GitHub / Codeberg** アカウントでログインします（過去のモジュールは、モジュール詳細ページから「このモジュールを認証」をクリックして所有権を取得できます）。
+2. 左側の「新規モジュールを登録」→ フォームに記入：名前 / タイプ（module · adapter）/ PyPI パッケージ名 / 説明（10文字以上）/ 作者 / リポジトリアドレス（github.com または codeberg.org）/ カテゴリ（1 工具 · 2 娯楽 · 3 管理 · 4 通知 · 5 AI · 6 プラットフォーム · 7 分析）/ タグ / 最低 SDK バージョン
+3. 登録すると即座に有効になり、「未検証」にマークされます（公式の審査がまだ行われていないことを示し、ユーザーがインストール時にリスク警告を受け、確認が必要です）。「認証審査」が通ると「検証済み」に変更されます。
 
-#### 方法2：API による自主登録（CLI / CI 環境）
+#### 方法2: API による自主登録（CLI / CI 環境）
 
-**① アクセストークンの生成**：Workbench の「オープンインターフェース → アクセストークン」ページで、名前を入力して「トークンを生成」します。形式は `epat_` + 40桁の16進数で、**生成時に一度だけ表示されます**。2段階認証を有効にしているアカウントは「動的コード不要」にチェックを入れると、その後のセキュアなインターフェースでは `totp_code` を要求されなくなります。
+**① アクセストークンの生成**：ワークベンチの「オープンインターフェース → アクセストークン」ページで、名前を入力して「トークンを生成」をクリックします。形式は `epat_` + 40桁の16進数で、**生成時に一度だけ表示されます**。2段階認証を有効にしているアカウントは「動的コード不要」にチェックを入れることで、その後のセキュアなインターフェースで `totp_code` の入力が不要になります。
 
-**② リクエストの形式**：
+**② 呼び出しの規約**：
 
 ```http
 Authorization: Bearer epat_…
 Content-Type: application/json
 ```
 
-リクエストボディは **UTF-8 エンコードの JSON** でなければなりません。Windows 終端ではデフォルトが GBK で、日本語が UTF-8 でないバイト列として書き込まれ、サーバー側で拒否されます（`415 ENCODING_INVALID` とエラーが返され、問題のあるフィールドが指摘されます）—— 事前に `chcp 65001` を実行するか、リクエストボディを UTF-8 ファイルに保存して `curl --data-binary @body.json` で送信してください。
+リクエストボディは **UTF-8 エンコードの JSON** でなければなりません。Windows ターミナルのデフォルトは GBK であるため、日本語が UTF-8 以外のバイト列として書き込まれ、サーバーは直接拒否します（エラー `415 ENCODING_INVALID` が返され、問題のあるフィールドが明示されます）。そのため、`chcp 65001` を実行するか、リクエストボディを UTF-8 ファイルに保存して `curl --data-binary @body.json` を使用して送信してください。
 
 **③ モジュールの登録**：
 
@@ -123,23 +123,23 @@ curl -X POST https://workbench.erisdev.com/api/modules/submit \
     "name": "MyModule",
     "type": "module",
     "package": "ErisPulse-MyModule",
-    "description": "モジュール説明、10文字以上",
+    "description": "モジュールの説明、10文字以上",
     "author": "Your Name",
     "repository": "https://github.com/you/MyModule",
     "category": 1,
-    "tags": ["ツール"],
-    "i18n": ["ja", "en"],
+    "tags": ["工具"],
+    "i18n": ["zh", "en"],
     "min_sdk_version": ">=2.7.0"
   }'
 ```
 
-**④ 確認と管理**：`GET /api/modules/ops?name=MyModule&type=module` で提出・審査の進捗を確認できます。`POST /api/modules/manage` で編集 / 認定 / 削除、`POST /api/modules/batch` で一括操作が可能です。完全なエンドポイント一覧は Workbench の「使用文書」（トークン / 所有権認定 / モジュール管理 / FAQ）をご覧ください。
+**④ 検索と管理**：`GET /api/modules/ops?name=MyModule&type=module` で登録・審査の進捗を確認できます。`POST /api/modules/manage` で編集・認証・削除が可能。`POST /api/modules/batch` で一括操作が可能です。詳細なエンドポイント一覧は、ワークベンチの「使用文書」（トークン / 所有権認証 / モジュール管理 / FAQ）を参照してください。
 
-### 4. 公開済みモジュールの管理
+### 4. 公開済みのモジュールの管理
 
-Workbench にログインして「モジュールリスト」→ 自分のモジュールの詳細ページにアクセスすると、説明、リポジトリ、タグなどの編集が可能です（バージョン番号は PyPI から自動同期されます）、モジュールの削除、所有権の認定を依頼できます。API 側では `manage` / `batch` エンドポイントを使用します。
+ワークベンチの「モジュールリスト」にログイン → 自分のモジュールの詳細ページで、説明、リポジトリ、タグなどを編集できます（バージョン番号は自動的に PyPI から同期されます）、モジュールの削除、所有権の認証を開始できます。API 側では `manage` / `batch` エンドポイントを使用します。
 
-> 提出直後のモジュールは、リストに反映されるまで数分かかる場合があります。
+> 新しく登録したモジュールは、リストに表示されるまで数分かかる場合があります。
 
 ## 公開済みモジュールの更新
 
@@ -149,45 +149,45 @@ Workbench にログインして「モジュールリスト」→ 自分のモジ
 
 ユーザーは `epsdk upgrade MyModule` でアップグレードできます。
 
-## 公開前チェックリスト
+## リリース前のチェックリスト
 
-PyPI に送信する前に、以下の項目を1つずつ確認してください：
+PyPI にプッシュする前に、以下の項目を一つずつ確認してください。
 
 ### コード品質
 
-- [ ] 公開 API にはすべての型注釈（関数の引数と戻り値）が付いています。
-- [ ] 公開メソッドにはすべてのドキュメント文字列（`"""..."""` 形式、`:param` / `:return` / `:raises` を含む）が付いています。
-- [ ] `ruff check` で警告がありません。
-- [ ] テストカバレッジは 80% 以上です。
-- [ ] `pytest` で全テストが通過しています。
+- [ ] 公開 API にはすべての型アノテーション（関数シグネチャと戻り値）が存在する
+- [ ] 公開メソッドにはすべてのドキュメント文字列（`"""..."""` 形式、`:param` / `:return` / `:raises` を含む）が存在する
+- [ ] `ruff check` で警告が一切出ない
+- [ ] テストカバレッジが 80% 以上
+- [ ] `pytest` で全テストケースが通過する
 
 ### 兼容性
 
-- [ ] `pyproject.toml` に最低 SDK バージョンが宣言されています：`dependencies = ["ErisPulse>=x.y.z"]`
-- [ ] `get_meta()` の `ModuleMeta(min_sdk_version="x.y.z")` で、実行時の最低 SDK バージョンが宣言されています（アダプターはクラス属性 `min_sdk_version`、ドライバーはパッケージモジュールレベル属性、CLI 拡張は `Command` サブクラスのクラス属性）—— SDK バージョンが低すぎると、フレームワークが読み込み時に明確なエラーを報告してロードをスキップし、実行時に不明瞭な例外が発生するのを防ぎます。
-- [ ] Python 3.10 / 3.11 / 3.12 / 3.13 でテスト済みです。
-- [ ] 対象のオペレーティングシステム（Windows / Linux / macOS、該当する場合）でテスト済みです。
-- [ ] 循環依存がありません。
+- [ ] `pyproject.toml` に最低 SDK バージョンが宣言されている：`dependencies = ["ErisPulse>=x.y.z"]`
+- [ ] モジュールは `get_meta()` の `ModuleMeta(min_sdk_version="x.y.z")` で実行時の最低 SDK バージョンを宣言している（アダプタはクラス属性 `min_sdk_version` を使用、ドライバはパッケージモジュールレベル属性を使用、CLI 拡張は `Command` 子クラスのクラス属性を使用）——ユーザー環境の SDK バージョンが低すぎる場合、フレームワークはロード時に明確なエラーを発生させ、読み込みをスキップし、不明瞭なランタイムエラーを引き起こさない
+- [ ] Python 3.11 / 3.12 / 3.13 / 3.14 / 3.15 でテスト済み
+- [ ] 対象とするオペレーティングシステム（Windows / Linux / macOS、該当する場合）でテスト済み
+- [ ] 循環依存が存在しない
 
 ### 設定
 
-- [ ] 宣言的設定（`ConfigClass` + `BaseConfig` / `BotAccountConfig`）を使用している場合、設定フィールドには `description`（i18n 形式が推奨）と `ui` メタデータが付いています。
-- [ ] i18n 翻訳キーを登録している場合、5つの言語（zh-CN / zh-TW / en / ja / ru）すべてをカバーしています。
-- [ ] 敏感なフィールドには `secret=True` が付いています。
+- [ ] 宣言的設定（`ConfigClass` + `BaseConfig` / `BotAccountConfig`）を使用している場合、設定フィールドには `description`（i18n 形式が推奨）と `ui` メタデータが存在する
+- [ ] i18n 翻訳キーを登録している場合、5 言語すべて（zh-CN / zh-TW / en / ja / ru）をカバーしている
+- [ ] 敏感なフィールドには `secret=True` が設定されている
 
 ### ドキュメント
 
-- [ ] `README.md` にインストール方法と基本的な使用例が記載されています。
-- [ ] `README.md` に設定方法（設定ファイルの例 + 環境変数）が記載されています。
-- [ ] `CHANGELOG.md` にすべての変更が記録されています。
-- [ ] アダプターの場合は、プラットフォームの特徴に関するドキュメント（サポートする Send の種類、イベントの種類など）が更新されています。
+- [ ] `README.md` にインストール方法と基本的な使用例が記載されている
+- [ ] `README.md` に設定方法（設定ファイルの例 + 環境変数）が記載されている
+- [ ] `CHANGELOG.md` にすべての変更履歴が記録されている
+- [ ] アダプタはプラットフォームの機能ドキュメントを更新している（サポートする Send タイプ、イベントタイプなど）
 
-### 公開
+### リリース
 
-- [ ] `pyproject.toml` のバージョン番号が更新されています。
-- [ ] ビルドが通っています：`python -m build`
-- [ ] PyPI にアップロードされています：`python -m twine upload dist/*`
-- [ ] インストールの検証が通っています：`pip install ErisPulse-xxx && epsdk run`
+- [ ] `pyproject.toml` のバージョン番号が更新されている
+- [ ] ビルドが成功する：`python -m build`
+- [ ] PyPI にアップロード済み：`python -m twine upload dist/*`
+- [ ] インストールの検証が成功する：`pip install ErisPulse-xxx && epsdk run`
 
 ## 開発モードでのテスト
 

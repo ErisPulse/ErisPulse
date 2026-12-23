@@ -218,7 +218,7 @@
               "icon": "fa-code-branch"
             },
             {
-              "title": "Рекомендуемые практики разработки адаптеров",
+              "title": "Практические рекомендации по разработке адаптеров",
               "path": "developer-guide/adapters/best-practices.md",
               "level": 1,
               "icon": "fa-medal"
@@ -483,7 +483,7 @@
           "icon": "fa-hourglass-half"
         },
         {
-          "title": "Менеджер маршрутизации",
+          "title": "Маршрутизатор",
           "path": "advanced/router.md",
           "level": 1,
           "icon": "fa-route"
@@ -693,7 +693,7 @@
           "icon": "fa-arrow-right-arrow-left"
         },
         {
-          "title": "Стандартизированные правила преобразования адаптеров",
+          "title": "Стандартизация преобразования адаптера",
           "path": "standards/event-conversion.md",
           "level": 1,
           "icon": "fa-shuffle"
@@ -711,7 +711,7 @@
           "icon": "fa-hand-paper"
         },
         {
-          "title": "Стандартные действия API ErisPulse",
+          "title": "Стандарт действий API ErisPulse",
           "path": "standards/api-action-spec.md",
           "level": 1,
           "icon": "fa-bolt"

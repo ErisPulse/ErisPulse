@@ -51,10 +51,10 @@ Find your development path here: **Module Development** lets you extend the bot'
 
 Before starting development, please ensure that you:
 
-1. Read [Basic Concepts](../getting-started/basic-concepts.md)
-2. Familiarized yourself with [Event Handling](../getting-started/event-handling.md)
-3. Installed the development environment (Python >= 3.10)
-4. Installed the ErisPulse SDK
+1. Read the [Basic Concepts](../getting-started/basic-concepts.md)
+2. Are familiar with [Event Handling](../getting-started/event-handling.md)
+3. Have installed the development environment (Python >= 3.11)
+4. Have installed the ErisPulse SDK
 
 ## Development Type Selection
 

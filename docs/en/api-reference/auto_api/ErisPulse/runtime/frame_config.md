@@ -153,7 +153,7 @@ update/set_erispulse 系列函数之外的写路径由此兜底失效）；幂�
 
 :func:`get_event_config` 每次调用 deepcopy 整棵配置树——每条回复命中
 事件调用两次即制造 MB 级暂态垃圾；仅读单值的调用点用本入口直取。
-环境变量覆盖不适用于本入口（低频行为参数不提供 env 覆盖）。
+环境变量覆盖与整树读取同口径生效（``ERISPULSE_EVENT_<SECTION>_<KEY>``）。
 
 - **section**: 事件配置子节名（如 ``"wait_reply"``）
 - **key**: 键名（如 ``"cmdpass"``）
@@ -170,9 +170,26 @@ update/set_erispulse 系列函数之外的写路径由此兜底失效）；幂�
 
 :func:`get_erispulse_config` 每次调用合并整棵配置树——事务/慢处理器
 告警等逐调用读取点走本入口直取。声明默认值经 :func:`_framework_defaults`
-兜底，Core/constants 同名常量保留为直接引用方的兼容默认。
+兜底，Core/constants 同名常量保留为直接引用方的兼容默认。环境变量覆盖与
+整树读取同口径生效（``ERISPULSE_FRAMEWORK_<KEY>``，键内点号转下划线）。
 
 - **key** (`framework`): 节键名（如 ``"txn_begin_timeout"``）
+- **default**: 键缺失时的兜底值
+
+**返回值**: 配置值
+
+---
+
+
+### `get_file_value(key: str, default: Any) -> Any`
+
+读取 ``ErisPulse.file.<key>`` 单值（高频热点路径专用，无快照开销）
+
+:func:`get_file_config` 每次调用 deepcopy 整棵配置树；文件模型的逐次
+store / resolve 与事件构造期的预取开关判定走本入口直取。环境变量覆盖与
+整树读取同口径生效（``ERISPULSE_FILE_<KEY>``）。
+
+- **key** (`file`): 节键名（如 ``"inbound_pin"``）
 - **default**: 键缺失时的兜底值
 
 **返回值**: 配置值

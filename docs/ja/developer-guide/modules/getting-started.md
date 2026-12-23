@@ -20,15 +20,15 @@ MyModule/
     └── Core.py
 ```
 
-## pyproject.toml 設定
+## pyproject.toml の設定
 
 ```toml
 [project]
 name = "ErisPulse-MyModule"
 version = "1.0.0"
-description = "モジュール機能の説明"
+description = "モジュールの機能説明"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 dependencies = []

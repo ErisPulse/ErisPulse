@@ -621,7 +621,7 @@ file_id = result["data"]["file_id"]
 ---
 
 
-##### `async get_file(file_id: str, type: str = 'url') -> dict[str, Any]`
+##### `async get_file(file_id: str, type: str | None = None) -> dict[str, Any]`
 
 从资源库获取文件（OB12 文件资源模型）
 
@@ -630,8 +630,13 @@ file_id = result["data"]["file_id"]
 （框架无法解析平台 id，不兜底）。不支持指定获取方式时返回 10004
 （不产出不可访问的 URL / 路径；框架本地后端支持 ``path`` / ``data``）。
 
+``type`` 缺省语义按 file_id 来源对齐：框架 ``ep:`` id 默认 ``data``
+（本地后端不产出 URL，默认即可取到内容）；平台原生 id 默认 ``url``
+（保持平台动作既有契约）。显式传入 ``type="url"`` 解析 ``ep:`` id
+仍返回 10004。
+
 - **file_id**: 文件 ID
-- **type**: 获取方式（``url`` / ``path`` / ``data``），默认 ``url``
+- **type**: 获取方式（``url`` / ``path`` / ``data``）；缺省按来源取默认值
 
 **返回值**: 标准响应，data 包含 name / sha256 / url 或 path 或 data
 
@@ -640,6 +645,7 @@ file_id = result["data"]["file_id"]
 ```python
 result = await adapter.myplatform.Api.get_file("file_abc", "url")
 download_url = result["data"]["url"]
+content = await adapter.Api.get_file("ep:...")  # 框架 id 默认 data
 ```
 
 ---

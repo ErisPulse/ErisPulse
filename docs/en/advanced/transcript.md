@@ -51,49 +51,49 @@ Configuration changes take effect hot (within the write buffer flushing rhythm, 
 > [!TIP]
 > **Disable it if you don't need session memory**: The only consumers of the inbox are conversation recovery, shadow diff, and cold start replay. If your bot (or deployed module) doesn't use these capabilities at all, setting `enabled = false` saves the inbox's memory buffer and background batch flushing I/O—message handling and command processing are completely unaffected.
 
-## Message Attribution (sender & meta)
+## Message Attribution (sender and meta)
 
-All query interfaces (`get` / `recent` / `get_by_trace` / `event.history`) return each record with attribution fields to distinguish "who said it / which module sent it":
+Each record returned by all query interfaces (`get` / `recent` / `get_by_trace` / `event.history`) is unified with attribution fields to distinguish "who said it / which module sent it":
 
 | Field | Meaning |
 |-------|---------|
-| `sender` | Sender identifier: inbound is `user_id`, outbound is bot account / `self.user_id` during echo |
-| `meta` | Metadata at record time (whitelist contract, not full raw event) |
+| `sender` | Sender identifier: `user_id` for inbound, bot account / `self.user_id` for outbound (echo) |
+| `meta` | Metadata at the time of recording (whitelist contract, not complete raw event) |
 
 `meta` whitelist:
 
-- **Inbound**: `nickname` (nickname at event time, later lookup gets "current nickname"), `self_id` (bot account), `sub_type`, `message_id`; echo messages additionally carry `self_echo: true`; when `message` array is present, original native message segment `message` is additionally saved (see below);
-- **Outbound**: sending context (`platform` / `method` / `detail_type` / `target_id` / `bot_id` / `trace_id` / `preview`) and `module` (sending module, see below).
+- **Inbound**: `nickname` (nickname at the time of event, later reverse lookup gets "current nickname"), `self_id` (bot account), `sub_type`, `message_id`; Echo messages additionally include `self_echo: true`; When `message` array is present, original native message segments `message` (see below) are additionally saved;
+- **Outbound**: Context of sending (`platform` / `method` / `detail_type` / `target_id` / `bot_id` / `trace_id` / `preview`) and `module` (module of origin, see below).
 
-For old records (before `meta` column era), `meta` is `{}`; calling code `meta.get("nickname", "")` naturally degrades; if the storage backend doesn't support ALTER, it silently reverts to `{}`.
+For older records (before `meta` column era), `meta` is `{}`; calling `meta.get("nickname", "")` naturally degrades; if the storage backend does not support `ALTER`, it silently reverts to `{}`.
 
 ### Outbound Attribution (meta.module)
 
-Multiple modules on the same instance may send messages (chat, management, scheduled reminders). Outbound records' `meta.module` identifies the sending module, with priority `current_owner > current_caller > ""`:
+Multiple modules on the same instance can send messages (chat, management, scheduled reminders). The `meta.module` field of outbound records identifies the sending origin, with priority order `current_owner > current_caller > ""`:
 
 | Sending Scenario | module value |
 |------------------|--------------|
-| Module code called via `module.call` | Target module name |
-| Module event handler | Module name that registered the handler (automatically injected during dispatch) |
+| When module code is called via `module.call` | Target module name |
+| When sending within a module's event handler | Module name that registered the handler (automatically injected during dispatch) |
 | Framework itself / no module context | `""` |
 
-`message.sent` / `message.sending` hook payloads (send_ctx) also carry the `module` field.
+The `message.sent` / `message.sending` hook payload (send_ctx) also carries the `module` field.
 
 ### Inbound Bot Echo (self_echo)
 
-Some platforms/protocols echo bot-sent messages as message events (e.g., OneBot v11's `report-self-message`, Telegram outgoing message). The framework identifies echoes before recording inbound events by `self.user_id == user_id`, and processes them according to the `self_echo` setting:
+Some platforms/protocol ends echo back messages sent by the bot itself as message events (e.g., OneBot v11's `report-self-message`, Telegram outgoing message). The framework identifies echoes before recording inbound messages by checking `self.user_id == user_id` and processes them according to the `self_echo` configuration:
 
 | Value | Behavior |
 |-------|----------|
-| `"bot"` (default) | Still records, but `role="bot"`, `sender=self_id`, `meta.self_echo=true` |
-| `"skip"` | Doesn't record (adapter triggers `message.sent` naturally when there's an outbound record) |
-| `"user"` | Records as `role="user"` (legacy behavior, compatibility escape hatch) |
+| `"bot"` (default) | Still recorded, but `role="bot"`, `sender=self_id`, `meta.self_echo=true` |
+| `"skip"` | Not recorded (adapter also triggers `message.sent` at the same time, naturally resulting in outbound records) |
+| `"user"` | Record as `role="user"` (old behavior, compatibility escape hatch) |
 
-Platforms that don't echo (where `self.user_id != user_id` always holds) behave exactly as if this feature is disabled.
+For platforms that do not echo back (`self.user_id != user_id` always holds), behavior is identical to when this feature is disabled.
 
 ### Native Message Segments (meta.message)
 
-When inbound messages contain media, the inbox saves the event's `message` array in `meta.message`—**native OneBot12 message segments, with structure and keys preserved**, not a separate media vocabulary:
+When inbound messages contain media, the inbox saves the event's `message` array in `meta.message`—**native OneBot12 message segments, with structure and key names preserved as-is**, without introducing a separate media vocabulary:
 
 ```python
 {
@@ -105,18 +105,18 @@ When inbound messages contain media, the inbox saves the event's `message` array
 }
 ```
 
-Media segments reference resources by `file_id` (OneBot12 baseline form), and parsing content follows the standard action `adapter.Api.get_file(file_id)`; if the adapter provides `url` (for receiving backlinks, a superset extension), it's preserved, and the panel can directly render it. Platform extension segments (like `telegram_sticker`) are also stored as-is.
+Media segments reference resources via `file_id` (OneBot12 baseline form), and parsing back content follows the standard action `adapter.Api.get_file(file_id)`; when adapters provide `url` (receive backlink, superset extension), it is retained, and the panel can directly render it. Platform extension segments (such as `telegram_sticker`) are also saved as-is.
 
-Only storage constraints are applied, not segment structure changes:
+Only size constraints are applied during storage, without altering segment structure:
 
 | Rule | Behavior |
 |------|----------|
-| Binary not stored | `base64://` strings only keep the scheme (payload discarded); bytes values discarded |
-| Invalid segments | Segments that aren't dict or lack `type` are discarded |
-| Volume limit | If serialized exceeds 4000 characters, text segments are removed first (full text in `text`), and if still exceeds, segments are removed from the end |
-| Exception isolation | If input shape is abnormal, `meta.message` is omitted, but message text is still recorded |
+| Binary not stored | Only the `base64://` scheme is kept (payload discarded); bytes values discarded |
+| Invalid segment | Segments that are not dict or lack `type` are discarded |
+| Volume limit | If serialization exceeds 4000 characters, text segments are removed first (full text in `text`), and if still exceeds, segments are removed from the tail |
+| Exception isolation | If input shape is abnormal, `meta.message` is omitted, but the message text is still recorded |
 
-Message text remains in `text` (i.e., `alt_message`, like `[image]`), and `meta.message` is its native segment form. When modules manually archive messages with media, put the event's `message` array into `meta` (volume constraints are the caller's responsibility—don't put inline binary into `meta`):
+Message text remains in `text` (i.e., `alt_message`, such as `[Image]`), while `meta.message` is its native segment form. When modules manually archive messages with media, they place the event's own `message` array into `meta` (size constraints are the responsibility of the caller—do not put inline binary into `meta`):
 
 ```python
 from ErisPulse.Core.transcript import transcript
@@ -127,7 +127,7 @@ transcript.append(
 )
 ```
 
-> Outbound messages currently don't save message segments—they will be designed together with the file resource model (`file_id` upload and parsing).
+> Outbound messages currently only archive text previews, not message segments; file resource backend (`file_id` upload and parsing) is ready, and outbound message segment archiving is reserved for future integration.
 
 ### Filtering recent by session
 
@@ -141,7 +141,7 @@ transcript.recent(3600)
 transcript.recent(3600, session_key="onebot11:group:123")
 ```
 
-`session_key=None` maintains cross-session semantics; empty string `""` is equivalent to no filtering (for fault tolerance).
+`session_key=None` maintains cross-session semantics; empty string `""` is equivalent to no filtering (tolerance).
 
 ## Runtime Override API
 

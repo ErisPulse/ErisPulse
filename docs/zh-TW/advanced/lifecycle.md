@@ -437,19 +437,20 @@ class Main(BaseModule):
 
 ## 後台任務歸屬與自動取消
 
-> [!NOTE]
+> [!NOTE]  
 > 本特性需要 ErisPulse **2.8.0+**。
 
-模組建立的 asyncio 後台任務若未在 `on_unload` 中取消，會持有 `self` 引用，導致模組實例無法被回收（熱重載後舊實例殘留）。框架提供以下兜底機制：
+模組建立的 asyncio 後台任務若未在 `on_unload` 中取消，會持有 `self` 引用導致模組實例無法被回收（熱重載後舊實例殘留）。框架提供以下兜底機制：
 
-- **`self.spawn(coro)`**（模組內推薦）：任務自動歸屬模組名，模組卸載時框架在 `on_unload` **之後**兜底取消未結束的任務並記錄警告
-- **`spawn_background(coro)`**（`ErisPulse.runtime`）：自動捕獲當前 `owner_scope` 上下文；`cancel_owner_tasks(owner)` 按歸屬取消，`cancel_all_background_tasks()` 供 `sdk.uninit()` 兜底
-- **適配器**：關閉時對平台名下的後台任務同樣兜底取消
+- **`self.spawn(coro)`**（模組內推薦）：任務自動歸屬模組名，模組卸載時框架在 `on_unload` **之後**兜底取消未結束的任務並記錄警告  
+- **`spawn_background(coro)`**（`ErisPulse.runtime`）：自動捕獲當前 `owner_scope` 上下文；`cancel_owner_tasks(owner)` 按歸屬取消，`cancel_all_background_tasks()` 供 `sdk.uninit()` 兜底  
+- **`await_with_timeout(awaitable, timeout)`**（`ErisPulse.runtime`）：到點即返回的帶超時等待——超時後對內部任務發起取消並立即拋 `TimeoutError`，不像 `asyncio.wait_for` 那樣等吞掉取消的協程退出；關閉 / 卸載鏈路裡的框架超時統一走它  
+- **適配器**：關閉時對平台名下的後台任務同樣兜底取消  
 
-**主迴圈註冊前的任務**（2.12+）：`spawn_background()` 與 `run_main_loop()`
-在無可用主迴圈時不再建立臨時事件迴圈，而是進入待發佇列（上限
-`PENDING_TASK_QUEUE_MAX`，預設 1024）；`sdk.run()` 註冊主迴圈時統一衝佇列。
-佇列滿時丟棄新任務並告警；按 owner 取消會同時移除該 owner 的待發任務；
+**主迴圈註冊前的任務**（2.12+）：`spawn_background()` 與 `run_main_loop()`  
+在無可用主迴圈時不再建立臨時事件迴圈，而是進入待發佇列（上限  
+`PENDING_TASK_QUEUE_MAX`，預設 1024）；`sdk.run()` 註冊主迴圈時統一沖佇列。  
+佇列滿時丟棄新任務並告警；按 owner 取消會同時移除該 owner 的待發任務；  
 退出時仍有滯留任務會告警並丟棄。`run_main_loop()` 在入隊路徑返回 `None`。
 
 ```python
@@ -469,8 +470,8 @@ async def _poll(self):
         ...
 ```
 
-> [!IMPORTANT]
-> 框架兜底是**強制 cancel**（`cancel_owner_tasks`），它發生在 `on_unload` 返回之後。因此需要優雅收尾的任務（flush 緩衝、持久化狀態、關閉連接）**必須**在 `on_unload` 裡自行 `cancel()` + `await` 完成——別指望兜底能保留收尾邏輯。框架只保證「不殘留持有 `self` 的任務」，不保證「優雅」。需要 `await` 結果的任務請直接 `await`，不要丟給後台任務。
+> [!IMPORTANT]  
+> 框架兜底是**強制 cancel**（`cancel_owner_tasks`），它發生在 `on_unload` 返回之後。因此需要優雅收尾的任務（flush 缓衝、持久化狀態、關閉連接）**必須**在 `on_unload` 裡自行 `cancel()` + `await` 完成——別指望兜底能保留收尾邏輯。框架只保證「不殘留持有 `self` 的任務」，不保證「優雅」。需要 `await` 結果的任務請直接 `await`，不要丟給後台任務。
 
 ## 注意事項
 

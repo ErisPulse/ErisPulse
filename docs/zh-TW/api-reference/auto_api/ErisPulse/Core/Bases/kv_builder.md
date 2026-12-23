@@ -52,6 +52,13 @@ qb.Insert({"name": "Alice", "age": 30}).Execute()
 ---
 
 
+##### `async _aget_next_id() -> int`
+
+获取并递增自增 ID（异步路径，只走存储的 a 前缀接口）
+
+---
+
+
 ##### `_scan_rows() -> list[tuple[int, dict]]`
 
 扫描所有行，返回 [(row_id, row_data), ...]
@@ -104,6 +111,20 @@ clause 中的占位符 `?` 已在 `_bind_clauses` 中替换为实际值。
 ---
 
 
+##### `_apply_query(rows: list[tuple[int, dict]]) -> list[tuple[int, dict]]`
+
+依次应用 WHERE 过滤、ORDER BY 排序、OFFSET / LIMIT 截断
+
+---
+
+
+##### `_project(rows: list[tuple[int, dict]]) -> 'list[tuple] | list[dict[str, Any]]'`
+
+列投影并按 ToDict() 决定行形态（默认 tuple，ToDict 后为 dict）
+
+---
+
+
 ##### `async _ascan_rows() -> list[tuple[int, dict]]`
 
 异步扫描所有行
@@ -111,7 +132,7 @@ clause 中的占位符 `?` 已在 `_bind_clauses` 中替换为实际值。
 ---
 
 
-##### `async aExecute() -> list[tuple] | int`
+##### `async aExecute() -> 'list[tuple] | list[dict[str, Any]] | int'`
 
 异步执行查询
 

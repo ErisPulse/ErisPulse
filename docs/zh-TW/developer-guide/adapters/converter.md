@@ -1,7 +1,7 @@
 # 事件轉換器實現指南
 
 > [!TIP]
-> **何時需要閱讀這篇**：適配器開發路徑內必讀（事件轉換器）。不需要則跳過，不影響其他功能的使用。
+> **什麼時候需要閱讀這篇**：適配器開發路徑內必讀（事件轉換器）。不需要則跳過，不影響其它功能的使用。
 
 適配器收到平台原生事件後，由事件轉換器 (Converter) 把它轉換為 ErisPulse 統一的 OneBot12 標準格式——平台事件怎麼進框架，就由這一個類決定。
 
@@ -61,7 +61,7 @@ class MyConverter(BaseConverter):
 
 ```python
 converter.text("hi")          # {"type": "text", "data": {"text": "hi"}}
-converter.at("123456")        # {"type": "at", "data": {"user_id": "123456"}}
+converter.at("123456")        # {"type": "mention", "data": {"user_id": "123456"}}
 converter.image("file.png")   # {"type": "image", "data": {"file": "file.png"}}
 ```
 
@@ -179,7 +179,7 @@ OneBot12 標準定義了以下消息段類型：
 # @全體
 {"type": "mention_all", "data": {}}
 
-# 回復
+# 回覆
 {"type": "reply", "data": {"message_id": "msg_123"}}
 ```
 
@@ -192,7 +192,7 @@ OneBot12 標準定義了以下消息段類型：
 - **mention 段**優先渲染為 `@暱稱`；平台未提供暱稱時回退為 `@{user_id}`；`user_id` 為 `all`（@全體成員）時渲染為 `@全體成員`
 - 暱稱與 `user_id` **兩者皆缺時省略該段**，不得輸出空的 `"@"`——如 `"@ 幫助"` 會污染文本匹配與命令解析口徑
 - 注意 `data.get("user_name", fallback)` 陷阱：若建構消息段時 `user_name` 預設存了空字串，鍵存在會導致 fallback 永不生效；應使用 `data.get("user_name") or data.get("user_id")` 的寫法
-- 其餘消息段的渲染風格（如 `[圖片]`、`[語音]`）與各段之間的拼接方式（`""` 或 `" "`）保持適配器自身既有口徑，不強制統一
+- 其餘消息段的渲染風格（如 `[圖片]`、`[語音]`）與各段之間的拼接方式（`""` 或 `" "`）保持適配器自身既有口徑，不做强制統一
 
 ```python
 # mention 段渲染示例
@@ -228,7 +228,7 @@ elif user_id:
 }
 ```
 
-> **重要**：`{platform}_raw` 字段是必須的，ErisPulse 的事件系統和模組可能依賴它來訪問平台原始數據。
+> **重要**：`{platform}_raw` 字段是必須的，ErisPulse 的事件系統和模組可能依賴它來存取平台原始數據。
 
 ## 完整示例
 
@@ -365,7 +365,7 @@ def _convert_message_segments(self, raw_content: list) -> list:
 
 ### 1. 缺少 `{platform}_raw` 字段
 
-這是常見的錯誤。缺少原始數據字段會導致模組無法訪問平台特有的資訊。
+這是常見的錯誤。缺少原始數據字段會導致模組無法存取平台特有的資訊。
 
 ```python
 base_event["myplatform_raw"] = raw_event        # 必須！
@@ -409,7 +409,7 @@ import time
 
 1. **總是保留原始數據**：`{platform}_raw` 字段不能省略
 2. **使用標準消息段**：盡量將平台消息轉換為 OneBot12 標準消息段
-3. **合理設定 detail_type**：使用標準類型（`private`/`group`/`channel` 等），不要自定義
+3. **合理設定 detail_type**：使用標準類型（`private`/`group`/`channel` 等），不要自訂
 4. **處理邊界情況**：原始事件可能缺少某些字段，使用 `.get()` 並提供合理預設值
 5. **效能考量**：`convert()` 在每個事件上呼叫，避免在其中執行耗時操作
 

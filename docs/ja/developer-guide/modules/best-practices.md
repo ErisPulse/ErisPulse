@@ -528,15 +528,15 @@ version = "1.0.0"
 
 セマンティックバージョニングに従います：
 - MAJOR.MINOR.PATCH
-- 主バージョン：互換性のない API 変更
-- 次バージョン：互換性のある機能追加
-- リビジョン番号：互換性のあるバグ修正
+- 主バージョン：互換性のないAPIの変更
+- 次バージョン：後方互換性のある機能の追加
+- 修正番号：後方互換性のある問題の修正
 
-### 2. README ヘッダー
+### 2. READMEのヘッダー
 
-`epsdk create` で生成された README には、ErisPulse のヘッダー（ロゴ + バッジ行）が既に含まれています。2 つの推奨モードがあります：
+`epsdk create` で生成されたREADMEには、ErisPulseのヘッダー（ロゴ + 徽章行）が既に含まれています。2つの推奨モードがあります：
 
-**モード A — ErisPulse ロゴのみ（デフォルト）：**
+**モード A — ErisPulseロゴのみ（デフォルト）：**
 
 ```markdown
 <div align="center">
@@ -545,11 +545,11 @@ version = "1.0.0"
 
 # MyModule
 
-**1行で説明**
+**一文で説明**
 
 <p>
   <a href="https://pypi.org/project/ErisPulse-MyModule/"><img src="https://img.shields.io/pypi/v/ErisPulse-MyModule?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse-MyModule/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse-MyModule/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
   <a href="https://github.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/Powered_by-ErisPulse-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ErisPulse"></a>
 </p>
@@ -557,7 +557,7 @@ version = "1.0.0"
 </div>
 ```
 
-**モード B — モジュールアイコン × ErisPulse ロゴ（独自アイコンがある場合）：**
+**モード B — モジュールアイコン × ErisPulseロゴ（独自のアイコンがある場合）：**
 
 ```markdown
 <div align="center">
@@ -567,11 +567,11 @@ version = "1.0.0"
 <img src="https://raw.githubusercontent.com/ErisPulse/ErisPulse/main/.github/assets/ErisPulseLogo.png" height="120" alt="ErisPulse" />
 
 # MyModule
-（バッジ行は上と同じ）
+（徽章行は上と同じ）
 </div>
 ```
 
-必要に応じて、GitHub スター数やダウンロード数などのバッジを追加できます。ロゴはプロジェクトにダウンロードして、相対パスで参照することもできます（`.github/assets/ErisPulseLogo.png`）。
+GitHub Stars、Downloads などの徽章を必要に応じて追加できます。ロゴはプロジェクト内にダウンロードして（`.github/assets/ErisPulseLogo.png`）、相対パスで参照することも可能です。
 
 ## 関連ドキュメント
 

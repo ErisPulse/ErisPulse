@@ -19,20 +19,20 @@ Check in order:
 - **Multiple accounts in the same group**: Each account receives a separate copy—enable `cross_account_policy` (content-level deduplication) or configure `session_accounts` (precise session ownership, see [Configuration](configuration.md)).
 - **Multiple handlers with the same priority matching the same event**: Each handler executes independently in parallel, and only `mark_processed` will block subsequent handlers—check your handler registration conditions.
 
-## Storage and Database
+## Storage and Databases
 
-### Is the `database is locked` error recurring?
+### Does the `database is locked` error keep recurring?
 
-SQLite's locking mechanism only applies between **writes** (reads and writes are not mutually exclusive under WAL). When the error occurs frequently, check in the following order:
+SQLite's lock mutual exclusion only occurs between **writes and writes** (reads and writes are not mutually exclusive under WAL). When it occurs frequently, diagnose in order:
 
-1. **Long-running transactions**: The framework outputs a warning for transactions holding locks for more than 1 second, including the location where the transaction started (`Transaction holding lock for x.xx s ...`) — move slow operations out of the transaction block based on the warning.
-2. **Blocking synchronous API calls**: The warning `Synchronous storage API called in asynchronous context` indicates the call site; migrate it to an asynchronous method with the `a` prefix (`set` → `aset`) — handler timeouts have the same root cause and resolution, see steps 1 and 2 of this section.
-3. **Be patient with write lock queuing**: Increase `ErisPulse.storage.sqlite.busy_timeout` (requires a restart to take effect).
+1. **Long transactions**: The framework outputs a warning for transactions holding locks longer than `ErisPulse.framework.txn_slow_warn` (default 3s), including the location where the lock was opened (`Transaction holding lock for x.xx s ...`) — move slow operations out of the transaction block based on the warning.
+2. **Synchronous API blocking**: The warning `Synchronous storage API called in asynchronous context` points out the call site; migrate it to an asynchronous method prefixed with `a` (`set` → `aset`) — handler timeouts have the same root cause and are handled in the same way as steps 1 and 2 above.
+3. **Be patient with write lock queuing**: Increase `ErisPulse.storage.sqlite.busy_timeout` (requires restart to take effect).
 4. If the issue persists → see the full troubleshooting matrix at [Storage Backends](../advanced/storage-backends.md)
 
-### After upgrading, writing reports a `StorageOperationError`?
+### After upgrading, writes report `StorageOperationError`?
 
-Starting from version 2.12.0, write failures **throw an exception instead of silently returning `False`** — refer to the [Upgrade Migration Guide](migration.md) and change the code to use try/except.
+Starting from version 2.12.0, failed writes **throw an exception instead of silently returning `False`** — follow the [Upgrade Migration Guide](migration.md) and change to try/except.
 
 ## Runtime
 

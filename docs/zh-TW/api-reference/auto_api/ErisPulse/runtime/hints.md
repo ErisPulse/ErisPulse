@@ -71,7 +71,7 @@ ErisPulse 友好错误提示引擎
 
 从 AttributeError 中提取对象类型名和属性名
 
-优先使用 Python 3.10+ 的 exc.name 属性，
+优先使用 exc.name 属性，
 以及 exc.obj (3.12+) 推断类型名，
 否则从错误消息中正则解析。
 

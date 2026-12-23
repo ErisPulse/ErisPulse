@@ -4,13 +4,13 @@
 
 ## 60 秒效果：先讓機器人回你一句話
 
-**1. 安裝**（Python >= 3.10）：
+**1. 安裝**（Python >= 3.11）：
 
 ```bash
 pip install ErisPulse
 ```
 
-**2. 初始化項目**。向導會讓你設定項目名、選擇要接入的平台適配器並完成配置，然後生成 `main.py` 和 `config/config.toml`：
+**2. 初始化項目**。向導會讓你設定項目名、選擇要接入的平台適配器並完成設定，然後產生 `main.py` 和 `config/config.toml`：
 
 ```bash
 epsdk init
@@ -37,7 +37,7 @@ if __name__ == "__main__":
 epsdk run main.py
 ```
 
-終端會輸出框架啟動日誌和適配器的連接資訊。這時在你接入的平台裡給機器人發 `/ping`，它會回覆：
+終端會輸出框架啟動日誌和適配器的連線資訊。這時在你接入的平台裡給機器人發 `/ping`，它會回覆：
 
 > Pong！機器人運行正常。
 
@@ -45,29 +45,29 @@ epsdk run main.py
 
 ## 安裝 ErisPulse：三種方式
 
-上面使用的是最直接的 pip。根據您的環境選擇：
+上面使用的是最直接的 pip。根據你的環境選擇：
 
 ### 使用 pip 安裝
 
-確保您的 Python 版本 >= 3.10，然後使用 pip 安裝：
+確保你的 Python 版本 >= 3.11，然後使用 pip 安裝：
 
 ```bash
 pip install ErisPulse
 ```
 
-如果您已安裝 [uv](https://github.com/astral-sh/uv)，也可以使用 `uv pip install ErisPulse`，安裝速度更快。
+如果你已經安裝 [uv](https://github.com/astral-sh/uv)，也可以使用 `uv pip install ErisPulse`，安裝速度更快。
 
-如果您只想將 `epsdk` 命令行工具裝到全域、不污染專案環境，推薦使用 `uv tool install`：
+只想把 `epsdk` 命令列工具裝到全域、不污染專案環境時，推薦 `uv tool install`：
 
 ```bash
 uv tool install ErisPulse
 ```
 
-安裝後 `epsdk` 全域可用：在專案目錄內運行時會自動感知專案的 `.venv`（`epsdk install` 安裝到專案環境、`epsdk run` 使用專案環境運行），框架本體由工具環境提供。詳見[安裝參考](user-guide/installation.md)。
+安裝後 `epsdk` 全域可用：在專案目錄內執行時會自動感知專案 `.venv`（`epsdk install` 裝進專案環境、`epsdk run` 用專案環境執行），框架本體由工具環境提供。詳見[安裝參考](user-guide/installation.md)。
 
 ### 一鍵安裝腳本（新環境推薦）
 
-安裝腳本會自動檢測您的環境（Docker、Python、uv），並引導您選擇最適合的安裝方式，支援多語言（中文/English/日本語/Русский/繁體中文）。
+安裝腳本會自動偵測您的環境（Docker、Python、uv），並引導您選擇最適合的安裝方式，支援多語言（中文/English/日本語/Русский/繁體中文）。
 
 Windows (PowerShell):
 ```powershell
@@ -84,13 +84,13 @@ curl -fsSL https://get.erisdev.com/install | bash
 
 腳本會引導您完成：
 
-- **Docker 安裝**（檢測到 Docker 時推薦）：選擇鏡像來源（Docker Hub / GHCR）、版本通道（穩定版 / 預發布版）、Dashboard 管理面板配置、端口設定
-- **全域 CLI 安裝（uv tool，推薦）**：將 `epsdk` 安裝為全域命令，無需虛擬環境，uv 自動管理 Python（系統版本過低亦可）；專案目錄內運行時自動感知專案的 `.venv`
-- **傳統安裝**：自動建立虛擬環境、選擇 ErisPulse 版本、可選安裝 Dashboard 管理面板模組
+- **Docker 安裝**（偵測到 Docker 時推薦）：選擇鏡像來源（Docker Hub / GHCR）、版本通道（穩定版 / 預發布版）、Dashboard 管理介面配置、連接埠設定
+- **全域 CLI 安裝（uv tool，推薦）**：將 `epsdk` 安裝為全域命令，無需虛擬環境，uv 自動管理 Python（系統版本過低亦可）；專案目錄內執行時自動感知專案 `.venv`
+- **傳統安裝**：自動建立虛擬環境、選擇 ErisPulse 版本、可選安裝 Dashboard 管理介面模組
 
 ### 使用 Docker
 
-Docker 鏡像已內建 ErisPulse 框架和 Dashboard 管理面板，支援 `linux/amd64` 和 `linux/arm64` 架構。
+Docker 鏡像已內建 ErisPulse 框架和 Dashboard 管理介面，支援 `linux/amd64` 和 `linux/arm64` 架構。
 
 ```bash
 # 下載 docker-compose.yml

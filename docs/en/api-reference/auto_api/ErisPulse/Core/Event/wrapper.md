@@ -335,6 +335,28 @@ OneBot12 标准事件数据结构
 ---
 
 
+##### `_init_wrapper_state() -> None`
+
+**内部方法** 初始化事件包装器的附件解析缓存字段
+
+---
+
+
+##### `_new_from(source: dict[str, Any]) -> 'Event'`（classmethod）
+
+**内部方法**
+由既有字典一次性构造事件副本（同优先级并行分发专用）
+
+直接以 ``dict.update`` 把源事件顶层条目复制进新实例，省去
+``dict(source)`` 之后再经 ``__init__`` 的第二次整字典拷贝。
+
+- **source**: 源事件数据
+
+**返回值**: 顶层条目与源事件一致的新 Event 实例
+
+---
+
+
 ##### `get_id() -> str`
 
 获取事件ID

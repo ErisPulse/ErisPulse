@@ -1,9 +1,9 @@
 # 模組開發最佳實踐
 
 > [!TIP]
-> **何時需要閱讀這篇**：寫完第一個模組後建議閱讀（工程化最佳實踐）。不需要則跳過，不會影響其他功能的使用。
+> **什麼時候需要讀這篇**：完成第一個模組後建議閱讀（工程化最佳實踐）。不需要則跳過，不會影響其他功能的使用。
 
-這裡匯總模組開發的工程寫法約定：異步操作不阻塞事件循環、配置用宣告式、托管別人的資源要隨卸載釋放——照著寫能避開記憶體泄漏、後台任務殘留、熱重載失效這些模組開發最常見的坑。
+這裡匯總模組開發的工程寫法約定：異步操作不阻塞事件循環、配置用宣告式、托管別人的資源要隨卸載釋放——照著寫能避開記憶體洩漏、後台任務殘留、熱重載失效這些模組開發最常見的坑。
 
 ## 模組設計
 
@@ -95,12 +95,12 @@ class MyModule(BaseModule):
 
 詳細用法見 [i18n 文檔](../../advanced/i18n.md#推薦寫法透過-i18nclass-宣告翻譯鍵-v270)。
 
-## 非同步程式設計
+## 異步編程
 
-### 1. 使用非同步函式庫
+### 1. 使用異步庫
 
 ```python
-# 建議使用 SDK 內建 HTTP 用戶端（非同步，自動日誌與統計）
+# 推薦使用 SDK 內建 HTTP 客戶端（異步，自動日誌和統計）
 from ErisPulse.Core import client
 
 class MyModule(BaseModule):
@@ -125,55 +125,55 @@ class MyModule(BaseModule):
             async with session.get(url) as response:
                 return await response.json()
 
-# 不要使用 requests（同步，會阻塞事件迴圈）
+# 不要使用 requests（同步，會阻塞事件循環）
 import requests
 
 class MyModule(BaseModule):
     def fetch_data(self, url):
-        return requests.get(url).json()  # 會阻塞事件迴圈
+        return requests.get(url).json()  # 會阻塞事件循環
 ```
 
-### 2. 正確的非同步操作
+### 2. 正確的異步操作
 
 ```python
-from ErisPulse.Core.Event import Event  # event: Event 註解強烈建議；自訂方法補全見 epsdk types
+from ErisPulse.Core.Event import Event  # event: Event 注解強烈建議；自定義方法補全見 epsdk types
 
 async def handle_command(self, event: Event):
     # 需要等待結果的耗時操作：直接 await（生命週期明確）
     result = await self._long_operation()
 
 async def on_load(self, event: dict):
-    # 背景任務（輪詢/定時/fire-and-forget）：用 self.spawn()，
-    # 模組卸載時框架在 on_unload 之後保底取消，避免持有 self 導致洩漏
+    # 後台任務（輪詢/定時/fire-and-forget）：用 self.spawn()，
+    # 模組卸載時框架在 on_unload 之後兜底取消，避免持有 self 導致洩漏
     self.spawn(self._poll())
 ```
 
 > [!NOTE]
-> 背景任務建議使用 `self.spawn()`（ErisPulse **2.8.0+**）。**2.8.3 起**裸 `asyncio.create_task`
-> 也會自動隱含歸屬模組（Task Factory 自動登記，卸載時保底取消，不再洩漏 `self` 參考）；
-> `self.spawn()` 仍是建議寫法——支援非主迴圈執行緒調度回主迴圈、明確 `owner=` 指定。
-> **2.8.3 之前**的版本裸任務不歸屬、會持有 `self` 參考導致模組實例無法被回收
-> （熱重載洩漏），必須使用 `self.spawn()`。詳見 [生命週期管理](../../advanced/lifecycle.md#后台任务归属与自动取消)。
+> 後台任務推薦 `self.spawn()`（ErisPulse **2.8.0+**）。**2.8.3 起**裸 `asyncio.create_task`
+> 也會自動隱式歸屬模組（Task Factory 自動登記，卸載時兜底取消，不再洩漏 `self` 引用）；
+> `self.spawn()` 仍是推薦寫法——支援非主迴圈執行緒調度回主迴圈、顯式 `owner=` 指定。
+> **2.8.3 之前的版本**裸任務不歸屬、會持有 `self` 引用導致模組實例無法被回收
+> （熱重載洩漏），必須用 `self.spawn()`。詳見 [生命週期管理](../../advanced/lifecycle.md#後台任務歸屬與自動取消)。
 
 ### 3. 資源管理
 
 ```python
 async def on_load(self, event):
-    # SDK 用戶端已自動管理連線池，無需手動建立 session
+    # SDK 客戶端已自動管理連接池，無需手動建立 session
     pass
     
 async def on_unload(self, event):
-    # 如需自訂用戶端，記得清理資源
+    # 如需自訂客戶端，記得清理資源
     pass
 ```
 
 ## 事件處理
 
-### 1. 使用 Event 包裝類別
+### 1. 使用 Event 包裝類
 
 ```python
 from ErisPulse.Core.Event import Event
-# 使用 Event 包裝類別的便捷方法
+# 使用 Event 包裝類的便捷方法
 @command("info")
 async def info_command(event: Event):
     user_id = event.get_user_id()
@@ -186,10 +186,10 @@ async def info_command(event: Event):
     user_id = event["user_id"]  # 不夠清晰，容易出錯
 ```
 
-### 2. 合理使用懶載入
+### 2. 合理使用懶加載
 
 ```python
-# 低頻命令模組：宣告 activate_on 觸發器，首個匹配命令到達時自動啟用（保持懶載入）
+# 低頻命令模組：宣告 activate_on 觸發器，首個匹配命令到達時自動激活（保持懶加載）
 class CommandModule(BaseModule):
     @staticmethod
     def get_load_strategy():
@@ -197,7 +197,7 @@ class CommandModule(BaseModule):
             {"command": {"name": "dice", "help": "擲一個骰子", "aliases": ["d"]}},
         ])
 
-# 低頻監聽器模組：宣告事件觸發器，事件到達時自動啟用
+# 低頻監聽器模組：宣告事件觸發器，事件到達時自動激活
 class ListenerModule(BaseModule):
     @staticmethod
     def get_load_strategy():
@@ -205,21 +205,21 @@ class ListenerModule(BaseModule):
             {"notice": "group_member_increase"},
         ])
 
-# 高頻觸發（每條訊息都要處理）或啟動時就必須就緒的模組：立即載入
+# 高頻觸發（每條訊息都要處理）或啟動時就必須就緒的模組：立即加載
 class HotListenerModule(BaseModule):
     @staticmethod
     def get_load_strategy():
         return ModuleLoadStrategy(lazy_load=False)
 
-# 工具模組適合懶載入
+# 工具模組適合懶加載
 class UtilityModule(BaseModule):
     @staticmethod
     def get_load_strategy():
         return ModuleLoadStrategy(lazy_load=True)
 ```
 
-> `activate_on` 的完整語法（事件三形式 / 命令簡寫與 dict 宣告 / help 回退鏈）見
-> [懶載入模組系統](../../advanced/lazy-loading.md#事件驅動懶啟用activate_on)。
+> `activate_on` 的完整語法（事件三形式 / 命令簡寫與 dict 聲明 / help 回退鏈）見
+> [懶加載模組系統](../../advanced/lazy-loading.md#事件驅動懶激活activate_on)。
 
 ### 3. 事件處理器註冊
 
@@ -240,7 +240,7 @@ async def on_load(self, event):
 
 ## 工具模組：托管別人東西時要接住"卸載通知"
 
-**何時需要**：你的模組替其他模組保管東西（定時回調、訂閱者、連接、緩存條目……）。這些引用在對方模組卸載後如果一直不丟棄，對方實例就永遠無法被回收——這是工具模組最常見的記憶體泄漏來源。
+**什麼時候需要**：你的模組替其他模組保管東西（定時回調、訂閱者、連接、緩存條目……）。這些引用在對方模組卸載後如果一直不丟棄，對方實例就永遠無法被回收——這是工具模組最常見的記憶體洩漏來源。
 
 ```python
 from ErisPulse.Core.Bases import BaseModule
@@ -255,19 +255,19 @@ class MyToolModule(BaseModule):
         self._entries.setdefault(owner, []).append(entry)
 
     def _drop(self, owner: str):
-        self._entries.pop(owner, None)   # ② 對方卸載時框架自動呼叫：丟棄它的東西
+        self._entries.pop(owner, None)   # ② 對方卸載時框架自動呼叫：丟棄它的东西
 
     async def on_unload(self, event):
-        off_cleanup(self._drop)          # ③ 自己卸載前註銷鉤子
+        off_cleanup(self._drop)          # ③ 自己卸載前註銷鈎子
 ```
 
 就這麼多，框架保證：
 
 - 對方模組被**卸載 / 禁用**（或適配器關閉）時，`_drop("對方模組名")` 一定會被呼叫
-- **呼叫方識別全自動**：對方在 `on_load` 裡直接呼叫 `sdk.MyToolModule.register(...)`，或經 `sdk.module.call("MyToolModule", "register", ...)` 呼叫，都能正確識別是誰
-- 不用操心時機——鉤子在框架清理鏈內觸發，早於泄漏診斷，不會誤報
+- **呼叫方識別全自動**：對方在 `on_load` 裡直接調 `sdk.MyToolModule.register(...)`，或經 `sdk.module.call("MyToolModule", "register", ...)` 調用，都能正確識別是誰
+- 不用操心時機——鈎子在框架清理鏈內觸發，早於洩漏診斷，不會誤報
 
-不接入的後果：對方 `purge` 彻底卸載時實例無法回收（泄漏診斷報"不可回收"）；若對方自己也不在 `on_unload` 裡向你註銷，泄漏就是永久性的。
+不接入的後果：對方 `purge` 彻底卸載時實例無法回收（洩漏診斷報"不可回收"）；若對方自己也不在 `on_unload` 裡向你註銷，洩漏就是永久性的。
 
 **普通模組（不托管別人東西）不需要關心這個**——框架資源（命令 / 處理器 / 路由 / 後台任務……）的卸載清理是全自動的。
 
@@ -300,10 +300,10 @@ async def handle_event(self, event: Event):
         raise
 ```
 
-### 2. 逾時處理
+### 2. 超時處理
 
 ```python
-# 推薦使用 SDK 內建用戶端（自帶逾時和重試）
+# 推薦使用 SDK 內建客戶端（自帶超時和重試）
 from ErisPulse.Core import client
 from ErisPulse.Core.Bases.errors import ClientTimeoutError
 
@@ -312,7 +312,7 @@ async def fetch_with_timeout(self, url, timeout=30):
         resp = await client.get(url, timeout=timeout)
         return await resp.json()
     except ClientTimeoutError:
-        self.logger.warning(f"請求逾時: {url}")
+        self.logger.warning(f"請求超時: {url}")
         raise
 ```
 
@@ -343,7 +343,7 @@ def cache_multiple_items(self, items):
         f"item:{k}": v for k, v in items.items()
     })
 
-# ❌ 多次呼叫效率低
+# ❌ 多次調用效率低
 def cache_multiple_items(self, items):
     for k, v in items.items():
         self.sdk.storage.set(f"item:{k}", v)
@@ -351,7 +351,7 @@ def cache_multiple_items(self, items):
 
 ## 日誌記錄
 
-### 1. 合理使用日誌等級
+### 1. 合理使用日誌層級
 
 ```python
 # DEBUG: 詳細的除錯資訊（僅開發時）
@@ -370,22 +370,22 @@ self.logger.error(f"API 請求失敗: {e}")
 self.logger.error(f"處理事件失敗: {e}", exc_info=True)
 
 # CRITICAL: 致命錯誤，需要立即處理
-self.logger.critical("資料庫連接失敗，機器人無法正常運行")
+self.logger.critical("資料庫連線失敗，機器人無法正常運行")
 ```
 
-### 2. 結構化日誌
+### 2. 條件式日誌
 
 ```python
-# 使用結構化日誌，便於解析
+# 使用條件式日誌，便於解析
 self.logger.info(f"處理請求: request_id={request_id}, user_id={user_id}, duration={duration}ms")
 
-# ❌ 使用非結構化日誌
-self.logger.info(f"處理請求了，來自使用者 {user_id}，用時 {duration} 毫秒")
+# ❌ 使用非條件式日誌
+self.logger.info(f"處理請求了，來自用戶 {user_id}，用時 {duration} 毫秒")
 ```
 
-## 效能優化
+## 性能優化
 
-### 1. 使用快取
+### 1. 使用緩存
 
 ```python
 class MyModule(BaseModule):
@@ -401,7 +401,7 @@ class MyModule(BaseModule):
             # 從資料庫取得
             data = await self._fetch_from_db(key)
             
-            # 快取資料
+            # 緩存資料
             self._cache[key] = data
             return data
 ```
@@ -410,14 +410,14 @@ class MyModule(BaseModule):
 
 ```python
 from ErisPulse.Core.Event import Event
-# 使用非同步操作
+# 使用異步操作
 async def process_message(self, event: Event):
-    # 非同步處理
+    # 異步處理
     await self._async_process(event)
 
 # ❌ 阻塞操作
 async def process_message(self, event: Event):
-    # 同步操作，阻塞事件迴圈
+    # 同步操作，阻塞事件循環
     result = self._sync_process(event)
 ```
 
@@ -426,7 +426,7 @@ async def process_message(self, event: Event):
 ### 1. 敏感資料保護
 
 ```python
-# 敏感資料儲存在設定中（宣告式 ConfigClass，secret 欄位不進入日誌/匯出）
+# 敏感資料儲存在配置中（宣告式 ConfigClass，secret 欄位不進入日誌/導出）
 from dataclasses import dataclass, field
 from ErisPulse.Core.Bases import BaseModule, BaseConfig
 
@@ -434,7 +434,7 @@ from ErisPulse.Core.Bases import BaseModule, BaseConfig
 class MyModuleConfig(BaseConfig):
     api_key: str = field(
         default="",
-        metadata={"description": "API 金鑰", "secret": True},
+        metadata={"description": "API 密鑰", "secret": True},
     )
 
 class MyModule(BaseModule):
@@ -442,7 +442,7 @@ class MyModule(BaseModule):
 
     def check_api_key(self):
         if not self.cfg.api_key or self.cfg.api_key == "YOUR_API_KEY_HERE":
-            raise ValueError("請在 config.toml 中設定有效的 API 金鑰")
+            raise ValueError("請在 config.toml 中設定有效的 API 密鑰")
 
 # ❌ 敏感資料硬編碼
 class MyModule(BaseModule):
@@ -501,8 +501,8 @@ async def test_command_handling():
 
 模組透過 `router` 註冊的 HTTP/WebSocket 路由，其生命週期由框架按**歸屬原則**自動管理：
 
-- 註冊時的命名空間即歸屬標識；**reload / unload 時框架會自動清理該歸屬下的全部路由與連接資源**，無需手動註銷
-- 因此 **`on_load` 中必須無條件重新註冊路由**。不要用實例級布林標誌做"只註冊一次"的優化：配置熱重載會觸發 stop/start 並**複用同一實例**，標誌殘留會導致路由被清理後**永久丟失**，表現為接口 404 且重啟進程才恢復
+- 註冊時的命名空間即歸屬標識；**reload / unload 時框架會自動清理該歸屬下的全部路由與連線資源**，無需手動註銷
+- 因此 **`on_load` 中必須無條件重新註冊路由**。不要用實例級布林標誌做"只註冊一次"的優化：配置熱重載會觸發 stop/start 並**複用同一實例**，標誌殘留會導致路由被清理後**永久丟失**，表現為介面 404 且重啟進程才恢復
 
 ```python
 class MyModule(BaseModule):
@@ -554,7 +554,7 @@ version = "1.0.0"
 
 <p>
   <a href="https://pypi.org/project/ErisPulse-MyModule/"><img src="https://img.shields.io/pypi/v/ErisPulse-MyModule?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse-MyModule/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse-MyModule/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
   <a href="https://github.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/Powered_by-ErisPulse-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="ErisPulse"></a>
 </p>
@@ -582,7 +582,7 @@ version = "1.0.0"
 
 ### 回到學習路徑
 
-- [模組開發入門](getting-started.md) - 創建第一個模組
+- [模組開發入門](getting-started.md) - 建立第一個模組
 - [模組核心概念](core-concepts.md) - 理解模組架構
 
 ### 按場景深入

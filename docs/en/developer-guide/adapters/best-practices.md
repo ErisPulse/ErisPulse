@@ -1,13 +1,13 @@
 # Best Practices for Adapter Development
 
 > [!TIP]
-> **When to read this**: After the adapter skeleton is running, it is recommended to read (engineering best practices). If not needed, skip it; it does not affect the use of other features.
+> **When to read this**: After the adapter skeleton is running, it is recommended to read (engineering best practices). Skip if not needed, as it does not affect the use of other features.
 
-This section summarizes engineering conventions for adapter development: Bot status reporting, connection retry and heartbeat, multi-account parsing, and standardized error responses. Following these practices can avoid common issues during platform integration, such as undetected disconnections, incorrect multi-account message targets, and hard-to-locate error reporting.
+This section summarizes engineering conventions for adapter development: Bot status reporting, connection retry and heartbeat, multi-account parsing, and standardized error responses. Following these practices can help avoid common platform integration issues such as undetected disconnections, incorrect target sending for multiple accounts, and hard-to-locate error reporting.
 
 ## Bot Status Management and Meta Events
 
-The adapter should actively send meta events via `adapter.emit()` to allow the framework to automatically track the Bot's connection status, online/offline events, and heartbeat information.
+The adapter should actively send meta events via `adapter.emit()` to allow the framework to automatically track the Bot's connection status, online/offline, and heartbeat information.
 
 ### 1. When to Send Meta Events
 
@@ -19,12 +19,12 @@ The adapter should actively send meta events via `adapter.emit()` to allow the f
 
 ### 2. Sending Meta Events
 
-The framework provides the `emit_meta()` method, which allows sending meta events in one line:
+The framework provides the `emit_meta()` method to send meta events in a single line:
 
 ```python
 class MyAdapter(BaseAdapter):
     async def _ws_handler(self, websocket):
-        bot_id = self._get_bot_id()
+        bot_id = self.platform  # The platform name is the self-identifier of the robot
 
         # Bot online: send connect event in one line
         await self.emit_meta("connect", bot_id, user_name="MyBot", nickname="我的机器人")
@@ -34,7 +34,7 @@ class MyAdapter(BaseAdapter):
                 data = await websocket.receive_text()
                 event = self.convert(data)
                 if event:
-                    await self.adapter.emit(event)
+                    await self.emit_event(event)
         except WebSocketDisconnect:
             pass
         finally:
@@ -42,10 +42,10 @@ class MyAdapter(BaseAdapter):
             await self.emit_meta("disconnect", bot_id)
 ```
 
-You can also manually construct a standard meta event (the old method is still compatible):
+You can also manually construct standard meta events (old-style compatibility is still supported):
 
 ```python
-await self.adapter.emit({
+await self.emit_event({
     "id": str(uuid4()),
     "time": int(time.time()),
     "type": "meta",
@@ -62,9 +62,9 @@ await self.adapter.emit({
 })
 ```
 
-### 3. Heartbeat Event
+### 3. Heartbeat Events
 
-The adapter should regularly send heartbeat events during the connection's active period to update the Bot's active time:
+The adapter should periodically send heartbeat events during the connection's active period to update the Bot's active time:
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -75,15 +75,15 @@ class MyAdapter(BaseAdapter):
             await asyncio.sleep(30)
 ```
 
-### 4. Automatic Discovery of the `self` Field
+### 4. Automatic Discovery of `self` Field
 
 The framework's `adapter.emit()` automatically processes the `self` field in all events (not just meta events):
 
-- The `self` field in **normal events** (`message`/`notice`/`request`) will be automatically discovered and registered as a Bot.
-- **Extended information in the `self` field**: Supports optional fields such as `user_name`, `nickname`, `avatar`, and `account_id`.
+- The `self` field in **regular events** (message/notice/request) will be automatically discovered and registered as a Bot
+- **Extended `self` field information**: Supports optional fields `user_name`, `nickname`, `avatar`, and `account_id`
 
 ```python
-# Include the `self` field in the converter to automatically register the Bot
+# Registering Bot by including the `self` field in the converter
 onebot_event = {
     "type": "message",
     "detail_type": "private",
@@ -96,13 +96,13 @@ onebot_event = {
     },
     # ... other fields
 }
-await self.adapter.emit(onebot_event)
+await self.emit_event(onebot_event)
 # Bot "bot123" is automatically registered and its active time is updated
 ```
 
 ### 5. Bot Status Query
 
-The query APIs (`get_bot_info()` / `list_bots()` / `is_bot_online()` / `get_status_summary()`) and the Bot lifecycle event table are available at [Adapter System API - Bot Status Management](../../api-reference/adapter-system.md#bot-状态管理).
+The query API (`get_bot_info()` / `list_bots()` / `is_bot_online()` / `get_status_summary()`) and Bot lifecycle event table are available in [Adapter System API - Bot Status Management](../../api-reference/adapter-system.md#bot-状态管理).
 
 ## Connection Management
 
@@ -180,13 +180,13 @@ class MyAdapter(BaseAdapter):
 
                 await asyncio.sleep(30)
             except Exception as e:
-                self.logger.error(f"Failed to heartbeat: {e}")
+                self.logger.error(f"Failed to send heartbeat: {e}")
                 break
 ```
 
 ### 4. Connection Information Exposure
 
-The routes registered by the adapter should be visible to users to facilitate configuring the callback address on the platform side. It is recommended to actively output connection information in `start()`:
+The routes registered by the adapter should be visible to users for configuring the platform's callback address. It is recommended to actively output connection information in `start()`:
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -205,7 +205,7 @@ class MyAdapter(BaseAdapter):
                     f"{info.get('connection', {}).get('websocket_routes', [])}")
 ```
 
-Users can query the adapter's routes and connection addresses via the following APIs:
+Users can query the adapter's routes and connection addresses via the following API:
 
 ```python
 from ErisPulse import sdk
@@ -213,25 +213,25 @@ from ErisPulse import sdk
 # Adapter-level connection information (recommended)
 info = sdk.adapter.get_connection_info("myplatform")
 
-# Router manager-level query
+# Query at the router manager level
 sdk.router.list_namespaces()              # List all namespaces
 sdk.router.get_module_routes("myplatform")  # Detailed route information
-sdk.router.get_module_urls("myplatform")    # Complete connection URL
+sdk.router.get_module_urls("myplatform")    # Complete connection URLs
 ```
 
-> **Note**: The `module_name` used during route registration must exactly match the `platform` name registered by the adapter in ErisPulse, otherwise `get_connection_info()` will not associate the routes. For multi-account adapters, register sub-paths (e.g., `/account1/webhook`, `/account2/webhook`) instead of using different `module_name`.
+> **Note**: The `module_name` used during route registration must exactly match the `platform` name registered by the adapter in ErisPulse; otherwise, `get_connection_info()` will not associate the route. For multi-account adapters, register sub-paths (e.g., `/account1/webhook`, `/account2/webhook`) rather than using different `module_name`s.
 
 ### 5. HTTP Route Lifecycle
 
 HTTP/WebSocket routes registered by the adapter/module are managed by the framework according to the **ownership principle**:
 
-- The `module_name` (namespace) used during registration is the ownership identifier; **the framework automatically cleans up all routes and connection resources under this ownership during reload / stop / unload**, without the need for manual deregistration
-- Therefore, **routes must be re-registered unconditionally in `start()` (module-level `on_load`)**. Do not use instance-level boolean flags for "register only once" optimization: configuration hot reload (e.g., immediate saving of account field changes) triggers stop/start and **reuses the same instance**, causing the flag to persist and routes to be permanently lost after cleanup, resulting in 404 errors and requiring a process restart to recover
+- The `module_name` (namespace) used during registration is the ownership identifier; **when `reload`, `stop`, or `unload` occurs, the framework automatically cleans up all routes and connection resources under this ownership**, without requiring manual deregistration
+- Therefore, **routes must be re-registered unconditionally in `start()` (module-level `on_load`)**. Do not use instance-level boolean flags for "register once" optimization: configuration hot-reload (e.g., immediate saving of account field changes) triggers `stop/start` and **reuses the same instance**; flag remnants will cause routes to be permanently lost after cleanup, resulting in 404 interface errors until the process is restarted
 
 ```python
 class MyAdapter(BaseAdapter):
     async def start(self):
-        # Re-register routes unconditionally on each startup (routes were automatically cleaned up after previous stop)
+        # Re-register routes unconditionally on each start (routes were automatically cleaned up after the previous stop)
         router.register_http_route(self.platform, "/qr/start", self._qr_start, methods=["POST"])
         router.register_http_route(self.platform, "/qr/poll", self._qr_poll, methods=["POST"])
 ```
@@ -244,7 +244,7 @@ class MyModule(BaseModule):
         router.register_http_route("MyModule", "/api/panel", self._panel, methods=["GET"])
 ```
 
-If you need to **manually unregister routes in advance** (e.g., dynamically taking down an entry), you can actively deregister:
+If routes need to be **manually unregistered in advance** (e.g., dynamically taking down an entry), you can actively unregister them:
 
 ```python
 from ErisPulse.Core import router
@@ -252,7 +252,7 @@ from ErisPulse.Core import router
 router.unregister_http_route(self.platform, "/qr/start")
 ```
 
-- Frontend/callers may receive 404 errors during the hot reload window, which is a transient phenomenon; for browser-facing interactive pages, it is recommended to implement limited automatic retries for 404 errors
+- Frontend/callers may receive route 404 errors during hot-reload windows, which is a transient phenomenon; for browser-facing interactive pages, it is recommended to implement limited automatic retries for 404 errors
 
 ## Event Conversion
 
@@ -286,15 +286,15 @@ def _convert_timestamp(self, timestamp):
     if not timestamp:
         return int(time.time())
     
-    # If it is a millisecond-level timestamp
+    # If it's a millisecond-level timestamp
     if timestamp > 10**12:
         return int(timestamp / 1000)
     
-    # If it is a second-level timestamp
+    # If it's a second-level timestamp
     return int(timestamp)
 ```
 
-### 3. Generate Event IDs
+### 3. Event ID Generation
 
 ```python
 import uuid
@@ -310,14 +310,14 @@ def _generate_event_id(self, raw_event):
 
 ## SendDSL Implementation
 
-The `At`/`AtAll`/`Reply` decorators are already built into the framework's SendDSL base class; the adapter only needs to implement `Raw_ob12` and specific send methods. Use `self._apply_modifiers(message)` and `self.send_context` to simplify development.
+The `At`/`AtAll`/`Reply` decorators are already built into the framework's SendDSL base class, and the adapter only needs to implement `Raw_ob12` and specific send methods. Use `self._apply_modifiers(message)` and `self.send_context` to simplify development.
 
 ### 1. Must Return a Task Object
 
 ```python
 class Send(BaseAdapter.Send):
     def Raw_ob12(self, message, **kwargs):
-        """Recommended implementation: Use framework helper method"""
+        """Recommended implementation: use framework helper methods"""
         async def _do_send():
             segments = self._apply_modifiers(message)
             return await self._adapter.call_api(
@@ -398,23 +398,23 @@ async def call_api(self, endpoint: str, **params):
         return self.make_error(message=str(e))
 ```
 
-`make_response()` will automatically generate a response dictionary containing the `{platform}_raw` key. `make_error()` defaults to using `retcode=34000` (Platform Error).
+`make_response()` will automatically generate a response dictionary containing the `{platform}_raw` key. `make_error()` defaults to `retcode=34000` (Platform Error).
 
 ### 2. Error Code Specification
 
 Follow the OneBot12 standard error codes:
 
 ```python
-# 1xxxx - Action request errors
+# 1xxxx - Action Request Errors
 10001: Bad Request
 10002: Unsupported Action
 10003: Bad Param
 
-# 2xxxx - Action handler errors
+# 2xxxx - Action Handler Errors
 20001: Bad Handler
 20002: Internal Handler Error
 
-# 3xxxx - Action execution errors
+# 3xxxx - Action Execution Errors
 31000: Database Error
 32000: Filesystem Error
 33000: Network Error
@@ -426,7 +426,7 @@ Follow the OneBot12 standard error codes:
 
 ### 1. Declarative Configuration (Recommended)
 
-After declaring the configuration class using `AccountConfigClass`, the framework will automatically manage multi-account loading, validation, and template generation. The `BotAccountConfig` base class provides the `enabled` and `name` fields, which the adapter does not need to declare:
+After declaring the configuration class with `AccountConfigClass`, the framework automatically manages multi-account loading, validation, and template generation. The `BotAccountConfig` base class provides `enabled` and `name` fields, which the adapter does not need to declare:
 
 ```python
 from dataclasses import dataclass, field
@@ -447,7 +447,7 @@ class MyAdapter(BaseAdapter):
         for name, account in self.enabled_accounts.items():
             self.logger.info(f"Starting account {name}")
             await self._connect(name, account.token)
-            # bot_id is automatically filled by the framework from the platform protocol/login response
+            # bot_id is automatically filled back by the framework from platform protocol/login response
     
     async def call_api(self, endpoint: str, **params):
         account_id = params.pop("account_id", None)
@@ -466,14 +466,14 @@ name = ""
 
 ### 2. Account Selection Mechanism
 
-The account identifier specified when sending (via `Using()` or event chain binding) is automatically resolved by the framework, with matching priority:
+The account identifier specified during sending (`Using()` / event chain binding) is automatically resolved by the framework, with matching priority:
 
-1. **Account name** — exact match with the configuration key
-2. **`bot_id` field** — `bot_id` from the account configuration (automatically filled at runtime, usually `event["self"]["user_id"]`)
+1. **Account name** — exact match to the configuration key
+2. **`bot_id` field** — `bot_id` in account configuration (automatically filled at runtime, usually `event["self"]["user_id"]`)
 3. **Any str field** — other string fields in the configuration
 4. **Fallback** — the first enabled account
 
-When implementing `call_api`, use the framework's built-in account resolution to complete the mapping from "identifier → account configuration":
+When implementing `call_api`, use the framework's built-in account resolution to complete the "identifier → account configuration" mapping:
 
 ```python
 # Match by account name
@@ -482,7 +482,7 @@ name, account = self._resolve_account("account1")
 # Match by bot_id (most commonly used, from event)
 name, account = self._resolve_account("bot_123")
 
-# Get the first enabled account (pass None)
+# Get the first enabled account (pass in None)
 name, account = self._resolve_account(None)
 ```
 
@@ -490,7 +490,7 @@ name, account = self._resolve_account(None)
 
 ### 1. Categorized Exception Handling
 
-Use `make_error()` to construct standardized error responses. When using `sdk.client` to request, catch ErisPulse exceptions:
+Use `make_error()` to construct standardized error responses. When using `sdk.client` to request, capture ErisPulse exceptions:
 
 ```python
 from ErisPulse.Core.Bases.errors import ClientError, ClientTimeoutError
@@ -519,7 +519,7 @@ async def call_api(self, endpoint: str, **params):
         return self.make_error(message=str(e))
 ```
 
-> **Backward Compatibility**: The old adapter code using `aiohttp` is unaffected and can still catch `aiohttp.ClientError`. Exception conversion only takes effect when requests are made via `sdk.client`.
+> **Backward Compatibility**: Old adapter code using `aiohttp` is unaffected and can still capture `aiohttp.ClientError`. Exception conversion only occurs when requests are made via `sdk.client`.
 
 ### 2. Logging
 
@@ -530,12 +530,12 @@ class MyAdapter(BaseAdapter):
     # ConfigClass = ...  # After declaring the configuration class, self.logger is automatically available
     
     async def start(self):
-        self.logger.info("Adapter starting...")
+        self.logger.info("Starting adapter...")
         # ...
         self.logger.info("Adapter started")
     
     async def shutdown(self):
-        self.logger.info("Adapter shutting down...")
+        self.logger.info("Shutting down adapter...")
         # ...
         self.logger.info("Adapter shutdown complete")
 ```
@@ -586,19 +586,19 @@ async def test_send_message():
     assert result is not None
 ```
 
-## Reverse Conversion and Message Building
+## Reverse Conversion and Message Construction
 
-`Raw_ob12` is the method that the adapter **must implement**, serving as the unified entry point for reverse conversion (OneBot12 → platform). Standard methods (`Text`, `Image`, etc.) should delegate to `Raw_ob12`, and modifier states (`At`/`Reply`/`AtAll`) must be merged into message segments within `Raw_ob12`.
+`Raw_ob12` is a method that adapters **must implement**, serving as the unified entry point for reverse conversion (OneBot12 → platform). Standard methods (`Text`, `Image`, etc.) should delegate to `Raw_ob12`, and modifier states (`At`/`Reply`/`AtAll`) must be merged into message segments within `Raw_ob12`.
 
-`MessageBuilder` is a message segment builder tool that works in conjunction with `Raw_ob12`, supporting chainable calls and rapid construction.
+`MessageBuilder` is a message segment builder tool designed to be used with `Raw_ob12`, supporting chainable calls and rapid construction.
 
 > For complete implementation specifications, code examples, and usage methods, please refer to:
 > - [Send Method Specification §6 Reverse Conversion Specification](../../standards/send-method-spec.md#6-反向转换规范onebot12--平台)
-> - [Send Method Specification §11 Message Builder](../../standards/send-method-spec.md#11-消息构建器-messagebuilder)
+> - [Send Method Specification §11 MessageBuilder](../../standards/send-method-spec.md#11-消息构建器-messagebuilder)
 
 ## Platform Event Method Extension
 
-The adapter can register platform-specific methods for Event wrapper classes, allowing module developers to more easily access platform-specific data.
+Adapters can register platform-specific methods for Event wrapper classes, allowing module developers to more easily access platform-specific data.
 
 ### 1. Use Mixin Class for Batch Registration (Recommended)
 
@@ -654,7 +654,7 @@ class MyAdapter(BaseAdapter):
 
 ### 1. Maintain Platform Feature Documentation
 
-Create a `{platform}.md` document under `docs/en/platform-guide/` (other language versions will be automatically generated):
+Create a `{platform}.md` document in `docs/en/platform-guide/` (other language versions will be automatically generated):
 
 ```markdown
 # Platform Name Adapter Documentation
@@ -679,7 +679,7 @@ When releasing a new version, update the version information in the documentatio
 
 ```toml
 [project]
-version = "2.0.0"  # Update the version number
+version = "2.0.0"  # Update version number
 ```
 
 ## Related Documentation
@@ -688,7 +688,7 @@ version = "2.0.0"  # Update the version number
 
 - [Getting Started with Adapter Development](getting-started.md) - Create your first adapter
 - [Core Concepts of Adapters](core-concepts.md) - Understand adapter architecture
-- [SendDSL Detailed Explanation](send-dsl.md) - Learn message sending
+- [Detailed Explanation of SendDSL](send-dsl.md) - Learn about message sending
 
 ### After Completing the Adapter
 

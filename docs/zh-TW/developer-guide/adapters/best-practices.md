@@ -8,26 +8,26 @@
 
 ## Bot 狀態管理與 Meta 事件
 
-配接器應主動透過 `adapter.emit()` 傳送 meta 事件，讓框架自動追蹤 Bot 的連線狀態、上下線與心跳資訊。
+適配器應主動透過 `adapter.emit()` 發送 meta 事件，讓框架自動追蹤 Bot 的連線狀態、上下線和心跳資訊。
 
-### 1. 何時傳送 Meta 事件
+### 1. 何時發送 Meta 事件
 
 | 事件 | `detail_type` | 觸發時機 | 框架行為 |
 |------|--------------|---------|---------|
-| 連線 | `"connect"` | Bot 與平台建立連線時 | 註冊 Bot，觸發 `adapter.bot.online` 生命週期事件 |
-| 斷線 | `"disconnect"` | Bot 與平台斷開連線時 | 標記 Bot 離線，觸發 `adapter.bot.offline` 生命週期事件 |
-| 心跳 | `"heartbeat"` | 定期傳送（建議 30-60 秒） | 更新 Bot 活躍時間與元資訊 |
+| 連接 | `"connect"` | Bot 與平台建立連線時 | 註冊 Bot，觸發 `adapter.bot.online` 生命週期事件 |
+| 斷開 | `"disconnect"` | Bot 與平台斷開連線時 | 標記 Bot 離線，觸發 `adapter.bot.offline` 生命週期事件 |
+| 心跳 | `"heartbeat"` | 定期發送（建議 30-60 秒） | 更新 Bot 活躍時間和元資訊 |
 
-### 2. 傳送 Meta 事件
+### 2. 發送 Meta 事件
 
-框架提供 `emit_meta()` 方法，一行即可傳送 meta 事件：
+框架提供 `emit_meta()` 方法，一行即可發送 meta 事件：
 
 ```python
 class MyAdapter(BaseAdapter):
     async def _ws_handler(self, websocket):
-        bot_id = self._get_bot_id()
+        bot_id = self.platform  # 註冊的平台名即機器人自身標識
 
-        # Bot 上線：一行傳送 connect 事件
+        # Bot 上線：一行發送 connect 事件
         await self.emit_meta("connect", bot_id, user_name="MyBot", nickname="我的機器人")
 
         try:
@@ -35,7 +35,7 @@ class MyAdapter(BaseAdapter):
                 data = await websocket.receive_text()
                 event = self.convert(data)
                 if event:
-                    await self.adapter.emit(event)
+                    await self.emit_event(event)
         except WebSocketDisconnect:
             pass
         finally:
@@ -43,10 +43,10 @@ class MyAdapter(BaseAdapter):
             await self.emit_meta("disconnect", bot_id)
 ```
 
-也可手動建構標準 meta 事件（舊版方式仍然相容）：
+也可手動構造標準 meta 事件（舊版方式仍然相容）：
 
 ```python
-await self.adapter.emit({
+await self.emit_event({
     "id": str(uuid4()),
     "time": int(time.time()),
     "type": "meta",
@@ -65,26 +65,26 @@ await self.adapter.emit({
 
 ### 3. 心跳事件
 
-配接器應在連線存活期間定期傳送心跳事件，更新 Bot 的活躍時間：
+適配器應在連線存活期間定期發送心跳事件，更新 Bot 的活躍時間：
 
 ```python
 class MyAdapter(BaseAdapter):
     async def _heartbeat_loop(self, bot_id: str):
         while self._connected:
-            # 向框架傳送 meta heartbeat（一行完成）
+            # 向框架發送 meta heartbeat（一行完成）
             await self.emit_meta("heartbeat", bot_id)
             await asyncio.sleep(30)
 ```
 
-### 4. `self` 欄位自動發現
+### 4. `self` 字段自動發現
 
-框架的 `adapter.emit()` 會自動處理所有事件（不僅是 meta 事件）中的 `self` 欄位：
+框架的 `adapter.emit()` 會自動處理所有事件（不僅是 meta 事件）中的 `self` 字段：
 
-- **普通事件**（message/notice/request）中的 `self` 欄位會自動發現並註冊 Bot
-- **`self` 欄位擴充資訊**：支援 `user_name`、`nickname`、`avatar`、`account_id` 可選欄位
+- **一般事件**（message/notice/request）中的 `self` 字段會自動發現並註冊 Bot
+- **`self` 字段擴展資訊**：支援 `user_name`、`nickname`、`avatar`、`account_id` 可選欄位
 
 ```python
-# 轉換器中包含 self 欄位即可自動註冊 Bot
+# 轉換器中包含 self 字段即可自動註冊 Bot
 onebot_event = {
     "type": "message",
     "detail_type": "private",
@@ -97,13 +97,13 @@ onebot_event = {
     },
     # ... 其他欄位
 }
-await self.adapter.emit(onebot_event)
+await self.emit_event(onebot_event)
 # Bot "bot123" 已自動註冊並更新活躍時間
 ```
 
 ### 5. Bot 狀態查詢
 
-查詢 API（`get_bot_info()` / `list_bots()` / `is_bot_online()` / `get_status_summary()`）與 Bot 生命週期事件表見 [配接器系統 API - Bot 狀態管理](../../api-reference/adapter-system.md#bot-狀態管理)。
+查詢 API（`get_bot_info()` / `list_bots()` / `is_bot_online()` / `get_status_summary()`）與 Bot 生命週期事件表見 [適配器系統 API - Bot 狀態管理](../../api-reference/adapter-system.md#bot-狀態管理)。
 
 ## 連線管理
 

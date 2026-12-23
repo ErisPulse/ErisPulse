@@ -6,11 +6,11 @@
 
 **一次編寫，部署到 QQ / Telegram / Kook / 雲湖 / 微信公眾號 / OneBot12 / ... 多個平台。**
 
-基於 OneBot12 標準介面，事件驅動的模組化異步機器人框架。業務程式碼只需寫一次，適配器負責屏蔽各平台差異；插件系統、熱重載與完整的開發者工具鏈開箱即用。
+基於 OneBot12 標準介面，事件驅動的模組化異步機器人框架。業務代碼只寫一遍，適配器負責屏蔽各平台差異；插件系統、熱重載與完整開發者工具鏈開箱即用。
 
 <p>
   <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/pypi/v/ErisPulse?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="https://github.com/botuniverse/onebot-11"><img src="https://img.shields.io/badge/OneBot-11-black?style=for-the-badge" alt="OneBot 11"></a>
   <a href="https://12.onebot.dev/"><img src="https://img.shields.io/badge/OneBot-12-black?style=for-the-badge" alt="OneBot 12"></a>
   <a href="https://hub.docker.com/r/erispulse/erispulse"><img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
@@ -50,11 +50,11 @@
 <td width="33%" align="center" valign="top">
 <br/>
 
-<table align="center"><tr><td><img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="跨平台相容" /></td><td width="12"></td><td><img src=".github/assets/eris/cross-platform.gif" width="64" alt="" /></td></tr></table>
+<table align="center"><tr><td><img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="跨平台兼容" /></td><td width="12"></td><td><img src=".github/assets/eris/cross-platform.gif" width="64" alt="" /></td></tr></table>
 
-### 跨平台相容
+### 跨平台兼容
 
-QQ / Telegram / Kook / 雲湖 等 15+ 平台，業務程式碼零修改
+QQ / Telegram / Kook / 雲湖 等 15+ 平台，業務代碼零變動
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -76,7 +76,7 @@ QQ / Telegram / Kook / 雲湖 等 15+ 平台，業務程式碼零修改
 
 ### 熱重載
 
-儲存即生效，熱重載輕盈無感
+保存即生效，熱重載輕盈無感
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -96,7 +96,7 @@ QQ / Telegram / Kook / 雲湖 等 15+ 平台，業務程式碼零修改
 
 ### 簡潔優雅
 
-鏈式 API：@ 使用者、回覆、重試、批次發送一行完成
+鏈式 API：@ 用戶、回覆、重試、批量發送一行完成
 
 </td>
 </tr>
@@ -106,7 +106,7 @@ QQ / Telegram / Kook / 雲湖 等 15+ 平台，業務程式碼零修改
 
 ## 工作原理
 
-ErisPulse 通過適配器層屏蔽平台差異，讓業務程式碼只關心事件本身：
+ErisPulse 通過適配器層屏蔽平台差異，讓業務代碼只關心事件本身：
 
 ```mermaid
 graph LR
@@ -120,9 +120,9 @@ graph LR
 
 - **適配器層**將各平台原生協議轉換為 OneBot12 標準事件，業務模組看不到平台差異
 - **Event 總線**先執行中間件鏈，再按事件類型分發到五類處理器
-- **你的程式碼**通過裝飾器訂閱事件，用 `event.reply()` 或 SendDSL 回覆——回覆訊息沿同一條路徑逆流回平台
+- **你的代碼**通過裝飾器訂閱事件，用 `event.reply()` 或 SendDSL 回覆——回覆消息沿同一條路徑逆流回平台
 
-完整的模組組成、初始化流程、生命週期事件等設計細節，見[架構概覽](docs/zh-TW/architecture.md)。
+完整的模組組成、初始化流程、生命週期事件等設計詳情，見[架構概覽](docs/zh-TW/architecture.md)。
 
 ---
 
@@ -130,7 +130,7 @@ graph LR
 
 ### 一鍵安裝腳本（推薦）
 
-安裝腳本會自動偵測您的環境（Docker、Python、uv），引導選擇最適合的安裝方式，支援多語言（中文/English/日本語/Русский/繁體中文）。
+安裝腳本會自動檢測您的環境（Docker、Python、uv），引導選擇最適合的安裝方式，支援多語言（中文/English/日本語/Русский/繁體中文）。
 
 Windows (PowerShell):
 ```powershell
@@ -172,7 +172,7 @@ docker pull erispulse/erispulse:latest
 <details>
 <summary>Docker Hub不可用？</summary>
 
-如果 Docker Hub 無法存取，可以使用 GitHub Container Registry：
+如果 Docker Hub 無法訪問，可以使用 GitHub Container Registry：
 
 ```bash
 docker pull ghcr.io/erispulse/erispulse:latest
@@ -192,15 +192,15 @@ image: ghcr.io/erispulse/erispulse:latest
 # 下載 docker-compose.yml
 curl -O https://raw.githubusercontent.com/ErisPulse/ErisPulse/main/docker-compose.yml
 
-# 設定 Dashboard 登入令牌並啟動
+# 設置 Dashboard 登錄令牌並啟動
 ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 ```
 
-啟動後訪問 `http://<host>:8000/Dashboard`，使用設定的令牌登入 Dashboard 管理介面。
+啟動後訪問 `http://<host>:8000/Dashboard`，使用設置的令牌登入 Dashboard 管理面板。
 
-> 鏡像內建 ErisPulse 框架和 Dashboard 管理介面，支援 `linux/amd64` 和 `linux/arm64` 架構。
+> 鏡像內建 ErisPulse 框架和 Dashboard 管理面板，支援 `linux/amd64` 和 `linux/arm64` 架構。
 >
-> **持久化**：配置檔案和已安裝的模組/適配器透過 volumes 掛載持久化到主機，容器重啟後不會遺失。框架自身的更新透過 Dashboard 熱更新完成。
+> **持久化**：配置文件和已安裝的模組/適配器通過卷掛載持久化到宿主機，容器重啟後不會遺失。框架自身的更新通過 Dashboard 熱更新完成。
 
 </details>
 
@@ -209,12 +209,12 @@ ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 
 | 變數 | 預設值 | 說明 |
 |------|--------|------|
-| `ERISPULSE_DASHBOARD_TOKEN` | 空 | Dashboard 登入令牌（設定後自動寫入配置）|
+| `ERISPULSE_DASHBOARD_TOKEN` | 空 | Dashboard 登錄令牌（設置後自動寫入配置）|
 | `ERISPULSE_PORT` | `8000` | Dashboard 端口映射 |
 | `ERISPULSE_TAG` | `latest` | 鏡像 tag，可設為 `dev` 使用預發布鏡像 |
 | `CONTAINER_NAME` | `erispulse` | 容器名稱 |
 | `TZ` | `Asia/Shanghai` | 容器時區 |
-| `LANG` | `en_US.UTF-8` | 系統語言，自動偵測啟動介面語言 |
+| `LANG` | `en_US.UTF-8` | 系統語言，自動檢測啟動介面語言 |
 | `ERISPULSE_LANG` | 空 | 強制啟動介面語言：`zh` / `zh_TW` / `en` / `ja` / `ru`（覆蓋 `LANG`）|
 
 </details>
@@ -235,13 +235,13 @@ ErisPulse 已上架 1Panel 第三方應用商店，可使用 [okxlin/appstore](h
 pip install ErisPulse
 ```
 
-想把 `epsdk` 當全域命令行工具、不進虛擬環境使用時，推薦 `uv tool install`：
+想把 `epsdk` 當全局命令列工具、不進虛擬環境使用時，推薦 `uv tool install`：
 
 ```bash
 uv tool install ErisPulse
 ```
 
-> 也可以使用上方的一鍵安裝腳本，自動偵測環境並引導配置（腳本選單中同樣提供「全域 CLI 安裝（uv tool）」方式）。
+> 也可以使用上方的一鍵安裝腳本，自動檢測環境並引導配置（腳本選單中同樣提供「全域 CLI 安裝（uv tool）」方式）。
 
 ### 初始化專案
 
@@ -288,7 +288,7 @@ if __name__ == "__main__":
 
 發送 `/hello`
 
-機器人回覆：`你好，{使用者名稱}！`
+機器人回覆：`你好，{使用者名}！`
 
 ---
 
@@ -316,7 +316,7 @@ epsdk run main.py --reload
 
 ---
 
-## 同一份程式碼。多個平台。
+## 同一份代碼。多個平台。
 
 *完全相同的命令處理器。不同的平台。無需修改任何業務邏輯。*
 
@@ -348,20 +348,20 @@ epsdk run main.py --reload
 
 ## 生態模組
 
-官方與社群共同維護的模組生態——[Dashboard](https://github.com/ErisPulse/ErisPulse-Dashboard) 管理介面、[MyServer](https://github.com/wsu2059q/ErisPulse-MyServer) 聊天中的 AI 原生機房、[QvQChat](https://github.com/wsu2059q/ErisPulse-QvQChat) AI 智能體模組，以及數十個社群貢獻的功能模組：
+官方與社群共同維護的模組生態——[Dashboard](https://github.com/ErisPulse/ErisPulse-Dashboard) 管理面板、[MyServer](https://github.com/wsu2059q/ErisPulse-MyServer) 聊天裡的 AI 原生機房、[QvQChat](https://github.com/wsu2059q/ErisPulse-QvQChat) AI 智能體模組，以及幾十個社群貢獻的功能模組：
 
 <table>
 <tr>
 <td align="center" width="33%">
 
-**Dashboard** — Web 管理介面
+**Dashboard** — Web 管理面板
 
 <img src="https://raw.githubusercontent.com/ErisPulse/ErisPulse-Dashboard/main/.github/assets/overview.png" alt="Dashboard" />
 
 </td>
 <td align="center" width="33%">
 
-**MyServer** — 聊天中的 AI 原生機房
+**MyServer** — 聊天裡的 AI 原生機房
 
 <img src="https://raw.githubusercontent.com/wsu2059q/ErisPulse-MyServer/main/.github/assets/console.png" alt="MyServer" />
 
@@ -384,12 +384,12 @@ epsdk run main.py --reload
 
 ## 鏈式發送 DSL
 
-@ 使用者、回覆、重試、超時、成功回調——複雜的發送邏輯，一條鏈寫完：
+@ 用戶、回覆、重試、超時、成功回調——複雜的發送邏輯，一條鏈寫完：
 
 ```python
 yunhu = sdk.adapter.get("yunhu")
 
-# 單發：@使用者 + 回覆 + 重試 + 成功回調
+# 單發：@用戶 + 回覆 + 重試 + 成功回調
 await (yunhu.Send.To("group", "123").At("456").Reply("msg_789")
        .Retry(3).Timeout(10)
        .Hook(lambda r: print("發送成功！")).Text("你好"))
@@ -403,7 +403,7 @@ results = await (yunhu.Send.To("user", "123").Build()
 
 ---
 
-## 多輪對話範例
+## 多輪對話示例
 
 收集資訊、校驗輸入、確認提交，不用自己管對話狀態：
 
@@ -437,7 +437,7 @@ graph LR
     SDK["sdk 統一入口"]
     SDK --> Ext["事件與擴展<br/>Event · Adapter · Module · SendDSL"]
     SDK --> Infra["基礎設施<br/>Router · Storage · Config"]
-    SDK --> Runtime["執行時<br/>Lifecycle · Logger · HttpClient"]
+    SDK --> Runtime["運行時<br/>Lifecycle · Logger · HttpClient"]
 ```
 
 | 模組 | 說明 |
@@ -451,15 +451,15 @@ graph LR
 | **Config** | TOML 配置管理 |
 | **Lifecycle** | 生命週期事件鉤子（core.init / adapter.* / module.*）|
 | **Logger** | 模組化日誌系統，支援子日誌器 |
-| **HttpClient** | 統一 HTTP/WS 客戶端（基於 aiohttp），內建重試與 ErisPulse 異常體系 |
+| **HttpClient** | 統一 HTTP/WS 客戶端（基於 aiohttp），內置重試與 ErisPulse 異常體系 |
 
-更多設計細節（初始化流程、生命週期事件、模組加載策略），見[架構概覽](docs/zh-TW/architecture.md)。
+更多設計詳情（初始化流程、生命週期事件、模組加載策略），見[架構概覽](docs/zh-TW/architecture.md)。
 
 ---
 
 ## 作用域（Scope）——三維權限控制面
 
-不改任何模組程式碼，在配置中統一聲明「什麼範圍內生效」：
+不改任何模組代碼，在配置中統一聲明"什麼範圍內生效"：
 
 ```toml
 [ErisPulse.scope.platforms.onebot11]
@@ -482,12 +482,12 @@ sdk.scope.set_action("MyModule", "api", deny=["set_*"])
 
 ---
 
-## 事件覆寫——不改模組程式碼，覆寫任意事件類型的行為
+## 事件覆寫——不改模組代碼，覆寫任意事件類型的行為
 
-換個觸發詞、給命令加管理員限制，不動模組原始碼，配置即生效：
+換個觸發詞、給命令加管理員限制，不動模組源碼，配置即生效：
 
 ```toml
-# 覆寫訊息處理器觸發條件（與程式碼內條件 AND；meta/message/notice/request/command 全類型支援）
+# 覆寫消息處理器觸發條件（與代碼內條件 AND；meta/message/notice/request/command 全類型支援）
 [ErisPulse.event.overrides.message.ChatModule]
 pattern = "閒聊*"
 
@@ -502,7 +502,7 @@ master = true
 
 ## 生態
 
-ErisPulse 不僅僅是框架。裝上就能開始，不需要從零造輪子。
+ErisPulse 不僅是框架。裝上就能開始，不需要從零造輪子。
 
 <table>
 <tr>
@@ -510,9 +510,9 @@ ErisPulse 不僅僅是框架。裝上就能開始，不需要從零造輪子。
 
 **框架**
 
-核心執行時
+核心運行時
 
-統一事件 & 訊息模型
+統一事件 & 消息模型
 
 </td>
 <td align="center" width="25%">
@@ -523,7 +523,7 @@ ErisPulse 不僅僅是框架。裝上就能開始，不需要從零造輪子。
 
 插件 · 日誌 · 配置
 
-[線上示範 →](https://dashdemo.erisdev.com/)
+[在線示範 →](https://dashdemo.erisdev.com/)
 
 </td>
 <td align="center" width="25%">
@@ -606,7 +606,7 @@ ErisPulse 不僅僅是框架。裝上就能開始，不需要從零造輪子。
 | <img src=".github/assets/adapter_logo/email.svg" height="20" alt="Email" /> [郵件](https://github.com/ErisPulse/ErisPulse-EmailAdapter) | 郵件協定收發適配器 |
 | <img src=".github/assets/adapter_logo/yunhu.png" height="20" alt="Yunhu" /> [雲湖](https://github.com/ErisPulse/ErisPulse-YunhuAdapter) | 企業級即時通訊平台（機器人接入） |
 | <img src=".github/assets/adapter_logo/yunhu.png" height="20" alt="Yunhu" /> [雲湖使用者](https://github.com/wsu2059q/ErisPulse-YunhuUserAdapter) | 基於雲湖使用者協定的接入適配器 |
-| [Oopz](https://github.com/ErisPulse/ErisPulse-OopzAdapter) | Oopz 語音社群（社群協定，使用者帳號接入，建議使用小號） |
+| [Oopz](https://github.com/ErisPulse/ErisPulse-OopzAdapter) | Oopz 語音社區（社區協定，使用者帳號接入，建議使用小號） |
 | [花楓咖啡館](https://github.com/ErisPulse/ErisPulse-Ideaura/) | Allons! \(・ω・) / |
 | <img src=".github/assets/adapter_logo/discord.svg" height="20" alt="Discord" /> [Discord](https://github.com/ErisPulse/ErisPulse-DiscordAdapter) | 全球性社群通訊平台，支援伺服器、頻道、私信 |
 | [Minecraft](https://github.com/ErisPulse/ErisPulse-MinecraftAdapter) | Minecraft Java 版伺服器（RCON），命令執行與日誌監聽 |
@@ -641,7 +641,7 @@ ErisPulse 是 MIT 協議的開源專案——所有程式碼與文件永遠免�
 
 ## Star History
 
-如果 ErisPulse 幫到了你，歡迎點個 Star ⭐——這是讓更多開發者看到專案的最直接方式。
+如果 ErisPulse 幫到了你，歡迎點個 Star ⭐——這是讓更多開發者看到項目的最直接方式。
 
 [![Star History Chart](https://api.star-history.com/svg?repos=ErisPulse/ErisPulse&type=Date)](https://star-history.com/#ErisPulse/ErisPulse&Date)
 
@@ -652,9 +652,9 @@ ErisPulse 是 MIT 協議的開源專案——所有程式碼與文件永遠免�
 ErisPulse 專案的健全性還需要您的一份力！我們歡迎各種形式的貢獻：
 
 1. **報告問題** — 在 [GitHub Issues](https://github.com/ErisPulse/ErisPulse/issues) 提交 bug 報告
-2. **功能請求** — 透過 [社群討論](https://github.com/ErisPulse/ErisPulse/discussions) 提出新想法
+2. **功能請求** — 通過 [社群討論](https://github.com/ErisPulse/ErisPulse/discussions) 提出新想法
 3. **程式碼貢獻** — 提交 PR 前請閱讀 [程式碼風格](docs/zh-TW/styleguide/) 及 [貢獻指南](CONTRIBUTING.md)
-4. **文件改進** — 幫助完善文件和範例程式碼
+4. **文件改進** — 幫助完善文件和示例程式碼
 
 **第一次貢獻？** 從這裡開始 👉 [首次貢獻實戰](docs/zh-TW/contributing/first-contribution.md)
 

@@ -414,20 +414,29 @@ async def create_user(request):
 
 ## ルーティングミドルウェア
 
-ミドルウェアは glob モードでパスをマッチングできます：
+ミドルウェアは、パスに対して glob パターンマッチをサポートし、引数によって自動的に前置ミドルウェアと後置ミドルウェアを区別します。引数に `response` という名前の項目が含まれており、引数数が 2 以上である場合、後置ミドルウェアとみなされます。それ以外は前置ミドルウェアとみなされます。
 
 ```python
-@router.middleware("/my_module/*")
-async def auth_middleware(request, call_next):
-    token = request.headers.get("Authorization")
-    if not token:
-        return {"error": "Unauthorized"}
-    return await call_next(request)
+from ErisPulse import JsonResponse
 
+# 前置ミドルウェア: (request) -> request | Response
+# Response（独自のレスポンスクラスまたはネイティブレスポンス）を返すと、短絡処理が行われ、
+# 以降のミドルウェアとハンドラは実行されません。
+@router.middleware("/my_module/*")
+async def auth_middleware(request):
+    if not request.headers.get("Authorization"):
+        return JsonResponse({"error": "Unauthorized"}, status_code=401)
+    return request
+
+# 後置ミドルウェア: (request, response) -> response
+# Response（独自のレスポンスクラスまたはネイティブレスポンス）を返すと、レスポンスが置き換えられます。
+# None を返すと、元のレスポンスが保持されます。
 @router.middleware("/my_module/admin/*")
-async def admin_middleware(request, call_next):
-    return await call_next(request)
+async def admin_middleware(request, response):
+    return response
 ```
+
+実行順序: グローバル前置 → ルート前置 → ハンドラ → ルート後置（逆順）→ グローバル後置（逆順）。
 
 ## リクエスト関連ID（X-Request-ID）
 

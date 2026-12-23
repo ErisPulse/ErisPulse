@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "5f5c9860c1d17a821d463a11d566c671",
-  "file_hash": "5f5c9860c1d17a821d463a11d566c671",
-  "translated_at": "2026-10-22T10:26:05.400871",
+  "hash": "4fb42d73c1926915bdbf637898d911d6",
+  "file_hash": "4fb42d73c1926915bdbf637898d911d6",
+  "translated_at": "2026-12-23T02:35:40.174476",
   "target_lang": "en",
   "chunks": [
     {
@@ -10,8 +10,8 @@
       "translation": "# Hands-On Guide to Your First Contribution\n\n> [!TIP]\n> **When to read this**: When you're about to submit your first Pull Request—every step from fork to merge comes with commands you can copy and paste directly. If you already have PR experience and just want to check the repository guidelines, head straight to [CONTRIBUTING.md](../../../CONTRIBUTING.md).\n\n> It's perfectly normal to feel a little unsure when submitting your first PR. This tutorial breaks the whole process down into a few small steps—just follow along. If you run into any problems along the way, feel free to ask in Issues or Discussions—no one will call you out for asking something \"too basic\"; what people really care about is that you're moving forward.\n\nThis guide uses \"adding an i18n translation key\" as its example, since it involves the smallest change and is the easiest to get working end to end. That said, the same workflow applies to other types of contributions as well."
     },
     {
-      "hash": "56c84b7550c88246177ca08639b1c2f0",
-      "translation": "## Prerequisites\n\nBefore you begin, you need to prepare:\n\n- A GitHub account\n- [uv](https://docs.astral.sh/uv/) installed locally (ErisPulse's package manager)\n- Python 3.10+"
+      "hash": "96a5d10e3504cea3a75190d33687cd67",
+      "translation": "## Prerequisites\n\nBefore you begin, you need to prepare the following:\n\n- A GitHub account\n- [uv](https://docs.astral.sh/uv/) installed locally (ErisPulse's package manager)\n- Python 3.11+"
     },
     {
       "hash": "df02ff2d3a71d8790f66bdc48a426355",

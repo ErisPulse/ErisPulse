@@ -461,13 +461,18 @@ description 若为 i18n 字典，默认使用其 default 文本；``resolve_i18n
 ---
 
 
-### `_notify_instance_config_update(instance: Any, old_dict: dict | None, new_dict: dict | None, *, i18n_key: str, log_params: dict) -> None`
+### `_notify_instance_config_update(instance: Any, old_dict: dict | None, new_dict: dict | None, *, i18n_key: str, log_params: dict, owner: str | None = None) -> None`
 
 调用实例的 ``on_config_update`` 回调，传入类型安全的配置对象
 
 若实例声明了 ``ConfigClass``，则将字典通过 :func:`dict_to_dataclass`
 转换为 dataclass 实例；否则原样传入字典。回调中抛出的异常会被捕获
 并按指定的 i18n 键记录日志，不会向上传播。
+
+回调可为同步或异步（``async def``）：异步回调调度到事件循环后台执行
+（执行期间 owner 上下文为 ``owner``），调用方不等待其完成。回调执行期间
+的 owner 上下文取 ``owner``（缺省取 ``log_params`` 中的 ``name`` / ``platform``），
+使回调内派生的任务与资源归属对应模块 / 适配器。
 
 供 ``ModuleManager`` 与 ``AdapterManager`` 的配置热更新路由共用，
 避免在两处重复实现字典→dataclass 转换 + 异常兜底逻辑。
@@ -479,6 +484,7 @@ description 若为 i18n 字典，默认使用其 default 文本；``resolve_i18n
 - **new_dict**: 变更后的配置字典（可能为 None）
 - **i18n_key**: 回调异常日志的 i18n 键（如 ``core.module.config_update_failed``）
 - **log_params**: 异常日志的额外格式化参数（如 ``{"name": "MyModule"}``）
+- **owner**: 回调执行期间的归属 owner（模块名 / 适配器平台名）
 
 ---
 

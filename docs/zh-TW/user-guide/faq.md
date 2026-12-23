@@ -23,16 +23,16 @@
 
 ### `database is locked` 反覆出現？
 
-SQLite 的鎖互斥只發生在**寫與寫**之間（WAL 下讀寫不互斥）。高頻觸發時依序排查：
+SQLite 的鎖互斥只發生在**寫與寫**之間（WAL 模式下讀寫不互斥）。當頻繁觸發時，請依序排查：
 
-1. **長事務**：框架對持鎖超過 1s 的事務輸出告警並附開啟位置（`事務持鎖 x.xx s ...`）——按告警將慢操作移出事務區塊
-2. **同步 API 阻塞**：`儲存同步 API 在非同步上下文呼叫` 告警指出的呼叫點遷移為 a 前綴非同步方法（`set` → `aset`）——handler 逾時同根因同處置，見本條第 1、2 步
-3. **寫鎖排隊耐心**：調大 `ErisPulse.storage.sqlite.busy_timeout`（重啟後生效）
-4. 仍無法解決 → 完整排查矩陣見 [儲存後端](../advanced/storage-backends.md)
+1. **長事務**：框架對於持有鎖超過 `ErisPulse.framework.txn_slow_warn`（預設 3 秒）的事務會輸出警告並附上啟動位置（`事務持鎖 x.xx s ...`）——請依照警告將慢操作移出事務區塊。
+2. **同步 API 阻塞**：`儲存同步 API 在異步上下文調用` 警告指出的呼叫點應遷移為 a 前綴的非同步方法（`set` → `aset`）——handler 超時的根源相同，處理方式也相同，請參照本條第 1、2 步。
+3. **寫鎖排隊耐心**：調大 `ErisPulse.storage.sqlite.busy_timeout`（需重啟生效）。
+4. 若仍無法解決 → 完整排查矩陣請見 [儲存後端](../advanced/storage-backends.md)
 
 ### 升級後寫入報 `StorageOperationError`？
 
-2.12.0 起寫入失敗**拋出例外而非靜默 `False`**——按 [升級遷移指南](migration.md) 改為 try/except。
+自 2.12.0 版本起，寫入失敗**拋出異常而非靜默回傳 `False`**——請依照 [升級遷移指南](migration.md) 改為 try/except。
 
 ## 執行環境
 

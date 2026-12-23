@@ -345,6 +345,35 @@ OB12 文件模型的框架默认入口：``store`` 接收 url / path / data 三�
 ---
 
 
+##### `start_cleanup_scheduler(interval: float | None = None) -> bool`
+
+启动周期清理后台任务（需在运行中的事件循环内调用）
+
+间隔取自 ``ErisPulse.file.cleanup_interval``（秒，0 禁用）或显式
+``interval`` 参数；每轮重新读取配置，支持运行期调整间隔或在置 0 后
+于下一轮退出。已存在运行中的清理任务时不重复创建。
+
+- **interval**: 显式清理间隔（秒）；None 时读取配置
+
+**返回值**: 是否成功启动新任务
+
+---
+
+
+##### `async stop_cleanup_scheduler() -> None`
+
+停止周期清理后台任务（幂等）
+
+---
+
+
+##### `async _cleanup_loop() -> None`
+
+**内部方法** 周期清理循环（异常留痕后继续下一轮）
+
+---
+
+
 ##### `frag_prepare(name: str, total_size: int) -> str`
 
 创建分片上传会话并返回会话 id
@@ -407,6 +436,9 @@ OB12 文件模型的框架默认入口：``store`` 接收 url / path / data 三�
 
 分片下载传输：按偏移取一片（最后一片可小于 size）
 
+本地路径后端按偏移 seek/read 读取所需区间；不支持 ``path`` 方式的
+后端回退到全量 ``data``。
+
 - **file_id**: 框架 file_id
 - **offset**: 字节偏移
 - **size**: 本次请求字节数
@@ -441,16 +473,37 @@ OB12 文件模型的框架默认入口：``store`` 接收 url / path / data 三�
 ---
 
 
-##### `async _acquire(*, type: str, url: str | None, path: str | None, data: bytes | None, headers: dict[str, str] | None) -> bytes`
+##### `_max_file_bytes() -> int`
+
+**内部方法** 读取单文件大小上限（字节；0 = 不限）
+
+---
+
+
+##### `_parse_content_length(headers: Any) -> int | None`（staticmethod）
+
+**内部方法** 从响应头取 Content-Length（兼容大小写键）
+
+---
+
+
+##### `_read_path_limited(source: Path, max_bytes: int) -> bytes`（staticmethod）
+
+**内部方法** 分块读取本地文件并在超限时提前拒绝
+
+---
+
+
+##### `async _acquire(*, type: str, url: str | None, path: str | None, data: bytes | None, headers: dict[str, str] | None, max_bytes: int = 0) -> bytes`
 
 **内部方法** 按来源方式取得文件字节（url 下载 / path 读取 / data 直传）
 
 ---
 
 
-##### `async _download(url: str, headers: dict[str, str] | None) -> bytes`
+##### `async _download(url: str, headers: dict[str, str] | None, max_bytes: int = 0) -> bytes`
 
-**内部方法** 经框架 HTTP 客户端下载 URL 内容（非 2xx / 客户端异常转 FileError）
+**内部方法** 经框架 HTTP 客户端流式下载 URL 内容（边读边校验大小上限）
 
 ---
 

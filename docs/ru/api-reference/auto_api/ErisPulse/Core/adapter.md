@@ -345,6 +345,38 @@ await sdk.adapter.restart("OneBot11")
 ---
 
 
+##### `async _start_platform(platform: str) -> bool`
+
+**内部方法**
+启动单个已注册平台（restart / enable 共用）
+
+以平台名为 owner 上下文调用 ``start()``，刷新账户缓存使 Dashboard 的
+配置变更即时生效；启动失败回滚为停止态（清理本次注册的资源）。
+桥接处理器随启动自检重挂（总线被清空后的自愈）。
+
+- **platform**: 平台名称
+
+**返回值**: 是否启动成功
+
+---
+
+
+##### `_schedule_runtime_change(coro: Any, *, platform: str, action: str) -> None`
+
+**内部方法**
+把 enable / disable 的运行时启停调度到事件循环（同步入口内联调用）
+
+同步的 ``enable()`` / ``disable()`` 写入配置后，运行态变更（启动 /
+停止实例）经 ``spawn_background`` 异步执行；无事件循环时跳过（配置
+已写入，下次启动按配置生效）。
+
+- **coro**: 运行时变更协程
+- **platform**: 平台名称
+- **action**: 动作名（start / stop，日志用）
+
+---
+
+
 ##### `async reload(name: str, *, full: bool = True) -> bool`
 
 热重载指定平台适配器（代码级：卸载 → 清缓存重导 → 重新注册并拉起）
@@ -464,6 +496,9 @@ unload 的实现体（调用方已持有热重载互斥锁，或已限时降级�
 
 启用平台适配器
 
+写入启用状态并立即启动已注册的运行实例（异步执行；无事件循环时仅写
+配置，下次启动按配置生效）。
+
 - **name**: 平台名称
 - **platform** (`已弃用`): 兼容旧关键字参数，等同 name
 
@@ -475,6 +510,9 @@ unload 的实现体（调用方已持有热重载互斥锁，或已限时降级�
 ##### `disable(name: str | None = None, *, platform: str | None = None) -> bool`
 
 禁用平台适配器
+
+写入启用状态并停止运行中的实例（停止 = shutdown 即清理：路由 / 事件 /
+命令 / 任务随之回收）。停止为异步执行，无事件循环时仅写配置。
 
 - **name**: 平台名称
 - **platform** (`已弃用`): 兼容旧关键字参数，等同 name
@@ -675,17 +713,20 @@ await sdk.adapter.emit({
 ---
 
 
-##### `_is_duplicate_event(event_id: str, platform: str) -> bool`
+##### `_is_duplicate_event(event_id: str, platform: str, event: Any = None) -> bool`
 
 **内部方法**
-事件幂等去重判定（LRU 记录已分发的 (platform, event_id)）
+事件幂等去重判定（LRU 记录已分发的 (platform, self_id, event_id) 及其登记时间）
 
 平台 websocket 重连后重推同一事件（相同 ``event["id"]``）时只分发一次；
-键带平台维度——适配器可透传平台原生数值 id，不同平台间碰撞时不互吞。
-容量上限 ``DEFAULT_EVENT_DEDUPE_CAPACITY``，超出后淘汰最早记录。
+键带平台与 Bot 维度——适配器可透传平台原生数值 id，不同平台 / 同平台
+多账户间 id 碰撞时不互吞。容量上限 ``DEFAULT_EVENT_DEDUPE_CAPACITY``，
+超出后淘汰最早记录；记录自登记起超过 ``DEFAULT_EVENT_DEDUPE_TTL_SECS``
+视为过期，同 id 事件重新分发。
 
 - **event_id**: 事件 id
 - **platform**: 平台名
+- **event**: 事件数据（取 ``self.user_id`` / ``self.account_id`` 作 Bot 维度）
 
 **返回值**: 是否为重复事件（True 时调用方应丢弃）
 
@@ -764,6 +805,21 @@ mention 目标命中本账户身份（user_id / account_id）的副本
 ##### `async _emit_dispatch(data: Any, platform: str, event_type: str, detail_type: str, platform_raw: Any, raw_event_type: Any, trace_id: str) -> None`
 
 **内部方法** emit 的事件分发主体（trace-id 上下文内执行）
+
+---
+
+
+##### `_is_ignored_self_message(data: Any) -> bool`
+
+**内部方法**
+判断消息事件是否为需忽略的机器人自身消息
+
+入站 Bot 口径与模块级处理器一致：``self.user_id`` 优先、``account_id``
+仅在 ``user_id`` 缺失时代位；开关取 ``ErisPulse.event.message.ignore_self``。
+
+- **data**: 事件数据
+
+**返回值**: 是否为自身消息且开关开启
 
 ---
 

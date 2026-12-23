@@ -447,12 +447,25 @@ sdk 属性 → 重载快照对象 → 重放 ``on_load``。每步独立容错（
 ---
 
 
-##### `_purge_plugin_modules(plugin_name: str) -> None`
+##### `_plugin_helper_modules(plugin_name: str) -> 'list[str]'`
+
+**内部方法**
+取插件所在目录的辅助模块名（插件路径记录注销后为空）
+
+- **plugin_name**: 插件名
+
+**返回值** (`sys.modules`): 中与插件同目录的辅助模块名列表
+
+---
+
+
+##### `_purge_plugin_modules(plugin_name: str, helper_names: 'list[str] | None' = None) -> None`
 
 **内部方法**
 从 sys.modules 移除插件相关模块，强制下次导入重新执行
 
 - **plugin_name**: 插件名
+- **helper_names**: 随插件一并移除的同目录辅助模块名
 
 ---
 

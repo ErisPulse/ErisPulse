@@ -435,26 +435,23 @@ class Main(BaseModule):
 > [!NOTE]
 > This feature requires ErisPulse **2.8.0+**.
 
-If asyncio background tasks created by a module are not cancelled in `on_unload`, they hold a reference to `self`, preventing the module instance from being reclaimed (old instances linger after hot reload). The framework provides the following fallback mechanisms:
+If asyncio background tasks created by a module are not cancelled in `on_unload`, they will hold a reference to `self`, preventing the module instance from being garbage collected (old instances remain after hot reload). The framework provides the following fallback mechanisms:
 
-- **`self.spawn(coro)`** (recommended within modules): tasks are automatically attributed to the module name; when the module is unloaded, the framework cancels unfinished tasks as a fallback **after** `on_unload` and logs a warning
-- **`spawn_background(coro)`** (`ErisPulse.runtime`): automatically captures the current `owner_scope` context; `cancel_owner_tasks(owner)` cancels by ownership, and `cancel_all_background_tasks()` serves as a fallback for `sdk.uninit()`
-- **Adapters**: on shutdown, background tasks registered under the platform are likewise cancelled as a fallback
+- **`self.spawn(coro)`** (recommended within modules): Tasks are automatically assigned to the module name, and when the module is unloaded, the framework cancels unfinished tasks and logs a warning in `on_unload` **after** the module's unload function completes.
+- **`spawn_background(coro)`** (`ErisPulse.runtime`): Automatically captures the current `owner_scope` context; `cancel_owner_tasks(owner)` cancels tasks by owner, and `cancel_all_background_tasks()` serves as a fallback for `sdk.uninit()`.
+- **`await_with_timeout(awaitable, timeout)`** (`ErisPulse.runtime`): A timeout-aware await that returns immediately when the timeout is reached — after the timeout, it cancels the internal task and immediately raises `TimeoutError`, unlike `asyncio.wait_for` which waits for the cancelled coroutine to exit. The framework's timeout handling during shutdown/unload chains uses this method uniformly.
+- **Adapters**: When shutting down, the framework also cancels background tasks under the platform name as a fallback.
 
-**Tasks before main-loop registration** (2.12+): `spawn_background()` and `run_main_loop()`
-no longer create a temporary event loop when no main loop is available; instead, they enter a
-pending queue (capped at `PENDING_TASK_QUEUE_MAX`, default 1024); the queue is flushed all at once
-when `sdk.run()` registers the main loop.
-When the queue is full, new tasks are dropped with a warning; cancelling by owner also removes that owner's pending tasks;
-lingering tasks at exit are warned about and dropped. `run_main_loop()` returns `None` on the enqueue path.
+**Tasks registered before the main loop starts** (2.12+): `spawn_background()` and `run_main_loop()`
+When no main loop is available, instead of creating a temporary event loop, tasks are queued (up to `PENDING_TASK_QUEUE_MAX`, default 1024). When `sdk.run()` registers the main loop, the tasks are executed. If the queue is full, new tasks are discarded with a warning. Cancelling by owner also removes the owner's pending tasks. If there are still pending tasks on exit, a warning is logged and the tasks are discarded. `run_main_loop()` returns `None` when enqueued.
 
 ```python
 async def on_load(self, event):
-    # Recommended: use self.spawn() for background tasks; the framework automatically cancels them as a fallback on unload
+    # Recommended: Use self.spawn() for background tasks, which are automatically cancelled by the framework during unload
     self.spawn(self._poll())
 
 async def on_unload(self, event):
-    # For fine-grained control, it is still recommended to cancel yourself and await finalization
+    # For scenarios requiring fine-grained control, manually cancel and await completion
     if self._poll_task:
         self._poll_task.cancel()
         await asyncio.gather(self._poll_task, return_exceptions=True)
@@ -466,7 +463,7 @@ async def _poll(self):
 ```
 
 > [!IMPORTANT]
-> The framework's fallback is a **forced cancel** (`cancel_owner_tasks`), which happens after `on_unload` returns. Therefore, tasks that need graceful finalization (flushing buffers, persisting state, closing connections) **must** perform their own `cancel()` + `await` inside `on_unload` — don't expect the fallback to preserve your finalization logic. The framework only guarantees "no tasks holding `self` linger"; it does not guarantee "gracefulness". For tasks whose results you need to `await`, `await` them directly; don't hand them off to background tasks.
+> The framework's fallback mechanism is a **forced cancellation** (`cancel_owner_tasks`), which occurs after `on_unload` returns. Therefore, tasks requiring graceful shutdown (flushing buffers, persisting state, closing connections) **must** manually `cancel()` and `await` completion within `on_unload` — do not rely on the fallback to preserve shutdown logic. The framework only guarantees that no tasks holding a reference to `self` remain, not that shutdown is graceful. For tasks requiring awaited results, directly `await` them instead of leaving them to background tasks.
 
 ## Notes
 

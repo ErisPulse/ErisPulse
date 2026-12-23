@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "bf0af20d507b11f58b8d9a607debe699",
-  "file_hash": "bf0af20d507b11f58b8d9a607debe699",
-  "translated_at": "2026-12-17T09:03:28.719719",
+  "hash": "b576caf8ce8a2a692728013229212649",
+  "file_hash": "b576caf8ce8a2a692728013229212649",
+  "translated_at": "2026-12-23T02:33:00.130027",
   "target_lang": "ja",
   "chunks": [
     {
@@ -34,8 +34,8 @@
       "translation": "## ルーティンググループ\n\n```python\n# プレフィックス付きのルーティンググループを作成\ngroup = router.group(\"my_module\", prefix=\"/v1\")\n\n@group.get(\"/users\")\nasync def list_users(request):\n    return {\"users\": []}\n\n@group.post(\"/users\")\nasync def create_user(request):\n    return {\"created\": True}\n\n# 実際のパス: /my_module/v1/users\n```"
     },
     {
-      "hash": "88da2f33fd5e5f851b73097389157798",
-      "translation": "## ルーティングミドルウェア\n\nミドルウェアは glob モードでパスをマッチングできます：\n\n```python\n@router.middleware(\"/my_module/*\")\nasync def auth_middleware(request, call_next):\n    token = request.headers.get(\"Authorization\")\n    if not token:\n        return {\"error\": \"Unauthorized\"}\n    return await call_next(request)\n\n@router.middleware(\"/my_module/admin/*\")\nasync def admin_middleware(request, call_next):\n    return await call_next(request)\n```"
+      "hash": "f2ed8281c2c6eb09dcdacb02c5a28f8e",
+      "translation": "## ルーティングミドルウェア\n\nミドルウェアは、パスに対して glob パターンマッチをサポートし、引数によって自動的に前置ミドルウェアと後置ミドルウェアを区別します。引数に `response` という名前の項目が含まれており、引数数が 2 以上である場合、後置ミドルウェアとみなされます。それ以外は前置ミドルウェアとみなされます。\n\n```python\nfrom ErisPulse import JsonResponse\n\n# 前置ミドルウェア: (request) -> request | Response\n# Response（独自のレスポンスクラスまたはネイティブレスポンス）を返すと、短絡処理が行われ、\n# 以降のミドルウェアとハンドラは実行されません。\n@router.middleware(\"/my_module/*\")\nasync def auth_middleware(request):\n    if not request.headers.get(\"Authorization\"):\n        return JsonResponse({\"error\": \"Unauthorized\"}, status_code=401)\n    return request\n\n# 後置ミドルウェア: (request, response) -> response\n# Response（独自のレスポンスクラスまたはネイティブレスポンス）を返すと、レスポンスが置き換えられます。\n# None を返すと、元のレスポンスが保持されます。\n@router.middleware(\"/my_module/admin/*\")\nasync def admin_middleware(request, response):\n    return response\n```\n\n実行順序: グローバル前置 → ルート前置 → ハンドラ → ルート後置（逆順）→ グローバル後置（逆順）。"
     },
     {
       "hash": "66cabb7fc9b3e9646c7218e26dcbb27e",

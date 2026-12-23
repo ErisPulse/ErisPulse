@@ -4,13 +4,13 @@
 
 # ErisPulse
 
-**Написан один раз, развернут на QQ / Telegram / Kook / Yunhu / WeChat Official Account / OneBot12 / ... на нескольких платформах.**
+**Написано один раз, развернуто на QQ / Telegram / Kook / Yunhu / WeChat Public Account / OneBot12 / ... нескольких платформах.**
 
-Робот-фреймворк с асинхронной модульной архитектурой, основанной на интерфейсе стандарта OneBot12. Бизнес-логика кода пишется один раз, адаптеры скрывают различия между платформами; система плагинов, горячая перезагрузка и полный инструментарий разработчика доступны сразу после установки.
+Асинхронный модульный фреймворк-робот на основе стандарта OneBot12, с архитектурой, основанной на событиях. Бизнес-код пишется один раз, адаптеры маскируют различия между платформами; система плагинов, горячая перезагрузка и полный набор инструментов для разработчиков доступны сразу после установки.
 
 <p>
   <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/pypi/v/ErisPulse?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="https://github.com/botuniverse/onebot-11"><img src="https://img.shields.io/badge/OneBot-11-black?style=for-the-badge" alt="OneBot 11"></a>
   <a href="https://12.onebot.dev/"><img src="https://img.shields.io/badge/OneBot-12-black?style=for-the-badge" alt="OneBot 12"></a>
   <a href="https://hub.docker.com/r/erispulse/erispulse"><img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
@@ -21,7 +21,7 @@
   <a href="https://socket.dev/pypi/package/erispulse"><img src="https://img.shields.io/badge/Socket-Secure-2ea043?style=for-the-badge&logo=socket&logoColor=white" alt="Socket"></a>
   <a href="https://www.erisdev.com"><img src="https://img.shields.io/badge/Документация-erisdev.com-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="Документация"></a>
   <a href="https://deepwiki.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/DeepWiki-ErisPulse-8A2BE2?style=for-the-badge&logo=readthedocs&logoColor=white" alt="DeepWiki"></a>
-  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/Рынок%20модулей-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="Рынок модулей"></a>
+  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/Модульный%20рынок-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="Модульный рынок"></a>
   <a href="https://github.com/ErisPulse/ErisPulse/discussions"><img src="https://img.shields.io/badge/GitHub-Обсуждения-181717?style=for-the-badge&logo=github" alt="Обсуждения"></a>
 </p>
 
@@ -31,7 +31,7 @@
 
 <div align="center">
 
-### Основные особенности
+### Основные возможности
 
 </div>
 
@@ -40,11 +40,11 @@
 <td width="33%" align="center" valign="top">
 <br/>
 
-<table align="center"><tr><td><img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="Архитектура на основе событий" /></td><td width="12"></td><td><img src=".github/assets/eris/event.gif" width="64" alt="" /></td></tr></table>
+<table align="center"><tr><td><img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="Архитектура, основанная на событиях" /></td><td width="12"></td><td><img src=".github/assets/eris/event.gif" width="64" alt="" /></td></tr></table>
 
-### Архитектура на основе событий
+### Архитектура, основанная на событиях
 
-Единая модель событий на базе OneBot12, один обработчик подходит для всех адаптеров
+Единая модель событий на основе OneBot12, один обработчик подходит для всех адаптеров
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -54,7 +54,7 @@
 
 ### Кроссплатформенная совместимость
 
-Более 15 платформ, включая QQ / Telegram / Kook / Yunhu, бизнес-код не требует изменений
+Более 15 платформ, включая QQ / Telegram / Kook / Yunhu, бизнес-код без изменений
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -64,7 +64,7 @@
 
 ### Модульная архитектура
 
-Плагины можно подключать и отключать без перезапуска, управление областью видимости на уровне платформы / бота / сессии
+Плагины можно подключать и отключать без перезагрузки, области видимости управляются по платформе / Bot / сессии
 
 </td>
 </tr>
@@ -76,7 +76,7 @@
 
 ### Горячая перезагрузка
 
-Сохранение кода — и он сразу применяется, горячая перезагрузка без задержек
+Сохранение кода — мгновенное применение, перезагрузка без остановки
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -86,7 +86,7 @@
 
 ### Помощь ИИ
 
-Описание требований на естественном языке, генерация готовых модулей
+Описание требований естественным языком, генерация готовых модулей
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -96,14 +96,13 @@
 
 ### Лёгкость и элегантность
 
-Цепочечный API: @ пользователя, ответ, повтор, массовая отправка — всё одной строкой
+Цепочка API: @ пользователь, ответ, повтор, массовая отправка — всё в одной строке
 
 </td>
 </tr>
 </table>
 
 ---
-
 
 ## Как это работает
 

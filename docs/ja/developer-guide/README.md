@@ -49,12 +49,12 @@
 
 ## 開発の準備
 
-開発を始める前に、以下を確認してください：
+開発を開始する前に、以下のことを確認してください：
 
-1. [基本概念](../getting-started/basic-concepts.md)を読んでいること
-2. [イベント処理](../getting-started/event-handling.md)に精通していること
-3. 開発環境（Python >= 3.10）がインストールされていること
-4. ErisPulse SDK がインストールされていること
+1. [基本概念](../getting-started/basic-concepts.md) を読みましたか
+2. [イベント処理](../getting-started/event-handling.md) に精通していますか
+3. 開発環境をインストールしました（Python >= 3.11）
+4. ErisPulse SDK をインストールしました
 
 ## 開発タイプの選択
 

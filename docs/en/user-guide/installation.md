@@ -5,7 +5,7 @@
 
 ## System Requirements
 
-- Python 3.10 – 3.14 (the 3.14t free-threading / no-GIL build is supported experimentally; the framework continuously monitors it via experimental CI smoke tests, without a formal commitment)
+- Python 3.11 – 3.15 (3.15 free-threaded / no GIL builds are supported experimentally; the framework is continuously monitored via experimental CI smoke tests, with no formal guarantees)
 - pip or uv (recommended)
 - Sufficient disk space (at least 100MB)
 
@@ -122,49 +122,49 @@ If you see output similar to the following, the installation was successful:
 [INFO] ErisPulse initialization complete
 ```
 
-## FAQ
+## Frequently Asked Questions
 
-### Installation Failure
+### Installation Failed
 
-1. Check that your Python version is within the supported range (3.10 – 3.14 is supported; 3.14t free-threaded / no-GIL builds are experimentally supported without a formal commitment)
+1. Check if your Python version is within the supported range (Supports 3.11 – 3.15; 3.15t free-threaded / no GIL builds are experimental and not officially supported)
 2. Try using `uv pip install ErisPulse` instead of `pip install`
-3. If a permission error occurs, try `pip install --user ErisPulse` or use a virtual environment
-4. If you encounter SSL certificate errors in a corporate proxy environment, try `pip install --trusted-host pypi.org --trusted-host files.pythonhosted.org ErisPulse`
-5. Ensure your network connection is working and the pip index is accessible
+3. If permission errors occur, try `pip install --user ErisPulse` or use a virtual environment
+4. If SSL certificate errors occur in corporate proxy environments, try `pip install --trusted-host pypi.org --trusted-host files.pythonhosted.org ErisPulse`
+5. Ensure network connectivity is normal and the pip source is accessible
 
 ### Configuration Errors
 
-1. Check that the `config.toml` syntax is correct (TOML format is sensitive to indentation and quotation marks)
+1. Check if the `config.toml` syntax is correct (TOML format is sensitive to indentation and quotes)
 2. Confirm that all required configuration items have been filled in
-3. Check the terminal logs for detailed error messages
+3. Check terminal logs for detailed error information
 4. Use `epsdk init` to regenerate the configuration file
 
-### Module Installation Failure
+### Module Installation Failed
 
-1. Confirm that the module name is spelled correctly (case-sensitive)
-2. Check your network connection
+1. Confirm the module name is spelled correctly (case-sensitive)
+2. Check network connectivity
 3. Use `epsdk list-remote` to view the list of available modules
 4. Confirm that the module is compatible with your current SDK version
 
 ### Windows PowerShell Execution Policy
 
-If PowerShell shows "cannot be loaded... because running scripts is disabled on this system":
+If PowerShell prompts "Cannot load file... because running scripts is disabled on this system":
 
 ```powershell
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-### Debian/Ubuntu Virtual Environment Creation Failure
+### Debian/Ubuntu Virtual Environment Creation Failed
 
-If the installation script reports "virtual environment creation failed" and the error message contains `ensurepip is not available`, it is because Debian/Ubuntu does not install `python3-venv` by default (the system Python's `ensurepip` is disabled):
+If the installation script reports "virtual environment creation failed" and the error message includes `ensurepip is not available`, it is because Debian/Ubuntu does not install `python3-venv` by default (the system Python's `ensurepip` is disabled):
 
 ```bash
-sudo apt install python3.13-venv   # Install the corresponding package for your actual Python version
-# Or install the generic metapackage:
+sudo apt install python3.13-venv   # Install the corresponding package based on your actual Python version
+# Or install the generic meta package:
 sudo apt install python3-venv
 ```
 
-After installation, simply re-run the installation script. The newer installation script will proactively prompt and attempt to automatically install the corresponding system package when this issue is detected; you can also switch to uv instead (`uv venv` does not depend on `ensurepip`).
+After installation, re-run the installation script. The new installation script will actively detect this issue and prompt to automatically install the corresponding system package; alternatively, you can use uv (`uv venv` does not depend on `ensurepip`).
 
 ## Next Steps
 

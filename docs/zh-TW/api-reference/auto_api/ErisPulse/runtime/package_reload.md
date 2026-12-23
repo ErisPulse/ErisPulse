@@ -25,7 +25,7 @@ ErisPulse 已安装发行版热重载监控
 
 ### `_iter_entry_points(group: str) -> list[Any]`
 
-按组读取 entry-points（3.10 / 3.11+ 两种返回形态兼容）
+按组读取 entry-points（3.11 / 3.12+ 两种返回形态兼容）
 
 ---
 

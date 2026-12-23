@@ -53,7 +53,7 @@
 
 1. 閱讀了[基礎概念](../getting-started/basic-concepts.md)
 2. 熟悉了[事件處理](../getting-started/event-handling.md)
-3. 安裝了開發環境（Python >= 3.10）
+3. 安裝了開發環境（Python >= 3.11）
 4. 安裝了 ErisPulse SDK
 
 ## 開發類型選擇

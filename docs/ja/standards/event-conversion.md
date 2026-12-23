@@ -1,50 +1,50 @@
-# アダプタ標準変換規格
+# 适配器标准化変換規格
 
 > [!TIP]
-> **このドキュメントを読むべきタイミング**：アダプタ内でプラットフォームのネイティブイベントを OneBot12 標準イベントに変換する際、必須フィールド、メッセージセグメント構造、拡張フィールド命名規則（`{platform}_` プレフィックス）、会話タイプの推論を確認する必要がある場合。不要であれば飛ばしてください。
+> **このドキュメントを読むべきタイミング**：プラットフォームのネイティブイベントを OneBot12 標準イベントに変換する際に、必須フィールド、メッセージセグメント構造、拡張フィールドの命名規則（`{platform}_` プレフィックス）、会話タイプの推論を確認する際。必要ない場合は飛ばしてください。
 
 ## 1. 核心原則
-1. 標準と拡張の階層化：OneBot12 の基本フィールドは元の規格に従います。ErisPulse の共有拡張とプラットフォーム拡張は OneBot12 標準としてマークしないでください。
-2. 拡張の明確化：既存のプラットフォーム拡張は既に発表された名前を引き続き使用します。新規拡張は OneBot12 の `<prefix>.` という命名を推奨し、宣言の要件は[標準化ガイド](docs/ja/standardization-guide.md#3-標準化ワークフロ新能力如何进入标准)を参照してください。
-3. データの完全性：元のイベントデータは `{platform}_raw` に深くコピーされ、元のイベントの型は `{platform}_raw_type` に保存されます。この2つのフィールドは ErisPulse の約束事です。
-4. 時間の統一：イベント時間は秒単位の Unix タイムスタンプで、小数点精度を保持します。プラットフォームのミリ秒時間は変換器によって換算され、固定の10桁整数に切り捨てられません。
-5. プラットフォームの統一：ErisPulse の最上位の `platform` はアダプタが登録したプラットフォーム識別子と一致します。OB12 のロボットのプラットフォーム識別子は `self.platform` にあります。
+1. 標準と拡張の分離：OneBot12 基準フィールドは規格に従い、ErisPulse 共有拡張とプラットフォーム拡張は OneBot12 標準としない。
+2. 拡張の明確化：既存のプラットフォーム拡張は既に発表された名前を使用する。新規拡張は OneBot12 の `<prefix>.` 命名を推奨し、宣言要件は[標準化ガイド](standardization-guide.md#3-標準化作業プロセス新機能を標準に導入する方法)を参照。
+3. データの完全性：元のイベントデータは `{platform}_raw` に深くコピーし、元のイベントタイプは `{platform}_raw_type` に保存。これらは ErisPulse の約束事。
+4. 時間の統一：イベント時間は秒単位の Unix タイムスタンプで、小数精度を保持。プラットフォームのミリ秒時間は変換器で換算し、固定の10桁整数で切り捨てない。
+5. プラットフォームの統一：ErisPulse のトップレベル `platform` は、アダプタが登録したプラットフォーム識別子と一致する。OB12 のロボットプラットフォーム識別子は `self.platform` に存在。
 
 ## 2. 標準フィールドの要件
 
 ### 2.1 基本フィールド
-| フィールド | 型 | 説明 |
+| フィールド | タイプ | 説明 |
 |------|------|------|
-| id | string | すべてのイベントに必須の一意の識別子。メッセージIDとは異なります。 |
-| time | float64 | すべてのイベントに必須のUnixタイムスタンプ。単位は秒で、小数点以下も許容します。 |
-| type | string | すべてのイベントに必須。`meta`、`message`、`notice`、`request` のいずれかに限定します。 |
-| detail_type | string | すべてのイベントに必須の詳細な種別。メッセージイベントのみ会話の種別として解釈されます。 |
-| sub_type | string | すべてのイベントに必須のサブ種別。細分化がない場合は空文字列です。 |
-| self | object | OB12のメタイベント以外に必須のロボット自身の識別情報。メタイベントはその具体的な定義に従います。 |
-| self.platform | string | selfオブジェクト内のロボットプラットフォーム名。 |
-| self.user_id | string | selfオブジェクト内のロボットのユーザーID。 |
-| platform | string | ErisPulseルーティングで使用される最上位の拡張フィールド。OB12の基本フィールドではありません。 |
+| id | string | すべてのイベントに必須の一意の識別子、メッセージIDとは異なります |
+| time | float64 | すべてのイベントに必須の Unix タイムスタンプ、単位は秒、小数を許容 |
+| type | string | すべてのイベントに必須；`meta`、`message`、`notice`、`request` のいずれか |
+| detail_type | string | すべてのイベントに必須の詳細タイプ；メッセージイベントのみ会話タイプとして解釈 |
+| sub_type | string | すべてのイベントに必須のサブタイプ；細分化がない場合は空文字列 |
+| self | object | OB12 のメタイベント以外に必須のロボット自身の識別子；メタイベントはその定義に従う |
+| self.platform | string | self オブジェクト内のロボットプラットフォーム名 |
+| self.user_id | string | self オブジェクト内のロボットユーザーID |
+| platform | string | ErisPulse ルーティングに使用するトップレベル拡張フィールド、OB12 基本フィールドではない |
 
-`BaseConverter.build_base_event()` は共通の骨格と空の `sub_type` を生成します。サブクラスは `type`、`detail_type` および具体的なイベントフィールドを記入する必要があります。これは完全なイベントの検証器ではありません。2.13以降ではデフォルトで小数精度を保持し、元のイベントは深コピーで保存されます。
+`BaseConverter.build_base_event()` は共通の骨格と空の `sub_type` を生成し、サブクラスは `type`、`detail_type` および具体的なイベントフィールドを埋める必要があります。これは完全なイベントの検証器ではありません。2.13 からデフォルトで時間は小数精度を保持し、元のイベントは深くコピーされます。
 
-> **アカウント拡張の境界**：`self.account_id` はErisPulseのアカウントルーティング拡張であり、OB12の非メタイベントの `self.user_id` フィールドを置き換えるものではありません。プラットフォームがユーザー識別子を提供していない場合は空文字列を保持し、§6.6に従ってアカウントルーティング情報を提供します。
+> **アカウント拡張の境界**：`self.account_id` は ErisPulse のアカウントルーティング拡張であり、OB12 のメタイベント以外の `self.user_id` フィールドを置き換えるものではありません。プラットフォームがユーザー識別子を提供していない場合は空文字列を保持し、§6.6 に従ってアカウントルーティング情報を提供します。
 
-**detail_typeの規格**：
-- OB12の標準メッセージ種別は `private`、`group`、`channel` です。
-- `user`、`guild`、`thread` はErisPulseが受け入れる拡張種別であり、OB12の標準メッセージ種別ではありません。
-- notice / requestはそれぞれのイベントの意味論的種別を使用し、会話種別を一律に記入してはいけません。詳しくは§9および[会話種別標準](session-types.md)を参照してください。
+**detail_type の規格**：
+- OB12 標準メッセージタイプは `private`、`group`、`channel`。
+- `user`、`guild`、`thread` は ErisPulse が受け入れる拡張タイプであり、OB12 標準メッセージタイプではありません。
+- notice / request はそれぞれのイベントの意味論的タイプを使用し、会話タイプを一律に埋めることはできません。詳細は §9 と[会話タイプ標準](session-types.md)を参照。
 
 ### 2.2 メッセージイベントフィールド
-| フィールド | 型 | 説明 |
+| フィールド | タイプ | 説明 |
 |------|------|------|
-| message_id | string | メッセージID（OneBot12の基準仕様の必須フィールド。アダプタはイベントの最上位に生成する必要があります） |
+| message_id | string | メッセージID（OneBot12 基準必須フィールド、アダプタはイベントのトップレベルで生成する必要があります） |
 | message | array | メッセージセグメントの配列 |
 | alt_message | string | メッセージセグメントの代替テキスト |
 | user_id | string | ユーザーID |
 | user_nickname | string | ユーザーのニックネーム（オプション） |
 
 ### 2.3 通知イベントフィールド
-| フィールド | 型 | 説明 |
+| フィールド | タイプ | 説明 |
 |------|------|------|
 | user_id | string | ユーザーID |
 | user_nickname | string | ユーザーのニックネーム（オプション） |
@@ -52,19 +52,19 @@
 
 ### 2.4 要求イベントフィールド
 
-以下はErisPulse Request DSLで使用される拡張契約です。OB12は`request`の基本型を定義していますが、一般的な友達/グループの要求動作については規定していません。
+以下は ErisPulse Request DSL が使用する拡張契約です。OB12 は `request` 基本タイプを定義していますが、一般的な友達/グループの要求動作を規定していません。
 
-| フィールド | 型 | 説明 |
+| フィールド | タイプ | 説明 |
 |------|------|------|
 | user_id | string | ユーザーID |
 | user_nickname | string | ユーザーのニックネーム（オプション） |
-| comment | string | 要求の備考（オプション） |
-| request_id | string | 要求識別子（**強く推奨**。同意/拒否操作に使用） |
+| comment | string | 要求の付言（オプション） |
+| request_id | string | 要求識別子（**強く推奨**、同意/拒否操作に使用） |
 
 **`request_id` フィールドの説明**：
-- `request_id` は要求イベントの唯一の操作識別子であり、`Request` DSLを介して同意/拒否操作を実行するために使用されます。
-- アダプタは要求イベントを変換する際に、プラットフォームの固有の要求識別子をこのフィールドにマッピングする必要があります。
-- プラットフォームに要求IDがない場合、アダプタは一意の識別子（例：タイムスタンプとユーザーIDのハッシュ）を生成する必要があります。
+- `request_id` は要求イベントの唯一の操作識別子であり、`Request` DSL を通じて同意/拒否操作に使用されます。
+- アダプタは要求イベントを変換する際に、プラットフォームのネイティブの要求識別子をこのフィールドにマッピングする必要があります。
+- プラットフォームに要求IDがない場合、アダプタは一意の識別子（例えば、タイムスタンプとユーザーIDのハッシュ）を生成する必要があります。
 - `request_id` が欠落している場合、`event.approve()` / `event.reject()` は `ValueError` をスローします。
 
 ## 3. イベント形式の例
@@ -87,19 +87,19 @@
     {
       "type": "text",
       "data": {
-        "text": "抽選 超大賞"
+        "text": "抽奖 超级大奖"
       }
     }
   ],
-  "alt_message": "抽選 超大賞",
+  "alt_message": "抽奖 超级大奖",
   "user_id": "user_456",
   "user_nickname": "YingXinche",
   "group_id": "group_789",
   "yunhu_raw": {},
   "yunhu_raw_type": "message.receive.normal",
   "yunhu_command": {
-    "name": "抽選",
-    "args": "超大賞"
+    "name": "抽奖",
+    "args": "超级大奖"
   }
 }
 ```
@@ -141,7 +141,7 @@
   },
   "user_id": "user_456",
   "user_nickname": "YingXinche",
-  "comment": "友達追加してください",
+  "comment": "请加好友",
   "request_id": "req_abc123",
   "onebot11_raw": {},
   "onebot11_raw_type": "request"
@@ -152,44 +152,43 @@
 
 ### 4.1 標準メッセージセグメント
 
-標準メッセージセグメントには**プラットフォームプレフィックス**は不要です。
+標準メッセージセグメントには**プラットフォームプレフィックスは必要ありません**。
 
 | タイプ | 説明 | data フィールド |
 |------|------|----------|
-| `text` | 純粋なテキスト | `text: str` |
+| `text` | 純テキスト | `text: str` |
 | `image` | 画像 | `file_id: str` |
-| `voice` | 音声（即時録音の音声、`audio` とは区別） | `file_id: str` |
-| `audio` | 音声ファイル（直接再生可能な音楽ファイル、`voice` とは区別） | `file_id: str` |
+| `voice` | 音声（`audio` とは異なる、即座に録音された音声） | `file_id: str` |
+| `audio` | 音楽ファイル（`voice` とは異なる、直接再生可能な音楽） | `file_id: str` |
 | `video` | 動画 | `file_id: str` |
 | `file` | ファイル | `file_id: str` |
-| `mention` | ユーザーをメンション | `user_id: str` |
-| `mention_all` | 全員をメンション | `data: {}`、data オブジェクトは省略しない |
-| `reply` | メッセージへの返信 | `message_id: str`, `user_id: str`（返信元の送信者、送信時に user_id は省略可能） |
+| `mention` | @ユーザー | `user_id: str` |
+| `mention_all` | @全員 | `data: {}`、data オブジェクトは省略しない |
+| `reply` | 回答 | `message_id: str`, `user_id: str`（送信時に user_id を省略可能） |
 | `location` | 位置情報 | `latitude: float`, `longitude: float`, `title: str`, `content: str` |
 
-`face`（`id: str`）と `keyboard`（`rows: list[list[button]]`、§4.1.1 参照）は ErisPulse 共有拡張セグメントであり、OneBot12 の基本仕様には含まれません。セグメント名は維持されます。
+`face`（`id: str`）と `keyboard`（`rows: list[list[button]]`、§4.1.1 参照）は ErisPulse 共有拡張セグメントであり、OneBot12 基準メッセージセグメントではありません。既存のセグメント名は変更しません。
 
-> **便利インターフェースはプロトコルフィールドに等しくない**：`file`（URL / ローカルパス / bytes）、`url`、`filename`、`mention.data.user_name` は ErisPulse やプラットフォームの拡張です。`BaseConverter.image(file)` は現在 `data.file` の直送形態を生成し、OneBot12 のファイルリソースを自動登録しません。OneBot12 のメディアセグメントを出力するには `file_id` を使用し、その解析性はアダプターのファイル操作によって保証されます。フレームワークには統一されたデフォルトのファイルリソースバックエンドがまだありません。詳しくは [API 動作標準 §3.5](api-action-spec.md#35-ファイルリソース操作) を参照してください。
+> **便利なインターフェースはプロトコルフィールドではない**：`file`（URL / 本地パス / bytes）、`url`、`filename`、`mention.data.user_name` は ErisPulse またはプラットフォーム拡張です。`BaseConverter.image(file)` は現在 `data.file` を直接転送する形で生成し、OneBot12 メディアリソースを自動登録しません。OneBot12 メディアセグメントを出力する場合は `file_id` を使用し、その解析性はアダプタのファイル操作によって保証されます。フレームワークには統一されたデフォルトファイルリソースバックエンド（`sdk.file`、`ep:` プレフィックス file_id）が既に内蔵されており、[API動作標準 §3.5](api-action-spec.md#35-ファイルリソース操作)を参照してください。
 
 **メディアセグメント `file` フィールド形式**（送信方向、`image` / `audio` / `video` / `file` に共通）：
 
-| 形態 | 例 | アダプターの要件 |
+| 形態 | 例 | アダプタの要件 |
 |------|------|-----------|
-| HTTP(S) URL | `https://example.com/a.png` | **必須**で受け入れること |
-| ローカルファイルパス | `/tmp/a.png`、`C:\tmp\a.png` | **必須**で受け入れること |
-| 二進データ | `bytes` | **必須**で受け入れること |
-| `file://` URI / Base64 / Data URI | `file:///tmp/a.png`、`data:image/png;base64,...` | **推奨**で受け入れること |
+| HTTP(S) URL | `https://example.com/a.png` | **必須** |
+| 本地ファイルパス | `/tmp/a.png`、`C:\tmp\a.png` | **必須** |
+| 二進データ | `bytes` | **必須** |
+| `file://` URI / Base64 / Data URI | `file:///tmp/a.png`、`data:image/png;base64,...` | **推奨** |
 
-> 完全なメディア送信プロトコル（形態判定の順序、ファイル名の推定、機能の降格段階）は、
-> [送信メソッド規格 §2.1](send-method-spec.md#21-メディアメッセージ送信プロトコルimage--voice--video--file) を参照してください。
+> 完全なメディア送信プロトコル（形態判定順序、ファイル名推論、能力降格の段階）は
+> [送信方法規格 §2.1](send-method-spec.md#21-メディアメッセージ送信プロトコルimage--voice--video--file)を参照してください。
 
-**フィールドの方向性の意味**：
+**フィールドの方向意味**：
 
-- `file`：**送信方向**のコンテンツのソース（上記の形態）；**受信方向**はアダプターがプラットフォームで取得可能な形態を埋めます
-  （通常はダウンロード可能な URL または `get_file` 類のアクションで使用可能なリソース識別子）
-- `url`：受信方向のプラットフォームのリンク（アダプターがプラットフォームイベントを変換する際に可能な限り埋め込み、モジュールが直接取得できるようにする）；送信方向は省略可能
-- `filename`：`file` セグメントのファイル名（送信方向はオプション、省略時はアダプターが
-  [送信メソッド規格 §2.1.3](send-method-spec.md) の推定順序に従って生成する；受信方向は**プラットフォームの元のファイル名を埋める**）
+- `file`：**送信方向**のコンテンツソース（上記の形態）；**受信方向**はアダプタが取得可能な形態（通常はダウンロード可能な URL、または `get_file` 類のアクションが利用可能なリソース識別子）をアダプタが記入する
+- `url`：受信方向のプラットフォームのリンク（アダプタが可能な限り記入し、モジュールが直接利用できるようにする）；送信方向は記入不要
+- `filename`：`file` セグメントのファイル名（送信方向はオプション、欠落時はアダプタが
+  [送信方法規格 §2.1.3](send-method-spec.md) の推論順序に従って生成する；受信方向は**記入する**プラットフォームの元のファイル名）
 
 ```json
 {
@@ -200,11 +199,9 @@
 }
 ```
 
-### 4.1.1 keyboard ボタン/インラインキーボードセグメント（跨プラットフォーム共通）
+### 4.1.1 keyboard ボタン/インラインキーボードセグメント（クロスプラットフォーム共通）
 
-ボタン/インラインキーボードは、Telegram / 云湖 / QQBot / Kook / Discord などの複数のプラットフォームで対応しており、
-**ErisPulse 跨プラットフォーム共有拡張**に属し、既存の `keyboard` セグメント名を維持し、OneBot12 基準には含まれません。アダプターはこのセグメントを
-プラットフォーム固有の構造に変換する必要があります。プラットフォーム固有の拡張セグメント（例: `telegram_inline_keyboard`）は引き続き透過的に保持されます。
+複数のプラットフォーム（Telegram / 云湖 / QQBot / Kook / Discord 等）に同様の機能があり、**ErisPulse クロスプラットフォーム共有拡張**として、既存の `keyboard` セグメント名を使用し、OneBot12 基準には含まれません。アダプタはこのセグメントをプラットフォームのネイティブ構造に変換する必要があります。プラットフォームのネイティブ拡張セグメント（例: `telegram_inline_keyboard`）はそのまま透過的に保持します。
 
 ```json
 {
@@ -212,8 +209,8 @@
   "data": {
     "rows": [
       [
-        {"label": "選択肢A", "type": "callback", "data": "vote:A"},
-        {"label": "公式サイト",   "type": "link",     "data": "https://example.com"}
+        {"label": "选项A", "type": "callback", "data": "vote:A"},
+        {"label": "官网",   "type": "link",     "data": "https://example.com"}
       ]
     ]
   }
@@ -222,44 +219,44 @@
 
 **フィールドの説明**：
 
-| フィールド | 型 | 必須 | 説明 |
+| フィールド | タイプ | 必須 | 説明 |
 |------|------|------|------|
-| `rows` | 二次元配列 | はい | 各サブ配列が一行のボタンを表す |
-| `rows[][].label` | str | はい | ボタンに表示するテキスト |
-| `rows[][].type` | str | はい | `callback`（クリック時にデータを返す）/ `link`（URL に移動する） |
-| `rows[][].data` | str | はい | コールバックデータ（type=callback）または移動先アドレス（type=link） |
-| `rows[][].*` | Any | いいえ | プラットフォーム固有のオプションフィールド（例: `web_app`、`menus`）、アダプターは機能に応じてマッピングまたは無視する |
+| `rows` | 2次元配列 | 是 | 各サブ配列が1行のボタン |
+| `rows[][].label` | str | 是 | ボタンの表示テキスト |
+| `rows[][].type` | str | 是 | `callback`（クリックでデータを返す）/ `link`（URLにジャンプ） |
+| `rows[][].data` | str | 是 | コールバックデータ（type=callback）またはジャンプ先アドレス（type=link） |
+| `rows[][].*` | Any | 否 | プラットフォーム固有のオプションフィールド（例: `web_app`、`menus`）、アダプタが機能に応じてマッピングするか無視する |
 
-**アダプターの変換参考**（完全なマッピングとインタラクションコールバックイベントの標準は [跨プラットフォームインタラクションコンポーネント標準](standardization-guide.md) を参照）：
+**アダプタの変換参考**（完全なマッピングとインタラクティブイベントの標準は[クロスプラットフォームインタラクティブコンポーネント標準](standardization-guide.md)を参照）：
 
-| プラットフォーム | 標準セグメント → プラットフォーム固有 |
+| プラットフォーム | 標準セグメント → プラットフォームネイティブ |
 |------|------------------|
 | Telegram | `inline_keyboard`：`[{text, callback_data \| url}]` |
-| 云湖 | `buttons`：`[{label, action_type: 2=コールバック \| 1=移動, ...}]` |
-| QQBot | `keyboard.content.rows`：`[{label, type: 2=コールバック \| 0=移動, data}]`（markdown 形式のメッセージが必要） |
+| 云湖 | `buttons`：`[{label, action_type: 2=コールバック \| 1=ジャンプ, ...}]` |
+| QQBot | `keyboard.content.rows`：`[{label, type: 2=コールバック \| 0=ジャンプ, data}]`（markdown形式のメッセージが必要） |
 | Kook | カードの action-group モジュール |
 | Discord | components：`action_row` + `buttons`（custom_id/url） |
 
 ### 4.2 プラットフォーム拡張メッセージセグメント
 
-プラットフォーム固有のメッセージセグメントには、プラットフォームプレフィックスを追加する必要があります：
+プラットフォーム固有のメッセージセグメントにはプラットフォームプレフィックスを追加する必要があります：
 
 ```json
 // 云湖 - フォーム
-{"type": "yunhu_form", "data": {"form_id": "123456", "form_name": "登録フォーム"}}
+{"type": "yunhu_form", "data": {"form_id": "123456", "form_name": "报名表"}}
 
 // Telegram - ステッカー
 {"type": "telegram_sticker", "data": {"file_id": "CAACAgIAAxkBAA...", "emoji": "😂"}}
 ```
 
 **拡張メッセージセグメントの要件**：
-1. **data 内部のフィールドにプレフィックスを追加しない**：`{"type": "yunhu_form", "data": {"form_id": "..."}}` ではなく `{"type": "yunhu_form", "data": {"yunhu_form_id": "..."}}`
-2. **降格対応を提供する**：モジュールが拡張メッセージセグメントを認識できない可能性があるため、アダプターは `alt_message` にテキストの代替を提供する
-3. **ドキュメントの充実**：各拡張メッセージセグメントは、その `type`、`data` 構造、使用場面をアダプターのドキュメントに明記する必要がある
+1. **data 内部のフィールドはプレフィックスを追加しない**：`{"type": "yunhu_form", "data": {"form_id": "..."}}` ではなく `{"type": "yunhu_form", "data": {"yunhu_form_id": "..."}}`
+2. **降格のための代替案を提供する**：モジュールが拡張メッセージセグメントを認識できない場合、`alt_message` にテキスト代替を提供する
+3. **ドキュメントの完全性**：各拡張メッセージセグメントは、`type`、`data` の構造と使用場面をアダプタのドキュメントで説明する必要がある
 
 ## 5. 未知イベントの処理
 
-認識できず、マッピングできない元のイベントは、診断情報を記録して `None` を返すことができます。`type="unknown"` を追加してはいけません。拡張通知を報告する必要がある場合は、`type="notice"` を使用し、`detail_type` で拡張の意味を宣言し、必要なフィールドを保持します。
+識別できない、かつマッピングできない元のイベントは、診断を記録して `None` を返すことができます。`type="unknown"` を追加してはいけません。拡張通知を報告したい場合は、`type="notice"` を使用し、`detail_type` に拡張の意味を宣言し、必要なフィールドを保持する必要があります：
 
 ```json
 {
@@ -275,20 +272,22 @@
 }
 ```
 
-ここでの拡張通知の名前は例に過ぎず、アダプターが宣言および実装する必要があります。フレームワークが自動的に生成することはありません。
+この拡張通知の名前は例示であり、アダプタが宣言・実装する必要があります。フレームワークは自動生成しません。
 
-## 6. 拡張名規則
+---
 
-OneBot12 では、拡張名に `<prefix>.` という接頭辞を使用することを推奨しています。接頭辞の形式は `[_a-z]+` ですが、すべての拡張に接頭辞を付ける必要はありません。ErisPulse が既にリリースした `{platform}_` フィールドとメッセージセグメントは、既存の名前で消費され、機械的に名前を変更する必要はありません。新規の拡張はドット命名を推奨し、名前、バージョン、互換範囲はアダプタで公開される必要があります。
+## 6. 拡張命名規則
 
-名前のドットは完全なキー名を表し、たとえば `event.get("telegram.topic_id")` はネストされたプロパティアクセスを意味しません。標準のセグメントに追加のパラメータを追加することは、新しい拡張セグメントを定義することとは異なります。前者はパラメータに接頭辞を付けることを推奨し、後者の `data` フィールドは独自に名前を付けることができますが、トップレベルのパラメータ名 `type` を使用してはいけません。
+OneBot12 は拡張名に `<prefix>.` プレフィックスを使用することを推奨します。プレフィックスの形式は `[_a-z]+` ですが、すべての拡張にプレフィックスを付ける必要はありません。ErisPulse が既に発表した `{platform}_` フィールドとメッセージセグメントは、既存の名前で消費し、機械的に名前を変更しないでください。新規拡張はドット命名を推奨し、名前、バージョン、互換範囲はアダプタで公開する必要があります。
 
-### 6.1 フィールド名
+ドットは完全なキー名を表し、`event.get("telegram.topic_id")` はネストされた属性アクセスではなく、完全なキー名を表します。標準セグメントに追加のパラメータを追加するのと、新しい拡張セグメントを定義するのは異なる状況です。前者はパラメータにプレフィックスを付けることを推奨し、後者の `data` フィールドは独自に命名できますが、トップレベルのパラメータ名 `type` を使用してはいけません。
+
+### 6.1 フィールド命名
 
 **既存のフィールドの約束事**：`{platform}_{field_name}`
 
 ```
-プラットフォーム前缀    フィールド名            完全なフィールド名
+プラットフォームプレフィックス    フィールド名            完全なフィールド名
 ────────    ───────          ──────────
 yunhu       command           yunhu_command
 telegram    sticker_file_id   telegram_sticker_file_id
@@ -297,30 +296,30 @@ email       subject           email_subject
 ```
 
 **要件**：
-- `platform` はアダプタ登録時のプラットフォーム名と完全に一致する必要があります（大文字小文字を区別）
+- `platform` はアダプタ登録時のプラットフォーム名と完全に一致する必要があります（大文字小文字区別）
 - `field_name` は `snake_case` で命名
-- `__` で始まる名前は使用禁止（Python が予約）
-- 標準フィールド（`type`、`time`、`message` など）と同名のフィールドは使用禁止
+- `__` で始まる名前は禁止（Python で予約）
+- 標準フィールド（`type`、`time`、`message` など）と同名の名前は禁止
 
-### 6.2 メッセージセグメントタイプ名
+### 6.2 メッセージセグメントタイプ命名
 
-**既存のメッセージセグメントの約束事**：`{platform}_{segment_type}`；新規の拡張セグメントは `<prefix>.<segment_type>` を推奨。
+**既存のメッセージセグメントの約束事**：`{platform}_{segment_type}`；新規拡張セグメントは `<prefix>.<segment_type>` を推奨。
 
-標準のメッセージセグメントタイプ（`text`、`image`、`audio`、`video`、`mention`、`reply` など）に**プラットフォーム前缀を追加してはいけません**。プラットフォーム固有のメッセージセグメントタイプのみに前缀を追加する必要があります。
+標準メッセージセグメントタイプ（`text`、`image`、`audio`、`video`、`mention`、`reply` など）は**プラットフォームプレフィックスを追加してはいけません**。プラットフォーム固有のメッセージセグメントタイプのみにプレフィックスを追加する必要があります。
 
-### 6.3 ロウデータフィールド名
+### 6.3 元のデータフィールド命名
 
-以下のフィールド名は**予約フィールド**であり、すべてのアダプタは以下の要件を遵守しなければなりません：
+以下のフィールド名は**予約フィールド**であり、すべてのアダプタは遵守しなければなりません：
 
-| 予約フィールド | 型 | 説明 |
+| 予約フィールド | タイプ | 説明 |
 |---------|------|------|
-| `{platform}_raw` | `any` | プラットフォームのロウイベントデータの完全なコピー |
-| `{platform}_raw_type` | `string` | プラットフォームのロウイベントタイプの識別子 |
+| `{platform}_raw` | `any` | プラットフォームの元のイベントデータの完全なコピー |
+| `{platform}_raw_type` | `string` | プラットフォームの元のイベントタイプの識別子 |
 
 **要件**：
-- `{platform}_raw` はロウデータの深いコピー（参照ではなく）でなければなりません
-- `{platform}_raw_type` は文字列でなければなりません。プラットフォームが数値型を使用している場合も、文字列に変換しなければなりません
-- この2つのフィールドはすべてのイベントに**必ず存在**する必要があります（取得できない場合は `null` と空文字列 `""` として扱います）
+- `{platform}_raw` は元のデータの深くコピーで、参照ではなく
+- `{platform}_raw_type` は文字列で、プラットフォームが数値型を使用している場合も文字列に変換する
+- これら2つのフィールドはすべてのイベントに**存在しなければならない**（取得できない場合は `null` と空文字列 `""`）
 
 ### 6.4 プラットフォーム固有フィールドの例
 
@@ -357,37 +356,39 @@ email       subject           email_subject
 }
 ```
 
-**ネストフィールドの要件**：
-- トップレベルのキーは必ずプラットフォーム前缀を付ける
-- ネストされた内部フィールドには**プラットフォーム前缀を追加しない**
-- ネストの深さは3層を超えないように推奨
+**ネストされたフィールドの要件**：
+- トップレベルのキーにはプラットフォームプレフィックスを付ける
+- ネストされた内部のフィールドには**プラットフォームプレフィックスを追加しない**
+- ネストの深さは3層以下を推奨
 
 ### 6.6 `self` フィールドの拡張
 
-`self` オブジェクトの標準的な必須フィールド（`platform`、`user_id`）は §2.1 を参照してください。以下は ErisPulse が拡張したオプションフィールドです：
+`self` オブジェクトの標準の必須フィールド（`platform`、`user_id`）は§2.1を参照。以下はErisPulseが拡張したオプションフィールドです：
 
-| フィールド | 型 | 説明 |
+| フィールド | タイプ | 説明 |
 |------|------|------|
 | `self.user_name` | `string` | ロボットのニックネーム |
-| `self.avatar` | `string` | ロボットのアイコンの URL |
-| `self.account_id` | `string` | **限定拡張キー（アカウント名の代用）**：動的に注入されたアカウントがまだロボットの `user_id` を取得していない場合、アカウント名 / アカウント識別子で代用して埋め込み、イベントが所属するアカウントを保証します。`self.user_id` が利用可能になったら、優先的に `self.user_id` を埋め込む必要があります。フレームワークは `account_id or user_id` の口径で両方を互換性を持たせます。アカウント名の代用時に `reply()` はアカウント名のマッチング解析を経て正しいアカウントにバインドされます。入力作用域 / 身分 Bot 級の判定は `self.user_id` をキーとして行い（不足時は `self.account_id` に回帰）、`account_id` は入力 Bot 級のバインドには使用しません |
+| `self.avatar` | `string` | ロボットのアバターURL |
+| `self.account_id` | `string` | **限定拡張キー（アカウント名代用）**：動的に注入されたアカウントがロボットの `user_id` を取得する前に、アカウント名/アカウント識別子で代用して代入し、イベントの所属を保証する。`self.user_id` が利用可能になったら、優先的に代入する必要がある。フレームワークは `account_id or user_id` の口径で両方を互換的に扱う。アカウント名代用時は `reply()` がアカウント名マッチングにより正しいアカウントにルーティングされる。入力スコープ/アイデンティティ Bot 級判定は `self.user_id` をキーとする（欠落した場合は `self.account_id` に降格）、`account_id` は入力 Bot 級バインディングには使用しない |
 
-> **実行時の境界**：イベントは常に `self.user_id` を含む必要があります（バインドが確立していない場合も含む）。接続層がバインド表の回填や connect meta の到達前にイベントを受け取った場合、既知の識別子を注入する必要があります。ロボットの `user_id` がまだ取得されていない場合は、アカウント名で `self.account_id` を代用して埋め込みます（フレームワークは `account_id or user_id` の口径で解析し、アカウント名のマッチング経由で正しいアカウントにルーティングされます）。取得済みの場合は優先的に `self.user_id` を埋め込む必要があります。フレームワークはイベントのどの段階でも「このイベントがどのアカウントから来たのか」を判断できるようにする必要があります。不足した場合の結果は確定的です：`event.reply()` はアカウントを注入せず、アカウントが指定されていない送信は最初に有効なアカウントに降格し、多アカウントアダプタでは「デフォルトアカウントから発信された」ように振る舞います。
+> **実行時の境界：イベントは常に `self.user_id` を保持しなければならない（バインディングが確立していない間も）**。接続層がバインディングテーブルを埋め戻し、connect meta が到着する前にイベントを受け取った場合、同様に既知の識別子を注入する。ロボットの `user_id` がまだ取得されていない場合は、アカウント名で `self.account_id` を代用して代入する（フレームワークは `account_id or user_id` の口径で解析し、アカウント名はアカウント名マッチングルーティングで正しいアカウントに戻る）。取得済みの場合は、優先的に `self.user_id` を代入する。フレームワークはイベントのどの段階でも「このイベントはどのアカウントから来たのか」を判断できる必要がある。欠落した場合の結果は確定的である：`event.reply()` はアカウントを注入せず、アカウントが指定されていない送信は最初の有効なアカウントに降格し、複数アカウントのアダプタでは「デフォルトアカウントから発信された」と表現される。
 
-> **Bot 状態の追跡**：アダプタは `type: "meta"` イベントを送信してフレームワークに Bot の接続状態を通知します。サポートされる `detail_type`：`connect`（オンライン）、`heartbeat`（ハートビート）、`disconnect`（オフライン）。システムは自動的に `self` フィールドの Bot 元情報を抽出して状態を追跡します。また、通常のイベントの `self` フィールドも自動的に Bot を発見します。詳しくは [アダプタシステム API - Bot 状態管理](../api-reference/adapter-system.md) を参照してください。
+> **Bot 状態の追跡**：アダプタは `type: "meta"` イベントを送信してフレームワークに Bot の接続状態を通知する。サポートされる `detail_type`：`connect`（オンライン）、`heartbeat`（ハートビート）、`disconnect`（オフライン）。システムは自動的に `self` フィールドの Bot 元情報を抽出して状態を追跡する。また、通常のイベントの `self` フィールドも自動的に Bot を発見する。[アダプタシステム API - Bot 状態管理](../api-reference/adapter-system.md)を参照。
 
-## 7. セッションタイプの拡張
+---
 
-OneBot12 標準メッセージタイプと ErisPulse 拡張タイプはそれぞれ別々に認識されるべきです：
+## 7. 会話タイプの拡張
+
+OneBot12 標準メッセージタイプと ErisPulse 拡張タイプは別々に識別する必要があります：
 
 | タイプ | 所属 | 説明 |
 |------|------|------|
 | `private` | OneBot12 | 1対1のプライベートチャット、`user_id` を含む |
 | `group` | OneBot12 | グループチャット、`group_id`、`user_id` を含む |
 | `channel` | OneBot12 | チャンネルメッセージ、`guild_id`、`channel_id`、`user_id` を含む |
-| `user` | ErisPulse 拡張 | SDK プライベートチャット送信先名、拡張受信タイプとしても受け入れられる |
-| `guild` | ErisPulse 拡張 | サーバー/コミュニティセッション；OB12 チャンネルメッセージの guild_id とは異なる |
-| `thread` | ErisPulse 拡張 | トピック/サブチャンネルセッション |
+| `user` | ErisPulse 拡張 | SDK プライベート送信のターゲット名、拡張受信タイプとしても受け入れる |
+| `guild` | ErisPulse 拡張 | サーバー/コミュニティ会話、OB12 チャンネルメッセージの `guild_id` とは異なる |
+| `thread` | ErisPulse 拡張 | トピック/サブチャンネル会話 |
 
 **アダプタ独自のタイプ拡張**：
 
@@ -398,17 +399,19 @@ from ErisPulse.Core.Event.session_type import register_custom_type
 register_custom_type(
     receive_type="email",      # 受信イベントの detail_type
     send_type="email",         # 送信時のターゲットタイプ
-    id_field="email_id",       # 対応する ID フィールド名
+    id_field="email_id",       # 対応するIDフィールド名
     platform="email"           # プラットフォーム識別子
 )
 ```
 
 **独自タイプの要件**：
-- アダプタの `start()` 時に登録し、`shutdown()` 時に登録を解除する必要がある
+- アダプタの `start()` 時に登録し、`shutdown()` 時に登録解除する
 - `receive_type` は標準タイプと重複しないようにする
 - `id_field` は `{ターゲット}_id` の命名規則に従う
 
-> 完全なセッションタイプの定義とマッピング関係は [セッションタイプ標準](session-types.md) を参照してください。
+> 完全な会話タイプの定義とマッピング関係は[会話タイプ標準](session-types.md)を参照。
+
+---
 
 ## 8. モジュール開発者ガイド
 
@@ -426,10 +429,10 @@ async def handle_message(event):
     # プラットフォーム拡張フィールドのアクセス - 方法1: 直接 get
     yunhu_command = event.get("yunhu_command")
 
-    # プラットフォーム拡張フィールドのアクセス - 方法2: ポイント式アクセス（Event 包装クラス）
+    # プラットフォーム拡張フィールドのアクセス - 方法2: ポイントアクセス（Eventラッパークラス）
     # event.yunhu_command
 
-    # 原始データのアクセス
+    # 元のデータのアクセス
     raw_data = event.get("yunhu_raw")
     raw_type = event.get_raw_type()
 
@@ -462,12 +465,12 @@ async def handle_message(event):
                 file_id = seg_data["file_id"]
 ```
 
-### 8.3 最適実践
+### 8.3 最善の実践
 
-1. **標準フィールドを優先する**：拡張フィールドが必ず存在すると仮定しない
-2. **プラットフォームの判断**：拡張フィールドの存在でプラットフォームを推論するのではなく、`event.get_platform()` を使用する
-3. **優雅な降格**：拡張メッセージセグメントを処理できない場合は、`alt_message` をバックアップとして使用する
-4. **プレフィックスをハードコードしない**：`platform` 変数を使用して動的に結合する
+1. **標準フィールドの優先使用**：拡張フィールドが必ず存在すると仮定しない
+2. **プラットフォームの判断**：`event.get_platform()` でプラットフォームを判断し、拡張フィールドの存在で推定しない
+3. **優雅な降格**：拡張メッセージセグメントを処理できない場合は、`alt_message` をバックアップとして使用
+4. **プレフィックスのハードコーディングを避ける**：`platform` 変数を使って動的に結合する
 
 ```python
 # ✅ 推奨
@@ -480,34 +483,34 @@ raw_data = event.get("yunhu_raw")
 
 ### 8.4 要求イベントの処理
 
-モジュール開発者は `event.approve()` と `event.reject()` を使用して要求イベントを操作できる：
+モジュール開発者は `event.approve()` と `event.reject()` を使用して要求イベントを処理できます：
 
 ```python
 from ErisPulse.Core.Event import request
 
-# フレンドリクエスト：自動で承認
+# フレンドリクエスト：自動承認
 @request.on_friend_request()
 async def handle_friend_request(event):
     user_name = event.get_user_nickname() or event.get_user_id()
     comment = event.get_comment()
     
-    # 承認
+    # 承認リクエスト
     result = await event.approve()
     if result.get("status") == "ok":
-        print(f"{user_name} のフレンドリクエストを承認しました")
+        print(f"已同意 {user_name} 的好友请求")
     else:
-        print(f"フレンドリクエストの承認に失敗しました: {result.get('message')}")
+        print(f"同意好友请求失败: {result.get('message')}")
 
-# グループリクエスト：条件に応じて決定
+# グループ招待：条件に応じて決定
 @request.on_group_request()
 async def handle_group_request(event):
     comment = event.get_comment()
     
-    # 拒否
-    result = await event.reject(comment="暫定的に新しいグループに参加しません")
+    # 拒否リクエスト
+    result = await event.reject(comment="暂不加入新群")
 ```
 
-**アダプタ経由での直接操作**（イベントハンドラ外のシナリオに適用）：
+**アダプタを通じた直接操作**（イベントハンドラーコンテキスト外の場面に適する）：
 
 ```python
 from ErisPulse import adapter
@@ -516,11 +519,11 @@ from ErisPulse import adapter
 await adapter.myplatform.Request("req_abc123").accept()
 await adapter.myplatform.Request("req_abc123").reject()
 
-# 特定の Bot アカウントで操作
+# 指定した Bot アカウントで操作
 await adapter.myplatform.Request("req_abc123").Using("bot1").accept()
 
-# コメントを付けて
-await adapter.myplatform.Request("req_abc123").accept(comment="ようこそ")
+# メッセージ付き
+await adapter.myplatform.Request("req_abc123").accept(comment="欢迎")
 ```
 
 ---
@@ -529,38 +532,38 @@ await adapter.myplatform.Request("req_abc123").accept(comment="ようこそ")
 
 ### 9.1 問題の背景
 
-notice イベントと request イベントの `detail_type` は**意味のサブタイプ**（例：`group_member_increase`、`friend_increase`）であり、会話タイプ（例：`group`、`private`）ではない。
+notice イベントと request イベントの `detail_type` は**意味論的サブタイプ**（例: `group_member_increase`、`friend_increase`）であり、会話タイプ（例: `group`、`private`）ではありません。
 
 ```
-type        detail_type                  含義            会話タイプ
+type        detail_type                  含意            会話タイプ
 ────        ───────────                  ────            ────────
-message     group                        グループメッセージ         group（detail_type が会話タイプ）
-message     private                      プライベートメッセージ         private（detail_type が会話タイプ）
-notice      group_member_increase        グループメンバー増加       group（group_id から推論）
-notice      friend_increase              フレンド増加         private（user_id から推論）
-request     friend                       フレンドリクエスト         private（user_id から推論）
-request     group                        グループリクエスト           group（detail_type が会話タイプ）
+message     group                        群聊消息         group（detail_type が会話タイプ）
+message     private                      私聊消息         private（detail_type が会話タイプ）
+notice      group_member_increase        群成员增加       group（group_id から推論）
+notice      friend_increase              好友增加         private（user_id から推論）
+request     friend                       好友请求         private（user_id から推論）
+request     group                        群请求           group（detail_type が会話タイプ）
 ```
 
 ### 9.2 推論ルール
 
 `infer_receive_type()` の推論順序：
 
-1. `detail_type` が既知の会話タイプ（`private`/`group`/`channel`/`guild`/`thread`/`user`）の場合、そのまま使用
-2. `detail_type` がカスタム会話タイプの場合、そのまま使用
-3. それ以外（notice/request の意味のサブタイプ）の場合、ID フィールドから推論：
+1. `detail_type` が既知の会話タイプ（`private`/`group`/`channel`/`guild`/`thread`/`user`）であれば、そのまま使用
+2. `detail_type` が独自会話タイプであれば、そのまま使用
+3. それ以外（notice/request の意味サブタイプ）、ID フィールドに基づいて推論：
    - `group_id` があれば → `"group"`
    - `channel_id` があれば → `"channel"`
    - `guild_id` があれば → `"guild"`
    - `thread_id` があれば → `"thread"`
    - `user_id` があれば → `"private"`
 
-### 9.3 `event.reply()` の送信先推論
+### 9.3 `event.reply()` のターゲット推論
 
-notice/request イベントにおける `event.reply()` の送信先は会話タイプの推論で決定される：
+notice/request イベントにおける `event.reply()` の送信ターゲットは会話タイプの推論によって決定されます：
 
-- グループ通知イベント（`group_id` がある）→ グループに返信
-- フレンド通知イベント（`user_id` だけがある）→ ユーザーのプライベートチャットに返信
+- 群通知イベント（`group_id` を含む）→ グループに返信
+- 好友通知イベント（`user_id` のみを含む）→ ユーザーのプライベートチャットに返信
 
 ```python
 from ErisPulse.Core.Event import notice
@@ -570,16 +573,16 @@ async def handle_welcome(event):
     group_id = event.get("group_id")    # "group_789"
     user_id = event.get("user_id")      # "user_456"
 
-    # event.reply() はグループ（group/group_789）に送信
-    await event.reply("ようこそ！")
+    # event.reply() はグループ（group/group_789）に送信される
+    await event.reply("欢迎入群！")
 
-    # 管理者に通知したい場合（プライベートチャット）、送信先を明示的に指定する：
-    await adapter.Send.To("user", "admin_id").Text(f"新メンバー {user_id} が {group_id} に参加しました")
+    # 管理者に通知したい場合（プライベートチャット）、明示的にターゲットを指定：
+    await adapter.Send.To("user", "admin_id").Text(f"新成员 {user_id} 加入了 {group_id}")
 ```
 
-### 9.4 アダプタ開発の推奨
+### 9.4 アダプタ開発の提案
 
-notice/request イベントに正しい ID フィールドを含めるようにする：
+notice/request イベントに正しい ID フィールドを含めるようにしてください：
 
 | detail_type | 必須の ID フィールド | 推論される会話タイプ |
 |-------------|-------------------|---------------|
@@ -596,11 +599,11 @@ notice/request イベントに正しい ID フィールドを含めるように�
 
 **変換器を実装する際に併せて参照**：
 - [会話タイプ標準](session-types.md) - 会話タイプの定義とマッピング関係
-- [API レスポンス標準](api-response.md) - アダプタ API レスポンス形式の標準
+- [APIレスポンス標準](api-response.md) - アダプタ API レスポンス形式の標準
 
-**同じアダプタの送信側**：
-- [送信方法規格](send-method-spec.md) - Send クラスのメソッド命名、パラメータ規格および逆変換要件
-- [API アクション標準](api-action-spec.md) - OneBot12 標準 API アクションの統一インターフェース
+**同一アダプタの送信側**：
+- [送信方法規格](send-method-spec.md) - Send クラスのメソッド命名、パラメータ規格、および逆変換要件
+- [API動作標準](api-action-spec.md) - OneBot12 標準 API 動作の統一インターフェース
 
-**各プラットフォームの既知の拡張イベントとメッセージセグメントを確認**：
-- [各プラットフォームの特徴ドキュメント](../platform-guide/README.md) - 各プラットフォームの特徴や既知の拡張イベント、メッセージセグメントなどを確認できるドキュメントにアクセスできます。
+**各プラットフォームの既知の拡張イベントとメッセージセグメントを確認する**：
+- [各プラットフォームの特徴ドキュメント](../platform-guide/README.md) - 各プラットフォームの特徴や既知の拡張イベント、メッセージセグメントなどを確認できます。

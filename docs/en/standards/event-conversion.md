@@ -1,44 +1,44 @@
-# Adapter Standardization Conversion Specification
+# Adapter Standardization Specification
 
 > [!TIP]
-> **When to read this**: When you are converting native platform events into OneBot12 standard events in your adapter — confirm required fields, message segment structure, extension field naming (`{platform}_` prefix), and session type inference. Skip if not needed.
+> **When to read this**: When converting platform-native events into OneBot12 standard events in an adapter — confirm required fields, message segment structure, extension field naming (`{platform}_` prefix), and session type inference. Skip if not needed.
 
 ## 1. Core Principles
 
-1. **Standard and Extension Separation**: OneBot12 base fields follow the original specification; ErisPulse shared extensions and platform extensions must not be marked as OneBot12 standards.
-2. **Explicit Extensions**: Existing platform extensions retain published names; new extensions are recommended to use OneBot12's `<prefix>.` naming, with declaration requirements detailed in [Standardization Guide](standardization-guide.md#3-standardization-workflow-how-new-capabilities-enter-the-standard).
-3. **Data Integrity**: Original event data is saved via deep copy in `{platform}_raw`, and original event type is saved in `{platform}_raw_type`. These two fields are part of ErisPulse conventions.
-4. **Time Uniformity**: Event time is a Unix timestamp in seconds, preserving decimal precision; platform millisecond times are converted by the converter, without fixed truncation to integer.
-5. **Platform Uniformity**: ErisPulse's top-level `platform` matches the platform identifier registered by the adapter; OB12's robot platform identifier is located in `self.platform`.
+1. **Standard and Extension Layering**: OneBot12 base fields follow the original specification; ErisPulse shared extensions and platform extensions are not marked as OneBot12 standards.
+2. **Clear Extension Naming**: Existing platform extensions retain published names; new extensions are recommended to use OneBot12's `<prefix>.` naming, with declaration requirements detailed in [Standardization Guide](standardization-guide.md#3-standardization-workflow-how-new-capabilities-enter-the-standard).
+3. **Data Integrity**: Original event data is saved via deep copy in `{platform}_raw`, and the original event type is saved in `{platform}_raw_type`; these two fields are part of ErisPulse conventions.
+4. **Time Consistency**: Event times are in second-level Unix timestamps with preserved decimal precision; platform millisecond times are converted by the adapter without fixed truncation to integer.
+5. **Platform Consistency**: The `platform` at the ErisPulse top level matches the platform identifier registered by the adapter; the OneBot12 robot platform identifier is located in `self.platform`.
 
 ## 2. Standard Field Requirements
 
 ### 2.1 Basic Fields
 | Field | Type | Description |
 |------|------|------|
-| id | string | Unique identifier for all events, not equivalent to message ID |
-| time | float64 | Unix timestamp for all events, in seconds, allowing decimal precision |
-| type | string | Must be one of `meta`, `message`, `notice`, or `request` |
-| detail_type | string | Must be the detailed type for all events; only message events are interpreted by session type |
-| sub_type | string | Must be the sub-type for all events; empty string if no细分 |
-| self | object | Robot self-identification for OB12 non-meta events; provided according to specific definitions for meta events |
-| self.platform | string | Robot platform name in self object |
-| self.user_id | string | Robot user ID in self object |
+| id | string | Unique identifier for all events, distinct from message ID |
+| time | float64 | Unix timestamp for all events, in seconds, with decimal precision allowed |
+| type | string | Required for all events; only one of `meta`, `message`, `notice`, `request` |
+| detail_type | string | Required for all events; interpreted as session type only for message events |
+| sub_type | string | Required for all events; empty string if no finer detail |
+| self | object | Robot self-identifier required for non-meta OB12 events; provided according to specific definition for meta events |
+| self.platform | string | Robot platform name in the self object |
+| self.user_id | string | Robot user ID in the self object |
 | platform | string | Top-level extension field used by ErisPulse routing, not an OB12 base field |
 
-`BaseConverter.build_base_event()` generates the common skeleton and empty `sub_type`; subclasses must still fill in `type`, `detail_type`, and specific event fields. It is not a validator for complete events. Since 2.13, default time retains decimal precision, and original events are saved via deep copy.
+`BaseConverter.build_base_event()` generates a common skeleton and an empty `sub_type`, with subclasses still required to fill in `type`, `detail_type`, and specific event fields; it is not a validator for complete events. Since version 2.13, time is preserved with decimal precision by default, and original events are saved via deep copy.
 
-> **Account Extension Boundary**: `self.account_id` is an ErisPulse account routing extension, not a replacement for OB12 non-meta event's `self.user_id` field; if the platform has not provided a user identifier, keep it as an empty string, and provide account routing information as per §6.6.
+> **Account Extension Boundary**: `self.account_id` is an ErisPulse account routing extension, not a replacement for the `self.user_id` field in non-meta OB12 events; empty string is retained when the platform does not provide a user identifier, and account routing information is provided according to §6.6.
 
-**detail_type Specification**:
+**`detail_type` Specification**:
 - OB12 standard message types are `private`, `group`, `channel`.
-- `user`, `guild`, `thread` are ErisPulse accepted extension types, not OB12 standard message types.
-- `notice` / `request` use their respective event semantic types, not always fill session types; refer to §9 and [Session Type Standard](session-types.md).
+- `user`, `guild`, `thread` are ErisPulse-accepted extension types, not standard OB12 message types.
+- `notice` / `request` use their respective event semantic types, not session types; see §9 and [Session Type Standard](session-types.md).
 
 ### 2.2 Message Event Fields
 | Field | Type | Description |
 |------|------|------|
-| message_id | string | Message ID (OneBot12 base standard required field, adapter must produce event top-level) |
+| message_id | string | Message ID (OneBot12 base standard required field, adapter must produce at event top level) |
 | message | array | Array of message segments |
 | alt_message | string | Alternative text for message segments |
 | user_id | string | User ID |
@@ -59,13 +59,13 @@ The following are extension contracts used by ErisPulse Request DSL; OB12 define
 |------|------|------|
 | user_id | string | User ID |
 | user_nickname | string | User nickname (optional) |
-| comment | string | Request comment (optional) |
-| request_id | string | Request identifier (strongly recommended, used for approve/reject request operations) |
+| comment | string | Request note (optional) |
+| request_id | string | Request identifier (**strongly recommended**, used for approve/reject request operations) |
 
 **`request_id` Field Explanation**:
 - `request_id` is the unique operation identifier for request events, used to execute approve/reject operations via `Request` DSL
-- When converting request events, adapters should map the platform-native request identifier to this field
-- If the platform itself does not have a request ID, adapters should generate a unique identifier (such as a hash based on timestamp + user ID)
+- Adapters should map the platform-native request identifier to this field when converting request events
+- If the platform does not provide a request ID, the adapter should generate a unique identifier (e.g., based on timestamp + user ID hash)
 - When `request_id` is missing, `event.approve()` / `event.reject()` will throw `ValueError`
 
 ## 3. Event Format Examples
@@ -153,26 +153,26 @@ The following are extension contracts used by ErisPulse Request DSL; OB12 define
 
 ### 4.1 Standard Message Segments
 
-Standard message segments **do not require** platform prefixes.
+Standard message segments **do not** require platform prefixes.
 
-| Type | Description | data Field |
+| Type | Description | data fields |
 |------|------|----------|
 | `text` | Plain text | `text: str` |
 | `image` | Image | `file_id: str` |
-| `voice` | Voice (sound recorded on the spot, different from `audio`) | `file_id: str` |
-| `audio` | Audio (music file that can be played directly, different from `voice`) | `file_id: str` |
+| `voice` | Voice (locally recorded sound, distinct from `audio`) | `file_id: str` |
+| `audio` | Audio (playable music file, distinct from `voice`) | `file_id: str` |
 | `video` | Video | `file_id: str` |
 | `file` | File | `file_id: str` |
 | `mention` | @User | `user_id: str` |
-| `mention_all` | @All Members | `data: {}`, do not omit the data object |
-| `reply` | Reply | `message_id: str`, `user_id: str` (the original sender of the reply, user_id can be omitted when sending) |
+| `mention_all` | @All Members | `data: {}`, do not omit data object |
+| `reply` | Reply | `message_id: str`, `user_id: str` (original sender, may omit user_id when sending) |
 | `location` | Location | `latitude: float`, `longitude: float`, `title: str`, `content: str` |
 
 `face` (`id: str`) and `keyboard` (`rows: list[list[button]]`, see §4.1.1) are ErisPulse shared extension segments, not OneBot12 base message segments; existing segment names remain unchanged.
 
-> **Convenience interface ≠ protocol field**: `file` (URL / local path / bytes), `url`, `filename`, `mention.data.user_name` belong to ErisPulse or platform extensions. `BaseConverter.image(file)` currently generates `data.file` direct transmission form, does not automatically register OB12 file resources; when outputting OB12 media segments, use `file_id`, whose parseability is guaranteed by the adapter's file action implementation. The framework has no unified default file resource backend yet, see [API Action Standard §3.5](api-action-spec.md#35-file-resource-operations).
+> **Convenience Interfaces ≠ Protocol Fields**: `file` (URL / local path / bytes), `url`, `filename`, `mention.data.user_name` belong to ErisPulse or platform extensions. `BaseConverter.image(file)` currently generates `data.file` direct form, does not automatically register OB12 file resources; when outputting OB12 media segments, use `file_id`, whose parseability is ensured by adapter file actions. The framework has built-in a unified default file resource backend (`sdk.file`, `ep:` prefix file_id), see [API Action Standard §3.5](api-action-spec.md#35-file-resource-operations).
 
-**Media segment `file` field format** (sending direction, `image` / `audio` / `video` / `file` generic):
+**Media Segment `file` Field Format** (sending direction, `image` / `audio` / `video` / `file` generic):
 
 | Form | Example | Adapter Requirement |
 |------|------|-----------|
@@ -181,13 +181,16 @@ Standard message segments **do not require** platform prefixes.
 | Binary data | `bytes` | **Must** accept |
 | `file://` URI / Base64 / Data URI | `file:///tmp/a.png`, `data:image/png;base64,...` | **Should** accept |
 
-> Complete media sending protocol (form determination order, filename derivation, capability degradation ladder) is detailed in [Sending Method Specification §2.1](send-method-spec.md#21-media-message-sending-protocolimage--voice--video--file).
+> Complete media sending protocol (form determination order, filename derivation, capability degradation ladder) see
+> [Sending Method Specification §2.1](send-method-spec.md#21-media-message-sending-protocol-image--voice--video--file).
 
 **Field Direction Semantics**:
 
-- `file`: **Sending direction** content source (the above forms); **Receiving direction** filled by adapter with platform retrievable forms (usually a downloadable URL, or a resource identifier available for `get_file`-like actions)
-- `url`: Receiving direction platform backlink (adapter should fill as much as possible when converting platform events, for module direct use); sending direction can be omitted
-- `filename`: `file` segment filename (sending direction optional, default adapter derives according to [Sending Method Specification §2.1.3](send-method-spec.md); receiving direction **should** fill platform original filename)
+- `file`: **Sending direction** content source (above forms); **Receiving direction** is filled by adapter with platform retrievable form
+  (usually a downloadable URL, or a resource identifier available with `get_file`-like actions)
+- `url`: Receiving direction platform backlink (adapter fills as much as possible when converting platform events, for module direct use); sending direction may not fill
+- `filename`: `file` segment filename (sending direction optional, missing adapter derives by
+  [Sending Method Specification §2.1.3](send-method-spec.md) derivation order; receiving direction **should** fill platform original filename)
 
 ```json
 {
@@ -198,9 +201,9 @@ Standard message segments **do not require** platform prefixes.
 }
 ```
 
-### 4.1.1 Keyboard/Inline Keyboard Segment (Cross-platform Universal)
+### 4.1.1 Keyboard/Inline Keyboard Segment (Cross-Platform Universal)
 
-Buttons/inline keyboards have corresponding capabilities on multiple platforms (Telegram / Yunhu / QQBot / Kook / Discord, etc.), belonging to **ErisPulse cross-platform shared extension**, retaining the existing `keyboard` segment name, not included in OB12 base. Adapters should convert this segment into platform-native structures; platform-native extension segments (such as `telegram_inline_keyboard`) continue to be transparently passed.
+Buttons/inline keyboards exist in multiple platforms (Telegram / Yunhu / QQBot / Kook / Discord, etc.), and belong to **ErisPulse cross-platform shared extension**, retaining the existing `keyboard` segment name, not included in OB12 base line. Adapters should convert this segment into platform-native structures; platform-native extension segments (such as `telegram_inline_keyboard`) continue to be transparently passed through.
 
 ```json
 {
@@ -222,11 +225,11 @@ Buttons/inline keyboards have corresponding capabilities on multiple platforms (
 |------|------|------|------|
 | `rows` | 2D array | Yes | Each sub-array is a row of buttons |
 | `rows[][].label` | str | Yes | Button display text |
-| `rows[][].type` | str | Yes | `callback` (click back data) / `link` (jump to URL) |
+| `rows[][].type` | str | Yes | `callback` (callback data on click) / `link` (jump to URL) |
 | `rows[][].data` | str | Yes | Callback data (type=callback) or jump address (type=link) |
-| `rows[][].*` | Any | No | Platform-specific optional fields (e.g., `web_app`, `menus`), adapter maps or ignores according to capability |
+| `rows[][].*` | Any | No | Platform-specific optional fields (such as `web_app`, `menus`), adapter maps or ignores based on capability |
 
-**Adapter Conversion Reference** (full mapping and interaction callback event standards are detailed in [Cross-platform Interaction Component Standard](standardization-guide.md)):
+**Adapter Conversion Reference** (complete mapping and interactive callback event standard see [Cross-Platform Interaction Component Standard](standardization-guide.md)):
 
 | Platform | Standard Segment → Platform Native |
 |------|------------------|
@@ -234,11 +237,11 @@ Buttons/inline keyboards have corresponding capabilities on multiple platforms (
 | Yunhu | `buttons`: `[{label, action_type: 2=callback \| 1=jump, ...}]` |
 | QQBot | `keyboard.content.rows`: `[{label, type: 2=callback \| 0=jump, data}]` (requires markdown type message) |
 | Kook | Card action-group module |
-| Discord | Components: `action_row` + `buttons` (custom_id/url) |
+| Discord | components: `action_row` + `buttons` (custom_id/url) |
 
 ### 4.2 Platform Extension Message Segments
 
-Platform-specific message segments require adding platform prefixes:
+Platform-specific message segments require platform prefixes:
 
 ```json
 // Yunhu - Form
@@ -249,13 +252,13 @@ Platform-specific message segments require adding platform prefixes:
 ```
 
 **Extension Message Segment Requirements**:
-1. **Fields inside data do not have prefixes**: `{"type": "yunhu_form", "data": {"form_id": "..."}}` instead of `{"type": "yunhu_form", "data": {"yunhu_form_id": "..."}}`
-2. **Provide fallback solutions**: Modules may not recognize extension message segments; adapters should provide text alternatives in `alt_message`
-3. **Complete documentation**: Each extension message segment must be documented in the adapter, explaining `type`, `data` structure, and usage scenarios
+1. **No Prefix in data**: `{"type": "yunhu_form", "data": {"form_id": "..."}}` instead of `{"type": "yunhu_form", "data": {"yunhu_form_id": "..."}}`
+2. **Provide Degradation Plan**: Modules may not recognize extension message segments; adapters should provide text alternatives in `alt_message`
+3. **Complete Documentation**: Each extension message segment must document `type`, `data` structure, and usage scenarios in adapter documentation
 
 ## 5. Handling Unknown Events
 
-For unrecognized and unmapable original events, you can record diagnostics and return `None`; do not add `type="unknown"`. If you need to report extension notifications, use `type="notice"`, declare extension semantics in `detail_type`, and retain necessary fields:
+For events that cannot be identified or mapped, you can log diagnostics and return `None`; do not add `type="unknown"`. If you need to report an extension notice, use `type="notice"`, declare the extension semantics in `detail_type`, and retain required fields:
 
 ```json
 {
@@ -271,15 +274,15 @@ For unrecognized and unmapable original events, you can record diagnostics and r
 }
 ```
 
-The extension notification name here is only an example; it needs to be declared and implemented by the adapter, and the framework will not generate it automatically.
+The extension notice name here is just an example; it needs to be declared and implemented by the adapter; the framework will not generate it automatically.
 
 ---
 
 ## 6. Extension Naming Convention
 
-OneBot12 recommends extension names with `<prefix>.` prefix, where the prefix format is `[_a-z]+`, but not all extensions are required to have a prefix. ErisPulse's published `{platform}_` fields and message segments continue to consume existing names without mechanical renaming; new extensions are recommended to use dot notation, and names, versions, and compatibility ranges should be published with the adapter.
+OneBot12 recommends extension names use the `<prefix>.` prefix, with the prefix format being `[_a-z]+`, but does not force all extensions to have a prefix. ErisPulse's already published `{platform}_` fields and message segments continue to consume existing names without mechanical renaming; new extensions are recommended to use dot naming, with names, versions, and compatibility ranges published alongside the adapter.
 
-The dot in naming is part of the complete key name, for example, `event.get("telegram.topic_id")`, not indicating nested property access. Adding extra parameters to standard segments and defining new extension segments are different cases: the former recommends parameters with prefixes, and the latter's `data` field can be named independently, but must not use top-level parameter names `type`.
+Dot notation in names is part of the complete key name, for example `event.get("telegram.topic_id")`, not indicating nested property access. Adding extra parameters to standard segments and defining new extension segments are different cases: the former recommends parameters with a prefix, while the latter's `data` field can be named independently, but must not use top-level parameter names such as `type`.
 
 ### 6.1 Field Naming
 
@@ -297,22 +300,22 @@ email       subject           email_subject
 **Requirements**:
 - `platform` must exactly match the platform name registered by the adapter (case-sensitive)
 - `field_name` uses `snake_case` naming
-- Double underscores `__` are prohibited (reserved by Python)
-- Prohibited from using the same name as standard fields (such as `type`, `time`, `message`, etc.)
+- Double underscores `__` at the beginning are prohibited (reserved by Python)
+- Cannot be the same as standard fields (such as `type`, `time`, `message`, etc.)
 
 ### 6.2 Message Segment Type Naming
 
 **Existing Message Segment Convention**: `{platform}_{segment_type}`; new extension segments are recommended to use `<prefix>.<segment_type>`.
 
-Standard message segment types (`text`, `image`, `audio`, `video`, `mention`, `reply`, etc.) **must not** add platform prefixes. Only platform-specific message segment types need to add prefixes.
+Standard message segment types (`text`, `image`, `audio`, `video`, `mention`, `reply`, etc.) **must not** have a platform prefix. Only platform-specific message segment types require a prefix.
 
 ### 6.3 Raw Data Field Naming
 
-The following field names are **reserved fields**, all adapters must follow:
+The following field names are **reserved fields**; all adapters must follow:
 
 | Reserved Field | Type | Description |
 |---------|------|------|
-| `{platform}_raw` | `any` | Deep copy of original platform event data |
+| `{platform}_raw` | `any` | Deep copy of the original platform event data |
 | `{platform}_raw_type` | `string` | Platform original event type identifier |
 
 **Requirements**:
@@ -356,38 +359,38 @@ Extension fields can be simple values or nested objects:
 ```
 
 **Nested Field Requirements**:
-- Top-level keys must have platform prefixes
-- Nested internal fields **do not add** platform prefixes
-- Nested depth is recommended not to exceed 3 layers
+- Top-level keys must have a platform prefix
+- Nested internal fields **do not** have a platform prefix
+- Nested depth is recommended to not exceed 3 levels
 
 ### 6.6 `self` Field Extension
 
-The standard required fields in the `self` object (`platform`, `user_id`) are detailed in §2.1. The following are ErisPulse extension optional fields:
+The standard required fields in the `self` object (`platform`, `user_id`) are listed in §2.1. Here are ErisPulse extensions of optional fields:
 
 | Field | Type | Description |
 |------|------|------|
 | `self.user_name` | `string` | Robot nickname |
 | `self.avatar` | `string` | Robot avatar URL |
-| `self.account_id` | `string` | **Limited Extension Key (Account Name Substitution)**: Dynamically injected accounts fill in the account name/account identifier as a substitute when the robot `user_id` is not yet obtained, ensuring event attribution; `self.user_id` must be prioritized when available. The framework uses the `account_id or user_id`口径 to accommodate both — when using account name substitution, `reply()` binds to the correct account via account name matching; for inbound scope/identity Bot-level determination, use `self.user_id` as the key (fallback to `self.account_id` if missing), `account_id` is not used for inbound Bot-level binding |
+| `self.account_id` | `string` | **Limited extension key (account name substitution)**: Dynamically injected accounts fill in with account name/account identifier when the robot `user_id` is not yet available, ensuring the event can be attributed; `self.user_id` must be prioritized once available. The framework uses the `account_id or user_id`口径 to support both—when using account name substitution, `reply()` binds to the correct account through account name matching routing; for inbound scope/identity, Bot-level determination uses `self.user_id` as the key (fallback to `self.account_id` if missing), and `account_id` is not used for inbound Bot-level binding |
 
-> **Runtime Boundary: Events must always carry `self.user_id` (including window where binding is not established)**. Connection layer injects known identifiers into events received before binding table is filled and connect meta arrives: when the robot `user_id` is not yet obtained, fill `self.account_id` as a substitute (framework resolves via `account_id or user_id`口径, account name can route back to correct account via account name matching), and prioritize filling `self.user_id` when obtained — the framework needs to determine "which account this event comes from" at any stage of the event. The consequence of missing is certain: `event.reply()` does not inject account, sending without specified account falls back to the first enabled account, and multi-account adapter manifests as "sent from default account".
+> **Runtime Boundary: Events must always carry `self.user_id` (including during unbound window periods)**. The connection layer injects known identifiers for events received before the binding table is filled or before connect meta arrives: when the robot `user_id` is not yet obtained, it fills `self.account_id` with the account name as a substitute (the framework resolves through the `account_id or user_id`口径, account name can route back to the correct account through account name matching); once obtained, `self.user_id` is prioritized—the framework needs to be able to determine "which account this event comes from" at any stage of the event. The consequence of missing it is certain: `event.reply()` does not inject an account, and sending without specifying an account falls back to the first enabled account, which multi-account adapters manifest as "sent from the default account."
 
-> **Bot Status Tracking**: Adapters inform the framework of Bot's connection status by sending `type: "meta"` events. Supported `detail_type`: `connect` (online), `heartbeat` (heartbeat), `disconnect` (offline). The system automatically extracts Bot metadata from `self` fields for status tracking. Additionally, `self` fields in regular events are automatically discovered for Bot. See [Adapter System API - Bot Status Management](../api-reference/adapter-system.md).
+> **Bot State Tracking**: Adapters inform the framework of the Bot's connection state by sending `type: "meta"` events. Supported `detail_type`: `connect` (online), `heartbeat` (heartbeat), `disconnect` (offline). The system automatically extracts Bot metadata from `self` fields for state tracking. Additionally, `self` fields in regular events are automatically discovered for Bot. See [Adapter System API - Bot State Management](../api-reference/adapter-system.md).
 
 ---
 
 ## 7. Session Type Extension
 
-OneBot12 standard message types and ErisPulse extension types should be distinguished:
+OneBot12 standard message types and ErisPulse extension types should be recognized separately:
 
-| Type | Ownership | Description |
+| Type | Source | Description |
 |------|------|------|
-| `private` | OneBot12 | One-to-one private chat, includes `user_id` |
+| `private` | OneBot12 | One-on-one private chat, includes `user_id` |
 | `group` | OneBot12 | Group chat, includes `group_id`, `user_id` |
 | `channel` | OneBot12 | Channel message, includes `guild_id`, `channel_id`, `user_id` |
 | `user` | ErisPulse Extension | SDK private chat target name, also accepts as extension receive type |
 | `guild` | ErisPulse Extension | Server/community session; different from `guild_id` in OB12 channel messages |
-| `thread` | ErisPulse Extension | Thread/subchannel session |
+| `thread` | ErisPulse Extension | Topic/sub-channel session |
 
 **Adapter Custom Type Extension**:
 
@@ -397,7 +400,7 @@ from ErisPulse.Core.Event.session_type import register_custom_type
 # Register in adapter startup
 register_custom_type(
     receive_type="email",      # detail_type in receive events
-    send_type="email",         # target type for sending
+    send_type="email",         # target type when sending
     id_field="email_id",       # corresponding ID field name
     platform="email"           # platform identifier
 )
@@ -405,10 +408,10 @@ register_custom_type(
 
 **Custom Type Requirements**:
 - Must be registered during adapter `start()` and unregistered during `shutdown()`
-- `receive_type` should not overlap with standard types
+- `receive_type` should not conflict with standard types
 - `id_field` should follow the `{target}_id` naming pattern
 
-> Complete session type definition and mapping relationship refer to [Session Type Standard](session-types.md).
+> Complete session type definition and mapping relationship see [Session Type Standard](session-types.md).
 
 ---
 
@@ -466,8 +469,8 @@ async def handle_message(event):
 
 ### 8.3 Best Practices
 
-1. **Prefer standard fields**: Do not assume extension fields always exist
-2. **Platform judgment**: Use `event.get_platform()` to determine platform, not by checking the existence of extension fields
+1. **Prefer standard fields**: Do not assume extension fields are always present
+2. **Platform judgment**: Use `event.get_platform()` to determine the platform, not by checking the presence of extension fields
 3. **Graceful degradation**: Use `alt_message` as a fallback when unable to handle extension message segments
 4. **Do not hardcode prefixes**: Use `platform` variable to dynamically concatenate
 
@@ -480,7 +483,7 @@ raw_data = event.get(f"{platform}_raw")
 raw_data = event.get("yunhu_raw")
 ```
 
-### 8.4 Handling Request Events
+### 8.4 Request Event Handling
 
 Module developers can operate on request events using `event.approve()` and `event.reject()`:
 
@@ -509,16 +512,16 @@ async def handle_group_request(event):
     result = await event.reject(comment="Not joining new group")
 ```
 
-**Direct operation via adapter** (for non-event handler scenarios):
+**Direct adapter operation** (for non-event handler scenarios):
 
 ```python
 from ErisPulse import adapter
 
-# Directly operate via request_id
+# Direct operation via request_id
 await adapter.myplatform.Request("req_abc123").accept()
 await adapter.myplatform.Request("req_abc123").reject()
 
-# Specify Bot account for operation
+# Specify bot account for operation
 await adapter.myplatform.Request("req_abc123").Using("bot1").accept()
 
 # With comment
@@ -531,17 +534,17 @@ await adapter.myplatform.Request("req_abc123").accept(comment="Welcome")
 
 ### 9.1 Problem Background
 
-The `detail_type` of `notice` events and `request` events are **semantic sub-types** (e.g., `group_member_increase`, `friend_increase`), not session types (e.g., `group`, `private`).
+The `detail_type` of `notice` and `request` events are **semantic subtypes** (e.g., `group_member_increase`, `friend_increase`), not session types (e.g., `group`, `private`).
 
 ```
 type        detail_type                  Meaning            Session Type
 ────        ───────────                  ────            ────────
-message     group                        Group message         group (detail_type is session type)
-message     private                      Private message       private (detail_type is session type)
+message     group                        Group message         group (detail_type as session type)
+message     private                      Private message       private (detail_type as session type)
 notice      group_member_increase        Group member increase group (inferred from group_id)
 notice      friend_increase              Friend increase       private (inferred from user_id)
 request     friend                       Friend request        private (inferred from user_id)
-request     group                        Group request         group (detail_type is session type)
+request     group                        Group request         group (detail_type as session type)
 ```
 
 ### 9.2 Inference Rules
@@ -550,19 +553,19 @@ The inference order of `infer_receive_type()`:
 
 1. If `detail_type` is a known session type (`private`/`group`/`channel`/`guild`/`thread`/`user`), use it directly
 2. If `detail_type` is a custom session type, use it directly
-3. Otherwise (semantic sub-types of notice/request), infer from ID fields:
-   - If `group_id` is present → `"group"`
-   - If `channel_id` is present → `"channel"`
-   - If `guild_id` is present → `"guild"`
-   - If `thread_id` is present → `"thread"`
-   - If `user_id` is present → `"private"`
+3. Otherwise (semantic subtypes of notice/request), infer based on ID fields:
+   - If `group_id` exists → `"group"`
+   - If `channel_id` exists → `"channel"`
+   - If `guild_id` exists → `"guild"`
+   - If `thread_id` exists → `"thread"`
+   - If `user_id` exists → `"private"`
 
 ### 9.3 `event.reply()` Target Inference
 
 The sending target of `event.reply()` in notice/request events is determined by session type inference:
 
-- Group notification events (with `group_id`) → Reply to **group**
-- Friend notification events (with only `user_id`) → Reply to **private chat**
+- Group notification events (with `group_id`) → reply to **group**
+- Friend notification events (with only `user_id`) → reply to **private chat**
 
 ```python
 from ErisPulse.Core.Event import notice
@@ -575,16 +578,16 @@ async def handle_welcome(event):
     # event.reply() sends to group (group/group_789)
     await event.reply("Welcome to the group!")
 
-    # If you need to notify the admin (private chat), specify the target explicitly:
+    # If notifying admin (private chat), specify target explicitly:
     await adapter.Send.To("user", "admin_id").Text(f"New member {user_id} joined {group_id}")
 ```
 
 ### 9.4 Adapter Development Recommendations
 
-Ensure that notice/request events contain the correct ID fields:
+Ensure notice/request events include correct ID fields:
 
 | detail_type | Required ID Fields | Inferred Session Type |
-|-------------|-------------------|-----------------------|
+|-------------|-------------------|---------------|
 | `group_member_increase` | `group_id` + `user_id` | `group` |
 | `group_member_decrease` | `group_id` + `user_id` | `group` |
 | `friend_increase` | `user_id` | `private` |
@@ -596,7 +599,7 @@ Ensure that notice/request events contain the correct ID fields:
 
 ## 10. Related Documents
 
-**For implementing converters in conjunction**:
+**For implementing converters, cross-reference**:
 - [Session Type Standard](session-types.md) - Definition and mapping relationship of session types
 - [API Response Standard](api-response.md) - Standard format for adapter API responses
 
@@ -604,5 +607,5 @@ Ensure that notice/request events contain the correct ID fields:
 - [Sending Method Specification](send-method-spec.md) - Naming, parameter specifications, and reverse conversion requirements for Send class methods
 - [API Action Standard](api-action-spec.md) - Unified interface for OneBot12 standard API actions
 
-**For checking known extension events and message segments of each platform**:
-- [Platform Features Documentation](../platform-guide/README.md) - You can access this document to understand platform features and known extension events and message segments.
+**For known extension events and message segments of each platform**:
+- [Platform Features Documentation](../platform-guide/README.md) - You can visit this document to understand the features of each platform and known extension events and message segments.

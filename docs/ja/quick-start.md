@@ -2,29 +2,29 @@
 
 > **これが最初の一歩です。** 5 分でゼロから ErisPulse ロボットを起動しましょう。まずは効果を見て、その後各ステップを詳しく説明します。
 
-## 60 秒効果：まずロボットが 1 文だけ返信するようにする
+## 60秒で効果：まず、ボットが1文返信できるようにする
 
-**1. インストール**（Python >= 3.10）：
+**1. インストール**（Python >= 3.11）：
 
 ```bash
 pip install ErisPulse
 ```
 
-**2. プロジェクトの初期化**。ウィザードがプロジェクト名の設定、プラットフォームアダプターの選択、および設定の完了を促し、`main.py` と `config/config.toml` を生成します：
+**2. プロジェクトの初期化**。ウィザードがプロジェクト名の設定、接続するプラットフォームアダプターの選択、および設定を完了するよう求め、`main.py` と `config/config.toml` を生成します：
 
 ```bash
 epsdk init
 ```
 
-**3. `main.py` を開き、以下の 9 行のコードに置き換えます**：
+**3. `main.py` を開き、以下の9行のコードに置き換えます**：
 
 ```python
 from ErisPulse import sdk
 from ErisPulse.Core.Event import command
 
-@command("ping", help="ロボットがオンラインかどうかをテストする")
+@command("ping", help="ボットがオンラインかどうかをテストする")
 async def ping_handler(event):
-    await event.reply("Pong！ロボットは正常に動作しています。")
+    await event.reply("Pong！ボットは正常に動作しています。")
 
 if __name__ == "__main__":
     import asyncio
@@ -37,37 +37,37 @@ if __name__ == "__main__":
 epsdk run main.py
 ```
 
-ターミナルには、フレームワークの起動ログとアダプターの接続情報が出力されます。この時点で、接続したプラットフォームでロボットに `/ping` を送信すると、以下のように返信されます：
+ターミナルには、フレームワークの起動ログとアダプターの接続情報が出力されます。この時点で、接続したプラットフォームでボットに `/ping` を送信すると、返信として以下のように表示されます：
 
-> Pong！ロボットは正常に動作しています。
+> Pong！ボットは正常に動作しています。
 
-この返信が見られれば、フレームワーク、アダプター、イベント処理の連携が確立されたことを意味します。連携がうまくいかない場合は、文末の[問題が発生した場合](#問題が発生した場合)を参照してください。うまくいく場合は、各ステップの選択肢についても以下に説明します。
+この返信が表示されたら、フレームワーク、アダプター、イベント処理の連携が確立されていることを意味します。連携が確立できなかった場合、下記の[問題が発生した場合](#問題が発生した場合)を参照してください。連携が確立された場合は、次に各ステップでどのような選択肢があるかを確認してください。
 
-## ErisPulse のインストール：3 つの方法
+## ErisPulseのインストール：3つの方法
 
-上記では最も直接的な pip を使用しました。環境に応じて選択してください。
+上記では最も直接的なpipを使用しました。環境に応じて選択してください。
 
-### pip を使用したインストール
+### pipを使用したインストール
 
-Python のバージョンが 3.10 以上であることを確認し、pip を使用してインストールします：
+Pythonのバージョンが3.11以上であることを確認した上で、pipを使用してインストールします：
 
 ```bash
 pip install ErisPulse
 ```
 
-既に [uv](https://github.com/astral-sh/uv) をインストールしている場合は、`uv pip install ErisPulse` を使用して、より高速にインストールできます。
+既に[uv](https://github.com/astral-sh/uv)をインストールしている場合は、`uv pip install ErisPulse`を使用することで、より高速にインストールできます。
 
-プロジェクト環境を汚染せずに `epsdk` コマンドラインツールをグローバルにインストールしたい場合は、`uv tool install` を推奨します：
+プロジェクト環境を汚染せずに`epsdk`コマンドラインツールをグローバルにインストールしたい場合は、`uv tool install`が推奨されます：
 
 ```bash
 uv tool install ErisPulse
 ```
 
-インストール後、`epsdk` はグローバルに使用可能になります。プロジェクトディレクトリ内で実行すると、プロジェクトの `.venv` を自動的に認識します（`epsdk install` でプロジェクト環境にインストールし、`epsdk run` でプロジェクト環境で実行）。フレームワーク本体はツール環境によって提供されます。詳しくは[インストールの参考](user-guide/installation.md)をご覧ください。
+インストール後、`epsdk`はグローバルに利用可能になります。プロジェクトディレクトリ内で実行すると、プロジェクトの`.venv`を自動的に認識します（`epsdk install`でプロジェクト環境にインストールし、`epsdk run`でプロジェクト環境で実行）。フレームワーク本体はツール環境から提供されます。詳細は[インストールの参考](user-guide/installation.md)を参照してください。
 
-### 1 クリックインストールスクリプト（新規環境推奨）
+### 1クリックインストールスクリプト（新規環境に推奨）
 
-インストールスクリプトは、環境（Docker、Python、uv）を自動的に検出し、最も適したインストール方法を選択できるようにガイドします。多言語（中国語/English/日本語/Русский/繁體中文）に対応しています。
+インストールスクリプトは、環境（Docker、Python、uv）を自動的に検出し、最適なインストール方法を選択するよう誘導します。多言語（中国語/English/日本語/Русский/繁體中文）に対応しています。
 
 Windows (PowerShell):
 ```powershell
@@ -80,30 +80,30 @@ curl -fsSL https://get.erisdev.com/install | bash
 ```
 
 > [!NOTE]
-> macOS に付属の bash は 3.2 です。`brew install bash` を実行する必要があります。
+> macOSに付属のbashは3.2であるため、`brew install bash`を実行する必要があります。
 
-スクリプトは、次の手順をガイドします：
+スクリプトは以下の手順を誘導します：
 
-- **Docker インストール**（Docker が検出された場合推奨）：Docker Hub / GHCR のイメージソース、バージョンチャネル（安定版 / プリリリース版）、Dashboard 管理パネルの設定、ポート設定を選択
-- **グローバル CLI インストール（uv tool、推奨）**：`epsdk` をグローバルコマンドとしてインストールし、仮想環境を必要とせず、uv が Python を自動管理します（システムのバージョンが低くても可能です）。プロジェクトディレクトリ内で実行すると、プロジェクトの `.venv` を自動的に認識します
-- **従来のインストール**：自動的に仮想環境を作成し、ErisPulse のバージョンを選択し、オプションで Dashboard 管理パネルモジュールをインストールできます
+- **Dockerインストール**（Dockerが検出された場合に推奨）：Docker Hub / GHCRからイメージソースを選択、バージョンチャネル（安定版 / プレビュー版）、Dashboard管理パネルの設定、ポート設定
+- **グローバルCLIインストール（uv tool、推奨）**：`epsdk`をグローバルコマンドとしてインストールし、仮想環境を必要とせず、uvがPythonを自動管理します（システムのバージョンが低くても可能です）。プロジェクトディレクトリ内で実行すると、プロジェクトの`.venv`を自動的に認識します
+- **従来のインストール**：自動的に仮想環境を作成し、ErisPulseのバージョンを選択し、オプションでDashboard管理パネルモジュールをインストールできます
 
-### Docker を使用する
+### Dockerを使用する
 
-Docker イメージには、ErisPulse フレームワークと Dashboard 管理パネルが事前にインストールされており、`linux/amd64` および `linux/arm64` アーキテクチャをサポートしています。
+Dockerイメージには、ErisPulseフレームワークとDashboard管理パネルが事前にインストールされており、`linux/amd64`と`linux/arm64`アーキテクチャをサポートしています。
 
 ```bash
-# docker-compose.yml をダウンロード
+# docker-compose.ymlをダウンロード
 curl -O https://raw.githubusercontent.com/ErisPulse/ErisPulse/main/docker-compose.yml
 
-# Dashboard トークンを設定して起動
+# Dashboardのトークンを設定して起動
 ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 ```
 
 <details>
-<summary>Docker Hub が利用できない場合？</summary>
+<summary>Docker Hubが利用できない場合？</summary>
 
-GitHub Container Registry のイメージを使用する場合は、`docker-compose.yml` の image を次のように変更します：
+GitHub Container Registryのイメージを使用する場合は、`docker-compose.yml`のimageを変更します：
 
 ```yaml
 image: ghcr.io/erispulse/erispulse:latest
@@ -111,7 +111,7 @@ image: ghcr.io/erispulse/erispulse:latest
 
 </details>
 
-起動後、`http://<host>:8000/Dashboard` にアクセスし、設定したトークンでログインします。
+起動後、`http://<host>:8000/Dashboard`にアクセスし、設定したトークンでログインします。
 
 ## プロジェクトの初期化
 

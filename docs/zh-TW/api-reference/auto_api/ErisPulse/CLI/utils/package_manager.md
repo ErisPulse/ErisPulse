@@ -738,7 +738,7 @@ Windows 下以分离进程执行 uv tool 自更新
 ---
 
 
-### `class PythonSource(str, Enum)`
+### `class PythonSource(StrEnum)`
 
 解释器解析来源（resolve_target_python 的返回标签）
 

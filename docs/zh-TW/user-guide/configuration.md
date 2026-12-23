@@ -129,21 +129,22 @@ MYMODULE_API_KEY=sk-xxx docker compose up -d
 
 ## 配置熱更新
 
-從 2.7.0 開始，框架對配置熱更新做了**系統化支援**。外部修改 `config.toml` 後（背景 watcher 每 5 秒偵測一次），或程式碼呼叫 `setConfig()` 後，各組件自動回應：
+從 2.7.0 開始，框架對配置熱更新做了**系統化支援**。外部修改 `config.toml` 後（後台 watcher 每 5 秒檢測一次），或程式碼呼叫 `setConfig()` 後，各元件自動回應：
 
-| 組件 | 支援熱更新的配置 | 行為 |
+| 元件 | 支援熱更新的配置 | 行為 |
 |------|----------------|------|
-| **日誌 Logger** | `logger.level` / `log_files` / `log_dir`（含分段參數）/ `memory_limit` / `total_memory_limit` / `format` / `exclude_levels` | 自動重新應用（帶變更偵測） |
+| **日誌 Logger** | `logger.level` / `log_files` / `log_dir`（含分段參數）/ `memory_limit` / `total_memory_limit` / `format` / `exclude_levels` | 自動重新套用（帶變更檢測） |
 | **命令系統 CommandHandler** | `event.command.prefix` / `case_sensitive` / `allow_space_prefix` / `must_at_bot` / `ignore_other_mentions` | 下一條訊息即生效 |
 | **適配器併發** | `framework.handler_max_concurrency` | 失效緩存信號量，按新值重建 |
-| **主動 GC** | `framework.proactive_gc_*` | 配置變更即時重啟 GC 任務，支援執行時調整/停用/重新啟用 |
+| **主動 GC** | `framework.proactive_gc_*` | 配置變更即時重啟 GC 任務，支援執行時調整/禁用/重新啟用 |
 | **事件去重/跨帳戶** | `framework.event_dedupe` / `cross_account_policy` | 慣性緩存失效，下一次事件按新值重讀 |
-| **會話帳戶綁定** | `framework.session_accounts` | 每事件即時讀取，變更即時生效 |
-| **記憶體追蹤** | `framework.memory_tracing` | 下一次主動 GC 輪生效（tracemalloc 無法安全熱重設幀數） |
-| **主人系統 Master** | `master.users` | 每次 `is_master()` 檢查即時讀取，無需重啟 |
+| **會話帳戶綁定** | `framework.session_accounts` | 每事件實時讀取，變更即時生效 |
+| **記憶體追蹤** | `framework.memory_tracing` | 下一次主動 GC 輪生效（tracemalloc 無法安全熱重置幀數） |
+| **慢日誌 / 存儲調優** | `framework.handler_slow_threshold` / `txn_begin_timeout` / `txn_commit_timeout` / `txn_slow_warn` / `sync_warn_cooldown` / `sync_in_async_bridge_wait` / `cross_receipt_window` | 每次使用時實時讀取，變更即時生效 |
+| **主人系統 Master** | `master.users` | 每次 `is_master()` 檢查實時讀取，無需重啟 |
 | **模組/適配器配置** | 各自的配置項 | 觸發 `on_config_update(old, new)` 回呼 |
 
-**需重啟的配置**（無法安全熱切換，變更時會輸出警示「需重啟進程後生效」）：
+**需重啟的配置**（無法安全熱切換，變更時會輸出告警「需重啟程序後生效」）：
 
 | 配置 | 原因 |
 |------|------|
@@ -151,30 +152,30 @@ MYMODULE_API_KEY=sk-xxx docker compose up -d
 | `storage.use_global_db` | SQLite 檔案句柄已在執行時開啟，切換路徑不安全 |
 | `storage.sqlite.journal_mode` / `synchronous_mode` / `busy_timeout` | 經 PRAGMA 應用於連接建立時：之後新建的連接按新值，已開啟的連接不隨配置刷新 |
 
-> **中途編輯儲存出錯？** 若編輯 `config.toml` 時出現瞬間語法錯誤，框架會**保留上次有效配置**並輸出診斷日誌，不會把空配置廣播給各組件（避免 `on_config_update` 收到空值誤回退預設）。
+> **中途編輯保存出錯？** 若編輯 `config.toml` 時出現瞬時語法錯誤，框架會**保留上次有效配置**並輸出診斷日誌，不會把空配置廣播給各元件（避免 `on_config_update` 收到空值誤回退預設）。
 
 ### 熱更新鏈路內部拆解
 
-「改了配置，各組件怎麼知道的？」——背後是一條偵測 → 重載 → 廣播的鏈路：
+「改了配置，各元件怎麼知道的？」——背後是一條檢測 → 重載 → 廣播的鏈路：
 
 ```mermaid
 flowchart TD
     A["外部編輯 config.toml"] --> B{"誰先發現？"}
-    B -->|"背景 watcher 線程<br/>每 5 秒輪詢 mtime"| C["_check_file_change 判定變更"]
-    B -->|"程式碼讀取配置時<br/>緩存超過 60 秒"| C
+    B -->|"後台 watcher 線程<br/>每 5 秒輪詢 mtime"| C["_check_file_change 判定變更"]
+    B -->|"程式碼讀取配置時<br/>緩存超 60 秒"| C
     C --> D["_load_config 重新解析 TOML"]
     D --> E{"解析成功？"}
     E -->|"否（語法錯誤）"| F["保留上次有效配置<br/>不廣播，打診斷日誌"]
     E -->|"是"| G["lifecycle.emit config.updated<br/>攜帶 old_config / new_config"]
-    G --> H["各組件監聽者回應<br/>（logger / scope / 命令 / GC ...）"]
+    G --> H["各元件監聽者回應<br/>（logger / scope / 命令 / GC ...）"]
 ```
 
-**兩條偵測路徑**（取其一即可，均能兜底）：
+**兩條檢測路徑**（取其一即可，均能兜底）：
 
 | 路徑 | 機制 | 觸發時機 |
 |------|------|---------|
-| 背景 watcher | daemon 線程 `config-watcher` 每 **5 秒** `wait` 輪詢檔案 `mtime` | 外部改檔案後最多 5 秒內 |
-| 慣性偵測 | 任何 `getConfig()` 讀取時，若緩存超過 **60 秒**則先查檔案 | 下次讀配置時 |
+| 後台 watcher | daemon 線程 `config-watcher` 每 **5 秒** `wait` 輪詢檔案 `mtime` | 外部改檔案後最多 5 秒內 |
+| 慣性檢測 | 任何 `getConfig()` 讀取時，若緩存超過 **60 秒**則先查檔案 | 下次讀取配置時 |
 
 > **框架不會誤傷自己**：`setConfig()` 寫盤時會記錄「自身寫入的 mtime」，watcher 對比時把它排除，只把**外部編輯**視為變更。
 
@@ -183,23 +184,23 @@ flowchart TD
 | 事件 | 觸發者 | 數據 | 典型場景 |
 |------|--------|------|---------|
 | `config.set` | 程式碼 / Dashboard 調 `setConfig()` | `{key, old_value, new_value}` | 單鍵寫入（模板生成、狀態記錄、執行時改配置） |
-| `config.updated` | 外部編輯後 watcher/慣性偵測捕獲 | `{old_config, new_config, config_file}` | 手改 `config.toml` |
+| `config.updated` | 外部編輯後 watcher/慣性檢測捕獲 | `{old_config, new_config, config_file}` | 手改 `config.toml` |
 
 > `setConfig()` 預設**延遲 5 秒落盤**（合併多次寫入），`immediate=True` 立即寫。watcher 檢測到外部修改後只更新記憶體緩存，**不會**把外部變動回寫檔案。
 
 **自動回應方清單**（兩類事件通常會都訂閱，回應內容一致）：
 
-| 組件 | 監聽 | 回應 |
+| 元件 | 監聽 | 回應 |
 |------|------|------|
-| Logger | `config.set` + `config.updated` | 級別/檔案/目錄分段/記憶體上限/格式/屏蔽等級重新應用（帶變更偵測，無變化不動） |
+| Logger | `config.set` + `config.updated` | 級別/檔案/目錄分段/記憶體上限/格式/屏蔽等級重新套用（帶變更檢測，無變化不動） |
 | Scope | `config.updated` | 作用域綁定緩存重建 |
 | 命令系統 | `config.updated` | 前綴/大小寫/空格前綴/點名歸屬（`must_at_bot`、`ignore_other_mentions`）解析參數刷新，下一條訊息生效 |
 | 適配器併發 | `config.set` + `config.updated` | `handler_max_concurrency` 失效重建信號量 |
 | 主動 GC | `config.set` + `config.updated` | `proactive_gc_*` 即時重啟 GC 後台任務 |
 | 適配器 | 路由到 `on_config_update` | 各適配器 `on_config_update(old, new)` 回呼 |
 | 模組 | 路由到 `on_config_update` | 各模組 `on_config_update(old, new)` 回呼 |
-| 存儲 | `config.updated` | `use_global_db` 變更**僅警示**（需重啟） |
-| 路由 | `config.updated` | `cors.*` / `security.*` 變更**僅警示**（需重啟） |
+| 存儲 | `config.updated` | `use_global_db` 變更**僅告警**（需重啟） |
+| 路由 | `config.updated` | `cors.*` / `security.*` 變更**僅告警**（需重啟） |
 
 ## 配置讀取與刪除 API
 
@@ -470,38 +471,68 @@ modules = []
 adapters = []
 ```
 
-| 配置項目 | 類型 | 預設值 | 說明 |
+| 配置項 | 類型 | 默認值 | 說明 |
 |---------|------|---------|------|
 | enable_lazy_loading | boolean | true | 是否啟用模組懶加載 |
 | uninit_timeout | integer | 30 | 優雅關閉的總超時時間（秒），超過後強制終止。0 表示不設超時 |
-| strict_mode | integer | 0 | 嚴格模式等級，見下方「嚴格模式」說明 |
+| strict_mode | integer | 0 | 嚴格模式級別，見下方「嚴格模式」說明 |
 | handler_max_concurrency | integer | 64 | 事件處理器最大併發 Task 數，設大提高吞吐但增加記憶體佔用 |
-| handler_queue_max_pending | integer | 4096 | 事件洪峰入隊背壓：單平台待處理 handler Task 數上限，超時新事件的處理器 Task 直接丟棄並記 WARNING（丟棄計數可在 troubleshoot 排查中查看）；`0` 表示不限 |
+| handler_queue_max_pending | integer | 4096 | 事件洪峰入隊背壓：單平台待處理 handler Task 數上限，超時時新事件的處理器 Task 直接丟棄並記 WARNING（丟棄計數可在 troubleshoot 排查中查看）；`0` 表示不限 |
 | offline_bot_expiry | integer | 3600 | 離線 Bot 記錄自動過期時間（秒），0 表示不過期 |
-| plugins_dir | string / list | "plugins" | 本地插件檔案夾（相對專案根目錄）；新增/刪除/修改插件檔案會被熱重載 watcher 自動發現 |
-| watch_ignore_dirs | list | 內建清單 | 熱重載檔案監控忽略的目錄名（`.venv`/`.git`/`__pycache__` 等）；非空清單**整體替換**內建清單，`[]` 表示不忽略任何目錄 |
+| plugins_dir | string / list | "plugins" | 本地插件文件夾（相對項目根目錄）；新增/刪除/修改插件文件會被熱重載 watcher 自動發現 |
+| watch_ignore_dirs | list | 內建清單 | 熱重載文件監控忽略的目錄名（`.venv`/`.git`/`__pycache__` 等）；非空列表**整體替換**內建清單，`[]` 表示不忽略任何目錄 |
 | watch_include_plugin_dirs | boolean | true | `epsdk run --reload` 是否把插件目錄交給插件熱重載 watcher 精確處理（單模組重載），並從全量監控中排除 |
-| event_dedupe | boolean | true | 事件冪等去重：相同事件 id 的重複投遞（連線層重推 / 網關重發）只分發一次 |
-| cross_account_policy | string | "off" | 跨帳號重複受理策略：同一物理訊息經多個帳號先後到達時的處理——`off` 不關聯（事件照常逐一分發，預設）；`mark` 副本注入頂層 `multi_receipt` 字段（指向首個受理事件）後照常分發，模組讀取該字段自行裁決；`drop` 副本在分發入口直接丟棄（框架層去重，模組無感）。mention 目標命中接收帳號自身（`user_id` / `account_id`）的副本不參與關聯（at 點名優待）；策略支援熱更新，變更即時生效 |
-| session_accounts | table | {} | 會話帳號綁定：`{"平台名": {"會話ID": "帳號bot_id"}}`，把會話精確綁定到唯一歸屬帳號——綁定會話僅歸屬帳號分發，其他帳號副本丟棄（獨立於 `cross_account_policy` 生效，配置即開啟；at 點名優待保留）。會話 ID 推薦 `"group:123"` 前綴格式（隔離同數值的私聊會話），裸鍵 `"123"` 兼容寫法匹配全部會話類型；實時讀配置，熱更新生效 |
+| event_dedupe | boolean | true | 事件冪等去重：相同事件 id 的重複投遞（連接層重推 / 網關重發）只分發一次 |
+| cross_account_policy | string | "off" | 跨帳戶重複受理策略：同一物理訊息經多個帳戶先後到達時的處理——`off` 不關聯（事件照常逐一分發，預設）；`mark` 副本注入頂層 `multi_receipt` 字段（指向首個受理事件）後照常分發，模組讀取該字段自行裁決；`drop` 副本在分發入口直接丟棄（框架層去重，模組無感）。mention 目標命中接收帳戶自身（`user_id` / `account_id`）的副本不參與關聯（at 點名優待）；策略支援熱更新，變更即時生效 |
+| session_accounts | table | {} | 會話帳戶綁定：`{"平台名": {"會話ID": "帳戶bot_id"}}`，把會話精確綁定到唯一歸屬帳戶——綁定會話僅歸屬帳戶分發，其他帳戶副本丟棄（獨立於 `cross_account_policy` 生效，配置即開啟；at 點名優待保留）。會話 ID 推薦 `"group:123"` 前綴格式（隔離同數值的私聊會話），裸鍵 `"123"` 兼容寫法匹配全部會話類型；實時讀配置，熱更新生效 |
 | memory_tracing | boolean | false | 記憶體追蹤（tracemalloc）：開啟後 `/metrics` 與記憶體快照可輸出 traced 記憶體與 top 分配點，增長門限不再誤用 RSS；約 2 倍分配路徑 CPU 開銷——排障時開啟，常態關閉；熱更新，下一次主動 GC 輪生效 |
+| handler_slow_threshold | number | 10 | 慢日誌閾值（秒）：單個事件處理器 / 生命週期鈎子執行超過該時長記 WARNING（`wait_reply` 等待時間不計入），不中斷執行；熱更新生效 |
+| cross_receipt_window | number | 3 | 跨帳戶重複受理判定窗口（秒）：同平台 + 同會話 + 同發送者 + 同內容在窗口內再次到達（無論經哪個 `self_id`）視為同一物理訊息的重複受理，供 `cross_account_policy` 關聯 / 丟棄；熱更新生效 |
+| txn_begin_timeout | number | 30 | 存儲事務開啟兜底超時（秒）：超過該時長仍拿不到事務連接或寫鎖則釋放已獲取的連接並拋 `StorageOperationError`（內層為 SQLite `busy_timeout`）；熱更新生效 |
+| txn_commit_timeout | number | 30 | 存儲事務提交 / 回滾兜底超時（秒）：連接半死（TCP 未斷無讀超時）時 commit 掛起的上限，超時轉 `StorageOperationError` 並釋放連接；熱更新生效 |
+| txn_slow_warn | number | 3 | 長事務持鎖告警閾值（秒）：事務持鎖超過該時長輸出告警並附開啟位置，僅觀測不阻斷；熱更新生效 |
+| sync_warn_cooldown | number | 60 | 「存儲同步 API 在異步上下文調用」告警的彙總窗口（秒）：按調用點累計次數，每個窗口輸出一條彙總（總次數與 Top 調用點）；`framework.strict.sync_in_async = true` 時不彙總，直接拋 `StrictModeError`；熱更新生效 |
+| sync_in_async_bridge_wait | number | 10 | 異步上下文調用同步存儲 API 時的橋接等待上限（秒）：超過即取消橋接任務並返回 `None` / `False`（純同步線程不受限）；`0` 表示不設限；熱更新生效 |
 
-會話帳號綁定範例（推薦前綴鍵格式）：
+會話帳戶綁定示例（推薦前綴鍵格式）：
 
 ```toml
 [ErisPulse.framework.session_accounts.snowluma]
 "group:643319481" = "1325859446"
 ```
 
+### 已安裝發行版熱重載配置（auto_reload）
+
+監控已加載模組 / 適配器的來源發行版文件，pip 升級或修改包文件後自動重載對應組件。初始化完成後也可隨時調用 `await sdk.enable_hot_reload()`（顯式傳參覆蓋配置；已在運行返回 `False`，先 `await sdk.disable_hot_reload()` 再啟用可更換參數）。
+
+```toml
+[ErisPulse.framework.auto_reload]
+enabled = false
+interval = 2.0
+allow = []
+deny = []
+```
+
+| 配置項 | 類型 | 默認值 | 說明 |
+|---------|------|---------|------|
+| enabled | boolean | false | 初始化時自動啟用熱重載監控：`true` 時 `init` 按 `interval` / `allow` / `deny` 啟用 |
+| interval | number | 2.0 | 輪詢間隔（秒），對本地插件面與發行版面同時生效：mtime / size 快掃，僅在命中時計算 sha256 確認 |
+| allow | list | [] | 監控白名單：組件名或發行版名，支援 glob；為空表示除 `deny` 外的全部已加載組件 |
+| deny | list | [] | 監控黑名單：優先於 `allow`，命中名單的組件 / 發行版不監控 |
+
+- 僅監控經 entry-points 安裝的組件（帶發行版資訊）；運行時註冊的組件不在監控面，本地插件目錄的變化由 `plugins_dir` 文件監控負責
+- 重載失敗不回滾簽名快照——文件再次變化時自然重試，失敗以 WARNING 留痕
+- 輪詢為本地文件掃描，不產生網路請求；本節在初始化時讀取，修改後需重啟生效
+
 ### 主動 GC 配置
 
-SDK 初始化完成後啟動主動 GC 後台任務，週期性執行 Python GC 與內部資源回收（離線 Bot 清理等）。全部參數均支援熱更新，變更時即時重啟任務。
+SDK 初始化完成後啟動主動 GC 後台任務，周期性執行 Python GC 與內部資源回收（離線 Bot 清理等）。全部參數均支援熱更新，變更時即時重啟任務。
 
-| 配置項目 | 類型 | 預設值 | 說明 |
+| 配置項 | 類型 | 默認值 | 說明 |
 |---------|------|---------|------|
 | proactive_gc_interval | number | 300 | 回收間隔（秒），支援小數。0 表示禁用主動 GC |
-| proactive_gc_generation | integer | 0 | 常規輪次回收分代（0/1/2，鉗制到 0..2）。注意 `gc.collect(2)` 等價於全量回收，預設 0 保持輕量；深度回收由 `proactive_gc_full_every` 週期性觸發 |
-| proactive_gc_full_every | integer | 20 | 每 N 輪做一次全量回收，0 表示禁用週期性全量。全量回收受 `proactive_gc_memory_growth_mb` 門限約束 |
+| proactive_gc_generation | integer | 0 | 常規輪次回收分代（0/1/2，钳制到 0..2）。注意 `gc.collect(2)` 等價於全量回收，預設 0 保持輕量；深度回收由 `proactive_gc_full_every` 周期性觸發 |
+| proactive_gc_full_every | integer | 20 | 每 N 輪做一次全量回收，0 表示禁用周期性全量。全量回收受 `proactive_gc_memory_growth_mb` 門限約束 |
 | proactive_gc_memory_growth_mb | integer | 32 | 全量回收的記憶體增長門限（MB）：對比上次全量後的記憶體基線（優先 tracemalloc，其次 RSS），僅當增長達到此值才執行全量回收。0 表示不設門限 |
 | proactive_gc_idle_only | boolean | false | 開啟後，事件洪峰（存在未完成的 pending handler）時本輪跳過 Python GC，避免停頓與訊息處理競爭；內部資源回收不受影響 |
 | proactive_gc_gen0_min | integer | 500 | 常規輪次觸發回收的 gen0 垃圾量下限：`gc.get_count()[0]` 低於此值直接跳過（空轉輪次近乎零開銷）。0 表示始終回收 |
@@ -510,24 +541,24 @@ SDK 初始化完成後啟動主動 GC 後台任務，週期性執行 Python GC �
 
 ### 嚴格模式
 
-嚴格模式控制模組/適配器在加載階段不合規或失敗時的處理策略。現代模組/適配器都應繼承對應的基類（`BaseModule`/`BaseAdapter`），未繼承基類的元件會影響框架的上下文系統與兜底清理，可能導致資源洩漏。
+嚴格模式控制模組/適配器在加載階段不合規或失敗時的處理策略。現代模組/適配器都應繼承對應的基類（`BaseModule`/`BaseAdapter`），未繼承基類的組件會影響框架的上下文系統與兜底清理，可能導致資源洩漏。
 
-> **2.5.2 變更**：預設等級從 `1`（跳過）調整為 `0`（寬鬆），以減少新使用者初次使用時遇到的加載問題。未繼承基類的元件將以 WARNING 提示並嘗試加載，而非直接拒絕。如需恢復旧行為，請顯式設定 `strict_mode = 1`。
+> **2.5.2 變更**：預設級別從 `1`（跳過）調整為 `0`（寬鬆），以減少新用戶初次使用時遇到的加載問題。未繼承基類的組件將以 WARNING 提示並嘗試加載，而非直接拒絕。如需恢復旧行為，請顯式設置 `strict_mode = 1`。
 
-| 等級 | 名稱 | 行為 |
+| 級別 | 名稱 | 行為 |
 |------|------|------|
-| 0 | 寬鬆（預設） | 違規僅警告，未繼承基類的元件仍會嘗試加載（相容舊元件） |
-| 1 | 嚴格-跳過 | 拒絕未繼承基類的元件並跳過，其餘正常啟動 |
+| 0 | 寬鬆（預設） | 違規僅警告，未繼承基類的組件仍會嘗試加載（相容舊組件） |
+| 1 | 嚴格-跳過 | 拒絕未繼承基類的組件並跳過，其餘正常啟動 |
 | 2 | 嚴格-致命 | 收集所有違規後統一報告並中止整個啟動 |
 
-各等級下，「加載/註冊/初始化階段報錯」這類元件自身崩潰始終會被跳過；區別在於：
+各級別下，「加載/註冊/初始化階段報錯」這類組件自身崩潰始終會被跳過；區別在於：
 
 - **0 → 1**：唯一行為變化是「未繼承基類」從「仍加載」變為「跳過」。
 - **1 → 2**：所有違規（未繼承基類、加載失敗、註冊失敗、初始化失敗等）升級為致命，會在啟動檢查點收集後一次性輸出違規清單並中止。
 
 #### 豁免清單
 
-如果某些元件確實暫時無法遷移（例如依賴的舊模組），可以將其加入豁免清單，被列名的元件即使不合規也會按寬鬆模式對待，繼續加載：
+如果某些組件確實暫時無法遷移（例如依賴的舊模組），可以將其加入豁免清單，被列名的組件即使不合規也會按寬鬆模式對待，繼續加載：
 
 ```toml
 [ErisPulse.framework.strict_mode_exceptions]
@@ -535,11 +566,11 @@ modules = ["SeTu", "SomeLegacyModule"]
 adapters = ["OldAdapter"]
 ```
 
-> 當某個元件被嚴格模式拒絕時，日誌會明確提示如何恢復加載（加入豁免清單或調低等級）。
+> 當某個組件被嚴格模式拒絕時，日誌會明確提示如何恢復加載（加入豁免清單或調低級別）。
 
 #### 與 CLI 的聯動
 
-`epsdk run` 的啟動前自檢（配置檔案可解析性、元件必填配置完整性）預設跟隨本配置：非 0 時檢查失敗即拒絕啟動，0 時僅警告繼續。也可以不改配置臨時切換：`epsdk run --strict` 本次將自檢與嚴格等級同時開啟（等級只升不降，經 `ERISPULSE_FRAMEWORK_STRICT_MODE` 環境變數傳導到運行進程），`--no-strict` 本次臨時壓到寬鬆並僅警告。
+`epsdk run` 的啟動前自檢（配置文件可解析性、組件必填配置完整性）預設跟隨本配置：非 0 時檢查失敗即拒絕啟動，0 時僅警告繼續。也可以不改配置臨時切換：`epsdk run --strict` 本次將自檢與嚴格級別同時開啟（級別只升不降，經 `ERISPULSE_FRAMEWORK_STRICT_MODE` 環境變數傳導到運行進程），`--no-strict` 本次臨時壓到寬鬆並僅警告。
 
 ## 存儲配置
 
@@ -601,9 +632,9 @@ pool_max = 10
 > - 切換後端前可用驗證腳本自檢：`python tests/devs/test_storage_backend_verify.py --backend mysql`
 > - 事務 / 方言差異 / 自訂後端等完整說明見[儲存後端](../advanced/storage-backends.md)
 
-## 文件資源配置（file）
+## 檔案資源配置（file）
 
-OneBot12 文件模型（`upload_file` / `get_file`）的框架預設後端（`sdk.file`，內建 local 後端）：
+OneBot12 檔案模型（`upload_file` / `get_file`）的框架預設後端（`sdk.file`，內建 local 後端）：
 
 ```toml
 [ErisPulse.file]
@@ -612,22 +643,24 @@ dir = "config/files"
 quota_mb = 512
 max_file_mb = 64.0
 ttl_hours = 168
+cleanup_interval = 3600
 inbound_pin = false
 ```
 
 | 配置項 | 類型 | 默認值 | 說明 |
 |---------|------|---------|------|
-| enabled | boolean | true | 框架預設文件後端總開關（false 時文件動作回到適配器透傳） |
-| dir | string | config/files | 本地後端儲存目錄（內容尋址 sha256 去重；相對項目根目錄） |
+| enabled | boolean | true | 框架預設檔案後端總開關（false 時檔案動作回到適配器透傳） |
+| dir | string | config/files | 本地後端儲存目錄（內容尋址 sha256 去重；相對專案根目錄） |
 | quota_mb | int | 512 | 目錄容量上限（MB，0 = 不限；超限按最久未訪問淘汰） |
-| max_file_mb | float | 64.0 | 單文件大小上限（MB，0 = 不限；超限拒絕儲存，防止大附件 / 大媒體瞬間打滿配額） |
-| ttl_hours | int | 168 | 文件過期時間（小時，自最後訪問起算；0 = 永不過期，惰性清理） |
-| inbound_pin | boolean | false | 入站媒體到達預取（事件構造時後台解析全部媒體段並存入框架文件後端、簽發 `ep:` file_id；預設關閉，關閉時在 `event.get_files()` / `event.get_file()` 消費時按需解析） |
+| max_file_mb | float | 64.0 | 單檔案大小上限（MB，0 = 不限；超限拒絕儲存，防止大附件 / 大媒體瞬間打滿配額） |
+| ttl_hours | int | 168 | 檔案過期時間（小時，自最後訪問起算；0 = 永不過期，惰性清理） |
+| cleanup_interval | float | 3600.0 | 後台週期清理間隔（秒，0 = 關閉週期清理；惰性清理仍按檔案操作觸發） |
+| inbound_pin | boolean | false | 入站媒體到達預取（事件構造時後台解析全部媒體段並存入框架檔案後端、簽發 `ep:` file_id；預設關閉，關閉時在 `event.get_files()` / `event.get_file()` 消費時按需解析） |
 
-> - 框架簽發的 `file_id` 形如 `ep:<sha256>`（相同內容相同 id）；`ep:` 前綴的 id 由框架解析，平台原生 id 由產生它的適配器解析
-> - 文件動作先透傳適配器；適配器返回 `10002` 時框架兜底，原生實現返回成功則照舊透傳（無需能力宣告標記）
-> - 各項取值在每次文件操作時讀取，熱更新即時生效；`dir` 變更後已有文件不隨配置遷移
-> - 動作契約與返回碼見 [API 動作標準 §3.5](../standards/api-action-spec.md)
+> - 框架簽發的 `file_id` 形如 `ep:<sha256>`（同內容同 id）；`ep:` 前綴的 id 由框架解析，平台原生 id 由產生它的適配器解析
+> - 檔案動作先透傳適配器；適配器回傳 `10002` 時框架兜底，原生實現回傳成功則照舊透傳（無需能力宣告標記）
+> - 各項取值在每次檔案操作時讀取，熱更新即時生效；`dir` 變更後已有檔案不隨配置遷移
+> - 動作契約與回傳碼見 [API 動作標準 §3.5](../standards/api-action-spec.md)
 
 ## Web 服務與路由配置
 

@@ -6,11 +6,11 @@
 
 **Write once, deploy to QQ / Telegram / Kook / Yunhu / WeChat Official Account / OneBot12 / ... multiple platforms.**
 
-A modular, asynchronous bot framework based on the OneBot12 standard interface, event-driven. Business code is written once, adapters handle platform differences; the plugin system, hot reload, and complete developer toolchain are ready to use out of the box.
+An event-driven, modular, asynchronous robot framework based on the OneBot12 standard interface. Business code is written only once, and adapters handle the differences between platforms; the plugin system, hot reload, and complete developer toolchain are ready to use out of the box.
 
 <p>
   <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/pypi/v/ErisPulse?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="https://github.com/botuniverse/onebot-11"><img src="https://img.shields.io/badge/OneBot-11-black?style=for-the-badge" alt="OneBot 11"></a>
   <a href="https://12.onebot.dev/"><img src="https://img.shields.io/badge/OneBot-12-black?style=for-the-badge" alt="OneBot 12"></a>
   <a href="https://hub.docker.com/r/erispulse/erispulse"><img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
@@ -21,7 +21,7 @@ A modular, asynchronous bot framework based on the OneBot12 standard interface, 
   <a href="https://socket.dev/pypi/package/erispulse"><img src="https://img.shields.io/badge/Socket-Secure-2ea043?style=for-the-badge&logo=socket&logoColor=white" alt="Socket"></a>
   <a href="https://www.erisdev.com"><img src="https://img.shields.io/badge/Documentation-erisdev.com-FF6B9D?style=for-the-badge&logo=bookstack&logoColor=white" alt="Documentation"></a>
   <a href="https://deepwiki.com/ErisPulse/ErisPulse"><img src="https://img.shields.io/badge/DeepWiki-ErisPulse-8A2BE2?style=for-the-badge&logo=readthedocs&logoColor=white" alt="DeepWiki"></a>
-  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/Module%20Market-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="Module Market"></a>
+  <a href="https://www.erisdev.com/#market"><img src="https://img.shields.io/badge/Module%20Market-erisdev.com-C724B1?style=for-the-badge&logo=webpack&logoColor=white" alt="Module%20Market"></a>
   <a href="https://github.com/ErisPulse/ErisPulse/discussions"><img src="https://img.shields.io/badge/GitHub-Discussions-181717?style=for-the-badge&logo=github" alt="Discussions"></a>
 </p>
 
@@ -40,9 +40,9 @@ A modular, asynchronous bot framework based on the OneBot12 standard interface, 
 <td width="33%" align="center" valign="top">
 <br/>
 
-<table align="center"><tr><td><img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="Event-Driven Architecture" /></td><td width="12"></td><td><img src=".github/assets/eris/event.gif" width="64" alt="" /></td></tr></table>
+<table align="center"><tr><td><img src=".github/assets/icon/icon_event_driven.png.png" width="50" alt="Event-driven Architecture" /></td><td width="12"></td><td><img src=".github/assets/eris/event.gif" width="64" alt="" /></td></tr></table>
 
-### Event-Driven Architecture
+### Event-driven Architecture
 
 Based on the unified event model of OneBot12, a single handler adapts to all adapters
 
@@ -50,11 +50,11 @@ Based on the unified event model of OneBot12, a single handler adapts to all ada
 <td width="33%" align="center" valign="top">
 <br/>
 
-<table align="center"><tr><td><img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="Cross-Platform Compatibility" /></td><td width="12"></td><td><img src=".github/assets/eris/cross-platform.gif" width="64" alt="" /></td></tr></table>
+<table align="center"><tr><td><img src=".github/assets/icon/icon_cross_platform.png.png" width="50" alt="Cross-platform Compatibility" /></td><td width="12"></td><td><img src=".github/assets/eris/cross-platform.gif" width="64" alt="" /></td></tr></table>
 
-### Cross-Platform Compatibility
+### Cross-platform Compatibility
 
-QQ / Telegram / Kook / Yunhu and over 15 other platforms, business code requires zero changes
+Support for 15+ platforms including QQ / Telegram / Kook / Yunhu, with zero changes to business code
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -64,7 +64,7 @@ QQ / Telegram / Kook / Yunhu and over 15 other platforms, business code requires
 
 ### Modular Design
 
-Plugins can be hot-plugged without restart, scopes are managed by platform / Bot / session
+Plugins can be hot-plugged without restarting, with scope controlled by platform / Bot / session
 
 </td>
 </tr>
@@ -76,7 +76,7 @@ Plugins can be hot-plugged without restart, scopes are managed by platform / Bot
 
 ### Hot Reload
 
-Save and apply changes instantly, hot reload is lightweight and seamless
+Changes take effect immediately, hot reload is lightweight and seamless
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -92,11 +92,11 @@ Describe requirements in natural language, directly generate usable modules
 <td width="33%" align="center" valign="top">
 <br/>
 
-<table align="center"><tr><td><img src=".github/assets/icon/icon_lightweight.png" width="50" alt="Simple and Elegant" /></td><td width="12"></td><td><img src=".github/assets/eris/lightweight.gif" width="64" alt="" /></td></tr></table>
+<table align="center"><tr><td><img src=".github/assets/icon/icon_lightweight.png" width="50" alt="Lightweight" /></td><td width="12"></td><td><img src=".github/assets/eris/lightweight.gif" width="64" alt="" /></td></tr></table>
 
-### Simple and Elegant
+### Lightweight
 
-Chained API: @ user, reply, retry, batch send all completed in one line
+Chained API: @ user, reply, retry, batch send in one line
 
 </td>
 </tr>

@@ -1153,11 +1153,17 @@ print(topology["modules"]["Chat"]["commands"])
 **内部方法**
 解析模块的服务契约（get_meta().services），规范化为字典列表
 
+未声明 services（None）或模块类无 ``get_meta`` 时返回 None（公开方法全开放）；
+显式声明为空列表表示不对外暴露任何服务。声明无法解析（``get_meta()``
+抛异常、类型非法）时按空列表处理（不暴露任何服务）并留痕——契约声明了
+却解析失败时收紧调用面，不因解析失败放开全部公开方法。
+
 - **module_name**: 模块名称
 
 **返回值**: ``[{"name": ..., "description": <str|i18n dict|None>,
 
-    "parameters": <dict|None>}, ...]``；未声明时返回 None（公开方法全开放）
+    "parameters": <dict|None>, "schema": <dict|None>}, ...]``；
+    未声明时返回 None（公开方法全开放）
 
 ---
 
@@ -1234,30 +1240,71 @@ print(topology["modules"]["Chat"]["commands"])
 ---
 
 
+##### `_json_schema_of(annotation: Any) -> 'dict[str, Any]'`（staticmethod）
+
+**内部方法**
+类型注解 → JSON Schema 片段
+
+覆盖内置标量 / 容器、Optional、Union、Literal 与 Enum；无法识别的注解
+返回空字典（调用方按"无类型约束"处理）。
+
+- **annotation**: 类型注解（``inspect.Parameter.empty`` 等同于无注解）
+
+**返回值**: JSON Schema 片段
+
+---
+
+
+##### `_service_input_schema(module_name: str, entry: dict[str, Any], parameters: dict[str, str]) -> 'dict[str, Any]'`
+
+**内部方法**
+服务的输入 JSON Schema（对象形态：``{"type": "object", "properties", "required"}``）
+
+显式声明的 ``schema``（完整形态的 ``{"name", ..., "schema": {...}}``）优先；
+否则由方法签名与类型注解生成——参数名即属性名，无默认值的参数进 ``required``，
+参数提示进 ``description``。类级方法（模块未加载）自动跳过首个 ``self``。
+
+- **module_name**: 模块名
+- **entry**: 规范化服务条目
+- **parameters**: 已解析的参数提示（``{参数名: 提示文本}``）
+
+**返回值**: JSON Schema 字典
+
+---
+
+
 ##### `services(module_name: str | None = None) -> 'dict[str, list[dict[str, Any]]]'`
 
 服务目录：列出模块通过 ``get_meta().services`` 声明的对外服务
 
 仅包含**显式声明**的模块（未声明的模块不出现在结果中）；
-每个服务附带方法签名字符串、介绍文本与参数提示：
+每个服务附带方法签名字符串、介绍文本、参数提示与输入 JSON Schema：
 
 - **介绍来源**：``services`` 中 ``{"name", "description"}`` 的显式声明
 
   （支持 i18n 字典，解析为当前语言）> 方法 docstring 首行 > 空串
-- **签名**：``inspect.signature`` 提取
+- **签名**：``inspect.signature`` 提取（模块未加载时取类级方法并跳过
+
+  首个 ``self``，与加载后的签名一致）
 - **参数提示**：``parameters`` 中 ``{参数名: 说明}`` 显式声明
 
   （支持 i18n 字典）与方法 docstring ``:param:`` 行按参数合并，
   单参数内显式声明优先；仅含签名内实际存在的参数
+- **输入 Schema**（``input_schema``）：完整形态声明的 ``schema`` 优先；
+
+  否则由方法签名与类型注解生成 ``{"type": "object", "properties",
+  "required"}``——可直接作为 Agent 工具 / MCP 工具的输入契约
 
 懒加载（已注册未加载）模块同样进入目录——服务发现先于加载发生，
 调用方可据此决定是否 ``call()`` 唤醒目标模块。
 
-为后续 MCP 化（调用点暴露给 AI）与生态服务发现提供数据基础。
+为 MCP 化（调用点暴露给 AI）与生态服务发现提供数据基础。
 
 - **module_name**: 仅查询指定模块；None 时列出全部已注册模块中声明了服务的
 
-**返回值**: ``{模块名: [{"name", "signature", "description", "parameters"}]}``
+**返回值**: ``{模块名: [{"name", "signature", "description", "parameters",
+
+    "input_schema"}]}``
 
 **示例**:
 
@@ -1266,7 +1313,10 @@ sdk.module.services()
 {'Chat': [{'name': 'get_history',
            'signature': '(session_id, n=20)',
            'description': '查询会话历史',
-           'parameters': {'session_id': '会话 ID', 'n': '返回条数'}}]}
+           'parameters': {'session_id': '会话 ID', 'n': '返回条数'},
+           'input_schema': {'type': 'object',
+                            'properties': {'session_id': {'type': 'string'}, 'n': {'type': 'integer'}},
+                            'required': ['session_id']}}]}
 sdk.module.services("Chat")
 {'Chat': [{'name': 'get_history', ...}]}
 ```
@@ -1288,7 +1338,7 @@ sdk.module.services("Chat")
 ---
 
 
-##### `async call(module_name: str, method: str, *args: Any, timeout: float | None = None, **kwargs: Any) -> Any`
+##### `async call(module_name: str, method: str, *args: Any, timeout: float | object | None = MODULE_CALL_TIMEOUT_UNSET, **kwargs: Any) -> Any`
 
 跨模块调用目标模块的服务方法（协议化 RPC）
 
@@ -1304,8 +1354,12 @@ sdk.module.services("Chat")
 
 - **module_name**: 目标模块名
 - **method**: 目标方法名
-- **args**: 位置参数（透传给目标方法）
-- **timeout**: 超时秒数（默认 30 秒；None 表示不限时；仅对协程方法生效）
+- **args**: 位置参数（透传给目标方法；目标方法含名为 ``timeout``
+
+    的参数时经位置参数传入）
+- **timeout** (`RPC`): 超时秒数——未传取默认 30 秒；显式传 ``None``
+
+    表示不限时；仅对协程方法生效
 - **kwargs**: 关键字参数（透传给目标方法）
 
 **返回值**: 目标方法的返回值
@@ -1322,6 +1376,7 @@ sdk.module.services("Chat")
 
 ```python
 result = await sdk.module.call("Chat", "get_history", session_id, n=20)
+slow = await sdk.module.call("Chat", "long_job", timeout=None)  # 不限时
 ```
 
 > **提示**

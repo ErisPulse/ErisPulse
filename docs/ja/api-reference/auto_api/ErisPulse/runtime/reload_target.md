@@ -69,13 +69,6 @@
 ---
 
 
-### `_is_relative_to(path: Path, root: Path) -> bool`
-
-**内部方法** Python 3.10 兼容的 is_relative_to
-
----
-
-
 ### `_plugin_dirs() -> 'list[Path]'`
 
 **内部方法** 插件目录绝对路径列表

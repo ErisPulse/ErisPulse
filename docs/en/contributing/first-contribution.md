@@ -9,11 +9,11 @@ This guide uses "adding an i18n translation key" as its example, since it involv
 
 ## Prerequisites
 
-Before you begin, you need to prepare:
+Before you begin, you need to prepare the following:
 
 - A GitHub account
 - [uv](https://docs.astral.sh/uv/) installed locally (ErisPulse's package manager)
-- Python 3.10+
+- Python 3.11+
 
 ## 1. Fork and Clone the Repository
 

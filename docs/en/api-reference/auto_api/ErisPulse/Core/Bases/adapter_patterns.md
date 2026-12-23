@@ -17,8 +17,9 @@ ErisPulse 适配器通信模式基类
   子类实现 ``fetch_events`` / ``convert_one`` 两个钩子即可获得带指数退避的
   常驻轮询循环
 - :class:`WebhookAdapter`——HTTP 回调型平台：子类实现 ``convert`` 钩子
-  （可选覆写 ``verify_request`` 做签名/Token 校验）即可获得自动注册与
-  自动清理的回调接收路由
+  （可选覆写 ``verify_payload`` / ``verify_request`` 做签名 / Token 校验、
+  ``handle_challenge`` 应答平台连接验证、``convert_events`` 拆分批量事件、
+  ``build_response`` 自定义应答）即可获得自动注册与自动清理的回调接收路由
 
 > **提示**
 > 1. 三个基类都不需要子类实现 start / shutdown（基类已管）
@@ -373,20 +374,30 @@ HTTP 回调型适配器基类（抽象）
 适用于"平台主动推送回调"的平台。基类的 ``start()`` 在框架 router 上
 注册接收路由（最终路径 ``/{平台名}/webhook``，与 ws-server 模板的
 ``/{平台名}/ws`` 同一命名空间约定），注册包在 ``owner_scope`` 中使
-适配器卸载时按 owner 自动清理；回调处理器完成「校验 → 解析 → 转换 →
-上报」的固定编排。
+适配器卸载时按 owner 自动清理；回调处理器完成「挑战应答 → 校验 →
+解析 → 转换 → 上报」的固定编排。请求体先于校验读取（原始字节可供
+签名校验，``request.json()`` 仍可正常使用）。
 
 子类最小实现面：
 
 - :meth:`convert`——回调载荷转 OneBot12（返回 None 跳过）
 - :meth:`call_api`——平台 API 调用（BaseAdapter 既有抽象）
-- 可选覆写 :meth:`verify_request`——请求校验（默认放行）
+- 可选覆写 :meth:`verify_request`——请求校验（默认放行；仅凭请求头 /
+  查参数即可判定时使用）
+- 可选覆写 :meth:`verify_payload`——带原始请求体的校验（HMAC / 时间戳
+  签名等需要原始字节的平台使用；返回 None 时回落到 ``verify_request``）
+- 可选覆写 :meth:`handle_challenge`——平台连接验证应答（飞书
+  url_verification / 企微 echostr 等；返回非 None 即作为响应直接返回）
+- 可选覆写 :meth:`convert_events`——单次回调携带多条事件的拆分
+  （默认调用 ``convert`` 得到单条）
+- 可选覆写 :meth:`build_response`——自定义应答体（默认 ``{"status": "ok"}``）
 
 > **提示**
 > 1. ``shutdown()`` 无需子类处理：路由经 owner 归属自动清理
 > 2. 回调地址可经 ``sdk.adapter.get_connection_info(platform)`` 或
 > ``sdk.router.get_module_urls(platform)`` 查询后填到平台后台
-> 3. 校验失败的请求返回 403，载荷解析失败返回 400
+> 3. 校验失败的请求返回 403，载荷解析失败返回 400；GET / HEAD 请求用于
+> 平台连通性探测与挑战应答（经 ``http_methods`` 声明，默认含三种方法）
 
 **示例**:
 
@@ -419,13 +430,13 @@ owner，此处显式包住以保证脱离管理器直接调用 ``start()`` 时�
 
 ##### `async _webhook_handler(request: HttpRequest) -> Any`
 
-回调接收处理器：校验 → 解析 → 转换 → 上报
+回调接收处理器：挑战应答 → 校验 → 解析 → 转换 → 上报
 
 **内部方法**
-固定编排不允许子类干预顺序；自定义逻辑分别经 verify_request /
-convert 两个钩子注入。校验失败返回 (denied, 403)，载荷非法返回
-(bad request, 400)，正常返回 {"status": "ok"}（转换返回 None 的
-载荷视为已忽略，同样返回 ok）。
+固定编排不允许子类干预顺序；自定义逻辑经 handle_challenge /
+verify_payload / verify_request / convert_events / build_response
+各钩子注入。校验失败返回 (denied, 403)，载荷非法返回 (bad request, 400)，
+默认返回 ``{"status": "ok"}``。
 
 - **request**: 框架注入的 HTTP 请求包装
 
@@ -434,12 +445,57 @@ convert 两个钩子注入。校验失败返回 (denied, 403)，载荷非法返�
 ---
 
 
-##### `verify_request(request: HttpRequest) -> bool`
+##### `handle_challenge(request: HttpRequest, body: bytes) -> Any`
+
+平台连接验证 / 挑战应答钩子（可选覆写，默认不处理）
+
+平台在配置回调地址时发送的验证请求（飞书 ``url_verification``、企业微信
+URL 校验等）：返回非 None 值即作为本次请求的响应直接返回（dict 或
+``(body, status)`` 元组），返回 None 继续后续校验与事件转换。可为同步
+或异步方法。
+
+- **request**: 框架注入的 HTTP 请求包装
+- **body**: 原始请求体字节
+
+**返回值**: 挑战应答；非挑战请求返回 None
+
+**示例**:
+
+```python
+def handle_challenge(self, request, body):
+    if request.method == "POST":
+        payload = json.loads(body)
+        if payload.get("type") == "url_verification":
+            return {"challenge": payload.get("challenge")}
+    return None
+```
+
+---
+
+
+##### `verify_payload(request: HttpRequest, body: bytes) -> 'bool | Awaitable[bool | None] | None'`
+
+带原始请求体的校验钩子（可选覆写）
+
+需要原始字节计算签名（HMAC-SHA256、时间戳 + nonce 防重放等）的平台
+使用本钩子；返回 None 时回落到 :meth:`verify_request`。可为同步或
+异步方法。
+
+- **request**: 框架注入的 HTTP 请求包装（headers / query_params 可用）
+- **body**: 原始请求体字节
+
+**返回值**: 是否放行；None 表示交由 verify_request 判定
+
+---
+
+
+##### `verify_request(request: HttpRequest) -> 'bool | Awaitable[bool]'`
 
 回调请求校验钩子（可选覆写，默认放行）
 
 用于签名 / Token 校验：返回 False 时基类直接以 403 回绝且不进入
-事件转换。默认实现恒放行（平台无校验要求时无需覆写）。
+事件转换。默认实现恒放行（平台无校验要求时无需覆写）。可为同步或
+异步方法；需要原始请求体时改用 :meth:`verify_payload`。
 
 - **request**: 框架注入的 HTTP 请求包装（headers / query_params 可用）
 
@@ -466,6 +522,36 @@ def verify_request(self, request) -> bool:
 - **payload**: 请求 JSON 载荷
 
 **返回值** (`OneBot12`): 事件字典；无法识别的载荷返回 None（跳过上报）
+
+---
+
+
+##### `convert_events(payload: Any) -> 'list[dict[str, Any]] | Awaitable[list[dict[str, Any]] | None] | None'`
+
+单次回调拆分为多条事件（可选覆写）
+
+平台一次回调携带事件数组（飞书 v2 的 ``events`` 等）时覆写本钩子返回
+事件字典列表；默认调用 :meth:`convert` 得到单条（None 时视为无事件）。
+可为同步或异步方法。
+
+- **payload**: 请求 JSON 载荷
+
+**返回值** (`OneBot12`): 事件字典列表；无事件返回空列表或 None
+
+---
+
+
+##### `build_response(payload: Any, events: 'list[dict[str, Any]] | None') -> Any`
+
+自定义应答体（可选覆写，默认 ``{"status": "ok"}``）
+
+平台对回调响应体有要求（特定 JSON 结构 / 加密应答）时覆写；返回 dict
+或 ``(body, status)`` / ``(body, status, headers)`` 元组。
+
+- **payload**: 请求 JSON 载荷
+- **events**: 本次上报的事件列表
+
+**返回值** (`HTTP`): 响应
 
 ---
 

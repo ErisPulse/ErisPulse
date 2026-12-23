@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "746685ab972c036a7455c3de10884a23",
-  "file_hash": "746685ab972c036a7455c3de10884a23",
-  "translated_at": "2026-12-11T09:19:26.218116",
+  "hash": "37161bdd4b1f3dce720307b347561af0",
+  "file_hash": "37161bdd4b1f3dce720307b347561af0",
+  "translated_at": "2026-12-23T02:14:25.161223",
   "target_lang": "ja",
   "chunks": [
     {
@@ -14,8 +14,8 @@
       "translation": "## 内容リスト\n\n### モジュール開発\n\n1. [モジュール開発入門](modules/getting-started.md) - 最初のモジュールを作成する\n2. [モジュールのコアコンセプト](modules/core-concepts.md) - モジュールのコアコンセプトとアーキテクチャ\n3. [Event ウェラープラグインの詳細](modules/event-wrapper.md) - Event オブジェクトの完全な説明\n4. [モジュールのベストプラクティス](modules/best-practices.md) - 高品質なモジュールを開発するための提案\n5. [データモデル層（ORM）](orm.md) - モジュール開発の進階：宣言型モデル、自動テーブル作成、CRUD 操作\n\n### アダプタ開発\n\n1. [アダプタ開発入門](adapters/getting-started.md) - 最初のアダプタを作成する\n2. [アダプタのコアコンセプト](adapters/core-concepts.md) - アダプタのコアコンセプト（start() の2種類の書き方と、PollingAdapter / WebhookAdapter 接続モードの基底クラスを含む）\n3. [SendDSL 詳解](adapters/send-dsl.md) - Send メッセージ送信 DSL の完全な説明\n4. [イベントコンバーター](adapters/converter.md) - イベントコンバーターの実装\n5. [アダプタのベストプラクティス](adapters/best-practices.md) - 高品質なアダプタを開発するための提案\n\n### ストレージドライバ開発\n\n1. [ドライバ開発入門](drivers/getting-started.md) - テンプレートから始めて、パッケージ化即ち登録、設定変更即ち有効化\n2. [ドライバのコアコンセプト](drivers/core-concepts.md) - 登録と発見、4つの契約の宣言、方言と実行漏斗\n3. [ドライバのベストプラクティス](drivers/best-practices.md) - オフラインテスト、実機検証、依存関係の範囲とリリース\n\n### CLI 拡張開発\n\n1. [CLI 拡張開発入門](cli/getting-started.md) - テンプレートから始めて `epsdk <あなたのコマンド>`\n2. [CLI 拡張のコアコンセプト](cli/core-concepts.md) - Command 契約、category 分類、エントリーポイントの発見、ソフト依存と i18n\n3. [CLI 拡張のベストプラクティス](cli/best-practices.md) - コマンドの互換性、オフラインテストとリリース\n\n### テストとトラブルシューティング\n\n1. [モジュールテスト（ErisPulse-Testing）](testing.md) - TestBot、イベントファクトリー、アサーション面\n\n### 一般的な規約\n\n1. [設定と UI メタデータ](configuration.md) - 宣言的設定：widget / 条件付き表示 / 値の形態 / 兼容性契約（アダプタとモジュール共通）\n\n### リリースガイド\n\n- [リリースとモジュールストアガイド](publishing.md) - あなたの作品を PyPI と ErisPulse モジュールストアにリリースする"
     },
     {
-      "hash": "a69f12905cab94d5d7c997a0184db083",
-      "translation": "## 開発の準備\n\n開発を始める前に、以下を確認してください：\n\n1. [基本概念](../getting-started/basic-concepts.md)を読んでいること\n2. [イベント処理](../getting-started/event-handling.md)に精通していること\n3. 開発環境（Python >= 3.10）がインストールされていること\n4. ErisPulse SDK がインストールされていること"
+      "hash": "6d494a18ca076cba38c57dd475949226",
+      "translation": "## 開発の準備\n\n開発を開始する前に、以下のことを確認してください：\n\n1. [基本概念](../getting-started/basic-concepts.md) を読みましたか\n2. [イベント処理](../getting-started/event-handling.md) に精通していますか\n3. 開発環境をインストールしました（Python >= 3.11）\n4. ErisPulse SDK をインストールしました"
     },
     {
       "hash": "ec2584cda9539be42315980054b9fa26",

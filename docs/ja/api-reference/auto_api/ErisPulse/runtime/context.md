@@ -184,3 +184,41 @@ receipts = get_send_receipts()
 
 ---
 
+
+### `_in_framework(frame: 'types.FrameType | None') -> bool`
+
+**内部方法** 帧所属模块是否位于框架包内
+
+---
+
+
+### `registration_owner(*, via_framework: int = 0) -> 'str | None'`
+
+注册点归属解析：当前 owner 上下文优先；无上下文且注册入口由入口脚本
+（``__main__``）直接调用时归属入口 owner
+
+模块 / 适配器加载与处理器执行期间 ``current_owner`` 已注入，返回值与直接
+读取一致。入口脚本顶层直接注册（嵌入式写法）时无 owner 上下文，资源归属
+入口 owner，可经 ``ownership.reclaim`` 回收，并随 ``sdk.uninit()`` 清理。
+
+- **via_framework**: 读取点与调用方之间允许的框架内中间帧数（注册经装饰器
+
+    闭包等一层框架函数转调时为 1）；中间帧不属于框架时视为无归属
+**返回值** (`owner`): 名；无 owner 上下文且调用方不是入口脚本时为 None
+
+---
+
+
+### `entry_owned(fn: Callable[_P, _T]) -> Callable[_P, _T]`
+
+装饰注册入口（直接调用的注册函数，或供用户应用的装饰器闭包）：调用方为
+入口脚本且无 owner 上下文时，在入口 owner 上下文内执行
+
+入口内各登记点读取 ``current_owner`` 即得到入口 owner，无需逐点改写。
+
+- **fn**: 同步的注册入口函数
+
+**返回值**: 包装后的函数（签名不变）
+
+---
+

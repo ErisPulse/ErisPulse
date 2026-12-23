@@ -414,20 +414,27 @@ async def create_user(request):
 
 ## 路由中間件
 
-中間件支援 glob 模式匹配路徑：
+中間件支援 glob 模式匹配路徑，並依據參數自動區分前置 / 後置：參數中含名為 `response` 的項（且參數數 ≥ 2）即為後置中間件，否則為前置中間件。
 
 ```python
-@router.middleware("/my_module/*")
-async def auth_middleware(request, call_next):
-    token = request.headers.get("Authorization")
-    if not token:
-        return {"error": "Unauthorized"}
-    return await call_next(request)
+from ErisPulse import JsonResponse
 
+# 前置中間件：(request) -> request | Response
+# 返回 Response（自有響應類或原生響應）即短路：後續中間件與處理器不再執行
+@router.middleware("/my_module/*")
+async def auth_middleware(request):
+    if not request.headers.get("Authorization"):
+        return JsonResponse({"error": "Unauthorized"}, status_code=401)
+    return request
+
+# 後置中間件：(request, response) -> response
+# 返回 Response（自有響應類或原生響應）即替換響應；返回 None 表示保持原響應
 @router.middleware("/my_module/admin/*")
-async def admin_middleware(request, call_next):
-    return await call_next(request)
+async def admin_middleware(request, response):
+    return response
 ```
+
+執行順序：全域前置 → 路由前置 → 處理器 → 路由後置（逆序）→ 全域後置（逆序）。
 
 ## 請求關聯 ID（X-Request-ID）
 

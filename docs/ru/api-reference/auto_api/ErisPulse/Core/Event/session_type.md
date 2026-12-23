@@ -247,11 +247,3 @@ get_send_type_and_target_id(event)  # 返回 ("user", "123")
 
 ---
 
-
-## 类列表
-
-
-### `class StrEnum(str, Enum)`
-
-字符串枚举：成员值同时是 str，可直接用于字符串上下文。
-

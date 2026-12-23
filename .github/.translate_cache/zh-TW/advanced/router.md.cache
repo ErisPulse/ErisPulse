@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "bf0af20d507b11f58b8d9a607debe699",
-  "file_hash": "bf0af20d507b11f58b8d9a607debe699",
-  "translated_at": "2026-12-17T09:00:49.403038",
+  "hash": "b576caf8ce8a2a692728013229212649",
+  "file_hash": "b576caf8ce8a2a692728013229212649",
+  "translated_at": "2026-12-23T02:26:11.619186",
   "target_lang": "zh-TW",
   "chunks": [
     {
@@ -34,8 +34,8 @@
       "translation": "## 路由分組\n\n```python\n# 建立帶前綴的路由組\ngroup = router.group(\"my_module\", prefix=\"/v1\")\n\n@group.get(\"/users\")\nasync def list_users(request):\n    return {\"users\": []}\n\n@group.post(\"/users\")\nasync def create_user(request):\n    return {\"created\": True}\n\n# 實際路徑: /my_module/v1/users\n```"
     },
     {
-      "hash": "88da2f33fd5e5f851b73097389157798",
-      "translation": "## 路由中間件\n\n中間件支援 glob 模式匹配路徑：\n\n```python\n@router.middleware(\"/my_module/*\")\nasync def auth_middleware(request, call_next):\n    token = request.headers.get(\"Authorization\")\n    if not token:\n        return {\"error\": \"Unauthorized\"}\n    return await call_next(request)\n\n@router.middleware(\"/my_module/admin/*\")\nasync def admin_middleware(request, call_next):\n    return await call_next(request)\n```"
+      "hash": "f2ed8281c2c6eb09dcdacb02c5a28f8e",
+      "translation": "## 路由中間件\n\n中間件支援 glob 模式匹配路徑，並依據參數自動區分前置 / 後置：參數中含名為 `response` 的項（且參數數 ≥ 2）即為後置中間件，否則為前置中間件。\n\n```python\nfrom ErisPulse import JsonResponse\n\n# 前置中間件：(request) -> request | Response\n# 返回 Response（自有響應類或原生響應）即短路：後續中間件與處理器不再執行\n@router.middleware(\"/my_module/*\")\nasync def auth_middleware(request):\n    if not request.headers.get(\"Authorization\"):\n        return JsonResponse({\"error\": \"Unauthorized\"}, status_code=401)\n    return request\n\n# 後置中間件：(request, response) -> response\n# 返回 Response（自有響應類或原生響應）即替換響應；返回 None 表示保持原響應\n@router.middleware(\"/my_module/admin/*\")\nasync def admin_middleware(request, response):\n    return response\n```\n\n執行順序：全域前置 → 路由前置 → 處理器 → 路由後置（逆序）→ 全域後置（逆序）。"
     },
     {
       "hash": "66cabb7fc9b3e9646c7218e26dcbb27e",

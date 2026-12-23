@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "16c8d921afba4493e96e5c4a03fc0d6f",
-  "file_hash": "16c8d921afba4493e96e5c4a03fc0d6f",
-  "translated_at": "2026-12-11T09:07:23.306952",
+  "hash": "4cfd560ebac3dc0d3969bc7ef4981db6",
+  "file_hash": "4cfd560ebac3dc0d3969bc7ef4981db6",
+  "translated_at": "2026-12-23T02:25:55.318652",
   "target_lang": "zh-TW",
   "chunks": [
     {
@@ -42,8 +42,8 @@
       "translation": "## 方言行為差異\n\n方言差異全部收斂在框架內部，呼叫程式碼無需感知：\n\n| 差異點 | SQLite | MySQL | PostgreSQL |\n|------|------|------|------|\n| 占位符 | `?` | `%s`（自動翻譯） | `$1..$n`（自動翻譯） |\n| KV UPSERT | `INSERT OR REPLACE` | `ON DUPLICATE KEY UPDATE` | `ON CONFLICT DO UPDATE` |\n| KV 值欄位類型 | `TEXT` | `LONGTEXT` | `TEXT` |\n| 自增主鍵 | 原生支援 | `AUTO_INCREMENT`（自動翻譯） | `SERIAL`（自動翻譯） |\n\n建表欄位類型統一使用 SQLite 風格定義（如 `\"INTEGER PRIMARY KEY AUTOINCREMENT\"`、\n`\"TEXT NOT NULL\"`、`\"DOUBLE DEFAULT 0.0\"`），由方言自動翻譯為目標後端等價寫法。"
     },
     {
-      "hash": "aab8fbc41cce3f37408a31c1965114ca",
-      "translation": "## SQLite \"database is locked\" 排查\n\n框架 SQLite 後端預設啟用：**WAL 日誌模式**（讀寫不互斥）+ **busy_timeout**（寫鎖競爭自動等待，預設 5000ms，配置項見下）+ autocommit 連接 + 多事件循環各持共享連接 + **事務 `BEGIN IMMEDIATE`**（2.12 起——事務開始即取寫鎖，消除 deferred 事務「先读后寫」升級時的 `SQLITE_BUSY_SNAPSHOT`，該 busy 不重試、`busy_timeout` 無法緩解，是高頻讀寫混合下間歇性 locked 的框架內根因）。\n\n2.12+ 純框架使用（存儲 / ORM / 混合雙路徑交錯寫）不應再出現 locked；仍遇到時按以下順序排查：\n\n| 场景 | 判定 | 处置 |\n|------|------|------|\n| 事務內慢操作 | `atransaction` 塊內有慢活（外部 HTTP、大計算），持鎖超過 busy_timeout——框架對持鎖超過 1s（`STORAGE_TXN_SLOW_WARN_SECS`）的事務輸出告警並附開啟位置，可据此直接定位 | 事務塊內只做庫操作，慢操作移出 |\n| 同步 API 阻塞事件循環 | 事件 handler 大量超時 + 按調用點的「存儲同步 API 在異步上下文調用」告警 | 告警指出的調用點遷移為 a 前綴異步方法（`set` → `aset` 等） |\n| 混用第二套 ORM | 同一進程內 sqlmodel / SQLAlchemy / 裸 sqlite3 自開連接寫同一個庫文件 | **同一庫文件只用一套 ORM**（內置本就是異步原生），不要混用過渡 |\n| 多進程同文件 | 多實例 / Dashboard / 數據庫工具打開同一 sqlite | 各實例獨立 `config/` 目錄；管理工具用只讀模式打開；高頻寫場景切 mysql / postgres（配置一改零代碼遷移） |\n| 舊版本框架 | `<2.12` 的 deferred 事務升級問題 | 升級框架 |\n\n鎖互斥矩陣（WAL 模式）：**讀與讀、讀與寫不互斥**；互斥只發生在**寫與寫**之間——事務專用連接（`BEGIN IMMEDIATE` 持鎖至提交）與各事件循環的共享連接寫操作競爭同一把寫鎖，長事務是寫等待超時的首要嫌疑。\n\n> `busy_timeout` 經 `ErisPulse.storage.sqlite.busy_timeout` 配置（毫秒，預設 5000）；調大可延長寫鎖排隊耐心，變動需重啟生效（PRAGMA 應用於連接建立時）。日誌模式與同步級別分別經同節的 `journal_mode` / `synchronous_mode` 配置，見[連接參數](#連接參數)。"
+      "hash": "71d20ee3f52306c30ded9b8c14392c46",
+      "translation": "## SQLite \"database is locked\" 排查\n\n框架 SQLite 後端預設啟用：**WAL 日誌模式**（讀寫不互斥）+ **busy_timeout**（寫鎖競爭自動等待，預設 5000ms，配置項見下）+ autocommit 連接 + 多事件循環各持共享連接 + **事務 `BEGIN IMMEDIATE`**（2.12 起——事務開始即取寫鎖，消除 deferred 事務「先读后寫」升級時的 `SQLITE_BUSY_SNAPSHOT`，該 busy 不重試、`busy_timeout` 無法緩解，是高頻讀寫混合下間歇性 locked 的框架內根因）。\n\n2.12+ 純框架使用（存儲 / ORM / 混合雙路徑交錯寫）應不再出現 locked；仍遇到時按以下順序排查：\n\n| 場景 | 判定 | 處置 |\n|------|------|------|\n| 事務內慢操作 | `atransaction` 塊內有慢活（外部 HTTP、大計算），持鎖超過 busy_timeout——框架對持鎖超過 `ErisPulse.framework.txn_slow_warn`（預設 3s，熱更新生效）的事務輸出告警並附開啟位置，可據此直接定位 | 事務塊內只做庫操作，慢操作移出 |\n| 同步 API 阻塞事件循環 | 事件 handler 大量超時 + 按調用點的「存儲同步 API 在異步上下文調用」告警 | 告警指出的調用點遷移為 a 前綴異步方法（`set` → `aset` 等） |\n| 混用第二套 ORM | 同一進程內 sqlmodel / SQLAlchemy / 裸 sqlite3 自開連接寫同一個庫文件 | **同一庫文件只用一套 ORM**（內置本就是異步原生），不要混用過渡 |\n| 多進程同文件 | 多實例 / Dashboard / 數據庫工具打開同一 sqlite | 各實例獨立 `config/` 目錄；管理工具用只讀模式打開；高頻寫場景切 mysql / postgres（配置一改零代碼遷移） |\n| 舊版本框架 | `<2.12` 的 deferred 事務升級問題 | 升級框架 |\n\n鎖互斥矩陣（WAL 模式）：**讀與讀、讀與寫不互斥**；互斥只發生在**寫與寫**之間——事務專用連接（`BEGIN IMMEDIATE` 持鎖至提交）與各事件循環的共享連接寫操作競爭同一把寫鎖，長事務是寫等待超時的首要嫌疑。\n\n> `busy_timeout` 經 `ErisPulse.storage.sqlite.busy_timeout` 配置（毫秒，預設 5000）；調大可延長寫鎖排隊耐心，變動需重啟生效（PRAGMA 應用於連接建立時）。日誌模式與同步級別分別經同節的 `journal_mode` / `synchronous_mode` 配置，見[連接參數](#連接參數)。"
     },
     {
       "hash": "ca005b138c58111ac6bb6d65062459e6",

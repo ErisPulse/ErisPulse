@@ -148,48 +148,48 @@
 }
 ```
 
-## 4. 訊息段標準
+## 4. 消息段標準
 
-### 4.1 標準訊息段
+### 4.1 標準消息段
 
-標準訊息段**不需要**平台前綴。
+標準消息段**不需要**平台前綴。
 
-| 類型 | 說明 | data 欄位 |
+| 類型 | 說明 | data 字段 |
 |------|------|----------|
-| `text` | 純文字 | `text: str` |
+| `text` | 純文本 | `text: str` |
 | `image` | 圖片 | `file_id: str` |
 | `voice` | 語音（當場錄製的聲音，區別於 `audio`） | `file_id: str` |
-| `audio` | 音頻（可直接播放的音樂檔案，區別於 `voice`） | `file_id: str` |
+| `audio` | 音頻（可直接播放的音樂文件，區別於 `voice`） | `file_id: str` |
 | `video` | 視頻 | `file_id: str` |
-| `file` | 檔案 | `file_id: str` |
-| `mention` | @使用者 | `user_id: str` |
+| `file` | 文件 | `file_id: str` |
+| `mention` | @用戶 | `user_id: str` |
 | `mention_all` | @全體成員 | `data: {}`，不省略 data 對象 |
 | `reply` | 回覆 | `message_id: str`, `user_id: str`（回覆的原發送者，發送時可省略 user_id） |
 | `location` | 位置 | `latitude: float`, `longitude: float`, `title: str`, `content: str` |
 
-`face`（`id: str`）和 `keyboard`（`rows: list[list[button]]`，見 §4.1.1）是 ErisPulse 共享擴展段，不是 OneBot12 基線訊息段；既有段名保持不變。
+`face`（`id: str`）和 `keyboard`（`rows: list[list[button]]`，見 §4.1.1）是 ErisPulse 共享擴展段，不是 OneBot12 基線消息段；既有段名保持不變。
 
-> **便利介面不等於協定欄位**：`file`（URL / 本地路徑 / bytes）、`url`、`filename`、`mention.data.user_name` 屬於 ErisPulse 或平台擴展。`BaseConverter.image(file)` 當前生成 `data.file` 直傳形態，不自動註冊 OB12 檔案資源；需要產出 OB12 媒體段時使用 `file_id`，其可解析性由適配器的檔案動作實現保證。框架尚無統一預設檔案資源後端，詳見 [API 動作標準 §3.5](api-action-spec.md#35-檔案資源操作)。
+> **便利接口不等於協定字段**：`file`（URL / 本地路徑 / bytes）、`url`、`filename`、`mention.data.user_name` 屬於 ErisPulse 或平台擴展。`BaseConverter.image(file)` 當前生成 `data.file` 直傳形態，不自動註冊 OB12 文件資源；需要輸出 OB12 媒體段時使用 `file_id`，其可解析性由適配器的文件動作實現保證。框架已內置統一預設文件資源後端（`sdk.file`，`ep:` 前綴 file_id），詳見 [API 動作標準 §3.5](api-action-spec.md#35-文件資源操作)。
 
-**媒體段 `file` 欄位格式**（發送方向，`image` / `audio` / `video` / `file` 通用）：
+**媒體段 `file` 字段格式**（發送方向，`image` / `audio` / `video` / `file` 通用）：
 
-| 形態 | 範例 | 適配器要求 |
+| 形態 | 示例 | 適配器要求 |
 |------|------|-----------|
 | HTTP(S) URL | `https://example.com/a.png` | **必須**接受 |
-| 本地檔案路徑 | `/tmp/a.png`、`C:\tmp\a.png` | **必須**接受 |
-| 二進位資料 | `bytes` | **必須**接受 |
+| 本地文件路徑 | `/tmp/a.png`、`C:\tmp\a.png` | **必須**接受 |
+| 二進制數據 | `bytes` | **必須**接受 |
 | `file://` URI / Base64 / Data URI | `file:///tmp/a.png`、`data:image/png;base64,...` | **應當**接受 |
 
-> 完整的媒體發送協定（形態判定順序、檔案名推導、能力降級階梯）見
-> [發送方法規範 §2.1](send-method-spec.md#21-媒體訊息發送協定image--voice--video--file)。
+> 完整的媒體發送協定（形態判定順序、文件名推導、能力降級階梯）見
+> [發送方法規範 §2.1](send-method-spec.md#21-媒體消息發送協定image--voice--video--file)。
 
-**欄位方向語義**：
+**字段方向語義**：
 
 - `file`：**發送方向**的內容來源（上述形態）；**接收方向**由適配器填平台可取回的形態
   （通常為可下載 URL，或 `get_file` 類動作可用的資源標識）
-- `url`：接收方向的平台回鏈（適配器轉換平台事件時盡可能填入，供模組直接取用）；發送方向可不填
-- `filename`：`file` 段的檔案名（發送方向可選，缺省時適配器按
-  [發送方法規範 §2.1.3](send-method-spec.md) 的推導順序生成；接收方向**應當**填平台原始檔案名）
+- `url`：接收方向的平台回鏈（適配器轉換平台事件時儘可能填入，供模組直接取用）；發送方向可不填
+- `filename`：`file` 段的文件名（發送方向可選，缺省時適配器按
+  [發送方法規範 §2.1.3](send-method-spec.md) 的推導順序生成；接收方向**應當**填平台原始文件名）
 
 ```json
 {
@@ -202,7 +202,7 @@
 
 ### 4.1.1 keyboard 按鈕/內聯鍵盤段（跨平台通用）
 
-按鈕/內聯鍵盤在多個平台（Telegram / 云湖 / QQBot / Kook / Discord 等）均有對應能力，
+按鈕/內聯鍵盤在多個平台（Telegram / 雲湖 / QQBot / Kook / Discord 等）均有對應能力，
 屬於**ErisPulse 跨平台共享擴展**，沿用既有 `keyboard` 段名，不歸入 OB12 基線。適配器應將該段轉換為
 平台原生結構；平台原生擴展段（如 `telegram_inline_keyboard`）繼續保留透傳。
 
@@ -220,42 +220,42 @@
 }
 ```
 
-**欄位說明：**
+**字段說明：**
 
-| 欄位 | 類型 | 必填 | 說明 |
+| 字段 | 類型 | 必填 | 說明 |
 |------|------|------|------|
-| `rows` | 二維陣列 | 是 | 每個子陣列為一行按鈕 |
-| `rows[][].label` | str | 是 | 按鈕顯示文字 |
-| `rows[][].type` | str | 是 | `callback`（點擊回傳資料）/ `link`（跳轉URL） |
-| `rows[][].data` | str | 是 | 回調資料（type=callback）或跳轉地址（type=link） |
-| `rows[][].*` | Any | 否 | 平台特有可選欄位（如 `web_app`、`menus`），適配器按能力映射或忽略 |
+| `rows` | 二維數組 | 是 | 每個子數組為一行按鈕 |
+| `rows[][].label` | str | 是 | 按鈕顯示文本 |
+| `rows[][].type` | str | 是 | `callback`（點擊回傳數據）/ `link`（跳轉URL） |
+| `rows[][].data` | str | 是 | 回調數據（type=callback）或跳轉地址（type=link） |
+| `rows[][].*` | Any | 否 | 平台特有可選字段（如 `web_app`、`menus`），適配器按能力映射或忽略 |
 
 **適配器轉換參考**（完整映射與互動回調事件標準見 [跨平台互動組件標準](standardization-guide.md)）：
 
 | 平台 | 標準段 → 平台原生 |
 |------|------------------|
 | Telegram | `inline_keyboard`：`[{text, callback_data \| url}]` |
-| 云湖 | `buttons`：`[{label, action_type: 2=回調 \| 1=跳轉, ...}]` |
-| QQBot | `keyboard.content.rows`：`[{label, type: 2=回調 \| 0=跳轉, data}]`（需 markdown 類型訊息） |
-| Kook | 卡片 action-group 模組 |
+| 雲湖 | `buttons`：`[{label, action_type: 2=回調 \| 1=跳轉, ...}]` |
+| QQBot | `keyboard.content.rows`：`[{label, type: 2=回調 \| 0=跳轉, data}]`（需 markdown 類型消息） |
+| Kook | 卡片 action-group 模塊 |
 | Discord | components：`action_row` + `buttons`（custom_id/url） |
 
-### 4.2 平台擴展訊息段
+### 4.2 平台擴展消息段
 
-平台特有的訊息段需要添加平台前綴：
+平台特有的消息段需要添加平台前綴：
 
 ```json
-// 云湖 - 表單
+// 雲湖 - 表單
 {"type": "yunhu_form", "data": {"form_id": "123456", "form_name": "報名表"}}
 
 // Telegram - 貼紙
 {"type": "telegram_sticker", "data": {"file_id": "CAACAgIAAxkBAA...", "emoji": "😂"}}
 ```
 
-**擴展訊息段要求**：
-1. **data 內部欄位不加前綴**：`{"type": "yunhu_form", "data": {"form_id": "..."}}` 而非 `{"type": "yunhu_form", "data": {"yunhu_form_id": "..."}}`
-2. **提供降級方案**：模組可能不認識擴展訊息段，適配器應在 `alt_message` 中提供文字替代
-3. **文件完整**：每個擴展訊息段必須在適配器文件中說明 `type`、`data` 結構和使用場景
+**擴展消息段要求**：
+1. **data 內部字段不加前綴**：`{"type": "yunhu_form", "data": {"form_id": "..."}}` 而非 `{"type": "yunhu_form", "data": {"yunhu_form_id": "..."}}`
+2. **提供降級方案**：模組可能不識別擴展消息段，適配器應在 `alt_message` 中提供文本替代
+3. **文件齊全**：每個擴展消息段必須在適配器文件中說明 `type`、`data` 結構和使用場景
 
 ## 5. 未知事件處理
 

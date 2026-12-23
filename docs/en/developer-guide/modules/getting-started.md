@@ -1,13 +1,13 @@
 # Getting Started with Module Development
 
-> [!NOTE]  
+> [!NOTE]
 > **L1 Core Reading** — One of the five core documents in the "Reading Path" on the homepage, essential for module development.
 
-By following this guide, you will create a runnable module that responds to the `/hello` command, and gain an understanding of the module's project structure, registration method, and load/unload hooks — all subsequent module documentation is built upon this foundation.
+By following this guide, you will create a runnable module that responds to the `/hello` command, and you will understand the module's project structure, registration method, and load/unload hooks — all subsequent module documentation builds on this foundation.
 
 ## Project Structure
 
-A standard module structure:
+A standard module structure looks like this:
 
 ```
 MyModule/
@@ -27,7 +27,7 @@ name = "ErisPulse-MyModule"
 version = "1.0.0"
 description = "Module function description"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 dependencies = []
@@ -45,11 +45,11 @@ dependencies = []
 from .Core import Main
 ```
 
-## Core.py - Core Module
+## Core.py - Basic Module
 
 ```python
 from ErisPulse import sdk
-# Recommended root import (2.10+): Common symbols are directly imported from the root package, deep paths are still compatible
+# Recommended root import (2.10+): Common symbols imported directly from root package, deep paths still compatible
 from ErisPulse import BaseModule, command
 
 class Main(BaseModule):
@@ -60,19 +60,19 @@ class Main(BaseModule):
     
     @staticmethod
     def get_load_strategy():
-        """Return the module loading strategy"""
+        """Return module load strategy"""
         from ErisPulse.loaders import ModuleLoadStrategy
         return ModuleLoadStrategy(
             lazy_load=True,
             priority=0,
-            depends=[],  # Optional: list of other modules this module depends on
-            # Optional: event-driven lazy activation - declare triggers, module automatically loads when first matching event/command arrives
-            # activate_on=[{"command": {"name": "hello", "help": "Send a greeting"}}],
+            depends=[],  # Optional: List of other modules to depend on
+            # Optional: Event-driven lazy activation — declare triggers, module loads automatically when first matching event/command arrives
+            # activate_on=[{"command": {"name": "hello", "help": "Send greeting"}}],
         )
     
     async def on_load(self, event):
         """Called when the module is loaded"""
-        @command("hello", help="Send a greeting")
+        @command("hello", help="Send greeting")
         async def hello_command(event):
             name = event.get_user_nickname() or "friend"
             await event.reply(f"Hello, {name}!")
@@ -84,9 +84,9 @@ class Main(BaseModule):
         self.logger.info("Module unloaded")
 ```
 
-> **Configuration Reading**: The basic example above does not use configuration. To read configuration, it is recommended to declare a nested `ConfigClass` and access it via `self.cfg` for real-time reading (see [Module Core Concepts](core-concepts.md#recommended-declarative-configuration)). The old method of manually calling `_load_config()` is deprecated.
+> **Configuration Reading**: The above basic example does not use configuration. When configuration is needed, it is recommended to declare a nested `ConfigClass` and read it in real time via `self.cfg` (see [Module Core Concepts](core-concepts.md#recommended-declarative-configuration)). The old approach of manually calling `_load_config()` is deprecated.
 
-## Testing Module
+## Testing the Module
 
 ### Local Testing
 
@@ -98,7 +98,7 @@ epsdk install ./MyModule
 epsdk run main.py --reload
 ```
 
-### Test Commands
+### Test Command
 
 Send a command to test:
 
@@ -115,19 +115,19 @@ All modules must inherit from `BaseModule`, providing the following methods:
 | Method | Description | Required |
 |--------|-------------|----------|
 | `__init__(self, sdk)` | Constructor (framework passes `sdk` instance) | No |
-| `get_load_strategy()` | Returns the loading strategy | No |
-| `get_meta()` | Returns module metadata (optional) | No |
+| `get_load_strategy()` | Return load strategy | No |
+| `get_meta()` | Return module metadata (optional) | No |
 | `on_load(self, event)` | Called when the module is loaded | Yes |
 | `on_unload(self, event)` | Called when the module is unloaded | Yes |
 
-### Module Meta Information
+### Module Metadata
 
 > [!NOTE]
 > This feature requires ErisPulse **2.8.0+**.
 
-Declare module metadata (what the module does, its category, etc.) via `get_meta()`. Module metadata is **general introduction data** consumed by help modules, dashboard module lists, module stores, and other interfaces/ecosystem modules.
+Declare module metadata (what the module does, its category, etc.) using `get_meta()`. Metadata is **general module information** consumed by help modules, dashboard module lists, module stores, and other interfaces/ecosystem modules.
 
-Consistent with `get_load_strategy()` returning `ModuleLoadStrategy`, it is **recommended to return an instance of the `ModuleMeta` configuration class** (with type hints and IDE completion), but direct return of a dict is also compatible:
+As with `get_load_strategy()` returning `ModuleLoadStrategy`, it is **recommended to return an instance of `ModuleMeta` configuration class** (with type hints and IDE completion), but returning a dict is also compatible:
 
 ```python
 class MyModule(BaseModule):
@@ -138,7 +138,7 @@ class MyModule(BaseModule):
             description="Query city weather",  # Module description
             version="1.0.0",
             author="ErisDev",
-            group="Tools",               # Functional group
+            group="Tools",               # Function group
             tags=["Weather", "Query"],
         )
 ```
@@ -159,13 +159,14 @@ class MyModule(BaseModule):
         }
 ```
 
-- `module.get_meta("MyModule")` retrieves parsed metadata (class declaration > registration info, automatically completes the module's command name).
-- `module.get_commands_overview()` aggregates "module meta + registered commands (aliases/groups/help)" organized by module.
-- The owning module of a command can be retrieved via `cmd_info["owner"]` (automatically injected by the context system during registration).
+- `module.get_meta("MyModule")` reads the parsed metadata (class declaration > registration info, automatically completes the module's command names).
+- `module.get_commands_overview()` aggregates "module meta + registered commands (aliases/groups/help)" into a module-organized command overview.
+- Command ownership is obtained via `cmd_info["owner"]` (automatically injected by the context system during registration).
 
 #### i18n Support for Meta Fields
 
-Metadata field values can be plain strings or i18n dictionaries `{"i18n": "key.path", "default": "fallback text"}` (consistent with the `description` configuration convention). Translation keys are declared and registered using `I18nClass`, and `module.get_meta()` automatically resolves them into the current language text:
+Metadata field values can be plain strings or i18n dictionaries `{"i18n": "key.path", "default": "fallback text"}` (consistent with the `description` configuration convention).
+Translation keys are declared via `I18nClass`, and `module.get_meta()` automatically resolves them to the current language text:
 
 ```python
 class MyModule(BaseModule):
@@ -199,35 +200,35 @@ sdk.router     # Routing system
 sdk.lifecycle  # Lifecycle system
 ```
 
-### Direct Attachment Access and File Actions
+### Direct Attachment and File Actions
 
 > [!NOTE]
 > This feature requires ErisPulse **2.13.0+**.
 
-Media segments (images / voice / video / files) in events are directly accessed via the Event wrapper class. The framework parses each segment into `ep:` standard resources (content-addressable storage):
+Media segments (images / audio / video / files) in events are directly accessed through the Event wrapper class, with the framework parsing each segment into `ep:`-standard resources (content-addressable storage):
 
 ```python
-# Get all attachments (data byte payload) from the current message; results are cached by the event instance, repeated calls do not re-download
+# Get all attachments (data byte payload) from the current message; results are cached by the event instance, repeated calls do not repeat downloads
 attachments = await event.get_files()
-# Get the first attachment (returns None if none exist), shares the same parsed cache as get_files()
+# Get the first attachment (returns None if there is no attachment), sharing the same parsed cache as get_files()
 first = await event.get_file()
 if first is not None:
-    # Each item contains segment_type / name / file_id (ep: standard id) / sha256 / size
-    # Send ep: resources: Send.Image, after framework file mapping and normalization, is uploaded via the adapter
+    # Each item always contains segment_type / name / file_id (ep: standard id) / sha256 / size
+    # Return ep: resource: Send.Image is mapped and unified by the framework's file mapping and then uploaded by the adapter
     await event.send_chain().Image(first["file_id"])
 ```
 
-- `type` specifies the return format: `data` (bytes), `path` (local path), `url` (platform source URL), or `ref` (only id and metadata), defaulting to `data`.
-- When `ErisPulse.file.inbound_pin = true`, attachments are pre-fetched in the background during event construction, and direct access prioritizes reusing pre-fetched results; by default, this is off, and parsing occurs on-demand.
-- File actions `upload_file` / `get_file` are provided by the adapter `Api`; if the adapter lacks native file capabilities, it returns `10002`, and the framework's default file backend (`sdk.file`) provides fallback storage and parsing. See the `[ErisPulse.file]` configuration section in [Configuration Guide](../../user-guide/configuration.md).
+- `type` can be `data` (bytes) / `path` (local path) / `url` (platform source URL) / `ref` (only id and metadata), defaulting to `data`.
+- When `ErisPulse.file.inbound_pin = true`, the event construction pre-fetches in the background, and direct access prioritizes reusing pre-fetched results; by default, it is off, and parsing is performed on-demand when consumed.
+- File actions `upload_file` / `get_file` are provided by the adapter's `Api`: If the adapter lacks native file capabilities, it returns `10002`, and the framework's default file backend (`sdk.file`) handles storage and parsing. See the `[ErisPulse.file]` configuration section in [Configuration Guide](../../user-guide/configuration.md).
 
 ## Next Steps
 
-### Continue Your Learning Path
+### Continue Learning Path
 
 - [Module Core Concepts](core-concepts.md) - Deep dive into module architecture
-- [Event Wrapper Class Explained](event-wrapper.md) - Learn about the Event object
+- [Event Wrapper Class Details](event-wrapper.md) - Learn about Event objects
 
-### After Writing
+### After Completion
 
 - [Module Best Practices](best-practices.md) - Develop high-quality modules

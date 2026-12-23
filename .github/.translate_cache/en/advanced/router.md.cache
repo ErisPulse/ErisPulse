@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "bf0af20d507b11f58b8d9a607debe699",
-  "file_hash": "bf0af20d507b11f58b8d9a607debe699",
-  "translated_at": "2026-12-17T09:00:26.506416",
+  "hash": "b576caf8ce8a2a692728013229212649",
+  "file_hash": "b576caf8ce8a2a692728013229212649",
+  "translated_at": "2026-12-23T02:35:41.008983",
   "target_lang": "en",
   "chunks": [
     {
@@ -34,8 +34,8 @@
       "translation": "## Route Grouping\n\n```python\n# Create a route group with a prefix\ngroup = router.group(\"my_module\", prefix=\"/v1\")\n\n@group.get(\"/users\")\nasync def list_users(request):\n    return {\"users\": []}\n\n@group.post(\"/users\")\nasync def create_user(request):\n    return {\"created\": True}\n\n# Actual path: /my_module/v1/users\n```"
     },
     {
-      "hash": "88da2f33fd5e5f851b73097389157798",
-      "translation": "## Route Middleware\n\nMiddleware supports glob pattern matching paths:\n\n```python\n@router.middleware(\"/my_module/*\")\nasync def auth_middleware(request, call_next):\n    token = request.headers.get(\"Authorization\")\n    if not token:\n        return {\"error\": \"Unauthorized\"}\n    return await call_next(request)\n\n@router.middleware(\"/my_module/admin/*\")\nasync def admin_middleware(request, call_next):\n    return await call_next(request)\n```"
+      "hash": "f2ed8281c2c6eb09dcdacb02c5a28f8e",
+      "translation": "## Router Middleware\n\nMiddleware supports glob pattern matching for paths and automatically distinguishes between pre and post based on parameters. If a parameter named `response` exists (and the number of parameters is ≥ 2), it is considered a post middleware; otherwise, it is a pre middleware.\n\n```python\nfrom ErisPulse import JsonResponse\n\n# Pre middleware: (request) -> request | Response\n# Returning a Response (either a custom response class or native response) short-circuits execution: subsequent middlewares and handlers are not executed.\n@router.middleware(\"/my_module/*\")\nasync def auth_middleware(request):\n    if not request.headers.get(\"Authorization\"):\n        return JsonResponse({\"error\": \"Unauthorized\"}, status_code=401)\n    return request\n\n# Post middleware: (request, response) -> response\n# Returning a Response (either a custom response class or native response) replaces the response; returning None keeps the original response.\n@router.middleware(\"/my_module/admin/*\")\nasync def admin_middleware(request, response):\n    return response\n```\n\nExecution order: Global pre → Route pre → Handler → Route post (reverse order) → Global post (reverse order)."
     },
     {
       "hash": "66cabb7fc9b3e9646c7218e26dcbb27e",

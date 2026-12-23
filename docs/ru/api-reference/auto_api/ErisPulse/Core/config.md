@@ -233,19 +233,109 @@ ConfigManager 类提供相关功能。
 ---
 
 
-##### `_acquire_instance_lock() -> None`
-
-尝试以独占方式锁定运行状态目录的实例锁文件，检测多实例共享配置目录
-
-锁文件位于项目根的运行状态目录（``.erispulse/config.lock``，
-:data:`~.constants.RUNTIME_STATE_DIR_NAME` +
-:data:`~.constants.CONFIG_LOCK_FILE_NAME`），进程持锁后全生命周期
-不释放，由 OS 在进程退出时自动归还——无需清理逻辑，进程被强杀也不会
-留下"幽灵锁"。锁被占用说明另一个 ErisPulse 实例正在使用同一配置目录，
-此时仅记录告警（并发写入可能互相覆盖），不阻塞框架启动。
-持锁成功后顺带清除 2.10 及以前位于 ``config/`` 目录的旧版锁文件残留。
+##### `_runtime_state_dir() -> Path`
 
 **内部方法**
+运行状态目录路径：配置文件父目录的上一级（项目根）+ ``.erispulse``
+
+不做 ``resolve()``，保持与调用方一致的路径形态。
+
+**返回值** (`Path`): 运行状态目录
+
+---
+
+
+##### `_os_lock_nt(fd: int, *, unlock: bool) -> None`（staticmethod）
+
+**内部方法**
+Windows 平台文件锁：文件位置归零后对首字节加 / 解除字节区间锁
+
+- **fd**: 已打开的文件描述符
+- **unlock**: True 解锁，False 加非阻塞排他锁
+
+---
+
+
+##### `_os_lock_posix(fd: int, *, unlock: bool) -> None`（staticmethod）
+
+**内部方法**
+POSIX 平台文件锁：对整个文件加非阻塞排他建议锁 / 解锁
+
+- **fd**: 已打开的文件描述符
+- **unlock**: True 解锁，False 加非阻塞排他锁
+
+---
+
+
+##### `_os_lock(fd: int, *, unlock: bool) -> None`（classmethod）
+
+**内部方法** 按当前平台分派文件锁实现（Windows 用 msvcrt，其余用 fcntl）
+
+---
+
+
+##### `_try_os_lock(fd: int) -> None`（staticmethod）
+
+**内部方法**
+对文件首字节加进程间排他锁（非阻塞）
+
+- **fd**: 已打开的文件描述符
+
+**异常**: `OSError` - 锁被其他进程 / 句柄持有，或平台不支持文件锁
+
+---
+
+
+##### `_os_unlock(fd: int) -> None`（staticmethod）
+
+**内部方法** 释放 :meth:`_try_os_lock` 加上的排他锁；失败时静默，描述符关闭时由 OS 归还
+
+---
+
+
+##### `_acquire_instance_lock() -> None`
+
+以独占方式锁定运行状态目录的实例锁文件（多实例共享配置目录检测）
+
+锁文件为运行状态目录下的 ``config.lock``，进程持锁后全生命周期不释放，
+由 OS 在进程退出时归还。锁被占用时记录告警，不阻塞框架启动；持锁成功后
+删除配置目录内的旧版锁文件 ``.erispulse_config.lock``。
+
+**内部方法**
+
+---
+
+
+##### `_acquire_write_lock() -> int | None`
+
+**内部方法**
+获取配置落盘的进程间排他锁
+
+非阻塞加锁失败后按 ``CONFIG_WRITE_LOCK_RETRY_SECS`` 轮询重试，超过
+``CONFIG_WRITE_LOCK_TIMEOUT_SECS`` 放弃等待并记 WARNING，无锁继续。
+锁文件创建失败（文件系统只读等）同样无锁继续。
+
+**返回值**: 持锁的文件描述符；未获得锁时为 None
+
+---
+
+
+##### `_release_write_lock(fd: int) -> None`
+
+**内部方法** 释放配置落盘的进程间排他锁并关闭锁文件描述符
+
+---
+
+
+##### `_write_lock() -> Iterator[None]`
+
+**内部方法**
+配置落盘临界区的进程间排他锁
+
+读取-合并-写入全程持锁：多进程并发写同一配置文件时串行执行。调用方须
+已持有 ``_file_lock``；同一线程内可重入，外层已进入临界区时内层直接进入。
+
+**返回值** (`Iterator[None]`): 临界区上下文
 
 ---
 
@@ -363,7 +453,8 @@ TOML 没有 null：``setConfig`` 置空语义的 ``None`` 在落盘时等价于
 
 将待写入的配置刷新到文件
 
-使用文件锁确保多线程环境下的原子性操作。
+使用文件锁确保多线程环境下的原子性操作，并以进程间排他锁串行化多进程
+并发落盘。
 基于无损文档树做增量修改后整体回写，
 文件中已有的注释与键顺序不因框架写入而丢失或重排。
 

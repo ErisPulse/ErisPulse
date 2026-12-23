@@ -4,13 +4,13 @@
 
 # ErisPulse
 
-**一次書き込み、QQ / Telegram / Kook / 雲湖 / 微信公式アカウント / OneBot12 / ... など、複数プラットフォームにデプロイ。**
+**一次書き込み、QQ / Telegram / Kook / 雲湖 / 微信公式アカウント / OneBot12 / ... など、複数プラットフォームに展開。**
 
-OneBot12 標準インターフェースを基盤とした、イベント駆動型のモジュール化された非同期ロボットフレームワーク。ビジネスロジックは一度だけ記述し、アダプターが各プラットフォームの差異を抽象化する。プラグインシステム、ホットリロード、および完全な開発者ツールチェーンがすぐに使用可能。
+OneBot12 標準インターフェースに基づく、イベント駆動型のモジュール化された非同期ロボットフレームワーク。ビジネスロジックは1度だけ記述し、アダプタが各プラットフォームの差異を抽象化する。プラグインシステム、ホットリロード、および完全な開発者ツールチェーンがすぐに利用可能。
 
 <p>
   <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/pypi/v/ErisPulse?style=for-the-badge&logo=pypi&logoColor=white" alt="PyPI"></a>
-  <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/badge/Python-3.10+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
+  <a href="https://pypi.org/project/ErisPulse/"><img src="https://img.shields.io/badge/Python-3.11+-FFD43B?style=for-the-badge&logo=python&logoColor=blue" alt="Python"></a>
   <a href="https://github.com/botuniverse/onebot-11"><img src="https://img.shields.io/badge/OneBot-11-black?style=for-the-badge" alt="OneBot 11"></a>
   <a href="https://12.onebot.dev/"><img src="https://img.shields.io/badge/OneBot-12-black?style=for-the-badge" alt="OneBot 12"></a>
   <a href="https://hub.docker.com/r/erispulse/erispulse"><img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
@@ -31,7 +31,7 @@ OneBot12 標準インターフェースを基盤とした、イベント駆動�
 
 <div align="center">
 
-### 主な特徴
+### 主要機能
 
 </div>
 
@@ -44,7 +44,7 @@ OneBot12 標準インターフェースを基盤とした、イベント駆動�
 
 ### イベント駆動アーキテクチャ
 
-OneBot12 の統一イベントモデルに基づき、1 つのハンドラで全てのアダプターに対応
+OneBot12 の統一イベントモデルに基づき、1つのハンドラで全てのアダプタに対応
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -54,7 +54,7 @@ OneBot12 の統一イベントモデルに基づき、1 つのハンドラで全
 
 ### クロスプラットフォーム互換性
 
-QQ / Telegram / Kook / 雲湖 など 15 以上のプラットフォームに対応、ビジネスロジックは変更なし
+QQ / Telegram / Kook / 雲湖 など 15+ のプラットフォームに対応、ビジネスロジックは変更なし
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -64,7 +64,7 @@ QQ / Telegram / Kook / 雲湖 など 15 以上のプラットフォームに対�
 
 ### モジュール化設計
 
-プラグインのホットプラグイン/プラグアウトが可能で、再起動不要、作用域はプラットフォーム / Bot / 会話単位で管理
+プラグインのホットプラグインは再起動不要、作用域はプラットフォーム / Bot / 会話で管理
 
 </td>
 </tr>
@@ -76,17 +76,17 @@ QQ / Telegram / Kook / 雲湖 など 15 以上のプラットフォームに対�
 
 ### ホットリロード
 
-保存すると即座に有効化、ホットリロードは軽量で無感覚
+保存すると即座に有効、軽量で無感覚なホットリロード
 
 </td>
 <td width="33%" align="center" valign="top">
 <br/>
 
-<table align="center"><tr><td><img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI補助" /></td><td width="12"></td><td><img src=".github/assets/eris/ai-assist.gif" width="64" alt="" /></td></tr></table>
+<table align="center"><tr><td><img src=".github/assets/icon/icon_ai_assist.png" width="50" alt="AI アシスタント" /></td><td width="12"></td><td><img src=".github/assets/eris/ai-assist.gif" width="64" alt="" /></td></tr></table>
 
-### AI補助
+### AI アシスタント
 
-自然言語で要件を記述し、直接使用可能なモジュールを生成
+自然言語で要望を記述し、即座に使用可能なモジュールを生成
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -96,7 +96,7 @@ QQ / Telegram / Kook / 雲湖 など 15 以上のプラットフォームに対�
 
 ### シンプルでエレガント
 
-チェーン式 API：@ユーザー、返信、再試行、一括送信を 1 行で完了
+チェーン式 API：@ユーザー、返信、リトライ、一括送信を1行で完了
 
 </td>
 </tr>

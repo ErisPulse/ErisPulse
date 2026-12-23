@@ -5,28 +5,28 @@
 
 ここでは、アダプタ開発における工程上の約束事項をまとめます。Botの状態報告、接続の再試行とハートビート、複数アカウントの解析、標準化されたエラー応答など、この通りに実装することで、接続切断の無感知、複数アカウントでの送信先ミス、エラーの原因特定困難といったプラットフォーム接続時の一般的な問題を回避できます。
 
-## Botの状態管理とMetaイベント
+## Bot 状態管理と Meta イベント
 
-アダプタは、`adapter.emit()` を使ってMetaイベントを送信し、フレームワークがBotの接続状態、オンライン・オフライン、ハートビート情報を自動的に追跡できるようにする必要があります。
+アダプターは `adapter.emit()` を使って Meta イベントを送信し、フレームワークが Bot の接続状態、ログイン/ログアウト、およびハートビート情報を自動的に追跡できるようにする必要があります。
 
-### 1. Metaイベントを送信するタイミング
+### 1. Meta イベントの送信タイミング
 
 | イベント | `detail_type` | 発生タイミング | フレームワークの動作 |
 |------|--------------|---------|---------|
-| 接続 | `"connect"` | Botがプラットフォームと接続したとき | Botを登録し、`adapter.bot.online`のライフサイクルイベントをトリガー |
-| 切断 | `"disconnect"` | Botがプラットフォームと切断したとき | Botをオフラインにマークし、`adapter.bot.offline`のライフサイクルイベントをトリガー |
-| ハートビート | `"heartbeat"` | 定期的に送信（推奨は30〜60秒） | Botのアクティブタイムとメタ情報を更新 |
+| 接続 | `"connect"` | Bot がプラットフォームと接続を確立した時 | Bot を登録し、`adapter.bot.online` ライフサイクルイベントをトリガー |
+| 切断 | `"disconnect"` | Bot がプラットフォームとの接続を切断した時 | Bot をオフラインとマークし、`adapter.bot.offline` ライフサイクルイベントをトリガー |
+| ハートビート | `"heartbeat"` | 定期的に送信（推奨は 30-60 秒間隔） | Bot のアクティブタイムとメタ情報を更新 |
 
-### 2. Metaイベントの送信
+### 2. Meta イベントの送信
 
-フレームワークは`emit_meta()`メソッドを提供しており、1行でMetaイベントを送信できます。
+フレームワークは `emit_meta()` メソッドを提供しており、1 行で Meta イベントを送信できます。
 
 ```python
 class MyAdapter(BaseAdapter):
     async def _ws_handler(self, websocket):
-        bot_id = self._get_bot_id()
+        bot_id = self.platform  # 登録されたプラットフォーム名がロボット自身の識別子となる
 
-        # Botがオンラインになったとき：1行でconnectイベントを送信
+        # Bot のオンライン：一行で connect イベントを送信
         await self.emit_meta("connect", bot_id, user_name="MyBot", nickname="私のロボット")
 
         try:
@@ -34,18 +34,18 @@ class MyAdapter(BaseAdapter):
                 data = await websocket.receive_text()
                 event = self.convert(data)
                 if event:
-                    await self.adapter.emit(event)
+                    await self.emit_event(event)
         except WebSocketDisconnect:
             pass
         finally:
-            # Botがオフラインになったとき
+            # Bot のオフライン
             await self.emit_meta("disconnect", bot_id)
 ```
 
-`emit_meta()` 以外にも、手動で標準的なMetaイベントを構築することもできます（旧バージョンの方法も互換性があります）：
+また、標準的な Meta イベントを手動で構築することもできます（旧バージョン方式も互換性があります）。
 
 ```python
-await self.adapter.emit({
+await self.emit_event({
     "id": str(uuid4()),
     "time": int(time.time()),
     "type": "meta",
@@ -64,26 +64,26 @@ await self.adapter.emit({
 
 ### 3. ハートビートイベント
 
-アダプタは、接続が維持されている間、定期的にハートビートイベントを送信し、Botのアクティブタイムを更新する必要があります。
+アダプターは接続が有効な間、定期的にハートビートイベントを送信し、Bot のアクティブタイムを更新する必要があります。
 
 ```python
 class MyAdapter(BaseAdapter):
     async def _heartbeat_loop(self, bot_id: str):
         while self._connected:
-            # フレームワークにmeta heartbeatを送信（1行で完了）
+            # フレームワークに meta heartbeat を送信（1 行で完了）
             await self.emit_meta("heartbeat", bot_id)
             await asyncio.sleep(30)
 ```
 
-### 4. `self`フィールドの自動発見
+### 4. `self` フィールドの自動発見
 
-フレームワークの`adapter.emit()`は、`self`フィールドを含むすべてのイベント（Metaイベントに限らず）を自動的に処理します：
+フレームワークの `adapter.emit()` は、すべてのイベント（Meta イベントに限らず）の `self` フィールドを自動的に処理します。
 
-- **通常のイベント**（message/notice/request）の`self`フィールドは自動的にBotとして登録されます
-- **`self`フィールドの拡張情報**：`user_name`、`nickname`、`avatar`、`account_id`などのオプションフィールドがサポートされています
+- **通常のイベント**（message/notice/request）の `self` フィールドは自動的に Bot を登録します。
+- **`self` フィールドの拡張情報**：`user_name`、`nickname`、`avatar`、`account_id` などのオプションフィールドがサポートされています。
 
 ```python
-# 転換器にselfフィールドを含めることで、Botが自動的に登録されます
+# 転換器に self フィールドを含めることで Bot を自動登録できます
 onebot_event = {
     "type": "message",
     "detail_type": "private",
@@ -94,15 +94,15 @@ onebot_event = {
         "user_name": "MyBot",
         "nickname": "私のロボット",
     },
-    # ... 他のフィールド
+    # ... その他のフィールド
 }
-await self.adapter.emit(onebot_event)
+await self.emit_event(onebot_event)
 # Bot "bot123" は自動的に登録され、アクティブタイムが更新されます
 ```
 
-### 5. Botの状態の照会
+### 5. Bot 状態の照会
 
-照会API（`get_bot_info()` / `list_bots()` / `is_bot_online()` / `get_status_summary()`）とBotのライフサイクルイベントの表は、[アダプタシステムAPI - Botの状態管理](../../api-reference/adapter-system.md#bot-状態管理)をご覧ください。
+照会 API（`get_bot_info()` / `list_bots()` / `is_bot_online()` / `get_status_summary()`）と Bot のライフサイクルイベント表は、[アダプター システム API - Bot 状態管理](../../api-reference/adapter-system.md#bot-状態管理) を参照してください。
 
 ## 接続管理
 

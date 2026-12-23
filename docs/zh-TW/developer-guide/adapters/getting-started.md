@@ -47,19 +47,19 @@ MyAdapter/
 
 ## 快速開始
 
-### 1. 建立專案
+### 1. 建立項目
 
-推薦直接用腳手架生成完整骨架（含 pyproject、主類、轉換器）：
+建議直接使用腳手架生成完整骨架（含 pyproject、主類、轉換器）：
 
 ```bash
-# 標準專案（打包發布用）
+# 標準項目（打包發布用）
 epsdk create adapter -n MyAdapter
 
 # 本地適配器插件（免打包，放入 plugins/ 目錄即可被自動加載，見下方"本地開發"）
 epsdk create adapter -n MyAdapter --local
 ```
 
-腳手架預設生成 WebSocket 服務器骨架；平台連接方式不同時可經 `--template`
+腳手架預設生成 WebSocket 服務端骨架；平台連接方式不同時可經 `--template`
 選擇通訊模式模板（生成即用對應的半成品基類，`start`/`shutdown` 都不需要自己寫）：
 
 ```bash
@@ -70,7 +70,7 @@ epsdk create adapter -n MyAdapter --template account   # 按帳戶連接型（�
 
 > 四種連接模式的差異與半成品基類的最小實現面見
 > [適配器核心概念 - 連接模式半成品基類](core-concepts.md#連接模式半成品基類)。
-> 完整可執行示例參考倉庫 `examples/example-adapter-polling/`、
+> 完整可運行示例參考倉庫 `examples/example-adapter-polling/`、
 > `examples/example-adapter-webhook/` 與 `examples/example-adapter-account/`。
 
 也可以手動建立：
@@ -87,7 +87,7 @@ name = "ErisPulse-MyAdapter"
 version = "1.0.0"
 description = "MyAdapter平台適配器"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [ { name = "yourname", email = "your@mail.com" } ]
 
@@ -187,7 +187,7 @@ class MyAdapter(BaseAdapter):
 ```python
 class MyAdapter(BaseAdapter):
     async def _ws_handler(self, websocket):
-        bot_id = self._get_bot_id()
+        bot_id = self.platform  # 註冊的平台名即機器人自身標識
 
         # Bot 上線
         await self.emit_meta("connect", bot_id, user_name="MyBot")
@@ -197,7 +197,7 @@ class MyAdapter(BaseAdapter):
                 data = await websocket.receive_text()
                 event = self.convert(data)
                 if event:
-                    await self.adapter.emit(event)
+                    await self.emit_event(event)
         except WebSocketDisconnect:
             pass
         finally:
@@ -250,13 +250,13 @@ class MyAdapter(BaseAdapter):
 **媒體類發送方法（Image/Video/File）實現要點：**
 
 - 基類的預設實現會將 `file` 參數封裝為 OneBot12 訊息段傳給 `Raw_ob12`，適配器需在 `Raw_ob12` 中處理下載/上傳
-- `file` 參數應同時支援 `bytes` 二進位元資料和 `str` URL 兩種類型
+- `file` 參數應同時支援 `bytes` 二進位資料和 `str` URL 兩種類型
 - 當傳入 URL 時，需先下載檔案再上傳到平台
 - 平台通常需要先呼叫上傳介面獲取檔案標識，再呼叫發送介面
 
 **檔案動作（upload_file / get_file）與 ep: 資源：**
 
-- `Api` 內部類繼承基類的 `upload_file` / `get_file`：預設先透傳 `call_api`，適配器回傳 `10002`（不支援的動作）時由框架預設檔案後端（`sdk.file`）兜底——`upload_file` 儲存並簽發 `ep:<sha256>` file_id，`get_file` 解析 `ep:` 前綴 id（平台原生 id 不兜底，仍透傳產生它的適配器）
+- `Api` 內部類繼承基類的 `upload_file` / `get_file`：預設先透傳 `call_api`，適配器回傳 `10002`（不支援的動作）時由框架預設檔案後端（`sdk.file`）兜底——`upload_file` 存儲並簽發 `ep:<sha256>` file_id，`get_file` 解析 `ep:` 前綴 id（平台原生 id 不兜底，仍透傳產生它的適配器）
 - 平台有原生檔案介面時覆蓋 `Api.upload_file` / `Api.get_file` 映射到平台 API；無原生介面則無需實現，走 `10002` 透傳兜底
 - 媒體發送方法（Image/Voice/Video/File）的 `file` 參數支援 `ep:` 框架 file_id：基類經框架檔案映射歸一為本地資源後交適配器上傳，適配器只處理平台上傳語意
 - 事件附件直取（`event.get_files()` / `event.get_file()`）將媒體段解析為 `ep:` 資源，用法見 [模組開發入門](../modules/getting-started.md)
@@ -270,7 +270,7 @@ class MyAdapter(BaseAdapter):
 
 - 將 OneBot12 標準訊息格式轉換為平台格式發送
 - 使用 `self._apply_modifiers(message)` 自動處理 At/AtAll/Reply 修飾器
-- 使用 `**self.send_context` 傳遞發送目標資訊和帳戶資訊
+- 使用 `**self.send_context` 傳遞發送目標資訊和帳號資訊
 
 ### 6. 實現轉換器
 
@@ -379,7 +379,7 @@ async def handle_friend_request(event):
 
 > 如果平台不支援請求操作，可以不實現 `Request` 內部類。基類預設回傳 `retcode=10002`（不支援的操作）。詳見 [請求操作規範](../../standards/request-action-spec.md)。
 
-### 8. 建立包入口
+### 8. 建立套件入口
 
 ```python
 # MyAdapter/__init__.py

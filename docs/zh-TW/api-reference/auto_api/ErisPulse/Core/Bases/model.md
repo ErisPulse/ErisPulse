@@ -699,11 +699,10 @@ __unique_together__ 归一化为分组元组：字符串序列收单组，序列
 ---
 
 
-##### `async _create_unique_indexes(storage, dialect) -> None`（classmethod）
+##### `async _create_unique_indexes(storage) -> None`（classmethod）
 
 **内部方法**
-联合唯一分组建唯一索引（``CREATE UNIQUE INDEX``；存在性预检幂等，
-已存在的表无需重建即可补索引）
+联合唯一分组建唯一索引（存在性预检幂等，已存在的表无需重建即可补索引）
 
 ---
 

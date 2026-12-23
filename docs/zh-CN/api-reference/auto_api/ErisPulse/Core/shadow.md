@@ -289,7 +289,10 @@ sdk.module.shadow_ingest_whl("roll", data=whl_bytes, filename="roll-2.0-py3-none
 
 ##### `unbind(shadow_owner: str) -> 'str | None'`
 
-解除影子绑定（dismiss / 转正后调用；同步移除归属权影子状态）
+解除影子绑定（dismiss / 转正后调用）
+
+移除归属权影子状态、存储覆盖层、影子账本与影子命令目录；start 时
+写入的插件目录启用状态键一并清理（未写入过的不触碰用户配置）。
 
 - **shadow_owner**: 影子 owner 名
 

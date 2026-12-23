@@ -411,22 +411,29 @@ async def create_user(request):
 # Actual path: /my_module/v1/users
 ```
 
-## Route Middleware
+## Router Middleware
 
-Middleware supports glob pattern matching paths:
+Middleware supports glob pattern matching for paths and automatically distinguishes between pre and post based on parameters. If a parameter named `response` exists (and the number of parameters is ≥ 2), it is considered a post middleware; otherwise, it is a pre middleware.
 
 ```python
-@router.middleware("/my_module/*")
-async def auth_middleware(request, call_next):
-    token = request.headers.get("Authorization")
-    if not token:
-        return {"error": "Unauthorized"}
-    return await call_next(request)
+from ErisPulse import JsonResponse
 
+# Pre middleware: (request) -> request | Response
+# Returning a Response (either a custom response class or native response) short-circuits execution: subsequent middlewares and handlers are not executed.
+@router.middleware("/my_module/*")
+async def auth_middleware(request):
+    if not request.headers.get("Authorization"):
+        return JsonResponse({"error": "Unauthorized"}, status_code=401)
+    return request
+
+# Post middleware: (request, response) -> response
+# Returning a Response (either a custom response class or native response) replaces the response; returning None keeps the original response.
 @router.middleware("/my_module/admin/*")
-async def admin_middleware(request, call_next):
-    return await call_next(request)
+async def admin_middleware(request, response):
+    return response
 ```
+
+Execution order: Global pre → Route pre → Handler → Route post (reverse order) → Global post (reverse order).
 
 ## Request Correlation ID (X-Request-ID)
 

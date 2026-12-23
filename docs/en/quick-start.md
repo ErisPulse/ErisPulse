@@ -2,21 +2,21 @@
 
 > **This is your first step.** Run an ErisPulse robot from scratch in 5 minutes—see the result first, then expand each step.
 
-## 60-Second Demo: Let the Bot Reply to You First
+## 60-Second Demo: Make the Bot Reply to You
 
-**1. Install** (Python >= 3.10):
+**1. Install** (Python >= 3.11):
 
 ```bash
 pip install ErisPulse
 ```
 
-**2. Initialize the project.** The wizard will prompt you to set the project name, select the platform adapter to connect, and complete the configuration, then generate `main.py` and `config/config.toml`:
+**2. Initialize the project**. The wizard will prompt you to set the project name, select the platform adapter to integrate, complete the configuration, and generate `main.py` and `config/config.toml`:
 
 ```bash
 epsdk init
 ```
 
-**3. Open `main.py`, and replace it with these 9 lines of code:**
+**3. Open `main.py` and replace it with these 9 lines of code**:
 
 ```python
 from ErisPulse import sdk
@@ -37,19 +37,19 @@ if __name__ == "__main__":
 epsdk run main.py
 ```
 
-The terminal will output framework startup logs and adapter connection information. At this point, send `/ping` to the bot in your connected platform; it will reply:
+The terminal will output framework startup logs and adapter connection information. At this point, send `/ping` to the bot on the platform you integrated, and it will reply:
 
 > Pong! The bot is running normally.
 
-Seeing this reply confirms that the framework, adapter, and event handling chain are all working. If it doesn't work, go directly to the [Troubleshooting section](#troubleshooting) at the end of the document; if it works, continue reading to see what other options are available at each step.
+Seeing this reply means the chain of the framework, adapter, and event handling has been successfully established. If it doesn't work, go directly to the end of the document for [Troubleshooting](#troubleshooting); if it works, continue reading to see what other options are available at each step.
 
 ## Installing ErisPulse: Three Ways
 
-The above uses the most direct pip method. Choose according to your environment:
+The above uses the most direct pip. Choose according to your environment:
 
-### Install Using pip
+### Install with pip
 
-Ensure your Python version is >= 3.10, then install using pip:
+Ensure your Python version is >= 3.11, then install with pip:
 
 ```bash
 pip install ErisPulse
@@ -57,17 +57,17 @@ pip install ErisPulse
 
 If you have [uv](https://github.com/astral-sh/uv) installed, you can also use `uv pip install ErisPulse` for faster installation.
 
-To install the `epsdk` command-line tool globally without polluting the project environment, use `uv tool install`:
+When you only want to install the `epsdk` command-line tool globally without polluting the project environment, we recommend `uv tool install`:
 
 ```bash
 uv tool install ErisPulse
 ```
 
-After installation, `epsdk` will be globally available: when run inside a project directory, it will automatically detect the project's `.venv` (with `epsdk install` installing into the project environment and `epsdk run` using the project environment), while the framework core is provided by the tool environment. See [Installation Reference](user-guide/installation.md) for more details.
+After installation, `epsdk` is globally available: when running in the project directory, it automatically detects the project’s `.venv` (using `epsdk install` to install into the project environment and `epsdk run` to run using the project environment), while the framework itself is provided by the tool environment. See [Installation Reference](user-guide/installation.md) for more details.
 
 ### One-Click Installation Script (Recommended for New Environments)
 
-The installation script will automatically detect your environment (Docker, Python, uv) and guide you through the most suitable installation method. It supports multiple languages (Chinese/English/Japanese/Русский/Traditional Chinese).
+The installation script automatically detects your environment (Docker, Python, uv) and guides you to choose the most suitable installation method, supporting multiple languages (Chinese/English/Japanese/Russian/Traditional Chinese).
 
 Windows (PowerShell):
 ```powershell
@@ -80,17 +80,17 @@ curl -fsSL https://get.erisdev.com/install | bash
 ```
 
 > [!NOTE]
-> The default bash on macOS is version 3.2, so you need to run `brew install bash` first.
+> The bash provided by macOS is version 3.2, so you need to execute `brew install bash` first.
 
-The script will guide you through:
+The script will guide you through the following steps:
 
-- **Docker Installation** (recommended if Docker is detected): Choose image source (Docker Hub / GHCR), version channel (Stable / Pre-release), Dashboard management panel configuration, and port settings.
-- **Global CLI Installation (uv tool, recommended)**: Install `epsdk` as a global command without a virtual environment; uv automatically manages Python (even if the system version is too low). When run inside a project directory, it will automatically detect the project's `.venv`.
-- **Traditional Installation**: Automatically create a virtual environment, select the ErisPulse version, and optionally install the Dashboard management panel module.
+- **Docker Installation** (recommended if Docker is detected): Choose the image source (Docker Hub / GHCR), version channel (Stable / Pre-release), Dashboard management panel configuration, and port settings
+- **Global CLI Installation (uv tool, recommended)**: Install `epsdk` as a global command, without a virtual environment; uv automatically manages Python (even if the system version is too low); when running in the project directory, it automatically detects the project’s `.venv`
+- **Traditional Installation**: Automatically create a virtual environment, select the ErisPulse version, and optionally install the Dashboard management panel module
 
 ### Using Docker
 
-The Docker image comes with the ErisPulse framework and the Dashboard management panel pre-installed, supporting both `linux/amd64` and `linux/arm64` architectures.
+The Docker image comes with the ErisPulse framework and Dashboard management panel, supporting `linux/amd64` and `linux/arm64` architectures.
 
 ```bash
 # Download docker-compose.yml
@@ -101,9 +101,9 @@ ERISPULSE_DASHBOARD_TOKEN=your-token docker compose up -d
 ```
 
 <details>
-<summary>Docker Hub Unavailable?</summary>
+<summary>Is Docker Hub unavailable?</summary>
 
-Use the GitHub Container Registry image by modifying the `image` in `docker-compose.yml`:
+Use the GitHub Container Registry image and modify the `image` in `docker-compose.yml`:
 
 ```yaml
 image: ghcr.io/erispulse/erispulse:latest

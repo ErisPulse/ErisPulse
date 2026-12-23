@@ -334,6 +334,51 @@ FastAPI 应用实例（惰性创建，首次访问时加载 web 栈并注册核�
 ---
 
 
+##### `_owner_for_namespace(namespace: str) -> str`
+
+**内部方法**
+取命名空间对应的注册 owner
+
+注册期处于归属上下文时取该 owner（模块名 / 适配器平台名，可能与
+命名空间不同）；不在上下文时（如路由恢复）回查归属映射；均缺失时
+以命名空间自身为 owner。
+
+- **namespace** (`str`): 路由命名空间
+
+**返回值** (`str`): 注册 owner
+
+---
+
+
+##### `_bind_endpoint_owner(endpoint: Callable, owner: str) -> Callable`（staticmethod）
+
+**内部方法**
+让路由端点在注册 owner 的归属上下文内执行
+
+请求期没有加载上下文，端点内的 ``current_owner`` 为空：处理器派生的
+后台任务、登记资源与出站调用都会失去归属。绑定后端点在 ``owner_scope``
+内执行；异步端点保持异步，同步端点保持同步（仍由 web 栈调度到线程池）。
+
+- **endpoint** (`Callable`): 已包装的路由端点
+- **owner** (`str`): 注册 owner
+
+**返回值** (`Callable`): 带归属上下文的端点
+
+---
+
+
+##### `_middleware_response(result: Any) -> Any | None`（staticmethod）
+
+将中间件返回的响应对象归一为当前 web 栈响应
+
+- **result** (`Any`): 中间件返回值：原生框架 Response 原样返回，
+
+               自有 HttpResponse 转换后返回，其余类型返回 None
+**返回值** (`Any | None`): 当前 web 栈响应；None 表示返回值不是响应对象
+
+---
+
+
 ##### `_to_fastapi_response(response: _http.HttpResponse) -> Any`（staticmethod）
 
 将 ErisPulse 自有响应对象转换为当前 web 栈（FastAPI）响应
@@ -403,17 +448,20 @@ dict/str 裸返回与原生框架 Response 原样透传（原生透传为逃生�
 ---
 
 
-##### `_make_sse_endpoint(handler: Callable, module_name: str = '', track: bool = True) -> Callable`
+##### `_make_sse_endpoint(handler: Callable, module_name: str = '', track: bool = True, owner: str | None = None) -> Callable`
 
 根据处理器签名创建 SSE 端点包装器
 
 自动检测处理器是否需要 HttpRequest 参数。
 为处理器创建 SseEmitter 实例，通过回调桥接 SSE 协议到当前 web 栈流式响应。
 track=True 时连接自动登记进连接池（kind="sse"），断开时自动注销。
+处理器任务在注册 owner 的归属上下文内创建，连接归属同一 owner；
+响应流结束（客户端断开）时未结束的处理器任务被取消。
 
 - **handler** (`Callable`): 用户 SSE 处理函数
 - **module_name** (`str`): 注册路由的命名空间（连接归属，默认: ""）
 - **track** (`bool`): 是否将连接登记进连接池（默认: True）
+- **owner** (`str | None`): 注册 owner（缺省取命名空间）
 
 **返回值** (`Callable`): 当前 web 栈兼容的 SSE 端点协程函数
 
@@ -436,6 +484,8 @@ track=True 时连接自动登记进连接池（kind="sse"），断开时自动�
 - **kwargs** (`API`): 文档参数（summary / description / tags / response_model / deprecated，其余键忽略）
 
 **返回值**: None 无返回值
+
+**内部方法**
 
 ---
 
@@ -531,8 +581,8 @@ POST 等非 GET 请求仍然返回 JSON 格式的错误响应。
 **返回值** (`Callable`): 装饰器
 
 > **提示**
-> 前置中间件签名: (request) -> request | Response
-> 后置中间件签名: (request, response) -> response
+> 前置中间件签名: (request) -> request | Response，返回 Response 即短路，后续中间件与处理器不再执行
+> 后置中间件签名: (request, response) -> response | None，返回 Response 替换响应，返回 None 保持原响应
 > 根据函数参数数量自动判断是前置还是后置
 > paths 参数为 glob 模式路径匹配，如 "/MyModule/*"，而非 (module_name, pattern)
 
@@ -983,6 +1033,8 @@ SSE 路由装饰器内部实现
 - **track** (`bool`): 是否将连接自动登记进连接池（ErisPulse.connections）
 
 **返回值**: Callable[[_NativeWebSocket], Awaitable[None]] WebSocket 端点协程函数
+
+**内部方法**
 
 ---
 
@@ -1627,6 +1679,17 @@ await router.reload(ssl_cert=new_pem, ssl_key=new_key)  # 热更换证书
 停止服务器并清理所有路由
 
 **返回值**: None 无返回值
+
+---
+
+
+##### `_reset_route_state() -> None`
+
+**内部方法**
+回收路由注册表：限流清理任务、连接登记、路由 / 中间件 / 归属索引，并重建核心路由
+
+未启动监听（仅注册路由 / 嵌入式宿主自行挂载 app）时由 ``sdk.uninit()``
+直接调用；app 从未创建时无已挂载路由，跳过重建。
 
 ---
 

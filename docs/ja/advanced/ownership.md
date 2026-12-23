@@ -25,91 +25,97 @@
 4. ツールモジュールが管理する外部ハンドルは `on_cleanup(cb)` でクリーンアップチェーンに組み込め、相手モジュールのアンロード時に自動コールバックされる（[ツールモジュールガイド](#ツールモジュールガイド他のモジュールのハンドルを管理する) を参照）
 {!--< /tips >!--}
 
-## owner コンテキスト機構
+## owner 上下文メカニズム
 
-owner はコンテキスト変数 `current_owner` を通じて伝達されます（`ErisPulse.runtime.context`）：
+owner は、コンテキスト変数 `current_owner` によって `ErisPulse.runtime.context` を介して渡されます：
 
 ```python
 from ErisPulse.runtime import owner_scope, get_current_owner
 
 with owner_scope("MyModule"):
-    # この区間内で登録されるすべてのリソースは自動的に MyModule に帰属します
+    # このブロック内に登録されるリソースはすべて MyModule に自動的に所属します
     assert get_current_owner() == "MyModule"
 ```
 
-フレームワークは以下のタイミングで自動的に owner を注入します（モジュール/アダプターのコードで手動ラップは不要）：
+フレームワークは以下のタイミングで owner を自動的に注入します（モジュールやアダプターのコードでは手動でラップする必要はありません）：
 
-| タイミング | owner 値 | 場所 |
+| タイミング | owner 値 | 位置 |
 |------|----------|------|
-| モジュール `load()` | モジュール名 | インスタンス化 + `on_load` の全期間 |
-| アダプター `start()` / `restart()` | プラットフォーム名 | アダプター起動の全期間 |
-| `activate_on` 遅延ロード stub 登録 | モジュール名 | プレースホルダーコマンド/ハンドラー登録 |
-| イベントハンドラー実行時 | ハンドラーの帰属モジュール名 | handler / コマンドエントリでの再注入 |
+| モジュール `load()` | モジュール名 | インスタンス化 + `on_load` 全体 |
+| アダプター `start()` / `restart()` | プラットフォーム名 | アダプターの起動全体 |
+| `activate_on` の遅延ロード stub 登録 | モジュール名 | 占位コマンド/ハンドラの登録 |
+| イベントハンドラ実行中 | ハンドラ所属のモジュール名 | handler / コマンドエントリポイントの再注入 |
+| エントリスクリプト（`__main__`）のトップレベルで直接呼び出された登録API | `__main__`（エントリのowner） | owner コンテキストがない場合の暗黙的な所属、下記を参照 |
 
-実行時の再注入とは、モジュールが `on_load` 内で宣言したコマンドハンドラーの**実行中**に
-登録型 API（`sdk.adapter.on()`、`overrides.*.set(persist=False)` など）を呼び出した場合も、
-同様に自動的に当該モジュールに帰属することを意味します。
+実行中の再注入とは、モジュールが `on_load` で宣言したコマンドハンドラが**実行中**に登録API（`sdk.adapter.on()`、`overrides.*.set(persist=False)`）を呼び出す場合、同様に自動的に本モジュールに所属することを意味します。
 
-### bind_owner：帰属をコールバックとスレッドエントリに縫い込む
+### エントリスクリプトの暗黙的な所属
 
-`owner_scope` はコードブロックに作用します。`bind_owner(fn)` はコンテキストを関数そのものに「縫い込み」ます——
-ラップした瞬間に `current_owner` をキャプチャし、その後は誰が、どのスレッドやイベントループから呼び出しても、
-元の owner の身分で実行されます。新規スレッドはデフォルトで空のコンテキストを持ち
-（Timer / watcher / サードパーティのスレッドプールのトリガーパスでは `current_owner` が None になります）、
-その中で作成されたタスクは帰属テーブルに入らず、モジュールのアンロード時にキャンセルできません
-（loop を跨いだ残留の原因の一つ）が、ラップすれば帰属が随伴します：
+埋め込み書き方（`main.py` にハンドラを直接書く）では、モジュールやアダプターが存在しません。エントリスクリプトのトップレベルで**直接**呼び出された登録APIは、owner コンテキストがない場合、エントリのowner `__main__` に所属し、以下を上書きします：コマンド、イベントハンドラ、`sdk.adapter.on()` / `middleware`、ルーティング（デコレータと `register_*_route`）、ルーティングミドルウェアとホームエントリ、ライフサイクルフック、ログサブスクリプション、オーナーシッププロバイダ、カスタムセッションタイプ、プラットフォームイベントメソッドの注入、対話の復元ファクトリ、接続登録。
+
+- **回収**: `ownership.reclaim("__main__")` で一括回収；`sdk.uninit()` で自動実行され、同一プロセス内で `init()` / `uninit()` を繰り返しても累積しない
+- **可視性**: `ownership.counts("__main__")` で在籍リソースを確認；エントリのowner はプロセスの寿命に応じて存在し、孤児スキャンには含まれない
+- **スコープ**: エントリスクリプトのリソースは、モジュール次元のスコープフィルタリングには参加しない（所属前にとどまる）
+- **実行中**: エントリハンドラ実行中は `current_owner == "__main__"` であり、その内から派生したバックグラウンドタスクもエントリのowner に所属
+
+境界：所属は**直接呼び出し元**のみを認識する——エントリスクリプトのトップレベル、またはエントリスクリプト内で定義された関数/ハンドラ内で直接登録された場合のみ所属する。エントリスクリプトからインポートされた他のファイル（例：`handlers.py`）で登録されたリソースは所属しない。回収が必要な場合は `owner_scope("名前")` で明示的にラップする必要がある。ハンドラ以外で直接作成されたバックグラウンドタスクも所属せず、`sdk.uninit()` のグローバルなキャンセルで一括処理される。ルーティングデコレータは依然として明示的な名前空間（`@sdk.router.get("MyApi", "/path")`）が必要。
+
+### bind_owner：コールバックとスレッドエントリに所属を「縫い込む」
+
+`owner_scope` はコードブロックに作用する。`bind_owner(fn)` は、`current_owner` を即座にキャプチャし、その後、誰が、どのスレッドやイベントループから呼び出しても、元のowner 身分で実行されるように関数自体に上下文を「縫い込む」。新しいスレッドはデフォルトで空のコンテキスト（Timer / watcher / 第三方スレッドプールのトリガーパス `current_owner` は None）であり、その内に作成されたタスクは所属表に登録されず、モジュールのアンロード時にキャンセルされない（跨 loop 残留の原因の1つ）。包装後は所属が身に付く：
 
 ```python
 from ErisPulse.runtime import bind_owner
 
 class MyModule(BaseModule):
     async def on_load(self, event):
-        # サードパーティのスケジューラ / スレッドプールに渡す前にラップします：
+        # 外部スケジューラー / スレッドプールに渡す前に先に包装する：
         external_scheduler.submit(bind_owner(self._poll))
 
     async def _poll(self):
-        # 実行中は current_owner == "MyModule" となり、アンロード時に正しく回収されます
+        # 実行中は current_owner == "MyModule" であり、アンロード時に正しく回収される
         ...
 ```
 
-- `async` 関数は `async` のまま維持され、owner はすべての `await` を跨いで有効になります。通常の関数は同期実行中のみ有効です
-- フレームワーク自身のエントリ（`self.spawn()` / コマンドハンドラー）はすでに自動的に帰属を持ち運ぶため、この関数は**フレームワーク外のトリガーパス**（外部スケジューラ、`threading.Timer`、コールバック登録表など）にのみ使用します
+- `async` 関数は `async` を保持し、`await` 全体を通して owner が有効。通常関数は同期実行中だけ有効
+- フレームワーク独自のエントリ（`self.spawn()` / コマンドハンドラ）は既に所属を保持している。この関数は**フレームワーク外のトリガーパス**（外部スケジューラー、`threading.Timer`、コールバックレジスタなど）に使用する
 
-## 帰属リソースの全体像
+## リソースの所有権管理
 
-モジュールが読み込みコンテキスト内で登録した以下のリソースはすべて帰属が記録され、アンロード/無効化時に自動回収されます：
+モジュールが読み込まれたコンテキスト内で登録した以下のリソースは、所有権が記録され、モジュールのアンロードや無効化時に自動的にリソースが解放されます。
 
-| リソース | 登録方法 | クリーンアップ呼び出し |
-|------|----------|----------|
+| リソース | 登録方法 | 解放メソッド |
+|----------|----------|--------------|
 | コマンド | `@command()` / コマンド dict 宣言 | `command.unregister_by_owner()` |
-| イベントハンドラー | `@message` / `@notice` / `@request` / `@meta` | `handler.unregister_by_owner()` |
-| アダプターイベントリスナー | `sdk.adapter.on()` / `raw=True` | `adapter.unregister_handlers_by_owner()` |
-| アダプターミドルウェア | `@sdk.adapter.middleware` | 同上 |
-| ルーティング（HTTP/WS/SSE） | `router.http()` / `websocket()` / `sse()` | ネームスペース別 + owner 別の二重フォールバック |
+| イベントハンドラ | `@message` / `@notice` / `@request` / `@meta` | `handler.unregister_by_owner()` |
+| アダプタイベントリスナー | `sdk.adapter.on()` / `raw=True` | `adapter.unregister_handlers_by_owner()` |
+| アダプタミドルウェア | `@sdk.adapter.middleware` | 同上 |
+| ルーティング（HTTP/WS/SSE） | `router.http()` / `websocket()` / `sse()` | 名前空間 + owner による二重保証 |
 | ルーティングミドルウェア | `@router.middleware()` / `add_middleware()` | `router.unregister_all_by_owner()` |
 | Dashboard ホームエントリ | `router.register_home_entry()` | `unregister_home_entries_by_owner()` |
-| カスタムセッションタイプ | `register_custom_type()` | `unregister_custom_types_by_owner()` |
-| プラットフォームイベントメソッドの注入 | `register_event_method()` / `register_event_mixin()` | `unregister_event_methods_by_owner()`（モジュールのアンロード時に自動回収、旧クロージャのリークは解消） |
+| 自定义会話タイプ | `register_custom_type()` | `unregister_custom_types_by_owner()` |
+| プラットフォームイベントメソッド注入 | `register_event_method()` / `register_event_mixin()` | `unregister_event_methods_by_owner()`（モジュールアンロード時に自動解放、古いクロージャはリークしない） |
 | バックグラウンドタスク | `self.spawn()` | `cancel_owner_tasks()` |
-| 外部帰属クリーンアップフック（ツールモジュール管理） | `runtime.on_cleanup(cb)` | `run_owner_cleanups()`（アンロード/無効化/アダプター終了チェーン内でトリガー） |
+| 外部所有権クリーンアップフック（ツールモジュール管理） | `runtime.on_cleanup(cb)` | `run_owner_cleanups()`（アンロード/無効化/アダプタのシャットダウン時に連鎖的にトリガー） |
 | ライフサイクルフック | `lifecycle.register()` | `lifecycle.unregister_by_owner()` |
-| マスター身元プロバイダー | `master.provider` | `master.unregister_by_owner()` |
+| 主人身源プロバイダ | `master.provider` | `master.unregister_by_owner()` |
 | i18n 翻訳キー | `I18nClass` 宣言（domain=モジュール名） | `i18n.unregister_domain()` |
-| イベントオーバーライド（ランタイム） | `overrides.*.set(persist=False)` | `overrides.unregister_by_owner()` |
-| インタラクションセッション（wait_reply 待機 / リース） | `event.wait_reply()` / `sdk.interaction.acquire()` | `interaction.cancel_by_owner()`（待機側は即座にキャンセルを受け取る） |
-| コンテキストデータ | `runtime/context` owner 別に記録 | モジュール単位で精密にクリーンアップ |
+| イベントオーバーライド（実行時） | `overrides.*.set(persist=False)` | `overrides.unregister_by_owner()` |
+| インタラクティブセッション（wait_reply 等待 / リース） | `event.wait_reply()` / `sdk.interaction.acquire()` | `interaction.cancel_by_owner()`（待機側に即座にキャンセル通知） |
+| コンテキストデータ | `runtime/context` は owner ごとに記録 | モジュールごとに正確にクリーンアップ |
 
-アダプター側の対応リソース（プラットフォーム名を owner とする）は、アダプターの `shutdown()` / `restart()`
-時に `_cleanup_adapter_resources` によって回収され、さらに以下を含みます：
+アダプタ側の対応するリソース（プラットフォーム名を owner として）は、アダプタの `shutdown()` / `restart()` 時に `_cleanup_adapter_resources` によって解放されます。さらに以下のリソースも含まれます：
 
-| リソース | クリーンアップ呼び出し |
-|------|----------|
-| アダプター固有の `on()` ハンドラーとミドルウェア | `adapter.unregister_handlers_by_owner(platform)` |
+| リソース | 解放メソッド |
+|----------|--------------|
+| アダプタ独自の `on()` ハンドラとミドルウェア | `adapter.unregister_handlers_by_owner(platform)` |
 | プラットフォームイベントメソッド拡張（`EventMixin`） | `unregister_platform_event_methods(platform)` |
-| カスタムセッションタイプ | `unregister_custom_types_by_owner(platform)` |
-| インタラクションセッション（当該プラットフォームで保留中の wait_reply / リース） | `interaction.cancel_by_platform(platform)` |
+| 自定义会話タイプ | `unregister_custom_types_by_owner(platform)` |
+| インタラクティブセッション（該当プラットフォームで保留中の wait_reply / リース） | `interaction.cancel_by_platform(platform)` |
 | i18n 翻訳ドメイン（domain=設定キー） | `i18n.unregister_domain(設定キー)` |
-| 細粒度ネームスペースルーティング | `router.unregister_all_by_owner(platform)` |
+| 細粒度の名前空間ルーティング | `router.unregister_all_by_owner(platform)` |
+| 外部所有権クリーンアップフック | `run_owner_cleanups(platform)` |
+| `track()` で登録された外部リソース | `release_owner_tracked(platform)` |
 
 ## アンロード/無効化のクリーンアップシーケンス
 
@@ -235,74 +241,67 @@ await self.sdk.module.unload(child, reason="cascade")
 
 ## ホットリロードの境界
 
-ホットリロードはコードの置換、登録の再構築、失敗したリロードのロールバックが可能です——しかし、それは**プロセスの再起動ではありません**。
-回収されるのは**帰属システムに登録されているランタイムリソース**です；どの owner にも属さないリソース、ユーザー
-設定セマンティクスのデータ、サードパーティライブラリ内部にキャッシュされた参照は、リロードと共に消えることはありません。
+ホットリロードはコードを置き換え、登録を再構築し、失敗したリロードをロールバックしますが、**プロセスの再起動ではありません**。回収されるのは**所有権システムに登録されたランタイムリソース**です。どの owner にも属さないリソース、ユーザー定義のデータ、サードパーティライブラリ内部のキャッシュは、リロードによって消えません。
 
-### 能力の境界
+### 機能の境界
 
-| 対象 | リロード後の動作 | 説明 |
+| オブジェクト | リロード後の動作 | 説明 |
 |------|-----------|------|
-| モジュールコード / クラス定義 | 対応、再インポート | 旧 `sys.modules` エントリはクリアされる |
-| `on_unload` / `on_load` | 対応、順次トリガー | 失敗ロールバック時に `on_load` をリプレイ（前セクション参照） |
-| コマンド / ハンドラー / ルーティング / ライフサイクルフック | 対応、自動的に登録解除して再登録 | 帰属回収チェーンを経てクリーンアップ |
-| `spawn_background` / `spawn_later` / `spawn_thread` | 対応、owner 別にキャンセル | スレッドは観測登録のみで強制終了は不可 |
-| メインループ上の任意の `asyncio.create_task` | 対応、自動帰属キャンセル | タスクファクトリが傍受（サードパーティライブラリ内部での作成を含む） |
-| ストレージブリッジループ上で派生したタスク | 対応、自動帰属キャンセル | ブリッジループにもタスクファクトリが導入済み |
-| `ownership.track()` で登録されたリソース | 対応、`release()` を呼び出し | タスクファクトリが届かない Loop-bound リソース |
-| `on_cleanup` フック | 対応、トリガー | ツールモジュールはこれにより管理していたハンドルを破棄 |
-| 永続化オーバーライド（`persist=True`）/ 設定ファイル | 非対応、保持 | ユーザーアセット |
-| サードパーティライブラリ内部にキャッシュされたオブジェクト参照 | 非対応 | フレームワークからは見えないため、モジュール自身が参照を解除する必要がある |
-| モジュールが自身で `new` したイベントループ / 生スレッド | 回収しない | 以下のガイドラインを参照 |
+| モジュールコード / クラス定義 | 対応、再インポート | 旧 `sys.modules` 条目はクリーンアップ |
+| `on_unload` / `on_load` | 対応、順序付きでトリガー | 失敗した場合は `on_load` を再実行（上記参照） |
+| コマンド / ハンドラ / ルーティング / ライフサイクルフック | 対応、自動的に登録解除・再登録 | 所有権回収チェーンでクリーンアップ |
+| `spawn_background` / `spawn_later` / `spawn_thread` | 対応、owner に応じてキャンセル | スレッドは観測登録のみ、強制終了は不可 |
+| 主ループ上での `asyncio.create_task` | 対応、自動的に所有権付きでキャンセル | タスク工場がインターセプト（サードパーティライブラリ内部の作成も含む） |
+| ストレージブリッジループ上で派生されたタスク | 対応、所有権付きでキャンセル | ブリッジループもタスク工場を装着 |
+| `ownership.track()` で登録されたリソース | 対応、`release()` を呼び出す | タスク工場では制御できない Loop-bound リソース |
+| `on_cleanup` フック | 対応、トリガー | ツールモジュールが管理するハンドルを破棄する |
+| 永続化上書き (`persist=True`) / 設定ファイル | 対応せず、保持 | ユーザーの資産 |
+| サードパーティライブラリ内部のキャッシュされたオブジェクト参照 | 対応せず | フレームワークからは見えず、モジュール側で参照を解除する必要がある |
+| モジュールが `new` で生成したイベントループ / ブルースレッド | 回収しない | 下記ルール参照 |
 
-### 3層リソースガバナンス
+### 3層リソース管理
 
-1. **シームレス傍受層**——イベントループレベルのタスクファクトリ。owner コンテキスト内での任意のタスク作成は自動的に帰属し、
-   メインループとストレージブリッジループをカバーします。
-2. **帰属化スケジューリング層**——`spawn_background` / `spawn_later` / `spawn_thread`。
-3. **協調登録層**——`ownership.track()` / `on_cleanup()`。構造的に
-   届かないリソース（Loop-bound 接続プール、サードパーティ client）用です。
+1. **無感覚インターセプト層**——イベントループレベルのタスク工場。owner コンテキスト内でのタスク生成はすべて自動的に所有権付きになり、主ループとストレージブリッジループをカバー。
+2. **所有権化スケジューリング層**——`spawn_background` / `spawn_later` / `spawn_thread`。
+3. **協力的登録層**——`ownership.track()` / `on_cleanup()`。タスク工場では制御できないリソース（Loop-bound 接続プール、サードパーティクライアント）を対象。
 
 ### イベントループの境界
 
-| ループ | 作成者 | タスクファクトリ | 用途 |
+| ループ | 誰が作成 | タスク工場を装着 | 用途 |
 |------|--------|-----------|------|
-| メインループ | `sdk.run()` / `sdk.init()` | 導入済み | すべてのビジネスコード |
-| ストレージブリッジループ | `AsyncBridge`（初回の同期ストレージ呼び出し） | 導入済み | 同期ストレージ API のバックグラウンド実行 |
-| 一時ループ | `spawn_background` のフォールバック | 未導入、使用後即クローズ | メインループ未準備時の最終手段 |
+| 主ループ | `sdk.run()` / `sdk.init()` | インストール済み | 全ての業務コード |
+| ストレージブリッジループ | `AsyncBridge`（ストレージの最初の同期呼び出し時） | インストール済み | 同期ストレージ API のバックグラウンド実行 |
+| 臨時ループ | `spawn_background` のバックアップ | インストールされていない、使用後即閉じる | 主ループが準備完了していない際の最終手段 |
 
-**一時ループは最終手段です**：呼び出し元スレッドを同期的にブロックし、ループが閉じられた後にコルーチン内部でさらに派生した
-サブタスクは失われます（ログに `temp_loop_fallback` 警告が出力されます）。この警告が表示された場合は、モジュールが誤った
-タイミングでバックグラウンドタスクをスケジューリングしたことを意味します。
+**臨時ループは最終手段**：呼び出しスレッドを同期的にブロックし、ループが閉じた後に内部で派生したサブタスクは失われる（ログに `temp_loop_fallback` 警告が出る）。この警告が表示された場合、モジュールが誤ったタイミングでバックグラウンドタスクをスケジュールしている。
 
-**ループを跨ぐキャンセルはベストエフォートです**：`cancel_owner_tasks` がタスクが他の実行中のループ上にあることを検出した場合、
-`call_soon_threadsafe` でキャンセルを投函し `cross_loop_task_residual`
-警告を出しますが、その終了を**待機しません**（ループを跨ぐ待機は安全ではないため）。この警告が表示された場合は、
-イベントループを自作していないか確認すべきです。
+**ループ間キャンセルは最善を尽くす**：`cancel_owner_tasks` がタスクが他の実行中のループ上にある場合、`call_soon_threadsafe` を使ってキャンセルを投递し、`cross_loop_task_residual` 警告を出すが、**その終了を待たない**（ループ間の待ちは安全ではない）。この警告が表示された場合、自作のイベントループを確認する必要がある。
 
-### モジュール側のガイドライン
+**キャンセル待ちは上限あり**：`cancel_owner_tasks` は同じループのタスクにキャンセルを投げた後、最大でタイムアウト時間まで待つ。タスクが `CancelledError` をキャッチした場合、無限に待たれず、そのタスクは自身で終了するかプロセスが終了するまで残る——ハンドラやバックグラウンドタスクはキャンセルをキャッチしてはならない。
+
+### モジュール側のルール
 
 ```python
 # 推奨
-spawn_background(self._poll())            # 帰属化バックグラウンドタスク
-spawn_later(30, lambda: self._cleanup())  # 帰属化遅延タスク
-spawn_thread("poller", self._loop_body)   # 帰属化スレッド（エントリは自動的に owner を帯びる）
-ownership.track(pool)                     # Loop-bound リソースを明示的に登録
-await sdk.storage.aget(key)               # 非同期コンテキストでは非同期 API を直接使用
+spawn_background(self._poll())            # 所有権付きのバックグラウンドタスク
+spawn_later(30, lambda: self._cleanup())  # 所有権付きの遅延タスク
+spawn_thread("poller", self._loop_body)   # 所有権付きのスレッド（エントリポイントに owner が自動的に付く）
+ownership.track(pool)                     # 明示的に登録 Loop-bound リソース
+await sdk.storage.aget(key)               # 非同期コンテキストで直接非同期 API を使用
 
 # 避けるべき
-asyncio.create_task(self._poll())         # 生呼び出し：参照がなく GC されやすい
-asyncio.new_event_loop()                  # 自作ループ：帰属システムは完全に届かない
-threading.Thread(target=self._loop_body)  # 生スレッド：エントリに owner コンテキストがない
-self._storage.get(key)                    # 非同期コンテキストでの同期ストレージ呼び出し：メインループをブロックする
+asyncio.create_task(self._poll())         # ブルータスク：参照が無いため GC されやすい
+asyncio.new_event_loop()                  # 自作ループ：所有権体系では制御できない
+threading.Thread(target=self._loop_body)  # ブルースレッド：エントリポイントに owner コンテキストがない
+self._storage.get(key)                    # 非同期コンテキストで同期的にストレージを呼び出す：主ループをブロック
 ```
 
-### トラブルシューティングチェックリスト
+### チェックリスト
 
-1. ログに `cross_loop_task_residual` がある？→ リソースが自作ループ上に存在する
-2. ログに `temp_loop_fallback` がある？→ バックグラウンドタスクがメインループの準備前にスケジューリングされた
-3. `attached to a different loop` エラー？→ 自作ループまたはループを跨ぐ接続オブジェクトの再利用を確認する
-4. `ownership.orphans()` に出力がある？→ owner 名下のリソースがアンロード後も生存している
+1. ログに `cross_loop_task_residual` があるか？→ リソースが自作ループに属している
+2. ログに `temp_loop_fallback` があるか？→ 主ループが準備完了する前にバックグラウンドタスクがスケジュールされた
+3. `attached to a different loop` というエラーが出るか？→ 自作ループの確認、またはループ間で接続オブジェクトを再利用していないか確認
+4. `ownership.orphans()` に出力があるか？→ 卸載後に owner 名下のリソースが生き残っている
 
 ## 設計上の境界：アンロード時にクリーンアップされないリソース
 
@@ -372,9 +371,9 @@ module.unload()
 - **アトリビューションエラー** → エラーが起きた時点の `get_current_owner()` の値を確認；非同期遅延実行
   （コールバック/タスク）のアトリビューションは実行時ではなく作成時の context から取得されます。
 
-## モジュール作者ガイド
+## モジュール作成者ガイド
 
-### 推奨記述方法
+### 推奨される書き方
 
 ```python
 from ErisPulse import sdk
@@ -383,48 +382,41 @@ from ErisPulse.runtime import owner_scope, spawn_background
 
 class MyModule(BaseModule):
     async def on_load(self, event):
-        # フレームワークリソース：自動帰属、手動クリーンアップ不要
+        # フレームワークリソース：自動的に所有権が付与され、手動でのリソース解放は不要
         self.task = self.spawn(self.polling())      # バックグラウンドタスク
-        sdk.router.register_home_entry("マイモジュール", "/my")  # ホームエントリ
+        sdk.router.register_home_entry("私のモジュール", "/my")  # ホームページエントリ
 
-        # モジュール固有リソース：owner_scope で包めば帰属システムに組み込まれる
+        # モジュール独自のリソース：owner_scope に包むことで所有権体系に組み込まれる
         with owner_scope("MyModule"):
-            self.client.on_event(self._handle)      # 仮想的なカスタム登録
+            self.client.on_event(self._handle)      # 假想のカスタム登録
 
     async def on_unload(self, event):
-        # フレームワークリソースは自動回収済み。owner_scope でカバーできない固有リソースのクリーンアップのみ必要
+        # フレームワークリソースは自動的に回収されるため、owner_scope がカバーしない独自リソースのみを解放する
         await self.client.close()
 ```
 
 ### 注意事項
 
-- **import 時の登録は帰属なし**：モジュールのトップレベル（import 時）で登録されたフック/ハンドラーは
-  `owner_scope` より前に発生するため、フレームワークレベルのリソース（owner=None）とみなされ**クリーンアップされません**。
-  必ず `on_load()` 内で登録してください。
-- **カスタム domain の i18n 登録**：`i18n.register(domain=...)` の domain
-  がモジュール名と異なる場合は自動回収されません。domain=モジュール名を維持してください。
-- **バックグラウンドタスクには `self.spawn()` を推奨**：2.8.3 以降は生の `asyncio.create_task` も**自動的に暗黙帰属**します
-  （Task Factory が自動登録し、アンロード時にフォールバックキャンセル）；ただし `self.spawn()` が依然として推奨記述方法です——
-  非メインループスレッドからメインループへのスケジューリング、明示的な `owner=` 指定、fire-and-forget の GC 防止に対応しています。
-  **2.8.3 以前**のバージョンでは生タスクは帰属しないため、`self.spawn()` を使う必要があります。
-- クリーンアップチェーンの「失敗は警告のみ」：単一ステップのクリーンアップ例外は他のリソース回収を妨げません。ログは DEBUG/WARNING
-  レベルで確認でき、トラブルシューティング時には TRACE を有効化できます。
+- **import 時の登録は所有権が付与されない**：モジュールの最上層（import 時）に登録されたフック/ハンドラは `owner_scope` 以前に実行されるため、フレームワークレベルのリソース（owner=None）として扱われ、**リソースの解放は行われない**。すべて `on_load()` 内で登録すること。エントリースクリプト `__main__` の最上層での登録は例外：暗黙的にエントリの所有権に属する（上記の[エントリースクリプトの暗黙的帰属](#エントリースクリプトの暗黙的帰属)を参照）。
+- **カスタム domain の i18n 登録**：`i18n.register(domain=...)` の domain がモジュール名と異なる場合、自動回収されない。domain=モジュール名を維持すること。
+- **バックグラウンドタスクは `self.spawn()` を推奨**：2.8.3 以降では裸の `asyncio.create_task` も**自動的に暗黙的に所有権が付与される**（タスクファクトリが自動登録され、アンロード時にキャンセルされる）；ただし `self.spawn()` が推奨される書き方である。非メインループスレッドからメインループにスケジューリング、明示的な `owner=` 指定、fire-and-forget による GC 防止が可能。**2.8.3 以前のバージョン**では裸のタスクは所有権が付与されず、`self.spawn()` を使用する必要がある。
+- **リソース解放の失敗は警告のみ**：1ステップのリソース解放でエラーが発生しても、他のリソースの回収は妨げられない。デバッグ/警告レベルのログで確認可能。トラブルシューティング時には TRACE ログを有効化すること。
 
-### 登録タイミング → 帰属結果の対応表
+### 登録タイミング → 所有権結果対照表
 
-| 登録シナリオ | 帰属結果 | 説明 |
+| 登録の場面 | 所有権の結果 | 説明 |
 |---------|---------|------|
-| `on_load()` 内でフレームワーク API（コマンド/イベント/lifecycle/ルーティングデコレーター）経由で登録 | モジュールに帰属 | アンロード時に自動登録解除 |
-| モジュールのトップレベル（import 時）での登録 | **帰属なし**（owner=None） | クリーンアップされないため使用しないこと |
-| `self.spawn()` で作成されたバックグラウンドタスク | モジュールに帰属 | アンロード時に自動キャンセル |
-| `owner_scope("Name")` 内でサードパーティ API 経由で登録 | モジュールに帰属 | サードパーティのコールバックが scope 内で同期的に実行されることに依存 |
-| 生の `asyncio.create_task`（`loop.create_task` / `ensure_future` を含む） | **自動帰属**（Task Factory、2.8.3+） | 作成の瞬間に `current_owner` を読み取り、owner コンテキスト内で自動登録、アンロード時にフォールバックキャンセル；下記の[内部実装](#内部実装帰属の仕組み)を参照 |
-| サードパーティライブラリの非同期コールバック（aiohttp / APScheduler など）内部で作成されたタスク | **自動帰属**（Task Factory、2.8.3+） | コールバック実行時に `current_owner` が注入されていれば（フレームワークハンドラー実行期間など）、タスクは自動登録される |
-| `run_in_executor`（スレッドプール） | **帰属なし**（asyncio.Task ではない） | スレッドはタスクファクトリの管轄外のため、ライフサイクルは自己管理が必要 |
-| 独立イベントループ（自作 loop）内での登録 | **帰属なし** | Task Factory はメインループにのみ導入；contextvars もイベントループを跨いで伝播しない |
+| `on_load()` 内でフレームワーク API（コマンド/イベント/lifecycle/ルーティングデコレータ）を使って登録 | モジュールに所有権が付与される | アンロード時に自動的に解除 |
+| モジュールの最上層（import 時）に登録 | **所有権が付与されない**（owner=None） | リソースの解放は行われない。使用しないこと |
+| エントリースクリプト（`__main__`）の最上層に直接登録 | エントリの所有権 `__main__` に所有権が付与される | `sdk.uninit()` で回収される。[エントリースクリプトの暗黙的帰属](#エントリースクリプトの暗黙的帰属)を参照 |
+| `self.spawn()` で作成されたバックグラウンドタスク | モジュールに所有権が付与される | アンロード時に自動的にキャンセル |
+| `owner_scope("Name")` 内でサードパーティ API を使って登録 | モジュールに所有権が付与される | サードパーティのコールバックが scope 内で同期的に実行されることが前提 |
+| 裸の `asyncio.create_task`（`loop.create_task` / `ensure_future` を含む） | **自動的に所有権が付与される**（Task Factory、2.8.3+） | 作成の瞬間に `current_owner` を読み取り、owner コンテキスト内に自動的に登録され、アンロード時に兜底キャンセルされる。下記の[内部実装](#内部実装帰属がどのように機能するか)を参照 |
+| 第三者ライブラリの非同期コールバック（aiohttp / APScheduler など）内で作成されたタスク | **自動的に所有権が付与される**（Task Factory、2.8.3+） | コールバック実行時に `current_owner` が注入されている場合（フレームワークのハンドラ実行中など）、タスクは自動的に登録される |
+| `run_in_executor`（スレッドプール） | **所有権が付与されない**（非 asyncio.Task） | スレッドはタスクファクトリの管理外であり、ライフサイクルは手動で管理する必要がある |
+| 独自のイベントループ（自作 loop）の中で登録 | **所有権が付与されない** | タスクファクトリはメインループにのみインストールされる。contextvars もイベントループ間で伝播しない |
 
-> 原則：**帰属は登録の瞬間の `current_owner` コンテキストに従います**；非同期の遅延、
-> スレッドプール、独立ループはいずれもこのコンテキストから離脱します——帰属が必要な場合は明示的に `owner_scope` に入ってください。
+> 原則：**所有権は登録の瞬間の `current_owner` コンテキストに従う**。任意の非同期遅延、スレッドプール、独立したイベントループはこのコンテキストから外れる。所有権が必要な場合は、明示的に `owner_scope` に入ること。
 
 ## ツールモジュールガイド：他のモジュールのハンドルを管理する
 

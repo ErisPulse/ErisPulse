@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "hash": "a212a80033b6993e02ab313536d1b96b",
-  "file_hash": "a212a80033b6993e02ab313536d1b96b",
-  "translated_at": "2026-11-22T11:36:23.144966",
+  "hash": "0bc31d9784103746d6ea742c9b8ccc97",
+  "file_hash": "0bc31d9784103746d6ea742c9b8ccc97",
+  "translated_at": "2026-12-23T02:20:51.119901",
   "target_lang": "zh-TW",
   "chunks": [
     {
@@ -14,8 +14,8 @@
       "translation": "## 訊息與事件\n\n### 群裡 @ 機器人，機器人沒反應？\n\n按順序核對：\n\n1. **多帳戶部署 + `cross_account_policy = \"drop\"`**：被 @ 的帳戶副本有 at 點名優待（必定放行），但請確認目標帳戶的身分口徑——綁定表／歸屬判定用 `self.user_id` 與 `self.account_id` 雙口徑（見 [跨帳戶重複受理](../developer-guide/adapters/core-concepts.md)）\n2. **`ignore_self`**：發送者 == 接收帳戶自身時事件被過濾（預設開啟），確認不是自己的回聲\n3. **處理器條件**：`on()` 註冊的 `detail_type` / 文字條件是否符合事件實際欄位；事件缺少 `detail_type` 時，宣告了條件的處理器不再命中\n4. **模組休眠／懶載入**：`activate_on` 未觸發的模組不會載入（見 [懶載入與休眠](../advanced/lazy-loading.md)）\n\n### 同一條訊息機器人回覆了兩次？\n\n- 多帳戶同群：兩帳戶各收到一份副本——開啟 `cross_account_policy`（內容級去重）或設定 `session_accounts`（會話精確歸屬，見 [配置](configuration.md)）\n- 同優先級多處理器命中同一事件：各自獨立副本並行執行，處理器的 `mark_processed` 才會阻斷後續——核對你的處理器註冊條件"
     },
     {
-      "hash": "b534d5d3cfa72bc331aa8b9cc8ab12cb",
-      "translation": "## 儲存與資料庫\n\n### `database is locked` 反覆出現？\n\nSQLite 的鎖互斥只發生在**寫與寫**之間（WAL 下讀寫不互斥）。高頻觸發時依序排查：\n\n1. **長事務**：框架對持鎖超過 1s 的事務輸出告警並附開啟位置（`事務持鎖 x.xx s ...`）——按告警將慢操作移出事務區塊\n2. **同步 API 阻塞**：`儲存同步 API 在非同步上下文呼叫` 告警指出的呼叫點遷移為 a 前綴非同步方法（`set` → `aset`）——handler 逾時同根因同處置，見本條第 1、2 步\n3. **寫鎖排隊耐心**：調大 `ErisPulse.storage.sqlite.busy_timeout`（重啟後生效）\n4. 仍無法解決 → 完整排查矩陣見 [儲存後端](../advanced/storage-backends.md)\n\n### 升級後寫入報 `StorageOperationError`？\n\n2.12.0 起寫入失敗**拋出例外而非靜默 `False`**——按 [升級遷移指南](migration.md) 改為 try/except。"
+      "hash": "b53ca3509f929f20254031610ef46f39",
+      "translation": "## 儲存與資料庫\n\n### `database is locked` 反覆出現？\n\nSQLite 的鎖互斥只發生在**寫與寫**之間（WAL 模式下讀寫不互斥）。當頻繁觸發時，請依序排查：\n\n1. **長事務**：框架對於持有鎖超過 `ErisPulse.framework.txn_slow_warn`（預設 3 秒）的事務會輸出警告並附上啟動位置（`事務持鎖 x.xx s ...`）——請依照警告將慢操作移出事務區塊。\n2. **同步 API 阻塞**：`儲存同步 API 在異步上下文調用` 警告指出的呼叫點應遷移為 a 前綴的非同步方法（`set` → `aset`）——handler 超時的根源相同，處理方式也相同，請參照本條第 1、2 步。\n3. **寫鎖排隊耐心**：調大 `ErisPulse.storage.sqlite.busy_timeout`（需重啟生效）。\n4. 若仍無法解決 → 完整排查矩陣請見 [儲存後端](../advanced/storage-backends.md)\n\n### 升級後寫入報 `StorageOperationError`？\n\n自 2.12.0 版本起，寫入失敗**拋出異常而非靜默回傳 `False`**——請依照 [升級遷移指南](migration.md) 改為 try/except。"
     },
     {
       "hash": "5f2bb55be89cf39cce7c1535f9cfa216",

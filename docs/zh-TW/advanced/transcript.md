@@ -76,7 +76,7 @@ self_echo = "bot"       # 入站 bot 回聲處理：bot / skip / user
 - **出站**：發送上下文（`platform` / `method` / `detail_type` / `target_id` /
   `bot_id` / `trace_id` / `preview`）與 `module`（發送歸屬模組，見下）。
 
-舊版本記錄（無 meta 列時期）的 `meta` 為 `{}`，呼叫方 `meta.get("nickname", "")`
+舊版本記錄（無 meta 欄時期）的 `meta` 為 `{}`，呼叫方 `meta.get("nickname", "")`
 自然降級；儲存後端不支援 ALTER 時同樣靜默回退 `{}`。
 
 ### 出站歸屬（meta.module）
@@ -102,7 +102,7 @@ self_echo = "bot"       # 入站 bot 回聲處理：bot / skip / user
 |------|------|
 | `"bot"`（預設） | 仍記錄，但 `role="bot"`、`sender=self_id`、`meta.self_echo=true` |
 | `"skip"` | 不記錄（適配器同時會觸發 `message.sent` 時天然有出站記錄） |
-| `"user"` | 記 `role="user"`（舊行為，相容逃生口） |
+| `"user"` | 記 `role="user"`（旧行為，相容逃生口） |
 
 不回顯的平台（`self.user_id != user_id` 恆成立）行為與關閉本功能完全一致。
 
@@ -131,7 +131,7 @@ self_echo = "bot"       # 入站 bot 回聲處理：bot / skip / user
 |------|------|
 | 二進制不入庫 | `base64://` 字串只留 scheme（載荷丟棄）；bytes 值丟棄 |
 | 非法段 | 非 dict 或無 `type` 的段丟棄 |
-| 體積上限 | 序列化超過 4000 字符時先去掉文字段（全文在 `text`），仍超則自尾部丟棄 |
+| 體積上限 | 序列化超過 4000 字元時先去掉文字段（全文在 `text`），仍超則自尾部丟棄 |
 | 異常隔離 | 輸入形態異常時 `meta.message` 省略，訊息文本照常記錄 |
 
 訊息文本仍在 `text`（即 `alt_message`，如 `[圖片]`），`meta.message` 是其原生段形態。
@@ -147,7 +147,7 @@ transcript.append(
 )
 ```
 
-> 出站訊息暫不保存訊息段——隨檔案資源模型（`file_id` 上傳與解析）一併設計。
+> 出站訊息目前仍只歸檔文字預覽，不保存訊息段；檔案資源後端（`file_id` 上傳與解析）已就緒，出站訊息段歸檔留待後續接入。
 
 ### 按會話過濾的 recent
 

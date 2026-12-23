@@ -923,8 +923,8 @@ class MyAdapter(BaseAdapter):
 | 適用場景 | 需要快速返回啟動確認（多連接、註冊路由後還要拉起其它任務） | "連接即啟動"語義的簡單實現 |
 
 `spawn_client_loop(coro, *, name="client_loop")` 是寫法一的調度入口：任務按
-`self._platform` 归属登记，适配器 `shutdown()` 时框架按归属自动取消，无需自己
-管理任务句柄；循环内未捕获的异常会自动留痕（预期的断连重连请在循环内自行捕获）。
+`self._platform` 歸屬登記，適配器 `shutdown()` 時框架按歸屬自動取消，無需自己
+管理任務句柄；循環內未捕獲的異常會自動留痕（預期的斷連重連請在循環內自行捕獲）。
 
 > **唯一錯誤寫法是混用**：spawn 之後又 `await` 同一個循環——這會讓 `start()`
 > 失去立即返回語義，任務取消路徑也會變得不可預測。
@@ -933,7 +933,7 @@ class MyAdapter(BaseAdapter):
 
 上一節的兩種寫法之外，最常見的三類連接模式框架直接提供了「半成品」基類
 （`ErisPulse.Core.Bases.adapter_patterns`，根包可直接導入）：`start` / `shutdown`
-的生命周期編排全部由基類完成，子類只實現業務鈎子。
+的生命週期編排全部由基類完成，子類只實現業務鈎子。
 
 #### PollingAdapter（HTTP 輪詢型）
 
@@ -964,7 +964,7 @@ class MyAdapter(PollingAdapter):
 ```
 
 最小實現面：`fetch_events` / `convert_one` / `call_api`。`start()` 拉起循環後立即
-返回；`shutdown()` 無需子類處理（輪詢循環按 owner 归属自动取消）。
+返回；`shutdown()` 無需子類處理（輪詢循環按 owner 歸屬自動取消）。
 
 #### WebhookAdapter（HTTP 回調型）
 
@@ -1062,7 +1062,7 @@ class MyAdapter(AccountAdapter):
 | 平台推過來（HTTP 回調） | `WebhookAdapter` | `epsdk create adapter --template webhook` |
 | 每個帳戶各自連接（長連接 / 長輪詢） | `AccountAdapter` | `epsdk create adapter --template account` |
 
-完整可執行示例見倉庫 `examples/example-adapter/`（ws-server）、
+完整可執行範例見倉庫 `examples/example-adapter/`（ws-server）、
 `examples/example-adapter-polling/`、`examples/example-adapter-webhook/`、
 `examples/example-adapter-account/`。
 
@@ -1088,7 +1088,7 @@ class MyAdapter(BaseAdapter):
                 data = await websocket.receive_text()
                 onebot_event = self.convert(data)
                 if onebot_event:
-                    await self.adapter.emit(onebot_event)
+                    await self.emit_event(onebot_event)
         except WebSocketDisconnect:
             self.logger.info("連接已斷開")
         finally:
@@ -1118,7 +1118,7 @@ class MyAdapter(BaseAdapter):
         data = await request.json()
         onebot_event = self.convert(data)
         if onebot_event:
-            await self.adapter.emit(onebot_event)
+            await self.emit_event(onebot_event)
         return {"status": "ok"}
 ```
 
@@ -1126,7 +1126,7 @@ class MyAdapter(BaseAdapter):
 > [`WebhookAdapter` 半成品基類](#連接模式半成品基類)，只實現 `convert`
 > （可選覆寫 `verify_request`）即可。
 
-> **路由資訊查詢**：適配器註冊的路由（HTTP、WebSocket、SSE）可以透過 `sdk.adapter.get_connection_info(platform)` 和 `sdk.router.get_module_urls(module_name)` 查詢完整連接地址（包含 `base_url` + 路徑）。詳見 [適配器開發入門 - 連接資訊與路由發現](getting-started.md#9-連接資訊與路由發現) 和 [SSE 支援](getting-started.md#10-sse-server-sent-events-支援)。
+> **路由資訊查詢**：適配器註冊的路由（HTTP、WebSocket、SSE）可以透過 `sdk.adapter.get_connection_info(platform)` 和 `sdk.router.get_module_urls(module_name)` 查詢完整連接地址（包含 `base_url` + 路徑）。詳見 [適配器開發入門 - 連接資訊與路由發現](docs/zh-TW/getting-started.md#9-連接資訊與路由發現) 和 [SSE 支援](docs/zh-TW/getting-started.md#10-sse-server-sent-events-支援)。
 
 ## API 回應標準
 
@@ -1296,18 +1296,18 @@ async def call_api(self, endpoint: str, **params):
 
 ## Bot 狀態管理
 
-AdapterManager 內建了 Bot 狀態追蹤系統，自動維護所有已註冊 Bot 的在線狀態、活躍時間和元資訊。
+AdapterManager 內建了 Bot 狀態追蹤系統，自動維護所有已註冊 Bot 的線上狀態、活躍時間和元資訊。
 
 ### 自動發現機制
 
 當適配器透過 `adapter.emit()` 發送事件時，框架會自動檢查事件中的 `self` 欄位：
 
-- **meta 事件**：根據 `detail_type` 執行對應操作（connect 註冊/斷開標記離線/heartbeat 更新活躍時間）
+- **meta 事件**：根據 `detail_type` 執行對應操作（connect 註冊 / 斷開標記離線 / heartbeat 更新活躍時間）
 - **普通事件**（message/notice/request）：自動發現 Bot 並更新活躍時間
 
 ```python
 # 所有包含 self 欄位的事件都會觸發自動發現
-await self.adapter.emit({
+await self.emit_event({
     "type": "message",
     "platform": "myplatform",
     "self": {"platform": "myplatform", "user_id": "bot123"},
@@ -1320,7 +1320,7 @@ await self.adapter.emit({
 
 | `detail_type` | 說明 | 框架行為 |
 |---|---|---|
-| `connect` | Bot 連線 | 註冊 Bot 並觸發 `adapter.bot.online` 生命週期事件 |
+| `connect` | Bot 連接 | 註冊 Bot 並觸發 `adapter.bot.online` 生命週期事件 |
 | `disconnect` | Bot 斷開 | 標記 Bot 離線並觸發 `adapter.bot.offline` 生命週期事件 |
 | `heartbeat` | Bot 心跳 | 更新 Bot 活躍時間和元資訊 |
 
@@ -1336,7 +1336,7 @@ await self.adapter.emit({
 |---|---|
 | `user_name` | Bot 用戶名 |
 | `nickname` | Bot 昵稱 |
-| `avatar` | Bot 頭像 URL |
+| `avatar` | Bot 圖示 URL |
 | `account_id` | 多帳戶標識 |
 
 ### Bot 狀態查詢

@@ -666,10 +666,51 @@ async for text in ws.iter_text():
 ---
 
 
+##### `async _open_stream(method: str, url: str, *, params: dict[str, str] | None = None, headers: dict[str, str] | None = None, timeout: float | None = None, **kwargs: Any) -> AsyncIterator[Any]`
+
+**内部方法** 建立流式 HTTP 响应并产出字节块迭代传输对象
+
+---
+
+
 ##### `async _open_sse_transport(url: str, *, params: dict[str, str] | None = None, headers: dict[str, str] | None = None, timeout: float | None = None, **kwargs: Any) -> AsyncIterator[Any]`
 
 **内部方法**
 建立 SSE 流式 HTTP 传输并产出适配后的传输对象
+
+---
+
+
+##### `async stream(method: str, url: str, *, params: dict[str, str] | None = None, headers: dict[str, str] | None = None, timeout: float | None = None, **kwargs: Any) -> AsyncIterator[Any]`
+
+建立流式 HTTP 响应（按块读取，不在内存中预读完整响应体）
+
+返回异步上下文管理器，退出上下文时关闭底层连接。产出的响应对象提供
+``status`` / ``reason`` / ``headers`` 与 ``iter_bytes()`` 异步迭代器，
+便于下载大文件时边读边做大小限制 / 流式落盘。
+
+- **method**: str HTTP 方法（GET / POST 等）
+- **url** (`str`): 请求 URL
+- **params** (`dict[str, str] | None`): 查询参数（可选）
+- **headers** (`dict[str, str] | None`): 额外请求头（可选）
+- **timeout** (`float | None`): 本次请求超时秒数（可选）
+- **kwargs**: 传递给底层流式请求的额外参数
+
+**返回值**: 异步上下文管理器，产出流式响应对象
+
+**异常**: `ClientConnectionError` - 连接失败
+
+**异常**: `ClientTimeoutError` - 请求超时
+
+**异常**: `ClientError` - 其他客户端错误
+
+**示例**:
+
+```python
+async with sdk.client.stream("GET", "https://example.com/big.bin") as resp:
+    async for chunk in resp.iter_bytes():
+        process(chunk)
+```
 
 ---
 
