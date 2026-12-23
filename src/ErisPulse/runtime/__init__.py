@@ -18,6 +18,7 @@ from .context import (
     current_event_account,
     current_owner,
     current_trace_id,
+    entry_owned,
     get_current_caller,
     get_current_event_account,
     get_current_owner,
@@ -26,6 +27,7 @@ from .context import (
     get_send_receipts,
     handler_waits,
     owner_scope,
+    registration_owner,
     send_receipts,
 )
 from .diagnostics import (
@@ -120,6 +122,7 @@ __all__ = [
     "current_event_account",
     "current_owner",
     "current_trace_id",
+    "entry_owned",
     "MetricsRegistry",
     "metrics",
     "get_config",
@@ -156,6 +159,7 @@ __all__ = [
     "off_cleanup",
     "on_cleanup",
     "owner_scope",
+    "registration_owner",
     "PackageReloadWatcher",
     "PluginReloadWatcher",
     "redact_secret",

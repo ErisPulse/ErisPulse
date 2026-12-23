@@ -126,9 +126,9 @@ _event_method_owners: dict[str, "set[tuple[str, str]]"] = {}
 def _record_event_method_owner(platform: str, name: str) -> None:
     """{!--< internal-use >!--} 记录事件方法注入的 owner 归属（非 owner 上下文不记录）"""
     try:
-        from ...runtime.context import current_owner
+        from ...runtime.context import registration_owner
 
-        owner = current_owner.get()
+        owner = registration_owner(via_framework=1)
     except Exception:
         return
     if owner:

@@ -658,9 +658,9 @@ class Conversation:
         ...     return conv
         """
         def decorator(func: Callable):
-            from ...runtime.context import current_owner
+            from ...runtime.context import registration_owner
 
-            _conversation_resume_handlers.append((func, platform, current_owner.get()))
+            _conversation_resume_handlers.append((func, platform, registration_owner()))
             return func
 
         return decorator

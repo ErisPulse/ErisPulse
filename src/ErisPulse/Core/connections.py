@@ -33,7 +33,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..runtime.context import current_caller, current_owner
+from ..runtime.context import current_caller, registration_owner
 from ..runtime.tasks import await_with_timeout
 from .Bases.errors import ConnectionNotFoundError
 from .constants import (
@@ -136,7 +136,7 @@ class ConnectionManager:
         :return: str 分配的连接 id
         """
         if not owner:
-            owner = current_owner.get() or current_caller.get() or ""
+            owner = registration_owner() or current_caller.get() or ""
         if not kind:
             kind = getattr(conn, "kind", "") or "server"
         conn._conn_owner = owner

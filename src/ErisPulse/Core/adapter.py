@@ -21,6 +21,7 @@ from ..runtime.context import (
     current_trace_id,
     handler_waits,
     owner_scope,
+    registration_owner,
 )
 from ..runtime.frame_config import get_event_config_value
 from ..runtime.metrics import metrics
@@ -1801,7 +1802,7 @@ class AdapterManager(ManagerBase):
             handler_wrapper = {
                 "func": wrapper,
                 "platform": platform,
-                "owner": current_owner.get(),
+                "owner": registration_owner(),
                 "scope_exempt": scope_exempt,
                 "detail_type": detail_type,
                 "pattern": pattern,
@@ -1845,7 +1846,7 @@ class AdapterManager(ManagerBase):
         >>>     return data
         """
         self._onebot_middlewares.append(func)
-        owner = current_owner.get()
+        owner = registration_owner()
         if owner is not None:
             self._onebot_middleware_owners[id(func)] = owner
         return func

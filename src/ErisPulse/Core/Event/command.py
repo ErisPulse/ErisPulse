@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from .wrapper import Event
 
 from ...runtime import get_event_config
-from ...runtime.context import current_owner, handler_waits
+from ...runtime.context import current_owner, handler_waits, registration_owner
 from ...runtime.tasks import await_with_timeout
 from ..adapter import adapter
 from ..constants import (
@@ -603,7 +603,7 @@ class CommandHandler:
                 # 更低时不注册本名并留痕；priority 相等时后注册者生效。
                 # 同 owner 重注册（如懒激活占位命令被真实命令替换）不告警
                 _existing = self.commands.get(cmd_name)
-                _current_owner = current_owner.get()
+                _current_owner = registration_owner()
                 if _existing is not None and _existing.get("owner") != _current_owner:
                     _existing_priority = _existing.get("priority", 0) or 0
                     if _existing_priority > priority:

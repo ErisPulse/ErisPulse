@@ -118,7 +118,7 @@ def register_custom_type(
     :param platform: 平台名称（可选，用于区分同名不同平台的类型）
     :return: 是否注册成功
     """
-    from ...runtime.context import current_owner
+    from ...runtime.context import registration_owner
 
     try:
         # 如果指定了平台，添加平台前缀
@@ -134,7 +134,7 @@ def register_custom_type(
         _custom_send_to_receive[send_type] = receive_type_key
 
         # 记录归属（无 owner 上下文时不记录，与路由归属策略一致）
-        owner = current_owner.get()
+        owner = registration_owner()
         if owner is not None:
             _custom_type_owners[receive_type_key] = owner
 

@@ -1460,6 +1460,14 @@ FRAMEWORK_OWNERS: Final[frozenset[str]] = frozenset(
     {TRANSCRIPT_OWNER, RECORDS_OWNER, CONVERSATION_CHECKPOINT_GC_OWNER}
 )
 
+# 入口脚本（__main__）的归属 owner 名。
+# 使用位置: runtime/context.py -> registration_owner / entry_owned（入口脚本顶层直接调用
+#   注册型 API 且无 owner 上下文时的归属）；Core/ownership.py -> orphans（存活 owner，
+#   不算孤儿）；runtime/sdk_initializer.py -> uninit（随反初始化回收）；Core/scope.py ->
+#   is_allowed（入口脚本资源不参与模块维度过滤）。
+# 修改影响: 改名后既有入口脚本资源的归属随之变化；与模块 / 适配器注册名重名时归属冲突。
+ENTRY_SCRIPT_OWNER: Final[str] = "__main__"
+
 # 内存快照标签缓存上限（防动态 label 无界增长）。
 # 使用位置: runtime/memory.py -> snapshot。
 MEMORY_SNAPSHOT_LABELS_MAX: Final[int] = 128
@@ -1898,6 +1906,7 @@ __all__ = [
     "BOT_STATUS_OFFLINE",
     "BOT_STATUS_ONLINE",
     "CLEANUP_CALLBACK_TIMEOUT_SECS",
+    "ENTRY_SCRIPT_OWNER",
     "TRACKED_RELEASE_TIMEOUT_SECS",
     "COMMAND_ARG_DURATION_UNITS",
     "GOVERNANCE_KEY_KINDS",

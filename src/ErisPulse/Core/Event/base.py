@@ -18,7 +18,7 @@ from itertools import groupby
 from typing import Any
 
 from ...runtime import get_event_config_value
-from ...runtime.context import current_owner, handler_waits, owner_scope
+from ...runtime.context import current_owner, handler_waits, owner_scope, registration_owner
 from ...runtime.frame_config import get_framework_value
 from ..adapter import adapter
 from ..constants import (
@@ -280,12 +280,13 @@ class BaseEventHandler:
         :param scope_exempt: 是否豁免作用域过滤（框架级处理器专用，默认 False）。
                              为 True 时不参与模块作用域判断，始终执行。
         """
+        owner = registration_owner(via_framework=1)
         handler_info = {
             "func": handler,
             "priority": priority,
             "condition": condition,
             "module": self.module_name,
-            "owner": current_owner.get(),
+            "owner": owner,
             "scope_exempt": scope_exempt,
             "depends": extract_depends(handler),
         }
@@ -302,7 +303,7 @@ class BaseEventHandler:
                 "core.event.handler_registered",
                 event_type=self.event_type,
                 module=self.module_name,
-                owner=current_owner.get() or "N/A",
+                owner=owner or "N/A",
             )
         )
 

@@ -19,7 +19,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from ..runtime.context import current_owner, owner_scope
+from ..runtime.context import owner_scope, registration_owner
 from .constants import (
     DEFAULT_EVENT_SOURCE,
     EVENT_CLIENT_REQUEST_FAILED,
@@ -170,7 +170,7 @@ class LifecycleManager:
             raise ValueError(i18n.t("core.lifecycle.event_name_required"))
 
         def decorator(func: Callable) -> Callable:
-            owner = current_owner.get()
+            owner = registration_owner()
             # copy-on-write：构建新列表后整体替换——emit_sync 在 config watcher
             # 线程遍历 _hooks 的同时主线程可能注册，原地 append + sort 会让遍历
             # 方读到中间态；替换后读侧持有的旧列表不可变，天然安全
@@ -195,7 +195,7 @@ class LifecycleManager:
         """
         if not isinstance(event, str) or not event:
             raise ValueError(i18n.t("core.lifecycle.event_name_required"))
-        owner = current_owner.get()
+        owner = registration_owner()
         # 同上：copy-on-write 注册
         hooks = list(self._hooks.get(event, ()))
         hooks.append((priority, handler, owner, extract_depends(handler)))

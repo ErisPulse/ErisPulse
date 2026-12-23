@@ -411,7 +411,11 @@ class ModuleLoader(BaseLoader):
         # 快照：任一重载步骤失败时恢复旧注册状态，旧实例继续服务
         # （尽力而为语义：on_unload 已执行的副作用不可撤销，恢复后旧实例
         # 处于已收尾态，详见 _restore_reload_snapshot）
-        purge_names = [module_name] if is_plugin else list(top_level)
+        if is_plugin:
+            # 同目录辅助模块随插件一并清理（快照含其旧模块对象，失败可回滚）
+            purge_names = [module_name, *self._plugin_helper_modules(module_name)]
+        else:
+            purge_names = list(top_level)
         if not is_plugin and full:
             purge_names = self._enhance_purge_names(purge_names, old_obj)
         snapshot = self._capture_reload_state(
@@ -975,13 +979,16 @@ class ModuleLoader(BaseLoader):
 
         # 清理已导入的插件模块，强制重新导入（先清字节码缓存：同秒同
         # 字节数的改写不再命中旧 pyc 假重载，对齐 PyPI/适配器路径）
+        # 同目录辅助模块随插件一并清理（路径记录注销前取）
+        helper_names = self._plugin_helper_modules(plugin_name)
+        purge_names = [plugin_name, *helper_names]
         plugin_mods = [
             mod
             for mod_name, mod in list(sys.modules.items())
-            if mod_name == plugin_name or mod_name.startswith(f"{plugin_name}.")
+            if any(mod_name == n or mod_name.startswith(f"{n}.") for n in purge_names)
         ]
         clear_source_caches(plugin_mods)
-        self._purge_plugin_modules(plugin_name)
+        self._purge_plugin_modules(plugin_name, helper_names)
 
         # 重新发现并加载该插件
         try:
@@ -1295,18 +1302,34 @@ class ModuleLoader(BaseLoader):
             if any(mod_name.startswith(f"{name}.") for name in top_level):
                 sys.modules.pop(mod_name, None)
 
-    def _purge_plugin_modules(self, plugin_name: str) -> None:
+    def _plugin_helper_modules(self, plugin_name: str) -> "list[str]":
+        """
+        {!--< internal-use >!--}
+        取插件所在目录的辅助模块名（插件路径记录注销后为空）
+
+        :param plugin_name: 插件名
+        :return: sys.modules 中与插件同目录的辅助模块名列表
+        """
+        source_path = self._plugin_loader.get_loaded_path(plugin_name)
+        list_helpers = getattr(self._plugin_loader, "helper_modules", None)
+        if source_path is None or not callable(list_helpers):
+            return []
+        return cast("list[str]", list_helpers(source_path.parent))
+
+    def _purge_plugin_modules(
+        self, plugin_name: str, helper_names: "list[str] | None" = None
+    ) -> None:
         """
         {!--< internal-use >!--}
         从 sys.modules 移除插件相关模块，强制下次导入重新执行
 
         :param plugin_name: 插件名
+        :param helper_names: 随插件一并移除的同目录辅助模块名
         """
-        # 单文件插件：sys.modules[plugin_name]
-        sys.modules.pop(plugin_name, None)
-        # 包形式插件：子模块（如 weather.Core）
+        names = [plugin_name, *(helper_names or ())]
+        # 单文件插件：sys.modules[plugin_name]；包形式插件：子模块（如 weather.Core）
         for mod_name in list(sys.modules):
-            if mod_name == plugin_name or mod_name.startswith(f"{plugin_name}."):
+            if any(mod_name == n or mod_name.startswith(f"{n}.") for n in names):
                 sys.modules.pop(mod_name, None)
         # 刷新加载器路径记录，使 discover() 重新导入
         self._plugin_loader._loaded_paths.pop(plugin_name, None)

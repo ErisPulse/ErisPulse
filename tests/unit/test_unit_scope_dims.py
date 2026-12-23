@@ -18,13 +18,25 @@ from ErisPulse.Core.scope import ScopeManager
 scope_module = importlib.import_module("ErisPulse.Core.scope")
 
 
+def _io_retry(action):
+    """config.toml 为各 xdist worker 共享：并发的原子替换 / 删除会让单次读写瞬时失败，短暂重试"""
+    import time
+
+    for _ in range(40):
+        try:
+            return action()
+        except OSError:
+            time.sleep(0.05)
+    return action()
+
+
 @pytest.fixture(scope="module")
 def _scope_config_snapshot():
     """整个文件开始前备份一次 config.toml 原始内容（persist=True 用例会写入全局配置文件）"""
     from pathlib import Path
 
     path = Path("config/config.toml")
-    return path, path.read_bytes() if path.exists() else None
+    return path, _io_retry(lambda: path.read_bytes() if path.exists() else None)
 
 
 @pytest.fixture(autouse=True)
@@ -43,9 +55,9 @@ def _isolate_scope_config(_scope_config_snapshot):
     except Exception:
         pass
     if content is None:
-        path.unlink(missing_ok=True)
+        _io_retry(lambda: path.unlink(missing_ok=True))
     else:
-        path.write_bytes(content)
+        _io_retry(lambda: path.write_bytes(content))
     # 触发配置管理器重读文件，内存态与磁盘同步
     try:
         _config_pkg.config.reload()

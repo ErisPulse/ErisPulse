@@ -1488,7 +1488,14 @@ class ModuleManager(ManagerBase):
         # 保守清理 sys.modules：仅插件文件夹来源（本地插件），不碰已安装包/共享库
         meta = (info or {}).get("meta", {}) or {}
         if meta.get("source") == MODULE_SOURCE_PLUGIN_FOLDER:
-            self._purge_sys_modules(module_name, meta.get("top_level") or [module_name])
+            # 同目录辅助模块随插件一并移除
+            plugin_loader = getattr(
+                getattr(self.sdk_ref(), "_module_loader", None), "_plugin_loader", None
+            )
+            helpers = plugin_loader.helper_modules(meta.get("plugins_dir")) if plugin_loader is not None else []
+            self._purge_sys_modules(
+                module_name, [*(meta.get("top_level") or []), module_name, *helpers]
+            )
 
         logger.info(i18n.t("core.module.purged", name=module_name))
         return module_name, class_ref, instance_ref

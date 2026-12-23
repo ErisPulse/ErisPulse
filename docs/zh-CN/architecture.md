@@ -278,6 +278,8 @@ flowchart TD
 - 插件名来源：单文件取文件名，包形式取目录名
 - 本地插件 `moduleInfo.meta.source == "plugin_folder"`，与 PyPI 安装包模块无缝共存
 - 同名时本地优先（便于本地覆盖调试），被禁用时同时移除同名 entry-point 条目
+- 插件名即顶层模块名：与标准库模块、或与另一来源的已导入模块重名时拒绝加载并告警（前者会全局遮蔽标准库，后者取回的是别的模块）
+- 与插件同目录的辅助模块（`_` 前缀的 `.py`，被插件 import）随插件的 purge 卸载 / 热重载一并从 `sys.modules` 移除，重载时重导入磁盘上的新代码
 
 ## 模块热重载架构
 
@@ -310,7 +312,7 @@ flowchart TD
 
 **三种来源的差异仅在发现阶段**，预检、卸载、级联重载完全一致：
 
-- **本地插件**（`moduleInfo.meta.source == "plugin_folder"`）：清理插件名对应 `sys.modules` 后重扫描 `plugins/` 目录；文件已删除则从加载结果移除
+- **本地插件**（`moduleInfo.meta.source == "plugin_folder"`）：清理插件名对应 `sys.modules`（连同同目录的辅助模块）后重扫描 `plugins/` 目录；文件已删除则从加载结果移除
 - **运行时注册**（`source == "runtime"`）：按定义模块重导、按类名重取并重建注册；定义于 `__main__` / 无源文件的类拒绝重导（守卫告警，避免重执行入口脚本）
 - **PyPI 安装包**：按 `meta.top_level` 清理包的 `sys.modules` 子树，刷新导入缓存（突破 entry-point 60 秒缓存）后重查并重新导入；entry-point 已消失（pip 卸载）则从加载结果移除
 

@@ -29,7 +29,7 @@ ErisPulse 归属权统一门面
 from typing import Any
 
 from ..runtime.tasks import await_with_timeout
-from .constants import FRAMEWORK_OWNERS
+from .constants import ENTRY_SCRIPT_OWNER, FRAMEWORK_OWNERS
 from .i18n import i18n
 from .logger import logger
 
@@ -734,6 +734,8 @@ class OwnershipManager:
         except Exception:
             pass
         registered |= FRAMEWORK_OWNERS
+        # 入口脚本（__main__）随进程存活：其顶层注册的资源归入口 owner，不算孤儿
+        registered.add(ENTRY_SCRIPT_OWNER)
 
         # 嵌套关系闭包：已注册 owner 名下的嵌套子（含多级）视为受管，
         # 不算孤儿；父已消失的残留关系仍会暴露

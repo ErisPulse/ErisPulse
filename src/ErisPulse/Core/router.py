@@ -46,7 +46,7 @@ if TYPE_CHECKING:
     from fastapi.routing import APIRoute, APIWebSocketRoute
     from starlette.routing import WebSocketRoute
 
-from ..runtime.context import current_owner, owner_scope
+from ..runtime.context import current_owner, entry_owned, owner_scope
 from ..runtime.metrics import metrics as runtime_metrics
 from ..runtime.tasks import await_with_timeout
 from .Bases import http as _http
@@ -1609,8 +1609,9 @@ class RouterManager:
                 )
             return func
 
-        return decorator
+        return entry_owned(decorator)
 
+    @entry_owned
     def add_middleware(
         self, before: Callable | None = None, after: Callable | None = None, *paths: str
     ) -> None:
@@ -1635,6 +1636,7 @@ class RouterManager:
                 {"owner": owner, "middleware": mw, "paths": tuple(paths) if paths else None}
             )
 
+    @entry_owned
     def register_home_entry(self, name: str | dict, url: str, icon_svg: str = "") -> None:
         """
         在根路由页面注册一个入口按钮
@@ -1844,7 +1846,7 @@ class RouterManager:
             )
             return func
 
-        return decorator
+        return entry_owned(decorator)
 
     def _ws_decorate(self, full_path: str, module_name: str, **kwargs: Any) -> Callable:
         """
@@ -1868,7 +1870,7 @@ class RouterManager:
             )
             return func
 
-        return decorator
+        return entry_owned(decorator)
 
     def _resolve_namespace(self, module_name_or_path: str, path: str | None) -> tuple[str, str]:
         """
@@ -2073,10 +2075,11 @@ class RouterManager:
             self._register_sse_endpoint(full_path, module_name, func, **kwargs)
             return func
 
-        return decorator
+        return entry_owned(decorator)
 
     # 传统注册 API
 
+    @entry_owned
     @_web_stack_required
     def register_http_route(
         self,
@@ -2415,6 +2418,7 @@ class RouterManager:
             )
         )
 
+    @entry_owned
     @_web_stack_required
     def register_websocket(
         self,
@@ -2502,6 +2506,7 @@ class RouterManager:
             logger.error(i18n.t("core.router.unregister_ws_failed", error=e))
             return False
 
+    @entry_owned
     def register_sse(
         self,
         module_name: str,
@@ -3869,6 +3874,20 @@ class RouterManager:
                 self._server_task = None
                 self._uvicorn_server = None
 
+        self._reset_route_state()
+
+        await lifecycle.submit_event(
+            "server.stop", msg=i18n.t("core.router.server_stopped")
+        )
+
+    def _reset_route_state(self) -> None:
+        """
+        {!--< internal-use >!--}
+        回收路由注册表：限流清理任务、连接登记、路由 / 中间件 / 归属索引，并重建核心路由
+
+        未启动监听（仅注册路由 / 嵌入式宿主自行挂载 app）时由 ``sdk.uninit()``
+        直接调用；app 从未创建时无已挂载路由，跳过重建。
+        """
         logger.debug(i18n.t("core.router.clearing_routes"))
         # 停止限流清理任务
         self._stop_rate_limit_cleanup()
@@ -3876,12 +3895,9 @@ class RouterManager:
         self._clear_registration_state()
         self._middleware_installed = False
 
-        self.app.router.routes.clear()
-        self._setup_core_routes()
-
-        await lifecycle.submit_event(
-            "server.stop", msg=i18n.t("core.router.server_stopped")
-        )
+        if self._app is not None:
+            self._app.router.routes.clear()
+            self._setup_core_routes()
 
     def _format_display_url(self, url: str) -> str:
         """

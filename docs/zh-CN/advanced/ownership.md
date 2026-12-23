@@ -45,10 +45,33 @@ with owner_scope("MyModule"):
 | 适配器 `start()` / `restart()` | 平台名 | 适配器启动全程 |
 | `activate_on` 懒加载 stub 注册 | 模块名 | 占位命令/处理器注册 |
 | 事件处理器执行期 | 处理器归属模块名 | handler / 命令入口重注入 |
+| 入口脚本（`__main__`）顶层直接调用注册型 API | `__main__`（入口 owner） | 无 owner 上下文时的隐式归属，见下节 |
 
 执行期重注入意味着：模块在 `on_load` 里声明的命令处理器**运行中**调用
 注册型 API（如 `sdk.adapter.on()`、`overrides.*.set(persist=False)`），
 同样会自动归属本模块。
+
+### 入口脚本的隐式归属
+
+嵌入式写法（直接在 `main.py` 里写处理器）没有模块 / 适配器承载。入口脚本
+顶层**直接调用**的注册型 API 在无 owner 上下文时归属入口 owner `__main__`，
+覆盖：命令、事件处理器、`sdk.adapter.on()` / `middleware`、路由（装饰器与
+`register_*_route`）、路由中间件与首页入口、生命周期钩子、日志订阅、主人身源
+provider、自定义会话类型、平台事件方法注入、对话恢复工厂、连接登记。
+
+- **回收**：`ownership.reclaim("__main__")` 一次性回收；`sdk.uninit()` 自动执行，
+  同进程反复 `init()` / `uninit()` 不会叠加
+- **可见性**：`ownership.counts("__main__")` 查看在册资源；入口 owner 随进程存活，
+  不计入孤儿扫描
+- **作用域**：入口脚本资源不参与模块维度的作用域过滤（与归属前行为一致）
+- **执行期**：入口处理器运行期间 `current_owner == "__main__"`，其内派生的后台
+  任务归属入口 owner
+
+边界：归属只认**直接调用方**——只有在入口脚本顶层、或入口脚本内定义的函数 /
+处理器里直接注册才归属。经入口脚本导入的其它文件（如 `handlers.py`）里注册的
+资源仍无归属，需要回收时用 `owner_scope("名字")` 显式包住；处理器之外直接
+创建的后台任务无归属，由 `sdk.uninit()` 的全局兜底取消；路由装饰器仍需显式
+命名空间（`@sdk.router.get("MyApi", "/path")`）。
 
 ### bind_owner：把归属缝进回调与线程入口
 
@@ -406,7 +429,8 @@ class MyModule(BaseModule):
 
 - **import 期注册无归属**：模块顶层（import 时）注册的钩子/处理器发生在
   `owner_scope` 之前，会被视为框架级资源（owner=None）而**不被清理**。
-  一律放到 `on_load()` 内注册。
+  一律放到 `on_load()` 内注册。入口脚本 `__main__` 的顶层注册是例外：隐式
+  归属入口 owner（见上文[入口脚本的隐式归属](#入口脚本的隐式归属)）。
 - **自定义 domain 的 i18n 注册**：`i18n.register(domain=...)` 的 domain
   不等于模块名时不会被自动回收，请保持 domain=模块名。
 - **后台任务推荐 `self.spawn()`**：2.8.3 起裸 `asyncio.create_task` 也会**自动隐式归属**
@@ -422,6 +446,7 @@ class MyModule(BaseModule):
 |---------|---------|------|
 | `on_load()` 内经框架 API（命令/事件/lifecycle/路由装饰器）注册 | 归属模块 | 卸载时自动注销 |
 | 模块顶层（import 期）注册 | **无归属**（owner=None） | 不被清理，请勿使用 |
+| 入口脚本（`__main__`）顶层直接注册 | 归属入口 owner `__main__` | `sdk.uninit()` 回收；见[入口脚本的隐式归属](#入口脚本的隐式归属) |
 | `self.spawn()` 创建的后台任务 | 归属模块 | 卸载时自动取消 |
 | `owner_scope("Name")` 内经第三方 API 注册 | 归属模块 | 依赖第三方回调在 scope 内同步执行 |
 | 裸 `asyncio.create_task`（含 `loop.create_task` / `ensure_future`） | **自动归属**（Task Factory，2.8.3+） | 创建瞬间读取 `current_owner`，owner 上下文内自动登记、卸载兜底取消；见下文[内部实现](#内部实现归属如何工作) |
