@@ -2,12 +2,13 @@
 本地插件目录卫生单元测试
 
 覆盖：插件顶层模块名与标准库 / 另一来源已导入模块重名时拒绝加载（不遮蔽、
-不覆盖 sys.modules）、插件自身此前的导入不算冲突、同目录辅助模块的识别，
-以及辅助模块随插件 purge 卸载 / 重载清理一并移除。
+不覆盖 sys.modules）、插件自身此前的导入与其它插件目录的同名残留不算冲突、
+同目录辅助模块的识别，以及辅助模块随插件 purge 卸载 / 重载清理一并移除。
 """
 
 import importlib.util
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -30,9 +31,17 @@ class Main(BaseModule):
         return True
 """
 
-DICE_WITH_HELPER = "import _utils\n" + PLUGIN_CORE
+PLUGIN_WITH_HELPER = "import _hygiene_utils\n" + PLUGIN_CORE
 
-TOUCHED_MODULES = ("json", "hygiene_foreign", "hygiene_outside", "utils", "dice", "_utils")
+TOUCHED_MODULES = (
+    "json",
+    "hygiene_foreign",
+    "hygiene_outside",
+    "hygiene_plain",
+    "hygiene_moved",
+    "hygiene_dice",
+    "_hygiene_utils",
+)
 
 
 def _write(path, text):
@@ -102,14 +111,45 @@ class TestNameConflict:
         assert sys.modules["hygiene_foreign"] is foreign
 
     def test_own_cached_import_is_not_a_conflict(self, plugins):
-        _write(plugins / "dice.py", PLUGIN_CORE)
+        _write(plugins / "hygiene_dice.py", PLUGIN_CORE)
         loader = PluginFolderLoader()
 
         first = loader.discover()
         second = loader.discover()
 
-        assert first["dice"] is second["dice"]
-        assert loader._import_name_conflict("dice", plugins / "dice.py") is None
+        assert first["hygiene_dice"] is second["hygiene_dice"]
+        assert loader._import_name_conflict("hygiene_dice", plugins / "hygiene_dice.py") is None
+
+    def test_stale_same_named_plugin_recorded_by_this_loader_is_reimported(self, plugins, tmp_path):
+        """插件迁到另一目录后：本加载器导入过的同名模块不算冲突，按新路径重新导入"""
+        old_dir = tmp_path / "old_plugins"
+        stale = _import_from_file("hygiene_moved", old_dir / "hygiene_moved.py", "X = 1")
+        (old_dir / "hygiene_moved.py").unlink()
+        _write(plugins / "hygiene_moved.py", PLUGIN_CORE)
+        loader = PluginFolderLoader()
+        loader._loaded_paths["hygiene_moved"] = old_dir / "hygiene_moved.py"
+
+        results = loader.discover()
+
+        module = results["hygiene_moved"]
+        assert module is not stale
+        assert sys.modules["hygiene_moved"] is module
+        assert Path(module.__file__).resolve() == (plugins / "hygiene_moved.py").resolve()
+
+    def test_stale_same_named_plugin_in_other_plugin_dir_is_reimported(self, plugins, tmp_path, monkeypatch):
+        """plugins_dir 变更后：仍在插件目录配置内的同名残留模块不算冲突"""
+        old_dir = tmp_path / "old_plugins"
+        stale = _import_from_file("hygiene_moved", old_dir / "hygiene_moved.py", "X = 1")
+        (old_dir / "hygiene_moved.py").unlink()
+        _write(plugins / "hygiene_moved.py", PLUGIN_CORE)
+        monkeypatch.setattr(PluginFolderLoader, "get_plugins_dirs", lambda self: [old_dir, plugins])
+
+        results = PluginFolderLoader().discover()
+
+        module = results["hygiene_moved"]
+        assert module is not stale
+        assert sys.modules["hygiene_moved"] is module
+        assert Path(module.__file__).resolve() == (plugins / "hygiene_moved.py").resolve()
 
 
 @pytest.fixture
@@ -125,62 +165,62 @@ class TestHelperModules:
     """同目录辅助模块的识别与随插件清理"""
 
     def test_helper_modules_lists_sibling_helpers_only(self, helper_on_path, tmp_path):
-        _write(helper_on_path / "dice.py", DICE_WITH_HELPER)
-        _write(helper_on_path / "_utils.py", "VALUE = 1\n")
+        _write(helper_on_path / "hygiene_dice.py", PLUGIN_WITH_HELPER)
+        _write(helper_on_path / "_hygiene_utils.py", "VALUE = 1\n")
         # 非 _ 前缀的顶层 .py 按插件候选命名，不视为辅助模块
-        _import_from_file("utils", helper_on_path / "utils.py", "VALUE = 2\n")
+        _import_from_file("hygiene_plain", helper_on_path / "hygiene_plain.py", "VALUE = 2\n")
         _import_from_file("hygiene_outside", tmp_path / "outside.py", "VALUE = 3\n")
         loader = PluginFolderLoader()
         loader.discover()
 
-        assert loader.helper_modules(helper_on_path) == ["_utils"]
+        assert loader.helper_modules(helper_on_path) == ["_hygiene_utils"]
         assert loader.helper_modules(None) == []
         assert loader.helper_modules(tmp_path / "missing") == []
 
     def test_reload_purge_removes_plugin_and_helpers(self, helper_on_path):
-        _write(helper_on_path / "dice.py", DICE_WITH_HELPER)
-        _write(helper_on_path / "_utils.py", "VALUE = 1\n")
+        _write(helper_on_path / "hygiene_dice.py", PLUGIN_WITH_HELPER)
+        _write(helper_on_path / "_hygiene_utils.py", "VALUE = 1\n")
         module_loader = ModuleLoader()
         module_loader._plugin_loader.discover()
-        assert "_utils" in sys.modules
+        assert "_hygiene_utils" in sys.modules
 
-        helper_names = module_loader._plugin_helper_modules("dice")
-        module_loader._purge_plugin_modules("dice", helper_names)
+        helper_names = module_loader._plugin_helper_modules("hygiene_dice")
+        module_loader._purge_plugin_modules("hygiene_dice", helper_names)
 
-        assert helper_names == ["_utils"]
-        assert "dice" not in sys.modules
-        assert "_utils" not in sys.modules
+        assert helper_names == ["_hygiene_utils"]
+        assert "hygiene_dice" not in sys.modules
+        assert "_hygiene_utils" not in sys.modules
         # 路径记录注销后不再识别辅助模块
-        assert module_loader._plugin_helper_modules("dice") == []
+        assert module_loader._plugin_helper_modules("hygiene_dice") == []
 
     def test_manager_purge_removes_helpers(self, helper_on_path, monkeypatch):
-        _write(helper_on_path / "dice.py", DICE_WITH_HELPER)
-        _write(helper_on_path / "_utils.py", "VALUE = 1\n")
+        _write(helper_on_path / "hygiene_dice.py", PLUGIN_WITH_HELPER)
+        _write(helper_on_path / "_hygiene_utils.py", "VALUE = 1\n")
         module_loader = ModuleLoader()
-        info = module_loader._plugin_loader.discover()["dice"].moduleInfo
+        info = module_loader._plugin_loader.discover()["hygiene_dice"].moduleInfo
         manager = ModuleManager()
-        manager._module_classes["dice"] = info["module_class"]
-        manager._module_info["dice"] = info
+        manager._module_classes["hygiene_dice"] = info["module_class"]
+        manager._module_info["hygiene_dice"] = info
         monkeypatch.setattr(
             manager, "sdk_ref", lambda: SimpleNamespace(_module_loader=module_loader)
         )
 
-        manager._purge_module_stub("dice")
+        manager._purge_module_stub("hygiene_dice")
 
-        assert "dice" not in sys.modules
-        assert "_utils" not in sys.modules
+        assert "hygiene_dice" not in sys.modules
+        assert "_hygiene_utils" not in sys.modules
 
     def test_manager_purge_without_plugin_loader_only_removes_plugin(self, helper_on_path, monkeypatch):
-        _write(helper_on_path / "dice.py", DICE_WITH_HELPER)
-        _write(helper_on_path / "_utils.py", "VALUE = 1\n")
+        _write(helper_on_path / "hygiene_dice.py", PLUGIN_WITH_HELPER)
+        _write(helper_on_path / "_hygiene_utils.py", "VALUE = 1\n")
         module_loader = ModuleLoader()
-        info = module_loader._plugin_loader.discover()["dice"].moduleInfo
+        info = module_loader._plugin_loader.discover()["hygiene_dice"].moduleInfo
         manager = ModuleManager()
-        manager._module_classes["dice"] = info["module_class"]
-        manager._module_info["dice"] = {"meta": {"source": "plugin_folder", "top_level": ["dice"]}}
+        manager._module_classes["hygiene_dice"] = info["module_class"]
+        manager._module_info["hygiene_dice"] = {"meta": {"source": "plugin_folder", "top_level": ["hygiene_dice"]}}
         monkeypatch.setattr(manager, "sdk_ref", lambda: SimpleNamespace())
 
-        manager._purge_module_stub("dice")
+        manager._purge_module_stub("hygiene_dice")
 
-        assert "dice" not in sys.modules
-        assert "_utils" in sys.modules
+        assert "hygiene_dice" not in sys.modules
+        assert "_hygiene_utils" in sys.modules

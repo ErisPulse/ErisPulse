@@ -296,8 +296,7 @@ class PluginFolderLoader:
             sys.path.insert(0, base_str)
         return importlib.import_module(name)
 
-    @staticmethod
-    def _import_name_conflict(name: str, path: Path) -> "tuple[str, str] | None":
+    def _import_name_conflict(self, name: str, path: Path) -> "tuple[str, str] | None":
         """
         {!--< internal-use >!--}
         判定插件顶层模块名是否与其它来源重名
@@ -305,8 +304,9 @@ class PluginFolderLoader:
         插件以目录名 / 文件名作为顶层模块名进入 ``sys.modules``：与标准库重名
         会全局遮蔽标准库；与已导入的另一来源模块重名时，包目录插件的
         ``import_module`` 取回的是那个已导入模块（插件代码不执行），单文件
-        插件则直接覆盖 ``sys.modules`` 条目。本插件此前的导入（重扫 / 热重载）
-        不算冲突。
+        插件则直接覆盖 ``sys.modules`` 条目。本加载器此前导入过的同名插件
+        （重扫 / 热重载 / 插件在目录间迁移）与任一插件目录下同名插件的残留
+        （``plugins_dir`` 变更后）不算冲突，按既有导入路径重新导入。
 
         :param name: 插件名（即顶层模块名）
         :param path: 插件路径（.py 文件或包目录）
@@ -315,13 +315,19 @@ class PluginFolderLoader:
         if name in sys.stdlib_module_names:
             return "loader.plugin.conflicts_stdlib", name
         cached = sys.modules.get(name)
-        if cached is None:
+        if cached is None or name in self._loaded_paths:
             return None
         cached_file = getattr(cached, "__file__", None) or ""
+        if not cached_file:
+            return "loader.plugin.conflicts_imported", name
+        cached_path = Path(cached_file).resolve()
         own_file = path if path.is_file() else path / "__init__.py"
-        if cached_file and Path(cached_file).resolve() == own_file.resolve():
+        if cached_path == own_file.resolve():
             return None
-        return "loader.plugin.conflicts_imported", cached_file or name
+        plugin_dirs = {directory.resolve() for directory in self.get_plugins_dirs()}
+        if any(parent in plugin_dirs for parent in cached_path.parents):
+            return None
+        return "loader.plugin.conflicts_imported", cached_file
 
     def helper_modules(self, plugins_dir: "str | Path | None") -> "list[str]":
         """
