@@ -20,9 +20,14 @@ jobs:
   ruff-check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # 仓库 secrets 不向 fork PR 传递（外部贡献者场景）：无 App 凭据时跳过
+      # 机器人评论链路，lint 与门禁本身照常执行
+      HAS_APP_CREDENTIALS: ${{ secrets.ERISBOT_APP_ID != '' && secrets.ERISBOT_PRIVATE_KEY != '' }}
     steps:
       - name: Generate App Token
         id: app-token
+        if: env.HAS_APP_CREDENTIALS == 'true' && github.event_name == 'pull_request'
         uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ secrets.ERISBOT_APP_ID }}
@@ -81,7 +86,7 @@ jobs:
           uv run python -m scripts.tools check silent-except
 
       - name: Post Ruff check results to PR
-        if: always() && steps.ruff-check.outputs.has_ruff_issues == 'true' && github.event_name == 'pull_request'
+        if: always() && steps.ruff-check.outputs.has_ruff_issues == 'true' && github.event_name == 'pull_request' && steps.app-token.outputs.token != ''
         uses: actions/github-script@v6
         with:
           github-token: ${{ steps.app-token.outputs.token }}
@@ -129,6 +134,10 @@ jobs:
     defaults:
       run:
         shell: bash
+    env:
+      # 仓库 secrets 不向 fork PR 传递（外部贡献者场景）：无 App 凭据时跳过
+      # 机器人评论链路，测试与门禁本身照常执行
+      HAS_APP_CREDENTIALS: ${{ secrets.ERISBOT_APP_ID != '' && secrets.ERISBOT_PRIVATE_KEY != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -147,6 +156,7 @@ jobs:
     steps:
       - name: Generate App Token
         id: app-token
+        if: env.HAS_APP_CREDENTIALS == 'true' && github.event_name == 'pull_request'
         uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ secrets.ERISBOT_APP_ID }}
@@ -204,7 +214,7 @@ jobs:
           fail_ci_if_error: false
 
       - name: Post test success to PR
-        if: always() && steps.pytest-check.outputs.has_errors != 'true' && github.event_name == 'pull_request'
+        if: always() && steps.pytest-check.outputs.has_errors != 'true' && github.event_name == 'pull_request' && steps.app-token.outputs.token != ''
         uses: actions/github-script@v6
         with:
           github-token: ${{ steps.app-token.outputs.token }}
@@ -243,7 +253,7 @@ jobs:
             }
 
       - name: Post test results to PR
-        if: always() && steps.pytest-check.outputs.has_errors == 'true' && github.event_name == 'pull_request'
+        if: always() && steps.pytest-check.outputs.has_errors == 'true' && github.event_name == 'pull_request' && steps.app-token.outputs.token != ''
         uses: actions/github-script@v6
         with:
           github-token: ${{ steps.app-token.outputs.token }}
