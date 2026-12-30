@@ -147,6 +147,22 @@ class Main(BaseModule):
                 .Text("这条消息带 At 修饰（send_chain 演示）")
             )
 
+        @command("merge", help="跨事件聚合演示：等 ai / rpc 两部分到齐后融合", usage="/merge <关联ID>")
+        async def merge_command(event: Event, cid: str):
+            # 发起方：先投递自己负责的部分，再等待全部部分到齐
+            event.contribute("ai", f"AI({cid})", correlation_id=cid)
+            result = await event.aggregate("ai", "rpc", correlation_id=cid, timeout=15)
+            if result.complete:
+                await event.reply(f"融合完成：{result['ai']} + {result['rpc']}")
+            else:
+                await event.reply(f"超时降级：缺少 {','.join(result.missing)}")
+
+        @command("merge_reply", help="跨事件聚合演示：响应方只投递 rpc 部分", usage="/merge_reply <关联ID>")
+        async def merge_reply_command(event: Event, cid: str):
+            # 响应方：只投递不等待
+            ok = event.contribute("rpc", f"RPC({cid})", correlation_id=cid)
+            await event.reply("rpc 部分已投递" if ok else "条目已结算或重复投递")
+
     def _register_request_handlers(self):
         """注册请求事件处理器（审批闭环）"""
 

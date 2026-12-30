@@ -137,6 +137,7 @@ SECTION_ADVANCED_MODULE = Section(
     entries=[
         DocEntry("Conversation 多轮对话", "advanced/conversation.md"),
         DocEntry("交互会话系统", "advanced/interaction.md"),
+        DocEntry("跨事件聚合与会话串行", "advanced/aggregation.md"),
         DocEntry("模块间通信", "advanced/module-communication.md"),
         DocEntry("MessageBuilder 详解", "advanced/message-builder.md"),
         DocEntry("网络客户端", "advanced/client.md"),
@@ -183,6 +184,7 @@ SECTION_ADVANCED_FULL = Section(
         DocEntry("MessageBuilder 详解", "advanced/message-builder.md"),
         DocEntry("Conversation 多轮对话", "advanced/conversation.md"),
         DocEntry("交互会话系统", "advanced/interaction.md"),
+        DocEntry("跨事件聚合与会话串行", "advanced/aggregation.md"),
         DocEntry("模块间通信", "advanced/module-communication.md"),
         DocEntry("国际化（i18n）系统", "advanced/i18n.md"),
         DocEntry("统一控制面（scope）", "advanced/scope.md"),
@@ -544,6 +546,7 @@ SKILL_SPECS: list[SkillSpec] = [
             SkillDoc("ORM 数据模型", "developer-guide/orm.md"),
             SkillDoc("多轮对话", "advanced/conversation.md"),
             SkillDoc("交互会话", "advanced/interaction.md"),
+            SkillDoc("跨事件聚合与会话串行", "advanced/aggregation.md"),
         ],
     ),
     SkillSpec(

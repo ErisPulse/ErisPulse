@@ -10,6 +10,14 @@ ErisPulse 事件处理模块
 {!--< /tips >!--}
 """
 
+from .aggregation import (
+    AGGREGATE_STATUS_CANCELLED,
+    AGGREGATE_STATUS_COMPLETED,
+    AGGREGATE_STATUS_TIMEOUT,
+    AggregateResult,
+    AggregationManager,
+    aggregation,
+)
 from .command import command
 from .interaction import (
     InteractionCancelled,
@@ -25,6 +33,7 @@ from .meta import meta
 from .notice import notice
 from . import overrides
 from .request import request
+from .serial import serial_queue
 from .trace import (
     final_verdict,
     format_dispatch_trace,
@@ -92,8 +101,11 @@ def _clear_all_handlers():
     # 清除命令处理器
     command._clear_commands()
 
-    # 清除交互会话管理器（wait_reply 等待表与租约）
+    # 清除交互会话管理器（wait_reply 等待表与租约）、跨事件聚合条目与会话串行队列
     interaction.clear()
+    aggregation.clear()
+
+    serial_queue.reset()
 
     # 清除各类事件处理器
     message._clear_message_handlers()
@@ -103,6 +115,11 @@ def _clear_all_handlers():
 
 
 __all__ = [
+    "AGGREGATE_STATUS_CANCELLED",
+    "AGGREGATE_STATUS_COMPLETED",
+    "AGGREGATE_STATUS_TIMEOUT",
+    "AggregateResult",
+    "AggregationManager",
     "CONFIRM_NO_WORDS",
     "CONFIRM_YES_WORDS",
     # 会话类型管理
@@ -128,6 +145,7 @@ __all__ = [
     "get_receive_type",
     "get_send_type_and_target_id",
     "get_send_types",
+    "aggregation",
     "get_standard_types",
     "get_target_id",
     "infer_receive_type",

@@ -7,7 +7,7 @@
 > 会话定时器（remind / escalate）、多路等待（expect / select）与会话互斥租约。
 >
 > **本篇不涉及**：多轮对话的分支状态机与重启恢复（见[Conversation 多轮对话](conversation.md)）；
-> 收件箱保留策略旋钮与运行时覆盖（见[会话收件箱](transcript.md)）。
+> 收件箱保留策略旋钮与运行时覆盖（见[会话收件箱](transcript.md)）；跨事件聚合与同会话串行队列（见[跨事件聚合与会话串行](aggregation.md)）。
 
 > [!NOTE]
 > 本章内容需要 ErisPulse **2.8.0+**。
@@ -226,6 +226,9 @@ elif which == 1:
 > 边界说明：`event.wait_for(...)` 直挂在适配器事件总线上，**不经过**中间件与
 > detail_type 条件过滤（身份准入由分发入口兜底）；需要完整管线的等待请用
 > `wait_reply` / `select`。
+>
+> 跨事件「全部到齐再融合」不是 `select` 的语义——用[跨事件聚合与会话串行](aggregation.md)
+> 的 `event.aggregate` / `event.contribute`。
 
 ## 会话互斥：acquire / hold / get_owner_of
 
@@ -333,6 +336,7 @@ async with event.message_tx():
 
 ## 相关文档
 
+- [跨事件聚合与会话串行](aggregation.md) - correlation_id 跨事件聚合（aggregate / contribute）、跨服上下文透传、会话级串行队列
 - [Conversation 多轮对话](conversation.md) - 分支状态机、自动检查点与重启恢复
 - [归属权（owner）系统](ownership.md) - 归属清理的全景与设计边界
 - [作用域（scope）](scope.md) - 权限复查与出站审计的配置方式

@@ -14,9 +14,12 @@ ErisPulse 运行时配置和管理模块
 from .metrics import MetricsRegistry, metrics
 from .context import (
     bind_owner,
+    capture_context,
     current_caller,
+    current_correlation_id,
     current_event_account,
     current_owner,
+    current_serial_turn,
     current_trace_id,
     entry_owned,
     get_current_caller,
@@ -28,6 +31,7 @@ from .context import (
     handler_waits,
     owner_scope,
     registration_owner,
+    restore_context,
     send_receipts,
 )
 from .diagnostics import (
@@ -109,6 +113,9 @@ __all__ = [
     "best_match",
     "bind_owner",
     "best_match_with_prefix",
+    "capture_context",
+    "current_correlation_id",
+    "current_serial_turn",
     "await_with_timeout",
     "cancel_all_background_tasks",
     "cancel_owner_tasks",
@@ -160,6 +167,7 @@ __all__ = [
     "on_cleanup",
     "owner_scope",
     "registration_owner",
+    "restore_context",
     "PackageReloadWatcher",
     "PluginReloadWatcher",
     "redact_secret",

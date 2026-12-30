@@ -72,7 +72,7 @@ if TYPE_CHECKING:
     from .Core import (
         SendDSL as _SendDSL,
     )
-    from .Core.Event import InteractionManager
+    from .Core.Event import AggregationManager, InteractionManager
 
 
 def _resolve_core(attr: str):
@@ -106,6 +106,7 @@ def _resolve_core(attr: str):
         "records": ("ErisPulse.Core", "records"),
         "drivers": ("ErisPulse.Core", "drivers"),
         "interaction": ("ErisPulse.Core.Event", "interaction"),
+        "aggregation": ("ErisPulse.Core.Event", "aggregation"),
         "context": ("ErisPulse.runtime", "context"),
         "BaseAdapter": ("ErisPulse.Core", "BaseAdapter"),
         "SendDSL": ("ErisPulse.Core", "SendDSL"),
@@ -140,6 +141,7 @@ _CORE_ATTR_NAMES = {
     "transcript",
     "records",
     "interaction",
+    "aggregation",
     "context",
     "BaseAdapter",
     "SendDSL",
@@ -179,6 +181,7 @@ class SDK:
     - scope: 作用域管理器（模块 / 身份 / 出站 三维，"什么范围内生效"）
     - transcript: 会话收件箱（每会话近期消息流的记录与查询）
     - interaction: 交互会话管理器（wait_reply 等待表 / 会话租约 / 按归属取消）
+    - aggregation: 跨事件聚合管理器（correlation_id 关联 / 全部到齐 / 按归属取消）
     - Event: 事件模块包（command 命令处理器 / message / notice / request 等事件处理器）
     - context: 模块上下文管理（owner_scope / get_current_owner / trace-id / 消息事务账本）
     {!--< /tips >!--}
@@ -210,6 +213,7 @@ class SDK:
     transcript: TranscriptManager
     records: RecordsManager
     interaction: InteractionManager
+    aggregation: AggregationManager
     context: ModuleType
 
     def __init__(self):

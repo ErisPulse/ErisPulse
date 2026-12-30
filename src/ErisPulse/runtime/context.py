@@ -25,7 +25,7 @@ import functools
 import inspect
 import sys
 import types
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any, ParamSpec, TypeVar, cast
@@ -103,6 +103,32 @@ current_event_account: ContextVar[str] = ContextVar("current_event_account", def
 #:   （能力感知：适配器未实现 delete_message 时跳过）。
 send_receipts: ContextVar[list[dict[str, str]] | None] = ContextVar(
     "send_receipts", default=None
+)
+
+#: 当前跨事件聚合的关联 ID。
+#:
+#: 生命周期
+#:   由 :func:`restore_context` 恢复，并在 ``Event.aggregate()`` 等待期间持有；
+#:   :func:`capture_context` 读取后随外部调用透传。
+#:
+#: 用途
+#:   跨服 RPC 响应方恢复后，``Event.contribute()`` / ``Event.aggregate()`` 未传
+#:   ``correlation_id`` 时据此关联回原聚合条目。
+current_correlation_id: ContextVar[str | None] = ContextVar(
+    "current_correlation_id", default=None
+)
+
+#: 当前会话串行回合（:class:`ErisPulse.Core.Event.serial._SerialTurn`）。
+#:
+#: 生命周期
+#:   由 ``Core/adapter.py:_dispatch_handler_task`` 在串行消息事件的 handler Task
+#:   入口写入，Task 退出回合时复位。
+#:
+#: 用途
+#:   交互等待（wait_reply / select / wait_for / aggregate）在等待期间据此让出
+#:   会话执行权、结果到达后重新排回。
+current_serial_turn: ContextVar[Any | None] = ContextVar(
+    "current_serial_turn", default=None
 )
 
 
@@ -268,6 +294,58 @@ def get_send_receipts() -> list[dict[str, str]] | None:
     return send_receipts.get()
 
 
+# ==================== 链路上下文的捕获与恢复 ====================
+
+
+def capture_context(correlation_id: "str | None" = None) -> "dict[str, str]":
+    """
+    捕获当前链路上下文，供跨进程 / 跨服务器调用透传
+
+    返回纯字符串字典，可直接序列化进请求体或消息。响应方用
+    :func:`restore_context` 恢复后，其日志、台账与 ``aggregate()`` 投递即与
+    发起链路关联。
+
+    :param correlation_id: 关联 ID；None 时取 ``current_correlation_id``
+    :return: ``trace_id``（链路追踪 ID）、``correlation_id``（聚合关联 ID）、
+             ``event_account``（触发账户）、``origin_owner``（发起方归属），
+             缺失项为空字符串
+
+    :example:
+    >>> bundle = capture_context(correlation_id=cid)
+    >>> await remote.call(payload, context=bundle)  # 业务自定协议携带
+    """
+    return {
+        "trace_id": current_trace_id.get() or "",
+        "correlation_id": correlation_id or current_correlation_id.get() or "",
+        "event_account": current_event_account.get() or "",
+        "origin_owner": current_owner.get() or "",
+    }
+
+
+@contextmanager
+def restore_context(bundle: "Mapping[str, str] | None"):
+    """
+    在当前任务内恢复链路上下文（:func:`capture_context` 的逆操作）
+
+    只恢复追踪 ID 与聚合关联 ID：归属（owner）与触发账户保持调用方自身的
+    上下文不变，资源归属与出站路由不受外来数据影响。
+
+    :param bundle: :func:`capture_context` 的返回值；None 时为空操作
+
+    :example:
+    >>> with restore_context(request["context"]):
+    ...     event.contribute("rpc", result)
+    """
+    bundle = bundle or {}
+    trace_token = current_trace_id.set(bundle.get("trace_id") or None)
+    correlation_token = current_correlation_id.set(bundle.get("correlation_id") or None)
+    try:
+        yield
+    finally:
+        current_correlation_id.reset(correlation_token)
+        current_trace_id.reset(trace_token)
+
+
 # ==================== 入口脚本的隐式归属 ====================
 
 _FRAMEWORK_ROOT = __name__.split(".", 1)[0]
@@ -335,8 +413,11 @@ def entry_owned(fn: Callable[_P, _T]) -> Callable[_P, _T]:
 
 __all__ = [
     "bind_owner",
+    "capture_context",
     "current_caller",
+    "current_correlation_id",
     "current_owner",
+    "current_serial_turn",
     "current_trace_id",
     "entry_owned",
     "get_current_caller",
@@ -347,5 +428,6 @@ __all__ = [
     "handler_waits",
     "owner_scope",
     "registration_owner",
+    "restore_context",
     "send_receipts",
 ]

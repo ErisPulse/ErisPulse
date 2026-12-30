@@ -38,6 +38,9 @@ from ..Core.constants import (
     DEFAULT_PROACTIVE_GC_IDLE_ONLY,
     DEFAULT_PROACTIVE_GC_INTERVAL_SECS,
     DEFAULT_PROACTIVE_GC_MEMORY_GROWTH_MB,
+    DEFAULT_SERIAL_MAX_HOLD_SECS,
+    DEFAULT_SERIAL_SCOPE,
+    DEFAULT_SERIAL_SESSIONS,
     DEFAULT_STRICT_MODE,
     DEFAULT_UNINIT_TIMEOUT_SECS,
     HANDLER_QUEUE_MAX_PENDING,
@@ -131,6 +134,18 @@ class FrameworkConfig:
     handler_queue_max_pending: int = field(
         default=HANDLER_QUEUE_MAX_PENDING,
         metadata={"description": {"i18n": "core.config.framework.handler_queue_max_pending", "default": "max pending handler tasks before backpressure (0=unlimited)"}},
+    )
+    serial_sessions: bool = field(
+        default=DEFAULT_SERIAL_SESSIONS,
+        metadata={"description": {"i18n": "core.config.framework.serial_sessions", "default": "run message handlers of the same session strictly in arrival order (serial per-session queue)"}},
+    )
+    serial_scope: str = field(
+        default=DEFAULT_SERIAL_SCOPE,
+        metadata={"description": {"i18n": "core.config.framework.serial_scope", "default": "serial queue key scope: user (per user in session) / session (whole group/channel)"}},
+    )
+    serial_max_hold: float = field(
+        default=DEFAULT_SERIAL_MAX_HOLD_SECS,
+        metadata={"description": {"i18n": "core.config.framework.serial_max_hold", "default": "force-release a serial turn after holding the session for this many seconds (0=unlimited)"}},
     )
     proactive_gc_interval: int = field(
         default=DEFAULT_PROACTIVE_GC_INTERVAL_SECS,

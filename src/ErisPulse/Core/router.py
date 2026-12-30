@@ -81,6 +81,7 @@ from .constants import (
     WS_CLOSE_POLICY_VIOLATION,
 )
 from .di import extract_depends, resolve_depends
+from .Event.aggregation import aggregation
 from .i18n import i18n
 from .lifecycle import lifecycle
 from .logger import logger
@@ -1193,6 +1194,10 @@ class RouterManager:
             counters = runtime_metrics.snapshot()
             storage_ok = storage._health_ok()
             adapter_ok = len(adapter._started_instances) > 0
+            try:
+                aggregates_inflight = aggregation.counts().get("inflight", 0)
+            except Exception:
+                aggregates_inflight = 0
             return {
                 "status": "ok" if adapter_ok and storage_ok else "degraded",
                 "router": self._uvicorn_server is not None,
@@ -1202,6 +1207,7 @@ class RouterManager:
                 "instance_id": runtime_metrics.instance_id,
                 "uptime_seconds": round(runtime_metrics.uptime_seconds, 1),
                 "events_received": counters.get("events.received_total", 0),
+                "aggregates_inflight": aggregates_inflight,
             }
 
         @self.app.get("/metrics", include_in_schema=False)

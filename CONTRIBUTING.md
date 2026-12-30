@@ -61,9 +61,19 @@ If you're contributing to ErisPulse for the first time, here are some good start
 ## Branch Management
 
 ### Branch Structure
-- **main**: Main branch, stable release-ready code
-- **Develop/v2**: Development branch, all features merge here first
-- **Pre-Release/v2**: Pre-release branch for testing before release
+- **main**: Stable release branch; release PRs merge here and releases are tagged from it
+- **docs-generated**: CI-maintained docs build artifacts (do not commit manually)
+- **Develop/v2**: Default development branch; all features and fixes merge here first
+- **Release/v2.12** → `v2.12.5`
+- **Release/v2.11** → `v2.11.2`
+- **Release/v2.10** → `v2.10.3`
+- **Release/v2.9** → `v2.9.0`
+- **Release/v2.8** → `v2.8.6`
+- **Release/v2.7** → `v2.7.1`
+- **Release/v2.6** → `v2.6.3`
+- **Release/v2.5** → `v2.5.5`
+
+> **Version archives**: `Release/vx.y` branches are read-only archives pointing to the final release tag of each version line (newest first); never a PR target.
 
 > **Historical Archive**: V1 code has been migrated to [ErisPulse/Archive-v1](https://github.com/ErisPulse/Archive-v1) for reference only.
 
@@ -198,16 +208,12 @@ uv run basedpyright src/ErisPulse
 4. **Submit a Pull Request** to the official `Develop/v2` branch.
    - Ensure the target repo is the original project and target branch is `Develop/v2`.
    - Fill out the PR template completely.
-   - **4.1 Other branches (optional)**: For test releases or special operations, you may PR to other branches (e.g., `Pre-Release/v2`). Clearly state the reason in the PR title and description.
 5. **Code Review**: Maintainers will review your PR — logic, style, comments, labels, etc.
-6. **Merge & Release**: After approval, your code merges into `Develop/v2`. The release flow:
-   - `Develop/v2` → `Pre-Release/v2` (integration testing)
-   - After testing, maintainers release to `main`.
+6. **Merge & Release**: After approval, your code merges into `Develop/v2`. Maintainers release from `Develop/v2` to `main` and tag the release; when a version line ends maintenance, its final release is kept as a `Release/vx.y` archive branch.
 
 ## Notes
 
-- **Do not** commit or PR directly to `main` or `Pre-Release/v2`. All features go through PRs to `Develop/v2`.
-- **Exception**: As described in step 4.1, PRs to `Pre-Release/v2` for specific purposes are allowed with clear justification.
+- **Do not** commit or PR directly to `main` or `Release/vx.y` archive branches. All features go through PRs to `Develop/v2`.
 - All public API methods must have complete docstrings — see [docstring standards](docs/en/styleguide/docstring.md).
 - Questions? Contact `erisdev@88.com` or Yunhu group ID 635409929.
 
@@ -260,9 +266,19 @@ Thank you for contributing!
 ## 分支管理规范
 
 ### 分支结构
-- **main**: 主分支，存放稳定可发布的代码
-- **Develop/v2**: 开发主分支，所有功能分支最终合并至此
-- **Pre-Release/v2**: 预发布分支，用于版本发布前的测试
+- **main**: 稳定发布分支，发布 PR 合并至此并由其打 tag 发布正式版
+- **docs-generated**: 文档构建产物分支（CI 自动维护，请勿手动提交）
+- **Develop/v2**: 默认开发分支，所有功能与修复的 PR 首先合并至此
+- **Release/v2.12** → `v2.12.5`
+- **Release/v2.11** → `v2.11.2`
+- **Release/v2.10** → `v2.10.3`
+- **Release/v2.9** → `v2.9.0`
+- **Release/v2.8** → `v2.8.6`
+- **Release/v2.7** → `v2.7.1`
+- **Release/v2.6** → `v2.6.3`
+- **Release/v2.5** → `v2.5.5`
+
+> **版本归档**：`Release/vx.y` 为只读归档分支，指向各版本线最后一个正式版 tag（按版本号从新到旧排列），不作为 PR 目标。
 
 > **历史版本归档**: V1 版本代码已迁移至独立仓库 [ErisPulse/Archive-v1](https://github.com/ErisPulse/Archive-v1)，仅供历史参考。
 
@@ -408,22 +424,16 @@ uv run basedpyright src/ErisPulse
    - 开发完成后，在 GitHub 上向**官方仓库的 `Develop/v2` 分支**发起 Pull Request。
    - 请确保 PR 的**目标仓库**是原始项目库，**目标分支**为 `Develop/v2`。
    - 在 PR 描述中，请完整填写提供的 PR 模板，勾选对应选项并添加必要的详情信息。
-   - **4.1 提交到其他分支（可选）**
-     - 如果您需要发布测试版本或进行其他特殊操作，也可以向官方仓库的**其他分支**（如 `Pre-Release/v2`）发起 PR。
-     - 请在 PR 标题和描述中**明确说明**提交至此分支的原因和目的。
 5. **代码审查**
    - 维护者将对您的 PR 进行代码审查。
    - 审查内容包括但不限于：代码逻辑、风格是否符合规范、注释是否完整、特殊标签使用是否正确等。
 6. **合并与发布**
    - 审查通过后，您的代码将被合并到官方的 `Develop/v2` 分支。
-   - 之后的官方发布流程为：
-     - `Develop/v2` → `Pre-Release/v2`（进行集成测试）
-     - 测试通过后，由维护者发布到 `main` 分支。
+   - 之后的官方发布流程为：由维护者发布 `Develop/v2` 到 `main` 并以其打 tag；每个版本序列维护结束后保留一个 `Release/vx.y` 归档分支（指向该序列最后一个正式版）。
 
 ## 注意事项
 
-- **请勿**直接向官方的 `main` 或 `Pre-Release/v2` 分支提交代码或 PR，所有功能开发应通过 PR 至 `Develop/v2` 的方式进入代码库。
-- **例外情况**：如流程第 4.1 条所述，为特定目的（如发布测试版本）向 `Pre-Release/v2` 等分支提交 PR 是允许的，但需在 PR 中充分说明。
+- **请勿**直接向官方的 `main` 或 `Release/vx.y` 归档分支提交代码或 PR，所有功能开发应通过 PR 至 `Develop/v2` 的方式进入代码库。
 - 所有公开 API 方法必须包含完整注释，请参考[文档注释规范](docs/zh-CN/styleguide/docstring.md)。
 - 如有疑问，请联系 `erisdev@88.com` 或云湖群 ID 635409929。
 
@@ -476,9 +486,19 @@ uv run basedpyright src/ErisPulse
 ## 分支管理規範
 
 ### 分支結構
-- **main**: 主分支，存放穩定可發布的程式碼
-- **Develop/v2**: 開發主分支，所有功能分支最終合併至此
-- **Pre-Release/v2**: 預發布分支，用於版本發布前的測試
+- **main**: 穩定發布分支，發布 PR 合併至此並由其打 tag 發布正式版
+- **docs-generated**: 文件建置產物分支（CI 自動維護，請勿手動提交）
+- **Develop/v2**: 預設開發分支，所有功能與修正的 PR 首先合併至此
+- **Release/v2.12** → `v2.12.5`
+- **Release/v2.11** → `v2.11.2`
+- **Release/v2.10** → `v2.10.3`
+- **Release/v2.9** → `v2.9.0`
+- **Release/v2.8** → `v2.8.6`
+- **Release/v2.7** → `v2.7.1`
+- **Release/v2.6** → `v2.6.3`
+- **Release/v2.5** → `v2.5.5`
+
+> **版本封存**：`Release/vx.y` 為唯讀封存分支，指向各版本線最後一個正式版 tag（按版本號由新到舊排列），不作為 PR 目標。
 
 > **歷史版本封存**: V1 版本程式碼已遷移至獨立倉庫 [ErisPulse/Archive-v1](https://github.com/ErisPulse/Archive-v1)，僅供歷史參考。
 
@@ -614,22 +634,16 @@ uv run basedpyright src/ErisPulse
    - 開發完成後，在 GitHub 上向**官方倉庫的 `Develop/v2` 分支**發起 Pull Request。
    - 請確保 PR 的**目標倉庫**是原始專案庫，**目標分支**為 `Develop/v2`。
    - 在 PR 描述中，請完整填寫提供的 PR 模板，勾選對應選項並新增必要的詳情資訊。
-   - **4.1 提交到其他分支（可選）**
-     - 如果您需要發布測試版本或進行其他特殊操作，也可以向官方倉庫的**其他分支**（如 `Pre-Release/v2`）發起 PR。
-     - 請在 PR 標題和描述中**明確說明**提交至此分支的原因和目的。
 5. **程式碼審查**
    - 維護者將對您的 PR 進行程式碼審查。
    - 審查內容包括但不限於：程式碼邏輯、風格是否符合規範、註解是否完整、特殊標籤使用是否正確等。
 6. **合併與發布**
    - 審查通過後，您的程式碼將被合併到官方的 `Develop/v2` 分支。
-   - 之後的官方發布流程為：
-     - `Develop/v2` → `Pre-Release/v2`（進行整合測試）
-     - 測試通過後，由維護者發布到 `main` 分支。
+   - 之後的官方發布流程為：由維護者發布 `Develop/v2` 到 `main` 並以其打 tag；每個版本序列維護結束後保留一個 `Release/vx.y` 封存分支（指向該序列最後一個正式版）。
 
 ## 注意事項
 
-- **請勿**直接向官方的 `main` 或 `Pre-Release/v2` 分支提交程式碼或 PR，所有功能開發應透過 PR 至 `Develop/v2` 的方式進入程式庫。
-- **例外情況**：如流程第 4.1 條所述，為特定目的（如發布測試版本）向 `Pre-Release/v2` 等分支提交 PR 是允許的，但需在 PR 中充分說明。
+- **請勿**直接向官方的 `main` 或 `Release/vx.y` 封存分支提交程式碼或 PR，所有功能開發應透過 PR 至 `Develop/v2` 的方式進入程式庫。
 - 所有公開 API 方法必須包含完整註解，請參考[文件註解規範](docs/zh-TW/styleguide/docstring.md)。
 - 如有疑問，請聯絡 `erisdev@88.com` 或雲湖群 ID 635409929。
 
@@ -682,9 +696,19 @@ ErisPulse に関心をお寄せいただきありがとうございます！Eris
 ## ブランチ管理
 
 ### ブランチ構成
-- **main**: メインブランチ、安定したリリース可能なコード
-- **Develop/v2**: 開発メインブランチ、すべての機能が最初にマージされる
-- **Pre-Release/v2**: リリース前テスト用のプレリリースブランチ
+- **main**: 安定リリースブランチ、リリース PR はここにマージされ正式版のタグが打たれる
+- **docs-generated**: ドキュメントビルド成果物ブランチ（CI が自動管理、手動でコミットしない）
+- **Develop/v2**: デフォルトの開発ブランチ、すべての機能と修正の PR はまずここにマージされる
+- **Release/v2.12** → `v2.12.5`
+- **Release/v2.11** → `v2.11.2`
+- **Release/v2.10** → `v2.10.3`
+- **Release/v2.9** → `v2.9.0`
+- **Release/v2.8** → `v2.8.6`
+- **Release/v2.7** → `v2.7.1`
+- **Release/v2.6** → `v2.6.3`
+- **Release/v2.5** → `v2.5.5`
+
+> **バージョンアーカイブ**：`Release/vx.y` は各バージョン系列の最終正式版タグを指す読み取り専用アーカイブブランチ（新しい順）；PR のターゲットにはしない。
 
 > **過去のアーカイブ**: V1 コードは [ErisPulse/Archive-v1](https://github.com/ErisPulse/Archive-v1) に移行済み、参照用のみ。
 
@@ -816,16 +840,12 @@ uv run basedpyright src/ErisPulse
 4. **Pull Request を提出** — 公式リポジトリの `Develop/v2` ブランチへ。
    - ターゲットリポジトリが原本プロジェクト、ターゲットブランチが `Develop/v2` であることを確認。
    - PR テンプレートに完全に記入。
-   - **4.1 他ブランチへ（任意）**: テストリリースなどの場合、他ブランチ（例：`Pre-Release/v2`）に PR 可能。PR のタイトルと説明で理由を明記。
 5. **コードレビュー**: メンテナーが PR をレビュー — ロジック、スタイル、コメント、ラベルなど。
-6. **マージとリリース**: 承認後、コードは `Develop/v2` にマージ。リリースフロー：
-   - `Develop/v2` → `Pre-Release/v2`（統合テスト）
-   - テスト通過後、メンテナーが `main` にリリース。
+6. **マージとリリース**: 承認後、コードは `Develop/v2` にマージ。メンテナーが `Develop/v2` を `main` にマージしてリリースのタグを打ちます。各バージョン系列の保守終了時には、その系列の最終正式版を指す `Release/vx.y` アーカイブブランチが保持されます。
 
 ## 注意事項
 
-- `main` や `Pre-Release/v2` に直接コミットや PR は**しないでください**。すべての機能開発は `Develop/v2` への PR 経由で行います。
-- **例外**: 手順 4.1 の通り、特定目的での `Pre-Release/v2` 等への PR は明確な理由があれば可能。
+- `main` や `Release/vx.y` アーカイブブランチに直接コミットや PR は**しないでください**。すべての機能開発は `Develop/v2` への PR 経由で行います。
 - すべての公開 API メソッドには完全なドキュメント文字列が必要 — [ドキュメント文字列規範](docs/ja/styleguide/docstring.md)を参照。
 - 質問は `erisdev@88.com` または雲湖グループ ID 635409929 まで。
 
@@ -878,9 +898,19 @@ uv run basedpyright src/ErisPulse
 ## Управление ветками
 
 ### Структура веток
-- **main**: Основная ветка, стабильный готовый к релизу код
-- **Develop/v2**: Ветка разработки, сюда сливаются все функции
-- **Pre-Release/v2**: Предрелизная ветка для тестирования перед релизом
+- **main**: Стабильная релизная ветка; релизные PR сливаются сюда, и отсюда ставятся теги релизов
+- **docs-generated**: Ветка артефактов сборки документации (поддерживается CI, не коммитить вручную)
+- **Develop/v2**: Основная ветка разработки по умолчанию; все функции и исправления сначала сливаются сюда
+- **Release/v2.12** → `v2.12.5`
+- **Release/v2.11** → `v2.11.2`
+- **Release/v2.10** → `v2.10.3`
+- **Release/v2.9** → `v2.9.0`
+- **Release/v2.8** → `v2.8.6`
+- **Release/v2.7** → `v2.7.1`
+- **Release/v2.6** → `v2.6.3`
+- **Release/v2.5** → `v2.5.5`
+
+> **Архивы версий**: ветки `Release/vx.y` — архивы только для чтения, указывающие на финальный релизный тег соответствующей линии версий (от новых к старым); не цель для PR.
 
 > **Исторический архив**: Код V1 перенесён в [ErisPulse/Archive-v1](https://github.com/ErisPulse/Archive-v1), только для справки.
 
@@ -1012,16 +1042,12 @@ uv run basedpyright src/ErisPulse
 4. **Отправьте Pull Request** в официальную ветку `Develop/v2`.
    - Убедитесь, что целевой репозиторий — исходный проект, целевая ветка — `Develop/v2`.
    - Полностью заполните шаблон PR.
-   - **4.1 Другие ветки (опционально)**: Для тестовых релизов или специальных операций можно PR в другие ветки (например, `Pre-Release/v2`). Чётко укажите причину в заголовке и описании PR.
 5. **Ревью кода**: Мейнтейнеры проверят ваш PR — логика, стиль, комментарии, метки и т.д.
-6. **Слияние и релиз**: После одобрения ваш код вливается в `Develop/v2`. Процесс релиза:
-   - `Develop/v2` → `Pre-Release/v2` (интеграционное тестирование)
-   - После тестов мейнтейнеры релизят в `main`.
+6. **Слияние и релиз**: После одобрения ваш код вливается в `Develop/v2`. Мейнтейнеры выпускают релизы из `Develop/v2` в `main` и ставят тег релиза; после завершения поддержки линии версий её финальный релиз сохраняется как архивная ветка `Release/vx.y`.
 
 ## Примечания
 
-- **Не** коммитьте и не делайте PR напрямую в `main` или `Pre-Release/v2`. Все функции попадают через PR в `Develop/v2`.
-- **Исключение**: Как описано в шаге 4.1, PR в `Pre-Release/v2` для определённых целей разрешены с чётким обоснованием.
+- **Не** коммитьте и не делайте PR напрямую в `main` или архивные ветки `Release/vx.y`. Все функции попадают через PR в `Develop/v2`.
 - Все публичные методы API должны иметь полную документацию — см. [стандарты документирования](docs/ru/styleguide/docstring.md).
 - Вопросы? Свяжитесь: `erisdev@88.com` или ID группы Yunhu 635409929.
 

@@ -30,6 +30,7 @@ from typing import Any
 
 from ..runtime.tasks import await_with_timeout
 from .constants import ENTRY_SCRIPT_OWNER, FRAMEWORK_OWNERS
+from .Event.aggregation import aggregation
 from .i18n import i18n
 from .logger import logger
 
@@ -431,6 +432,10 @@ class OwnershipManager:
             result["waiters_cancelled"] = interaction.cancel_by_owner(owner)
         except Exception as e:
             _log_reclaim_failure("waiters", e)
+        try:
+            result["aggregates_cancelled"] = aggregation.cancel_by_owner(owner)
+        except Exception as e:
+            _log_reclaim_failure("aggregates", e)
 
         try:
             from .master import master as master_service

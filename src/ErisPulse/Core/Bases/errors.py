@@ -418,6 +418,30 @@ class SessionOccupiedError(InteractionError):
         )
 
 
+class AggregateTimeoutError(InteractionError):
+    """
+    跨事件聚合等待超时
+
+    ``Event.aggregate(..., on_timeout="error")`` 在时限内未收齐全部期望部分时抛出。
+
+    :attribute correlation_id: 聚合关联 ID
+    :attribute missing: 尚未到达的部分名元组
+    """
+
+    def __init__(
+        self,
+        correlation_id: str = "",
+        missing: tuple[str, ...] | list[str] = (),
+        message: str = "",
+    ):
+        self.correlation_id = correlation_id
+        self.missing: tuple[str, ...] = tuple(missing)
+        super().__init__(
+            message
+            or f"aggregate timeout: {correlation_id} missing={list(self.missing)}"
+        )
+
+
 class StrictModeError(ErisPulseError):
     """
     严格模式致命错误
@@ -472,6 +496,7 @@ class ShadowPromoteError(ShadowError):
 
 
 __all__ = [
+    "AggregateTimeoutError",
     "ClientConnectionError",
     "ClientError",
     "ClientTimeoutError",

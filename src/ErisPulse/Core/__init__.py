@@ -40,6 +40,7 @@ from .Bases.sql_base import AlterTableBuilder, SQLDialect, SQLQueryBuilder, SQLS
 from .Bases import HttpRequest, WebSocketConnection, WebSocketConnectionBase, WSMessage
 from .Bases import ClientAddress, ConnectionState, WebSocketCloseCode
 from .Bases import (
+    AggregateTimeoutError,
     WebSocketDisconnect,
     ErisPulseError,
     ClientError,
@@ -177,6 +178,7 @@ __all__ = [
     "FileResponse",  # 文件响应语义模型
     "StreamResponse",  # 流式响应语义模型
     "HttpHeaders",  # 只读大小写不敏感头映射
+    "AggregateTimeoutError",  # 跨事件聚合等待超时异常
     "Depends",  # 依赖注入声明标记
     "ErisPulseError",  # ErisPulse 错误基类
     "Event",  # 事件模块包

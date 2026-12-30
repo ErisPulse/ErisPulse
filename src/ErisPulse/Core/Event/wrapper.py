@@ -15,18 +15,21 @@ ErisPulse 事件包装类
 import asyncio
 import hashlib
 import inspect
+import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional, TypedDict
+from typing import TYPE_CHECKING, Any, Optional, TypedDict
 
-from ...runtime.context import current_owner
+from ...runtime.context import current_correlation_id, current_owner, handler_waits
 from ...runtime.frame_config import get_file_value
 from ...runtime.tasks import await_with_timeout
 from ..adapter import adapter
+from ..Bases.errors import AggregateTimeoutError
 from ..constants import (
     CONFIRM_NO_WORDS,
     CONFIRM_YES_WORDS,
+    DEFAULT_AGGREGATE_TIMEOUT_SECS,
     DEFAULT_FILE_INBOUND_PIN,
     DEFAULT_MAX_RETRIES,
     DEFAULT_SEND_METHOD,
@@ -48,6 +51,7 @@ from ..constants import (
 from ..file import file as file_manager
 from ..i18n import i18n
 from ..logger import logger
+from .aggregation import aggregation
 
 # Conversation 对话原语 / 消息事务 / 检查点 GC 已拆分至独立模块，
 # 此处 re-export 保持既有导入路径不变
@@ -57,6 +61,7 @@ from .conversation import (  # re-export：拆分自本模块，保持既有导�
     _MessageTx,
     _rollback_receipts,  # noqa: F401 （tests 直接从 wrapper 引用）
 )
+from .serial import parked_wait
 from .session_type import (
     get_send_type_and_target_id,
 )
@@ -672,6 +677,10 @@ def _normalize_modifier(mod) -> tuple[str, tuple, dict]:
         args = mod[1] if isinstance(mod[1], (list, tuple)) else (mod[1],)
         return name, tuple(args), mod[2]
     return name, tuple(mod[1:]), {}
+
+
+if TYPE_CHECKING:
+    from .aggregation import AggregateResult
 
 
 @dataclass
@@ -2173,7 +2182,7 @@ class Event(dict):
         adapter._onebot_handlers[event_type].append(handler_wrapper)
 
         try:
-            raw_result = await await_with_timeout(future, timeout=timeout)
+            raw_result = await parked_wait(await_with_timeout(future, timeout=timeout))
             return Event(raw_result) if raw_result is not None else None
         except TimeoutError:
             return None
@@ -2490,7 +2499,7 @@ class Event(dict):
                 _register_variant(variant, False)
 
         try:
-            done, _pending = await asyncio.wait([future], timeout=timeout)
+            done, _pending = await parked_wait(asyncio.wait([future], timeout=timeout))
         finally:
             # 无论命中 / 超时 / 被取消，未消费的等待统一清理（已命中的取消为幂等空操作）
             for entry in entries:
@@ -2500,6 +2509,111 @@ class Event(dict):
             return None, None
 
         return matched_index[0], future.result()
+
+    async def aggregate(
+        self,
+        *parts: str,
+        correlation_id: str | None = None,
+        timeout: float | None = DEFAULT_AGGREGATE_TIMEOUT_SECS,
+        on_timeout: str = "partial",
+    ) -> "AggregateResult":
+        """
+        跨事件聚合：挂起等待全部部分到齐，由发起方执行融合（只执行一次）
+
+        按 ``correlation_id`` 关联分散在多个事件 / 异步链路中的结果：其他事件
+        或跨服 RPC 响应方经 :meth:`contribute` 投递各自的部分，本方法等待全部
+        期望部分到齐后返回 :class:`~ErisPulse.Core.Event.aggregation.AggregateResult`。
+        与各部分到达顺序无关——先到的投递在等待方注册前暂存，注册时自动合并。
+
+        等待期间归属模块被卸载 / 适配器关闭 / 同关联 ID 被新等待取代 / 框架
+        清理时，条目被取消并唤醒等待方，返回 ``status="cancelled"`` 的结论。
+
+        :param parts: 期望的部分名（至少一个）
+        :param correlation_id: 聚合关联 ID；None 时取 ``current_correlation_id``
+            上下文，仍为空时取当前事件 ``id``
+        :param timeout: 超时秒数；None 表示不限时
+        :param on_timeout: 超时行为——``"partial"``（默认）返回降级结论
+            （``result.complete`` 为 False，``result.missing`` 列出缺失部分）；
+            ``"error"`` 抛出 :class:`AggregateTimeoutError`
+        :return: 聚合结论（含 ``parts`` / ``missing`` / ``status``）
+        :raises ValueError: 未提供任何部分名 / 缺少关联 ID / ``on_timeout`` 非法时
+        :raises AggregateTimeoutError: ``on_timeout="error"`` 且等待超时时
+
+        :example:
+        >>> # 消息 A（发起方）：等 AI 结果与跨服 RPC 结果到齐后融合
+        >>> cid = f"merge:{event.get('group_id')}:{event.get('message_id')}"
+        >>> result = await event.aggregate("ai", "rpc", correlation_id=cid, timeout=DEFAULT_AGGREGATE_TIMEOUT_SECS)
+        >>> if result.complete:
+        ...     await event.reply(f"{result['ai']} + {result['rpc']}")
+        ... else:
+        ...     await event.reply(f"未到齐（缺少 {','.join(result.missing)}）")
+        """
+        if not parts:
+            raise ValueError(i18n.t("core.aggregation.requires_parts"))
+        if on_timeout not in ("partial", "error"):
+            raise ValueError(
+                i18n.t("core.aggregation.invalid_on_timeout", value=on_timeout)
+            )
+        cid = correlation_id or current_correlation_id.get() or str(self.get("id") or "")
+        if not cid:
+            raise ValueError(i18n.t("core.aggregation.requires_correlation_id"))
+
+        entry = aggregation.open(self, cid, parts)
+        t0 = time.monotonic()
+        token = current_correlation_id.set(cid)
+        try:
+            if entry.settled and entry.result is not None:
+                result = entry.result
+            else:
+                result = await parked_wait(aggregation.wait(entry, timeout))
+        finally:
+            current_correlation_id.reset(token)
+            acc = handler_waits.get()
+            if acc is not None:
+                acc.append(
+                    {
+                        "owner": current_owner.get(),
+                        "duration": time.monotonic() - t0,
+                        "wait_key": f"aggregate:{cid}",
+                    }
+                )
+            aggregation.abandon(entry)
+        if on_timeout == "error" and result.timed_out:
+            raise AggregateTimeoutError(correlation_id=cid, missing=result.missing)
+        return result
+
+    def contribute(
+        self,
+        part: str,
+        value: Any = None,
+        *,
+        correlation_id: str | None = None,
+    ) -> bool:
+        """
+        投递跨事件聚合的一部分结果（只投递不等待）
+
+        响应方（另一条消息的处理器 / 跨服 RPC 回调 / 定时任务）用本方法把结果
+        交给发起方的聚合条目。等待方尚未注册时暂存，注册时自动合并；条目已结算
+        或同一部分重复投递时返回 False。
+
+        :param part: 部分名（与发起方 ``aggregate()`` 的期望部分名一致）
+        :param value: 部分结果值
+        :param correlation_id: 聚合关联 ID；None 时取 ``current_correlation_id``
+            上下文（可经 ``restore_context(bundle)`` 恢复），仍为空时取当前事件 ``id``
+        :return: 是否被接受
+        :raises ValueError: 部分名为空 / 缺少关联 ID 时
+
+        :example:
+        >>> # 消息 B（响应方）：投递 RPC 结果，不等待
+        >>> event.contribute("rpc", rpc_result, correlation_id=cid)
+        """
+        if not part:
+            raise ValueError(i18n.t("core.aggregation.requires_parts"))
+        cid = correlation_id or current_correlation_id.get() or str(self.get("id") or "")
+        if not cid:
+            raise ValueError(i18n.t("core.aggregation.requires_correlation_id"))
+
+        return aggregation.contribute(cid, part, value)
 
     def message_tx(self) -> "_MessageTx":
         """

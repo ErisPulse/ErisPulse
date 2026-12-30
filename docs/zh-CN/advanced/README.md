@@ -41,8 +41,9 @@
 - [网络客户端](client.md) - 统一 HTTP 请求客户端
 - 写自己的存储后端 → [存储驱动开发入门](../developer-guide/drivers/getting-started.md)
 
-**消息对话** —— 不懂会话互斥租约，两个模块同时等同一用户的回复会互相踢掉
+**消息对话** —— 不懂会话互斥租约，两个模块同时等同一用户的回复会互相踢掉；多消息结果不等齐就融合会丢数据
 
+- [跨事件聚合与会话串行](aggregation.md) - correlation_id 跨事件聚合（aggregate / contribute）、跨服上下文透传、会话级串行队列与聚合可观测性
 - [Conversation 多轮对话](conversation.md) - 多轮对话上下文的交互方法
 - [会话收件箱](transcript.md) - 消息自动记录：保留策略旋钮、运行时覆盖 API 与风险/审计
 - [MessageBuilder 详解](message-builder.md) - OneBot12 消息段构建器的双模式用法

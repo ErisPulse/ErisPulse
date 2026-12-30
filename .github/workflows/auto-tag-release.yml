@@ -11,7 +11,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main, Pre-Release/v2]
+    branches: [main]
 
 jobs:
   update-latest-release:

@@ -34,6 +34,7 @@ ErisPulseError                      # 所有框架异常的基类
 │   └── FileNotFoundError           # 文件不存在（file_id 未登记/已清理，或上传源路径不存在）
 ├── InteractionError                # 交互会话异常基类（Core/Event/interaction）
 │   ├── InteractionCancelled        # 挂起的等待/租约被取消（wait_reply 上层转为返回 None）
+│   ├── AggregateTimeoutError       # 跨事件聚合等待超时（aggregate(on_timeout="error") 抛出）
 │   └── SessionOccupiedError        # 会话互斥租约被占用（hold() 获取失败）
 ├── ModuleError                     # 模块系统异常基类（Core/module）
 │   └── ModuleCallError             # 模块间调用异常基类
@@ -65,6 +66,7 @@ ErisPulseError                      # 所有框架异常的基类
 | `ModuleCallError`（含子类） | `.module` 目标模块名、`.method` 目标方法名 |
 | `ModuleCallTimeoutError` | 继承 `.module/.method`，另有 `.timeout` 超时时限（秒） |
 | `InteractionCancelled` | `.reason` 取消原因、`.wait_key` 会话键 |
+| `AggregateTimeoutError` | `.correlation_id` 聚合关联 ID、`.missing` 缺失部分名元组 |
 | `SessionOccupiedError` | `.wait_key` 会话键、`.owner` 占用者 |
 | `StrictModeError` | `.violations` 违规记录列表 |
 
@@ -166,10 +168,13 @@ except FileError as e:
 |------|----------|----------|
 | `InteractionError` | 交互会话层 | 交互会话异常基类 |
 | `InteractionCancelled` | 挂起等待被取消时 | 设置到等待 future 上（等待方可捕获获取 `.reason`） |
+| `AggregateTimeoutError` | `Event.aggregate(..., on_timeout="error")` 超时 | 时限内未收齐全部期望部分（`.correlation_id` / `.missing` 可查） |
 | `SessionOccupiedError` | `hold()` 租约获取失败 | 会话已被其他 owner 占用（`.owner` 可查占用者） |
 
 等待被取消（模块卸载 / 平台关闭 / 同会话新等待取代）时，`wait_reply` **返回 `None`**
 而不抛出异常（`InteractionCancelled` 在内部被转换）；需要区分取消原因时才直接捕获它。
+跨事件聚合 `event.aggregate()` 默认超时返回降级结论（`status="timeout"`），
+仅 `on_timeout="error"` 时抛出 `AggregateTimeoutError`。
 
 ### Module 系列 — `Core/module.py`（`sdk.module.call`）
 

@@ -31,6 +31,7 @@ from ..di import extract_depends, resolve_depends
 from ..i18n import i18n
 from ..lifecycle import lifecycle
 from ..logger import TRACE, logger
+from .serial import gather_serial
 from .wrapper import Event
 
 
@@ -584,7 +585,9 @@ class BaseEventHandler:
                 # 合并基线：组执行前原事件的顶层条目；仅副本相对基线的变化合并回原事件
                 _merge_baseline: dict[str, Any] = dict(event)
                 _multi_t = _time.monotonic()
-                await asyncio.gather(*(_invoke_handler(h, c) for h, c in zip(active, copies, strict=False)))
+                await gather_serial(
+                    _invoke_handler(h, c) for h, c in zip(active, copies, strict=False)
+                )
                 _multi_elapsed = _time.monotonic() - _multi_t
 
                 # 记录多处理器链路（并行执行，统一计时）

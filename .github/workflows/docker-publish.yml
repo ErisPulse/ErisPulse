@@ -10,7 +10,6 @@ on:
   push:
     branches:
       - main
-      - Pre-Release/*
   workflow_run:
     # PyPI Publish 成功结束后才构建镜像：旧模式 tag 与 PyPI 上传并发，build-arg
     # pin 的版本尚未收录，pip 解析直接失败。workflow_run 事件运行在默认分支
@@ -73,7 +72,7 @@ jobs:
           #    该版本（正式 → latest + x.y.z + x.y；预发布 → dev）
           # ② workflow_dispatch 带 version 输入 → pin 手动指定版本（正式发布
           #    补发 / 重发入口）
-          # ③ push main / Pre-Release → dev 镜像，装 PyPI 最新版
+          # ③ push main → dev 镜像，装 PyPI 最新版
           version=""
           if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
             head="${{ github.event.workflow_run.head_branch }}"

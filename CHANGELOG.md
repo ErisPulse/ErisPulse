@@ -74,6 +74,32 @@
 
 ---
 
+## [2.13.0.dev4] - 2026/12/30
+> 开发版
+
+**版本摘要**
+新增跨事件聚合原语（`event.aggregate` / `event.contribute`，按 `correlation_id` 等全部部分到齐后由发起方融合）、跨服上下文透传辅助与会话级串行队列（同会话消息按到达顺序执行，交互等待自动让出执行权）；指标、`/health`、内存快照与 `explain_trace` 补齐聚合状态可观测性。文档补充事件总线时序边界说明与基准口径分层。
+
+**升级建议**
+- dev 版，建议开发环境先行验证
+- 需要跨事件融合或同会话保序的场景可使用新原语；`framework.serial_sessions` 默认关闭，不改变既有并发行为
+
+**注意事项**
+- 事件总线只保证投递与单事件调度，不保证跨事件业务时序；融合 / 保序请显式使用 `aggregate` 或开启 `serial_sessions`
+- 串行回合默认占用上限 300 秒（`framework.serial_max_hold`），超时强制放行同会话后续事件并告警
+- `getConfig` 热读等单项操作数字与事件调度吞吐不在同一层面，不可混用为端到端性能
+
+### 新增
+
+- @wsu2059q
+  - `事件` 新增跨事件聚合原语 `event.aggregate` / `event.contribute` 与 `sdk.aggregation` 管理器：先到部分暂存、重复忽略、超时返回降级结论或 `AggregateTimeoutError`、按归属 / 平台 / 全量清理自动取消
+  - `运行时` 新增 `capture_context` / `restore_context` 上下文透传辅助与 `current_correlation_id`：跨服 RPC 响应方恢复后自动关联回原聚合条目，不覆盖归属与触发账户
+  - `配置` 新增 `framework.serial_sessions` / `serial_scope` / `serial_max_hold` 会话级串行队列：同会话消息事件按到达顺序执行，`wait_reply` / `select` / `aggregate` 等待期间自动让出会话执行权
+  - `可观测性` 聚合创建 / 完成 / 超时 / 取消计数、`events.serial.hold_timeouts`、`/health` 的 `aggregates_inflight`、`sdk.aggregation.counts()`、内存快照容器计数与 `explain_trace` 聚合等待展示
+  - `文档` 新增《跨事件聚合与会话串行》专题，补充事件总线时序边界声明与基准口径分层说明（配置热读与调度吞吐分开表述）
+
+---
+
 ## [2.13.0.dev3] - 2026/12/23
 > 开发版
 

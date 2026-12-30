@@ -1626,6 +1626,40 @@ HANDLER_QUEUE_MAX_PENDING: Final[int] = 4096
 # 修改影响: 设小→洪峰期告警更密集；设大→告警更稀疏（可能掩盖持续过载）。
 HANDLER_QUEUE_OVERFLOW_WARN_INTERVAL_SECS: Final[float] = 5.0
 
+# 会话级串行执行的默认开关（ErisPulse.framework.serial_sessions）。
+# 运行时行为。开启后同一会话键的消息事件按到达顺序执行：下一个事件的处理器在
+# 前一个事件的处理器全部结束、或全部停在交互等待上之后才开始。
+# 使用位置: Core/adapter.py -> AdapterManager._emit_dispatch()（每次派发读取）。
+# 修改影响: 关闭→同会话事件并发处理；开启→同会话消息保序，会话内不再并发，
+#           慢处理器会推迟同会话的后续消息。
+DEFAULT_SERIAL_SESSIONS: Final[bool] = False
+
+# 会话串行的会话键口径（ErisPulse.framework.serial_scope）。
+# 使用位置: Core/Event/serial.py -> session_key_for()。
+# 修改影响: user = 平台:Bot:用户:目标，同一用户在同一会话内保序；session =
+#           平台:Bot:会话类型:目标，同群 / 同频道内全部用户共用一个队列；非法值按 user 处理。
+DEFAULT_SERIAL_SCOPE: Final[str] = "user"
+SERIAL_SCOPE_USER: Final[str] = "user"
+SERIAL_SCOPE_SESSION: Final[str] = "session"
+
+# 会话串行时一个回合连续占用会话执行权的最长时间（秒）。
+# 使用位置: Core/Event/serial.py -> _SerialTurn._arm_hold_timer()、_on_hold_timeout()。
+# 修改影响: 处理器既未结束也未停在交互等待上时，超过该时长强制放行同会话的后续
+#           事件并告警（此后该事件不再保序）；0 = 不设上限，卡死的处理器会永久
+#           阻塞该会话。
+DEFAULT_SERIAL_MAX_HOLD_SECS: Final[float] = 300.0
+
+# 跨事件聚合等待全部部分到齐的默认时限（秒）。
+# 使用位置: Core/Event/wrapper.py -> Event.aggregate() 的 timeout 默认值。
+# 修改影响: 设大→慢伙伴有更充裕的到达时间；设小→更快降级，但慢响应会被判为未到齐。
+DEFAULT_AGGREGATE_TIMEOUT_SECS: Final[float] = 60.0
+
+# 聚合条目结束（到齐 / 超时 / 取消）后保留结论的时长（秒）：迟到的参与者在此期间
+# 仍能读到结果，逾期清理。
+# 使用位置: Core/Event/aggregation.py -> AggregationManager.sweep_expired()。
+# 修改影响: 设大→迟到参与者更可能读到结论，条目驻留更久；设小→更早回收。
+AGGREGATE_RESULT_RETENTION_SECS: Final[float] = 60.0
+
 # 路由限流存储的自动清理间隔（秒）。
 # 运行时行为。后台定期扫描 _rate_limit_store，清除过期的 IP 记录。
 # 修改影响: 设大减少 CPU 开销但内存占用更久，设小更积极回收内存。
@@ -1903,10 +1937,17 @@ __all__ = [
     "ADAPTER_STATUS_STOPPED",
     "ADAPTER_STATUS_STOPPING",
     "ADAPTER_STATUS_STOP_FAILED",
+    "AGGREGATE_RESULT_RETENTION_SECS",
     "BOT_STATUS_OFFLINE",
     "BOT_STATUS_ONLINE",
     "CLEANUP_CALLBACK_TIMEOUT_SECS",
+    "DEFAULT_AGGREGATE_TIMEOUT_SECS",
+    "DEFAULT_SERIAL_MAX_HOLD_SECS",
+    "DEFAULT_SERIAL_SCOPE",
+    "DEFAULT_SERIAL_SESSIONS",
     "ENTRY_SCRIPT_OWNER",
+    "SERIAL_SCOPE_SESSION",
+    "SERIAL_SCOPE_USER",
     "TRACKED_RELEASE_TIMEOUT_SECS",
     "COMMAND_ARG_DURATION_UNITS",
     "GOVERNANCE_KEY_KINDS",

@@ -24,6 +24,7 @@ from .storage import AsyncBridge, BaseStorage, BaseQueryBuilder
 from .sql_base import AlterTableBuilder, SQLDialect, SQLQueryBuilder, SQLStorageBase
 from .kv_builder import KVQueryBuilder
 from .errors import (
+    AggregateTimeoutError,
     ErisPulseError,
     ClientError,
     ClientConnectionError,
@@ -136,6 +137,7 @@ __all__ = [
     # i18n 单键声明
     "I18nKey",
     "AsyncBridge",
+    "AggregateTimeoutError",
     "InteractionCancelled",
     "InteractionError",
     "KVQueryBuilder",

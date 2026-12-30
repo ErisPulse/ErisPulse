@@ -182,6 +182,16 @@ def _isolated_framework_singletons():
     except Exception:
         pass
 
+    # 跨事件聚合状态 / 会话串行队列同样含运行期锁与 future，直接清理
+    try:
+        from ErisPulse.Core.Event import aggregation
+        from ErisPulse.Core.Event.serial import serial_queue
+
+        aggregation.clear()
+        serial_queue.reset()
+    except Exception:
+        pass
+
 
 @pytest.fixture(autouse=True)
 def _reset_reload_ops_lock():

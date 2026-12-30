@@ -82,7 +82,7 @@ ErisPulse 是事件驱动的模块化异步机器人框架——业务代码只�
 | 运行启动 | [启动流程与手动控制](advanced/startup.md) · [懒加载](advanced/lazy-loading.md) | 不懂启动链路（Finder / Loader / Manager / Router），模块加载失败时只能对着日志干瞪眼 |
 | 通信连接 | [模块间通信](advanced/module-communication.md) · [连接池与广播](advanced/connections.md) · [路由系统](advanced/router.md) | 不懂服务契约（`meta.services`）白名单，跨模块 `module.call` 会被 `ServiceNotProvidedError` 拒绝且不知原因 |
 | 数据存储 | [存储后端](advanced/storage-backends.md) · [SQL 构建](advanced/sql-builder.md) · [网络客户端](advanced/client.md) | 不懂连接失败冷却期语义，数据库抖动时会误判"框架挂了"（实际是存储操作快速失败、冷却后自动重连） |
-| 消息对话 | [Conversation 多轮对话](advanced/conversation.md) · [会话收件箱](advanced/transcript.md) · [事件台账](advanced/records.md) · [MessageBuilder](advanced/message-builder.md) · [国际化](advanced/i18n.md) | 不懂会话互斥租约，两个模块同时等同一用户的回复会互相踢掉 |
+| 消息对话 | [跨事件聚合与会话串行](advanced/aggregation.md) · [Conversation 多轮对话](advanced/conversation.md) · [会话收件箱](advanced/transcript.md) · [事件台账](advanced/records.md) · [MessageBuilder](advanced/message-builder.md) · [国际化](advanced/i18n.md) | 不懂会话互斥租约，两个模块同时等同一用户的回复会互相踢掉；多消息结果不等齐就融合会丢数据 |
 | 性能观测 | [性能基准与调优](advanced/performance.md) | 部署前不看基准数字，容量规划全靠猜；升级后不做回归对比，性能退化发现不了 |
 | 灰度影子 | [影子模块与灰度转正](advanced/shadow.md) | 不懂五道隔离闸就提前转正，影子的出站消息会外溢到真实用户 |
 
@@ -97,6 +97,7 @@ ErisPulse 是事件驱动的模块化异步机器人框架——业务代码只�
 | [归属](advanced/ownership.md)（ownership） | 模块卸载后，它开的连接、定时器、订阅去哪了？ | 谁注册谁归属，卸载即回收，不留悬挂资源 |
 | [懒加载与休眠](advanced/lazy-loading.md)（lazy-loading） | 模块什么时候才真正加载、闲置后去哪？ | `activate_on` 用到才醒，`dormant_after` 闲置归眠 |
 | [交互](advanced/interaction.md)（interaction） | 怎么等用户下一条回复、多轮收集怎么写？ | `wait_reply` 等一条、`.got()` 链收多轮，租约保证不打架 |
+| [聚合与串行](advanced/aggregation.md)（aggregation） | 多条消息 / 跨服结果怎么等齐再融合、同会话怎么保序？ | `aggregate` 等全部到齐，`serial_sessions` 同会话排队 |
 | [影子灰度](advanced/shadow.md)（shadow） | 新版模块怎么在不影响线上的情况下试运行？ | 影子收副本、出站只记账，`promote` 由人确认才转正 |
 | [存储](advanced/storage-backends.md)（storage-backends） | 数据存哪、后端怎么换？ | 同一套存储 API，sqlite / mysql / postgres 配置切换 |
 
@@ -138,6 +139,7 @@ ErisPulse 是事件驱动的模块化异步机器人框架——业务代码只�
 | **2.10** | 连接一等资源（`connections` 注册表：广播 / 业务分组 / 跨模块传递复用 / 卸载自动回收）、根导入契约（常用 API 全部可 `from ErisPulse import`）、归属权体系补全、收件箱保留策略运行时覆盖；2.10.2 适配器本地插件目录（`plugins/`）+ `epsdk create pack` + tomlclass 无损配置写入 |
 | **2.11**（dev） | 「改代码 → 看效果」开发闭环：热重载默认全量语义（语法预检 + 代码身份核对 + 依赖者级联重导）、懒加载休眠（`dormant_after`）、适配器代码级热重载（`sdk.adapter.reload`）、`.got()` 命令流语法糖、`epsdk stop` / `restart` 运行时控制 |
 | **2.12**（dev） | 生命周期治理与可运维性：嵌套生命周期（`ownership.nest()`）、细粒度热重载（单模块/单适配器判定，框架源码变更走进程重启）、后台任务待发队列、事件分发链账户自动绑定（`send_context` / `api_context` / `request_context` 同口径，多账户模块零改动）、跨账户重复受理关联（`framework.cross_account_policy`）、影子模块 whl 摄取与持久化转正闭环、容器内 `epsdk restart` 进程内软重启、`SendDSL.Location()` |
+| **2.13**（dev） | 事件时序原语：跨事件聚合（`event.aggregate` / `event.contribute`，按 `correlation_id` 等全部部分到齐）与会话级串行队列（`framework.serial_sessions`，交互等待自动让出）、跨服上下文透传（`capture_context` / `restore_context`）；升级即生效的组件自动热重载（`framework.auto_reload`）、OneBot12 文件模型默认可用、事件台账 `sdk.records`、`AccountAdapter` 账户型适配器基类、组件版本闸门（驱动 / CLI 扩展 `min_sdk_version`）；Python 最低版本提升至 3.11，HTTP / WebSocket / SSE 接入 ErisPulse 自有抽象层 |
 
 ## 开发方式
 
