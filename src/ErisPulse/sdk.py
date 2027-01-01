@@ -887,6 +887,16 @@ class SDK:
             self._dev_watcher = watcher
             process_state.mark_component_reload(os.getpid())
             self.logger.info(i18n.t("core.sdk.dev_reload.started"))
+            # 插件目录已从 DevWatcher 的忽略清单排除（默认移交专用插件
+            # watcher）；脚本模式不经 run_reload_worker 引导，在此挂载。
+            # 已由用户显式启用（enable_hot_reload / enable_plugin_hot_reload）
+            # 时内部幂等返回 False
+            try:
+                self.enable_plugin_hot_reload()
+            except Exception as e:
+                self.logger.warning(
+                    i18n.t("core.sdk.dev_reload.failed", error=e)
+                )
         except Exception as e:
             self.logger.warning(
                 i18n.t("core.sdk.dev_reload.failed", error=e)
@@ -1402,8 +1412,8 @@ class SDK:
         （事件处理器内调用不会中断当前事件链路）；立即返回 ``True`` 表示
         "重启任务已成功调度"而非"重启已完成"。
 
-        重启请求自动合并：已有 restart 进行中时，本次调用只置合并标记
-        （进行中的一轮完成后补跑至多一轮），绝不并发交叉。
+        重启请求自动合并：已有 restart 任务（进行中或已调度未获锁）时，
+        本次调用并入既有请求，绝不并发交叉。
 
         **语义分界**（2.11 起）：
 

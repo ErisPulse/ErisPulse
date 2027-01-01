@@ -6,7 +6,9 @@
 - 按 :func:`runtime.reload_target.classify_reload_path` 判定变更文件的最小
   重载单元（单模块 / 单适配器 / 插件 / 进程重启）
 - 合并去抖：首个事件立即触发，窗口内后续变更在窗口静默后统一补发
-- 插件目录默认移交 ``PluginReloadWatcher``，本监控排除以免双重触发
+- 插件目录默认（``watch_include_plugin_dirs=True``）移交
+  ``PluginReloadWatcher``，本监控经忽略清单排除；未被移交时插件变更按
+  插件名路由热重载
 """
 
 import asyncio
@@ -87,6 +89,18 @@ class DevReloadHandler(FileSystemEventHandler):
         """
         self._on_event(event.src_path)
 
+    def on_deleted(self, event: FileChangeEvent) -> None:
+        """
+        文件删除事件回调
+
+        删除路径同样经 :func:`classify_reload_path` 归属：已加载模块 /
+        适配器的源文件删除走重载管线（重发现缺失即确认移除），入口 /
+        框架 / 无法归属的删除触发进程级重启。
+
+        :param event: 文件系统事件
+        """
+        self._on_event(event.src_path)
+
     def _on_event(self, src_path: str) -> None:
         """{!--< internal-use >!--} 合并去抖入口"""
         if not src_path.endswith(".py"):
@@ -129,11 +143,13 @@ class DevReloadHandler(FileSystemEventHandler):
                 logger.debug(f"dev watcher notify callback failed: {e!r}")
 
         targets: dict[tuple[str, str | None, str | None], ReloadTarget] = {}
+        plugin_watcher_running = self._plugin_watcher_running()
         for path in sorted(paths):
             target = classify_reload_path(
                 path, self._sdk, self._entry_paths
             )
-            if target.kind == "plugin":
+            # 专用插件 watcher 运行中：插件目标让位，避免双重触发
+            if target.kind == "plugin" and plugin_watcher_running:
                 continue
             targets[(target.kind, target.name, target.reason)] = target
         if not targets:
@@ -148,9 +164,19 @@ class DevReloadHandler(FileSystemEventHandler):
         except RuntimeError as e:
             logger.debug(f"dev watcher dispatch dropped: event loop closed ({e!r})")
 
+    def _plugin_watcher_running(self) -> bool:
+        """{!--< internal-use >!--} 专用插件 watcher 是否运行中（运行中时插件目标让位）"""
+        watcher = getattr(self._sdk, "_plugin_watcher", None)
+        return watcher is not None and bool(getattr(watcher, "is_running", False))
+
     async def _apply(self, target: ReloadTarget) -> None:
         """{!--< internal-use >!--} 执行单个重载目标"""
         try:
+            if target.kind == "plugin" and target.name:
+                # 插件目录未被忽略清单排除（watch_include_plugin_dirs=False）
+                # 时由本监控接管，与专用插件 watcher 同名同路由
+                await self._sdk._reload_module(target.name)
+                return
             if target.kind == "module" and target.name:
                 logger.info(
                     i18n.t("runtime.dev_reload.reload_module", name=target.name)
@@ -188,9 +214,10 @@ class DevWatcher:
     单适配器重载或进程级重启。
 
     {!--< tips >!--}
-    1. 忽略目录取自 ``ErisPulse.framework.watch_ignore_dirs``；插件目录
-       默认追加到忽略清单，由其专用 watcher 处理
-    2. 与 ``PluginReloadWatcher`` 可同时运行，二者监控范围互补
+    1. 忽略目录取自 ``ErisPulse.framework.watch_ignore_dirs``；插件目录默认
+       追加到忽略清单，由其专用 watcher 处理
+    2. 与 ``PluginReloadWatcher`` 可同时运行：插件目录在忽略清单时二者监控
+       范围互补；插件目录未被忽略时按专用 watcher 运行态让位，不双重触发
     {!--< /tips >!--}
     """
 

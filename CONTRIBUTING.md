@@ -215,7 +215,7 @@ uv run basedpyright src/ErisPulse
 
 - **Do not** commit or PR directly to `main` or `Release/vx.y` archive branches. All features go through PRs to `Develop/v2`.
 - All public API methods must have complete docstrings — see [docstring standards](docs/en/styleguide/docstring.md).
-- Questions? Contact `erisdev@88.com` or Yunhu group ID 635409929.
+- Questions? Contact `support@erisdev.com` or Yunhu group ID 635409929.
 
 Thank you for contributing!
 
@@ -435,7 +435,7 @@ uv run basedpyright src/ErisPulse
 
 - **请勿**直接向官方的 `main` 或 `Release/vx.y` 归档分支提交代码或 PR，所有功能开发应通过 PR 至 `Develop/v2` 的方式进入代码库。
 - 所有公开 API 方法必须包含完整注释，请参考[文档注释规范](docs/zh-CN/styleguide/docstring.md)。
-- 如有疑问，请联系 `erisdev@88.com` 或云湖群 ID 635409929。
+- 如有疑问，请联系 `support@erisdev.com` 或云湖群 ID 635409929。
 
 感谢您的贡献！
 
@@ -645,7 +645,7 @@ uv run basedpyright src/ErisPulse
 
 - **請勿**直接向官方的 `main` 或 `Release/vx.y` 封存分支提交程式碼或 PR，所有功能開發應透過 PR 至 `Develop/v2` 的方式進入程式庫。
 - 所有公開 API 方法必須包含完整註解，請參考[文件註解規範](docs/zh-TW/styleguide/docstring.md)。
-- 如有疑問，請聯絡 `erisdev@88.com` 或雲湖群 ID 635409929。
+- 如有疑問，請聯絡 `support@erisdev.com` 或雲湖群 ID 635409929。
 
 感謝您的貢獻！
 
@@ -847,7 +847,7 @@ uv run basedpyright src/ErisPulse
 
 - `main` や `Release/vx.y` アーカイブブランチに直接コミットや PR は**しないでください**。すべての機能開発は `Develop/v2` への PR 経由で行います。
 - すべての公開 API メソッドには完全なドキュメント文字列が必要 — [ドキュメント文字列規範](docs/ja/styleguide/docstring.md)を参照。
-- 質問は `erisdev@88.com` または雲湖グループ ID 635409929 まで。
+- 質問は `support@erisdev.com` または雲湖グループ ID 635409929 まで。
 
 貢献ありがとうございます！
 
@@ -1049,6 +1049,6 @@ uv run basedpyright src/ErisPulse
 
 - **Не** коммитьте и не делайте PR напрямую в `main` или архивные ветки `Release/vx.y`. Все функции попадают через PR в `Develop/v2`.
 - Все публичные методы API должны иметь полную документацию — см. [стандарты документирования](docs/ru/styleguide/docstring.md).
-- Вопросы? Свяжитесь: `erisdev@88.com` или ID группы Yunhu 635409929.
+- Вопросы? Свяжитесь: `support@erisdev.com` или ID группы Yunhu 635409929.
 
 Благодарим за ваш вклад!
