@@ -168,7 +168,7 @@ def ai_chat(self, prompt):
 ---
 
 
-### `async _builtin_confirm(event: 'Event', prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, yes_words: set[str] | frozenset[str] | None = None, no_words: set[str] | frozenset[str] | None = None, method: str = DEFAULT_SEND_METHOD, hint: bool = False) -> bool | None`
+### `async _builtin_confirm(event: 'Event', prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, yes_words: set[str] | frozenset[str] | None = None, no_words: set[str] | frozenset[str] | None = None, method: str = DEFAULT_SEND_METHOD, hint: bool = False, *, session: bool = False, cmdpass: bool | None = None) -> bool | None`
 
 内置 confirm 实现
 
@@ -220,7 +220,7 @@ def ai_chat(self, prompt):
 ---
 
 
-### `async _builtin_choose(event: 'Event', prompt: str, options: list[str], timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, method: str = DEFAULT_SEND_METHOD, options_format: str | Callable[[list[str]], str] = 'auto', merge_prompt: bool = False, placeholder: str = '{options}') -> int | None`
+### `async _builtin_choose(event: 'Event', prompt: str, options: list[str], timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, method: str = DEFAULT_SEND_METHOD, options_format: str | Callable[[list[str]], str] = 'auto', merge_prompt: bool = False, placeholder: str = '{options}', *, session: bool = False, cmdpass: bool | None = None) -> int | None`
 
 内置 choose 实现
 
@@ -236,12 +236,12 @@ def ai_chat(self, prompt):
 ---
 
 
-### `async _builtin_collect(event: 'Event', fields: list[dict[str, Any]], timeout_per_field: float = 60.0) -> dict[str, str] | None`
+### `async _builtin_collect(event: 'Event', fields: list[dict[str, Any]], timeout_per_field: float = 60.0, *, session: bool = False, cmdpass: bool | None = None) -> dict[str, str] | None`
 
 内置 collect 实现
 
 供覆写函数调用以复用内置收集逻辑。
-每个 field 支持 `method` 键来指定发送方法。
+每个 field 支持 `method` / `session` / `cmdpass` 键覆盖整体设置。
 
 ---
 
@@ -371,6 +371,21 @@ OneBot12 标准事件数据结构
 获取事件时间戳
 
 **返回值** (`Unix`): 时间戳（秒级）
+
+---
+
+
+##### `get_datetime() -> datetime | None`
+
+事件时间戳转为带时区的 datetime（UTC）
+
+**返回值**: 对应 ``time`` 字段的 UTC datetime；时间戳缺失或非法时为 None
+
+**示例**:
+
+```python
+event.get_datetime().astimezone()  # 转本地时区后展示
+```
 
 ---
 
@@ -828,6 +843,146 @@ session_id = event.get_session_id()
 ---
 
 
+##### `trace_id -> str`（property）
+
+事件链路追踪 ID（trace-id）
+
+分发 / 处理期间为当前链路的 trace-id（与事件 ``id`` 一致，跨服恢复上下文时为
+发起链路的值）；不在链路上下文内时取事件 ``id``，仍为空时返回空字符串。
+
+**示例**:
+
+```python
+logger.info(f"[{event.trace_id}] 处理中")
+```
+
+---
+
+
+##### `correlation_id -> str | None`（property）
+
+当前链路的聚合关联 ID
+
+``aggregate()`` 等待期间与 ``restore_context()`` 恢复的上下文内有值；
+``contribute()`` 未显式传 ``correlation_id`` 时以此兜底。无时为 None。
+
+---
+
+
+##### `session_key -> str`（property）
+
+会话域键（``platform:bot:send_type:target``，不含 user 维度）
+
+与会话级交互等待、``explain_trace`` 展示的聚合条目同一口径；同一会话
+（群 / 频道）内所有事件相同。发送目标类型缺失 ``detail_type`` 时按 ID 字段推断。
+
+---
+
+
+##### `capture_context(correlation_id: str | None = None) -> dict[str, str]`
+
+捕获当前链路上下文，供跨进程 / 跨服务器调用透传
+
+:func:`ErisPulse.runtime.context.capture_context` 的事件侧入口：返回纯字符串
+字典，可序列化进请求体；响应方经 :meth:`restore_context` 恢复后，其日志链路与
+``contribute()`` 自动关联回本链路。
+
+- **correlation_id**: 关联 ID；None 时取当前链路的 ``correlation_id``
+
+**返回值**: ``trace_id`` / ``correlation_id`` / ``event_account`` / ``origin_owner``
+
+**示例**:
+
+```python
+bundle = event.capture_context()
+await rpc_client.send({"payload": data, "context": bundle})
+```
+
+---
+
+
+##### `restore_context(bundle: 'Mapping[str, str] | None')`
+
+在当前任务内恢复链路上下文（:meth:`capture_context` 的逆操作）
+
+只恢复追踪 ID 与聚合关联 ID；归属与触发账户保持调用方自身上下文。``bundle``
+为 None / 空字典时为空操作，其中缺失或为空字符串的键保留调用方当前值。
+
+- **bundle**: :meth:`capture_context` 的返回值
+
+**返回值**: 异步上下文管理器
+
+**示例**:
+
+```python
+with event.restore_context(request["context"]):
+    event.contribute("rpc", result)
+```
+
+---
+
+
+##### `in_serial_turn -> bool`（property）
+
+当前任务是否处于会话级串行回合内（开启 ``framework.serial_sessions`` 时的消息事件处理器为 True）
+
+---
+
+
+##### `serial_depth -> int | None`（property）
+
+当前串行回合所在会话的在途回合数（执行中与排队中）
+
+排队等待会话执行权时大于 1；不在串行回合内时为 None。
+
+---
+
+
+##### `aggregate_result(correlation_id: str | None = None) -> 'AggregateResult | None'`
+
+读取某次聚合最近一次结算的结论（保留期内有效）
+
+- **correlation_id**: 聚合关联 ID；None 时取当前链路的 ``correlation_id``
+
+**返回值**: 聚合结论；不存在、缺少关联 ID 或已过保留期时为 None
+
+**示例**:
+
+```python
+result = event.aggregate_result(cid)
+if result is not None and result.complete:
+    await event.reply(f"已到齐：{dict(result.items())}")
+```
+
+---
+
+
+##### `pending_aggregates() -> list[dict[str, Any]]`
+
+当前事件链路正在等待的聚合条目
+
+**返回值**: 条目摘要列表（correlation_id / missing / received / owner / session_key）
+
+---
+
+
+##### `interaction_owner -> str | None`（property）
+
+当前会话被哪个模块占用（交互等待 / 会话租约的归属模块名）
+
+无模块在该会话上挂起等待或租约时为 None。
+
+**示例**:
+
+```python
+owner = event.interaction_owner
+if owner is not None and owner != "MyModule":
+    await event.reply(f"正在与 {owner} 交互中，请稍候")
+```
+
+---
+
+
 ##### `get_sender() -> dict[str, Any]`
 
 获取发送者信息字典
@@ -842,6 +997,15 @@ session_id = event.get_session_id()
 是否为消息事件
 
 **返回值**: 是否为消息事件
+
+---
+
+
+##### `is_meta() -> bool`
+
+是否为元事件（Bot 上下线、心跳等）
+
+**返回值**: 是否为元事件
 
 ---
 
@@ -1262,7 +1426,7 @@ reply = await event.wait_reply(prompt="请输入金额:", regex=r"\\d+\\s*元")
 ---
 
 
-##### `async confirm(prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, yes_words: set[str] | frozenset[str] | None = None, no_words: set[str] | frozenset[str] | None = None, method: str = DEFAULT_SEND_METHOD, hint: bool = False) -> bool | None`
+##### `async confirm(prompt: str | None = None, timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, yes_words: set[str] | frozenset[str] | None = None, no_words: set[str] | frozenset[str] | None = None, method: str = DEFAULT_SEND_METHOD, hint: bool = False, *, session: bool = False, cmdpass: bool | None = None) -> bool | None`
 
 等待用户确认 (是/否)
 
@@ -1275,6 +1439,8 @@ reply = await event.wait_reply(prompt="请输入金额:", regex=r"\\d+\\s*元")
 - **no_words**: set[str] - 自定义否定词集合（默认: 内置 CONFIRM_NO_WORDS）
 - **method**: str - 发送方法（默认: "Text"，可选: "Image", "Markdown" 等）
 - **hint**: bool - 是否在提示消息末尾自动追加确认词提示，如 "（是/否）"（默认: False）
+- **session**: 会话级等待——同会话任何人可命中（忽略 user 维度）
+- **cmdpass**: 等待期间是否跳过命令匹配的三态（语义同 :meth:`wait_reply`）
 
 **返回值**: bool|None - True=确认, False=否定, None=超时
 
@@ -1291,7 +1457,7 @@ if await event.confirm("https://example.com/image.jpg", method="Image"):
 ---
 
 
-##### `async choose(prompt: str, options: list[str], timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, method: str = DEFAULT_SEND_METHOD, options_format: str | Callable[[list[str]], str] = 'auto', merge_prompt: bool = False, placeholder: str = '{options}') -> int | None`
+##### `async choose(prompt: str, options: list[str], timeout: float = DEFAULT_WAIT_TIMEOUT_SECS, method: str = DEFAULT_SEND_METHOD, options_format: str | Callable[[list[str]], str] = 'auto', merge_prompt: bool = False, placeholder: str = '{options}', *, session: bool = False, cmdpass: bool | None = None) -> int | None`
 
 等待用户从选项中选择
 
@@ -1323,6 +1489,9 @@ if await event.confirm("https://example.com/image.jpg", method="Image"):
 - **placeholder**: str - 选项插入占位符（默认: ``{options}``），
 
             prompt 中出现该标记的位置将被替换为选项文本；设为空字符串则始终追加到末尾
+- **session**: 会话级等待——同会话任何人可命中（忽略 user 维度）
+- **cmdpass**: 等待期间是否跳过命令匹配的三态（语义同 :meth:`wait_reply`）
+
 **返回值**: int|None - 选中选项的索引(0-based), 超时返回 None
 
 **异常**: `ValueError` - 当 options 为空时
@@ -1353,7 +1522,7 @@ choice = await event.choose(
 ---
 
 
-##### `async collect(fields: list[dict[str, Any]], timeout_per_field: float = 60.0) -> dict[str, str] | None`
+##### `async collect(fields: list[dict[str, Any]], timeout_per_field: float = 60.0, *, session: bool = False, cmdpass: bool | None = None) -> dict[str, str] | None`
 
 多步骤收集信息 (表单式)
 
@@ -1371,7 +1540,11 @@ choice = await event.choose(
     - options_format: str|callable - 选项格式（默认: "auto"，详见 choose()）
     - merge_prompt: bool - 是否合并为一条消息（默认: False）
     - placeholder: str - 选项插入占位符（默认: "{options}"，详见 choose()）
-- **timeout_per_field**: float - 每个字段的超时时间(秒)（默认: 60.0）
+    - session: bool - 该字段的会话级等待开关（默认: 跟随整体 ``session``）
+    - cmdpass: bool|None - 该字段等待期间是否跳过命令匹配（默认: 跟随整体 ``cmdpass``）
+- **timeout_per_field**: float - 每个字段的超时时间(秒)（默认: 60）
+- **session**: 会话级等待——同会话任何人可命中（忽略 user 维度）
+- **cmdpass**: 等待期间是否跳过命令匹配的三态（语义同 :meth:`wait_reply`）
 
 **返回值**: dict|None - 收集到的数据字典, 任何步骤超时或重试耗尽返回 None
 
@@ -1387,6 +1560,13 @@ data = await event.collect([
 if data:
     await event.reply(f"姓名: {data['name']}, 年龄: {data['age']}")
 ```
+
+---
+
+
+##### `async _timed_wait(awaitable: Awaitable[Any], wait_key: str) -> Any`（staticmethod）
+
+**内部方法** 交互等待计时：等待时长记入 handler 等待表，慢日志按等待时长扣除
 
 ---
 
@@ -1525,7 +1705,7 @@ while conv.is_active:
 
 **返回值**: :class:`~ErisPulse.Core.Event.interaction.Reminder` 句柄；超过单会话上限时返回 None
 
-**异常**: `RuntimeError` - text 与 callback 均未提供时
+**异常**: `ValueError` - text 与 callback 均未提供时
 
 **示例**:
 
@@ -1639,6 +1819,80 @@ if which is None:
     await event.reply("超时未收到审批")
 elif which == 0:
     await event.reply("已同意")
+```
+
+---
+
+
+##### `async aggregate(*parts: str, correlation_id: str | None = None, timeout: float | None = DEFAULT_AGGREGATE_TIMEOUT_SECS, on_timeout: str = 'partial') -> 'AggregateResult'`
+
+跨事件聚合：挂起等待全部部分到齐，由发起方执行融合（只执行一次）
+
+按 ``correlation_id`` 关联分散在多个事件 / 异步链路中的结果：其他事件
+或跨服 RPC 响应方经 :meth:`contribute` 投递各自的部分，本方法等待全部
+期望部分到齐后返回 :class:`~ErisPulse.Core.Event.aggregation.AggregateResult`。
+与各部分到达顺序无关——先到的投递在等待方注册前暂存，注册时自动合并。
+
+等待期间归属模块被卸载 / 适配器关闭 / 同关联 ID 被新等待取代 / 框架
+清理时，条目被取消并唤醒等待方，返回 ``status="cancelled"`` 的结论。
+
+同一事件内多个并行处理器同时调用且不传 ``correlation_id`` 时默认回退到
+同一事件 ``id``，后者会以 ``conflict`` 取消前者；并行场景须显式传入不同
+关联 ID。
+
+- **parts**: 期望的部分名（至少一个，部分名不可为空串）
+- **correlation_id**: 聚合关联 ID；None 时取 ``current_correlation_id``
+
+    上下文，仍为空时取当前事件 ``id``
+- **timeout**: 超时秒数；None 表示不限时
+- **on_timeout**: 超时行为——``"partial"``（默认）返回降级结论
+
+    （``result.complete`` 为 False，``result.missing`` 列出缺失部分）；
+    ``"error"`` 抛出 :class:`AggregateTimeoutError`
+**返回值**: 聚合结论（含 ``parts`` / ``missing`` / ``status``）
+
+**异常**: `ValueError` - 未提供任何部分名 / 含空部分名 / 缺少关联 ID / ``on_timeout`` 非法时
+
+**异常**: `AggregateTimeoutError` - ``on_timeout="error"`` 且等待超时时
+
+**示例**:
+
+```python
+# 消息 A（发起方）：等 AI 结果与跨服 RPC 结果到齐后融合
+cid = f"merge:{event.get('group_id')}:{event.get('message_id')}"
+result = await event.aggregate("ai", "rpc", correlation_id=cid, timeout=DEFAULT_AGGREGATE_TIMEOUT_SECS)
+if result.complete:
+    await event.reply(f"{result['ai']} + {result['rpc']}")
+else:
+    await event.reply(f"未到齐（缺少 {','.join(result.missing)}）")
+```
+
+---
+
+
+##### `contribute(part: str, value: Any = None, *, correlation_id: str | None = None) -> bool`
+
+投递跨事件聚合的一部分结果（只投递不等待）
+
+响应方（另一条消息的处理器 / 跨服 RPC 回调 / 定时任务）用本方法把结果
+交给发起方的聚合条目。等待方尚未注册时暂存（记录归属与事件平台，卸载 /
+停平台时一并清理），注册时自动合并；同一轮内同一部分重复投递返回 False；
+条目已结算后再次投递开启下一轮聚合（旧结论清除）。
+
+- **part**: 部分名（与发起方 ``aggregate()`` 的期望部分名一致）
+- **value**: 部分结果值
+- **correlation_id**: 聚合关联 ID；None 时取 ``current_correlation_id``
+
+    上下文（可经 ``restore_context(bundle)`` 恢复），仍为空时取当前事件 ``id``
+**返回值**: 是否被接受
+
+**异常**: `ValueError` - 部分名为空 / 缺少关联 ID 时
+
+**示例**:
+
+```python
+# 消息 B（响应方）：投递 RPC 结果，不等待
+event.contribute("rpc", rpc_result, correlation_id=cid)
 ```
 
 ---

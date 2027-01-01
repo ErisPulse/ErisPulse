@@ -19,10 +19,10 @@
 
 ## 统计信息
 
-- **模块总数**: 157
-- **类总数**: 234（包括 6 个嵌套类）
-- **函数总数**: 464
-- **方法总数**: 2120
+- **模块总数**: 159
+- **类总数**: 249（包括 6 个嵌套类）
+- **函数总数**: 473
+- **方法总数**: 2207
 
 ---
 
@@ -231,7 +231,7 @@
 
 ### [ErisPulse.Core.Bases.adapter](ErisPulse/Core/Bases/adapter.md)
 
-3 个类 | 72 个方法 | 7 个函数
+3 个类 | 73 个方法 | 7 个函数
 
 
 ### [ErisPulse.Core.Bases.adapter_patterns](ErisPulse/Core/Bases/adapter_patterns.md)
@@ -241,7 +241,7 @@
 
 ### [ErisPulse.Core.Bases.api_dsl](ErisPulse/Core/Bases/api_dsl.md)
 
-1 个类 | 45 个方法 | 4 个函数
+3 个类 | 52 个方法 | 5 个函数
 
 
 ### [ErisPulse.Core.Bases.client](ErisPulse/Core/Bases/client.md)
@@ -261,7 +261,7 @@
 
 ### [ErisPulse.Core.Bases.errors](ErisPulse/Core/Bases/errors.md)
 
-29 个类 | 1 个方法
+30 个类 | 1 个方法
 
 
 ### [ErisPulse.Core.Bases.http](ErisPulse/Core/Bases/http.md)
@@ -301,7 +301,7 @@
 
 ### [ErisPulse.Core.Bases.send_builder](ErisPulse/Core/Bases/send_builder.md)
 
-2 个类 | 19 个方法
+7 个类 | 42 个方法 | 2 个函数
 
 
 ### [ErisPulse.Core.Bases.send_rules](ErisPulse/Core/Bases/send_rules.md)
@@ -332,6 +332,11 @@
 ### [ErisPulse.Core.Event.__init__](ErisPulse/Core/Event/__init__.md)
 
 1 个函数
+
+
+### [ErisPulse.Core.Event.aggregation](ErisPulse/Core/Event/aggregation.md)
+
+4 个类 | 24 个方法 | 1 个函数
 
 
 ### [ErisPulse.Core.Event.base](ErisPulse/Core/Event/base.md)
@@ -399,6 +404,11 @@
 1 个类 | 8 个方法
 
 
+### [ErisPulse.Core.Event.serial](ErisPulse/Core/Event/serial.md)
+
+3 个类 | 15 个方法 | 3 个函数
+
+
 ### [ErisPulse.Core.Event.session_type](ErisPulse/Core/Event/session_type.md)
 
 15 个函数
@@ -416,7 +426,7 @@
 
 ### [ErisPulse.Core.Event.wrapper](ErisPulse/Core/Event/wrapper.md)
 
-3 个类 | 100 个方法 | 16 个函数
+3 个类 | 115 个方法 | 16 个函数
 
 
 ### [ErisPulse.Core.__init__](ErisPulse/Core/__init__.md)
@@ -426,7 +436,7 @@
 
 ### [ErisPulse.Core.adapter](ErisPulse/Core/adapter.md)
 
-1 个类 | 76 个方法 | 1 个函数
+1 个类 | 77 个方法 | 1 个函数
 
 
 ### [ErisPulse.Core.assets.__init__](ErisPulse/Core/assets/__init__.md)
@@ -536,7 +546,7 @@
 
 ### [ErisPulse.Core.ownership](ErisPulse/Core/ownership.md)
 
-1 个类 | 17 个方法 | 1 个函数
+1 个类 | 18 个方法 | 1 个函数
 
 
 ### [ErisPulse.Core.records](ErisPulse/Core/records.md)
@@ -686,7 +696,7 @@
 
 ### [ErisPulse.runtime.context](ErisPulse/runtime/context.md)
 
-11 个函数
+13 个函数
 
 
 ### [ErisPulse.runtime.dev_watch](ErisPulse/runtime/dev_watch.md)

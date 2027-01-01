@@ -804,6 +804,13 @@ mention 目标命中本账户身份（user_id / account_id）的副本
 
 ##### `async _emit_dispatch(data: Any, platform: str, event_type: str, detail_type: str, platform_raw: Any, raw_event_type: Any, trace_id: str) -> None`
 
+**内部方法** emit 的分发入口：消息事件按到达顺序预先排入会话串行队列
+
+---
+
+
+##### `async _emit_dispatch_inner(data: Any, platform: str, event_type: str, detail_type: str, platform_raw: Any, raw_event_type: Any, trace_id: str, *, serial_turn: Any = None) -> None`
+
 **内部方法** emit 的事件分发主体（trace-id 上下文内执行）
 
 ---
@@ -914,7 +921,7 @@ framework 配置变更回调：``handler_max_concurrency`` 变化时失效缓存
 ---
 
 
-##### `_dispatch_handler_task(func: Callable, data: Any, *, event_type: str = 'unknown', platform: str = 'unknown', owner: str | None = None) -> asyncio.Task | None`
+##### `_dispatch_handler_task(func: Callable, data: Any, *, event_type: str = 'unknown', platform: str = 'unknown', owner: str | None = None, serial_turn: Any = None) -> asyncio.Task | None`
 
 **内部方法**
 将事件处理器包装为独立 asyncio.Task 并调度执行
@@ -930,6 +937,9 @@ framework 配置变更回调：``handler_max_concurrency`` 变化时失效缓存
 
               执行期间注入 current_owner（出站发送 / 日志归因到
               注册该处理器的模块），None 保持外层上下文
+- **serial_turn**: 所属会话串行回合（开启 ``framework.serial_sessions``
+
+              时的消息事件）；执行前进入回合等待会话执行权，结束后退出回合
 **返回值**: asyncio.Task
 
 ---

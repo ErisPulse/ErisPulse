@@ -66,6 +66,23 @@ ErisPulse 标准 API 动作 DSL 模块
 ---
 
 
+### `literal(value: Any) -> _Literal`
+
+标记参数值在 :meth:`ApiDSL.ToMany` 下按字面传递（列表 / 元组不展开为扇出维度）
+
+- **value**: 参数值
+
+**返回值**: 传给动作参数的标记对象，执行时还原为原值
+
+**示例**:
+
+```python
+await adapter.Api.ToMany().call("set_names", group_id="1", names=literal(["a", "b"]))
+```
+
+---
+
+
 ## 类列表
 
 
@@ -88,6 +105,7 @@ ErisPulse 标准 API 动作 DSL 模块
 > 4. 所有方法返回标准 API 响应格式（status / retcode / data / message_id / message）
 > 5. 适配器可覆盖单个标准方法以映射到平台 API，无需全部实现
 > 6. 分片动作按阶段拆分为 prepare / transfer / finish 三个方法（见各自文档）
+> 7. 多账号 / 多参数批量调用用 ``ToMany()``：动作参数中的列表值展开为多次调用
 
 
 #### 方法列表
@@ -115,6 +133,30 @@ ErisPulse 标准 API 动作 DSL 模块
 
 ```python
 info = await adapter.myplatform.Api.Using("bot1").get_user_info("123")
+```
+
+---
+
+
+##### `ToMany() -> 'ApiManyBuilder'`
+
+进入批量扇出构建模式，返回 :class:`ApiManyBuilder`
+
+``Using`` 每调用一次是一个执行账号；动作调用中取值为列表 / 元组的关键字参数
+展开为多个取值，与账号维度做笛卡尔积逐条调用。每次调用经 ``_api_call`` 标准
+链路（作用域判定、影子拦截、指标、``api.call``）。列表值需按字面传递时用
+:func:`literal` 标记。
+
+**返回值**: :class:`ApiManyBuilder` 实例
+
+**示例**:
+
+```python
+await (adapter.Api.ToMany()
+        .Using("bot1").Using("bot2")
+        .Concurrency(4)
+        .get_user_info(user_id=["1", "2", "3"])   # 2 账号 × 3 用户 = 6 次
+        .get_group_list())                         # 2 账号 = 2 次
 ```
 
 ---
@@ -860,6 +902,96 @@ result = await adapter.myplatform.Api.call("telegram.send_sticker", sticker_id="
 # 也可用于调用标准动作（等价于直接调用对应方法）
 result = await adapter.myplatform.Api.call("get_user_info", user_id="123")
 ```
+
+---
+
+
+### `class _Literal`
+
+**内部方法** 按字面传递的参数值（ToMany 下不作为扇出维度展开）
+
+
+### `class ApiManyBuilder(_BatchOptions)`
+
+API 批量扇出构建器（多账号 × 多参数）
+
+通过 :meth:`ApiDSL.ToMany` 进入。``Using`` 每调用一次是一个执行账号；每个动作
+调用中取值为列表 / 元组的关键字参数展开为该参数的多个取值，与账号维度做笛卡尔积
+逐条调用（账号维度在最内层）。每次调用经 ``_api_call`` 标准链路（作用域判定、
+影子拦截、指标、``api.call``）。平台扩展动作同样经 ``call(action, **params)`` 捕获。
+
+结果按动作调用顺序排列；``Retry`` / ``Timeout`` 作用于每次调用，
+``Hook`` / ``OnError`` / ``OnProgress`` 按整批触发一次。
+
+**示例**:
+
+```python
+await (adapter.Api.ToMany()
+        .Using("bot1").Using("bot2")
+        .Concurrency(4)
+        .get_user_info(user_id=["1", "2", "3"])    # 2 账号 × 3 用户 = 6 次
+        .get_group_list())                          # 2 账号 = 2 次
+# 返回 8 项标准响应；异常的调用为 None，详见 BatchContext.errors
+```
+
+
+#### 方法列表
+
+
+##### `__init__(api: 'ApiDSL')`
+
+从 ApiDSL 实例构建批量扇出器
+
+- **api**: 进入 ToMany 前的 ApiDSL 实例（沿用其账号作为未指定账号时的缺省）
+
+---
+
+
+##### `Using(account_id: str | int) -> Self`
+
+追加一个执行账号（可链式多次调用：多账号扇出）
+
+- **account_id**: 账号标识
+
+**返回值**: 构建器实例自身
+
+---
+
+
+##### `UsingEach(accounts: 'Iterable[str | int]') -> Self`
+
+按序列追加执行账号
+
+- **accounts**: 账号序列（None 项跳过）
+
+---
+
+
+##### `__getattr__(name: str)`
+
+捕获动作调用
+
+任何非下划线、非已定义方法的属性访问都被视为 API 动作，返回一个函数；调用后把
+(方法名, 参数) 存入动作队列，返回 self 以继续链式。
+
+---
+
+
+##### `run() -> asyncio.Task`
+
+执行整批 API 调用
+
+**返回值**: ``asyncio.Task``，await 后返回每条标准响应的列表（按动作调用顺序，
+
+    每个动作内按参数组合顺序、账号在最内层）
+
+---
+
+
+##### `_build_plan() -> list`
+
+**内部方法**
+本批的调用计划：每项为 ``{动作名: (位置参数, 关键字参数), "Using": ((账号,), {})}``
 
 ---
 

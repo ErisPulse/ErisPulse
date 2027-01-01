@@ -311,6 +311,16 @@ except WebSocketHandshakeError as e:
 :attribute owner: 当前占用者（模块名 / 平台名，未知时为 None）
 
 
+### `class AggregateTimeoutError(InteractionError)`
+
+跨事件聚合等待超时
+
+``Event.aggregate(..., on_timeout="error")`` 在时限内未收齐全部期望部分时抛出。
+
+:attribute correlation_id: 聚合关联 ID
+:attribute missing: 尚未到达的部分名元组
+
+
 ### `class StrictModeError(ErisPulseError)`
 
 严格模式致命错误

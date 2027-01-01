@@ -185,6 +185,51 @@ receipts = get_send_receipts()
 ---
 
 
+### `capture_context(correlation_id: 'str | None' = None) -> 'dict[str, str]'`
+
+捕获当前链路上下文，供跨进程 / 跨服务器调用透传
+
+返回纯字符串字典，可直接序列化进请求体或消息。响应方用
+:func:`restore_context` 恢复后，其日志、台账与 ``aggregate()`` 投递即与
+发起链路关联。
+
+- **correlation_id**: 关联 ID；None 时取 ``current_correlation_id``
+
+**返回值**: ``trace_id``（链路追踪 ID）、``correlation_id``（聚合关联 ID）、
+
+         ``event_account``（触发账户）、``origin_owner``（发起方归属），
+         缺失项为空字符串
+
+**示例**:
+
+```python
+bundle = capture_context(correlation_id=cid)
+await remote.call(payload, context=bundle)  # 业务自定协议携带
+```
+
+---
+
+
+### `restore_context(bundle: 'Mapping[str, str] | None')`
+
+在当前任务内恢复链路上下文（:func:`capture_context` 的逆操作）
+
+只恢复追踪 ID 与聚合关联 ID：归属（owner）与触发账户保持调用方自身的
+上下文不变，资源归属与出站路由不受外来数据影响。bundle 为 None 或空字典时
+为空操作；bundle 中缺失或为空字符串的键保留调用方当前值。
+
+- **bundle**: :func:`capture_context` 的返回值；None 时为空操作
+
+**示例**:
+
+```python
+with restore_context(request["context"]):
+    event.contribute("rpc", result)
+```
+
+---
+
+
 ### `_in_framework(frame: 'types.FrameType | None') -> bool`
 
 **内部方法** 帧所属模块是否位于框架包内

@@ -462,7 +462,7 @@
     "高级主题": {
       "description": "深入理解框架的高级特性",
       "icon": "fa-fire",
-      "count": 22,
+      "count": 23,
       "documents": [
         {
           "title": "高级主题",
@@ -559,6 +559,12 @@
           "path": "advanced/errors.md",
           "level": 1,
           "icon": "fa-triangle-exclamation"
+        },
+        {
+          "title": "跨事件聚合与会话串行",
+          "path": "advanced/aggregation.md",
+          "level": 1,
+          "icon": "fa-layer-group"
         },
         {
           "title": "连接池与广播",

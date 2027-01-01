@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_keywords": 2110,
+  "total_keywords": 2126,
   "keywords": {
     "0 成功（OK）": [
       {
@@ -1706,6 +1706,14 @@
         "title": "4.4 在事件处理器中使用"
       }
     ],
+    "4.5 批量扇出（ToMany）": [
+      {
+        "document": "standards/api-action-spec.md",
+        "line": 239,
+        "level": 3,
+        "title": "4.5 批量扇出（ToMany）"
+      }
+    ],
     "5. Bot 状态查询": [
       {
         "document": "developer-guide/adapters/best-practices.md",
@@ -1805,7 +1813,7 @@
     "5. 适配器实现": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 239,
+        "line": 263,
         "level": 2,
         "title": "5. 适配器实现"
       }
@@ -1861,7 +1869,7 @@
     "5.1 默认行为（零配置）": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 241,
+        "line": 265,
         "level": 3,
         "title": "5.1 默认行为（零配置）"
       }
@@ -1901,7 +1909,7 @@
     "5.2 覆盖标准方法（映射到平台原生 API）": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 256,
+        "line": 280,
         "level": 3,
         "title": "5.2 覆盖标准方法（映射到平台原生 API）"
       }
@@ -1917,7 +1925,7 @@
     "5.3 未支持的动作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 298,
+        "line": 322,
         "level": 3,
         "title": "5.3 未支持的动作"
       }
@@ -2053,7 +2061,7 @@
     "6. 响应格式": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 317,
+        "line": 341,
         "level": 2,
         "title": "6. 响应格式"
       }
@@ -2253,7 +2261,7 @@
     "7. 与 SendDSL / RequestDSL 的关系": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 334,
+        "line": 358,
         "level": 2,
         "title": "7. 与 SendDSL / RequestDSL 的关系"
       }
@@ -2403,7 +2411,7 @@
     "8. 适配器实现检查清单": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 344,
+        "line": 368,
         "level": 2,
         "title": "8. 适配器实现检查清单"
       }
@@ -2459,7 +2467,7 @@
     "9. 相关文档": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 360,
+        "line": 384,
         "level": 2,
         "title": "9. 相关文档"
       }
@@ -2523,7 +2531,7 @@
     "@消息相关": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 204,
+        "line": 230,
         "level": 4,
         "title": "@消息相关"
       }
@@ -2953,7 +2961,7 @@
     "Client 系列 — `Core/client.py` / `Core/Bases/client.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 82,
+        "line": 84,
         "level": 3,
         "title": "Client 系列 — `Core/client.py` / `Core/Bases/client.py`"
       }
@@ -3363,7 +3371,7 @@
     "File 系列 — `Core/file.py`（2.13+）": [
       {
         "document": "advanced/errors.md",
-        "line": 139,
+        "line": 141,
         "level": 3,
         "title": "File 系列 — `Core/file.py`（2.13+）"
       }
@@ -3505,7 +3513,7 @@
     "Interaction — `Core/Event/interaction.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 161,
+        "line": 163,
         "level": 3,
         "title": "Interaction — `Core/Event/interaction.py`"
       }
@@ -3681,7 +3689,7 @@
     "Module 系列 — `Core/module.py`（`sdk.module.call`）": [
       {
         "document": "advanced/errors.md",
-        "line": 174,
+        "line": 179,
         "level": 3,
         "title": "Module 系列 — `Core/module.py`（`sdk.module.call`）"
       }
@@ -3913,7 +3921,7 @@
     "PascalCase 命名": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 544,
+        "line": 640,
         "level": 3,
         "title": "PascalCase 命名"
       }
@@ -4275,7 +4283,7 @@
     "Shadow 系列 — `Core/shadow.py`（影子模块）": [
       {
         "document": "advanced/errors.md",
-        "line": 203,
+        "line": 208,
         "level": 3,
         "title": "Shadow 系列 — `Core/shadow.py`（影子模块）"
       }
@@ -4323,7 +4331,7 @@
     "Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`": [
       {
         "document": "advanced/errors.md",
-        "line": 119,
+        "line": 121,
         "level": 3,
         "title": "Storage 系列 — `Core/storage` / `Core/Bases/sql_base.py`"
       }
@@ -4371,7 +4379,7 @@
     "Task 对象": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 663,
+        "line": 759,
         "level": 3,
         "title": "Task 对象"
       }
@@ -4467,7 +4475,7 @@
     "Web 服务与路由配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 666,
+        "line": 669,
         "level": 2,
         "title": "Web 服务与路由配置"
       }
@@ -4515,7 +4523,7 @@
     "WebSocket 系列 — 服务端 `Core/Bases/router.py` 与客户端 `Core/client.py`（`send` / `receive`）": [
       {
         "document": "advanced/errors.md",
-        "line": 102,
+        "line": 104,
         "level": 3,
         "title": "WebSocket 系列 — 服务端 `Core/Bases/router.py` 与客户端 `Core/client.py`（`send` / `receive`）"
       }
@@ -5148,6 +5156,22 @@
         "title": "[BUG-068] 配置点分路径无条件按 \".\" 拆分，含点账户名 / 平台名 / 模块名配置被拆成嵌套表"
       }
     ],
+    "[BUG-069] `Build()` 批量发送绕过作用域出站限制与影子拦截": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1408,
+        "level": 3,
+        "title": "[BUG-069] `Build()` 批量发送绕过作用域出站限制与影子拦截"
+      }
+    ],
+    "[BUG-070] 私聊与群聊同数值 ID 时用户级交互等待互相命中": [
+      {
+        "document": "bug-tracker.md",
+        "line": 1423,
+        "level": 3,
+        "title": "[BUG-070] 私聊与群聊同数值 ID 时用户级交互等待互相命中"
+      }
+    ],
     "__init__.py": [
       {
         "document": "developer-guide/modules/getting-started.md",
@@ -5183,7 +5207,7 @@
     "`hasattr` 和 `dir` 支持": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 526,
+        "line": 554,
         "level": 3,
         "title": "`hasattr` 和 `dir` 支持"
       }
@@ -5405,7 +5429,7 @@
     "dict_to_dataclass：dict → 类型安全对象": [
       {
         "document": "advanced/runtime.md",
-        "line": 34,
+        "line": 35,
         "level": 2,
         "title": "dict_to_dataclass：dict → 类型安全对象"
       }
@@ -6000,6 +6024,14 @@
         "title": "一个包可以注册多个模块吗？"
       }
     ],
+    "一对多扇出（ToMany）": [
+      {
+        "document": "developer-guide/adapters/send-dsl.md",
+        "line": 543,
+        "level": 3,
+        "title": "一对多扇出（ToMany）"
+      }
+    ],
     "一次性注册（once）": [
       {
         "document": "advanced/lifecycle.md",
@@ -6255,7 +6287,7 @@
       },
       {
         "document": "user-guide/configuration.md",
-        "line": 889,
+        "line": 892,
         "level": 2,
         "title": "下一步"
       },
@@ -6363,7 +6395,7 @@
     "与 CLI 的联动": [
       {
         "document": "user-guide/configuration.md",
-        "line": 572,
+        "line": 575,
         "level": 4,
         "title": "与 CLI 的联动"
       }
@@ -6394,8 +6426,14 @@
     ],
     "与其他系统的关系": [
       {
+        "document": "advanced/aggregation.md",
+        "line": 237,
+        "level": 2,
+        "title": "与其他系统的关系"
+      },
+      {
         "document": "advanced/interaction.md",
-        "line": 327,
+        "line": 330,
         "level": 2,
         "title": "与其他系统的关系"
       }
@@ -6443,7 +6481,7 @@
     "严格模式": [
       {
         "document": "user-guide/configuration.md",
-        "line": 543,
+        "line": 546,
         "level": 3,
         "title": "严格模式"
       }
@@ -6537,7 +6575,7 @@
     "主动 GC 配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 528,
+        "line": 531,
         "level": 3,
         "title": "主动 GC 配置"
       }
@@ -6651,7 +6689,7 @@
     "事件台账配置（records）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 727,
+        "line": 730,
         "level": 2,
         "title": "事件台账配置（records）"
       }
@@ -6667,7 +6705,7 @@
     "事件基础信息": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 167,
+        "line": 193,
         "level": 4,
         "title": "事件基础信息"
       }
@@ -7099,7 +7137,7 @@
     "事件配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 674,
+        "line": 677,
         "level": 2,
         "title": "事件配置"
       }
@@ -7195,7 +7233,7 @@
     "五、我要为 ErisPulse 贡献": [
       {
         "document": "README.md",
-        "line": 118,
+        "line": 119,
         "level": 3,
         "title": "五、我要为 ErisPulse 贡献"
       }
@@ -7227,7 +7265,7 @@
     "交互会话配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 670,
+        "line": 673,
         "level": 2,
         "title": "交互会话配置"
       }
@@ -7265,7 +7303,7 @@
     "交互方法": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 331,
+        "line": 359,
         "level": 4,
         "title": "交互方法"
       }
@@ -7273,9 +7311,17 @@
     "交互方法示例": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 370,
+        "line": 398,
         "level": 4,
         "title": "交互方法示例"
+      }
+    ],
+    "交互等待自动让出（不死锁）": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 189,
+        "level": 3,
+        "title": "交互等待自动让出（不死锁）"
       }
     ],
     "什么时候该用硬重启？": [
@@ -7413,7 +7459,7 @@
     "会话互斥：acquire / hold / get_owner_of": [
       {
         "document": "advanced/interaction.md",
-        "line": 230,
+        "line": 233,
         "level": 2,
         "title": "会话互斥：acquire / hold / get_owner_of"
       }
@@ -7429,7 +7475,7 @@
     "会话收件箱配置（transcript）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 708,
+        "line": 711,
         "level": 2,
         "title": "会话收件箱配置（transcript）"
       }
@@ -7445,7 +7491,7 @@
     "会话收件箱：event.history": [
       {
         "document": "advanced/interaction.md",
-        "line": 263,
+        "line": 266,
         "level": 2,
         "title": "会话收件箱：event.history"
       }
@@ -7453,7 +7499,7 @@
     "会话标识": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 181,
+        "line": 207,
         "level": 4,
         "title": "会话标识"
       }
@@ -7464,6 +7510,14 @@
         "line": 23,
         "level": 2,
         "title": "会话模型"
+      }
+    ],
+    "会话级串行队列": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 172,
+        "level": 2,
+        "title": "会话级串行队列"
       }
     ],
     "会话账户绑定（精确归属声明）": [
@@ -7525,7 +7579,7 @@
     "作用域配置（scope）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 792,
+        "line": 795,
         "level": 2,
         "title": "作用域配置（scope）"
       }
@@ -7781,7 +7835,7 @@
     "修饰器与规则的继承": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 503,
+        "line": 519,
         "level": 3,
         "title": "修饰器与规则的继承"
       }
@@ -7870,6 +7924,14 @@
         "title": "元动作（已标准）"
       }
     ],
+    "先到先存、重复忽略、额外部分保留": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 82,
+        "level": 3,
+        "title": "先到先存、重复忽略、额外部分保留"
+      }
+    ],
     "入口点契约": [
       {
         "document": "developer-guide/cli/best-practices.md",
@@ -7911,6 +7973,12 @@
       }
     ],
     "全参数一览": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 45,
+        "level": 3,
+        "title": "全参数一览"
+      },
       {
         "document": "advanced/interaction.md",
         "line": 43,
@@ -7961,7 +8029,7 @@
     "关停噪音折叠": [
       {
         "document": "advanced/errors.md",
-        "line": 236,
+        "line": 241,
         "level": 2,
         "title": "关停噪音折叠"
       }
@@ -7972,6 +8040,14 @@
         "line": 182,
         "level": 2,
         "title": "关系映射（relationship）"
+      }
+    ],
+    "关联 ID 的取值顺序": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 66,
+        "level": 3,
+        "title": "关联 ID 的取值顺序"
       }
     ],
     "关键词过滤": [
@@ -8001,7 +8077,7 @@
     "其他": [
       {
         "document": "README.md",
-        "line": 149,
+        "line": 151,
         "level": 2,
         "title": "其他"
       },
@@ -8445,7 +8521,7 @@
     "前置知识": [
       {
         "document": "advanced/README.md",
-        "line": 76,
+        "line": 77,
         "level": 2,
         "title": "前置知识"
       }
@@ -8673,7 +8749,7 @@
     "原始数据": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 490,
+        "line": 518,
         "level": 3,
         "title": "原始数据"
       }
@@ -8681,7 +8757,7 @@
     "原始消息与消息构建": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 749,
+        "line": 845,
         "level": 3,
         "title": "原始消息与消息构建"
       }
@@ -9087,7 +9163,7 @@
     "发送者信息": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 193,
+        "line": 219,
         "level": 4,
         "title": "发送者信息"
       }
@@ -9095,7 +9171,7 @@
     "发送规则引擎（重试/超时/延迟）": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 644,
+        "line": 740,
         "level": 3,
         "title": "发送规则引擎（重试/超时/延迟）"
       }
@@ -9119,9 +9195,17 @@
     "发送链路内部拆解": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 589,
+        "line": 685,
         "level": 2,
         "title": "发送链路内部拆解"
+      }
+    ],
+    "取消与归属": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 129,
+        "level": 3,
+        "title": "取消与归属"
       }
     ],
     "取消时序（模块卸载）": [
@@ -9154,6 +9238,14 @@
         "line": 699,
         "level": 3,
         "title": "可用属性"
+      }
+    ],
+    "可观测性": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 219,
+        "level": 2,
+        "title": "可观测性"
       }
     ],
     "可选字段": [
@@ -9191,7 +9283,7 @@
     "各异常说明与发生位置": [
       {
         "document": "advanced/errors.md",
-        "line": 80,
+        "line": 82,
         "level": 2,
         "title": "各异常说明与发生位置"
       }
@@ -9271,7 +9363,7 @@
     "后台执行": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 527,
+        "line": 623,
         "level": 3,
         "title": "后台执行"
       }
@@ -9373,7 +9465,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 481,
+        "line": 509,
         "level": 3,
         "title": "命令信息"
       }
@@ -9413,7 +9505,7 @@
     "命令基础": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 483,
+        "line": 511,
         "level": 4,
         "title": "命令基础"
       }
@@ -9477,7 +9569,7 @@
     "命令配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 676,
+        "line": 679,
         "level": 3,
         "title": "命令配置"
       }
@@ -9485,7 +9577,7 @@
     "命名规范": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 542,
+        "line": 638,
         "level": 2,
         "title": "命名规范"
       }
@@ -9533,7 +9625,7 @@
     "四、生态与官方客户端": [
       {
         "document": "README.md",
-        "line": 103,
+        "line": 104,
         "level": 3,
         "title": "四、生态与官方客户端"
       }
@@ -9579,7 +9671,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 275,
+        "line": 301,
         "level": 3,
         "title": "回复功能"
       }
@@ -9683,7 +9775,7 @@
     "国际化配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 752,
+        "line": 755,
         "level": 2,
         "title": "国际化配置"
       }
@@ -9813,7 +9905,7 @@
       },
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 721,
+        "line": 817,
         "level": 3,
         "title": "基本使用"
       },
@@ -10071,7 +10163,7 @@
     "基础判断": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 210,
+        "line": 236,
         "level": 4,
         "title": "基础判断"
       }
@@ -10125,7 +10217,7 @@
     "基础回复": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 277,
+        "line": 303,
         "level": 4,
         "title": "基础回复"
       }
@@ -10585,7 +10677,7 @@
     "失败继续与重试": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 457,
+        "line": 468,
         "level": 3,
         "title": "失败继续与重试"
       }
@@ -10861,7 +10953,7 @@
     "存储配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 576,
+        "line": 579,
         "level": 2,
         "title": "存储配置"
       }
@@ -11079,7 +11171,7 @@
       },
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 719,
+        "line": 815,
         "level": 2,
         "title": "完整示例"
       },
@@ -11427,7 +11519,7 @@
     "已安装发行版热重载配置（auto_reload）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 505,
+        "line": 508,
         "level": 3,
         "title": "已安装发行版热重载配置（auto_reload）"
       }
@@ -11715,7 +11807,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 495,
+        "line": 523,
         "level": 3,
         "title": "平台扩展方法"
       },
@@ -11805,7 +11897,7 @@
       },
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 564,
+        "line": 660,
         "level": 3,
         "title": "平台特有方法"
       }
@@ -11813,7 +11905,7 @@
     "平台能力查询": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 291,
+        "line": 317,
         "level": 4,
         "title": "平台能力查询"
       }
@@ -11893,7 +11985,7 @@
     "开发方式": [
       {
         "document": "README.md",
-        "line": 142,
+        "line": 144,
         "level": 2,
         "title": "开发方式"
       }
@@ -12531,7 +12623,7 @@
     "扩展动作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 356,
+        "line": 380,
         "level": 3,
         "title": "扩展动作"
       }
@@ -12803,7 +12895,7 @@
     "捕获建议": [
       {
         "document": "advanced/errors.md",
-        "line": 221,
+        "line": 226,
         "level": 2,
         "title": "捕获建议"
       }
@@ -13185,7 +13277,7 @@
     "整批规则与回调": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 469,
+        "line": 482,
         "level": 3,
         "title": "整批规则与回调"
       }
@@ -13201,7 +13293,7 @@
     "文件资源配置（file）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 636,
+        "line": 639,
         "level": 2,
         "title": "文件资源配置（file）"
       }
@@ -13561,7 +13653,7 @@
     "方法速查表": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 163,
+        "line": 189,
         "level": 2,
         "title": "方法速查表"
       }
@@ -13601,7 +13693,7 @@
     "无感语法糖": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 632,
+        "line": 728,
         "level": 3,
         "title": "无感语法糖"
       }
@@ -13883,7 +13975,7 @@
     "机器人信息": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 174,
+        "line": 200,
         "level": 4,
         "title": "机器人信息"
       }
@@ -13993,7 +14085,7 @@
     "查询已注册方法": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 517,
+        "line": 545,
         "level": 3,
         "title": "查询已注册方法"
       }
@@ -14163,7 +14255,7 @@
     "标准动作": [
       {
         "document": "standards/api-action-spec.md",
-        "line": 346,
+        "line": 370,
         "level": 3,
         "title": "标准动作"
       }
@@ -14179,7 +14271,7 @@
     "标准化响应": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 687,
+        "line": 783,
         "level": 3,
         "title": "标准化响应"
       }
@@ -14505,7 +14597,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 165,
+        "line": 191,
         "level": 3,
         "title": "核心方法"
       }
@@ -14591,7 +14683,7 @@
     "框架内部参数校验（ValueError）": [
       {
         "document": "advanced/errors.md",
-        "line": 212,
+        "line": 217,
         "level": 3,
         "title": "框架内部参数校验（ValueError）"
       }
@@ -14901,7 +14993,7 @@
     "模块配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 763,
+        "line": 766,
         "level": 2,
         "title": "模块配置"
       }
@@ -15289,7 +15381,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 185,
+        "line": 211,
         "level": 3,
         "title": "消息事件方法"
       }
@@ -15341,7 +15433,7 @@
     "消息事务：message_tx": [
       {
         "document": "advanced/interaction.md",
-        "line": 282,
+        "line": 285,
         "level": 2,
         "title": "消息事务：message_tx"
       }
@@ -15349,7 +15441,7 @@
     "消息内容": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 187,
+        "line": 213,
         "level": 4,
         "title": "消息内容"
       }
@@ -15559,7 +15651,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 208,
+        "line": 234,
         "level": 3,
         "title": "消息类型判断"
       }
@@ -15623,7 +15715,7 @@
     "消息配置": [
       {
         "document": "user-guide/configuration.md",
-        "line": 695,
+        "line": 698,
         "level": 3,
         "title": "消息配置"
       }
@@ -15639,7 +15731,7 @@
     "深入交互能力": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 559,
+        "line": 587,
         "level": 3,
         "title": "深入交互能力"
       }
@@ -16202,6 +16294,12 @@
     ],
     "相关文档": [
       {
+        "document": "advanced/aggregation.md",
+        "line": 243,
+        "level": 2,
+        "title": "相关文档"
+      },
+      {
         "document": "advanced/client.md",
         "line": 571,
         "level": 2,
@@ -16221,7 +16319,7 @@
       },
       {
         "document": "advanced/errors.md",
-        "line": 246,
+        "line": 251,
         "level": 2,
         "title": "相关文档"
       },
@@ -16233,7 +16331,7 @@
       },
       {
         "document": "advanced/interaction.md",
-        "line": 334,
+        "line": 337,
         "level": 2,
         "title": "相关文档"
       },
@@ -16287,7 +16385,7 @@
       },
       {
         "document": "advanced/runtime.md",
-        "line": 64,
+        "line": 65,
         "level": 2,
         "title": "相关文档"
       },
@@ -16377,7 +16475,7 @@
       },
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 757,
+        "line": 853,
         "level": 2,
         "title": "相关文档"
       },
@@ -16395,7 +16493,7 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 552,
+        "line": 580,
         "level": 2,
         "title": "相关文档"
       },
@@ -16415,7 +16513,7 @@
     "相关链接": [
       {
         "document": "README.md",
-        "line": 161,
+        "line": 163,
         "level": 2,
         "title": "相关链接"
       },
@@ -16559,7 +16657,7 @@
     "等待回复功能": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 319,
+        "line": 345,
         "level": 3,
         "title": "等待回复功能"
       }
@@ -16761,15 +16859,23 @@
     "结构化属性": [
       {
         "document": "advanced/errors.md",
-        "line": 50,
+        "line": 51,
         "level": 2,
         "title": "结构化属性"
+      }
+    ],
+    "结论对象：AggregateResult": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 93,
+        "level": 3,
+        "title": "结论对象：AggregateResult"
       }
     ],
     "统一事件覆写配置（event.overrides）": [
       {
         "document": "user-guide/configuration.md",
-        "line": 842,
+        "line": 845,
         "level": 2,
         "title": "统一事件覆写配置（event.overrides）"
       }
@@ -16823,7 +16929,7 @@
     "继续模块开发路径": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 554,
+        "line": 582,
         "level": 3,
         "title": "继续模块开发路径"
       }
@@ -16837,7 +16943,7 @@
       },
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 759,
+        "line": 855,
         "level": 3,
         "title": "继续适配器开发路径"
       }
@@ -16931,7 +17037,7 @@
     "群组/频道信息": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 198,
+        "line": 224,
         "level": 4,
         "title": "群组/频道信息"
       }
@@ -17171,7 +17277,7 @@
     "获取帮助": [
       {
         "document": "README.md",
-        "line": 155,
+        "line": 157,
         "level": 2,
         "title": "获取帮助"
       }
@@ -17511,7 +17617,7 @@
     "请求事件方法": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 229,
+        "line": 255,
         "level": 3,
         "title": "请求事件方法"
       }
@@ -17527,7 +17633,7 @@
     "请求信息": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 231,
+        "line": 257,
         "level": 4,
         "title": "请求信息"
       }
@@ -17543,7 +17649,7 @@
     "请求审批（approve / reject）": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 239,
+        "line": 265,
         "level": 4,
         "title": "请求审批（approve / reject）"
       }
@@ -17625,7 +17731,7 @@
     "请求类型判断": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 234,
+        "line": 260,
         "level": 4,
         "title": "请求类型判断"
       }
@@ -17657,7 +17763,7 @@
     "豁免清单": [
       {
         "document": "user-guide/configuration.md",
-        "line": 560,
+        "line": 563,
         "level": 4,
         "title": "豁免清单"
       }
@@ -17765,7 +17871,7 @@
     "账户解析回退链": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 619,
+        "line": 715,
         "level": 3,
         "title": "账户解析回退链"
       }
@@ -17846,12 +17952,36 @@
         "title": "超时自动取消（Timeout）"
       }
     ],
+    "超时：降级还是报错": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 106,
+        "level": 3,
+        "title": "超时：降级还是报错"
+      }
+    ],
     "超级文件分享事件示例": [
       {
         "document": "platform-guide/yunhu_user.md",
         "line": 434,
         "level": 3,
         "title": "超级文件分享事件示例"
+      }
+    ],
+    "跨事件聚合与会话串行": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 1,
+        "level": 1,
+        "title": "跨事件聚合与会话串行"
+      }
+    ],
+    "跨事件聚合：aggregate + contribute": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 17,
+        "level": 2,
+        "title": "跨事件聚合：aggregate + contribute"
       }
     ],
     "跨平台扩展（通配符）": [
@@ -17863,9 +17993,17 @@
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 533,
+        "line": 561,
         "level": 3,
         "title": "跨平台扩展（通配符）"
+      }
+    ],
+    "跨服 RPC 上下文透传：capture_context / restore_context": [
+      {
+        "document": "advanced/aggregation.md",
+        "line": 145,
+        "level": 2,
+        "title": "跨服 RPC 上下文透传：capture_context / restore_context"
       }
     ],
     "跨模块传递 / 复用": [
@@ -17887,7 +18025,7 @@
     "跨账户重复受理": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 308,
+        "line": 334,
         "level": 4,
         "title": "跨账户重复受理"
       }
@@ -17951,7 +18089,7 @@
     "转发功能": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 295,
+        "line": 321,
         "level": 4,
         "title": "转发功能"
       }
@@ -18109,7 +18247,7 @@
     "返回值": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 661,
+        "line": 757,
         "level": 2,
         "title": "返回值"
       }
@@ -18237,7 +18375,7 @@
     "连接注册表系列 — `Core/connections.py`（2.10+）": [
       {
         "document": "advanced/errors.md",
-        "line": 112,
+        "line": 114,
         "level": 3,
         "title": "连接注册表系列 — `Core/connections.py`（2.10+）"
       }
@@ -18311,7 +18449,7 @@
     "适用对象": [
       {
         "document": "advanced/README.md",
-        "line": 68,
+        "line": 69,
         "level": 2,
         "title": "适用对象"
       }
@@ -18651,13 +18789,13 @@
     "通知事件方法": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 153,
+        "line": 179,
         "level": 2,
         "title": "通知事件方法"
       },
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 216,
+        "line": 242,
         "level": 3,
         "title": "通知事件方法"
       }
@@ -18673,7 +18811,7 @@
     "通知操作者": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 218,
+        "line": 244,
         "level": 4,
         "title": "通知操作者"
       }
@@ -18681,7 +18819,7 @@
     "通知类型判断": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 222,
+        "line": 248,
         "level": 4,
         "title": "通知类型判断"
       }
@@ -18783,7 +18921,7 @@
       },
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 765,
+        "line": 861,
         "level": 3,
         "title": "遵循正式规范"
       }
@@ -19363,7 +19501,7 @@
     "链式调用": [
       {
         "document": "developer-guide/adapters/send-dsl.md",
-        "line": 739,
+        "line": 835,
         "level": 3,
         "title": "链式调用"
       }
@@ -19420,6 +19558,14 @@
         "title": "链式调用示例"
       }
     ],
+    "链路与聚合上下文": [
+      {
+        "document": "developer-guide/modules/event-wrapper.md",
+        "line": 153,
+        "level": 2,
+        "title": "链路与聚合上下文"
+      }
+    ],
     "链路控制": [
       {
         "document": "api-reference/event-system.md",
@@ -19431,7 +19577,7 @@
     "链路控制（done / is_processed / is_stopped）": [
       {
         "document": "developer-guide/modules/event-wrapper.md",
-        "line": 266,
+        "line": 292,
         "level": 4,
         "title": "链路控制（done / is_processed / is_stopped）"
       }
@@ -19447,7 +19593,7 @@
     "链路追踪：trace-id": [
       {
         "document": "advanced/interaction.md",
-        "line": 316,
+        "line": 319,
         "level": 2,
         "title": "链路追踪：trace-id"
       }
@@ -19805,7 +19951,7 @@
     "高级特性版本速查表": [
       {
         "document": "README.md",
-        "line": 129,
+        "line": 130,
         "level": 2,
         "title": "高级特性版本速查表"
       }

@@ -130,13 +130,17 @@ ErisPulse 多轮对话上下文模块
 ---
 
 
-##### `async wait(prompt: str | None = None, timeout: float | None = None, method: str = DEFAULT_SEND_METHOD) -> Optional['Event']`
+##### `async wait(prompt: str | None = None, timeout: float | None = None, method: str = DEFAULT_SEND_METHOD, pattern: str | None = None, regex: str | None = None, session: bool = False, cmdpass: bool | None = None) -> Optional['Event']`
 
 等待用户回复
 
 - **prompt**: str - 提示消息（可选）
 - **timeout**: float - 超时时间(秒)，默认使用对话的超时设置
 - **method**: str - 发送方法（默认: "Text"）
+- **pattern** (`glob`): 文本过滤（``*`` / ``?`` / ``[seq]``），不匹配的回复继续等待
+- **regex**: 正则文本过滤（与 pattern 同时给定时须都匹配）
+- **session**: 会话级等待——同会话任何人可命中（忽略 user 维度）
+- **cmdpass**: 等待期间是否跳过命令匹配的三态（语义同 :meth:`Event.wait_reply`）
 
 **返回值**: Event|None - 用户回复的事件, 超时返回 None
 
