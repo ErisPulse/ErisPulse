@@ -1019,6 +1019,8 @@ class ModuleManager(ManagerBase):
             try:
                 from .ownership import ownership as ownership_service
 
+                # 聚合等待先按 owner_unload 结算，再取消归属任务
+                ownership_service.settle_aggregates(module_name)
                 await ownership_service.reclaim_nested(module_name)
             except Exception as e:
                 logger.warning(

@@ -18,7 +18,7 @@ from .adapter_patterns import (
 )
 from .converter import BaseConverter
 from .send_rules import SendContext
-from .send_builder import SendBuilder, BatchContext
+from .send_builder import BatchContext, ManyBuilder, SendBuilder, fanout
 from .module import BaseModule, ModuleMeta
 from .storage import AsyncBridge, BaseStorage, BaseQueryBuilder
 from .sql_base import AlterTableBuilder, SQLDialect, SQLQueryBuilder, SQLStorageBase
@@ -110,6 +110,7 @@ __all__ = [
     "BaseQueryBuilder",
     "BaseStorage",
     "BatchContext",
+    "fanout",  # 扇出维度标记装饰器
     "BotAccountConfig",
     "ClientConnectionError",
     "ClientError",
@@ -164,6 +165,7 @@ __all__ = [
     "RequestDSL",
     "SendBuilder",
     "SendContext",
+    "ManyBuilder",  # 一对多扇出构建器类
     "SendDSL",
     "ServiceNotProvidedError",
     "SessionOccupiedError",

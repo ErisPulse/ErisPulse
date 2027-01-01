@@ -150,6 +150,32 @@ async def cmdinfo_command(event: Event):
     await event.reply(f"命令: {cmd_name}, 参数: {cmd_args}")
 ```
 
+## 链路与聚合上下文
+
+Event 把运行时的链路上下文直接挂在事件上，跨服调用与聚合排查不必 import runtime：
+
+| 属性 / 方法 | 说明 |
+|------|------|
+| `event.trace_id` | 事件链路追踪 ID（与事件 `id` 一致；经 `restore_context` 恢复时为发起链路的值） |
+| `event.correlation_id` | 当前链路的聚合关联 ID（`aggregate()` 等待期间、`restore_context()` 内有值，否则为 None） |
+| `event.session_key` | 会话域键 `platform:bot:send_type:target`；与 `get_session_id()` 的区别是并入 Bot 与标准发送类型，缺失 `detail_type` 时按 ID 字段推断 |
+| `event.capture_context(correlation_id=None)` | 捕获链路上下文为纯字符串字典，随请求带给响应方 |
+| `event.restore_context(bundle)` | 在当前任务内恢复链路上下文；None / 空字典为空操作，缺失键保留当前值 |
+| `event.aggregate_result(cid)` | 读取某次聚合最近一次结算的结论（保留期内有效） |
+| `event.pending_aggregates()` | 当前事件链路正在等待的聚合条目 |
+| `event.in_serial_turn` / `event.serial_depth` | 是否在会话级串行回合内 / 所在会话的在途回合数（不在回合内为 None） |
+| `event.interaction_owner` | 当前会话被哪个模块占用（交互等待 / 租约的归属模块名），无则为 None |
+
+```python
+bundle = event.capture_context()
+await rpc_client.send({"payload": data, "context": bundle})   # 响应方 with event.restore_context(bundle)
+
+for pending in event.pending_aggregates():
+    await event.reply(f"还在等：{','.join(pending['missing'])}")
+```
+
+聚合与串行的完整语义见[跨事件聚合与会话串行](../../advanced/aggregation.md)。
+
 ## 通知事件方法
 
 ```python
@@ -318,7 +344,7 @@ await adapter.Send.To("group", target_id).Text(event.get_text())
 
 ### 等待回复功能
 
-- `wait_reply(prompt=None, timeout=60.0, callback=None, validator=None, method="Text", pattern=None, regex=None)` - 等待用户回复
+- `wait_reply(prompt=None, timeout=60.0, callback=None, validator=None, method="Text", pattern=None, regex=None, cmdpass=None, session=False)` - 等待用户回复
   - `prompt`: 提示消息，如果提供会发送给用户
   - `timeout`: 等待超时时间（秒），默认60秒
   - `callback`: 回调函数，当收到回复时执行
@@ -326,17 +352,19 @@ await adapter.Send.To("group", target_id).Text(event.get_text())
   - `method`: 发送提示消息的方法，默认 "Text"
   - `pattern`: glob 通配符（`*` / `?` / `[seq]`），回复文本必须匹配，不匹配则继续等待
   - `regex`: 正则表达式，回复文本必须匹配（`pattern` 与 `regex` 二选一），不匹配则继续等待
+  - `cmdpass`: 等待期间是否跳过命令匹配的三态（None 跟随全局配置；True 时命中命令的消息也作为回复消费）
+  - `session`: 会话级等待——同会话任何人的回复均可命中（默认仅等待原回复者）
   - 返回用户回复的 Event 对象，超时返回 None
 
 #### 交互方法
 
-- `confirm(prompt=None, timeout=60.0, yes_words=None, no_words=None, method="Text", hint=False)` - 确认对话
+- `confirm(prompt=None, timeout=60.0, yes_words=None, no_words=None, method="Text", hint=False, *, session=False, cmdpass=None)` - 确认对话
   - 返回 `True`（确认）/ `False`（否定）/ `None`（超时）
   - 内置中英文确认词自动识别，可自定义词集
   - `method`: 发送方法，默认 "Text"；支持 "Image"/"Markdown" 等非文本方式发送提示
   - `hint`: 是否在提示末尾自动追加确认词提示（如 "（是/否）"），默认 False
 
-- `choose(prompt, options, timeout=60.0, method="Text", options_format="auto", merge_prompt=False, placeholder="{options}")` - 选择菜单
+- `choose(prompt, options, timeout=60.0, method="Text", options_format="auto", merge_prompt=False, placeholder="{options}", *, session=False, cmdpass=None)` - 选择菜单
   - `options`: 选项文本列表
   - 返回选项索引（0-based），超时返回 `None`
   - `method`: 发送方法，默认 "Text"；文本类方法 (Text/Markdown/md/Html/h5) 默认合并选项到末尾
@@ -352,7 +380,7 @@ await adapter.Send.To("group", target_id).Text(event.get_text())
     - `True`：无论什么 method 都合并为一条消息，用用户指定的 method 发送
   - `placeholder`: 选项插入占位符，默认 `{options}`；prompt 中出现该标记的位置替换为选项文本，设为空字符串则始终追加到末尾
 
-- `collect(fields, timeout_per_field=60.0)` - 表单收集
+- `collect(fields, timeout_per_field=60.0, *, session=False, cmdpass=None)` - 表单收集（字段字典可用 `session` / `cmdpass` 覆盖整体设置）
   - `fields`: 字段列表，每项包含 `key`、`prompt`、可选 `validator`、可选 `method`
   - 返回 `{key: value}` 字典，任一字段超时返回 `None`
   - 每个 field 支持 `method` 键指定发送方法，例如收集图片时用 `{"key": "avatar", "prompt": "请发送头像", "method": "Image"}`
@@ -363,7 +391,7 @@ await adapter.Send.To("group", target_id).Text(event.get_text())
   - `condition`: 过滤函数，返回 `True` 时匹配
   - 返回匹配的 Event 对象，超时返回 `None`
 
-- `conversation(timeout=60.0)` - 创建多轮对话上下文
+- `conversation(timeout=60.0)` - 创建多轮对话上下文；其 `wait()` 同样支持 `pattern` / `regex` / `session` / `cmdpass`
   - 返回 `Conversation` 对象，支持 `say()`/`wait()`/`confirm()`/`choose()`/`collect()`/`stop()`
   - `is_active` 属性表示对话是否活跃
 

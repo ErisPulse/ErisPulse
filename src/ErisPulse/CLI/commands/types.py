@@ -18,6 +18,7 @@ from typing import Any
 
 from rich.panel import Panel
 
+from ...Core.Bases.adapter import SendDSL, _fanout_dimension_of
 from ..base import Command
 from ..console import console
 from ..constants import (
@@ -56,24 +57,18 @@ def _stub_header() -> str:
         '"""\n'
     )
 
-# 排除内省的方法名（来自基类、Python 内置、下划线开头）
-_EXCLUDE_METHOD_NAMES = frozenset({
-    # SendDSL 链式修饰方法（基类已有，无需在存根重复声明）
-    "At", "AtAll", "Reply", "To", "Using", "Account",
-    "Hook", "Retry", "Timeout", "Defer", "Priority", "PriorityThreshold",
-    "OnProgress", "OnError", "Build",
-    # 基类标准发送方法（已在 SendDSL 声明）
-    "Text", "Image", "Voice", "Video", "File", "Location", "Raw_ob12", "Example",
-    # 非发送成员
-    "send_context", "Raw", "list_sends",
-})
+# SendDSL 基类自身声明的成员（链式修饰方法 / 标准发送方法 / 非发送成员）：存根不重复声明
+_BASE_SEND_MEMBERS: frozenset[str] = frozenset(SendDSL.__dict__)
+# 不作为发送方法内省的成员名
+_LEGACY_SEND_NAMES: frozenset[str] = frozenset({"Example", "Raw"})
 
 
 def _is_send_method(name: str, func: Any) -> bool:
     """
     判断一个类属性是否是"发送方法"
 
-    发送方法的特征：公开（非下划线开头）、可调用、不在排除集合中。
+    发送方法的特征：公开（非下划线开头）、可调用、不是 SendDSL 基类自身声明的成员、
+    不是带 fanout 标记的扇出维度方法。
 
     :param name: 属性名
     :param func: 属性值
@@ -81,7 +76,9 @@ def _is_send_method(name: str, func: Any) -> bool:
     """
     if name.startswith("_"):
         return False
-    if name in _EXCLUDE_METHOD_NAMES:
+    if name in _BASE_SEND_MEMBERS or name in _LEGACY_SEND_NAMES:
+        return False
+    if _fanout_dimension_of(func) is not None:
         return False
     return callable(func)
 
@@ -130,15 +127,11 @@ def _build_send_class_stub(send_cls: type) -> str:
     # 收集平台特有的发送方法
     platform_methods = []
     for name in dir(send_cls):
-        if name in _EXCLUDE_METHOD_NAMES:
-            continue
-        if name.startswith("_"):
-            continue
         try:
             func = getattr(send_cls, name)
         except Exception:
             continue
-        if not callable(func):
+        if not _is_send_method(name, func):
             continue
         platform_methods.append(name)
 

@@ -73,16 +73,22 @@ async def rpc_result_command(event):
 
 仍为空时抛出 `ValueError`。跨事件场景（两条消息是不同的 `id`）务必显式传入或恢复上下文。
 
+{!--< tips >!--}
+- 关联 ID 是全局命名空间：不同平台 / 不同会话使用相同文本会互相以 `conflict` 取消，业务约定的 ID 应带上平台与会话维度
+- 同一事件的多个并行处理器不传 `correlation_id` 时都会回退到该事件的 `id` 而互相冲突，并行场景须显式传入不同的关联 ID
+- 关联 ID 每轮唯一（如附带 `message_id`）可避免上一轮的迟到投递串入下一轮
+{!--< /tips >!--}
+
 ### 先到先存、重复忽略、额外部分保留
 
 | 行为 | 说明 |
 |------|------|
-| 先于等待方到达 | `contribute()` 暂存该部分（保留 60 秒），等待方注册时自动合并——不依赖双方谁先返回 |
+| 先于等待方到达 | `contribute()` 暂存该部分（保留 60 秒），等待方注册时自动合并——不依赖双方谁先返回；暂存记录归属与平台，模块卸载 / 适配器关闭时一并清理 |
 | 期望部分已齐 | `aggregate()` 立即返回 `complete=True` 的结论，不进入等待 |
-| 重复投递同一部分 | 返回 `False`，首次投递生效（幂等，重试安全） |
-| 条目已结算后投递 | 返回 `False`；结算结论在保留期内可经 `sdk.aggregation.get_result(cid)` 读取 |
+| 同一轮内重复投递同一部分 | 返回 `False`，首次投递生效（幂等，重试安全） |
+| 条目已结算后投递 | 开启下一轮：返回 `True`、暂存为下一轮的先到部分，上一轮结论清除；上一轮的迟到重复投递因此会串入下一轮——可能迟到重试的场景请使用每轮唯一的关联 ID |
 | 投递了未声明的部分 | 接受并保留在 `result.parts` 中；到齐判定只看 `aggregate()` 声明的期望部分 |
-| 同一 `correlation_id` 被新等待复用 | 旧等待以 `reason="conflict"` 取消并唤醒，新等待接管 |
+| 同一 `correlation_id` 被新等待复用 | 旧等待以 `reason="conflict"` 取消并唤醒，新等待接管并继承旧条目已收到的部分 |
 
 ### 结论对象：AggregateResult
 
@@ -132,6 +138,8 @@ async def collect(event, cid: str):
 | `sdk.aggregation.cancel(cid)` / 框架全量清理 | `reason="cancelled"` / `"cleared"` |
 | 等待方任务被取消 | 条目按 `cancelled` 收尾，向上传播 `CancelledError` |
 
+归属卸载与适配器关闭先结算聚合等待（等待方读到 `owner_unload` / `platform_stop` 结论），再取消归属任务；该归属名下尚未等到等待方的先到暂存同时清除。
+
 等待时长与 `wait_reply` 同口径计入 handler 等待表——慢日志扣除等待时间，不把正常等待误报为慢处理器。
 
 ## 跨服 RPC 上下文透传：capture_context / restore_context
@@ -158,6 +166,7 @@ def handle_remote(event, request: dict) -> None:
 
 - `capture_context()` 返回纯字符串字典（缺失项为空字符串），协议字段名由业务自定；框架不做自动透传（跨服协议千差万别）
 - `restore_context()` 只恢复 `trace_id` 与 `correlation_id`；`current_owner` 与触发账户保持接收方自身上下文不变，外部数据不影响资源归属与出站路由
+- `bundle` 为 None / 空字典时为空操作；其中缺失或为空字符串的键保留调用方当前值（只带 `correlation_id` 的 bundle 不会清掉本地 `trace_id`）
 - 恢复期间 `event.aggregate()` / `event.contribute()` 未传 `correlation_id` 时自动取恢复值
 
 ## 会话级串行队列
@@ -174,8 +183,8 @@ serial_max_hold = 300    # 单回合连续占用会话的上限（秒），0 = �
 | 配置项 | 默认 | 说明 |
 |------|------|------|
 | `serial_sessions` | `false` | 关闭时零开销（不创建队列）；下一事件读取新值，热更新生效 |
-| `serial_scope` | `"user"` | `user`：键为 `platform:bot:user:target`（同用户在会话内保序）；`session`：键为 `platform:bot:detail_type:target`（同群 / 同频道全部用户共用一个队列）；非法值按 `user` 处理 |
-| `serial_max_hold` | `300` | 处理器既未结束也未停在等待上、连续占用超过该时长时强制放行同会话后续事件并告警（此后该事件不再保序）；`0` 表示不限 |
+| `serial_scope` | `"user"` | `user`：键为 `platform:bot:send_type:target:user`（同用户在会话内保序）；`session`：键为 `platform:bot:send_type:target`（同群 / 同频道全部用户共用一个队列）；`send_type` 为标准发送目标类型（私聊 `user`、群 `group` 等，缺失 `detail_type` 时按 ID 字段推断），非法值按 `user` 处理 |
+| `serial_max_hold` | `300` | 处理器既未结束也未停在等待上、连续占用超过该时长时强制放行同会话后续事件并告警（此后该事件不再保序）；`0` 表示不限；非数值 / 非有限值回落默认值并告警 |
 
 ### 交互等待自动让出（不死锁）
 
@@ -197,6 +206,8 @@ async def verify_command(event):
 ```
 
 同优先级处理器组（同一事件内并行执行的多个处理器）由桥接层统一让出：组内各处理器各自持有回合成员资格，全部停在交互等待上时释放会话执行权。
+
+「到达顺序」按事件进入分发入口（中间件处理之前）的时刻排定，异步中间件耗时不改变同会话事件的先后。回合等锁失败（事件循环关闭、内部任务被取消）时排队的处理器收到取消，不会越过前一回合并发执行。
 
 {!--< tips >!--}
 - 只作用于消息事件（同次派发的原生事件与所属消息事件同回合）；notice / request / meta 事件不受影响

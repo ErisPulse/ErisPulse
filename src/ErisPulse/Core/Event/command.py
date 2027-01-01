@@ -52,6 +52,7 @@ from ..i18n import i18n
 from ..logger import logger
 from ..scope import ScopeManager
 from . import overrides
+from .aggregation import aggregation
 from .base import BaseEventHandler
 from .command_args import (
     CommandArgsError,
@@ -775,8 +776,9 @@ class CommandHandler:
         :param owner: 归属者（模块名）
         :return: 移除的命令数量
         """
-        # 同步取消该归属者挂起的交互等待（等待方立即收到取消而非干等超时）
+        # 同步取消该归属者挂起的交互等待与聚合等待
         interaction.cancel_by_owner(owner)
+        aggregation.cancel_by_owner(owner)
 
         to_remove = [name for name, info in self.commands.items() if info.get("owner") == owner]
         for cmd_name in to_remove:

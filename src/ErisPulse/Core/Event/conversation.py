@@ -178,6 +178,10 @@ class Conversation:
         prompt: str | None = None,
         timeout: float | None = None,
         method: str = DEFAULT_SEND_METHOD,
+        pattern: str | None = None,
+        regex: str | None = None,
+        session: bool = False,
+        cmdpass: bool | None = None,
     ) -> Optional["Event"]:
         """
         等待用户回复
@@ -185,6 +189,10 @@ class Conversation:
         :param prompt: str - 提示消息（可选）
         :param timeout: float - 超时时间(秒)，默认使用对话的超时设置
         :param method: str - 发送方法（默认: "Text"）
+        :param pattern: glob 文本过滤（``*`` / ``?`` / ``[seq]``），不匹配的回复继续等待
+        :param regex: 正则文本过滤（与 pattern 同时给定时须都匹配）
+        :param session: 会话级等待——同会话任何人可命中（忽略 user 维度）
+        :param cmdpass: 等待期间是否跳过命令匹配的三态（语义同 :meth:`Event.wait_reply`）
         :return: Event|None - 用户回复的事件, 超时返回 None
         """
         if not self._alive:
@@ -193,6 +201,10 @@ class Conversation:
             prompt=prompt,
             timeout=timeout if timeout is not None else self._timeout,
             method=method,
+            pattern=pattern,
+            regex=regex,
+            session=session,
+            cmdpass=cmdpass,
         )
         if result is None:
             self._alive = False

@@ -2062,3 +2062,190 @@ class TestDispatchOwnerAttribution:
 
         warnings = [str(c.args[0]) for c in mock_logger.warning.call_args_list]
         assert any("owner=MyModule" in w for w in warnings)
+
+
+# ==================== 链路上下文 / 等待选项对齐（Event 包装类扩展）====================
+
+
+def _chain_evt(**extra):
+    data = {
+        "id": "evt-chain-1",
+        "time": 1700000000,
+        "type": "message",
+        "detail_type": "group",
+        "platform": "test",
+        "self": {"platform": "test", "user_id": "bot_x", "account_id": "acct_x"},
+        "user_id": "u1",
+        "group_id": "g9",
+        "message": [{"type": "text", "data": {"text": "hi"}}],
+        "alt_message": "hi",
+    }
+    data.update(extra)
+    return data
+
+
+def _reply_evt(text: str, user_id: str, evt_id: str):
+    return Event(_chain_evt(id=evt_id, user_id=user_id, alt_message=text,
+                            message=[{"type": "text", "data": {"text": text}}]))
+
+
+class TestEventChainContext:
+    def test_trace_id_prefers_context_then_event_id(self):
+        from ErisPulse.runtime.context import current_trace_id
+
+        event = Event(_chain_evt())
+        token = current_trace_id.set("trace-ctx")
+        try:
+            assert event.trace_id == "trace-ctx"
+        finally:
+            current_trace_id.reset(token)
+        assert event.trace_id == "evt-chain-1"
+        assert Event({"id": ""}).trace_id == ""
+
+    def test_correlation_id_and_session_key(self):
+        event = Event(_chain_evt())
+        assert event.correlation_id is None
+        assert event.session_key == "test:bot_x:group:g9"
+        with event.restore_context({"correlation_id": "cid-9"}):
+            assert event.correlation_id == "cid-9"
+            bundle = event.capture_context()
+        assert bundle["correlation_id"] == "cid-9"
+        assert event.correlation_id is None
+
+    def test_restore_context_wrapper_is_noop_for_none(self):
+        from ErisPulse.runtime.context import current_trace_id
+
+        token = current_trace_id.set("tr-outer")
+        try:
+            with Event(_chain_evt()).restore_context(None):
+                assert current_trace_id.get() == "tr-outer"
+        finally:
+            current_trace_id.reset(token)
+
+    def test_is_meta_and_get_datetime(self):
+        assert Event(_chain_evt()).is_meta() is False
+        assert Event(_chain_evt(type="meta", detail_type="heartbeat")).is_meta() is True
+        assert Event(_chain_evt()).get_datetime().isoformat() == "2023-11-14T22:13:20+00:00"
+        assert Event({}).get_datetime() is None
+        assert Event({"time": "oops"}).get_datetime() is None
+
+    @pytest.mark.asyncio
+    async def test_in_serial_turn_and_depth(self):
+        from ErisPulse.Core.Event.serial import serial_queue
+        from ErisPulse.runtime.context import current_serial_turn
+
+        serial_queue.reset()
+        event = Event(_chain_evt())
+        assert event.in_serial_turn is False and event.serial_depth is None
+        turn1 = serial_queue.begin("k-depth")
+        serial_queue.begin("k-depth")
+        token = current_serial_turn.set(turn1)
+        try:
+            assert event.in_serial_turn is True
+            assert event.serial_depth == 2
+        finally:
+            current_serial_turn.reset(token)
+            serial_queue.reset()
+
+    @pytest.mark.asyncio
+    async def test_aggregate_result_and_pending(self):
+        from ErisPulse.Core.Event import aggregation
+
+        aggregation.clear()
+        event = Event(_chain_evt(id="evt-agg-ctx"))
+        task = asyncio.create_task(event.aggregate("rpc", correlation_id="c-ctx", timeout=5.0))
+        await asyncio.sleep(0.01)
+        assert [p["correlation_id"] for p in event.pending_aggregates()] == ["c-ctx"]
+        assert event.aggregate_result("c-ctx") is None  # 尚未结算
+        event.contribute("rpc", "ok", correlation_id="c-ctx")
+        assert (await task).complete
+        assert event.aggregate_result("c-ctx")["rpc"] == "ok"
+        assert event.pending_aggregates() == []
+        assert event.aggregate_result() is None  # 无上下文关联 ID
+        aggregation.clear()
+
+    @pytest.mark.asyncio
+    async def test_interaction_owner(self):
+        from ErisPulse.runtime.context import owner_scope
+
+        event = Event(_chain_evt())
+        assert event.interaction_owner is None
+        with owner_scope("OccMod"):
+            entry = interaction.register(event, asyncio.get_running_loop().create_future())
+        try:
+            assert event.interaction_owner == "OccMod"
+        finally:
+            interaction.cancel(entry.key)
+        assert event.interaction_owner is None
+
+
+class TestWaitOptionsParity:
+    @pytest.mark.asyncio
+    async def test_confirm_session_scope_accepts_other_user(self):
+        interaction.clear()
+        waiter = Event(_chain_evt())
+        task = asyncio.create_task(waiter.confirm("继续？", timeout=1.0, session=True))
+        await asyncio.sleep(0.01)
+        assert await interaction.resolve(_reply_evt("是", "u2", "evt-other-1")) is True
+        assert await task is True
+        interaction.clear()
+
+    @pytest.mark.asyncio
+    async def test_confirm_default_scope_ignores_other_user(self):
+        interaction.clear()
+        waiter = Event(_chain_evt())
+        task = asyncio.create_task(waiter.confirm("继续？", timeout=0.05))
+        await asyncio.sleep(0.01)
+        assert await interaction.resolve(_reply_evt("是", "u2", "evt-other-2")) is False
+        assert await task is None
+        interaction.clear()
+
+    @pytest.mark.asyncio
+    async def test_choose_confirm_collect_pass_session_cmdpass(self):
+        captured = []
+
+        async def _fake_wait_reply(event, *args, **kwargs):
+            captured.append(kwargs)
+
+        event = Event(_chain_evt())
+        with patch("ErisPulse.Core.Event.wrapper._builtin_wait_reply", _fake_wait_reply):
+            assert await event.choose("选", ["A", "B"], session=True, cmdpass=True) is None
+            assert await event.collect(
+                [{"key": "k", "session": False}], session=True, cmdpass=False
+            ) is None
+            assert await event.confirm("ok", session=True, cmdpass=True) is None
+        assert captured[0]["session"] is True and captured[0]["cmdpass"] is True
+        # collect：字段级 session 覆盖整体设置，cmdpass 跟随整体
+        assert captured[1]["session"] is False and captured[1]["cmdpass"] is False
+        assert captured[2]["session"] is True and captured[2]["cmdpass"] is True
+
+    @pytest.mark.asyncio
+    async def test_select_and_wait_for_record_handler_waits(self):
+        from ErisPulse.runtime.context import handler_waits
+
+        event = Event(_chain_evt())
+        token = handler_waits.set([])
+        try:
+            assert await event.select(event.expect(pattern="zzz*"), timeout=0.01) == (None, None)
+            assert await event.wait_for("notice", timeout=0.01) is None
+            recorded = handler_waits.get() or []
+        finally:
+            handler_waits.reset(token)
+        assert [w["wait_key"] for w in recorded] == ["select:1", "wait_for:notice"]
+        assert all(w["duration"] >= 0 for w in recorded)
+
+    @pytest.mark.asyncio
+    async def test_conversation_wait_passes_filters(self):
+        event = Event(_chain_evt())
+        captured = {}
+
+        async def _fake_wait_reply(*args, **kwargs):
+            captured.update(kwargs)
+
+        with patch.object(Event, "wait_reply", _fake_wait_reply):
+            await event.conversation(timeout=5).wait(
+                "q", pattern="a*", regex="b", session=True, cmdpass=True
+            )
+        assert captured["pattern"] == "a*" and captured["regex"] == "b"
+        assert captured["session"] is True and captured["cmdpass"] is True
+        assert captured["timeout"] == 5

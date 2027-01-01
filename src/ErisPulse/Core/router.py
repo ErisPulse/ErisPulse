@@ -1195,7 +1195,7 @@ class RouterManager:
             storage_ok = storage._health_ok()
             adapter_ok = len(adapter._started_instances) > 0
             try:
-                aggregates_inflight = aggregation.counts().get("inflight", 0)
+                aggregates_inflight = aggregation.inflight
             except Exception:
                 aggregates_inflight = 0
             return {

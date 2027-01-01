@@ -369,7 +369,7 @@ class TestWaitReplyPattern:
         future = loop.create_future()
         wait_event = _msg("初始消息", user_id="u1")
         interaction.register(wait_event, future, pattern="*abc*")
-        wait_key = "onebot11:bot_x:u1:u1"
+        wait_key = "onebot11:bot_x:user:u1:u1"
 
         # 不匹配的回复：不消费 future，仍保留等待条目
         await command_handler._check_pending_reply(Event(_msg("随便说点什么", user_id="u1")))
@@ -393,7 +393,7 @@ class TestWaitReplyPattern:
         future = loop.create_future()
         wait_event = _msg("初始消息", user_id="u1")
         interaction.register(wait_event, future, regex=r"^\d+号$")
-        wait_key = "onebot11:bot_x:u1:u1"
+        wait_key = "onebot11:bot_x:user:u1:u1"
 
         await command_handler._check_pending_reply(Event(_msg("不是数字", user_id="u1")))
         assert wait_key in interaction._entries

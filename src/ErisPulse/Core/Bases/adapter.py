@@ -12,10 +12,7 @@ ErisPulse 适配器基础模块
 import asyncio
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING, Any, ClassVar, Self, cast
-
-if TYPE_CHECKING:
-    from .send_builder import SendBuilder
+from typing import Any, ClassVar, Self, cast
 
 from ...runtime.context import get_current_event_account
 from ..config import config as config_mgr
@@ -42,6 +39,9 @@ from ..logger import EVENT, logger
 from .api_dsl import ApiDSL
 from .errors import FileError
 
+# fanout 标记的维度方法在 _CHAIN_MODIFIER_NAMES 之外，经标记识别不触发发送包装
+from .send_builder import ManyBuilder, SendBuilder, _fanout_dimension_of, fanout
+
 _CHAIN_MODIFIER_NAMES = frozenset(
     {
         "At",
@@ -61,6 +61,8 @@ _CHAIN_MODIFIER_NAMES = frozenset(
         "OnError",
         # 批量构建模式入口（返回 SendBuilder，不触发包装）
         "Build",
+        # 一对多扇出构建入口（返回 ManyBuilder，不触发包装）
+        "ToMany",
     }
 )
 
@@ -469,6 +471,8 @@ class SendDSL:
     5. 使用 self.send_context 获取发送上下文
     6. 使用 self._apply_modifiers(message) 合并修饰器到消息段
     7. 链式修饰方法（To/Using/At/Hook/Retry 等）返回 Self，使 IDE 能在链式调用中补全子类方法
+    8. 一对多扇出发送使用 ToMany()：带 @fanout 标记的链式方法（To / Using / Account 与
+       适配器自定义维度）每调用一次是一个取值，按笛卡尔积逐条经标准出站链路发出
     {!--< /tips >!--}
     """
 
@@ -555,7 +559,7 @@ class SendDSL:
         if name.startswith("_") or not callable(attr):
             return attr
 
-        if name in _CHAIN_MODIFIER_NAMES:
+        if name in _CHAIN_MODIFIER_NAMES or _fanout_dimension_of(attr) is not None:
             return attr
 
         return object.__getattribute__(self, "_wrapped_send_method")(name, attr)
@@ -606,7 +610,7 @@ class SendDSL:
             if attr_name.startswith("_") or attr_name in _CHAIN_MODIFIER_NAMES:
                 continue
             attr = getattr(self.__class__, attr_name, None)
-            if callable(attr):
+            if callable(attr) and _fanout_dimension_of(attr) is None:
                 names.append(attr_name)
         return names
 
@@ -875,6 +879,7 @@ class SendDSL:
             data["content"] = content
         return self.Raw_ob12([{"type": "location", "data": data}])
 
+    @fanout()
     def To(self, target_type: str | None = None, target_id: str | int | None = None) -> "Self":
         """
         设置消息目标
@@ -923,6 +928,7 @@ class SendDSL:
             instance._rules = _copy_rules(self._rules)
         return instance
 
+    @fanout()
     def Using(self, account_id: str | int) -> "Self":
         """
         设置发送账号
@@ -944,6 +950,7 @@ class SendDSL:
             instance._rules = _copy_rules(self._rules)
         return instance
 
+    @fanout("Using")
     def Account(self, account_id: str | int) -> "Self":
         """
         设置发送账号
@@ -1159,9 +1166,34 @@ class SendDSL:
         ...     .send_all()
         ... )
         """
-        from .send_builder import SendBuilder
-
         return SendBuilder(self)
+
+    def ToMany(self) -> "ManyBuilder":
+        """
+        进入一对多扇出构建模式，返回 :class:`ManyBuilder`
+
+        ``Build`` 是多条消息发往一个目标（多对一）；本入口是同一组消息发往多个发送
+        目标（一对多）。带 :func:`~ErisPulse.Core.Bases.fanout` 标记的链式方法
+        （``To`` / ``Using`` / ``Account`` 与适配器自定义维度）每调用一次就是该维度
+        的一个取值（相同取值去重），``send_all`` 按所有维度的笛卡尔积逐条发送；每个
+        发送目标的第 i 条意图位于 ``results[t * 意图数 + i]``。每条发送经与单条发送
+        相同的标准出站链路（作用域出站判定、影子拦截、生命周期事件、消息事务回执）。
+
+        ``To`` / ``Using`` 在本模式之外保持单目标语义。账号取值优先级：``Using`` 链的
+        取值 > 进入前的 ``Using`` > 当前事件账户。At/AtAll/Reply 修饰器与规则作用于
+        全部发送目标。
+
+        :return: :class:`ManyBuilder` 实例
+
+        :example:
+        >>> await (adapter.Send.ToMany()
+        ...         .To("group", "123").To("user", "456")   # To 链：2 个目标
+        ...         .Using("bot1").Using("bot2")           # Using 链：2 个账号
+        ...         .Text("公告")
+        ...         .send_all())
+        >>> # 2 目标 × 2 账号 × 1 消息 = 4 条
+        """
+        return ManyBuilder(self)
 
 
 class RequestDSL:

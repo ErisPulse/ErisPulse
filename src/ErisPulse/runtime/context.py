@@ -328,7 +328,8 @@ def restore_context(bundle: "Mapping[str, str] | None"):
     在当前任务内恢复链路上下文（:func:`capture_context` 的逆操作）
 
     只恢复追踪 ID 与聚合关联 ID：归属（owner）与触发账户保持调用方自身的
-    上下文不变，资源归属与出站路由不受外来数据影响。
+    上下文不变，资源归属与出站路由不受外来数据影响。bundle 为 None 或空字典时
+    为空操作；bundle 中缺失或为空字符串的键保留调用方当前值。
 
     :param bundle: :func:`capture_context` 的返回值；None 时为空操作
 
@@ -336,14 +337,24 @@ def restore_context(bundle: "Mapping[str, str] | None"):
     >>> with restore_context(request["context"]):
     ...     event.contribute("rpc", result)
     """
-    bundle = bundle or {}
-    trace_token = current_trace_id.set(bundle.get("trace_id") or None)
-    correlation_token = current_correlation_id.set(bundle.get("correlation_id") or None)
+    if not bundle:
+        yield
+        return
+    trace_token = None
+    trace_id = bundle.get("trace_id")
+    if trace_id:
+        trace_token = current_trace_id.set(trace_id)
+    correlation_token = None
+    correlation = bundle.get("correlation_id")
+    if correlation:
+        correlation_token = current_correlation_id.set(correlation)
     try:
         yield
     finally:
-        current_correlation_id.reset(correlation_token)
-        current_trace_id.reset(trace_token)
+        if correlation_token is not None:
+            current_correlation_id.reset(correlation_token)
+        if trace_token is not None:
+            current_trace_id.reset(trace_token)
 
 
 # ==================== 入口脚本的隐式归属 ====================

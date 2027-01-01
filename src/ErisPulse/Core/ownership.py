@@ -269,9 +269,9 @@ class OwnershipManager:
         """
         统一注销 owner 名下的全部资源（异步完整版）
 
-        顺序：取消归属后台任务 → 关闭归属连接 → 释放合作式登记资源 →
-        触发外部清理钩子（on_cleanup）→ 注销全部注册类资源。模块卸载 /
-        禁用的标准回收路径。
+        顺序：结算归属聚合等待（``owner_unload`` 结论）→ 取消归属后台任务 →
+        关闭归属连接 → 释放合作式登记资源 → 触发外部清理钩子（on_cleanup）→
+        注销全部注册类资源。模块卸载 / 禁用的标准回收路径。
 
         :param owner: owner 名（模块名或适配器平台名）
         :return: 各类资源注销数量（键见 :meth:`reclaim_sync`，另含
@@ -282,10 +282,28 @@ class OwnershipManager:
         >>> await ownership.reclaim("roll")
         """
         result = await self.reclaim_nested(owner)
+        cancelled_aggregates = self.settle_aggregates(owner)
+        if cancelled_aggregates:
+            result["aggregates_cancelled"] = cancelled_aggregates
         result.update(await self.reclaim_tasks(owner))
         result.update(self.reclaim_sync(owner))
         self._detach_from_parents(owner)
         return result
+
+    def settle_aggregates(self, owner: str) -> int:
+        """
+        结算归属者名下挂起的聚合等待与先到暂存（结论原因为 ``owner_unload``）
+
+        模块卸载 / 禁用在取消归属任务之前调用，聚合等待方读到卸载结论而非随任务被取消。
+
+        :param owner: owner 名（模块名）
+        :return: 结算的条目数量
+        """
+        try:
+            return aggregation.cancel_by_owner(owner)
+        except Exception as e:
+            _log_reclaim_failure("aggregates", e)
+            return 0
 
     async def reclaim_tasks(self, owner: str) -> "dict[str, int]":
         """
@@ -432,10 +450,9 @@ class OwnershipManager:
             result["waiters_cancelled"] = interaction.cancel_by_owner(owner)
         except Exception as e:
             _log_reclaim_failure("waiters", e)
-        try:
-            result["aggregates_cancelled"] = aggregation.cancel_by_owner(owner)
-        except Exception as e:
-            _log_reclaim_failure("aggregates", e)
+        cancelled_aggregates = self.settle_aggregates(owner)
+        if cancelled_aggregates:
+            result["aggregates_cancelled"] = cancelled_aggregates
 
         try:
             from .master import master as master_service

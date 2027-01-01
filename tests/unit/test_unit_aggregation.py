@@ -132,17 +132,70 @@ class TestAggregateFlow:
         assert aggregation.counts()["inflight"] == 0
 
     @pytest.mark.asyncio
-    async def test_duplicate_and_late_contributions_rejected(self):
+    async def test_duplicate_same_round_contribution_rejected(self):
         event = Event(_evt(id="evt-dup"))
         task = asyncio.create_task(
-            event.aggregate("ai", correlation_id="c-dup", timeout=1.0)
+            event.aggregate("ai", "rpc", correlation_id="c-dup", timeout=1.0)
         )
         await asyncio.sleep(0.01)
         assert event.contribute("ai", 1, correlation_id="c-dup") is True
+        assert event.contribute("ai", 2, correlation_id="c-dup") is False
+        assert event.contribute("rpc", "R", correlation_id="c-dup") is True
         result = await task
         assert result.complete
-        assert event.contribute("ai", 2, correlation_id="c-dup") is False
-        assert result["ai"] == 1
+        assert result.parts == {"ai": 1, "rpc": "R"}
+
+    @pytest.mark.asyncio
+    async def test_responder_first_next_round_with_reused_cid(self):
+        event = Event(_evt(id="evt-round"))
+        first = await event.aggregate(
+            "ai", correlation_id="c-round", timeout=0.01
+        )
+        assert first.timed_out
+        assert event.contribute("ai", 1, correlation_id="c-round") is True
+        round1 = await event.aggregate(
+            "ai", correlation_id="c-round", timeout=1.0
+        )
+        assert round1.complete and round1["ai"] == 1
+
+        # 结算后响应方先于发起方投递：进入下一轮而不是被拒绝
+        assert event.contribute("ai", 2, correlation_id="c-round") is True
+        assert aggregation.get_result("c-round") is None
+        round2 = await event.aggregate(
+            "ai", correlation_id="c-round", timeout=1.0
+        )
+        assert round2.complete and round2["ai"] == 2
+        assert aggregation.get_result("c-round")["ai"] == 2
+
+    @pytest.mark.asyncio
+    async def test_conflict_takeover_inherits_received_parts(self):
+        event = Event(_evt(id="evt-carry"))
+        task1 = asyncio.create_task(
+            event.aggregate("ai", "rpc", correlation_id="c-carry", timeout=2.0)
+        )
+        await asyncio.sleep(0.01)
+        assert event.contribute("ai", "A", correlation_id="c-carry") is True
+        task2 = asyncio.create_task(
+            event.aggregate("ai", "rpc", correlation_id="c-carry", timeout=2.0)
+        )
+        result1 = await task1
+        assert result1.cancelled and result1.reason == "conflict"
+        assert event.contribute("rpc", "R", correlation_id="c-carry") is True
+        result2 = await task2
+        assert result2.complete
+        assert result2.parts == {"ai": "A", "rpc": "R"}
+
+    @pytest.mark.asyncio
+    async def test_result_mutation_does_not_pollute_retained(self):
+        event = Event(_evt(id="evt-mut"))
+        event.contribute("ai", 1, correlation_id="c-mut")
+        result = await event.aggregate("ai", correlation_id="c-mut", timeout=1.0)
+        result.parts["ai"] = 999
+        retained = aggregation.get_result("c-mut")
+        assert retained is not None and retained["ai"] == 1
+        retained.parts["ai"] = 123
+        again = aggregation.get_result("c-mut")
+        assert again is not None and again["ai"] == 1
 
     @pytest.mark.asyncio
     async def test_timeout_returns_partial_result(self):
@@ -256,6 +309,11 @@ class TestAggregateValidation:
         event = Event(_evt(id="evt-v1"))
         with pytest.raises(ValueError):
             await event.aggregate(correlation_id="c-v1", timeout=0.01)
+        with pytest.raises(ValueError):
+            await event.aggregate("ai", "", correlation_id="c-v1", timeout=0.01)
+        with pytest.raises(ValueError):
+            aggregation.open(event, "c-v1", [""])
+        assert aggregation.counts()["inflight"] == 0
 
     @pytest.mark.asyncio
     async def test_rejects_invalid_on_timeout(self):
@@ -332,6 +390,49 @@ class TestAggregateCancellation:
         assert result.cancelled and result.reason == "platform_stop"
 
     @pytest.mark.asyncio
+    async def test_cancel_by_owner_clears_buffered_incoming(self):
+        event = Event(_evt(id="evt-buf-own"))
+        with owner_scope("BufOwner"):
+            assert event.contribute("rpc", 1, correlation_id="c-buf-own") is True
+        assert aggregation.counts()["buffered"] == 1
+        assert aggregation.cancel_by_owner("BufOwner") == 1
+        assert aggregation.counts()["buffered"] == 0
+
+    @pytest.mark.asyncio
+    async def test_cancel_by_platform_clears_buffered_incoming(self):
+        event = Event(_evt(id="evt-buf-plat", platform="plat_buf"))
+        assert event.contribute("rpc", 1, correlation_id="c-buf-plat") is True
+        assert aggregation.counts()["buffered"] == 1
+        assert aggregation.cancel_by_platform("plat_buf") == 1
+        assert aggregation.counts()["buffered"] == 0
+
+    @pytest.mark.asyncio
+    async def test_reclaim_settles_aggregate_before_cancelling_owner_task(self):
+        from ErisPulse.Core.ownership import ownership
+        from ErisPulse.runtime.tasks import install_owner_task_factory
+
+        install_owner_task_factory(asyncio.get_running_loop())
+        event = Event(_evt(id="evt-reclaim-order"))
+
+        async def waiter():
+            with owner_scope("ReclaimOrderMod"):
+                return await event.aggregate(
+                    "ai", correlation_id="c-reclaim-order", timeout=5.0
+                )
+
+        token = current_owner.set("ReclaimOrderMod")
+        try:
+            task = asyncio.create_task(waiter())
+        finally:
+            current_owner.reset(token)
+        await asyncio.sleep(0.01)
+        await ownership.reclaim("ReclaimOrderMod")
+        retained = aggregation.get_result("c-reclaim-order")
+        assert retained is not None
+        assert retained.cancelled and retained.reason == "owner_unload"
+        await asyncio.gather(task, return_exceptions=True)
+
+    @pytest.mark.asyncio
     async def test_cancel_manual_and_clear(self):
         event = Event(_evt(id="evt-clr"))
         task = asyncio.create_task(
@@ -394,6 +495,25 @@ class TestContextPassThrough:
         with restore_context(None):
             assert current_correlation_id.get() is None
             assert current_trace_id.get() is None
+
+    def test_restore_none_and_partial_bundle_preserve_outer_context(self):
+        trace_token = current_trace_id.set("tr-outer")
+        corr_token = current_correlation_id.set("cid-outer")
+        try:
+            with restore_context(None):
+                assert current_trace_id.get() == "tr-outer"
+                assert current_correlation_id.get() == "cid-outer"
+            with restore_context({}):
+                assert current_trace_id.get() == "tr-outer"
+                assert current_correlation_id.get() == "cid-outer"
+            with restore_context({"correlation_id": "cid-x", "trace_id": ""}):
+                assert current_correlation_id.get() == "cid-x"
+                assert current_trace_id.get() == "tr-outer"
+            assert current_trace_id.get() == "tr-outer"
+            assert current_correlation_id.get() == "cid-outer"
+        finally:
+            current_correlation_id.reset(corr_token)
+            current_trace_id.reset(trace_token)
 
     def test_restore_does_not_override_owner(self):
         with owner_scope("LocalOwner"):

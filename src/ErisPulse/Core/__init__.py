@@ -24,6 +24,8 @@ from .Bases import (
     SendContext,
     SendBuilder,
     BatchContext,
+    ManyBuilder,
+    fanout,
     RequestDSL,
     BaseStorage,
     BaseQueryBuilder,
@@ -217,7 +219,9 @@ __all__ = [
     "ScopeManager",  # 作用域管理器类
     "SendBuilder",  # 批量发送构建器类
     "SendContext",  # 发送任务实时上下文类
+    "ManyBuilder",  # 一对多扇出构建器类
     "SendDSL",  # 发送消息 DSL 类
+    "fanout",  # 扇出维度标记装饰器
     "SQLDialect",  # SQL 方言基类
     "SQLQueryBuilder",  # SQL 查询构建器（方言无关）
     "SQLStorageBase",  # SQL 存储后端共享基类

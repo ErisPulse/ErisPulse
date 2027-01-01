@@ -147,6 +147,23 @@ class Main(BaseModule):
                 .Text("这条消息带 At 修饰（send_chain 演示）")
             )
 
+        @command("fanout", help="一对多扇出演示：同一条消息发往当前会话与发起者私聊", usage="/fanout <内容>")
+        async def fanout_command(event: Event, text: str):
+            # ToMany：To / Using 每调用一次是该维度的一个取值，按笛卡尔积逐条发送；
+            # send_chain() 提供进入前的目标与账号作为基础上下文。
+            # 私聊里两个目标相同，自动去重为一条
+            results = await (
+                event.send_chain()
+                .ToMany()
+                .To(event.get_detail_type(), event.get_target_id())
+                .To("user", event.get_user_id())
+                .Concurrency(2)
+                .Text(text)
+                .send_all()
+            )
+            done = sum(1 for r in results if isinstance(r, dict) and r.get("status") == "ok")
+            await event.reply(f"扇出完成：{done}/{len(results)}")
+
         @command("merge", help="跨事件聚合演示：等 ai / rpc 两部分到齐后融合", usage="/merge <关联ID>")
         async def merge_command(event: Event, cid: str):
             # 发起方：先投递自己负责的部分，再等待全部部分到齐

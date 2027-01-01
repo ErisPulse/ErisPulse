@@ -75,16 +75,37 @@ def _enable_serial(monkeypatch, scope: str = "user", max_hold: float = 300.0):
 class TestSessionKey:
     def test_user_scope_key(self):
         key = session_key_for(_msg("hi"), scope="user")
-        assert key == "test:bot_x:u1:u1"
+        assert key == "test:bot_x:user:u1:u1"
 
     def test_session_scope_key(self):
         evt = _msg("hi", detail_type="group", group_id="g9", user_id="u1")
         key = session_key_for(evt, scope="session")
-        assert key is not None and "g9" in key
-        assert "u1" not in key
+        assert key == "test:bot_x:group:g9"
 
     def test_missing_platform_returns_none(self):
         assert session_key_for({"user_id": "u1"}, scope="user") is None
+
+    def test_private_and_group_same_numeric_id_get_distinct_user_keys(self):
+        private_evt = _msg("hi", user_id="123")
+        group_evt = _msg(
+            "hi", detail_type="group", group_id="123", user_id="123"
+        )
+        assert session_key_for(private_evt, scope="user") != session_key_for(
+            group_evt, scope="user"
+        )
+
+    def test_missing_detail_type_infers_group_consistently(self):
+        explicit = _msg(
+            "hi", detail_type="group", group_id="g1", user_id="u1"
+        )
+        inferred = dict(explicit)
+        inferred.pop("detail_type")
+        assert session_key_for(explicit, scope="session") == session_key_for(
+            inferred, scope="session"
+        )
+        assert session_key_for(explicit, scope="user") == session_key_for(
+            inferred, scope="user"
+        )
 
 
 # ==================== 队列原语 ====================
@@ -283,6 +304,245 @@ class TestSerialPrimitives:
         await asyncio.gather(t1, t2, return_exceptions=True)
         await asyncio.sleep(0)
 
+    @pytest.mark.asyncio
+    async def test_acquire_failure_aborts_waiters_instead_of_granting(self):
+        order: list[str] = []
+        turn0 = serial_queue.begin("k")
+        turn1 = serial_queue.begin("k")
+
+        async def run0():
+            await turn0.enter()
+            order.append("t0:start")
+            await asyncio.sleep(0.05)
+            order.append("t0:end")
+            turn0.leave()
+
+        async def run1():
+            await turn1.enter()
+            order.append("t1:entered")
+            turn1.leave()
+
+        t0 = asyncio.create_task(run0())
+        t1 = asyncio.create_task(run1())
+        turn0.expect(t0)
+        turn1.expect(t1)
+        await asyncio.sleep(0.01)
+        acquire_task = turn1._acquire_task
+        assert acquire_task is not None
+        acquire_task.cancel()
+        results = await asyncio.gather(t0, t1, return_exceptions=True)
+        assert isinstance(results[1], asyncio.CancelledError)
+        assert "t1:entered" not in order
+        assert turn1._closed is True
+        assert order[-1] == "t0:end"
+        assert serial_queue.depth("k") == 0
+
+    @pytest.mark.asyncio
+    async def test_acquire_task_not_registered_to_handler_owner(self):
+        from ErisPulse.runtime.tasks import get_owner_tasks, install_owner_task_factory
+
+        install_owner_task_factory(asyncio.get_running_loop())
+        with owner_scope("T_AcquireOwner"):
+            turn = serial_queue.begin("k-owner")
+            acquire_task = turn._acquire_task
+        assert acquire_task is not None
+        assert acquire_task not in get_owner_tasks("T_AcquireOwner")
+        turn.dispatch()
+        await asyncio.sleep(0)
+
+    @pytest.mark.asyncio
+    async def test_reset_old_turn_forget_does_not_corrupt_new_generation(self):
+        order: list[str] = []
+        gate = asyncio.Event()
+        turn1 = serial_queue.begin("k")
+
+        async def run1():
+            await turn1.enter()
+            await gate.wait()
+            turn1.leave()
+
+        t1 = asyncio.create_task(run1())
+        turn1.expect(t1)
+        await asyncio.sleep(0.01)
+        serial_queue.reset()
+
+        turn2 = serial_queue.begin("k")
+
+        async def run2():
+            await turn2.enter()
+            order.append("t2:enter")
+            await asyncio.sleep(0.05)
+            order.append("t2:end")
+            turn2.leave()
+
+        t2 = asyncio.create_task(run2())
+        turn2.expect(t2)
+        await asyncio.sleep(0.01)
+        gate.set()
+        await t1
+        assert serial_queue.depth("k") == 1
+
+        turn3 = serial_queue.begin("k")
+
+        async def run3():
+            await turn3.enter()
+            order.append("t3:enter")
+            turn3.leave()
+
+        t3 = asyncio.create_task(run3())
+        turn3.expect(t3)
+        await asyncio.sleep(0.01)
+        assert "t3:enter" not in order
+        await asyncio.gather(t2, t3)
+        assert order == ["t2:enter", "t2:end", "t3:enter"]
+        assert serial_queue.depth("k") == 0
+
+    @pytest.mark.asyncio
+    async def test_invalid_max_hold_falls_back_without_deadlock(self):
+        order: list[str] = []
+        with patch.object(
+            serial_module,
+            "get_framework_value",
+            lambda k, d=None: ["bad"] if k == "serial_max_hold" else d,
+        ):
+            turn1 = serial_queue.begin("k")
+            turn2 = serial_queue.begin("k")
+
+            async def run(turn, name):
+                await turn.enter()
+                order.append(name)
+                turn.leave()
+
+            t1 = asyncio.create_task(run(turn1, "t1"))
+            t2 = asyncio.create_task(run(turn2, "t2"))
+            turn1.expect(t1)
+            turn2.expect(t2)
+            await asyncio.wait_for(asyncio.gather(t1, t2), timeout=1.0)
+        assert order == ["t1", "t2"]
+        assert serial_queue.depth("k") == 0
+
+    @pytest.mark.asyncio
+    async def test_gather_serial_on_closed_turn_is_passthrough(self):
+        turn = serial_queue.begin("k")
+        turn._close()
+        token = current_serial_turn.set(turn)
+        try:
+            assert await gather_serial([asyncio.sleep(0, result=1)]) == [1]
+        finally:
+            current_serial_turn.reset(token)
+        assert serial_queue.depth("k") == 0
+
+    @pytest.mark.asyncio
+    async def test_dispatch_pending_turn_cancels_queued_acquire(self):
+        gate = asyncio.Event()
+        turn0 = serial_queue.begin("k")
+
+        async def run0():
+            await turn0.enter()
+            await gate.wait()
+            turn0.leave()
+
+        t0 = asyncio.create_task(run0())
+        turn0.expect(t0)
+        await asyncio.sleep(0.01)
+        turn1 = serial_queue.begin("k", pending=True)
+        await asyncio.sleep(0)
+        acquire_task = turn1._acquire_task
+        assert acquire_task is not None and not acquire_task.done()
+        turn1.dispatch()
+        await asyncio.sleep(0)
+        assert acquire_task.done()
+        gate.set()
+        await t0
+        assert serial_queue.depth("k") == 0
+
+    @pytest.mark.asyncio
+    async def test_pending_turn_keeps_arrival_order_when_dispatch_is_slower(self):
+        order: list[str] = []
+        turn1 = serial_queue.begin("k", pending=True)
+        turn2 = serial_queue.begin("k", pending=True)
+
+        async def dispatch(turn, name, delay):
+            await asyncio.sleep(delay)
+            await turn.enter()
+            order.append(name)
+            turn.leave()
+            turn.dispatch()
+
+        d1 = asyncio.create_task(dispatch(turn1, "first", 0.05))
+        d2 = asyncio.create_task(dispatch(turn2, "second", 0.0))
+        await asyncio.gather(d1, d2)
+        assert order == ["first", "second"]
+        assert serial_queue.depth("k") == 0
+
+    @pytest.mark.asyncio
+    async def test_gather_serial_child_cancel_does_not_requeue_bridge(self):
+        order: list[str] = []
+        child_gate = asyncio.Event()
+        next_gate = asyncio.Event()
+        child_tasks: list[asyncio.Task] = []
+        turn1 = serial_queue.begin("k")
+        turn2 = serial_queue.begin("k")
+
+        async def bad_child():
+            current = asyncio.current_task()
+            assert current is not None
+            child_tasks.append(current)
+            await parked_wait(child_gate.wait())
+
+        async def bridge():
+            await turn1.enter()
+            token = current_serial_turn.set(turn1)
+            try:
+                await gather_serial([bad_child()])
+            finally:
+                current_serial_turn.reset(token)
+                turn1.leave()
+
+        async def next_turn():
+            await turn2.enter()
+            order.append("t2:hold")
+            await next_gate.wait()
+            order.append("t2:done")
+            turn2.leave()
+
+        bt = asyncio.create_task(bridge())
+        turn1.expect(bt)
+        nt = asyncio.create_task(next_turn())
+        turn2.expect(nt)
+        await asyncio.sleep(0.02)
+        assert "t2:hold" in order
+        child_tasks[0].cancel()
+        await asyncio.sleep(0.02)
+        assert bt.done()
+        next_gate.set()
+        await asyncio.gather(bt, nt, return_exceptions=True)
+        assert serial_queue.depth("k") == 0
+
+    @pytest.mark.asyncio
+    async def test_park_from_non_member_task_returns_none(self):
+        turn = serial_queue.begin("k")
+
+        async def member():
+            await turn.enter()
+            await asyncio.sleep(0.05)
+            turn.leave()
+
+        t = asyncio.create_task(member())
+        turn.expect(t)
+        await asyncio.sleep(0.01)
+
+        async def outsider():
+            token = current_serial_turn.set(turn)
+            try:
+                return await parked_wait(asyncio.sleep(0, result=7))
+            finally:
+                current_serial_turn.reset(token)
+
+        assert await asyncio.create_task(outsider()) == 7
+        await t
+        assert serial_queue.depth("k") == 0
+
 
 # ==================== 适配器派发接入 ====================
 
@@ -359,12 +619,19 @@ class TestAdapterSerialDispatch:
                 else:
                     order.append("second:seen")
 
+        async def _wait_for(pred, timeout=3.0):
+            deadline = asyncio.get_running_loop().time() + timeout
+            while not pred():
+                if asyncio.get_running_loop().time() > deadline:
+                    return
+                await asyncio.sleep(0.01)
+
         try:
             await adapter_module.adapter.emit(_msg("first", evt_id="w-first"))
-            await asyncio.sleep(0.05)
+            await _wait_for(lambda: "first:wait" in order)
             assert order == ["first:wait"]
             await adapter_module.adapter.emit(_msg("second", evt_id="w-second"))
-            await asyncio.sleep(0.15)
+            await _wait_for(lambda: len(order) >= 3)
         finally:
             interaction.clear()
             adapter_module.adapter.unregister_handlers_by_owner("T_SerialWaitReply")

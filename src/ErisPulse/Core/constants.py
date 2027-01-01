@@ -1179,6 +1179,16 @@ TEXT_METHOD_INDICATORS: Final[tuple[str, ...]] = ("text", "markdown", "md", "htm
 # 修改影响: Send.To() 未指定类型时的目标推断。
 DEFAULT_SEND_TARGET_TYPE: Final[str] = "user"
 
+# SendBuilder 并发上限默认值：0 表示不限。
+# 使用位置: Core/Bases/send_builder.py -> SendBuilder._run()（并行模式的工作协程数）。
+# 修改影响: 所有未显式调用 .Concurrency() 的批量发送的默认并发数。
+SEND_BUILDER_DEFAULT_CONCURRENCY: Final[int] = 0
+
+# SendBuilder 发送启动间隔默认值（秒）：0 表示不限。
+# 使用位置: Core/Bases/send_builder.py -> SendBuilder._run()（相邻两次发送的启动间隔）。
+# 修改影响: 所有未显式调用 .Interval() 的批量发送的默认发送节奏。
+SEND_BUILDER_DEFAULT_INTERVAL_SECS: Final[float] = 0.0
+
 # Conversation 存储键前缀（用于持久化会话上下文）。
 # 修改影响: SQLite 中存储会话数据的键名格式。已有数据不会自动迁移。
 CONVERSATION_KEY_PREFIX: Final[str] = "conversation"
@@ -1984,6 +1994,8 @@ __all__ = [
     "STORAGE_CLOSE_OTHER_LOOP_TIMEOUT_SECS",
     "EXCEPTION_NOISE_STATE_MAX_ENTRIES",
     "SEND_RULE_PRIORITY_THRESHOLD",
+    "SEND_BUILDER_DEFAULT_CONCURRENCY",
+    "SEND_BUILDER_DEFAULT_INTERVAL_SECS",
     "CONFIG_CACHE_TIMEOUT_SECS",
     "CONFIG_KEY_ADAPTER_STATUS",
     "CONFIG_KEY_ADAPTER_STATUS_OF",

@@ -110,6 +110,8 @@ from .Core import (
     SendDSL,
     WebhookAdapter,
     BatchContext,
+    ManyBuilder,
+    fanout,
 )
 from .Core.Bases import (
     BaseClient,
@@ -382,6 +384,8 @@ __all__ = [
     "SendBuilder",
     "SendContext",
     "SendDSL",
+    "ManyBuilder",
+    "fanout",
     "WebhookAdapter",
     # 错误族
     "AggregateTimeoutError",

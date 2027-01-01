@@ -1085,6 +1085,16 @@ class AdapterManager(ManagerBase):
         {!--< /internal-use >!--}
         """
         # ---- 1) 运行时资源（任务 → 连接 → 外部清理钩子）----
+        # 平台关闭时先结算该平台的聚合并唤醒等待方，再取消归属任务
+        try:
+            from .Event.aggregation import aggregation
+
+            aggregation.cancel_by_platform(platform)
+        except Exception as e:
+            logger.trace(
+                i18n.t("core.adapter.aggregation_clean_failed", platform=platform, error=e)
+            )
+
         # 兜底取消该平台名下的后台任务（任务可能持有适配器实例引用）
         try:
             from ..runtime.tasks import cancel_owner_tasks
@@ -1211,15 +1221,6 @@ class AdapterManager(ManagerBase):
             logger.trace(
                 i18n.t("core.adapter.interaction_clean_failed", platform=platform, error=e)
             )
-        try:
-            from .Event.aggregation import aggregation
-
-            aggregation.cancel_by_platform(platform)
-        except Exception as e:
-            logger.trace(
-                i18n.t("core.adapter.aggregation_clean_failed", platform=platform, error=e)
-            )
-
         # 平台事件方法注入以平台名为键（与门面的 owner 维度回收互补）
         try:
             from .Event.wrapper import unregister_platform_event_methods
@@ -2274,6 +2275,49 @@ class AdapterManager(ManagerBase):
         raw_event_type: Any,
         trace_id: str,
     ) -> None:
+        """{!--< internal-use >!--} emit 的分发入口：消息事件按到达顺序预先排入会话串行队列"""
+        serial_turn: Any = None
+        if event_type == EVENT_TYPE_MESSAGE and isinstance(data, dict):
+            try:
+                if bool(
+                    get_framework_value("serial_sessions", DEFAULT_SERIAL_SESSIONS)
+                ):
+                    from .Event.serial import serial_queue, session_key_for
+
+                    serial_key = session_key_for(data)
+                    if serial_key:
+                        serial_turn = serial_queue.begin(serial_key, pending=True)
+            except Exception as e:
+                logger.warning(
+                    i18n.t("core.adapter.serial_enqueue_failed", error=e)
+                )
+        try:
+            await self._emit_dispatch_inner(
+                data,
+                platform,
+                event_type,
+                detail_type,
+                platform_raw,
+                raw_event_type,
+                trace_id,
+                serial_turn=serial_turn,
+            )
+        finally:
+            if serial_turn is not None:
+                serial_turn.dispatch()
+
+    async def _emit_dispatch_inner(
+        self,
+        data: Any,
+        platform: str,
+        event_type: str,
+        detail_type: str,
+        platform_raw: Any,
+        raw_event_type: Any,
+        trace_id: str,
+        *,
+        serial_turn: Any = None,
+    ) -> None:
         """{!--< internal-use >!--} emit 的事件分发主体（trace-id 上下文内执行）"""
         if event_type == "message":
             if _msg_logger.should_log(EVENT):
@@ -2506,24 +2550,6 @@ class AdapterManager(ManagerBase):
         skip_direct_self_message = event_type == EVENT_TYPE_MESSAGE and self._is_ignored_self_message(
             processed_data
         )
-
-        # 会话级串行队列：消息事件按会话键排队，同会话后续事件在前一事件
-        # 的处理器全部结束、或全部停在交互等待上之后才开始执行
-        serial_turn = None
-        if event_type == EVENT_TYPE_MESSAGE and isinstance(processed_data, dict):
-            try:
-                if bool(
-                    get_framework_value("serial_sessions", DEFAULT_SERIAL_SESSIONS)
-                ):
-                    from .Event.serial import serial_queue, session_key_for
-
-                    _serial_key = session_key_for(processed_data)
-                    if _serial_key:
-                        serial_turn = serial_queue.begin(_serial_key)
-            except Exception as e:
-                logger.warning(
-                    i18n.t("core.adapter.serial_enqueue_failed", error=e)
-                )
 
         # 分发到OneBot12事件处理器（每个 handler 在独立 Task 中执行，不阻塞框架）
         handlers_to_call = []
