@@ -26,7 +26,7 @@ from .frame_config import DEFAULT_ERISPULSE_CONFIG
 FULL_EXAMPLE_FILENAME = "config.full.example"
 
 # 生成器版本：模板/静态段结构变化时递增，驱动带标记文件的一次性刷新
-_GEN = 13
+_GEN = 14
 
 # 首行标记前缀（语言无关，供自动刷新判定）
 _MARKER_PREFIX = "# ErisPulse full config reference (auto-maintained by framework, gen="
@@ -134,6 +134,9 @@ def render_full_example(adapter_list=None, st=None) -> str:
             f"strict_mode_exceptions = {{ modules = [], adapters = [] }}  # {st.t('cfg.framework.strict_mode_exceptions')}",
             f"handler_max_concurrency = 64   # {st.t('cfg.framework.handler_max_concurrency')}",
             f"handler_queue_max_pending = 4096  # {st.t('cfg.framework.handler_queue_max_pending')}",
+            f"serial_sessions = false       # {st.t('cfg.framework.serial_sessions')}",
+            f'serial_scope = "user"         # {st.t("cfg.framework.serial_scope")}',
+            f"serial_max_hold = 300         # {st.t('cfg.framework.serial_max_hold')}",
             f"proactive_gc_interval = 300    # {st.t('cfg.framework.proactive_gc_interval')}",
             f"proactive_gc_generation = 0    # {st.t('cfg.framework.proactive_gc_generation')}",
             f"proactive_gc_full_every = 20   # {st.t('cfg.framework.proactive_gc_full_every')}",

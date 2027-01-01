@@ -4,7 +4,7 @@ ErisPulse 交互会话管理
 提供跨模块的交互会话（等待回复 / 会话租约）统一管理：
 
 - **等待回复**：``command.wait_reply`` / ``Conversation`` 等交互式方法的底层等待表，
-  按 ``platform:bot:user:target`` 会话键索引，支持 pattern / regex / validator 过滤；
+  按 ``platform:bot:send_type:target:user`` 会话键索引，支持 pattern / regex / validator 过滤；
 - **归属维度**：每条等待记录注册时的 owner（模块名），模块卸载 / 适配器关闭时
   按维度精确取消挂起的等待，等待方立即收到 :class:`InteractionCancelled` 而非干等超时；
 - **权限复查**：回复命中时复查 scope 身份维度（用户被拉黑）与模块维度
@@ -120,7 +120,7 @@ class InteractionLease:
     """
     会话互斥租约
 
-    由 :meth:`InteractionManager.acquire` 创建，声明对某会话（platform:bot:user:target）
+    由 :meth:`InteractionManager.acquire` 创建，声明对某会话（platform:bot:send_type:target:user）
     的独占占用。持有期间其他模块对该会话的 ``acquire`` 返回 None，
     新的 ``wait_reply`` 也会因会话被占用而无法与您的等待混淆（占用不阻断已有等待，
     但会拒绝新的租约竞争者）。
@@ -240,7 +240,7 @@ class InteractionManager:
     """
     交互会话管理器
 
-    统一管理等待回复与会话租约，按会话键（platform:bot:user:target）唯一索引，
+    统一管理等待回复与会话租约，按会话键（platform:bot:send_type:target:user）唯一索引，
     并维护 owner（归属模块）与 platform（适配器）两个反向索引，
     支持按维度精确取消挂起会话。
     """
@@ -248,7 +248,7 @@ class InteractionManager:
     def __init__(self):
         # 主索引：wait_key -> entry（同键唯一，互斥语义的基础）
         self._entries: dict[str, _Entry] = {}
-        # 会话级等待索引：session_key（platform:bot:target）-> entry（任何人可答）
+        # 会话级等待索引：session_key（platform:bot:send_type:target）-> entry（任何人可答）
         self._session_entries: dict[str, _Entry] = {}
         # 反向索引：owner -> {wait_key} / platform -> {wait_key}
         self._by_owner: dict[str, set[str]] = {}
@@ -264,38 +264,36 @@ class InteractionManager:
     def make_key(event: Any) -> str:
         """
         {!--< internal-use >!--}
-        从事件推导会话键（platform:bot:user:target）
+        从事件推导会话键（platform:bot:send_type:target:user）
 
-        与命令等待回复的推导规则一致；事件可能为 Event 包装类或原始 dict。
+        发送目标类型按标准映射归一化（private → user 等），缺失 ``detail_type``
+        时按 ID 字段推断；事件可能为 Event 包装类或原始 dict。
 
         :param event: 事件数据（Event 或 dict）
         :return: 会话键字符串
         """
         platform = event.get("platform")
         user_id = event.get("user_id")
-        _send_type, target_id = get_send_type_and_target_id(event, platform)
+        send_type, target_id = get_send_type_and_target_id(event, platform)
         bot_id = ScopeManager.bot_id_from_event(event)
-        return f"{platform}:{bot_id}:{user_id}:{target_id}"
+        return f"{platform}:{bot_id}:{send_type}:{target_id}:{user_id}"
 
     @staticmethod
     def make_session_key(event: Any) -> str:
         """
         {!--< internal-use >!--}
-        从事件推导会话域键（platform:bot:target，不含 user 维度）
+        从事件推导会话域键（platform:bot:send_type:target，不含 user 维度）
 
-        会话级等待（``wait_reply(scope="session")``）使用此键：
+        会话级等待（``wait_reply(session=True)``）使用此键：
         同一会话（群 / 频道）中任何人的回复均可命中。
 
         :param event: 事件数据（Event 或 dict）
         :return: 会话域键字符串
         """
         platform = event.get("platform")
-        _send_type, target_id = get_send_type_and_target_id(event, platform)
+        send_type, target_id = get_send_type_and_target_id(event, platform)
         bot_id = ScopeManager.bot_id_from_event(event)
-        # 并入 detail_type：同平台同 bot 下 user_id 与 group_id 数值碰撞时
-        # （如 user 123 与 group 123），私聊与群聊的会话级等待不再互相命中
-        detail_type = event.get("detail_type") or ""
-        return f"{platform}:{bot_id}:{detail_type}:{target_id}"
+        return f"{platform}:{bot_id}:{send_type}:{target_id}"
 
     # ==================== 索引维护 ====================
 
@@ -585,7 +583,7 @@ class InteractionManager:
         """
         取消指定会话键上的等待 / 租约
 
-        :param key: 会话键（platform:bot:user:target）
+        :param key: 会话键（platform:bot:send_type:target:user）
         :param reason: 取消原因
         :return: 是否存在并取消了条目
         """

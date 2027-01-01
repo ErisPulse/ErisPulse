@@ -165,6 +165,15 @@ def _container_counts() -> dict[str, int]:
     except Exception as e:
         _trace_probe_failure("interaction", e)
     try:
+        from ..Core.Event.aggregation import aggregation
+
+        agg_counts = aggregation.counts()
+        counts["aggregation.inflight"] = agg_counts["inflight"]
+        counts["aggregation.buffered"] = agg_counts["buffered"]
+        counts["aggregation.retained"] = agg_counts["retained"]
+    except Exception as e:
+        _trace_probe_failure("aggregation", e)
+    try:
         from ..Core.adapter import adapter
 
         counts["adapter.seen_event_ids"] = len(adapter._seen_event_ids)

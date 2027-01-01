@@ -338,6 +338,7 @@ class DocsIndexGenerator:
         "advanced/ownership.md": 13,
         "advanced/shadow.md": 14,
         "advanced/interaction.md": 14,
+        "advanced/aggregation.md": 18,
         "advanced/module-communication.md": 15,
         "advanced/storage-backends.md": 16,
         "advanced/errors.md": 17,
@@ -493,6 +494,7 @@ class DocsIndexGenerator:
         "advanced/shadow.md": "fa-eye",
         "advanced/storage-backends.md": "fa-server",
         "advanced/errors.md": "fa-triangle-exclamation",
+        "advanced/aggregation.md": "fa-layer-group",
         # AI 辅助开发
         "ai-support/README.md": "fa-robot",
         # 生态模块

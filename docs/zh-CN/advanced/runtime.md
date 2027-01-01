@@ -21,6 +21,7 @@
 | 事件上下文 | `get_current_trace_id` | 读取当前链路追踪 ID | [链路追踪](interaction.md#链路追踪trace-id) |
 | 事件上下文 | `get_send_receipts` | 读取消息事务的发送回执账本 | [消息事务](interaction.md#消息事务message_tx) |
 | 事件上下文 | `get_current_event_account` / `get_current_caller` / `get_handler_waits` | 事件账户 / 调用方 / 等待表读取 | [交互会话系统](interaction.md) |
+| 事件上下文 | `capture_context` / `restore_context` | 跨服 / 跨进程调用透传 trace_id 与 correlation_id | [跨事件聚合与会话串行](aggregation.md) |
 | 内存 | `snapshot` / `log_snapshot` | 带 label 的 RSS + tracemalloc 快照（自动算增量） | [内存诊断](performance.md#内存诊断) |
 | 内存 | `get_rss_mb` / `get_traced_mb` | 当前进程内存读数 | [内存诊断](performance.md#内存诊断) |
 | 配置解析 | `dict_to_dataclass` | dict → 类型安全 dataclass 实例 | 见下节 |

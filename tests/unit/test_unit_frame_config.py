@@ -168,6 +168,7 @@ class TestFrameworkDeclaration:
         "cross_receipt_window", "handler_slow_threshold",
         "strict", "auto_reload",
         "sync_in_async_bridge_wait",
+        "serial_sessions", "serial_scope", "serial_max_hold",
     }
 
     def test_declaration_covers_full_key_set(self):

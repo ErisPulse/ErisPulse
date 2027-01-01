@@ -416,7 +416,7 @@ await send.Text("hi")
 
 ## 批量构建模式（Build）
 
-除单发模式外，SendDSL 还支持批量构建模式：一条链路中写多个发送方法，最后统一执行。适用于“一口气发多条消息”的场景。
+除单发模式外，SendDSL 还支持批量构建模式：一条链路中写多个发送方法，最后统一执行。适用于“一口气发多条消息”的场景。批量中的每条消息都经与单发相同的标准出站链路（作用域出站判定、影子拦截、`message.sending` / `message.sent`、消息事务回执）。
 
 ### 进入构建模式
 
@@ -454,6 +454,17 @@ await (adapter.Send.To("group", "456")
        .send_all())
 ```
 
+`.Concurrency(n)` 限制并行时的在途条数（`<= 0` 不限），`.Interval(seconds)` 让任意两次发送的启动时间相差不少于该间隔——群发时按平台限流控制节奏：
+
+```python
+await (adapter.Send.ToMany()
+       .To("group", "1").To("group", "2").To("group", "3")
+       .Concurrency(2)             # 最多 2 条在途
+       .Interval(0.5)              # 相邻两次发送至少间隔 0.5 秒
+       .Text("公告")
+       .send_all())
+```
+
 ### 失败继续与重试
 
 批量执行采用**失败继续**策略：某条失败不会中断其他条的发送。配合 `.Retry()` 时，失败的条目会自动重试（重试作用于单条，不是重试整批）：
@@ -466,6 +477,8 @@ await (adapter.Send.To("user", "123")
        .send_all())
 ```
 
+`.FailFast()` 切换为**失败即停**：出现失败后不再发送剩余条目（在途的发送等待完成），跳过条数记于 `BatchContext.extra["skipped"]`。
+
 ### 整批规则与回调
 
 规则统一作用于整批：
@@ -475,6 +488,9 @@ await (adapter.Send.To("user", "123")
 | `.Timeout(seconds)` | 每条发送的单次超时 |
 | `.Retry(times)` | 每条发送各自重试（失败继续） |
 | `.Defer(seconds)` | 延迟整批发送 |
+| `.Concurrency(n)` | 并行时同时在途的发送上限（`<= 0` 不限，仅并行模式生效） |
+| `.Interval(seconds)` | 相邻两次发送的启动间隔（`<= 0` 不限，并行模式同样生效） |
+| `.FailFast()` | 出现失败后不再发送剩余条目 |
 | `.Hook(callback)` | 整批全部成功后触发，接收 `results` 列表 |
 | `.OnError(callback)` | 批次存在失败时触发，接收 `BatchContext` |
 | `.OnProgress(callback)` | 每条完成时触发，接收 `BatchContext` |
@@ -496,7 +512,7 @@ results = await (adapter.Send.To("user", "123")
                .send_all())
 ```
 
-`BatchContext` 包含：`task_id`、`total`、`completed`、`succeeded`、`failed`、`stage`、`results`、`errors`、`elapsed`、`extra`。
+`BatchContext` 包含：`task_id`、`total`、`completed`、`succeeded`、`failed`、`stage`、`results`、`errors`、`elapsed`、`extra`、`plan`（每个发送目标的链式调用组合，见[一对多扇出](#一对多扇出tomany)）。
 
 `stage` 可能的值：`pending`、`sending`、`success`（全部成功）、`partial`（部分成功）、`failed`（全部失败）。
 
@@ -523,6 +539,86 @@ await (adapter.Send.To("group", "456")
        .Text("@多人")
        .send_all())
 ```
+
+### 一对多扇出（ToMany）
+
+`Build` 是多条消息发往一个目标（多对一）；`ToMany` 是同一组消息发往多个发送目标（一对多）。`To` / `Using` 在 `ToMany()` 之外始终是单目标语义，一对多只经 `ToMany()` 表达，适配器接口不变。
+
+进入 `ToMany()` 后，链式方法的含义变为**按维度收集取值**：带 `@fanout` 标记的链式方法（内置 `To` / `Using` / `Account`，以及适配器自定义维度）每调用一次就是该维度的一个取值，相同取值去重；`send_all()` 按所有维度的笛卡尔积逐条发送。
+
+```python
+await (adapter.Send.ToMany()
+       .To("group", "123").To("group", "456")     # To 链：2 个目标
+       .Using("bot1").Using("bot2")               # Using 链：2 个账号
+       .AtAll()                                    # 共享修饰：作用于每一条
+       .Concurrency(2).Interval(0.5)               # 节奏控制
+       .Text("服务器将于 02:00 维护")
+       .send_all())
+# 2 目标 × 2 账号 × 1 消息 = 4 条
+# results 按发送目标分组：第 t 个发送目标的第 i 条意图位于 results[t * 意图数 + i]
+```
+
+| 项 | 说明 |
+|------|------|
+| 维度 | 带 `@fanout` 标记的 SendDSL 链式方法；`Account` 与 `Using` 同链。其它链式方法（`At` / `AtAll` / `Reply` / 规则）不扇出，作用于每一条 |
+| 链条规则 | 同方法 = 同一条链；按首次调用顺序存值，相同取值去重（`To("123")` 与 `To("user", "123")` 视为同一目标） |
+| 计划顺序 | 维度按首次调用顺序相乘，先声明的变得最慢；消息意图在最内层 |
+| 账号 | `Using` 链的取值 > 进入 `ToMany()` 前的 `Using` > 当前事件账户 |
+| 分段 | `.Also()` 结束当前链段、开始新链段：段内相乘、段间取并集（相同发送目标去重），用于指定配对（见下） |
+| 列表来源 | 每个维度 `X` 自动有 `XEach(iterable)` 按序列延长该维度（见下） |
+| 未调用的维度 | 沿用进入 `ToMany()` 前的链上下文；一个维度都不调用时退化为单目标发送 |
+| 结果与上下文 | `BatchContext.plan` 列出每个发送目标的组合（`{维度名: (位置参数, 关键字参数)}`） |
+| 失败 | 默认失败继续；`.FailFast()` 出现失败后不再发送剩余目标 |
+| 范围 | 一次构建只属于当前适配器；跨平台发送分别在各适配器上构建 |
+
+**指定配对**：相乘表达的是「全部组合」；「g1 走 bot1、g2 走 bot2」这种指定配对用 `Also()` 分段——每一段内相乘，段与段之间取并集：
+
+```python
+await (adapter.Send.Using("bot9")                 # 共用链：进入 ToMany 前的部分对每个发送目标生效
+       .ToMany()
+       .To("g1").To("g2")                         # 链段 1：bot9 × 2 目标 = 2 条
+       .Also()
+       .To("g3").Using("b1").Using("b2")          # 链段 2：1 目标 × 2 账号 = 2 条
+       .Also()
+       .To("g4").Using("b3")                      # 链段 3：指定配对 = 1 条
+       .Text("公告").send_all())                  # 共 5 条
+```
+
+**列表来源**（配置里读出的群号、待通知的事件等）用 `XEach`，不用循环拼链：
+
+```python
+await (adapter.Send.ToMany()
+       .ToEach([("group", "123"), "456", {"target_type": "group", "target_id": "789"}])
+       .UsingEach(cfg.broadcast_accounts)
+       .Text("公告").send_all())
+
+# 事件直接作目标：取各自的发送目标与出站账户（事件 / 带账号的条目作为整体，
+# 不再与 To / Using 链的普通取值相乘）
+await (event.send_chain().ToMany().ToEach(pending_events).Text("轮到你了").send_all())
+```
+
+`ToEach` 接受 `(类型, ID)` / `(类型, ID, 账号)` 元组、含 `target_type` / `target_id` / `account_id` 键的字典、单个 ID、事件；其它维度的 `XEach` 接受位置参数元组或单个值。目标或账号取值非法时在链式调用处抛出 `ValueError`。
+
+**自定义维度**：适配器在自己的 Send 类上给链式方法加 `@fanout()` 即成为新维度，框架不理解其含义，只在每个发送目标上回放这次调用：
+
+```python
+from typing import Self
+from ErisPulse.Core.Bases import SendDSL, fanout
+
+class MySend(SendDSL):
+    @fanout()                        # 适配器自定义维度：Region
+    def Region(self, region: str) -> Self:
+        self._region = region        # 状态挂在实例上，Raw_ob12 照常读取
+        return self
+
+    def Raw_ob12(self, message, **kwargs):
+        ...                          # 按 self._region 选择区域端点
+
+# 群发到 2 个目标 × 2 个区域
+await adapter.Send.ToMany().ToEach([("group", "1"), ("group", "2")]).Region("cn").Region("us").Text("公告").send_all()
+```
+
+维度方法须返回 SendDSL 实例（`Self`）；带 `@fanout` 标记的方法不会被当作发送方法包装，也不出现在 `list_sends()` 中。别名方法传入同一维度名即归入同一条链（`@fanout("Using")`）。
 
 ### 后台执行
 

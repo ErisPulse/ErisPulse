@@ -12,10 +12,13 @@ ErisPulse 标准 API 动作 DSL 模块
 {!--< /tips >!--}
 """
 
+import asyncio
 import inspect
+import itertools
 import re
 import time
-from collections.abc import Awaitable, Callable
+import uuid
+from collections.abc import Awaitable, Callable, Iterable
 from typing import TYPE_CHECKING, Any, Self
 
 from ...runtime.context import current_trace_id, get_current_event_account, get_current_owner
@@ -34,6 +37,8 @@ from ..i18n import i18n
 from ..lifecycle import lifecycle
 from ..logger import logger
 from .errors import FileError, FileNotFoundError
+from .send_builder import BatchContext, _BatchDriver, _BatchOptions
+from .send_rules import _invoke_callback, _is_success, apply_send_rules
 
 if TYPE_CHECKING:
     from .adapter import BaseAdapter
@@ -153,6 +158,7 @@ class ApiDSL:
     4. 所有方法返回标准 API 响应格式（status / retcode / data / message_id / message）
     5. 适配器可覆盖单个标准方法以映射到平台 API，无需全部实现
     6. 分片动作按阶段拆分为 prepare / transfer / finish 三个方法（见各自文档）
+    7. 多账号 / 多参数批量调用用 ``ToMany()``：动作参数中的列表值展开为多次调用
     {!--< /tips >!--}
     """
 
@@ -181,6 +187,26 @@ class ApiDSL:
         >>> info = await adapter.myplatform.Api.Using("bot1").get_user_info("123")
         """
         return self.__class__(self._adapter, str(account_id))
+
+    def ToMany(self) -> "ApiManyBuilder":
+        """
+        进入批量扇出构建模式，返回 :class:`ApiManyBuilder`
+
+        ``Using`` 每调用一次是一个执行账号；动作调用中取值为列表 / 元组的关键字参数
+        展开为多个取值，与账号维度做笛卡尔积逐条调用。每次调用经 ``_api_call`` 标准
+        链路（作用域判定、影子拦截、指标、``api.call``）。列表值需按字面传递时用
+        :func:`literal` 标记。
+
+        :return: :class:`ApiManyBuilder` 实例
+
+        :example:
+        >>> await (adapter.Api.ToMany()
+        ...         .Using("bot1").Using("bot2")
+        ...         .Concurrency(4)
+        ...         .get_user_info(user_id=["1", "2", "3"])   # 2 账号 × 3 用户 = 6 次
+        ...         .get_group_list())                         # 2 账号 = 2 次
+        """
+        return ApiManyBuilder(self)
 
     @property
     def api_context(self) -> dict:
@@ -1017,3 +1043,219 @@ class ApiDSL:
         >>> result = await adapter.myplatform.Api.call("get_user_info", user_id="123")
         """
         return await self._api_call(action, **self._merge_context(params))
+
+
+# ==================== 批量扇出（ToMany）====================
+
+
+class _Literal:
+    """{!--< internal-use >!--} 按字面传递的参数值（ToMany 下不作为扇出维度展开）"""
+
+    __slots__ = ("value",)
+
+    def __init__(self, value: Any) -> None:
+        self.value = value
+
+
+def literal(value: Any) -> _Literal:
+    """
+    标记参数值在 :meth:`ApiDSL.ToMany` 下按字面传递（列表 / 元组不展开为扇出维度）
+
+    :param value: 参数值
+    :return: 传给动作参数的标记对象，执行时还原为原值
+
+    :example:
+    >>> await adapter.Api.ToMany().call("set_names", group_id="1", names=literal(["a", "b"]))
+    """
+    return _Literal(value)
+
+
+class ApiManyBuilder(_BatchOptions):
+    """
+    API 批量扇出构建器（多账号 × 多参数）
+
+    通过 :meth:`ApiDSL.ToMany` 进入。``Using`` 每调用一次是一个执行账号；每个动作
+    调用中取值为列表 / 元组的关键字参数展开为该参数的多个取值，与账号维度做笛卡尔积
+    逐条调用（账号维度在最内层）。每次调用经 ``_api_call`` 标准链路（作用域判定、
+    影子拦截、指标、``api.call``）。平台扩展动作同样经 ``call(action, **params)`` 捕获。
+
+    结果按动作调用顺序排列；``Retry`` / ``Timeout`` 作用于每次调用，
+    ``Hook`` / ``OnError`` / ``OnProgress`` 按整批触发一次。
+
+    :example:
+    >>> await (adapter.Api.ToMany()
+    ...         .Using("bot1").Using("bot2")
+    ...         .Concurrency(4)
+    ...         .get_user_info(user_id=["1", "2", "3"])    # 2 账号 × 3 用户 = 6 次
+    ...         .get_group_list())                          # 2 账号 = 2 次
+    >>> # 返回 8 项标准响应；异常的调用为 None，详见 BatchContext.errors
+    """
+
+    def __init__(self, api: "ApiDSL"):
+        """
+        从 ApiDSL 实例构建批量扇出器
+
+        :param api: 进入 ToMany 前的 ApiDSL 实例（沿用其账号作为未指定账号时的缺省）
+        """
+        self._api_cls = type(api)
+        self._adapter = api._adapter
+        self._account_id = api._account_id
+        self._init_options()
+        # 账号维度：Using 链的取值（按首次出现顺序，已去重）
+        self._accounts: list[str] = []
+        # 动作调用队列：[(方法名, 位置参数, 关键字参数), ...]
+        self._actions: list[tuple[str, tuple, dict]] = []
+
+    # ==================== 捕获：账号 / 动作 ====================
+
+    def Using(self, account_id: str | int) -> Self:
+        """
+        追加一个执行账号（可链式多次调用：多账号扇出）
+
+        :param account_id: 账号标识
+        :return: 构建器实例自身
+        """
+        account = str(account_id)
+        if account not in self._accounts:
+            self._accounts.append(account)
+        return self
+
+    def UsingEach(self, accounts: "Iterable[str | int]") -> Self:
+        """
+        按序列追加执行账号
+
+        :param accounts: 账号序列（None 项跳过）
+        """
+        for account in accounts:
+            if account is not None:
+                self.Using(account)
+        return self
+
+    def __getattr__(self, name: str):
+        """
+        捕获动作调用
+
+        任何非下划线、非已定义方法的属性访问都被视为 API 动作，返回一个函数；调用后把
+        (方法名, 参数) 存入动作队列，返回 self 以继续链式。
+        """
+        if name.startswith("_") or name == "run":
+            raise AttributeError(name)
+
+        def _capture(*args, **kwargs):
+            self._actions.append((name, args, kwargs))
+            return self
+
+        return _capture
+
+    # ==================== 执行 ====================
+
+    def run(self) -> asyncio.Task:
+        """
+        执行整批 API 调用
+
+        :return: ``asyncio.Task``，await 后返回每条标准响应的列表（按动作调用顺序，
+            每个动作内按参数组合顺序、账号在最内层）
+        """
+        return self.start()
+
+    def _build_plan(self) -> list:
+        """
+        {!--< internal-use >!--}
+        本批的调用计划：每项为 ``{动作名: (位置参数, 关键字参数), "Using": ((账号,), {})}``
+        """
+        if self._accounts:
+            accounts: list[str | None] = list(self._accounts)
+        else:
+            accounts = [self._account_id]
+        plan: list[dict[str, Any]] = []
+        for name, args, kwargs in self._actions:
+            names = [key for key, value in kwargs.items() if isinstance(value, (list, tuple))]
+            fixed = {
+                key: (value.value if isinstance(value, _Literal) else value)
+                for key, value in kwargs.items()
+                if key not in names
+            }
+            combos: Any = itertools.product(*(kwargs[key] for key in names)) if names else [()]
+            for combo in combos:
+                params = {**fixed, **dict(zip(names, combo, strict=True))}
+                for account in accounts:
+                    job: dict[str, Any] = {name: (args, params)}
+                    if account is not None:
+                        job["Using"] = ((account,), {})
+                    plan.append(job)
+        return plan
+
+    async def _run(self) -> list:
+        plan = self._build_plan()
+        total = len(plan)
+        ctx = BatchContext(
+            task_id=uuid.uuid4().hex[:12],
+            total=total,
+            results=[None] * total,
+            errors=[None] * total,
+            plan=plan,
+        )
+        item_rules = self._item_rules()
+        on_progress = self._rules.get("on_progress")
+        platform = getattr(self._adapter, "_platform", "") or ""
+
+        async def _exec_one(idx: int):
+            job = ctx.plan[idx]
+            name, (args, params) = next((k, v) for k, v in job.items() if k != "Using")
+            account = job["Using"][0][0] if "Using" in job else None
+            inst = self._api_cls(self._adapter, account)
+            method = getattr(inst, name, None)
+            if not callable(method):
+                ctx.errors[idx] = AttributeError(
+                    i18n.t("core.apibuilder.action_not_callable", action=name)
+                )
+                ctx.completed += 1
+                ctx.failed += 1
+                await _invoke_callback(on_progress, ctx)
+                return
+
+            # 每次调用只带重试 / 超时规则，经 _api_call 标准链路发出
+            async def _invoke():
+                result = method(*args, **params)
+                if asyncio.isfuture(result) or asyncio.iscoroutine(result):
+                    return await result
+                return result
+
+            def _factory():
+                return asyncio.ensure_future(_invoke())
+
+            try:
+                result = await apply_send_rules(
+                    _factory,
+                    rules=item_rules,
+                    send_ctx={"platform": platform, "method": name, "bot_id": account or ""},
+                )
+                ctx.results[idx] = result
+                if _is_success(result):
+                    ctx.succeeded += 1
+                else:
+                    ctx.failed += 1
+                    ctx.errors[idx] = result
+            except asyncio.CancelledError:
+                ctx.errors[idx] = asyncio.CancelledError()
+                ctx.failed += 1
+                ctx.completed += 1
+                raise
+            except BaseException as exc:
+                ctx.results[idx] = None
+                ctx.errors[idx] = exc
+                ctx.failed += 1
+            ctx.completed += 1
+            await _invoke_callback(on_progress, ctx)
+
+        await _BatchDriver.begin(ctx, self._rules, self._defer)
+        await _BatchDriver.drive(
+            ctx,
+            _exec_one,
+            sequential=self._sequential,
+            concurrency=self._concurrency,
+            interval=self._interval,
+            fail_fast=self._fail_fast,
+        )
+        await _BatchDriver.finish(ctx, self._rules)
+        return ctx.results

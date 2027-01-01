@@ -78,15 +78,18 @@ class TestEnableDisableRuntimeSync:
             instance = manager._adapters["rtplat"]
             assert manager.enable("rtplat") is True
             for _ in range(50):
-                if instance.started:
+                if instance.started and instance in manager._started_instances:
                     break
                 await asyncio.sleep(0.02)
             assert instance.started == 1
             assert instance in manager._started_instances
 
             assert manager.disable("rtplat") is True
+            # shutdown 经 await_with_timeout 包装在独立任务里执行：stub 计数递增
+            # 与调用方把实例移出 _started_instances 不在同一轮事件循环，须等两者
+            # 同时成立，避免轮询任务抢先观测到 stopped == 1 而误判
             for _ in range(50):
-                if instance.stopped:
+                if instance.stopped and instance not in manager._started_instances:
                     break
                 await asyncio.sleep(0.02)
             assert instance.stopped == 1

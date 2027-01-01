@@ -11,6 +11,7 @@
 - 存储事务：`storage.atransaction()` 内多行更新原子提交 / 回滚
 - 请求审批：好友请求 `event.approve()` / `event.reject()` 自动闭环
 - 发送链：`event.send_chain()` 追加 `At` / `Reply` 等修饰方法
+- 跨事件聚合：`event.aggregate()` / `event.contribute()` 按关联 ID 等全部部分到齐（超时降级）
 
 ## 安装
 
@@ -28,6 +29,9 @@ pip install -e .
 - `/transfer <金额> [--boom]` - 存储事务演示：A→B 转账；带 `--boom` 时扣款后
   人为抛错，两行更新全部回滚
 - `/chain` - 发送链演示：At 修饰 + Text 发送
+- `/fanout <内容>` - 一对多扇出演示：`ToMany()` 下 `To` 每调用一次是一个目标，按笛卡尔积逐条发送
+- `/merge 关联ID` - 跨事件聚合发起方：等 `ai` / `rpc` 两部分到齐后融合（超时降级）
+- `/merge_reply 关联ID` - 跨事件聚合响应方：只投递 `rpc` 部分，不等待
 
 好友请求自动同意并回附言欢迎语（演示请求审批闭环，可按需改为 reject）。
 

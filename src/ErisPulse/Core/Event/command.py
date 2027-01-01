@@ -52,6 +52,7 @@ from ..i18n import i18n
 from ..logger import logger
 from ..scope import ScopeManager
 from . import overrides
+from .aggregation import aggregation
 from .base import BaseEventHandler
 from .command_args import (
     CommandArgsError,
@@ -75,6 +76,7 @@ from .governance import (
     usage_period_key as _usage_period_key_impl,
 )
 from .interaction import InteractionCancelled, interaction
+from .serial import parked_wait
 from .session_type import get_send_type_and_target_id, infer_receive_type
 from .trace import trace_step
 
@@ -774,8 +776,9 @@ class CommandHandler:
         :param owner: 归属者（模块名）
         :return: 移除的命令数量
         """
-        # 同步取消该归属者挂起的交互等待（等待方立即收到取消而非干等超时）
+        # 同步取消该归属者挂起的交互等待与聚合等待
         interaction.cancel_by_owner(owner)
+        aggregation.cancel_by_owner(owner)
 
         to_remove = [name for name, info in self.commands.items() if info.get("owner") == owner]
         for cmd_name in to_remove:
@@ -892,7 +895,7 @@ class CommandHandler:
 
             _wait_t0 = _time.monotonic()
             try:
-                result = await await_with_timeout(future, timeout=timeout)
+                result = await parked_wait(await_with_timeout(future, timeout=timeout))
             finally:
                 _wait_elapsed = _time.monotonic() - _wait_t0
                 # 如果当前在 handler / Task 内，记录本次等待供 slow-log 扣除；

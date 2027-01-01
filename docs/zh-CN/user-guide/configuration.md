@@ -140,7 +140,7 @@ MYMODULE_API_KEY=sk-xxx docker compose up -d
 | **事件去重/跨账户** | `framework.event_dedupe` / `cross_account_policy` | 惰性缓存失效，下一次事件按新值重读 |
 | **会话账户绑定** | `framework.session_accounts` | 每事件实时读取，变更即时生效 |
 | **内存追踪** | `framework.memory_tracing` | 下一次主动 GC 轮生效（tracemalloc 无法安全热重置帧数） |
-| **慢日志 / 存储调优** | `framework.handler_slow_threshold` / `txn_begin_timeout` / `txn_commit_timeout` / `txn_slow_warn` / `sync_warn_cooldown` / `sync_in_async_bridge_wait` / `cross_receipt_window` | 每次使用时实时读取，变更即时生效 |
+| **慢日志 / 存储调优 / 会话串行** | `framework.handler_slow_threshold` / `txn_begin_timeout` / `txn_commit_timeout` / `txn_slow_warn` / `sync_warn_cooldown` / `sync_in_async_bridge_wait` / `cross_receipt_window` / `serial_sessions` / `serial_scope` / `serial_max_hold` | 每次使用时实时读取，变更即时生效 |
 | **主人系统 Master** | `master.users` | 每次 `is_master()` 检查实时读取，无需重启 |
 | **模块/适配器配置** | 各自的配置项 | 触发 `on_config_update(old, new)` 回调 |
 
@@ -479,6 +479,9 @@ adapters = []
 | strict_mode | integer | 0 | 严格模式级别，见下方「严格模式」说明 |
 | handler_max_concurrency | integer | 64 | 事件处理器最大并发 Task 数，设大提高吞吐但增加内存占用 |
 | handler_queue_max_pending | integer | 4096 | 事件洪峰入队背压：单平台待处理 handler Task 数上限，超限时新事件的处理器 Task 直接丢弃并记 WARNING（丢弃计数可在 troubleshoot 排查中查看）；`0` 表示不限 |
+| serial_sessions | boolean | false | 会话级串行队列开关：开启后同一会话键的消息事件按到达顺序执行（前一事件处理器全部结束或全部停在交互等待上，下一事件才开始）；交互等待自动让出执行权，不会死锁；热更新生效（下一事件读取） |
+| serial_scope | string | "user" | 串行队列会话键口径：`user` = `platform:bot:send_type:target:user`（同用户会话内保序）；`session` = `platform:bot:send_type:target`（同群 / 同频道全部用户共用一个队列）；`send_type` 为标准发送目标类型（私聊 `user`、群 `group` 等），非法值按 `user` 处理；热更新生效 |
+| serial_max_hold | number | 300 | 串行回合连续占用会话执行权的上限（秒）：处理器既未结束也未停在交互等待上超过该时长时强制放行同会话后续事件并告警（此后该事件不再保序）；`0` 表示不限；非数值 / 非有限值回落默认值并告警；热更新生效 |
 | offline_bot_expiry | integer | 3600 | 离线 Bot 记录自动过期时间（秒），0 表示不过期 |
 | plugins_dir | string / list | "plugins" | 本地插件文件夹（相对项目根目录）；新增/删除/修改插件文件会被热重载 watcher 自动发现 |
 | watch_ignore_dirs | list | 内置清单 | 热重载文件监控忽略的目录名（`.venv`/`.git`/`__pycache__` 等）；非空列表**整体替换**内置清单，`[]` 表示不忽略任何目录 |

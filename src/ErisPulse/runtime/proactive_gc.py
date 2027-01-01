@@ -100,6 +100,12 @@ def start_proactive_gc(sdk: SDK) -> None:
                     evicted += interaction.sweep_expired()
                 except Exception:
                     pass
+                try:
+                    from ..Core.Event.aggregation import aggregation
+
+                    evicted += aggregation.sweep_expired()
+                except Exception:
+                    pass
 
                 # 2. 空闲门控：事件洪峰时跳过 Python GC，避免停顿与消息处理竞争
                 if cfg[4] and sdk._has_handler_backlog():

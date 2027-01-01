@@ -147,6 +147,39 @@ class Main(BaseModule):
                 .Text("这条消息带 At 修饰（send_chain 演示）")
             )
 
+        @command("fanout", help="一对多扇出演示：同一条消息发往当前会话与发起者私聊", usage="/fanout <内容>")
+        async def fanout_command(event: Event, text: str):
+            # ToMany：To / Using 每调用一次是该维度的一个取值，按笛卡尔积逐条发送；
+            # send_chain() 提供进入前的目标与账号作为基础上下文。
+            # 私聊里两个目标相同，自动去重为一条
+            results = await (
+                event.send_chain()
+                .ToMany()
+                .To(event.get_detail_type(), event.get_target_id())
+                .To("user", event.get_user_id())
+                .Concurrency(2)
+                .Text(text)
+                .send_all()
+            )
+            done = sum(1 for r in results if isinstance(r, dict) and r.get("status") == "ok")
+            await event.reply(f"扇出完成：{done}/{len(results)}")
+
+        @command("merge", help="跨事件聚合演示：等 ai / rpc 两部分到齐后融合", usage="/merge <关联ID>")
+        async def merge_command(event: Event, cid: str):
+            # 发起方：先投递自己负责的部分，再等待全部部分到齐
+            event.contribute("ai", f"AI({cid})", correlation_id=cid)
+            result = await event.aggregate("ai", "rpc", correlation_id=cid, timeout=15)
+            if result.complete:
+                await event.reply(f"融合完成：{result['ai']} + {result['rpc']}")
+            else:
+                await event.reply(f"超时降级：缺少 {','.join(result.missing)}")
+
+        @command("merge_reply", help="跨事件聚合演示：响应方只投递 rpc 部分", usage="/merge_reply <关联ID>")
+        async def merge_reply_command(event: Event, cid: str):
+            # 响应方：只投递不等待
+            ok = event.contribute("rpc", f"RPC({cid})", correlation_id=cid)
+            await event.reply("rpc 部分已投递" if ok else "条目已结算或重复投递")
+
     def _register_request_handlers(self):
         """注册请求事件处理器（审批闭环）"""
 

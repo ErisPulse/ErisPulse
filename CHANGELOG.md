@@ -74,6 +74,43 @@
 
 ---
 
+## [2.13.0.dev4] - 2027/01/01
+> 开发版
+
+**版本摘要**
+新增跨事件聚合原语（`event.aggregate` / `event.contribute`）与会话级串行队列（同会话消息按到达顺序执行，交互等待自动让出），补齐事件总线之上的跨事件时序能力。SendDSL 新增一对多扇出发送 `ToMany()`（与多对一的 `Build()` 互补），Event 包装类补齐链路上下文属性与等待选项对齐。
+
+**升级建议**
+- dev 版，建议开发环境先行验证
+- 需要跨事件融合、同会话保序或群发 / 多账号发送的场景可使用新原语；`framework.serial_sessions` 默认关闭，不改变既有并发行为
+
+**注意事项**
+- `Build()` 批量发送改为逐条经标准出站链路：受 `scope.actions` 出站限制的模块与影子模块的批量发送现在与单发同样被拒绝 / 拦截，批次级 `message.sending` / `message.sent` 事件改为逐条触发
+- 交互等待会话键并入发送类型（`platform:bot:send_type:target:user`），私聊与群聊同数值 ID 不再互相命中；按旧格式解析等待键的日志或面板需同步
+- 聚合条目结算后再次投递会开启下一轮（上一轮结论清除）；存在迟到重试的场景请使用每轮唯一的关联 ID
+- 串行回合默认占用上限 300 秒（`framework.serial_max_hold`），超时强制放行同会话后续事件并告警
+- `getConfig` 热读等单项操作数字与事件调度吞吐不在同一层面，不可混用为端到端性能
+
+### 新增
+
+- @wsu2059q
+  - `事件` 新增跨事件聚合原语 `event.aggregate` / `event.contribute` 与 `sdk.aggregation`：按 `correlation_id` 聚合，先到暂存（记录归属与平台）、同轮重复忽略、冲突接管继承已到部分、超时降级或抛 `AggregateTimeoutError`，归属 / 平台 / 全量清理自动取消并先于任务取消结算
+  - `事件` 新增会话级串行队列 `framework.serial_sessions` / `serial_scope` / `serial_max_hold`：同会话消息事件按到达顺序执行，`wait_reply` / `select` / `aggregate` 等待期间自动让出，占用超限强制放行并告警
+  - `事件` Event 包装类新增 `trace_id` / `correlation_id` / `session_key` / `in_serial_turn` / `serial_depth` / `interaction_owner` 属性与 `capture_context` / `restore_context` / `aggregate_result` / `pending_aggregates` 方法，新增 `is_meta()` / `get_datetime()`；`confirm` / `choose` / `collect` / `Conversation.wait` 支持会话级等待与命令穿透选项
+  - `发送` SendDSL 新增一对多扇出 `ToMany()` 与 `@fanout` 维度标记：带标记的链式方法（`To` / `Using` / `Account` 与适配器自定义维度）每调用一次是一个取值，按笛卡尔积逐条发送，`Also()` 分段表达指定配对，`XEach` 按序列延长维度（`ToEach` 接受事件）；构建器新增 `Concurrency` / `Interval` / `FailFast`
+  - `API` ApiDSL 新增批量扇出 `ToMany()`：`Using` 链为账号维度，动作调用中取值为列表 / 元组的关键字参数展开为多次调用，按笛卡尔积逐条经标准调用链路发出，`literal()` 标记列表值按字面传递
+  - `运行时` 新增 `capture_context` / `restore_context` 与 `current_correlation_id`：跨服 RPC 响应方恢复后自动关联回原聚合条目（None / 空 bundle 为空操作，缺失键保留当前值）
+  - `可观测性` 聚合创建 / 完成 / 超时 / 取消计数、`events.serial.hold_timeouts`、`/health` 的 `aggregates_inflight`、`sdk.aggregation.counts()`、内存快照容器计数与 `explain_trace` 聚合等待展示
+  - `文档` 新增《跨事件聚合与会话串行》专题与 SendDSL 一对多扇出说明，补充事件总线时序边界声明与基准口径分层说明
+
+### 修复
+
+- @wsu2059q
+  - `发送` 修复 `Build()` 批量发送绕过作用域出站限制与影子拦截、不记入消息事务回执与收件箱；批量发送任务被取消时停止后续发送
+  - `事件` 修复私聊与群聊同数值 ID 时交互等待互相命中（会话键并入发送类型）；`select` / `wait_for` 等待时长计入慢日志扣除
+
+---
+
 ## [2.13.0.dev3] - 2026/12/23
 > 开发版
 

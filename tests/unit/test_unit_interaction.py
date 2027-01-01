@@ -63,11 +63,11 @@ def _evt(user_id="u1", platform="onebot11", group_id=None, **extra):
 class TestMakeKey:
     def test_private_key(self):
         key = interaction.make_key(_evt())
-        assert key == "onebot11:bot_x:u1:u1"
+        assert key == "onebot11:bot_x:user:u1:u1"
 
     def test_group_key(self):
         key = interaction.make_key(_evt(group_id="g9"))
-        assert key == "onebot11:bot_x:u1:g9"
+        assert key == "onebot11:bot_x:group:g9:u1"
 
 
 class TestRegisterResolve:

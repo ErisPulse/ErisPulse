@@ -236,10 +236,19 @@ class MyAdapter(BaseAdapter):
             """发送平台特有贴纸（示例：平台特有方法）"""
             return self.Raw_ob12([{"type": "sticker", "data": {"id": sticker_id}}])
 
+        # 一对多扇出的自定义维度：带 @fanout 标记的链式方法在 Send.ToMany() 下
+        # 每调用一次是该维度的一个取值，框架按各维度笛卡尔积在每个发送目标上回放该调用
+        # （from ErisPulse import fanout；方法须返回 Self，状态挂实例上供 Raw_ob12 读取）：
+        # @fanout()
+        # def Region(self, region: str) -> "Self":
+        #     self._region = region
+        #     return self
+
         def Example(self, text: str):
             """发送示例消息（继承自BaseAdapter.Send）"""
             return super().Example(text)
 
+    # 批量调用由框架的 Api.ToMany() 承担（多账号 × 列表值参数逐条回调 call_api），适配器无需实现
     async def call_api(self, endpoint: str, **params):
         """
         调用平台API

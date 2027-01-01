@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ErisPulse"
-version = "2.13.0.dev3"
+version = "2.13.0.dev4"
 description = "Event-driven modular async bot framework — write once, deploy to any platform | 事件驱动的模块化异步机器人框架，一次编写，多平台部署"
 readme = "README.pypi.md"
 requires-python = ">=3.11"
@@ -40,6 +40,16 @@ keywords = [
     "yunhu",
     "matrix",
     "email",
+    "discord",
+    "wechat",
+    "weixin",
+    "qqbot",
+    "event-driven",
+    "plugin",
+    "hot-reload",
+    "ai",
+    "llm",
+    "mcp",
 ]
 
 classifiers = [
@@ -54,6 +64,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: 3 :: Only",
     "Operating System :: OS Independent",
+    "Topic :: Communications :: Chat",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
     "Framework :: AsyncIO",
@@ -78,12 +89,14 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ErisPulse/ErisPulse"
+Homepage = "https://www.erisdev.com"
 Documentation = "https://www.erisdev.com#docs"
 Repository = "https://github.com/ErisPulse/ErisPulse"
 Issues = "https://github.com/ErisPulse/ErisPulse/issues"
 "Bug Tracker" = "https://github.com/ErisPulse/ErisPulse/blob/main/docs/en/bug-tracker.md"
 Changelog = "https://github.com/ErisPulse/ErisPulse/blob/main/CHANGELOG.md"
+Discussions = "https://github.com/ErisPulse/ErisPulse/discussions"
+"Module Market" = "https://www.erisdev.com/#market"
 
 [project.optional-dependencies]
 # 存储后端兼容入口：实现位于独立包（pip install ErisPulse[mysql] / ErisPulse[postgres]

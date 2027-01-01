@@ -18,12 +18,13 @@ from typing import Any, TypeVar, cast
 from ..runtime.context import (
     current_event_account,
     current_owner,
+    current_serial_turn,
     current_trace_id,
     handler_waits,
     owner_scope,
     registration_owner,
 )
-from ..runtime.frame_config import get_event_config_value
+from ..runtime.frame_config import get_event_config_value, get_framework_value
 from ..runtime.metrics import metrics
 from ..runtime.resource_track import release_owner_tracked
 from ..runtime.tasks import await_with_timeout, spawn_background
@@ -55,6 +56,7 @@ from .constants import (
     DEFAULT_HANDLER_DRAIN_TIMEOUT_SECS,
     DEFAULT_HANDLER_MAX_CONCURRENCY,
     DEFAULT_OFFLINE_BOT_EXPIRY_SECS,
+    DEFAULT_SERIAL_SESSIONS,
     EVENT_ADAPTER_EVENT_BLOCKED,
     EVENT_TYPE_MESSAGE,
     HANDLER_QUEUE_MAX_PENDING,
@@ -1083,6 +1085,16 @@ class AdapterManager(ManagerBase):
         {!--< /internal-use >!--}
         """
         # ---- 1) 运行时资源（任务 → 连接 → 外部清理钩子）----
+        # 平台关闭时先结算该平台的聚合并唤醒等待方，再取消归属任务
+        try:
+            from .Event.aggregation import aggregation
+
+            aggregation.cancel_by_platform(platform)
+        except Exception as e:
+            logger.trace(
+                i18n.t("core.adapter.aggregation_clean_failed", platform=platform, error=e)
+            )
+
         # 兜底取消该平台名下的后台任务（任务可能持有适配器实例引用）
         try:
             from ..runtime.tasks import cancel_owner_tasks
@@ -1209,7 +1221,6 @@ class AdapterManager(ManagerBase):
             logger.trace(
                 i18n.t("core.adapter.interaction_clean_failed", platform=platform, error=e)
             )
-
         # 平台事件方法注入以平台名为键（与门面的 owner 维度回收互补）
         try:
             from .Event.wrapper import unregister_platform_event_methods
@@ -2264,6 +2275,49 @@ class AdapterManager(ManagerBase):
         raw_event_type: Any,
         trace_id: str,
     ) -> None:
+        """{!--< internal-use >!--} emit 的分发入口：消息事件按到达顺序预先排入会话串行队列"""
+        serial_turn: Any = None
+        if event_type == EVENT_TYPE_MESSAGE and isinstance(data, dict):
+            try:
+                if bool(
+                    get_framework_value("serial_sessions", DEFAULT_SERIAL_SESSIONS)
+                ):
+                    from .Event.serial import serial_queue, session_key_for
+
+                    serial_key = session_key_for(data)
+                    if serial_key:
+                        serial_turn = serial_queue.begin(serial_key, pending=True)
+            except Exception as e:
+                logger.warning(
+                    i18n.t("core.adapter.serial_enqueue_failed", error=e)
+                )
+        try:
+            await self._emit_dispatch_inner(
+                data,
+                platform,
+                event_type,
+                detail_type,
+                platform_raw,
+                raw_event_type,
+                trace_id,
+                serial_turn=serial_turn,
+            )
+        finally:
+            if serial_turn is not None:
+                serial_turn.dispatch()
+
+    async def _emit_dispatch_inner(
+        self,
+        data: Any,
+        platform: str,
+        event_type: str,
+        detail_type: str,
+        platform_raw: Any,
+        raw_event_type: Any,
+        trace_id: str,
+        *,
+        serial_turn: Any = None,
+    ) -> None:
         """{!--< internal-use >!--} emit 的事件分发主体（trace-id 上下文内执行）"""
         if event_type == "message":
             if _msg_logger.should_log(EVENT):
@@ -2533,13 +2587,16 @@ class AdapterManager(ManagerBase):
                     if handler_wrapper.get("scope_exempt") or not isinstance(processed_data, dict)
                     else dict(processed_data)
                 )
-                self._dispatch_handler_task(
+                _task = self._dispatch_handler_task(
                     handler_wrapper["func"],
                     payload,
                     event_type=event_type,
                     platform=platform,
                     owner=handler_wrapper.get("owner"),
+                    serial_turn=serial_turn,
                 )
+                if isinstance(_task, asyncio.Task) and serial_turn is not None:
+                    serial_turn.expect(_task)
 
         # 只有当存在原生事件数据时才分发原生事件
         if raw_event_type and (platform_raw := data.get(f"{platform}_raw")) is not None:
@@ -2562,13 +2619,16 @@ class AdapterManager(ManagerBase):
                         handler_wrapper, data, detail_type, raw=True
                     ):
                         continue
-                    self._dispatch_handler_task(
+                    _task = self._dispatch_handler_task(
                         handler_wrapper["func"],
                         platform_raw,
                         event_type=raw_event_type,
                         platform=platform,
                         owner=handler_wrapper.get("owner"),
+                        serial_turn=serial_turn,
                     )
+                    if isinstance(_task, asyncio.Task) and serial_turn is not None:
+                        serial_turn.expect(_task)
 
         # 钩子: 事件分发完成（后台发射，不阻塞分发）
         lifecycle.fire(
@@ -2798,6 +2858,7 @@ class AdapterManager(ManagerBase):
         event_type: str = "unknown",
         platform: str = "unknown",
         owner: str | None = None,
+        serial_turn: Any = None,
     ) -> asyncio.Task | None:
         """
         {!--< internal-use >!--}
@@ -2813,6 +2874,8 @@ class AdapterManager(ManagerBase):
         :param owner: 注册期归属（模块名 / 适配器平台名）；非空时在处理器
                       执行期间注入 current_owner（出站发送 / 日志归因到
                       注册该处理器的模块），None 保持外层上下文
+        :param serial_turn: 所属会话串行回合（开启 ``framework.serial_sessions``
+                      时的消息事件）；执行前进入回合等待会话执行权，结束后退出回合
         :return: asyncio.Task
         """
         _func_name = getattr(func, "__qualname__", getattr(func, "__name__", str(func)))
@@ -2844,8 +2907,12 @@ class AdapterManager(ManagerBase):
             # 与日志归因到注册该处理器的模块；ContextVar 随 Task 隔离，
             # set/reset 在同一 Task 内完成（与 handler_waits 同理）
             _owner_token = current_owner.set(owner) if owner else None
+            _serial_token = None
             t0 = time.monotonic()
             try:
+                if serial_turn is not None:
+                    await serial_turn.enter()
+                    _serial_token = current_serial_turn.set(serial_turn)
                 # 并发背压控制：限制同时在途的 handler Task 数量
                 async with _sem:
                     await func(data)
@@ -2873,6 +2940,10 @@ class AdapterManager(ManagerBase):
                 _di_cache.reset(_di_token)
                 if _owner_token is not None:
                     current_owner.reset(_owner_token)
+                if _serial_token is not None:
+                    current_serial_turn.reset(_serial_token)
+                if serial_turn is not None:
+                    serial_turn.leave()
 
                 _wait_total = sum(w.get("duration", 0.0) for w in _task_waits)
                 from ..runtime.frame_config import get_framework_value  # 惰性：Core 装配窗口内快照读取回环

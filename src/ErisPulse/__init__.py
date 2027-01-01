@@ -110,6 +110,10 @@ from .Core import (
     SendDSL,
     WebhookAdapter,
     BatchContext,
+    ManyBuilder,
+    fanout,
+    ApiManyBuilder,
+    literal,
 )
 from .Core.Bases import (
     BaseClient,
@@ -122,6 +126,7 @@ from .Core.Bases import (
 
 # ==================== 错误族 ====================
 from .Core import (
+    AggregateTimeoutError,
     ClientConnectionError,
     ClientError,
     ClientTimeoutError,
@@ -205,6 +210,8 @@ from .Core.Event import (
     get_standard_types,
     get_target_id,
     infer_receive_type,
+    aggregation,
+    AggregateResult,
     interaction,
     is_standard_type,
     is_valid_send_type,
@@ -379,8 +386,13 @@ __all__ = [
     "SendBuilder",
     "SendContext",
     "SendDSL",
+    "ManyBuilder",
+    "fanout",
+    "ApiManyBuilder",
+    "literal",
     "WebhookAdapter",
     # 错误族
+    "AggregateTimeoutError",
     "ClientConnectionError",
     "ClientError",
     "ClientTimeoutError",
@@ -455,6 +467,8 @@ __all__ = [
     "get_standard_types",
     "get_target_id",
     "infer_receive_type",
+    "aggregation",
+    "AggregateResult",
     "interaction",
     "is_standard_type",
     "is_valid_send_type",

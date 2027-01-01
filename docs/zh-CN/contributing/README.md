@@ -40,7 +40,7 @@ uv run ruff check .           # 代码检查
 
 几个要注意的点：
 
-- PR 提到 **`Develop/v2`** 分支，别直接动 `main` 或 `Pre-Release/v2`
+- PR 提到 **`Develop/v2`** 分支，别直接动 `main` 或归档分支（`Release/vx.y`）
 - 提交前确认 `pytest` / `ruff` / `basedpyright` 都过得去（类型检查里那些 `reportAny` / `Unknown*` 警告属于「类型还在逐步完善」，不会卡合并）
 - 改了功能就在 `CHANGELOG.md` 里留一笔
 - 给公共 API 加了方法，记得补文档注释（[规范在这里](../styleguide/docstring.md)）

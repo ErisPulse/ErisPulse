@@ -5,6 +5,7 @@ ErisPulse 基础模块
 """
 
 from .adapter import ApiDSL, SendDSL, RequestDSL, BaseAdapter
+from .api_dsl import ApiManyBuilder, literal
 from .adapter_patterns import (
     ACCOUNT_CONNECTING,
     ACCOUNT_FAILED,
@@ -18,12 +19,13 @@ from .adapter_patterns import (
 )
 from .converter import BaseConverter
 from .send_rules import SendContext
-from .send_builder import SendBuilder, BatchContext
+from .send_builder import BatchContext, ManyBuilder, SendBuilder, fanout
 from .module import BaseModule, ModuleMeta
 from .storage import AsyncBridge, BaseStorage, BaseQueryBuilder
 from .sql_base import AlterTableBuilder, SQLDialect, SQLQueryBuilder, SQLStorageBase
 from .kv_builder import KVQueryBuilder
 from .errors import (
+    AggregateTimeoutError,
     ErisPulseError,
     ClientError,
     ClientConnectionError,
@@ -94,6 +96,8 @@ __all__ = [
     # 配置 Schema 别名（= BaseConfig）
     "AdapterConfig",
     "ApiDSL",
+    "ApiManyBuilder",  # API 批量扇出构建器类
+    "literal",  # ToMany 下按字面传递参数值的标记
     "BaseAdapter",
     "BaseClientWebSocket",
     "BaseSseStream",
@@ -109,6 +113,7 @@ __all__ = [
     "BaseQueryBuilder",
     "BaseStorage",
     "BatchContext",
+    "fanout",  # 扇出维度标记装饰器
     "BotAccountConfig",
     "ClientConnectionError",
     "ClientError",
@@ -136,6 +141,7 @@ __all__ = [
     # i18n 单键声明
     "I18nKey",
     "AsyncBridge",
+    "AggregateTimeoutError",
     "InteractionCancelled",
     "InteractionError",
     "KVQueryBuilder",
@@ -162,6 +168,7 @@ __all__ = [
     "RequestDSL",
     "SendBuilder",
     "SendContext",
+    "ManyBuilder",  # 一对多扇出构建器类
     "SendDSL",
     "ServiceNotProvidedError",
     "SessionOccupiedError",

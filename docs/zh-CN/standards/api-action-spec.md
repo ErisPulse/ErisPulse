@@ -236,6 +236,30 @@ async def handle(event):
         await event.reply(f"你好，{user_name}！")
 ```
 
+### 4.5 批量扇出（ToMany）
+
+多账号 / 多参数批量调用用 `ToMany()`：`Using` 每调用一次是一个执行账号；动作调用中**取值为列表 / 元组的关键字参数**展开为多个取值，与账号维度做笛卡尔积逐条调用（参数组合在外、账号在最内层）。每次调用都经标准 `_api_call` 链路（作用域判定、影子拦截、指标、`api.call`）。
+
+```python
+results = await (adapter.myplatform.Api.ToMany()
+                 .Using("bot1").Using("bot2")                  # 账号维度
+                 .Concurrency(4)                               # 并发上限（Interval / FailFast / Sequential 同 SendDSL 构建器）
+                 .get_user_info(user_id=["1", "2", "3"])      # 2 账号 × 3 用户 = 6 次
+                 .get_group_list())                            # 2 账号 = 2 次
+# results：按动作调用顺序排列的标准响应列表，异常的调用为 None
+```
+
+| 项 | 说明 |
+|------|------|
+| 列表值参数 | 关键字参数取值为 `list` / `tuple` 时展开；位置参数与字符串不展开 |
+| 按字面传递 | 列表值本身是参数时用 `literal([...])` 标记：`.call("set_names", names=literal(["a", "b"]))` |
+| 扩展动作 | `.call("prefix.action", **params)` 同样被捕获，列表值参数同样展开 |
+| 账号缺省 | 未调用 `Using` 时沿用进入 `ToMany()` 前的 `Using`，再缺省为当前事件账户 |
+| 规则 | `Retry` / `Timeout` 作用于每次调用；`Hook` / `OnError` / `OnProgress` 按整批触发一次 |
+| 上下文 | `BatchContext.plan` 列出每次调用的动作参数与账号：`{动作名: (args, kwargs), "Using": ((账号,), {})}` |
+
+`ToMany()` 返回 `ApiManyBuilder`，用 `.run()` 执行（返回 `asyncio.Task`）。`RequestDSL` 不提供扇出：请求 ID 与账号绑定，批量审批按普通循环调用即可。
+
 ## 5. 适配器实现
 
 ### 5.1 默认行为（零配置）

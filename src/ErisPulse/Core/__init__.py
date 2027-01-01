@@ -24,6 +24,10 @@ from .Bases import (
     SendContext,
     SendBuilder,
     BatchContext,
+    ManyBuilder,
+    fanout,
+    ApiManyBuilder,
+    literal,
     RequestDSL,
     BaseStorage,
     BaseQueryBuilder,
@@ -40,6 +44,7 @@ from .Bases.sql_base import AlterTableBuilder, SQLDialect, SQLQueryBuilder, SQLS
 from .Bases import HttpRequest, WebSocketConnection, WebSocketConnectionBase, WSMessage
 from .Bases import ClientAddress, ConnectionState, WebSocketCloseCode
 from .Bases import (
+    AggregateTimeoutError,
     WebSocketDisconnect,
     ErisPulseError,
     ClientError,
@@ -133,6 +138,8 @@ __all__ = [
     "AdapterManager",  # 适配器管理器类
     "AlterTableBuilder",  # ALTER TABLE 构建器
     "ApiDSL",  # 标准 API 动作 DSL 类
+    "ApiManyBuilder",  # API 批量扇出构建器类
+    "literal",  # ToMany 下按字面传递参数值的标记
     "BaseAdapter",  # 适配器基类
     "BaseClient",  # HTTP 客户端基类
     "BaseClientWebSocket",  # WebSocket 客户端基类
@@ -177,6 +184,7 @@ __all__ = [
     "FileResponse",  # 文件响应语义模型
     "StreamResponse",  # 流式响应语义模型
     "HttpHeaders",  # 只读大小写不敏感头映射
+    "AggregateTimeoutError",  # 跨事件聚合等待超时异常
     "Depends",  # 依赖注入声明标记
     "ErisPulseError",  # ErisPulse 错误基类
     "Event",  # 事件模块包
@@ -215,7 +223,9 @@ __all__ = [
     "ScopeManager",  # 作用域管理器类
     "SendBuilder",  # 批量发送构建器类
     "SendContext",  # 发送任务实时上下文类
+    "ManyBuilder",  # 一对多扇出构建器类
     "SendDSL",  # 发送消息 DSL 类
+    "fanout",  # 扇出维度标记装饰器
     "SQLDialect",  # SQL 方言基类
     "SQLQueryBuilder",  # SQL 查询构建器（方言无关）
     "SQLStorageBase",  # SQL 存储后端共享基类

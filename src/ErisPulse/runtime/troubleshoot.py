@@ -261,12 +261,15 @@ def explain_trace(trace_id: str, limit: int = 50) -> dict[str, Any]:
        时 messages 为空并在 reasons 说明
     2. 只覆盖 message 类事件（transcript 仅记录消息流）
     3. 返回 dict（机器可读），配 :func:`format_report` 渲染
+    4. 该链路正在等待跨事件聚合伙伴（未到齐 / 超时前）时，aggregates 列出等待条目，
+       reasons 与结论标明「正在等待聚合伙伴」
     {!--< /tips >!--}
 
     :param trace_id: 事件链路 ID（事件 ``id`` 字段）
     :param limit: 最多返回的消息条数
-    :return: ``{"conclusion", "reasons", "trace_id", "messages", "replied"}``；
-        messages 各项含 role / text / ts / session_key；replied = 是否存在
+    :return: ``{"conclusion", "reasons", "trace_id", "messages", "aggregates", "replied"}``；
+        messages 各项含 role / text / ts / session_key；aggregates 各项含
+        correlation_id / missing / received / owner / session_key；replied = 是否存在
         出站回复
 
     :example:
@@ -275,6 +278,7 @@ def explain_trace(trace_id: str, limit: int = 50) -> dict[str, Any]:
     """
     reasons: list[str] = []
     messages: list[dict[str, Any]] = []
+    aggregates: list[dict[str, Any]] = []
     try:
         from ..Core.transcript import transcript as _transcript
 
@@ -291,6 +295,22 @@ def explain_trace(trace_id: str, limit: int = 50) -> dict[str, Any]:
     except Exception as e:
         reasons.append(i18n.t("runtime.troubleshoot.trace_query_failed", error=e))
 
+    try:
+        from ..Core.Event.aggregation import aggregation as _aggregation
+
+        aggregates = _aggregation.pending_for_trace(trace_id)
+    except Exception as e:
+        reasons.append(i18n.t("runtime.troubleshoot.aggregate_query_failed", error=e))
+    reasons.extend(
+        i18n.t(
+            "runtime.troubleshoot.trace_waiting_aggregate",
+            correlation_id=item.get("correlation_id", ""),
+            missing=",".join(item.get("missing", [])),
+        )
+        for item in aggregates
+    )
+
+    replied = any(m.get("role") != "user" for m in messages)
     if not messages:
         reasons.append(i18n.t("runtime.troubleshoot.trace_no_messages", trace_id=trace_id))
         conclusion = i18n.t("runtime.troubleshoot.trace_conclusion_empty")
@@ -308,10 +328,19 @@ def explain_trace(trace_id: str, limit: int = 50) -> dict[str, Any]:
                 outbound=outbound,
             )
 
+    if aggregates and not replied:
+        first = aggregates[0]
+        conclusion = i18n.t(
+            "runtime.troubleshoot.trace_conclusion_waiting_aggregate",
+            correlation_id=first.get("correlation_id", ""),
+            missing=",".join(first.get("missing", [])),
+        )
+
     return {
         "conclusion": conclusion,
         "reasons": reasons,
         "trace_id": trace_id,
         "messages": messages,
-        "replied": any(m.get("role") != "user" for m in messages),
+        "aggregates": aggregates,
+        "replied": replied,
     }
