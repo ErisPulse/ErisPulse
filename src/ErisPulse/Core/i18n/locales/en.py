@@ -919,6 +919,7 @@ TRANSLATIONS = {
     "core.module.loading_header": "Start loading modules:",
     "core.router.app_description": "Unified routing management entry point",
     "core.sendbuilder.hook_error": "SendBuilder Hook execution error: {error}",
+    "core.apibuilder.action_not_callable": "Action captured by Api.ToMany is not callable: {action}",
     "core.sendbuilder.method_not_implemented": "Platform {platform} has not implemented {method} send method",
     "core.sendbuilder.invalid_target": "Invalid ToMany target value: {value} (To chain takes To(type, ID) arguments; ToEach accepts (type, ID[, account]) tuples / target dicts / single IDs / events)",
     "core.sendbuilder.invalid_account": "Invalid ToMany send account value: {value} (Using chain takes a single account)",

@@ -26,6 +26,8 @@ from .Bases import (
     BatchContext,
     ManyBuilder,
     fanout,
+    ApiManyBuilder,
+    literal,
     RequestDSL,
     BaseStorage,
     BaseQueryBuilder,
@@ -136,6 +138,8 @@ __all__ = [
     "AdapterManager",  # 适配器管理器类
     "AlterTableBuilder",  # ALTER TABLE 构建器
     "ApiDSL",  # 标准 API 动作 DSL 类
+    "ApiManyBuilder",  # API 批量扇出构建器类
+    "literal",  # ToMany 下按字面传递参数值的标记
     "BaseAdapter",  # 适配器基类
     "BaseClient",  # HTTP 客户端基类
     "BaseClientWebSocket",  # WebSocket 客户端基类

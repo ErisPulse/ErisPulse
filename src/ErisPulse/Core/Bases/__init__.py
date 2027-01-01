@@ -5,6 +5,7 @@ ErisPulse 基础模块
 """
 
 from .adapter import ApiDSL, SendDSL, RequestDSL, BaseAdapter
+from .api_dsl import ApiManyBuilder, literal
 from .adapter_patterns import (
     ACCOUNT_CONNECTING,
     ACCOUNT_FAILED,
@@ -95,6 +96,8 @@ __all__ = [
     # 配置 Schema 别名（= BaseConfig）
     "AdapterConfig",
     "ApiDSL",
+    "ApiManyBuilder",  # API 批量扇出构建器类
+    "literal",  # ToMany 下按字面传递参数值的标记
     "BaseAdapter",
     "BaseClientWebSocket",
     "BaseSseStream",

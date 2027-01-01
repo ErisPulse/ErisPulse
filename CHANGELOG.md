@@ -98,6 +98,7 @@
   - `事件` 新增会话级串行队列 `framework.serial_sessions` / `serial_scope` / `serial_max_hold`：同会话消息事件按到达顺序执行，`wait_reply` / `select` / `aggregate` 等待期间自动让出，占用超限强制放行并告警
   - `事件` Event 包装类新增 `trace_id` / `correlation_id` / `session_key` / `in_serial_turn` / `serial_depth` / `interaction_owner` 属性与 `capture_context` / `restore_context` / `aggregate_result` / `pending_aggregates` 方法，新增 `is_meta()` / `get_datetime()`；`confirm` / `choose` / `collect` / `Conversation.wait` 支持会话级等待与命令穿透选项
   - `发送` SendDSL 新增一对多扇出 `ToMany()` 与 `@fanout` 维度标记：带标记的链式方法（`To` / `Using` / `Account` 与适配器自定义维度）每调用一次是一个取值，按笛卡尔积逐条发送，`Also()` 分段表达指定配对，`XEach` 按序列延长维度（`ToEach` 接受事件）；构建器新增 `Concurrency` / `Interval` / `FailFast`
+  - `API` ApiDSL 新增批量扇出 `ToMany()`：`Using` 链为账号维度，动作调用中取值为列表 / 元组的关键字参数展开为多次调用，按笛卡尔积逐条经标准调用链路发出，`literal()` 标记列表值按字面传递
   - `运行时` 新增 `capture_context` / `restore_context` 与 `current_correlation_id`：跨服 RPC 响应方恢复后自动关联回原聚合条目（None / 空 bundle 为空操作，缺失键保留当前值）
   - `可观测性` 聚合创建 / 完成 / 超时 / 取消计数、`events.serial.hold_timeouts`、`/health` 的 `aggregates_inflight`、`sdk.aggregation.counts()`、内存快照容器计数与 `explain_trace` 聚合等待展示
   - `文档` 新增《跨事件聚合与会话串行》专题与 SendDSL 一对多扇出说明，补充事件总线时序边界声明与基准口径分层说明

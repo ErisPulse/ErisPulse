@@ -919,6 +919,7 @@ TRANSLATIONS = {
     "core.module.loading_header": "Начало загрузки модулей:",
     "core.router.app_description": "Единая точка входа управления маршрутизацией",
     "core.sendbuilder.hook_error": "Ошибка выполнения SendBuilder Hook: {error}",
+    "core.apibuilder.action_not_callable": "Действие, захваченное Api.ToMany, не вызывается: {action}",
     "core.sendbuilder.method_not_implemented": "Платформа {platform} не реализует метод отправки {method}",
     "core.sendbuilder.invalid_target": "Недопустимое значение цели ToMany: {value} (цепочка To принимает аргументы To(тип, ID); ToEach — кортеж (тип, ID[, аккаунт]) / словарь цели / одиночный ID / событие)",
     "core.sendbuilder.invalid_account": "Недопустимое значение аккаунта отправки ToMany: {value} (цепочка Using принимает один аккаунт)",

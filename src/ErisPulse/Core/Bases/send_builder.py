@@ -2,7 +2,9 @@
 SendDSL 批量构建系统
 
 提供 :class:`SendBuilder`（``Build()``，多对一：多条消息发往一个目标）与
-:class:`ManyBuilder`（``ToMany()``，一对多：同一组消息发往多个发送目标）。
+:class:`ManyBuilder`（``ToMany()``，一对多：同一组消息发往多个发送目标）；
+:class:`~ErisPulse.Core.Bases.api_dsl.ApiManyBuilder`（``Api.ToMany()``，多账号 × 多参数批量调用）
+复用本模块的执行选项与执行引擎。
 每条发送各自应用 Timeout/Retry（失败继续、重试失败的），整批层面统一
 Hook/OnError/OnProgress；每条发送都经 SendDSL 的标准出站链路发出（作用域出站判定、
 影子拦截、message.sending / message.sent、消息事务回执、收件箱记录）。
@@ -27,7 +29,7 @@ import asyncio
 import itertools
 import time
 import uuid
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Self, TypeAlias
 
@@ -183,73 +185,32 @@ class _Segment:
         ]
 
 
-class _BatchBase:
-    """{!--< internal-use >!--} 批量构建器公共部分：修饰器、规则、执行选项与执行引擎"""
+class _BatchOptions:
+    """{!--< internal-use >!--} 批量执行选项与整批回调（SendBuilder / ManyBuilder / ApiManyBuilder 共用）"""
 
-    def __init__(self, send_dsl: "SendDSL"):
-        """
-        从 SendDSL 实例构建批量发送器
-
-        :param send_dsl: 进入 Build / ToMany 前的 SendDSL 实例（继承其修饰器与规则）
-        """
-        self._adapter = send_dsl._adapter
-        self._target_type = send_dsl._target_type
-        self._target_id = send_dsl._target_id
-        self._account_id = send_dsl._account_id
-        # 修饰器（作用于整批所有消息）
-        self._at_user_ids: list[str] = list(send_dsl._at_user_ids)
-        self._reply_message_id: str | None = send_dsl._reply_message_id
-        self._at_all: bool = send_dsl._at_all
-        # 规则（从 SendDSL 继承，hooks 深拷贝）
-        self._rules: dict[str, Any] = dict(send_dsl._rules) if send_dsl._rules else {}
+    def _init_options(self, rules: dict | None = None) -> None:
+        # 规则字典：retry / timeout 作用于每条调用；hooks / on_error / on_progress 为整批回调
+        self._rules: dict[str, Any] = dict(rules) if rules else {}
         if self._rules.get("hooks"):
             self._rules["hooks"] = list(self._rules["hooks"])
-        # 发送意图队列：[(method_name, args, kwargs), ...]
-        self._intents: list[tuple[str, tuple, dict]] = []
         # 执行模式：默认并行
         self._sequential: bool = False
         # 并发上限：0 表示不限
         self._concurrency: int = SEND_BUILDER_DEFAULT_CONCURRENCY
-        # 相邻两次发送的启动间隔（秒）：0 表示不限
+        # 相邻两次调用的启动间隔（秒）：0 表示不限
         self._interval: float = SEND_BUILDER_DEFAULT_INTERVAL_SECS
-        # 出现失败后不再发送剩余条目
+        # 出现失败后不再执行剩余条目
         self._fail_fast: bool = False
         # 整批延迟
         self._defer: float = float(self._rules.get("defer", 0.0) or 0.0)
-
-    # ==================== 修饰器（作用于整批）====================
-
-    def At(self, user_id: str) -> Self:
-        """
-        @指定用户（作用于整批所有消息）
-
-        :param user_id: 要@的用户ID
-        :return: 构建器实例自身
-        """
-        self._at_user_ids.append(user_id)
-        return self
-
-    def AtAll(self) -> Self:
-        """@全体成员（作用于整批所有消息）"""
-        self._at_all = True
-        return self
-
-    def Reply(self, message_id: str) -> Self:
-        """
-        回复指定消息（作用于整批所有消息）
-
-        :param message_id: 要回复的消息ID
-        """
-        self._reply_message_id = message_id
-        return self
 
     # ==================== 执行模式 ====================
 
     def Sequential(self) -> Self:
         """
-        切换为串行执行（按发送目标、意图顺序依次发送）
+        切换为串行执行（按发送目标、意图顺序依次执行）
 
-        保证消息到达顺序，但总耗时为各条耗时之和。
+        保证到达顺序，但总耗时为各条耗时之和。
 
         :return: 构建器实例自身
         """
@@ -260,7 +221,7 @@ class _BatchBase:
         """
         切换为并行执行（默认）
 
-        并发发送所有意图，总耗时约等于最慢的一条。不保证消息到达顺序。
+        并发执行所有条目，总耗时约等于最慢的一条。不保证到达顺序。
 
         :return: 构建器实例自身
         """
@@ -273,16 +234,16 @@ class _BatchBase:
 
         仅对并行模式生效；串行模式恒为 1。
 
-        :param limit: 同时在途的发送上限（<= 0 表示不限）
+        :param limit: 同时在途的调用上限（<= 0 表示不限）
         """
         self._concurrency = max(0, int(limit))
         return self
 
     def Interval(self, seconds: float) -> Self:
         """
-        设置相邻两次发送的启动间隔
+        设置相邻两次调用的启动间隔
 
-        任意两次发送的启动时间相差不少于该间隔（并行模式下同样生效）。
+        任意两次调用的启动时间相差不少于该间隔（并行模式下同样生效）。
 
         :param seconds: 间隔秒数（<= 0 表示不限）
         """
@@ -291,9 +252,9 @@ class _BatchBase:
 
     def FailFast(self) -> Self:
         """
-        出现失败后不再发送剩余条目
+        出现失败后不再执行剩余条目
 
-        在途的发送等待完成，未发送条目的结果为 None，跳过条数记于
+        在途的调用等待完成，未执行条目的结果为 None，跳过条数记于
         ``BatchContext.extra["skipped"]``。
         """
         self._fail_fast = True
@@ -303,7 +264,7 @@ class _BatchBase:
 
     def Retry(self, times: int = 1) -> Self:
         """
-        设置每条发送的失败重试次数（作用于每条，非整批重试）
+        设置每条调用的失败重试次数（作用于每条，非整批重试）
 
         :param times: 重试次数（不含首次），默认 1
         """
@@ -312,7 +273,7 @@ class _BatchBase:
 
     def Timeout(self, seconds: float) -> Self:
         """
-        设置每条发送的单次超时时间
+        设置每条调用的单次超时时间
 
         :param seconds: 超时秒数
         """
@@ -321,7 +282,7 @@ class _BatchBase:
 
     def Defer(self, seconds: float = 1.0) -> Self:
         """
-        延迟执行整批发送
+        延迟执行整批
 
         :param seconds: 延迟秒数
         """
@@ -354,11 +315,168 @@ class _BatchBase:
         """
         设置批次进度回调
 
-        每条意图完成时触发，回调签名为 ``callback(ctx: BatchContext)``。
+        每条完成时触发，回调签名为 ``callback(ctx: BatchContext)``。
 
         :param callback: 回调函数（同步或协程）
         """
         self._rules["on_progress"] = callback
+        return self
+
+    def start(self) -> asyncio.Task:
+        """
+        执行整批
+
+        :return: ``asyncio.Task``，await 后返回每条结果的列表
+        """
+        try:
+            return asyncio.create_task(self._run())
+        except RuntimeError:
+            return asyncio.ensure_future(self._run())
+
+    async def _run(self) -> list:
+        raise NotImplementedError
+
+    def _item_rules(self) -> dict[str, Any]:
+        """{!--< internal-use >!--} 每条调用的规则：只带重试 / 超时；整批回调不随单条触发"""
+        item_rules: dict[str, Any] = {"retry": self._rules.get("retry", 1)}
+        if self._rules.get("timeout"):
+            item_rules["timeout"] = self._rules["timeout"]
+        return item_rules
+
+
+class _BatchDriver:
+    """{!--< internal-use >!--} 批量执行引擎：按选项调度各条执行并维护 BatchContext"""
+
+    @staticmethod
+    async def drive(
+        ctx: BatchContext,
+        exec_one: Callable[[int], Awaitable[Any]],
+        *,
+        sequential: bool,
+        concurrency: int,
+        interval: float,
+        fail_fast: bool,
+    ) -> None:
+        # 启动间隔闸门：任意两次调用的启动时间相差不小于设定间隔
+        _gate = asyncio.Lock()
+        _next_start = 0.0
+
+        async def _admit() -> None:
+            nonlocal _next_start
+            if interval <= 0:
+                return
+            async with _gate:
+                wait = _next_start - time.monotonic()
+                if wait > 0:
+                    await asyncio.sleep(wait)
+                _next_start = time.monotonic() + interval
+
+        pending = iter(range(ctx.total))
+        skipped = 0
+
+        async def _worker() -> None:
+            nonlocal skipped
+            while True:
+                try:
+                    idx = next(pending)
+                except StopIteration:
+                    return
+                if fail_fast and ctx.failed > 0:
+                    skipped += 1
+                    continue
+                await _admit()
+                await exec_one(idx)
+
+        if sequential:
+            workers = 1
+        else:
+            workers = concurrency if concurrency > 0 else max(ctx.total, 1)
+        await asyncio.gather(*[_worker() for _ in range(workers)])
+        if skipped:
+            ctx.extra["skipped"] = skipped
+
+    @staticmethod
+    async def finish(ctx: BatchContext, rules: dict[str, Any]) -> None:
+        # 结果判定
+        if ctx.total == 0 or ctx.failed == 0:
+            ctx.stage = "success"
+        elif ctx.succeeded == 0:
+            ctx.stage = "failed"
+        else:
+            ctx.stage = "partial"
+        ctx.finished_at = time.monotonic()
+
+        # 通知最终阶段（success/partial/failed）
+        await _invoke_callback(rules.get("on_progress"), ctx)
+
+        # Hook（全部成功）
+        if ctx.stage == "success":
+            for hook in rules.get("hooks", []) or []:
+                try:
+                    ret = hook(ctx.results)
+                    if asyncio.iscoroutine(ret):
+                        await ret
+                except Exception as exc:
+
+                    logger.warning(i18n.t("core.sendbuilder.hook_error", error=repr(exc)))
+
+        # OnError（存在失败）
+        if ctx.failed > 0 and rules.get("on_error") is not None:
+            await _invoke_callback(rules["on_error"], ctx)
+
+    @staticmethod
+    async def begin(ctx: BatchContext, rules: dict[str, Any], defer: float) -> None:
+        if defer > 0:
+            await asyncio.sleep(defer)
+        ctx.stage = "sending"
+        await _invoke_callback(rules.get("on_progress"), ctx)
+
+
+class _BatchBase(_BatchOptions):
+    """{!--< internal-use >!--} 批量构建器公共部分：修饰器、执行引擎对接"""
+
+    def __init__(self, send_dsl: "SendDSL"):
+        """
+        从 SendDSL 实例构建批量发送器
+
+        :param send_dsl: 进入 Build / ToMany 前的 SendDSL 实例（继承其修饰器与规则）
+        """
+        self._adapter = send_dsl._adapter
+        self._target_type = send_dsl._target_type
+        self._target_id = send_dsl._target_id
+        self._account_id = send_dsl._account_id
+        # 修饰器（作用于整批所有消息）
+        self._at_user_ids: list[str] = list(send_dsl._at_user_ids)
+        self._reply_message_id: str | None = send_dsl._reply_message_id
+        self._at_all: bool = send_dsl._at_all
+        self._init_options(send_dsl._rules)
+        # 发送意图队列：[(method_name, args, kwargs), ...]
+        self._intents: list[tuple[str, tuple, dict]] = []
+
+    # ==================== 修饰器（作用于整批）====================
+
+    def At(self, user_id: str) -> Self:
+        """
+        @指定用户（作用于整批所有消息）
+
+        :param user_id: 要@的用户ID
+        :return: 构建器实例自身
+        """
+        self._at_user_ids.append(user_id)
+        return self
+
+    def AtAll(self) -> Self:
+        """@全体成员（作用于整批所有消息）"""
+        self._at_all = True
+        return self
+
+    def Reply(self, message_id: str) -> Self:
+        """
+        回复指定消息（作用于整批所有消息）
+
+        :param message_id: 要回复的消息ID
+        """
+        self._reply_message_id = message_id
         return self
 
     # ==================== 执行 ====================
@@ -373,33 +491,20 @@ class _BatchBase:
         :return: ``asyncio.Task``，await 后返回每条结果的列表（第 t 个发送目标的
             第 i 条意图位于 ``t * 意图数 + i``）
         """
-        try:
-            return asyncio.create_task(self._run())
-        except RuntimeError:
-            return asyncio.ensure_future(self._run())
+        return self.start()
 
     async def _run(self) -> list:
         plan = self._build_plan()
         n_intents = len(self._intents)
-        total = len(plan) * n_intents
         ctx = BatchContext(
             task_id=uuid.uuid4().hex[:12],
-            total=total,
-            results=[None] * total,
-            errors=[None] * total,
+            total=len(plan) * n_intents,
+            results=[None] * (len(plan) * n_intents),
+            errors=[None] * (len(plan) * n_intents),
             plan=plan,
         )
+        item_rules = self._item_rules()
         on_progress = self._rules.get("on_progress")
-        on_error = self._rules.get("on_error")
-        hooks = self._rules.get("hooks", []) or []
-        per_retry = self._rules.get("retry", 1)
-        per_timeout = self._rules.get("timeout")
-
-        if self._defer > 0:
-            await asyncio.sleep(self._defer)
-
-        ctx.stage = "sending"
-        await _invoke_callback(on_progress, ctx)
 
         async def _exec_one(idx: int):
             job = ctx.plan[idx // n_intents]
@@ -426,13 +531,8 @@ class _BatchBase:
                 await _invoke_callback(on_progress, ctx)
                 return
 
-            # 每条发送只带重试 / 超时规则，经 SendDSL 标准出站链路发出；
-            # Hook / OnError / OnProgress 属于整批，不随单条触发
-            item_rules: dict[str, Any] = {"retry": per_retry}
-            if per_timeout:
-                item_rules["timeout"] = per_timeout
+            # 每条发送只带重试 / 超时规则，经 SendDSL 标准出站链路发出
             send_inst._rules = item_rules
-
             try:
                 result = await self._await_send(method(*args, **kwargs))
                 ctx.results[idx] = result
@@ -453,71 +553,16 @@ class _BatchBase:
             ctx.completed += 1
             await _invoke_callback(on_progress, ctx)
 
-        # 发送间隔闸门：任意两次发送的启动时间相差不小于设定间隔
-        _gate = asyncio.Lock()
-        _next_start = 0.0
-
-        async def _admit() -> None:
-            nonlocal _next_start
-            if self._interval <= 0:
-                return
-            async with _gate:
-                wait = _next_start - time.monotonic()
-                if wait > 0:
-                    await asyncio.sleep(wait)
-                _next_start = time.monotonic() + self._interval
-
-        pending = iter(range(total))
-        skipped = 0
-
-        async def _worker() -> None:
-            nonlocal skipped
-            while True:
-                try:
-                    idx = next(pending)
-                except StopIteration:
-                    return
-                if self._fail_fast and ctx.failed > 0:
-                    skipped += 1
-                    continue
-                await _admit()
-                await _exec_one(idx)
-
-        if self._sequential:
-            workers = 1
-        else:
-            workers = self._concurrency if self._concurrency > 0 else max(total, 1)
-        await asyncio.gather(*[_worker() for _ in range(workers)])
-
-        # 结果判定
-        if total == 0 or ctx.failed == 0:
-            ctx.stage = "success"
-        elif ctx.succeeded == 0:
-            ctx.stage = "failed"
-        else:
-            ctx.stage = "partial"
-        if skipped:
-            ctx.extra["skipped"] = skipped
-        ctx.finished_at = time.monotonic()
-
-        # 通知最终阶段（success/partial/failed）
-        await _invoke_callback(on_progress, ctx)
-
-        # Hook（全部成功）
-        if ctx.stage == "success":
-            for hook in hooks:
-                try:
-                    ret = hook(ctx.results)
-                    if asyncio.iscoroutine(ret):
-                        await ret
-                except Exception as exc:
-
-                    logger.warning(i18n.t("core.sendbuilder.hook_error", error=repr(exc)))
-
-        # OnError（存在失败）
-        if ctx.failed > 0 and on_error is not None:
-            await _invoke_callback(on_error, ctx)
-
+        await _BatchDriver.begin(ctx, self._rules, self._defer)
+        await _BatchDriver.drive(
+            ctx,
+            _exec_one,
+            sequential=self._sequential,
+            concurrency=self._concurrency,
+            interval=self._interval,
+            fail_fast=self._fail_fast,
+        )
+        await _BatchDriver.finish(ctx, self._rules)
         return ctx.results
 
     # ==================== 内部工具 ====================
@@ -569,7 +614,7 @@ class _BatchBase:
 
     @staticmethod
     async def _await_send(result: Any) -> Any:
-        """{!--< internal-use >!--} 等待发送方法的返回值（Task / 协程 / 同步值）"""
+        """{!--< internal-use >!--} 等待调用方法的返回值（Task / 协程 / 同步值）"""
         if asyncio.isfuture(result) or asyncio.iscoroutine(result):
             return await result
         return result

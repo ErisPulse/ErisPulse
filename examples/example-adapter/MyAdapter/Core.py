@@ -248,6 +248,7 @@ class MyAdapter(BaseAdapter):
             """发送示例消息（继承自BaseAdapter.Send）"""
             return super().Example(text)
 
+    # 批量调用由框架的 Api.ToMany() 承担（多账号 × 列表值参数逐条回调 call_api），适配器无需实现
     async def call_api(self, endpoint: str, **params):
         """
         调用平台API

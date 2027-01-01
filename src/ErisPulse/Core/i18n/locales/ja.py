@@ -919,6 +919,7 @@ TRANSLATIONS = {
     "core.module.loading_header": "モジュールの読み込みを開始:",
     "core.router.app_description": "統合ルーティング管理エントリポイント",
     "core.sendbuilder.hook_error": "SendBuilder Hook 実行例外: {error}",
+    "core.apibuilder.action_not_callable": "Api.ToMany が捕捉したアクションは呼び出せません: {action}",
     "core.sendbuilder.method_not_implemented": "プラットフォーム {platform} は {method} 送信メソッドを実装していません",
     "core.sendbuilder.invalid_target": "ToMany のターゲット指定が不正です: {value}（To チェーンは To(種別, ID) の引数、ToEach は (種別, ID[, アカウント]) タプル / ターゲット辞書 / 単一 ID / イベントを受け付けます）",
     "core.sendbuilder.invalid_account": "ToMany の送信アカウント指定が不正です: {value}（Using チェーンは単一のアカウントを受け付けます）",

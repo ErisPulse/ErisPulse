@@ -919,6 +919,7 @@ TRANSLATIONS = {
     "core.module.loading_header": "開始載入模組:",
     "core.router.app_description": "統一路由管理入口點",
     "core.sendbuilder.hook_error": "SendBuilder Hook 執行例外: {error}",
+    "core.apibuilder.action_not_callable": "Api.ToMany 捕取的動作不可呼叫: {action}",
     "core.sendbuilder.method_not_implemented": "平台 {platform} 未實作 {method} 發送方法",
     "core.sendbuilder.invalid_target": "ToMany 目標取值不合法: {value}（To 鏈接受 To(類型, ID) 的參數；ToEach 接受 (類型, ID[, 帳號]) 元組 / 目標字典 / 單個 ID / 事件）",
     "core.sendbuilder.invalid_account": "ToMany 發送帳號取值不合法: {value}（Using 鏈接受單個帳號）",
