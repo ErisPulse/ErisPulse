@@ -63,4 +63,4 @@ epsdk create    # 选择 module 或 adapter，生成完整项目结构
 
 - [GitHub Issues](https://github.com/ErisPulse/ErisPulse/issues) —— 报告问题、提出需求
 - [GitHub Discussions](https://github.com/ErisPulse/ErisPulse/discussions) —— 讨论思路、提出疑问
-- 邮件：`erisdev@88.com`
+- 邮件：`support@erisdev.com`
