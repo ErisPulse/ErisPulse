@@ -14,9 +14,9 @@ reload / restart / 归眠（sleep）共享的全局互斥与 restart 风暴合�
 - **restart 合并**：restart 进行中再收到 restart 请求时置 dirty 标记并
   立即返回（合并），持锁任务每轮结束后检查 dirty 并补跑一轮——保存
   风暴至多引起「一轮完整重载 + 一轮补跑」，绝不并发交叉。restart
-  请求落在**普通 reload / 归眠持锁**期间时同样合并：首个请求登记
-  deferred 标记并排队等锁，后续请求直接并入（否则 N 个请求会串行执行
-  N 轮完整 restart）。
+  请求落在**普通 reload / 归眠持锁**期间或**已调度任务尚未获锁的入口
+  窗口**时同样合并：首个请求登记 deferred 标记并由调用方调度排队等锁，
+  后续请求直接并入（否则 N 个请求会串行执行 N 轮完整 restart）。
 """
 
 import asyncio
@@ -116,15 +116,14 @@ class ReloadOpsCoordinator:
         :return: True = 已合并（restart 进行中或已有排队的 restart，
             调用方直接返回，无需自行调度）；False = 调用方需自行调度执行
         """
-        if not self._lock.locked():
-            return False
-        if self._holder_is_restart:
+        if self._lock.locked() and self._holder_is_restart:
             if not self._restart_dirty:
                 self._restart_dirty = True
                 logger.info(i18n.t("core.sdk.reload.merged"))
             return True
-        # 普通 reload / 归眠持锁：首个请求登记 deferred 并由调用方调度
-        # 排队等锁，后续请求并入——绝不并发交叉，也至多补跑一轮
+        # 锁空闲但已调度任务尚未获锁（入口窗口），或普通 reload / 归眠持锁：
+        # 首个请求登记 deferred 并由调用方调度排队等锁，后续请求并入——
+        # 同批连发与持锁期间到达的请求至多各执行一轮，绝不并发交叉
         if self._restart_deferred:
             logger.info(i18n.t("core.sdk.reload.merged"))
             return True

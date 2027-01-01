@@ -1,8 +1,8 @@
 """
 热重载互斥协调器（ReloadOpsCoordinator）单元测试
 
-覆盖：并发 restart 串行 + dirty 合并补跑、重入直通、限时获取超时跳过、
-锁被取消后可继续获取。
+覆盖：并发 restart 串行 + dirty 合并补跑、入口窗口 deferred 合并、
+重入直通、限时获取超时跳过、锁被取消后可继续获取。
 """
 
 import asyncio
@@ -184,6 +184,22 @@ class TestRestartDeferredMerge:
         coord._restart_deferred = True
         coord.clear_restart_deferred()
         # 锁空闲：新请求正常返回 False（需自行调度）
+        assert coord.mark_restart_pending() is False
+
+    @pytest.mark.asyncio
+    async def test_idle_entry_burst_merged(self):
+        """锁空闲的入口窗口：首个请求调度，同批连发的后续请求并入（不重复调度）"""
+        coord = ReloadOpsCoordinator()
+        try:
+            # 首个：锁空闲且无排队请求 → 返回 False，调用方调度执行任务
+            assert coord.mark_restart_pending() is False
+            assert coord._restart_deferred is True
+            # 已调度任务尚未获锁期间的连发请求：并入既有登记，不新增调度
+            assert coord.mark_restart_pending() is True
+            assert coord.mark_restart_pending() is True
+        finally:
+            coord.clear_restart_deferred()
+        # 执行体获锁（或退出作废）后登记清零，放行新请求
         assert coord.mark_restart_pending() is False
 
     @pytest.mark.asyncio

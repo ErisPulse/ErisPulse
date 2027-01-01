@@ -188,3 +188,39 @@ class TestHotLoadMutex:
         ok = await sdk._reload_module("brand_new_hotplug")
         assert ok is True
         assert lock_held == [True], "热装载未在热重载互斥区内执行"
+
+
+@pytest.mark.unit
+class TestRestartBurstMerge:
+    """入口窗口合并：锁空闲时同批连发 restart() 至多执行一轮完整重载"""
+
+    async def test_burst_restarts_run_single_round(self, sdk, monkeypatch):
+        """三次连发 restart() 只调度一个执行任务，一轮完整重载"""
+        from ErisPulse.runtime.reload_ops import reload_ops
+
+        # 清理单例可能残留的合并登记（其余用例的执行体退出时已清零）
+        reload_ops.clear_restart_deferred()
+        rounds: list[int] = []
+
+        async def fake_reload_all():
+            rounds.append(1)
+            await asyncio.sleep(0.05)
+            return {"A": True}
+
+        async def fake_adapter_load(manager, quiet=True):
+            return {}, {}, []
+
+        async def fake_reload_adapter(name, **kwargs):
+            return True
+
+        monkeypatch.setattr(sdk, "reload_all_modules", fake_reload_all)
+        monkeypatch.setattr(sdk, "reload_adapter", fake_reload_adapter)
+        monkeypatch.setattr(sdk, "_adapter_loader", types_stub_loader(fake_adapter_load))
+        monkeypatch.setattr(sdk.adapter, "_adapter_info", {})
+
+        # 同批连发：restart() 无内部让出，三次调用均在后台任务获锁前完成
+        results = [await sdk.restart(), await sdk.restart(), await sdk.restart()]
+        assert all(results)
+        # 等待后台任务收敛（回归场景：三次调度 × 每轮 0.05s ≈ 0.15s < 0.3s）
+        await asyncio.sleep(0.3)
+        assert len(rounds) == 1
